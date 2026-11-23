@@ -2,6 +2,9 @@
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],
   "tasks": {
+    "test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/ui-v2/urls.md"]
+    },
     "lint": {
       "inputs": [
         "$TURBO_DEFAULT$",

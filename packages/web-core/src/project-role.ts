@@ -33,7 +33,7 @@ export function useProjectManagerState(
     let live = true;
     api<Array<{ subject: string; username: string; role: string }>>(
       'GET',
-      `/v1/projects/${project}/members`,
+      `/v1/projects/${encodeURIComponent(project)}/members`,
     )
       .then((members) => {
         const mine = (Array.isArray(members) ? members : []).some(

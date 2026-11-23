@@ -119,6 +119,15 @@ const failure = (response: Response, payload: ErrorPayload): ApiError =>
     payload.details ?? [],
   );
 
+/** Réponse 429 : jamais une déconnexion ; le message du serveur s'il y en a un. */
+async function rateLimited(response: Response): Promise<RateLimitedError> {
+  const payload = (await response.json().catch(() => ({}))) as ErrorPayload;
+  return new RateLimitedError(
+    payload.message ?? coreMessages().tooManyRequests,
+    retryAfterOf(response),
+  );
+}
+
 async function send<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -130,13 +139,7 @@ async function send<T>(method: Method, path: string, body?: unknown): Promise<T>
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   if (response.status === 401) throw new UnauthorizedError();
-  if (response.status === 429) {
-    const payload = (await response.json().catch(() => ({}))) as ErrorPayload;
-    throw new RateLimitedError(
-      payload.message ?? coreMessages().tooManyRequests,
-      retryAfterOf(response),
-    );
-  }
+  if (response.status === 429) throw await rateLimited(response);
   if (response.status === 204) return undefined as T;
   const payload = (await response.json().catch(() => ({}))) as ErrorPayload;
   if (!response.ok) throw failure(response, payload);
@@ -162,6 +165,7 @@ export async function upload<T>(
     body: file,
   });
   if (response.status === 401) throw new UnauthorizedError();
+  if (response.status === 429) throw await rateLimited(response);
   const payload = (await response.json().catch(() => ({}))) as ErrorPayload;
   if (!response.ok) throw failure(response, payload);
   return payload as T;

@@ -49,7 +49,7 @@ const status = useStreamStatus(); // 'idle' | 'connecting' | 'open' | 'retrying'
 ```
 
 Types remis : `notification`, `unread`, `ticket`, `resync`. Le battement du serveur (25 s) n'est pas remis : il sert de chien de garde, et un
-silence de 60 s fait fermer puis rouvrir le flux. Quand le navigateur abandonne (flux refusé, session expirée), le gestionnaire rouvre lui-même,
+silence de 60 s fait fermer puis rouvrir le flux. Une ouverture ne prouve rien : le compteur d'essais et `resync` attendent le premier message réel du serveur, et un `error` qui porte des données (quota de flux dépassé) est un refus. Quand le navigateur abandonne (flux refusé, session expirée), le gestionnaire rouvre lui-même,
 avec une attente de 1 s qui double jusqu'à 30 s, plus 20 % de hasard. Deux onglets ouverts font deux flux, la limite est de trois.
 
 ## Écarts avec l'ancienne interface

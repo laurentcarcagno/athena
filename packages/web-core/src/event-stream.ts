@@ -151,29 +151,38 @@ export class EventStream {
     }
     this.source = source;
     const live = () => this.source === source;
+    // Une ouverture ne prouve rien : le serveur peut accepter la connexion puis la refuser dans le flux (quota de 3 flux). Le compteur
+    // d'essais et `resync` attendent le premier message réel (battement compris).
+    let confirmed = false;
     source.addEventListener('open', () => {
       if (!live()) return;
-      this.attempt = 0;
       this.setStatus('open');
       this.arm();
-      if (this.lost) {
-        this.lost = false;
-        this.dispatch('resync', undefined);
-      }
     });
     for (const type of SERVER_TYPES) {
       source.addEventListener(type, (event) => {
         if (!live()) return;
         this.arm();
+        if (!confirmed) {
+          confirmed = true;
+          this.attempt = 0;
+          this.setStatus('open');
+          if (this.lost) {
+            this.lost = false;
+            this.dispatch('resync', undefined);
+          }
+        }
         if (type === 'heartbeat') return;
         const payload = parse(event.data);
         if (payload !== undefined) this.dispatch(type, payload as StreamTopics[typeof type]);
       });
     }
-    source.addEventListener('error', () => {
+    source.addEventListener('error', (event) => {
       if (!live()) return;
       this.lost = true;
-      if (source.readyState === CLOSED) {
+      confirmed = false; // une rouverture par le navigateur doit se confirmer à son tour
+      // Un `error` qui porte des données est un refus envoyé par le serveur dans le flux : le navigateur ne le rouvrirait pas utilement.
+      if (event.data !== undefined || source.readyState === CLOSED) {
         this.drop();
         this.scheduleRetry();
       } else {

@@ -99,6 +99,14 @@ describe('responsable du projet', () => {
     expect(membersCalls).toBe(2);
   });
 
+  it('encode la clé du projet dans l’adresse', async () => {
+    const fetchMock = vi.fn(async (_url: string) => new Response('[]', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const r = renderHook(() => useProjectManagerState('A/B ?x', session(['athena-pm'])));
+    await waitFor(() => expect(r.result.current).toBe(false));
+    expect(fetchMock.mock.calls[0]![0]).toBe('/v1/projects/A%2FB%20%3Fx/members');
+  });
+
   it('un échec de chargement vaut « pas responsable »', async () => {
     vi.stubGlobal(
       'fetch',

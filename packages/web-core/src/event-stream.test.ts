@@ -32,6 +32,11 @@ class FakeSource implements EventSourceLike {
   send(type: string, payload: unknown = {}): void {
     this.emit(type, typeof payload === 'string' ? payload : JSON.stringify(payload));
   }
+  /** Ouverture suivie du premier message réel : seul celui-ci confirme que le serveur accepte le flux. */
+  confirms(): void {
+    this.opens();
+    this.send('heartbeat');
+  }
   opens(): void {
     this.readyState = 1;
     this.emit('open');
@@ -40,6 +45,10 @@ class FakeSource implements EventSourceLike {
   fails(): void {
     this.readyState = 2;
     this.emit('error');
+  }
+  /** Le serveur refuse dans le flux (quota de 3 flux) : un événement `error` qui porte des données, flux encore ouvert. */
+  refuses(): void {
+    this.emit('error', JSON.stringify({ message: 'Trop de flux ouverts pour ce compte.' }));
   }
   /** Coupure réseau : le navigateur rouvre seul. */
   drops(): void {
@@ -197,15 +206,17 @@ describe('reconnexion', () => {
     const stream = make();
     const resync = vi.fn();
     stream.on('resync', resync);
-    last().opens();
+    last().confirms();
     expect(resync).not.toHaveBeenCalled(); // la première ouverture n'a rien manqué
     last().drops();
     expect(stream.status).toBe('retrying');
     expect(FakeSource.all).toHaveLength(1);
     last().opens();
     expect(stream.status).toBe('open');
+    expect(resync).not.toHaveBeenCalled(); // une ouverture ne prouve rien
+    last().send('heartbeat');
     expect(resync).toHaveBeenCalledTimes(1);
-    last().opens();
+    last().send('heartbeat');
     expect(resync).toHaveBeenCalledTimes(1);
   });
 
@@ -246,7 +257,7 @@ describe('reconnexion', () => {
     last().fails();
     vi.advanceTimersByTime(2000);
     expect(FakeSource.all).toHaveLength(3);
-    last().opens();
+    last().confirms();
     last().fails();
     vi.advanceTimersByTime(999);
     expect(FakeSource.all).toHaveLength(3);
@@ -258,11 +269,11 @@ describe('reconnexion', () => {
     const stream = make();
     const resync = vi.fn();
     stream.on('resync', resync);
-    last().opens();
+    last().confirms();
     last().fails();
     vi.advanceTimersByTime(1000);
     expect(resync).not.toHaveBeenCalled();
-    last().opens();
+    last().confirms();
     expect(resync).toHaveBeenCalledTimes(1);
   });
 
@@ -306,12 +317,78 @@ describe('reconnexion', () => {
   });
 });
 
+describe('refus du serveur dans le flux', () => {
+  it('un `error` qui porte des données ferme le flux et rouvre avec une attente qui double', () => {
+    const stream = make({ retryMin: 1000, retryMax: 30_000 });
+    stream.on('unread', () => undefined);
+    const waits: number[] = [];
+    for (let i = 0; i < 4; i += 1) {
+      const before = FakeSource.all.length;
+      last().opens(); // le serveur accepte la connexion, puis refuse
+      last().refuses();
+      expect(last().closed).toBe(true);
+      expect(stream.status).toBe('retrying');
+      let waited = 0;
+      while (FakeSource.all.length === before) {
+        vi.advanceTimersByTime(250);
+        waited += 250;
+      }
+      waits.push(waited);
+    }
+    expect(waits).toEqual([1000, 2000, 4000, 8000]);
+  });
+
+  it('même flux encore ouvert pour le navigateur : le refus l’emporte sur sa reconnexion', () => {
+    const stream = make();
+    stream.on('unread', () => undefined);
+    const source = last();
+    source.readyState = 0;
+    source.refuses();
+    expect(source.closed).toBe(true);
+    expect(stream.status).toBe('retrying');
+  });
+
+  it('une ouverture seule ne remet pas l’attente à zéro : seul un message réel le fait', () => {
+    const stream = make({ retryMin: 1000, retryMax: 30_000 });
+    stream.on('unread', () => undefined);
+    last().refuses();
+    vi.advanceTimersByTime(1000);
+    last().opens();
+    last().refuses();
+    vi.advanceTimersByTime(1999);
+    expect(FakeSource.all).toHaveLength(2);
+    vi.advanceTimersByTime(1);
+    expect(FakeSource.all).toHaveLength(3);
+    last().confirms();
+    last().fails();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSource.all).toHaveLength(4);
+  });
+
+  it('un flux refusé après son ouverture n’émet pas `resync`', () => {
+    const stream = make();
+    const resync = vi.fn();
+    stream.on('resync', resync);
+    last().confirms();
+    last().drops();
+    last().opens();
+    last().refuses();
+    vi.advanceTimersByTime(1000);
+    last().opens();
+    last().refuses();
+    expect(resync).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(2000);
+    last().confirms();
+    expect(resync).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('chien de garde', () => {
   it('rien pendant le silence prévu : le flux est fermé puis rouvert', () => {
     const stream = make({ silenceMs: 60_000 });
     const resync = vi.fn();
     stream.on('resync', resync);
-    last().opens();
+    last().confirms();
     const first = last();
     vi.advanceTimersByTime(59_999);
     expect(first.closed).toBe(false);
@@ -320,7 +397,7 @@ describe('chien de garde', () => {
     expect(stream.status).toBe('retrying');
     vi.advanceTimersByTime(1000);
     expect(FakeSource.all).toHaveLength(2);
-    last().opens();
+    last().confirms();
     expect(resync).toHaveBeenCalledTimes(1);
   });
 

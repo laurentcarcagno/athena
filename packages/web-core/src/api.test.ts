@@ -257,6 +257,12 @@ describe('envoi de fichier', () => {
     const file = new File(['abc'], 'a.txt', { type: 'text/plain' });
     replies = [{ status: 401 }];
     await expect(upload('/v1/x', file)).rejects.toBeInstanceOf(UnauthorizedError);
+    replies = [{ status: 429, body: { message: 'Doucement.' }, headers: { 'Retry-After': '9' } }];
+    await expect(upload('/v1/x', file)).rejects.toMatchObject({
+      message: 'Doucement.',
+      retryAfter: 9,
+      status: 429,
+    });
     replies = [{ status: 413, body: { error: 'too_large', message: 'Fichier trop gros.' } }];
     await expect(upload('/v1/x', file, 'PUT')).rejects.toMatchObject({
       status: 413,

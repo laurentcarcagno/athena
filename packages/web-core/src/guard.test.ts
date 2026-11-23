@@ -40,13 +40,24 @@ function* sources(dir: string): Generator<string> {
 
 /** Chaînes d'import et d'export d'un fichier : `from '…'`, `import '…'`, `import('…')`, `require('…')`. */
 const specifiersOf = (text: string): string[] =>
-  [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"])([^'"\n]+)\1/g)].map(
+  [...text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)(['"`])([^'"`\n$]+)\1/g)].map(
     (m) => m[2]!,
   );
 
+/**
+ * Appels dynamiques dont l'argument n'est pas une chaîne fixe (gabarit avec `${…}`, variable, concaténation) : on ne sait pas ce qu'ils
+ * chargent, ils sont refusés.
+ */
+const dynamicLoadsOf = (text: string): string[] =>
+  [...text.matchAll(/\b(?:import|require)\s*\(\s*([^)]*)\)/g)]
+    .map((m) => m[1]!.trim())
+    .filter((arg) => !/^(['"`])[^'"`\n$]*\1$/.test(arg));
+
 /** Problèmes d'un fichier : une ligne par import interdit. */
 function problemsOf(file: string, text: string): string[] {
-  const out: string[] = [];
+  const out: string[] = dynamicLoadsOf(text).map(
+    (arg) => `${relative(PACKAGE, file)} : chargement dynamique non littéral (${arg})`,
+  );
   for (const spec of specifiersOf(text)) {
     if (FORBIDDEN_PACKAGES.some((re) => re.test(spec)))
       out.push(`${relative(PACKAGE, file)} : ${spec}`);
@@ -96,6 +107,10 @@ describe('indépendance de la logique partagée', () => {
       "export { x } from '@nuance/theming';",
       "const m = await import('react-router-dom');",
       "const r = require('@athena/web');",
+      'const m = await import(`@athena/ui`);',
+      'const m = await import(`./${name}`);',
+      "const m = await import('./' + name);",
+      'const m = await import(name);',
       "import { api } from '../../../apps/web/src/api';",
       "import { y } from '../../ui/src/index';",
       "import { z } from '../../../packages/themes/src/index';",
@@ -106,6 +121,8 @@ describe('indépendance de la logique partagée', () => {
       "import { api } from './api';",
       "import type { Place } from './place';",
       "export * from './origin';",
+      "const m = await import('./origin');",
+      'const m = await import(`./origin`);',
     ])
       expect(problemsOf(file, line), line).toEqual([]);
   });

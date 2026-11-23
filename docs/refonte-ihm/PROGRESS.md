@@ -15,6 +15,9 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L08 (revue L07) : `apps/web-v2/turbo.json` — déclarer en entrées de `test` les fichiers lus par `contract.test.ts` et `inventory.test.ts` (`docs/ui-v2/*.md`, `docs/api/openapi.json`) ; décider si `useFeature` masque l'entrée pendant le chargement (règle 7 du plan) et le noter dans `decisions.md` ; garde d'import propre à `apps/web-v2`.
+- Pour L10 (revue L07) : garde d'import propre à `packages/ui-v2`.
+- Pour L18 (orchestrateur) : rôle `finance` seul (B-04) refusé sur le flux SSE : la cloche ne s'abonne pas pour ce rôle.
 - Pour L10 (revue L06) : `packages/ui-v2` déclare `@athena/tokens-v2` et ses entrées de hash dans un `turbo.json` de paquet ; le contrôle des densités doit aussi comparer les couleurs absentes de la première densité.
 - ~~Pour L06 (revue L05)~~ traité en L06 : garder la paire `border.field` sur `bg-hover` en sombre (3,04:1) dans le contrôle ; unifier l'écriture des fichiers de jetons (`surfaces.json` reformaté, `controls.json` compact).
 - Pour L08 (revue L05) : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
@@ -31,6 +34,22 @@ Gabarit d'entrée :
 - ~~Pour L04 (revue L02)~~ traité en L04 : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
+
+## L07, correction : revue L07
+- Fait :
+  - **bloquant** : `place.test.ts` lit `docs/ui-v2/urls.md`, hors du hash turbo. `packages/web-core/turbo.json` déclare une tâche `test` avec les entrées `$TURBO_DEFAULT$` et `$TURBO_ROOT$/docs/ui-v2/urls.md` ; contrôlé par `turbo run test --filter=@athena/web-core --dry=json` (le fichier figure dans les entrées de `@athena/web-core#test`) ;
+  - flux SSE : un `error` qui porte des données (refus envoyé dans le flux, quota de 3) est traité comme un refus : `drop()` puis `scheduleRetry()` avec attente croissante, même si le navigateur dit que le flux est encore ouvert. `open` ne remet plus le compteur d'essais à zéro et n'émet plus `resync` : le premier message réel (battement compris) le fait, et une rouverture par le navigateur doit se confirmer à son tour (`confirmed` remis à faux sur `error`) ;
+  - `upload()` traite le 429 comme `send()` (`RateLimitedError`, message du serveur, `Retry-After`) par une fonction commune `rateLimited` ;
+  - `project-role.ts` : `encodeURIComponent` sur la clé du projet ;
+  - `guard.test.ts` : imports dynamiques avec gabarit (`` import(`…`) ``) lus comme les autres ; tout `import(…)` ou `require(…)` dont l'argument n'est pas une chaîne fixe (gabarit avec `${…}`, variable, concaténation) est refusé ;
+  - 126 tests (5 de plus). Mutations contrôlées : refus avec données ignoré (3 échecs), compteur remis à zéro à l'ouverture (2), `upload` sans 429, clé non encodée, `import(`…`)` dans une source : chacune fait échouer un test ; build, lint et typecheck verts.
+- Écarts au plan : aucun.
+- Décisions : D-14 inchangée (le comportement du flux est celui décrit, précisé ci-dessus).
+- Points à vérifier :
+  - `resync` attend désormais un message réel : sur un flux calme il peut arriver jusqu'à 28 s après la réouverture (battement du serveur toutes les 25 s au plus) ; l'état `open` est en revanche posé dès l'ouverture ;
+  - un refus du serveur dans le flux (403 avant ouverture, `error` avec données après) suit le même chemin de reprise, bornée à 30 s : voir le point « flux refusé » de L07 pour les rôles sans accès au flux ;
+  - hors lot, déjà reportés : entrées turbo de `apps/web-v2`, choix de `useFeature` pendant le chargement (L08), gardes d'import de web-v2 et ui-v2 (L08, L10).
+- Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## L07 : Logique partagée `packages/web-core` (T-0283)
 - Fait :
