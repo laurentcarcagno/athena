@@ -254,7 +254,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - relecture des 8 captures `composants-*` de L11b.
 - **Règle désormais suivie par l'orchestrateur** : les remarques non bloquantes d'un lot validé qui touchent le même paquet vont dans un lot de reprise, et non dans le lot suivant.
 
-#### L12a [ ] Composants : menus et onglets
+#### L12a [x] Composants : menus et onglets
 - **Composants** : menu ; popover ; onglets soulignés, avec compteur et emplacement de plugin ; bascule `aria-pressed` ; navigation de section verticale groupée (Paramètres, Administration, Portefeuille).
 - **Critères** : focus restitué ; `Échap` ferme ; aucune injection de `<style>`.
 - **Maquettes** : Tracker, Ticket, Planning.

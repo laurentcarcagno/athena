@@ -227,6 +227,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue correction L12a) : remonter le commentaire de `assertNoDangerChoice` au-dessus de celui de `MenuButton` ; interdire `tone: 'danger'` en mode choix par le type plutôt que par une exception au rendu ; refaire les captures en couleurs forcées (onglets, bascule, navigation) et tester l'anneau de la navigation de section.
 - Pour la reprise avant L16 (revue L12a) : bascule du `Select` (un appui sur le bouton ouvert le referme puis le rouvre) ; compteur des onglets au même poids que le libellé et « · plugin » à la taille du libellé en teinte atténuée (planche Ticket) ; `aria-haspopup` posé par `Popover` sur son déclencheur ; test du nom calculé de `menuLabel` ; vérifier en couleurs forcées une entrée de menu à raccourci au focus.
 - Pour la reprise avant L16 (revue L11c) : test de bundle qui refuse la table `resolved` (`--ath-`) dans le JS d'une entrée de production (`apps/web-v2/src/preferences/model.ts` importe la racine de tokens-v2) ; `Object.freeze` sur `TIMING` ; test de l'intervalle entre parts en couleurs forcées ; espaces insécables autour des guillemets français dans les textes (toast coupé à 390 px).
 - Pour L16 (revue L11c) : gris `gray` et `slate` presque identiques dans la barre et la légende ; palette de couleurs forcées à vérifier sur de vrais thèmes de contraste Windows.
