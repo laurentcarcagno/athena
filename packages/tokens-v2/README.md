@@ -44,6 +44,16 @@ cssVar('--ath-color-state-blocking-fg'); // 'var(--ath-color-state-blocking-fg)'
 resolved.encre.dark.normal['--ath-color-bg-surface']; // '#151A24'
 ```
 
+`resolved` pèse plusieurs centaines de Ko (les valeurs de tous les thèmes, modes et densités) : un composant ne l'importe pas. Un délai dont le JavaScript a besoin (la durée d'un toast) se lit dans l'export ciblé, quelques dizaines d'octets :
+
+```ts
+import { TIMING } from '@athena/tokens-v2/timing';
+
+TIMING['toast.timeout']; // 6000 (millisecondes)
+```
+
+`TIMING` est généré depuis les jetons `motion.delay.*` et leurs alias de composant. Un délai est un temps de lecture : le générateur refuse une durée nulle ou illisible, une valeur qui diffère selon le thème, le mode ou la densité, et une variante de mouvement réduit.
+
 ## Ajouter ou modifier un jeton
 
 1. Une valeur nouvelle entre d'abord comme primitive. La description dit d'où elle vient (planche) ou qu'elle est « Dérivé ».
@@ -95,7 +105,7 @@ Un paquet de la v2 branche le lint dans son script `lint` : `node ../../packages
 
 | Commande         | Rôle                                                                                                                                    |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`     | Valide les sources et écrit `dist/` (`tokens.css`, `fonts.css`, `fonts/`, `index.js`, `index.d.ts`).                                    |
+| `pnpm build`     | Valide les sources et écrit `dist/` (`tokens.css`, `fonts.css`, `fonts/`, `index.js`, `index.d.ts`, `timing.js`, `timing.d.ts`).        |
 | `pnpm test`      | Tests du générateur (sources fictives) et des sources réelles (valeurs des planches, contrastes de toutes les paires, lint-v2, sortie). |
 | `pnpm contrast`  | Contrôle des contrastes seul (`--verbose` : toutes les mesures, `--pairs fichier` : autre fichier de paires).                           |
 | `pnpm lint-v2`   | lint-v2 sur les chemins donnés.                                                                                                         |

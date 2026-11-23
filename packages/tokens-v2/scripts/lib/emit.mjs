@@ -279,3 +279,84 @@ export declare const resolved: Readonly<
 `;
   return { js, dts };
 }
+
+/** Durée d'un jeton en millisecondes (« 6000ms », « 6s »). Une durée illisible ou nulle lève une erreur. */
+/** @param {string} value @param {string} label */
+export function durationMs(value, label) {
+  const match = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(value.trim());
+  const amount = Number(match?.[1]);
+  if (!match || !(amount > 0))
+    throw new Error(`${label} : durée illisible ou nulle (« ${value} »)`);
+  return match[2] === 's' ? amount * 1000 : amount;
+}
+
+/**
+ * Les temps de lecture lus en JavaScript : chaque jeton `motion.delay.*` et chaque jeton de composant qui en est l'alias
+ * (`toast.timeout`), en millisecondes. Un délai est un temps de lecture, pas un mouvement : il vaut la même chose dans tous les
+ * thèmes, modes et densités, et il n'a pas de variante de mouvement réduit. Le générateur refuse l'un ou l'autre.
+ * @param {Model} model
+ * @returns {Record<string, number>}
+ */
+export function timingTable(model) {
+  const table = resolvedTable(model);
+  /** @type {Set<string>} */
+  const paths = new Set();
+  for (const theme of Object.values(model.themes)) {
+    for (const token of theme.base.values()) {
+      if (token.path.startsWith('motion.delay.')) {
+        if (token.ext.reduced)
+          throw new Error(`${token.path} : un délai n'a pas de variante de mouvement réduit`);
+        paths.add(token.path);
+      }
+    }
+  }
+  for (const token of model.components.values()) {
+    const target = aliasOf(token.value);
+    if (token.type === 'duration' && target?.startsWith('motion.delay.')) paths.add(token.path);
+  }
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const path of [...paths].sort()) {
+    const name = varName(path);
+    /** @type {Set<number>} */
+    const values = new Set();
+    for (const [theme, byMode] of Object.entries(table))
+      for (const [mode, byDensity] of Object.entries(byMode))
+        for (const [density, map] of Object.entries(byDensity)) {
+          const literal = map[name];
+          if (literal === undefined)
+            throw new Error(`${theme}/${mode}/${density} : ${path} absent`);
+          values.add(durationMs(literal, `${theme}/${mode}/${density} : ${path}`));
+        }
+    if (values.size !== 1)
+      throw new Error(
+        `${path} : le délai diffère selon le contexte (${[...values].join(', ')} ms)`,
+      );
+    out[path] = /** @type {number} */ ([...values][0]);
+  }
+  if (Object.keys(out).length === 0)
+    throw new Error('Aucun jeton motion.delay.* : rien à exporter');
+  return out;
+}
+
+/**
+ * Module `timing` : les seuls délais dont le JavaScript a besoin, sans la table `resolved` (plusieurs centaines de Ko).
+ * @param {Model} model
+ * @returns {{ js: string; dts: string }}
+ */
+export function emitTiming(model) {
+  const timing = timingTable(model);
+  const js = `// Généré par scripts/build.mjs depuis tokens/ (motion.delay.* et ses alias) : ne pas modifier.
+/** Temps de lecture en millisecondes, par chemin de jeton. Identiques dans tous les thèmes, modes et densités. */
+export const TIMING = ${JSON.stringify(timing)};
+`;
+  const dts = `// Généré par scripts/build.mjs depuis tokens/ (motion.delay.* et ses alias) : ne pas modifier.
+export type TimingName =
+${Object.keys(timing)
+  .map((n) => `  | '${n}'`)
+  .join('\n')};
+/** Temps de lecture en millisecondes, par chemin de jeton. Identiques dans tous les thèmes, modes et densités. */
+export declare const TIMING: Readonly<Record<TimingName, number>>;
+`;
+  return { js, dts };
+}

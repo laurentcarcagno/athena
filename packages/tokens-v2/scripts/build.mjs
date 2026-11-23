@@ -1,10 +1,10 @@
-// Construit dist/ : tokens.css, fonts.css et fonts/*.woff2, index.js et index.d.ts.
+// Construit dist/ : tokens.css, fonts.css et fonts/*.woff2, index.js et index.d.ts, timing.js et timing.d.ts.
 // Usage : node scripts/build.mjs [dossier de sortie]
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { emitCss, emitModule } from './lib/emit.mjs';
+import { emitCss, emitModule, emitTiming } from './lib/emit.mjs';
 import { compile, loadSources } from './lib/model.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -58,6 +58,9 @@ export function build(outDir = join(packageRoot, 'dist')) {
   const { js, dts } = emitModule(model);
   writeFileSync(join(outDir, 'index.js'), js);
   writeFileSync(join(outDir, 'index.d.ts'), dts);
+  const timing = emitTiming(model);
+  writeFileSync(join(outDir, 'timing.js'), timing.js);
+  writeFileSync(join(outDir, 'timing.d.ts'), timing.dts);
   return outDir;
 }
 

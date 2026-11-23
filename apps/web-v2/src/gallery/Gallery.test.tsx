@@ -147,6 +147,23 @@ describe('galerie des jetons', () => {
     expect(legend.querySelectorAll('li')).toHaveLength(4);
   });
 
+  it('barre à sept états : chaque part est nommée et chiffrée, la légende suit, les rangs de couleurs forcées se répètent', () => {
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.measures;
+    const section = screen.getByRole('region', { name: g.sections.measures });
+    const bar = within(section).getByRole('img', { name: m.sevenBar });
+    const description = document.getElementById(bar.getAttribute('aria-describedby') ?? '');
+    for (const label of [m.done, m.doing, m.review, m.todo, m.arbitrate, m.blocked, m.deferred])
+      expect(description?.textContent).toContain(label);
+    const legend = within(section).getByRole('list', { name: m.sevenLegend });
+    expect(legend.querySelectorAll('li')).toHaveLength(7);
+    const slots = (root: Element, selector: string) =>
+      Array.from(root.querySelectorAll(selector)).map((e) => e.getAttribute('data-slot'));
+    expect(slots(bar, '.ath-stack__part')).toEqual(['1', '2', '3', '4', '1', '2', '3']);
+    expect(slots(legend, '.ath-legend__swatch')).toEqual(['1', '2', '3', '4', '1', '2', '3']);
+  });
+
   it('toast : l’action « Annuler » est un vrai bouton, appelle l’action et retire le toast', async () => {
     const user = userEvent.setup();
     mount();

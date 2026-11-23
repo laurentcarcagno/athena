@@ -78,6 +78,21 @@ describe('indépendance de @athena/ui-v2', () => {
     expect(files.flatMap((file) => problemsOf(file, readFileSync(file, 'utf8')))).toEqual([]);
   });
 
+  it('aucun fichier de production ne lit la table `resolved` : seul `@athena/tokens-v2/timing` est importé', () => {
+    // La racine du paquet de jetons embarque la table des valeurs de tous les thèmes (plusieurs centaines de Ko) : les tests la
+    // lisent, un composant n'en a pas besoin. Ses délais viennent de l'export ciblé.
+    const production = files.filter((file) => !/\.test\.tsx?$/.test(file));
+    const roots = production.filter((file) =>
+      specifiersOf(readFileSync(file, 'utf8')).some((spec) => spec === '@athena/tokens-v2'),
+    );
+    expect(roots.map((file) => relative(PACKAGE, file))).toEqual([]);
+    expect(
+      production.some((file) =>
+        specifiersOf(readFileSync(file, 'utf8')).includes('@athena/tokens-v2/timing'),
+      ),
+    ).toBe(true);
+  });
+
   it('le paquet ne déclare aucune de ces dépendances', () => {
     const manifest = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8')) as Record<
       string,

@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./timing": {
+      "types": "./dist/timing.d.ts",
+      "default": "./dist/timing.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./fonts.css": "./dist/fonts.css",
     "./fonts/*": "./dist/fonts/*"

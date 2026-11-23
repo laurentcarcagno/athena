@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resolved, THEMES } from '@athena/tokens-v2';
+import { FORCED_SLOTS } from './measure';
 import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 
 /** Feuilles des mesures, du toast, du bandeau de marquage et de la puce, lues comme du texte (comme `styles.test.ts`). */
@@ -128,16 +129,37 @@ describe('couleurs forcées des mesures', () => {
     expect(forced).toMatch(/forced-color-adjust:\s*none/);
   });
 
-  it('les cinq rangs de la barre empilée prennent cinq couleurs du système différentes, part et légende identiques', () => {
+  it('les rangs de la barre empilée prennent autant de couleurs du système différentes, part et légende identiques', () => {
     const colorOf = (selector: string, slot: number) =>
       forced.match(
         new RegExp(String.raw`${selector}\[data-slot='${slot}'\][^{]*\{[^}]*background:\s*(\w+)`),
       )?.[1];
-    const parts = [1, 2, 3, 4, 5].map((slot) => colorOf(String.raw`\.ath-stack__part`, slot));
-    const swatches = [1, 2, 3, 4, 5].map((slot) => colorOf(String.raw`\.ath-legend__swatch`, slot));
+    const ranks = Array.from({ length: FORCED_SLOTS }, (_, i) => i + 1);
+    const parts = ranks.map((slot) => colorOf(String.raw`\.ath-stack__part`, slot));
+    const swatches = ranks.map((slot) => colorOf(String.raw`\.ath-legend__swatch`, slot));
     expect(parts.every(Boolean)).toBe(true);
-    expect(new Set(parts).size).toBe(5);
+    expect(new Set(parts).size).toBe(FORCED_SLOTS);
+    // Seules les couleurs que tout thème de contraste donne à la page : `Mark` se confond avec `LinkText` ou avec le fond.
+    for (const color of parts)
+      expect(['Highlight', 'LinkText', 'GrayText', 'CanvasText']).toContain(color);
     expect(swatches).toEqual(parts);
+  });
+});
+
+describe('rangs de la barre empilée en couleurs forcées', () => {
+  const forced = block(gauge, '@media (forced-colors: active)');
+
+  it('la feuille écrit autant de rangs que `FORCED_SLOTS`, ni plus ni moins', () => {
+    const slots = new Set(
+      [...forced.matchAll(/\.ath-stack__part\[data-slot='(\d+)'\]/g)].map((m) => Number(m[1])),
+    );
+    expect([...slots].sort()).toEqual(Array.from({ length: FORCED_SLOTS }, (_, i) => i + 1));
+  });
+
+  it('une part sans rang (jamais produite par le composant) retombe sur une couleur du système, pas sur sa teinte', () => {
+    expect(forced).toMatch(
+      /\.ath-stack__part,\s*\.ath-legend__swatch\s*\{[^}]*background:\s*GrayText/,
+    );
   });
 });
 

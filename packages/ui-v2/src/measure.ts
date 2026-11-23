@@ -38,3 +38,18 @@ export function clampTo(value: number, max = 100): number {
 export function spokenValue(valueText: string, stateLabel?: string): string {
   return stateLabel ? `${valueText}, ${stateLabel}` : valueText;
 }
+
+/** Nombre de couleurs du système distinctes que les couleurs forcées donnent aux parts d'une barre empilée (voir `gauge.css`). */
+export const FORCED_SLOTS = 4;
+
+/**
+ * Rang d'une part en couleurs forcées, de 1 à `FORCED_SLOTS`. Le système n'offre que quatre couleurs sûres sur la page : au-delà de
+ * quatre parts les rangs se répètent (la cinquième reprend le rang 1). Deux parts voisines n'ont donc jamais le même rang, et la barre
+ * garde sa légende et sa description pour dire qui est qui : la couleur ne porte jamais seule la part. Une part vide, qui ne se
+ * dessine pas, garde son rang : la légende, qui les liste toutes, reste d'accord avec la barre.
+ */
+export function forcedSlot(index: number): number {
+  if (!Number.isInteger(index) || index < 0)
+    throw new RangeError(`Rang de part invalide : ${index}`);
+  return (index % FORCED_SLOTS) + 1;
+}

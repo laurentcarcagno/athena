@@ -1,6 +1,6 @@
 import { useId, type CSSProperties } from 'react';
 import { cx } from './cx';
-import type { MeasureTone } from './measure';
+import { forcedSlot, type MeasureTone } from './measure';
 
 export interface StackedBarPart {
   /** Clé stable de la part (le statut ou l'état qu'elle compte). */
@@ -19,16 +19,15 @@ export interface StackedBarProps {
   className?: string;
 }
 
-/** Rang de la part (1 à 5) : en couleurs forcées, la couleur du système vient du rang, le même pour la part et son carré de légende. */
-const SLOTS = 5;
-const slotOf = (index: number) => (index < SLOTS ? index + 1 : undefined);
-
 const countable = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /**
  * Barre empilée : un tout (les tickets d'un tracker) réparti par état. Les largeurs sont proportionnelles aux valeurs ; un intervalle
  * de la couleur de la surface sépare les parts. La barre est une image : son nom donne le tout, sa description chaque part avec sa
  * valeur, dans l'ordre. La teinte seule ne désigne pas une part : la légende (`StackedBarLegend`) et la description la nomment.
+ *
+ * Couleurs forcées : la couleur du système vient du rang de la part (`forcedSlot`), le même pour la part et son carré de légende.
+ * Il y a quatre rangs ; au-delà de quatre parts ils se répètent, deux parts voisines ayant toujours des couleurs différentes.
  */
 export function StackedBar({ label, parts, className }: StackedBarProps) {
   const describedBy = useId();
@@ -41,7 +40,7 @@ export function StackedBar({ label, parts, className }: StackedBarProps) {
           <span
             key={p.key}
             className={cx('ath-stack__part', `ath-tone--${p.tone}`)}
-            data-slot={slotOf(parts.indexOf(p))}
+            data-slot={forcedSlot(parts.indexOf(p))}
             style={{ '--stack-share': countable(p.value) } as CSSProperties}
           />
         ))}
@@ -74,7 +73,7 @@ export function StackedBarLegend({ items, label, className }: StackedBarLegendPr
         <li key={item.key} className="ath-legend__item">
           <span
             className={cx('ath-legend__swatch', `ath-tone--${item.tone}`)}
-            data-slot={slotOf(index)}
+            data-slot={forcedSlot(index)}
             aria-hidden="true"
           />
           {item.label}

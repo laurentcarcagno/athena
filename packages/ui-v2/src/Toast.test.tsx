@@ -4,13 +4,13 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DENSITIES, MODES, THEMES, resolved } from '@athena/tokens-v2';
+import { TIMING } from '@athena/tokens-v2/timing';
 import { MarkingBanner } from './MarkingBanner';
 import {
   TOAST_ACTION_TIMEOUT,
   TOAST_TIMEOUT,
   ToastRegion,
   createToastQueue,
-  durationMs,
   showToast,
 } from './Toast';
 import { violationsOf } from './test-utils';
@@ -18,6 +18,13 @@ import { violationsOf } from './test-utils';
 afterEach(() => {
   vi.useRealTimers();
 });
+
+/** Millisecondes d'une durée lue dans le CSS résolu (« 6000ms », « 6s ») : lecture indépendante de l'export `timing`. */
+function msOf(value: string): number {
+  const match = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(value.trim());
+  if (!match) throw new Error(`Durée illisible : « ${value} »`);
+  return match[2] === 's' ? Number(match[1]) * 1000 : Number(match[1]);
+}
 
 function setup() {
   const queue = createToastQueue();
@@ -216,7 +223,7 @@ describe('délais du toast : lus sur les jetons', () => {
       const values = new Set(contexts.map((table) => table[name]));
       expect(values.size, name).toBe(1);
     }
-    const [short, long] = NAMES.map((name) => durationMs(contexts[0]![name]));
+    const [short, long] = NAMES.map((name) => msOf(contexts[0]![name]));
     expect(TOAST_TIMEOUT).toBe(short);
     expect(TOAST_ACTION_TIMEOUT).toBe(long);
     expect(TOAST_TIMEOUT).toBeGreaterThan(0);
@@ -229,7 +236,7 @@ describe('délais du toast : lus sur les jetons', () => {
     'un toast %s se ferme à la milliseconde que dit son jeton',
     (_name, actionLabel, token) => {
       vi.useFakeTimers();
-      const delay = durationMs(resolved.encre.light.normal[token]);
+      const delay = msOf(resolved.encre.light.normal[token]);
       const { queue } = setup();
       act(() => {
         showToast(queue, { message: 'Enregistré', ...(actionLabel ? { actionLabel } : {}) });
@@ -245,11 +252,11 @@ describe('délais du toast : lus sur les jetons', () => {
     },
   );
 
-  it('une durée nulle ou illisible est refusée, et les secondes sont converties', () => {
-    for (const bad of ['0ms', '0s', '', 'vite', '-5ms', '1ms2'])
-      expect(() => durationMs(bad), bad).toThrow();
-    expect(durationMs('6000ms')).toBe(6000);
-    expect(durationMs('6s')).toBe(6000);
+  it('l’export `timing` dit la même chose que le CSS résolu, pour chacun des deux jetons', () => {
+    expect(TIMING['toast.timeout']).toBe(msOf(contexts[0]![NAMES[0]]));
+    expect(TIMING['toast.timeout-action']).toBe(msOf(contexts[0]![NAMES[1]]));
+    expect(TIMING['toast.timeout']).toBe(TOAST_TIMEOUT);
+    expect(TIMING['toast.timeout-action']).toBe(TOAST_ACTION_TIMEOUT);
   });
 
   it('aucun des deux délais n’est raccourci par le mouvement réduit', () => {

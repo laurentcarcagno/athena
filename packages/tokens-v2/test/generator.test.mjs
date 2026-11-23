@@ -1,6 +1,12 @@
 // Tests du générateur sur de petites sources fictives : règles des 3 niveaux, résolution, sortie CSS.
 import { describe, expect, it } from 'vitest';
-import { emitCss, emitModule, resolvedTable } from '../scripts/lib/emit.mjs';
+import {
+  emitCss,
+  emitModule,
+  emitTiming,
+  resolvedTable,
+  timingTable,
+} from '../scripts/lib/emit.mjs';
 import { compile } from '../scripts/lib/model.mjs';
 
 /** @typedef {import('../scripts/lib/model.mjs').Sources} Sources */
@@ -346,5 +352,65 @@ describe('module JS et types', () => {
     expect(dts).toContain('export type TokenName =');
     expect(dts).toContain("| '--ath-button-bg'");
     expect(dts).toContain("export type Mode = 'light' | 'dark'");
+  });
+});
+
+describe('module timing : les temps de lecture lus en JavaScript', () => {
+  /** Sources valides où `motion.delay.notice` (6000 ms) et un jeton de composant qui le vise existent. @returns {Sources} */
+  function withDelay() {
+    const s = valid();
+    /** @type {any} */ (theme(s).base).motion.delay = {
+      $type: 'duration',
+      notice: { $value: '{core.duration.6000}' },
+    };
+    /** @type {any} */ (s.primitives[0]?.tree).core.duration[6000] = { $value: '6000ms' };
+    /** @type {any} */ (s.components[0]?.tree).toast = {
+      timeout: { $type: 'duration', $value: '{motion.delay.notice}' },
+    };
+    return s;
+  }
+
+  it('donne chaque délai et chaque alias de composant en millisecondes, sans table `resolved`', () => {
+    const { js, dts } = emitTiming(compile(withDelay()));
+    expect(js).toContain('"motion.delay.notice":6000');
+    expect(js).toContain('"toast.timeout":6000');
+    expect(js).not.toContain('resolved');
+    expect(dts).toContain("| 'toast.timeout'");
+    expect(dts).not.toContain('--ath-');
+    expect(js.length).toBeLessThan(1024);
+  });
+
+  it('exprime les secondes en millisecondes', () => {
+    const s = withDelay();
+    /** @type {any} */ (s.primitives[0]?.tree).core.duration[6000] = { $value: '6s' };
+    expect(timingTable(compile(s))['toast.timeout']).toBe(6000);
+  });
+
+  it('refuse une durée nulle', () => {
+    const s = withDelay();
+    /** @type {any} */ (s.primitives[0]?.tree).core.duration[6000] = { $value: '0ms' };
+    expect(() => timingTable(compile(s))).toThrow(/durée illisible ou nulle/);
+  });
+
+  it('refuse un délai qui diffère selon le thème', () => {
+    const s = withDelay();
+    s.themes['u'] = structuredClone(theme(s));
+    /** @type {any} */ (s.primitives[0]?.tree).core.duration[8000] = { $value: '8000ms' };
+    /** @type {any} */ (s.themes['u']?.base).motion.delay.notice = {
+      $value: '{core.duration.8000}',
+    };
+    expect(() => timingTable(compile(s))).toThrow(/diffère selon le contexte/);
+  });
+
+  it('refuse un délai qui suit le mouvement réduit', () => {
+    const s = withDelay();
+    /** @type {any} */ (theme(s).base).motion.delay.notice.$extensions = {
+      athena: { reduced: '{core.duration.0}' },
+    };
+    expect(() => timingTable(compile(s))).toThrow(/variante de mouvement réduit/);
+  });
+
+  it('refuse des sources sans aucun délai', () => {
+    expect(() => timingTable(compile(valid()))).toThrow(/Aucun jeton motion\.delay/);
   });
 });

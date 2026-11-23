@@ -5,7 +5,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { build } from '../scripts/build.mjs';
-import { emitCss, emitModule, resolvedTable } from '../scripts/lib/emit.mjs';
+import {
+  emitCss,
+  emitModule,
+  emitTiming,
+  resolvedTable,
+  timingTable,
+} from '../scripts/lib/emit.mjs';
 import { aliasOf, compile, loadSources } from '../scripts/lib/model.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -295,5 +301,37 @@ describe('sortie construite', () => {
     expect(dts).toContain("export type Density = 'normal' | 'compact'");
     expect(dts).toContain("| '--ath-color-bg-surface'");
     expect(dts).toContain("| '--ath-button-primary-text-size'");
+  });
+});
+
+describe('module timing des sources réelles', () => {
+  it('donne les délais du toast : 6 s sans action, 10 s avec, jamais moins', () => {
+    const timing = timingTable(model);
+    expect(timing['toast.timeout']).toBe(6000);
+    expect(timing['toast.timeout-action']).toBe(10000);
+    expect(timing['motion.delay.notice']).toBe(timing['toast.timeout']);
+    expect(timing['motion.delay.notice-action']).toBe(timing['toast.timeout-action']);
+  });
+
+  it('est écrit dans dist/ avec ses types, en quelques centaines d’octets', () => {
+    const out = mkdtempSync(join(tmpdir(), 'tokens-v2-timing-'));
+    try {
+      build(out);
+      const js = readFileSync(join(out, 'timing.js'), 'utf8');
+      expect(js).toBe(emitTiming(model).js);
+      expect(js.length).toBeLessThan(1024);
+      expect(js).not.toMatch(/--ath-|resolved/);
+      expect(readFileSync(join(out, 'timing.d.ts'), 'utf8')).toContain("| 'toast.timeout-action'");
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  });
+
+  it('est exporté par le paquet sous `./timing`', () => {
+    const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+    expect(pkg.exports['./timing']).toEqual({
+      types: './dist/timing.d.ts',
+      default: './dist/timing.js',
+    });
   });
 });

@@ -289,6 +289,17 @@ const TRACKERS = [
 /** Teintes de statut des quatre parts de la planche Main : Validé (vert), En cours (bleu), En revue (orange), À faire (gris). */
 const PART_TONES: readonly MeasureTone[] = ['green', 'blue', 'orange', 'gray'];
 
+/** Un tracker à sept états : au-delà de quatre parts, les couleurs forcées répètent leurs rangs (la cinquième reprend la première). */
+const SEVEN: readonly (readonly [number, MeasureTone])[] = [
+  [120, 'green'],
+  [58, 'blue'],
+  [30, 'orange'],
+  [41, 'gray'],
+  [12, 'purple'],
+  [9, 'red'],
+  [17, 'slate'],
+];
+
 function Measures({ m }: { m: Messages['measures'] }) {
   const locale = useLocale();
   const percent = (n: number) =>
@@ -305,6 +316,13 @@ function Measures({ m }: { m: Messages['measures'] }) {
     { key: 'review', label: m.review },
     { key: 'todo', label: m.todo },
   ].map((item, index) => ({ ...item, tone: PART_TONES[index] ?? 'neutral' }));
+  const sevenLabels = [m.done, m.doing, m.review, m.todo, m.arbitrate, m.blocked, m.deferred];
+  const seven = SEVEN.map(([value, tone], index) => ({
+    key: `seven-${index}`,
+    label: sevenLabels[index] ?? '',
+    value,
+    tone,
+  }));
   return (
     <div className="gal__stack gal__stack--fill">
       <ul className="gal__measure-list" aria-label={m.rules}>
@@ -385,6 +403,14 @@ function Measures({ m }: { m: Messages['measures'] }) {
           })}
         </ul>
         <StackedBarLegend items={legend} label={m.legend} />
+      </div>
+      <div className="gal__sample gal__sample--wide">
+        <h3 className="gal__card-title">{m.sevenTitle}</h3>
+        <StackedBar label={m.sevenBar} parts={seven} />
+        <StackedBarLegend
+          items={seven.map(({ key, label, tone }) => ({ key, label, tone }))}
+          label={m.sevenLegend}
+        />
       </div>
     </div>
   );

@@ -2,7 +2,14 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CoverageRing } from './CoverageRing';
 import { Gauge } from './Gauge';
-import { clampTo, percentOf, spokenValue, type GaugeTone } from './measure';
+import {
+  FORCED_SLOTS,
+  clampTo,
+  forcedSlot,
+  percentOf,
+  spokenValue,
+  type GaugeTone,
+} from './measure';
 import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 import { StackedBar, StackedBarLegend, type StackedBarPart } from './StackedBar';
 import { violationsOf } from './test-utils';
@@ -302,6 +309,46 @@ describe('StackedBar', () => {
       Array.from(container.querySelectorAll(selector)).map((e) => e.getAttribute('data-slot'));
     expect(slots('.ath-stack__part')).toEqual(['2', '3', '4']);
     expect(slots('.ath-legend__swatch')).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('au-delà de quatre parts, les rangs de couleurs forcées se répètent : deux parts voisines ne partagent jamais le leur', () => {
+    expect(FORCED_SLOTS).toBe(4);
+    const ranks = Array.from({ length: 23 }, (_, index) => forcedSlot(index));
+    expect(ranks.slice(0, 4)).toEqual([1, 2, 3, 4]);
+    expect(ranks[4]).toBe(1);
+    expect(ranks[8]).toBe(1);
+    for (let i = 1; i < ranks.length; i++) expect(ranks[i], `part ${i}`).not.toBe(ranks[i - 1]);
+    for (const rank of ranks) expect(rank).toBeGreaterThanOrEqual(1);
+    for (const rank of ranks) expect(rank).toBeLessThanOrEqual(FORCED_SLOTS);
+    for (const bad of [-1, 1.5, Number.NaN]) expect(() => forcedSlot(bad), String(bad)).toThrow();
+  });
+
+  it('une barre de douze parts donne un rang à chaque part et à chaque carré de légende, les mêmes', () => {
+    const many: StackedBarPart[] = Array.from({ length: 12 }, (_, index) => ({
+      key: `p${index}`,
+      label: `Part ${index + 1}`,
+      value: index + 1,
+      tone: 'neutral',
+    }));
+    const { container } = render(
+      <>
+        <StackedBar label="Douze états" parts={many} />
+        <StackedBarLegend
+          label="Légende"
+          items={many.map(({ key, label, tone }) => ({ key, label, tone }))}
+        />
+      </>,
+    );
+    const slots = (selector: string) =>
+      Array.from(container.querySelectorAll(selector)).map((e) => e.getAttribute('data-slot'));
+    const expected = many.map((_, index) => String(forcedSlot(index)));
+    expect(slots('.ath-stack__part')).toEqual(expected);
+    expect(slots('.ath-legend__swatch')).toEqual(expected);
+    expect(slots('.ath-stack__part')).not.toContain(null);
+    // Chaque part reste nommée et chiffrée dans la description, quelle que soit sa couleur.
+    const bar = screen.getByRole('img', { name: 'Douze états' });
+    const described = document.getElementById(bar.getAttribute('aria-describedby') ?? '');
+    expect(described?.textContent).toBe(many.map((p) => `${p.label} ${p.value}`).join(', '));
   });
 
   it('un jugement de jauge n’accepte que les quatre états de mesure, pas une teinte de statut', () => {

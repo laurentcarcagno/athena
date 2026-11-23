@@ -311,7 +311,12 @@
     background: GrayText;
   }
 
-  /* La couleur du système vient du rang de la part (`data-slot`, le même pour la part et son carré de légende), pas de sa teinte. */
+  /*
+   * La couleur du système vient du rang de la part (`data-slot`, le même pour la part et son carré de légende), pas de sa teinte.
+   * Quatre rangs seulement : ce sont les quatre couleurs que tout thème de contraste donne à la page (Highlight, LinkText, GrayText,
+   * CanvasText). `Mark` (essayé en L11b) vaut `LinkText` en sombre dans Chromium et se confond avec le fond en clair, `VisitedText`
+   * et `ActiveText` valent `LinkText` : aucun ne fait un cinquième rang.
+   */
   .ath-stack__part[data-slot='1'],
   .ath-legend__swatch[data-slot='1'] {
     background: Highlight;
@@ -330,10 +335,5 @@
   .ath-stack__part[data-slot='4'],
   .ath-legend__swatch[data-slot='4'] {
     background: CanvasText;
-  }
-
-  .ath-stack__part[data-slot='5'],
-  .ath-legend__swatch[data-slot='5'] {
-    background: Mark;
   }
 }

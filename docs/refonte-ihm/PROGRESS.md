@@ -14,6 +14,17 @@ Gabarit d'entrée :
 
 ---
 
+## L11c : Reprise des composants de mesure (commit à renseigner)
+- Fait (détail et mesures : D-20 de `docs/ui-v2/decisions.md`) :
+  - **délais du toast** : export ciblé `@athena/tokens-v2/timing` (`TIMING`, généré par `emitTiming` depuis `motion.delay.*` et ses alias de composant, 353 octets) ; le générateur refuse durée nulle ou illisible, valeur différente selon le contexte, variante de mouvement réduit, absence de délai. `Toast.tsx` le lit ; `durationMs` retiré du composant. `guard.test.ts` interdit la racine `@athena/tokens-v2` en production dans `ui-v2`. **Poids** (esbuild, minifié) : 457 480 octets avant, 209 051 après (moins 248 Ko) ; plus aucun nom de variable dans le paquet ;
+  - **barre empilée au-delà de quatre parts en couleurs forcées** : `forcedSlot` répète les rangs (voisins toujours différents), testé (composant, CSS, galerie) ; carte « Sept états » ajoutée à la galerie (FR et EN) ;
+  - **`Mark` vérifié dans Chromium 140** : confondu avec `LinkText` en sombre, presque invisible sur `Canvas` en clair. **Retiré : quatre rangs au lieu de cinq** (`Highlight`, `LinkText`, `GrayText`, `CanvasText`) ; un test refuse tout autre mot-clé. Mesures sur 3 contextes, captures dans `docs/refonte-ihm/captures/L11c/` (relues : clair et sombre en couleurs forcées) ;
+  - **relecture des 8 captures `composants-*` de L11b** (relues en tuiles, les 8) : aucun défaut bloquant. Remarques : la case sans libellé visible de « Cases, boutons radio et interrupteurs » est muette à l'oeil (démo du nom accessible) ; à 390 px, le texte du toast se coupe entre « Annuler » et « » » (espace insécable absente dans les textes de la galerie, dont les guillemets français en général) ; les libellés de galerie (`gal__value`) sont en chasse fixe sans être des identifiants.
+- Contrôles : `build`, `lint`, `typecheck`, `test` verts sur `tokens-v2` (107), `web-core`, `ui-v2` (256), `web-v2` (147) : 16 tâches sur 16. 4 mutations de contrôle toutes détectées (import de `resolved` dans `Toast.tsx`, rangs non répétés, `Mark` au rang 4, délai différent selon le contexte accepté).
+- Écarts au plan : aucun, sauf la carte de galerie ajoutée (support de la vérification) et la réduction à quatre rangs (conséquence de la mesure). `PLAN.md` laissé non coché (décision de l'agent appelant).
+- Décisions : D-20.
+- Points à vérifier : palette des couleurs forcées mesurée sur l'émulation de Chromium, pas sur de vrais thèmes de contraste Windows (à confirmer à la main à l'occasion de L16) ; espaces insécables des guillemets français dans les textes de la galerie.
+
 ## L11b, correction : revue L11b (commit 30b0771)
 - Fait (détail : D-19 mis à jour) :
   - **1 (bloquant) délais du toast** : `toast.timeout` et `toast.timeout-action` (type duration), alias de `motion.delay.notice` et `notice-action` (nouveaux jetons sémantiques, valeurs `core.duration.6000` et `10000`), sans variante `reduced` (test sur `tokens.css`). `Toast.tsx` les lit par `resolved` (`durationMs` refuse une durée nulle ou illisible). Tests : identiques dans tous les contextes, le toast se ferme à la milliseconde que dit le jeton (avec et sans action), durée nulle refusée, pas de raccourci en mouvement réduit. Mutations : 5000 en dur et 0 : détectés (2 et 3 échecs). Coût à noter : `resolved` entre dans le paquet de tout écran qui importe `Toast` (la table fait environ 270 Ko non compressés) : à mesurer et à réduire quand la coque montera le toast (L17-L18) ;
@@ -188,7 +199,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
-- Pour L11c (revue correction L11b) : export ciblé des délais (`resolved` = 271 Ko non compressé) ; barre empilée au-delà de cinq parts en couleurs forcées ; rendu de `Mark` ; relecture des captures `composants-*` de L11b.
+- ~~Pour L11c (revue correction L11b)~~ traité en L11c (voir l'entrée L11c).
 - Pour L16 (revue L11b) : faire valider l'anneau et la jauge en teinte de jugement (orange « à risque » à 87 % pour 95 %, planches en vert), l'intervalle entre parts de la barre empilée et la légende sous les barres (planche Main : en haut à droite).
 - Pour L17/L18 (revue L11b) : monter la région des toasts dans la coque ; surveiller `UNSTABLE_Toast*` de React Aria et le wrapper `display: contents` ; essai réel NVDA et VoiceOver de l'annonce du toast.
 - ~~Pour L11b (revue L11a)~~ traité en L11b (voir l'entrée L11b).
