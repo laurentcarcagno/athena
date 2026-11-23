@@ -38,7 +38,7 @@ Gabarit d'entrée :
 - Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2`, `@athena/web-core`, `@athena/web-v2` (12 tâches sur 12) ; `turbo run lint typecheck test` sur tout le dépôt sauf `@athena/e2e` et `@athena/sdk` : 31 tâches sur 31 vertes (api : 945 tests passés, 7 ignorés) ; `check-external-urls` avec et sans `--dist` verts ; fins de ligne des fichiers modifiés en LF (`git diff --check` propre).
 - Écarts au plan :
   - **« le job e2e de la CI est vérifié » : vérifié en partie seulement.** Le job `e2e-v2` n'a jamais tourné sur GitLab (pas de runner ici), son YAML est analysé et ses trois commandes passent à la main ; il tourne en mode `stub`, le mode `live` ne tourne que sur le poste de développement ;
-  - **défaut antérieur au lot (traité dans la correction : mesure provisoire, filtre de `verify`)** : le job `verify` exécute `pnpm check`, qui inclut `@athena/e2e#test` (Keycloak, MinIO et base requis) et `@athena/sdk#test` (échec antérieur au lot) ; il ne passe pas sur le seul service PostgreSQL. Décision à prendre hors lot : exclure ces deux paquets de `verify` ou leur donner l'infra ;
+  - **défaut antérieur au lot (traité dans la correction : mesure provisoire, filtre de `verify`)** : le job `verify` exécute `pnpm check`, qui inclut `@athena/e2e#test` (Keycloak, MinIO et base requis) et `@athena/sdk#test` (échec antérieur au lot) ; il ne passe pas sur le seul service PostgreSQL. 
   - `PLAN.md` : L09 non cochée (consigne de l'agent lanceur).
 - Décisions : D-16 (déploiement, CI, deux modes d'e2e), D-14 mis à jour.
 - Points à vérifier :
@@ -95,6 +95,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Au premier pipeline GitLab (revue L09) : confirmer que `e2e-v2` et `verify` filtré tournent ; `@athena/api#test` (`isolated.test.ts`) parcourt des sources v2 hors de ses entrées turbo (rattrapé par `check-external-urls` dans `e2e-v2`).
 - Pour L09/L12 (revue correction L08) : une panne de `/v1/appearance` seule fait ignorer des préférences bien lues ; un 404 sur les préférences compte comme panne : revoir avec B-04/B-05 sur les comptes réels.
 - Pour L10 (revue L08) : appliquer explicitement les cibles de 44 px (`pointer: coarse`) aux cases, radios et options ; la galerie sert de référence.
 - Pour L09 (revue correction L07) : mesurer en e2e le délai de `resync` après reconnexion sur flux calme (25 à 28 s) ; si gênant, confirmation côté client après un court délai sans `error`, ou battement à l'ouverture côté API (`besoins-api.md`).

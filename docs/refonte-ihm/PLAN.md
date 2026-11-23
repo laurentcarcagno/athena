@@ -206,7 +206,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - le test de vocabulaire est vert.
 - **Skills** : TS.
 
-#### L09 [ ] Déploiement, CI et e2e de la v2
+#### L09 [x] Déploiement, CI et e2e de la v2
 - **Reprend** les remarques reportées de la revue L01 (voir PROGRESS.md).
 - **Objectif** : la v2 servie comme en production et contrôlée par la CI.
 - **Livrables** :
