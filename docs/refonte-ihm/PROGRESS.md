@@ -199,6 +199,8 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue L11c) : test de bundle qui refuse la table `resolved` (`--ath-`) dans le JS d'une entrée de production (`apps/web-v2/src/preferences/model.ts` importe la racine de tokens-v2) ; `Object.freeze` sur `TIMING` ; test de l'intervalle entre parts en couleurs forcées ; espaces insécables autour des guillemets français dans les textes (toast coupé à 390 px).
+- Pour L16 (revue L11c) : gris `gray` et `slate` presque identiques dans la barre et la légende ; palette de couleurs forcées à vérifier sur de vrais thèmes de contraste Windows.
 - ~~Pour L11c (revue correction L11b)~~ traité en L11c (voir l'entrée L11c).
 - Pour L16 (revue L11b) : faire valider l'anneau et la jauge en teinte de jugement (orange « à risque » à 87 % pour 95 %, planches en vert), l'intervalle entre parts de la barre empilée et la légende sous les barres (planche Main : en haut à droite).
 - Pour L17/L18 (revue L11b) : monter la région des toasts dans la coque ; surveiller `UNSTABLE_Toast*` de React Aria et le wrapper `display: contents` ; essai réel NVDA et VoiceOver de l'annonce du toast.

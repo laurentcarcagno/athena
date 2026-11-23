@@ -246,7 +246,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Fondations, Main, Traçabilité, Planning.
 - **Skills** : DV.
 
-#### L11c [ ] Reprise des composants de mesure
+#### L11c [x] Reprise des composants de mesure
 - **Objectif** : solder les remarques non bloquantes des revues L11a et L11b qui touchent `tokens-v2` et `ui-v2`, avant les couches.
 - **Livrables** :
   - export ciblé des durées utilisées en JS (par ex. `@athena/tokens-v2/timing`, généré depuis `motion.delay.*`) ; `Toast.tsx` le lit au lieu de `resolved` ; poids vérifié dans le bundle ;
@@ -296,6 +296,10 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Critères** : le chunk ECharts est absent du bundle initial ; le graphe se rend sous CSP.
 - **Maquettes** : Main, Traçabilité.
 - **Skills** : DV.
+
+#### L15c [ ] Reprise des composants avant la revue du système de design
+- **Objectif** : solder les remarques non bloquantes « Pour la reprise avant L16 » de PROGRESS.md (revues L11c à L15b), dans `tokens-v2` et `ui-v2`.
+- **Critères** : chaque remarque listée est traitée ou explicitement renvoyée à L16 avec sa raison.
 
 #### L16 [ ] Revue du système de design
 - **Objectif** : présenter le système de design complet pour validation.
