@@ -12,6 +12,15 @@ export interface FilterChipProps {
   removeLabel: string;
   /** Modifie le filtre (ouvre son sélecteur). Sans elle, le libellé est du texte et seul le retrait est un bouton. */
   onPress?: () => void;
+  /**
+   * Nom accessible du bouton qui modifie le filtre : « Modifier le filtre État : En revue ». Il doit contenir le libellé visible
+   * (WCAG 2.5.3). Sans lui, le bouton porte le libellé seul et un lecteur d'écran ne sait pas que l'appui modifie le filtre.
+   */
+  editLabel?: string;
+  /** Nature de ce que le bouton ouvre (`aria-haspopup`) : `listbox` pour une liste de valeurs, `dialog` pour un panneau. */
+  popup?: 'menu' | 'listbox' | 'dialog';
+  /** Le sélecteur du filtre est ouvert (`aria-expanded`). À fournir avec `popup`. */
+  isExpanded?: boolean;
   className?: string;
 }
 
@@ -19,11 +28,26 @@ export interface FilterChipProps {
  * Puce d'un filtre actif : le libellé (qui modifie le filtre s'il est actionnable) et la croix qui le retire sont deux boutons, pour
  * que chaque action ait son nom au clavier et au lecteur d'écran. Le filtre n'est jamais porté par la couleur seule.
  */
-export function FilterChip({ label, onRemove, removeLabel, onPress, className }: FilterChipProps) {
+export function FilterChip({
+  label,
+  onRemove,
+  removeLabel,
+  onPress,
+  editLabel,
+  popup,
+  isExpanded,
+  className,
+}: FilterChipProps) {
   return (
     <span className={cx('ath-chip', className)}>
       {onPress ? (
-        <AriaButton className="ath-chip__body" onPress={onPress}>
+        <AriaButton
+          className="ath-chip__body"
+          onPress={onPress}
+          {...(editLabel ? { 'aria-label': editLabel } : {})}
+          {...(popup ? { 'aria-haspopup': popup } : {})}
+          {...(isExpanded !== undefined ? { 'aria-expanded': isExpanded } : {})}
+        >
           {label}
         </AriaButton>
       ) : (

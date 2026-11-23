@@ -7,3 +7,6 @@
 @import './styles/status.css';
 @import './styles/avatar.css';
 @import './styles/chip.css';
+@import './styles/gauge.css';
+@import './styles/toast.css';
+@import './styles/marking.css';

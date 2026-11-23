@@ -44,6 +44,21 @@ describe('StatusPill', () => {
     expect(container.querySelector('.ath-pill__count')).toBeNull();
   });
 
+  it('avec un libellé du nombre, un lecteur d’écran lit ce que le nombre compte, pas le nombre seul', () => {
+    const { container } = render(
+      <StatusPill tone="orange" label="En revue" count={66} countLabel="66 tickets" />,
+    );
+    const count = container.querySelector('.ath-pill__count');
+    expect(count?.querySelector('[aria-hidden="true"]')?.textContent).toBe('66');
+    expect(count?.querySelector('.ath-visually-hidden')?.textContent).toBe('66 tickets');
+  });
+
+  it('sans libellé du nombre, le nombre reste lu tel quel (pas de texte caché)', () => {
+    const { container } = render(<StatusPill tone="orange" label="En revue" count={66} />);
+    expect(container.querySelector('.ath-pill__count [aria-hidden]')).toBeNull();
+    expect(container.querySelector('.ath-pill__count .ath-visually-hidden')).toBeNull();
+  });
+
   it('un zéro est affiché (aucun ticket dans ce statut est une information)', () => {
     const { container } = render(<StatusPill tone="gray" label="Brouillon" count={0} />);
     expect(container.querySelector('.ath-pill__count')?.textContent).toBe('0');

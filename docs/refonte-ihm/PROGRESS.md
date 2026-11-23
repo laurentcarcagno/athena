@@ -14,6 +14,25 @@ Gabarit d'entrée :
 
 ---
 
+## L11b : Composants, jauges, toast et marquage (commit à renseigner)
+- Fait (détail : D-19 de `docs/ui-v2/decisions.md`) :
+  - **composants** (`packages/ui-v2`) : `Gauge` (3 épaisseurs, `stack` et `inline` repliable), `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner` (haut et bas). Valeur toujours écrite, jugement = pictogramme + `stateLabel` obligatoire (typage), parts nommées par description et légende ;
+  - **jetons** (`packages/tokens-v2`) : `progress.*`, `ring.*`, `marking-banner.*`, `toast.*`, tailles et textes ajoutés, paires de contraste : 1 412 mesures, aucun échec ;
+  - **remarques de la revue L11a** : toutes traitées (`countLabel`, `editLabel`/`popup`/`isExpanded`, `focus.color` sur la puce, rayons des boutons de la puce, croix de « Priorité : Haute » fonctionnelle, `counters.named` supprimé, teinte violette « À arbitrer ») ;
+  - **galerie** : sections « Jauges, anneau et barres empilées » (règles de Traçabilité, 3 épaisseurs, carte de synthèse, anneau 87 %, 5 barres de Main avec légende) et « Toast annulable », marquage par `MarkingBanner` (`.gal__marking-band` supprimé) ;
+  - **tests** : 230 dans `ui-v2`, 144 dans `web-v2` ; `build`, `lint` (prettier et `lint-v2`), `typecheck`, `test` verts sur `tokens-v2`, `web-core`, `ui-v2`, `web-v2` ; `check-external-urls` propre. 6 mutations de contrôle (pictogramme, description de la barre, bouton de fermeture, minuteur persistant, `aria-hidden` du bas, texte lu) : toutes détectées ;
+  - **vérifié dans Chromium** : anneau (départ en haut, bouts arrondis, rayon lu dans le CSS), couleurs forcées (émulation `forcedColors: active`), impression du bandeau (`print-color-adjust: exact`, fond conservé), toast à 390 px avec `pointer: coarse` (action à 44 px, 0 balise `<style>`, aucune erreur de console), jauge `inline` repliée à 390 px. Captures `docs/refonte-ihm/captures/L11b/` : `composants-<thème>-<mode>-<largeur>.png` (8), `marquage-*` (4), `mesures-encre-light-390`, `toast-encre-light-{1440,390}`, `mesures-couleurs-forcees-1440`, `marquage-couleurs-forcees-1440`, `marquage-impression`. Relues : mesures encre clair et sombre 1440, mesures encre clair 390, marquage encre clair, toast 1440, mesures en couleurs forcées ; les huit `composants-*` n'ont pas été ouvertes.
+- Écarts au plan : aucun. `PLAN.md` laissé non coché (décision de l'agent appelant).
+- Décisions : D-19.
+- Points à vérifier :
+  - choix non tranchés par une maquette : région des toasts en bas et centrée (480 px) ; fermeture visible seulement pour un toast persistant ; survol de l'action = soulignement ; une seule taille d'anneau ; pictogrammes de jugement ; part « à faire » en gris ; délais 6 s et 10 s écrits dans le code ; en revue = teinte `at-risk` (orange) dans la barre empilée, faute d'état « en revue » ; positionnement fixe des bandeaux laissé à la coque (L16) ;
+  - casse du marquage en capitales (`font.transform.label`), à confirmer avec la règle de casse de phrase du thème (L16) ;
+  - couleurs forcées : deux parts voisines peuvent paraître proches selon le thème système ; seule la description et l'ordre de la légende les distinguent ;
+  - jauge neutre : trois épaisseurs montrées en gris sans jugement dans la galerie (aucune maquette n'en donne la teinte) ;
+  - toast : le rôle `alertdialog` est posé par React Aria sur le toast, l'annonce vient d'un `role="alert"` interne ; un wrapper de React Aria porte `style="display: contents"` (posé par le CSSOM) ; API `UNSTABLE_Toast*` à surveiller aux mises à jour ;
+  - `e2e` v2 non relancé (aucun écran touché, la galerie n'existe pas en production) ; essai lecteur d'écran réel (NVDA, VoiceOver) de l'annonce du toast non fait.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L11a : Composants, pastilles et puces (commit 24a08dd)
 - Fait (détail : D-18 de `docs/ui-v2/decisions.md`) :
   - **composants** (`packages/ui-v2`) : `StatusPill` (12 teintes, `count`, apparence en point), `StatePill` (5 états), `Counter` (`strong` et `quiet`, `99+`, `label` pour le lecteur d'écran), `KeyChip` (mono, `plain` ou `boxed`), `Avatar` (initiales, 3 tailles, `strong`, `decorative`), `FilterChip` (libellé et croix = deux boutons) et `AddFilterChip` (« + Filtre », bordure en tirets). Le libellé est obligatoire dans les pastilles (typage) : la couleur ne porte jamais seule le sens ;
@@ -160,7 +179,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
-- Pour L11b (revue L11a) : `countLabel` facultatif sur la pastille (nombre lu sans contexte dans un lien ou un bouton) ; `aria-haspopup`/`aria-expanded` et nom « modifier » sur le libellé de `FilterChip` ; mesurer `focus.color` sur `chip.bg` et `chip.bg-hover` ; galerie : croix de « Priorité : Haute » fonctionnelle, `counters.named` utilisé ou supprimé, teinte violette renommée (pas « Suspect ») ; rayon des deux boutons de la puce limité au côté extérieur.
+- ~~Pour L11b (revue L11a)~~ traité en L11b (voir l'entrée L11b).
 - Pour L13a (revue L11a) : libellés tronqués des puces et pastilles sans texte complet visible.
 - Décision de l'utilisateur (2026-11-24, D-18) : puce de filtre en deux boutons confirmée (libellé = modifier, croix = retirer).
 - ~~Pour L11a (revue correction 2 L10)~~ traité en L11a pour la mesure (`field.border-invalid`, `field.placeholder` sur `field.bg-readonly`, aucun échec) ; reste la lecture seule peu visible en encre sombre, à trancher avec l'utilisateur en L16.

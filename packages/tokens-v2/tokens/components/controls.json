@@ -424,6 +424,87 @@
     "track": {
       "$type": "color",
       "$value": "{color.bg.track}"
+    },
+    "fill-neutral": {
+      "$type": "color",
+      "$value": "{color.hue.gray.solid}",
+      "$description": "Part « à faire » d'une barre empilée : neutre, plus lisible que la piste."
+    },
+    "segment-gap": {
+      "$type": "dimension",
+      "$value": "{gap.hair}",
+      "$description": "Intervalle de surface entre deux parts d'une barre empilée."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Intervalle entre la barre, sa valeur lue et son libellé."
+    },
+    "label-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "value-text": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}"
+    },
+    "value-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "value-width": {
+      "$type": "dimension",
+      "$value": "{size.progress.value}"
+    },
+    "inline-track-width": {
+      "$type": "dimension",
+      "$value": "{size.progress.track}"
+    },
+    "legend-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "legend-swatch": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}"
+    },
+    "legend-radius": {
+      "$type": "dimension",
+      "$value": "{radius.xs}"
+    },
+    "legend-text": {
+      "$type": "typography",
+      "$value": "{text.caption}"
+    },
+    "legend-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    }
+  },
+  "ring": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.ring}"
+    },
+    "stroke": {
+      "$type": "dimension",
+      "$value": "{size.progress.lg}"
+    },
+    "track": {
+      "$type": "color",
+      "$value": "{color.bg.track}"
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.page-title}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
     }
   },
   "tabs": {
@@ -494,6 +575,18 @@
     "text": {
       "$type": "typography",
       "$value": "{text.marking}"
+    },
+    "detail-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.xl}"
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.page-x}"
     }
   },
   "icon": {

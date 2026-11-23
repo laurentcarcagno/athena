@@ -200,6 +200,16 @@
       },
       "$description": "Initiales d’avatar de 22 px (Board : 10 px, 600)."
     },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{core.font.size.11}",
+        "fontWeight": "{core.font.weight.400}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Légende d'un graphique (Main : 11 px, 400)."
+    },
     "caption-strong": {
       "$value": {
         "fontFamily": "{font.family.sans}",
@@ -405,6 +415,14 @@
         "$value": "{core.size.8}"
       }
     },
+    "ring": {
+      "$value": "{core.size.104}",
+      "$description": "Anneau de couverture (Traçabilité : 104 px)."
+    },
+    "toast": {
+      "$value": "{core.size.480}",
+      "$description": "Largeur maximale d'un toast."
+    },
     "progress": {
       "sm": {
         "$value": "{core.size.4}"
@@ -414,6 +432,14 @@
       },
       "lg": {
         "$value": "{core.size.10}"
+      },
+      "value": {
+        "$value": "{core.size.56}",
+        "$description": "Colonne de la valeur lue d'une jauge en ligne (Main : 56 px)."
+      },
+      "track": {
+        "$value": "{core.size.160}",
+        "$description": "Piste d'une jauge en ligne (Traçabilité : 160 px)."
       }
     },
     "rail": {

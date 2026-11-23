@@ -33,3 +33,27 @@ export { TextArea, TextField } from './TextField';
 export type { TextAreaProps, TextFieldProps } from './TextField';
 export { Tooltip } from './Tooltip';
 export type { TooltipProps } from './Tooltip';
+export { Gauge } from './Gauge';
+export type { GaugeProps, GaugeSize } from './Gauge';
+export { CoverageRing } from './CoverageRing';
+export type { CoverageRingProps } from './CoverageRing';
+export { StackedBar, StackedBarLegend } from './StackedBar';
+export type {
+  StackedBarLegendItem,
+  StackedBarLegendProps,
+  StackedBarPart,
+  StackedBarProps,
+} from './StackedBar';
+export { clampTo, percentOf, spokenValue, TONE_ICON } from './measure';
+export type { GaugeTone, MeasureTone } from './measure';
+export { MarkingBanner } from './MarkingBanner';
+export type { MarkingBannerProps } from './MarkingBanner';
+export {
+  TOAST_ACTION_TIMEOUT,
+  TOAST_MAX_VISIBLE,
+  TOAST_TIMEOUT,
+  ToastRegion,
+  createToastQueue,
+  showToast,
+} from './Toast';
+export type { ShowToastOptions, ToastData, ToastQueue, ToastRegionProps } from './Toast';

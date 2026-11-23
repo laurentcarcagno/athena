@@ -1,0 +1,136 @@
+/*
+ * Toast : surface inversée (encre en clair, papier en sombre), message et action. La région est posée en bas de la fenêtre, centrée,
+ * au-dessus de tout sauf des info-bulles. Aucune animation : le message est annoncé par la région vive, pas par un mouvement.
+ */
+
+.ath-toast-region {
+  position: fixed;
+  inset-block-end: var(--ath-toast-region-inset);
+  inset-inline: var(--ath-toast-region-inset);
+  z-index: var(--ath-toast-layer);
+  display: flex;
+  justify-content: center;
+  /* La région couvre la largeur de la fenêtre : seul le toast reçoit le pointeur, le reste de la page reste cliquable. */
+  pointer-events: none;
+}
+
+.ath-toast-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--ath-toast-region-gap);
+  inline-size: 100%;
+  max-inline-size: var(--ath-toast-max-width);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-toast-gap);
+  box-sizing: border-box;
+  padding: var(--ath-toast-padding-y) var(--ath-toast-padding-x);
+  border-radius: var(--ath-toast-radius);
+  outline: var(--ath-size-border) solid transparent;
+  background: var(--ath-toast-bg);
+  color: var(--ath-toast-fg);
+  font-family: var(--ath-toast-text-family);
+  font-size: var(--ath-toast-text-size);
+  font-weight: var(--ath-toast-text-weight);
+  letter-spacing: var(--ath-toast-text-letter-spacing);
+  line-height: var(--ath-toast-text-line-height);
+  pointer-events: auto;
+}
+
+.ath-toast[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-toast-focus);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-toast__content {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.ath-toast__message {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.ath-toast__action,
+.ath-toast__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ath-toast__action {
+  min-block-size: var(--ath-size-control-sm);
+  margin-inline-start: auto;
+  padding-inline: var(--ath-toast-action-padding-x);
+  border-radius: var(--ath-toast-action-radius);
+  background: var(--ath-toast-action-bg);
+  color: var(--ath-toast-action-fg);
+  font-family: var(--ath-toast-action-text-family);
+  font-size: var(--ath-toast-action-text-size);
+  font-weight: var(--ath-toast-action-text-weight);
+  letter-spacing: var(--ath-toast-action-text-letter-spacing);
+  line-height: var(--ath-toast-action-text-line-height);
+}
+
+.ath-toast__close {
+  min-block-size: var(--ath-size-control-sm);
+  min-inline-size: var(--ath-size-control-sm);
+  border-radius: var(--ath-toast-action-radius);
+}
+
+.ath-toast__action[data-hovered],
+.ath-toast__action[data-pressed],
+.ath-toast__close[data-hovered],
+.ath-toast__close[data-pressed] {
+  text-decoration: underline;
+}
+
+.ath-toast__action[data-focus-visible],
+.ath-toast__close[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-toast-focus);
+  outline-offset: var(--ath-focus-offset);
+}
+
+@media (pointer: coarse) {
+  .ath-toast__action,
+  .ath-toast__close {
+    min-block-size: var(--ath-size-target-min);
+  }
+
+  .ath-toast__close {
+    min-inline-size: var(--ath-size-target-min);
+  }
+}
+
+/* Couleurs forcées : le fond du toast disparaît, un contour le délimite et l'action porte le sien. */
+@media (forced-colors: active) {
+  .ath-toast {
+    outline-color: CanvasText;
+  }
+
+  .ath-toast__action {
+    outline: var(--ath-size-border) solid ButtonText;
+  }
+
+  .ath-toast__action[data-focus-visible],
+  .ath-toast__close[data-focus-visible],
+  .ath-toast[data-focus-visible] {
+    outline-color: Highlight;
+  }
+}

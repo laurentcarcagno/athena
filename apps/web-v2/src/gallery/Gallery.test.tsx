@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les neuf sections des composants de L10 et L11a, chacune nommée par son titre', () => {
+  it('montre les onze sections des composants de L10 à L11b, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(9);
+    expect(titles).toHaveLength(11);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -116,6 +116,76 @@ describe('galerie des jetons', () => {
     expect(within(section).queryByRole('button', { name: m.remove(m.state) })).toBeNull();
     await user.click(within(section).getByRole('button', { name: m.add }));
     expect(remove()).toBeTruthy();
+    // Le libellé modifie le filtre, la croix le retire : deux boutons, deux noms. La priorité se retire aussi.
+    expect(within(section).getByRole('button', { name: m.edit(m.priority) })).toBeTruthy();
+    await user.click(within(section).getByRole('button', { name: m.remove(m.priority) }));
+    expect(within(section).queryByRole('button', { name: m.edit(m.priority) })).toBeNull();
+  });
+
+  it('jauges, anneau et barres empilées : la valeur est écrite, le jugement aussi, chaque barre nomme ses parts', () => {
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.measures;
+    const section = screen.getByRole('region', { name: g.sections.measures });
+    const rules = within(section).getByRole('list', { name: m.rules });
+    const meters = within(rules).getAllByRole('meter');
+    expect(meters).toHaveLength(4);
+    for (const meter of meters) {
+      expect(meter.getAttribute('aria-valuetext')).toMatch(/\d+\s?%, \S/);
+      expect(meter.textContent).toMatch(/\d+\s?%/);
+    }
+    const ring = within(section).getByRole('meter', { name: m.ring });
+    expect(ring.getAttribute('aria-valuetext')).toContain(m.ringState);
+    expect(ring.textContent).toContain('87');
+    for (const label of [m.requirements, m.interfaces, m.tasks, m.tests, m.anomalies]) {
+      const bar = within(section).getByRole('img', { name: label });
+      const description = document.getElementById(bar.getAttribute('aria-describedby') ?? '');
+      for (const part of [m.done, m.doing, m.review, m.todo])
+        expect(description?.textContent, label).toContain(part);
+    }
+    const legend = within(section).getByRole('list', { name: m.legend });
+    expect(legend.querySelectorAll('li')).toHaveLength(4);
+  });
+
+  it('toast : l’action « Annuler » est un vrai bouton, appelle l’action et retire le toast', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.toast;
+    const section = screen.getByRole('region', { name: g.sections.toasts });
+    await user.click(within(section).getByRole('button', { name: m.trigger }));
+    const region = screen.getByRole('region', { name: m.region });
+    expect(within(region).getByText(m.message)).toBeTruthy();
+    expect(within(region).queryByRole('button', { name: m.close })).toBeNull();
+    await user.click(within(region).getByRole('button', { name: m.action }));
+    await waitFor(() => expect(screen.queryByText(m.message)).toBeNull());
+    expect(await screen.findByText(m.undone)).toBeTruthy();
+  });
+
+  it('toast persistant : il reste jusqu’à sa fermeture, qui a un bouton nommé', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.toast;
+    const section = screen.getByRole('region', { name: g.sections.toasts });
+    await user.click(within(section).getByRole('button', { name: m.persistentTrigger }));
+    const region = screen.getByRole('region', { name: m.region });
+    expect(within(region).getByText(m.persistent)).toBeTruthy();
+    await user.click(within(region).getByRole('button', { name: m.close }));
+    await waitFor(() => expect(screen.queryByText(m.persistent)).toBeNull());
+  });
+
+  it('marquage : le bandeau du haut est une note avec son détail, celui du bas est une copie masquée', () => {
+    mount();
+    const g = GALLERY_MESSAGES.fr;
+    const section = screen.getByRole('region', { name: g.sections.marking });
+    const top = within(section).getByRole('note');
+    expect(top.textContent).toContain(g.labels.markingText);
+    expect(top.textContent).toContain(g.labels.markingDetail);
+    const bottom = section.querySelector('.ath-marking--bottom');
+    expect(bottom?.getAttribute('aria-hidden')).toBe('true');
+    expect(bottom?.textContent).toBe(g.labels.markingText);
+    expect(section.querySelector('.gal__marking-band')).toBeNull();
   });
 
   it('densités des composants : le nombre et l’unité sont séparés par une espace insécable', () => {

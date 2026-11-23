@@ -11,7 +11,19 @@ import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 const SRC = import.meta.dirname;
 const read = (name: string) =>
   readFileSync(join(SRC, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const FILES = ['base', 'button', 'field', 'choice', 'tooltip', 'status', 'avatar', 'chip'];
+const FILES = [
+  'base',
+  'button',
+  'field',
+  'choice',
+  'tooltip',
+  'status',
+  'avatar',
+  'chip',
+  'gauge',
+  'toast',
+  'marking',
+];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');
 
@@ -36,7 +48,7 @@ function coarse(text: string): string {
 }
 
 describe('feuille de style', () => {
-  it('les huit fichiers sont importés par styles.css, dans l’ordre des dépendances', () => {
+  it('les onze fichiers sont importés par styles.css, dans l’ordre des dépendances', () => {
     const entry = readFileSync(join(SRC, 'styles.css'), 'utf8');
     const imports = [...entry.matchAll(/@import '\.\/styles\/([a-z-]+)\.css';/g)].map((m) => m[1]);
     expect(imports).toEqual(FILES);

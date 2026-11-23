@@ -322,20 +322,6 @@
   border-radius: var(--ath-radius-lg);
 }
 
-.gal__marking-band {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--ath-marking-banner-height);
-  background: var(--ath-marking-banner-bg);
-  color: var(--ath-marking-banner-fg);
-  font-family: var(--ath-marking-banner-text-family);
-  font-size: var(--ath-marking-banner-text-size);
-  font-weight: var(--ath-marking-banner-text-weight);
-  letter-spacing: var(--ath-marking-banner-text-letter-spacing);
-  text-transform: var(--ath-font-transform-label);
-}
-
 .gal__marking-body {
   margin: 0;
   padding: var(--ath-card-padding);
@@ -413,4 +399,89 @@
 .gal__group {
   display: grid;
   gap: var(--ath-page-gap);
+}
+
+.gal__stack--fill {
+  align-self: stretch;
+  align-items: stretch;
+}
+
+.gal__measure-list,
+.gal__trackers {
+  display: grid;
+  gap: var(--ath-gap-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gal__measure-sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-size-search), 1fr));
+  gap: var(--ath-gap-2xl);
+}
+
+.gal__measure-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-size-search), 1fr));
+  gap: var(--ath-gap-2xl);
+}
+
+.gal__sample--ring {
+  flex-direction: row;
+  align-items: center;
+}
+
+.gal__ring-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.gal__card-title {
+  margin: 0;
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.gal__kpi {
+  font-family: var(--ath-card-kpi-family);
+  font-size: var(--ath-card-kpi-size);
+  font-weight: var(--ath-card-kpi-weight);
+  letter-spacing: var(--ath-card-kpi-letter-spacing);
+  line-height: var(--ath-card-kpi-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.gal__tracker {
+  display: grid;
+  grid-template-columns: minmax(var(--ath-size-progress-track), 1fr) 3fr var(
+      --ath-size-progress-value
+    );
+  align-items: center;
+  gap: var(--ath-gap-xl);
+}
+
+.gal__sample--wide,
+.gal__sample--kpi {
+  align-items: stretch;
+}
+
+.gal__tracker > .gal__value {
+  text-align: end;
+}
+
+/* Seuil du jeton `breakpoint.narrow` (une variable CSS ne s'emploie pas dans @media). */
+@media (max-width: 820px) {
+  .gal__tracker {
+    grid-template-columns: minmax(0, 1fr) var(--ath-size-progress-value);
+  }
+
+  .gal__tracker > .ath-stack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

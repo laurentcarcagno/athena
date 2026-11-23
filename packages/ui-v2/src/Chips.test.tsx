@@ -163,6 +163,33 @@ describe('FilterChip', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
+  it('le bouton du libellé se nomme « modifier » quand l’appelant le dit, avec le libellé visible dedans', () => {
+    render(chip({ onPress: () => undefined, editLabel: 'Modifier le filtre État : En revue' }));
+    const edit = screen.getByRole('button', { name: 'Modifier le filtre État : En revue' });
+    expect(edit.textContent).toBe('État : En revue');
+    expect(edit.getAttribute('aria-label')).toContain(edit.textContent ?? '');
+  });
+
+  it('annonce le sélecteur qu’il ouvre : aria-haspopup et aria-expanded', () => {
+    const { rerender } = render(
+      chip({ onPress: () => undefined, popup: 'listbox', isExpanded: false }),
+    );
+    const edit = screen.getByRole('button', { name: 'État : En revue' });
+    expect(edit.getAttribute('aria-haspopup')).toBe('listbox');
+    expect(edit.getAttribute('aria-expanded')).toBe('false');
+    rerender(chip({ onPress: () => undefined, popup: 'listbox', isExpanded: true }));
+    expect(
+      screen.getByRole('button', { name: 'État : En revue' }).getAttribute('aria-expanded'),
+    ).toBe('true');
+  });
+
+  it('sans ces propriétés, aucun attribut de menu n’est posé', () => {
+    render(chip({ onPress: () => undefined }));
+    const edit = screen.getByRole('button', { name: 'État : En revue' });
+    expect(edit.hasAttribute('aria-haspopup')).toBe(false);
+    expect(edit.hasAttribute('aria-expanded')).toBe(false);
+  });
+
   it('au clavier : Tab atteint le libellé puis la croix, Entrée et Espace retirent', async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();

@@ -35,6 +35,11 @@ interface PillBase {
   label: string;
   /** Nombre affiché après le libellé (tickets dans ce statut), en chiffres tabulaires. */
   count?: number;
+  /**
+   * Ce que le nombre compte, pour un lecteur d'écran (« 12 tickets »). Sans lui le nombre est lu tel quel après le libellé, ce qui
+   * ne dit pas ce qu'il compte quand la pastille est seule dans un lien ou un bouton.
+   */
+  countLabel?: string;
   /** `filled` : aplat de la teinte (défaut). `dot` : point de la teinte, puis le libellé sur le fond de la page. */
   appearance?: 'filled' | 'dot';
   className?: string;
@@ -54,6 +59,7 @@ function Pill({
   tone,
   label,
   count,
+  countLabel,
   appearance = 'filled',
   className,
 }: PillBase & { tone: StatusTone | SemanticState }) {
@@ -68,7 +74,16 @@ function Pill({
     >
       {appearance === 'dot' ? <span className="ath-pill__dot" aria-hidden="true" /> : null}
       <span className="ath-pill__label">{label}</span>
-      {count !== undefined ? <span className="ath-pill__count">{count}</span> : null}
+      {count !== undefined ? (
+        countLabel ? (
+          <span className="ath-pill__count">
+            <span aria-hidden="true">{count}</span>
+            <span className="ath-visually-hidden">{countLabel}</span>
+          </span>
+        ) : (
+          <span className="ath-pill__count">{count}</span>
+        )
+      ) : null}
     </span>
   );
 }

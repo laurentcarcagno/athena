@@ -1,0 +1,289 @@
+/*
+ * Mesures : jauge linéaire, anneau de couverture, barre empilée et sa légende. Les teintes viennent des jetons `color.state.*` (plein)
+ * et `progress.*` ; aucune valeur n'est écrite. La teinte ne porte jamais seule le sens : la valeur est écrite, un pictogramme
+ * double le jugement, la légende nomme les parts. En couleurs forcées les fonds disparaissent, d'où le bloc en fin de fichier.
+ */
+
+/* Teinte d'une mesure : une propriété locale lue par la piste, le fil de l'anneau, la part et le carré de légende. */
+.ath-tone--neutral {
+  --tone: var(--ath-progress-fill-neutral);
+}
+
+.ath-tone--validated {
+  --tone: var(--ath-color-state-validated-solid);
+}
+
+.ath-tone--in-progress {
+  --tone: var(--ath-color-state-in-progress-solid);
+}
+
+.ath-tone--at-risk {
+  --tone: var(--ath-color-state-at-risk-solid);
+}
+
+.ath-tone--blocking {
+  --tone: var(--ath-color-state-blocking-solid);
+}
+
+.ath-tone--suspect {
+  --tone: var(--ath-color-state-suspect-solid);
+}
+
+/* Jauge linéaire. */
+.ath-gauge {
+  --gauge-height: var(--ath-progress-height);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--ath-progress-gap);
+  row-gap: var(--ath-progress-gap);
+  min-inline-size: 0;
+}
+
+.ath-gauge--sm {
+  --gauge-height: var(--ath-progress-height-sm);
+}
+
+.ath-gauge--lg {
+  --gauge-height: var(--ath-progress-height-lg);
+}
+
+.ath-gauge__label {
+  grid-column: 1;
+  grid-row: 1;
+  min-inline-size: 0;
+  color: var(--ath-progress-value-fg);
+  font-family: var(--ath-progress-label-text-family);
+  font-size: var(--ath-progress-label-text-size);
+  font-weight: var(--ath-progress-label-text-weight);
+  letter-spacing: var(--ath-progress-label-text-letter-spacing);
+  line-height: var(--ath-progress-label-text-line-height);
+}
+
+.ath-gauge__track {
+  display: block;
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  block-size: var(--gauge-height);
+  border-radius: var(--ath-progress-radius);
+  background: var(--ath-progress-track);
+  overflow: hidden;
+}
+
+.ath-gauge__fill {
+  display: block;
+  inline-size: var(--gauge-percent);
+  block-size: 100%;
+  border-radius: var(--ath-progress-radius);
+  background: var(--tone);
+}
+
+.ath-gauge__value {
+  display: inline-flex;
+  grid-column: 2;
+  grid-row: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ath-progress-legend-gap);
+  color: var(--ath-progress-value-fg);
+  font-family: var(--ath-progress-value-text-family);
+  font-size: var(--ath-progress-value-text-size);
+  font-weight: var(--ath-progress-value-text-weight);
+  letter-spacing: var(--ath-progress-value-text-letter-spacing);
+  line-height: var(--ath-progress-value-text-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  white-space: nowrap;
+}
+
+/*
+ * En ligne : libellé, piste de largeur fixe et valeur sur une même rangée, pour que les pistes d'une liste s'alignent. Quand la place
+ * manque, le libellé prend une rangée entière et la piste passe dessous avec sa valeur : pas de requête de média, la rangée se replie.
+ */
+.ath-gauge--inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ath-progress-gap);
+}
+
+.ath-gauge--inline .ath-gauge__label {
+  flex: 1 1 calc(var(--ath-progress-inline-track-width) * 2);
+}
+
+.ath-gauge--inline .ath-gauge__track {
+  flex: 0 1 var(--ath-progress-inline-track-width);
+}
+
+.ath-gauge--inline .ath-gauge__value {
+  flex: 0 0 var(--ath-progress-value-width);
+  margin-inline-start: auto;
+}
+
+/* Anneau de couverture : la taille et le trait viennent des jetons, le fil part du haut. */
+.ath-ring {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--ath-ring-size);
+  block-size: var(--ath-ring-size);
+}
+
+.ath-ring__svg {
+  grid-area: 1 / 1;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.ath-ring__track,
+.ath-ring__fill {
+  cx: 50%;
+  cy: 50%;
+  r: calc((var(--ath-ring-size) - var(--ath-ring-stroke)) / 2);
+  fill: none;
+  stroke-width: var(--ath-ring-stroke);
+}
+
+.ath-ring__track {
+  stroke: var(--ath-ring-track);
+}
+
+.ath-ring__fill {
+  stroke: var(--tone);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ath-ring__readout {
+  display: flex;
+  grid-area: 1 / 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ath-ring-gap);
+  color: var(--ath-ring-fg);
+}
+
+.ath-ring__value {
+  font-family: var(--ath-ring-text-family);
+  font-size: var(--ath-ring-text-size);
+  font-weight: var(--ath-ring-text-weight);
+  letter-spacing: var(--ath-ring-text-letter-spacing);
+  line-height: var(--ath-ring-text-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  white-space: nowrap;
+}
+
+/* Barre empilée : un intervalle de la surface sépare les parts, elles partagent la largeur au prorata de leur valeur. */
+.ath-stack {
+  display: block;
+  min-inline-size: 0;
+}
+
+.ath-stack__bar {
+  display: flex;
+  gap: var(--ath-progress-segment-gap);
+  block-size: var(--ath-progress-height-lg);
+  border-radius: var(--ath-progress-radius);
+  overflow: hidden;
+}
+
+.ath-stack__part {
+  flex-grow: var(--stack-share);
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-inline-size: 0;
+  background: var(--tone);
+}
+
+/* Légende : un carré de la teinte puis le nom de la part. */
+.ath-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-progress-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ath-progress-legend-fg);
+  font-family: var(--ath-progress-legend-text-family);
+  font-size: var(--ath-progress-legend-text-size);
+  font-weight: var(--ath-progress-legend-text-weight);
+  letter-spacing: var(--ath-progress-legend-text-letter-spacing);
+  line-height: var(--ath-progress-legend-text-line-height);
+}
+
+.ath-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-progress-legend-gap);
+}
+
+.ath-legend__swatch {
+  flex: none;
+  inline-size: var(--ath-progress-legend-swatch);
+  block-size: var(--ath-progress-legend-swatch);
+  border-radius: var(--ath-progress-legend-radius);
+  background: var(--tone);
+}
+
+/*
+ * Couleurs forcées : les fonds sont remplacés par la couleur de la page. La piste prend un contour, le plein une couleur du système
+ * (Highlight), les parts d'une barre empilée des couleurs du système distinctes, et le fil de l'anneau un trait du système. Le
+ * texte, le pictogramme et la légende font le reste.
+ */
+@media (forced-colors: active) {
+  .ath-gauge__track {
+    forced-color-adjust: none;
+    outline: var(--ath-size-border) solid CanvasText;
+    outline-offset: calc(-1 * var(--ath-size-border));
+    background: Canvas;
+  }
+
+  .ath-gauge__fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .ath-ring__track {
+    forced-color-adjust: none;
+    stroke: GrayText;
+  }
+
+  .ath-ring__fill {
+    forced-color-adjust: none;
+    stroke: Highlight;
+  }
+
+  .ath-stack__part,
+  .ath-legend__swatch {
+    forced-color-adjust: none;
+    background: GrayText;
+  }
+
+  .ath-stack__part.ath-tone--validated,
+  .ath-legend__swatch.ath-tone--validated {
+    background: Highlight;
+  }
+
+  .ath-stack__part.ath-tone--in-progress,
+  .ath-legend__swatch.ath-tone--in-progress {
+    background: LinkText;
+  }
+
+  .ath-stack__part.ath-tone--at-risk,
+  .ath-legend__swatch.ath-tone--at-risk {
+    background: VisitedText;
+  }
+
+  .ath-stack__part.ath-tone--blocking,
+  .ath-legend__swatch.ath-tone--blocking {
+    background: ActiveText;
+  }
+
+  .ath-stack__part.ath-tone--suspect,
+  .ath-legend__swatch.ath-tone--suspect {
+    background: CanvasText;
+  }
+}

@@ -32,19 +32,24 @@
   block-size: 100%;
   margin: 0;
   border: 0;
-  border-radius: var(--ath-chip-radius);
+  border-radius: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
 }
 
+/* Les deux boutons se touchent : chacun n'arrondit que son côté extérieur, celui de la pilule. */
 .ath-chip__body {
   padding-inline: var(--ath-chip-padding-x) var(--ath-chip-gap);
+  border-start-start-radius: var(--ath-chip-radius);
+  border-end-start-radius: var(--ath-chip-radius);
 }
 
 .ath-chip__remove {
   padding-inline: var(--ath-chip-gap) var(--ath-chip-padding-x);
+  border-start-end-radius: var(--ath-chip-radius);
+  border-end-end-radius: var(--ath-chip-radius);
 }
 
 .ath-chip__body[data-hovered],

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AddFilterChip,
   Avatar,
@@ -6,7 +6,9 @@ import {
   ButtonLink,
   Checkbox,
   Counter,
+  CoverageRing,
   FilterChip,
+  Gauge,
   ICON_NAMES,
   Icon,
   IconButton,
@@ -17,12 +19,19 @@ import {
   RadioGroup,
   Select,
   STATUS_TONES,
+  StackedBar,
+  StackedBarLegend,
   StatePill,
   StatusPill,
   Switch,
   TextArea,
   TextField,
+  ToastRegion,
   Tooltip,
+  createToastQueue,
+  showToast,
+  type GaugeTone,
+  type MeasureTone,
   type SelectOption,
 } from '@athena/ui-v2';
 import { resolved } from '@athena/tokens-v2';
@@ -196,10 +205,10 @@ function Pills({ m }: { m: Messages['pills'] }) {
         ))}
       </div>
       <div className="gal__row" role="group" aria-label={m.workflow}>
-        <StatusPill tone="gray" label={m.draft} count={34} />
-        <StatusPill tone="orange" label={m.review} count={66} />
-        <StatusPill tone="green" label={m.validated} count={255} />
-        <StatusPill tone="slate" label={m.obsolete} count={57} />
+        <StatusPill tone="gray" label={m.draft} count={34} countLabel={m.tickets(34)} />
+        <StatusPill tone="orange" label={m.review} count={66} countLabel={m.tickets(66)} />
+        <StatusPill tone="green" label={m.validated} count={255} countLabel={m.tickets(255)} />
+        <StatusPill tone="slate" label={m.obsolete} count={57} countLabel={m.tickets(57)} />
       </div>
     </div>
   );
@@ -242,7 +251,7 @@ function Counters({ m }: { m: Messages['counters'] }) {
 }
 
 function Chips({ m }: { m: Messages['chips'] }) {
-  const pool = [m.state, m.assignee];
+  const pool = [m.state, m.assignee, m.priority];
   const [active, setActive] = useState<string[]>(pool);
   const missing = pool.find((label) => !active.includes(label));
   return (
@@ -251,16 +260,12 @@ function Chips({ m }: { m: Messages['chips'] }) {
         <FilterChip
           key={label}
           label={label}
+          editLabel={m.edit(label)}
           removeLabel={m.remove(label)}
           onPress={() => undefined}
           onRemove={() => setActive((list) => list.filter((x) => x !== label))}
         />
       ))}
-      <FilterChip
-        label={m.priority}
-        removeLabel={m.remove(m.priority)}
-        onRemove={() => undefined}
-      />
       <AddFilterChip
         onPress={() => {
           if (missing) setActive((list) => [...list, missing]);
@@ -269,6 +274,148 @@ function Chips({ m }: { m: Messages['chips'] }) {
         {m.add}
       </AddFilterChip>
     </div>
+  );
+}
+
+/** Les parts de chaque tracker de la planche Main : validé, en cours, en revue, à faire. */
+const TRACKERS = [
+  ['requirements', [255, 58, 66, 33]],
+  ['interfaces', [46, 21, 12, 17]],
+  ['tasks', [131, 60, 14, 33]],
+  ['tests', [123, 57, 30, 91]],
+  ['anomalies', [40, 10, 2, 5]],
+] as const;
+
+const PART_TONES: readonly MeasureTone[] = ['validated', 'in-progress', 'at-risk', 'neutral'];
+
+function Measures({ m }: { m: Messages['measures'] }) {
+  const locale = useLocale();
+  const percent = (n: number) =>
+    new Intl.NumberFormat(locale, { style: 'percent' }).format(n / 100);
+  const rules: readonly [string, number, GaugeTone, string][] = [
+    [m.ruleVerified, 91, 'validated', m.stateOk],
+    [m.ruleRefines, 98, 'validated', m.stateOk],
+    [m.ruleFixes, 67, 'at-risk', m.stateRisk],
+    [m.ruleRid, 44, 'blocking', m.stateBlocking],
+  ];
+  const legend = [
+    { key: 'done', label: m.done },
+    { key: 'doing', label: m.doing },
+    { key: 'review', label: m.review },
+    { key: 'todo', label: m.todo },
+  ].map((item, index) => ({ ...item, tone: PART_TONES[index] ?? 'neutral' }));
+  return (
+    <div className="gal__stack gal__stack--fill">
+      <ul className="gal__measure-list" aria-label={m.rules}>
+        {rules.map(([label, value, state, stateLabel]) => (
+          <li key={label}>
+            <Gauge
+              layout="inline"
+              label={label}
+              value={value}
+              valueText={percent(value)}
+              state={state}
+              stateLabel={stateLabel}
+            />
+          </li>
+        ))}
+      </ul>
+      <div className="gal__measure-sizes" role="group" aria-label={m.sizes}>
+        {(
+          [
+            ['sm', m.sizeSmall],
+            ['md', m.sizeMedium],
+            ['lg', m.sizeLarge],
+          ] as const
+        ).map(([size, label]) => (
+          <Gauge key={size} size={size} label={label} value={67} valueText={percent(67)} />
+        ))}
+      </div>
+      <div className="gal__measure-cards">
+        <div className="gal__sample gal__sample--kpi">
+          <h3 className="gal__card-title">{m.kpi}</h3>
+          <span className="gal__kpi">{percent(87)}</span>
+          <Gauge
+            size="sm"
+            label={m.kpi}
+            showLabel={false}
+            showValue={false}
+            value={87}
+            valueText={percent(87)}
+            state="at-risk"
+            stateLabel={m.ringState}
+          />
+          <span className="gal__value">{m.kpiGoal}</span>
+        </div>
+        <div className="gal__sample gal__sample--ring">
+          <CoverageRing
+            label={m.ring}
+            value={87}
+            valueText={percent(87)}
+            state="at-risk"
+            stateLabel={m.ringState}
+          />
+          <div className="gal__ring-text">
+            <h3 className="gal__card-title">{m.ring}</h3>
+            <span className="gal__value">{m.ringState}</span>
+            <span className="gal__value">{m.ringGoal}</span>
+          </div>
+        </div>
+      </div>
+      <div className="gal__sample gal__sample--wide">
+        <h3 className="gal__card-title">{m.trackers}</h3>
+        <ul className="gal__trackers">
+          {TRACKERS.map(([key, values]) => {
+            const label = m[key];
+            const total = values.reduce((sum, n) => sum + n, 0);
+            return (
+              <li className="gal__tracker" key={key}>
+                <span>{label}</span>
+                <StackedBar
+                  label={label}
+                  parts={legend.map((item, index) => ({
+                    key: item.key,
+                    label: item.label,
+                    value: values[index] ?? 0,
+                    tone: item.tone,
+                  }))}
+                />
+                <span className="gal__value">{total}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <StackedBarLegend items={legend} label={m.legend} />
+      </div>
+    </div>
+  );
+}
+
+function Toasts({ m }: { m: Messages['toast'] }) {
+  const queue = useMemo(() => createToastQueue(), []);
+  return (
+    <>
+      <div className="gal__row">
+        <Button
+          onPress={() =>
+            showToast(queue, {
+              message: m.message,
+              actionLabel: m.action,
+              onAction: () => showToast(queue, { message: m.undone }),
+            })
+          }
+        >
+          {m.trigger}
+        </Button>
+        <Button
+          variant="ghost"
+          onPress={() => showToast(queue, { message: m.persistent }, { persistent: true })}
+        >
+          {m.persistentTrigger}
+        </Button>
+      </div>
+      <ToastRegion queue={queue} label={m.region} closeLabel={m.close} />
+    </>
   );
 }
 
@@ -296,7 +443,7 @@ function DensitySample({ m, row }: { m: Messages; row: string }) {
   );
 }
 
-/** Les composants de L10 et L11a, une section par famille, puis les deux densités côte à côte. */
+/** Les composants de L10, L11a et L11b, une section par famille, puis les deux densités côte à côte. */
 export function ComponentsSections({ g }: { g: GalleryMessages }) {
   const t = useT();
   const locale = useLocale();
@@ -327,6 +474,12 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-chips" title={m.sections.chips} note={m.notes.chips}>
         <Chips m={m.chips} />
+      </Section>
+      <Section id="gal-components-measures" title={m.sections.measures} note={m.notes.measures}>
+        <Measures m={m.measures} />
+      </Section>
+      <Section id="gal-components-toasts" title={m.sections.toasts} note={m.notes.toasts}>
+        <Toasts m={m.toast} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

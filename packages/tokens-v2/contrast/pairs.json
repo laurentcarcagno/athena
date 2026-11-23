@@ -163,6 +163,22 @@
     { "kind": "text", "fg": "marking-banner.fg", "on": ["marking-banner.bg"] },
     {
       "kind": "text",
+      "fg": "progress.value-fg",
+      "on": ["color.bg.surface", "card.bg", "color.bg.canvas"]
+    },
+    {
+      "kind": "text",
+      "fg": "progress.legend-fg",
+      "on": ["color.bg.surface", "card.bg", "color.bg.canvas"]
+    },
+    { "kind": "text", "fg": "ring.fg", "on": ["color.bg.surface", "card.bg"] },
+    {
+      "kind": "ui",
+      "fg": "progress.fill-neutral",
+      "on": ["color.bg.surface", "progress.track", "card.bg"]
+    },
+    {
+      "kind": "text",
       "fg": "rail.item-fg",
       "on": ["rail.bg", "rail.item-bg-hover", "rail.item-bg-active"]
     },
@@ -209,7 +225,9 @@
         "color.bg.surface",
         "listbox.bg",
         "listbox.option-bg-hover",
-        "listbox.option-bg-selected"
+        "listbox.option-bg-selected",
+        "chip.bg",
+        "chip.bg-hover"
       ]
     },
     { "kind": "ui", "fg": "color.focus.ring-inverse", "on": ["color.inverse.bg"] },
@@ -233,7 +251,7 @@
     {
       "kind": "ui",
       "fg": "color.state.{s}.solid",
-      "on": ["color.bg.surface", "color.bg.track", "progress.track"],
+      "on": ["color.bg.surface", "color.bg.track", "progress.track", "ring.track"],
       "for": { "s": ["validated", "in-progress", "at-risk", "blocking", "suspect"] }
     },
     {

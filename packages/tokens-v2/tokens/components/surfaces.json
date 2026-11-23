@@ -284,6 +284,30 @@
       "$type": "color",
       "$value": "{color.inverse.control-fg}"
     },
+    "action-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "action-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "action-text": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}"
+    },
+    "max-width": {
+      "$type": "dimension",
+      "$value": "{size.toast}"
+    },
+    "region-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "region-inset": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}"
+    },
     "layer": {
       "$type": "number",
       "$value": "{layer.toast}"

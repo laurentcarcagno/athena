@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Button } from '@athena/ui-v2';
+import { Button, MarkingBanner } from '@athena/ui-v2';
 import { cssVar, resolved, type TokenName } from '@athena/tokens-v2';
 import { useLocale, useT } from '../i18n';
 import { LOCALES, MODE_SETTINGS, isLocale, isModeSetting, isTheme } from '../preferences/model';
@@ -366,9 +366,9 @@ export default function Gallery() {
 
       <Section id="gal-marking" title={g.sections.marking} note={g.notes.marking}>
         <div className="gal__marking">
-          <div className="gal__marking-band">{g.labels.markingText}</div>
+          <MarkingBanner detail={g.labels.markingDetail}>{g.labels.markingText}</MarkingBanner>
           <p className="gal__marking-body">{g.labels.markingBody}</p>
-          <div className="gal__marking-band">{g.labels.markingText}</div>
+          <MarkingBanner edge="bottom">{g.labels.markingText}</MarkingBanner>
         </div>
       </Section>
 

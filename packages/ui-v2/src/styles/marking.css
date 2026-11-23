@@ -1,0 +1,43 @@
+/*
+ * Bandeau de marquage : rouge identique dans les deux modes, texte du marquage affiché tel que l'instance le décide. Il est imprimé
+ * avec ses couleurs, et en couleurs forcées un contour remplace le fond.
+ */
+
+.ath-marking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ath-marking-banner-gap);
+  box-sizing: border-box;
+  min-block-size: var(--ath-marking-banner-height);
+  padding-inline: var(--ath-marking-banner-padding-x);
+  background: var(--ath-marking-banner-bg);
+  color: var(--ath-marking-banner-fg);
+  text-align: center;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.ath-marking__text {
+  text-transform: var(--ath-font-transform-label);
+  font-family: var(--ath-marking-banner-text-family);
+  font-size: var(--ath-marking-banner-text-size);
+  font-weight: var(--ath-marking-banner-text-weight);
+  letter-spacing: var(--ath-marking-banner-text-letter-spacing);
+  line-height: var(--ath-marking-banner-text-line-height);
+}
+
+.ath-marking__detail {
+  font-family: var(--ath-marking-banner-detail-text-family);
+  font-size: var(--ath-marking-banner-detail-text-size);
+  font-weight: var(--ath-marking-banner-detail-text-weight);
+  letter-spacing: var(--ath-marking-banner-detail-text-letter-spacing);
+  line-height: var(--ath-marking-banner-detail-text-line-height);
+}
+
+@media (forced-colors: active) {
+  .ath-marking {
+    border-block: var(--ath-size-border) solid CanvasText;
+  }
+}
