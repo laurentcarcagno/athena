@@ -133,7 +133,7 @@ Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
 - **Critères** : le test d'inventaire est vert sans exception.
 - **Skills** : IA.
 
-#### L04 [ ] Parcours et contrat d'URL
+#### L04 [x] Parcours et contrat d'URL
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : fixer les parcours par profil et le contrat d'URL.
 - **Livrables** :
