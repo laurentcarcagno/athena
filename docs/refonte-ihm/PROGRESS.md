@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L10 : Composants, actions et saisie (commit SHA_A_REMPLIR)
+## L10 : Composants, actions et saisie (commit 6c85ebc)
 - Fait (détail et justifications : D-17 de `docs/ui-v2/decisions.md`) :
   - **jetons** (`packages/tokens-v2`) : bouton danger (`red.650` dérivé, `solid-hover` et `solid-active` des états bloquants ; en clair le contraste élevé prend `red.750`, `800`, `900` pour tenir 7:1), `size.icon.lg`, `size.icon-stroke`, `size.switch.*`, `layer.popover`, jetons de composant `icon`, `logo`, `choice`, `switch`, `select`, `tooltip`, `listbox` et compléments de `field` ; 19 paires et 2 exemptions dans `contrast/pairs.json`. `check-contrast` : 1 228 mesures, aucun échec ;
   - **`packages/ui-v2`** (nouveau, `@athena/ui-v2`, React Aria Components 1.22.1, Apache-2.0) : `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`, `Tooltip` avec raccourci, `Icon` (43 tracés locaux, grille de 24, trait par jeton), `Logo` (`currentColor`), `TextField`, `TextArea`, `Select`, `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`. 81 tests (axe sans contraste, clavier, étiquettes, erreurs, états `data-*`, 44 px, densités, garde d'import, CSP) ; README ; `turbo.json` avec les jetons dans le hachage ;
