@@ -63,6 +63,7 @@ Les écrans sans planche, une cinquantaine, sont dérivés des **motifs** des 10
 8. **Conformité visuelle** :
    - le lot dépose dans `docs/refonte-ihm/captures/Lnn/` ses captures en clair et en sombre (1440×940, plus 390 px pour les écrans mobiles), produites par `pnpm --filter @athena/web-v2 captures` ;
    - le relecteur les compare aux PNG des planches (`docs/refonte-ihm/maquettes/`) ou au motif de référence.
+   - seules les captures relues par l'agent sont versionnées ; les autres sont produites à la demande (règle du 2026-11-24).
 9. **e2e** : chaque lot d'écran ajoute les specs Playwright de ses parcours dans `e2e/tests-v2/`. Il note dans PROGRESS.md quels tests de l'ancienne suite il remplace.
 10. **Inventaire** : chaque lot d'écran met à jour la colonne « Implémenté » de `docs/ui-v2/inventaire.md` pour les opérations qu'il expose.
 11. **Interdits** (prompt § 1.3) : ne jamais ouvrir les fichiers de l'ancienne interface. Une règle métier qui n'y existe que là est notée dans `docs/ui-v2/regles-metier-extraites.md`.

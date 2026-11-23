@@ -1,4 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -91,6 +92,18 @@ describe('indépendance de @athena/ui-v2', () => {
         specifiersOf(readFileSync(file, 'utf8')).includes('@athena/tokens-v2/timing'),
       ),
     ).toBe(true);
+  });
+
+  it('`react-aria` est exactement la version dont dépend `react-aria-components` (une seule copie dans le paquet)', () => {
+    const require = createRequire(import.meta.url);
+    const own = JSON.parse(readFileSync(join(PACKAGE, 'package.json'), 'utf8')) as {
+      dependencies: Record<string, string>;
+    };
+    const components = JSON.parse(
+      readFileSync(require.resolve('react-aria-components/package.json'), 'utf8'),
+    ) as { version: string; dependencies: Record<string, string> };
+    expect(own.dependencies['react-aria-components']).toBe(components.version);
+    expect(own.dependencies['react-aria']).toBe(components.dependencies['react-aria']);
   });
 
   it('le paquet ne déclare aucune de ces dépendances', () => {

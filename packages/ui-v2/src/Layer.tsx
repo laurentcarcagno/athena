@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Overlay, UNSAFE_PortalProvider, mergeProps, useDialog, useOverlay } from 'react-aria';
 import { ariaHideOutside } from 'react-aria/private/overlays/ariaHideOutside';
 import { cx } from './cx';
@@ -73,6 +81,20 @@ function useScrollLock(): void {
   }, []);
 }
 
+/**
+ * `F6` mène du panneau à la région des toasts (`data-react-aria-top-layer`, qui reste visible aux lecteurs d'écran) : le piège de
+ * focus ne laisse pas `Tab` l'atteindre, et un message avec une action (« Annuler ») doit rester utilisable.
+ */
+function goToToasts(event: KeyboardEvent<HTMLElement>): void {
+  if (event.key !== 'F6') return;
+  const target = document.querySelector<HTMLElement>(
+    '[data-react-aria-top-layer] [tabindex], [data-react-aria-top-layer] button',
+  );
+  if (!target) return;
+  event.preventDefault();
+  target.focus();
+}
+
 function LayerBody({
   variant,
   onClose,
@@ -120,7 +142,7 @@ function LayerBody({
           visibles aux lecteurs d'écran et leur appui n'est pas pris pour un appui à l'extérieur. */}
       <UNSAFE_PortalProvider getContainer={() => layerRef.current}>
         <div
-          {...mergeProps(overlayProps, dialogProps, panelProps ?? {})}
+          {...mergeProps(overlayProps, dialogProps, panelProps ?? {}, { onKeyDown: goToToasts })}
           ref={attachPanel}
           aria-modal="true"
           className={panelClassName}

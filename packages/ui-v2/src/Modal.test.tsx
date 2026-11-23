@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,6 +6,7 @@ import { Button } from './Button';
 import { MenuButton } from './Menu';
 import { Modal, type ModalProps } from './Modal';
 import { Select } from './Select';
+import { ToastRegion, createToastQueue, showToast } from './Toast';
 import { violationsOf } from './test-utils';
 
 type Overrides = Pick<ModalProps, 'size' | 'placement' | 'role' | 'isDismissable'> & {
@@ -143,6 +144,17 @@ describe('Modal', () => {
     expect(scrim.classList.contains('ath-layer')).toBe(true);
     await user.click(scrim);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('un appui sur le voile ne prend pas le focus : le panneau garde `Échap`', async () => {
+    const user = userEvent.setup();
+    render(<Example isDismissable={false} />);
+    const dialog = await openIt(user);
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    // `fireEvent.mouseDown` n'atteint pas le voile (React Aria intercepte l'événement sous jsdom) : user-event applique, lui,
+    // l'action par défaut de l'appui, qui déplace le focus sauf si `mousedown` est annulé.
+    await user.pointer({ keys: '[MouseLeft>]', target: dialog.parentElement as HTMLElement });
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
   it('`isDismissable` à faux : le voile ne ferme pas, Échap ferme encore', async () => {
@@ -382,6 +394,62 @@ describe('Modal, ce qui s’ouvre depuis la modale', () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Supprimer' })),
     );
+  });
+});
+
+describe('Modal, toasts', () => {
+  it('un toast émis pendant que la modale est ouverte reste lisible (région « top layer »), hors du masque', async () => {
+    const queue = createToastQueue();
+    render(
+      <>
+        <ToastRegion queue={queue} label="Notifications" closeLabel="Fermer le message" />
+        <Modal label="Réglages" isOpen onOpenChange={() => undefined}>
+          <Button>Enregistrer</Button>
+        </Modal>
+      </>,
+    );
+    await screen.findByRole('dialog');
+    act(() => {
+      showToast(queue, {
+        message: 'Ticket créé',
+        actionLabel: 'Annuler',
+        onAction: () => undefined,
+      });
+    });
+    const region = await screen.findByRole('region', { name: 'Notifications' });
+    expect(region.getAttribute('data-react-aria-top-layer')).not.toBeNull();
+    expect(region.closest('[aria-hidden="true"]')).toBeNull();
+    expect(within(region).getByRole('alert').textContent).toContain('Ticket créé');
+    expect(within(region).getByRole('button', { name: 'Annuler' })).toBeTruthy();
+    // Le reste de la page, lui, est bien masqué.
+    expect(document.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThan(0);
+  });
+
+  it('atteignable au clavier : F6 (point de repère) mène du panneau au toast, que le piège de focus laisse faire', async () => {
+    const user = userEvent.setup();
+    const queue = createToastQueue();
+    render(
+      <>
+        <ToastRegion queue={queue} label="Notifications" closeLabel="Fermer le message" />
+        <Modal label="Réglages" isOpen onOpenChange={() => undefined}>
+          <Button>Enregistrer</Button>
+        </Modal>
+      </>,
+    );
+    await screen.findByRole('dialog');
+    act(() => {
+      showToast(queue, {
+        message: 'Ticket créé',
+        actionLabel: 'Annuler',
+        onAction: () => undefined,
+      });
+    });
+    const region = await screen.findByRole('region', { name: 'Notifications' });
+    await user.keyboard('{F6}');
+    await waitFor(() => expect(region.contains(document.activeElement)).toBe(true));
+    // Le piège de focus ne ramène pas le focus au panneau.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(region.contains(document.activeElement)).toBe(true);
   });
 });
 

@@ -14,20 +14,29 @@ Gabarit d'entrée :
 
 ---
 
+## L12b, correction : revue L12b (commit voir `git log`)
+- Fait (détail : D-22 mis à jour) :
+  - **1** bande découverte de la largeur de la barre au bord droit du voile et du tiroir : `scrollbar-gutter: stable` retiré de `modal.css` (page bloquée par `overflow: hidden` seul). Mesuré dans Chromium : voile de 1440 px pour une fenêtre de 1440 px ; captures claire et sombre refaites et relues (plus de bande) ; la page se décale d'une largeur de barre derrière le voile (accepté) ;
+  - **2** toasts : test d'un toast émis pendant une modale (région `data-react-aria-top-layer` non masquée, bouton « Annuler » présent). Constat : `Tab` ne l'atteint pas (piège de focus) ; ajout de `F6` depuis le panneau vers la région des toasts (`Layer.tsx`), testé. D-22 et ce journal corrigés (ils disaient l'inverse) ;
+  - **3** `guard.test.ts` : `react-aria` et `react-aria-components` à la version exacte attendue ;
+  - **4** test du `mousedown` du voile : `fireEvent.mouseDown` n'atteint pas le voile sous jsdom (aucun écouteur, même natif, n'est appelé : React Aria intercepte l'événement, cause non cherchée) ; le test passe donc par `user.pointer` (le focus reste dans le panneau) et échoue sans le gestionnaire (mutation vérifiée) ;
+  - **5** captures de `docs/refonte-ihm/captures/L12b/` réduites aux six relues : `modale-alerte-encre-light-1440`, `modale-liste-encre-light-1440`, `tiroir-encre-dark-1440` (après correction), `fil-ariane-menu-encre-light-1440`, `fil-ariane-menu-encre-dark-390`, `barre-de-vues-encre-light-1440`.
+- Reste : essai VoiceOver iOS et NVDA ; `F6` non essayé dans Chromium ; ton de « + Vue » face à la planche Tracker (L15c, reporté).
+
 ## L12b : Fil d'Ariane, tiroir, modale, barre de vues (commit voir `git log`)
 - Fait (détail : D-22 de `docs/ui-v2/decisions.md`) :
   - **jetons** (`tokens-v2`) : `breadcrumb.*`, `drawer.*`, `dialog.*`, `size.dialog-sm`, `size.dialog-offset`, 8 paires de contraste ;
   - **composants** (`ui-v2`) : `Breadcrumbs` (sélecteur de frères), `Modal` (titrée, `alertdialog`, nue), `Drawer` (480 à 720, poignée), `ViewBar`, prop `trailing` de `Tabs`, `Layer` (focus piégé puis restitué, `Échap`, voile, **reste de la page masqué par `ariaHideOutside`**, défilement bloqué par attribut, aucune balise `<style>`), `MenuShell` extrait de `MenuButton` ; dépendance directe `react-aria` 3.53.1 (garde mise à jour) ;
   - **tests** : modale, tiroir, fil d'Ariane, barre de vues, feuilles, CSP (aucune brique modale de React Aria qui bloque le défilement) ; 4 sections de galerie FR et EN (19 sections de composants) et leurs tests ;
-  - **vérifié dans Chromium** (script ad hoc non versionné) : voir D-22. Captures `docs/refonte-ihm/captures/L12b/` (encre clair et sombre, encre-contraste clair, 1440 et 390 ; `forces-*` en couleurs forcées). Relues : modale avec liste ouverte (clair), tiroir large (sombre), modale forcée sombre, tiroir 390, tiroir forcé clair, palette sombre, fil d'Ariane et alerte à 390. Les autres ne l'ont pas été.
+  - **vérifié dans Chromium** (script ad hoc non versionné) : voir D-22. Captures `docs/refonte-ihm/captures/L12b/` : seules les six relues sont conservées (voir la correction).
 - Défauts trouvés et corrigés pendant le lot : bornes du tiroir jamais mesurées (panneau pas encore attaché) ; listes et menus ouverts dans une modale masqués par `ariaHideOutside` (portails dans la couche) ; `Échap` perdu après un appui sur le voile d'une alerte (Chromium).
 - Écarts au plan : aucun. `PLAN.md` laissé non coché (consigne de l'appelant).
 - Non fait / à vérifier :
   - essai VoiceOver iOS et NVDA (modale, tiroir, listes et menus de L12a) : impossible ici ;
   - le `preventDefault` du `mousedown` sur le voile (`Layer.tsx`) n'a pas de test jsdom (le gestionnaire n'y est pas appelé par un événement synthétique, cause non cherchée) : il est vérifié dans Chromium seulement (`Échap` après un appui sur le voile d'une alerte) ;
   - `ariaHideOutside` est importé d'un chemin privé de `react-aria` (version figée) ; `aria-hidden` sans `inert` ;
-  - toasts émis pendant qu'une couche est ouverte : masqués aux lecteurs d'écran (`keepVisible`) ;
-  - bande vide laissée par `scrollbar-gutter: stable` à droite du voile ; voile translucide en couleurs forcées (la bordure du panneau le distingue) ;
+  - toasts : non masqués (voir la correction ci-dessus) ;
+  - voile translucide en couleurs forcées (la bordure du panneau le distingue) ;
   - choix à confirmer : tiroir modal seulement (le tiroir fixé de la planche Tracker est une composition d'écran) ; fil d'Ariane sans repli des segments intermédiaires ; barre de vues = onglets et « + Vue ».
 - Pièges : un heredoc Bash avec apostrophes casse (utiliser Write) ; un `\b` dans une chaîne Python non brute devient un retour arrière ; jsdom n'a pas `PointerEvent` (`useMove` lit la souris, sur `window`) ; un enfant monté avant l'attache du ref du parent ne voit pas `ref.current`.
 
@@ -244,6 +253,8 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue L12b) : bouton « + Vue » au même ton discret que les onglets inactifs (planche Tracker) ; taille de cible du chevron du fil d'Ariane au pointeur fin (WCAG 2.5.8, 24 px).
+- Règle des captures (orchestrateur, 2026-11-24) : ne versionner que les captures relues par l'agent ; les autres se produisent à la demande.
 - Pour la reprise avant L16 (revue correction L12a) : remonter le commentaire de `assertNoDangerChoice` au-dessus de celui de `MenuButton` ; interdire `tone: 'danger'` en mode choix par le type plutôt que par une exception au rendu ; refaire les captures en couleurs forcées (onglets, bascule, navigation) et tester l'anneau de la navigation de section.
 - Pour la reprise avant L16 (revue L12a) : bascule du `Select` (un appui sur le bouton ouvert le referme puis le rouvre) ; compteur des onglets au même poids que le libellé et « · plugin » à la taille du libellé en teinte atténuée (planche Ticket) ; `aria-haspopup` posé par `Popover` sur son déclencheur ; test du nom calculé de `menuLabel` ; vérifier en couleurs forcées une entrée de menu à raccourci au focus.
 - Pour la reprise avant L16 (revue L11c) : test de bundle qui refuse la table `resolved` (`--ath-`) dans le JS d'une entrée de production (`apps/web-v2/src/preferences/model.ts` importe la racine de tokens-v2) ; `Object.freeze` sur `TIMING` ; test de l'intervalle entre parts en couleurs forcées ; espaces insécables autour des guillemets français dans les textes (toast coupé à 390 px).

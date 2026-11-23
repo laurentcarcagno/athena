@@ -4,10 +4,13 @@
  * immédiate. La couche (voile et panneau) est un seul empilement : une modale ouverte depuis un tiroir passe au-dessus de lui.
  */
 
-/* Page bloquée tant qu'une couche est ouverte : l'attribut est posé par `Layer.tsx`, aucun style n'est écrit en JavaScript. */
+/*
+ * Page bloquée tant qu'une couche est ouverte : l'attribut est posé par `Layer.tsx`, aucun style n'est écrit en JavaScript. La place
+ * de la barre de défilement n'est pas réservée (`scrollbar-gutter: stable` laissait une bande découverte, hors du voile, au bord
+ * droit) : la barre disparaît, le voile couvre toute la fenêtre et la page se décale d'une largeur de barre derrière lui.
+ */
 :root[data-ath-scroll-locked] {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
 .ath-layer {
