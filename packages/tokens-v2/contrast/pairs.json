@@ -227,7 +227,14 @@
         "listbox.option-bg-hover",
         "listbox.option-bg-selected",
         "chip.bg",
-        "chip.bg-hover"
+        "chip.bg-hover",
+        "popover.bg",
+        "menu.item-bg-hover",
+        "menu.item-bg-selected",
+        "toggle.bg-selected",
+        "tabs.bg-hover",
+        "section-nav.item-bg-hover",
+        "section-nav.item-bg-active"
       ]
     },
     { "kind": "ui", "fg": "color.focus.ring-inverse", "on": ["color.inverse.bg"] },
@@ -430,11 +437,67 @@
       "kind": "ui",
       "fg": "logo.fg",
       "on": ["color.bg.surface", "color.bg.canvas", "rail.bg", "topbar.bg"]
+    },
+    { "kind": "text", "fg": "popover.fg", "on": ["popover.bg"] },
+    {
+      "kind": "text",
+      "fg": "menu.item-fg",
+      "on": ["popover.bg", "menu.item-bg-hover", "menu.item-bg-selected"]
+    },
+    { "kind": "text", "fg": "menu.item-fg-danger", "on": ["popover.bg", "menu.item-bg-hover"] },
+    {
+      "kind": "text",
+      "fg": "menu.item-desc-fg",
+      "on": ["popover.bg", "menu.item-bg-hover", "menu.item-bg-selected"]
+    },
+    { "kind": "text", "fg": "menu.heading-fg", "on": ["popover.bg"] },
+    {
+      "kind": "ui",
+      "fg": "menu.check",
+      "on": ["popover.bg", "menu.item-bg-hover", "menu.item-bg-selected"]
+    },
+    { "kind": "separator", "fg": "menu.separator", "on": ["popover.bg"] },
+    {
+      "kind": "edge",
+      "fg": "popover.border",
+      "on": ["popover.bg", "color.bg.surface", "color.bg.canvas"]
+    },
+    { "kind": "edge", "fg": "tabs.border", "on": ["color.bg.surface", "color.bg.canvas"] },
+    {
+      "kind": "text",
+      "fg": "tabs.plugin-fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "tabs.bg-hover"]
+    },
+    { "kind": "text", "fg": "toggle.fg-selected", "on": ["toggle.bg-selected"] },
+    {
+      "kind": "ui",
+      "fg": "toggle.border-selected",
+      "on": ["color.bg.surface", "color.bg.canvas", "toggle.bg-selected"]
+    },
+    {
+      "kind": "text",
+      "fg": "section-nav.item-fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "section-nav.item-bg-hover"]
+    },
+    {
+      "kind": "text",
+      "fg": "section-nav.item-fg-active",
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "section-nav.item-bg-active",
+        "section-nav.item-bg-hover"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "section-nav.group-label-fg",
+      "on": ["color.bg.surface", "color.bg.canvas"]
     }
   ],
   "exempt": [
     {
-      "tokens": ["color.text.disabled", "button.disabled.fg"],
+      "tokens": ["color.text.disabled", "button.disabled.fg", "menu.item-fg-disabled"],
       "reason": "Texte d'un contrôle inactif : exempté par WCAG 1.4.3 et 1.4.6."
     },
     {

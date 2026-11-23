@@ -527,6 +527,61 @@
     "text": {
       "$type": "typography",
       "$value": "{text.control}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.default}",
+      "$description": "Filet sous la rangée d’onglets : l’onglet actif y pose son trait."
+    },
+    "bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}",
+      "$description": "Survol d’un onglet."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.hair}",
+      "$description": "Entre deux onglets."
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "padding-x-sm": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Onglets de petite taille (relations d’un tiroir)."
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.control.lg}"
+    },
+    "height-sm": {
+      "$type": "dimension",
+      "$value": "{size.control.md}"
+    },
+    "text-sm": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}"
+    },
+    "count-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Entre le libellé et le compteur."
+    },
+    "plugin-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Mention d’origine d’un onglet de plugin (« Équipement · plugin »)."
+    },
+    "plugin-text": {
+      "$type": "typography",
+      "$value": "{text.caption}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}",
+      "$description": "Angles supérieurs du fond de survol d’un onglet."
     }
   },
   "timer": {
@@ -743,6 +798,22 @@
     "box-padding-y": {
       "$type": "dimension",
       "$value": "{inset.badge-y}"
+    }
+  },
+  "toggle": {
+    "bg-selected": {
+      "$type": "color",
+      "$value": "{color.bg.selected}",
+      "$description": "Bouton à bascule enfoncé : fond."
+    },
+    "fg-selected": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "border-selected": {
+      "$type": "color",
+      "$value": "{color.action.bg}",
+      "$description": "Bouton à bascule enfoncé : contour d’encre. La planche ne distingue l’état que par un fond à peine plus foncé (1,1:1) : WCAG 1.4.11 exige 3:1 entre l’état enfoncé et l’état au repos."
     }
   }
 }

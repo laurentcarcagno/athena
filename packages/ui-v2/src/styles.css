@@ -10,3 +10,8 @@
 @import './styles/gauge.css';
 @import './styles/toast.css';
 @import './styles/marking.css';
+@import './styles/popover.css';
+@import './styles/menu.css';
+@import './styles/tabs.css';
+@import './styles/toggle.css';
+@import './styles/section-nav.css';

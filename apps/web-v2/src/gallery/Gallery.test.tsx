@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les onze sections des composants de L10 à L11b, chacune nommée par son titre', () => {
+  it('montre les quinze sections des composants de L10 à L12a, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(11);
+    expect(titles).toHaveLength(15);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -190,6 +190,100 @@ describe('galerie des jetons', () => {
     expect(within(region).getByText(m.persistent)).toBeTruthy();
     await user.click(within(region).getByRole('button', { name: m.close }));
     await waitFor(() => expect(screen.queryByText(m.persistent)).toBeNull());
+  });
+
+  it('menu : l’action choisie est annoncée, Échap ferme et le focus revient au bouton', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.menus;
+    const section = screen.getByRole('region', { name: g.sections.menus });
+    const trigger = within(section).getByRole('button', { name: m.actions });
+    await user.click(trigger);
+    await user.click(await screen.findByRole('menuitem', { name: new RegExp(m.copy) }));
+    expect(within(section).getByText(m.last(m.copy))).toBeTruthy();
+    await user.click(trigger);
+    await screen.findByRole('menu', { name: m.actionsMenu });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
+  it('menu de choix : le choix change le libellé du bouton et se coche au prochain affichage', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.menus;
+    const section = screen.getByRole('region', { name: g.sections.menus });
+    await user.click(
+      within(section).getByRole('button', { name: m.baselineTrigger(m.baselineCdr) }),
+    );
+    await user.click(await screen.findByRole('menuitemradio', { name: m.baselinePdr }));
+    const trigger = within(section).getByRole('button', { name: m.baselineTrigger(m.baselinePdr) });
+    await user.click(trigger);
+    const checked = (await screen.findAllByRole('menuitemradio')).filter(
+      (item) => item.getAttribute('aria-checked') === 'true',
+    );
+    expect(checked.map((item) => item.textContent)).toEqual([m.baselinePdr]);
+  });
+
+  it('popover : le contenu libre se règle, « Appliquer » ferme le panneau et le dit', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.menus;
+    const section = screen.getByRole('region', { name: g.sections.menus });
+    await user.click(within(section).getByRole('button', { name: m.filter }));
+    const panel = await screen.findByRole('dialog', { name: m.filterPanel });
+    await user.click(within(panel).getByRole('checkbox', { name: g.pills.draft }));
+    await user.click(within(panel).getByRole('button', { name: m.filterApply }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(within(section).getByText(m.filterApplied(2))).toBeTruthy();
+  });
+
+  it('onglets : la rangée de la fiche garde le plugin en dernier, avec sa mention et ses nombres lus', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.tabs;
+    const section = screen.getByRole('region', { name: g.sections.tabs });
+    const list = within(section).getByRole('tablist', { name: m.ticket });
+    const tabs = within(list).getAllByRole('tab');
+    expect(tabs.at(-1)?.textContent).toContain(`· ${m.plugin}`);
+    expect(within(list).getByRole('tab', { name: new RegExp(m.linksCount(4)) })).toBeTruthy();
+    await user.click(within(list).getByRole('tab', { name: new RegExp(m.testsCount(2)) }));
+    expect(within(section).getByText(m.panelTests)).toBeTruthy();
+    const planning = within(section).getByRole('tablist', { name: m.planning });
+    expect(within(planning).getByRole('tab', { name: m.board }).hasAttribute('aria-disabled')).toBe(
+      true,
+    );
+  });
+
+  it('bascules : aria-pressed suit le clic et le texte d’état le dit', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.toggles;
+    const section = screen.getByRole('region', { name: g.sections.toggles });
+    const critical = within(section).getByRole('button', { name: m.criticalPath });
+    expect(critical.getAttribute('aria-pressed')).toBe('true');
+    await user.click(critical);
+    expect(critical.getAttribute('aria-pressed')).toBe('false');
+    expect(within(section).getByText(new RegExp(m.state(m.criticalPath, m.off)))).toBeTruthy();
+  });
+
+  it('navigation de section : une seule page courante, les liens sont groupés et nommés', () => {
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.sectionNav;
+    const section = screen.getByRole('region', { name: g.sections.sectionNav });
+    const nav = within(section).getByRole('navigation', { name: m.label });
+    const current = within(nav)
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.textContent)).toEqual([m.members]);
+    expect(within(nav).getByRole('list', { name: m.workflow })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: new RegExp(m.pending(3)) })).toBeTruthy();
   });
 
   it('jauges : la carte de synthèse sans valeur écrite reste neutre, les parts de la barre portent la teinte de leur statut', () => {

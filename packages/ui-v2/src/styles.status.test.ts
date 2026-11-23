@@ -113,7 +113,7 @@ describe('pastille, compteur, clé, avatar, puce', () => {
 
   it('les boutons d’une puce ont l’anneau de focus tracé à l’intérieur, « + Filtre » à l’extérieur', () => {
     expect(base).toMatch(
-      /\.ath-chip__body\[data-focus-visible\],\s*\.ath-chip__remove\[data-focus-visible\]\s*\{[^}]*outline-offset:\s*calc\(-1 \* var\(--ath-focus-width\)\)/,
+      /\.ath-chip__body\[data-focus-visible\],\s*\.ath-chip__remove\[data-focus-visible\](,\s*[^{}]+)?\{[^}]*outline-offset:\s*calc\(-1 \* var\(--ath-focus-width\)\)/,
     );
     expect(base.slice(0, base.indexOf('outline:'))).toContain('.ath-chip--add');
   });

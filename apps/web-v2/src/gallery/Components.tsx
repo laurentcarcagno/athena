@@ -38,6 +38,7 @@ import { resolved } from '@athena/tokens-v2';
 import { useLocale, useT } from '../i18n';
 import { usePreferences } from '../preferences/provider';
 import { SAMPLE_KEY, STATES } from './tokens';
+import { Menus, SectionNavDemo, TabsDemo, Toggles } from './Navigation';
 import { Section } from './parts';
 import type { GalleryMessages } from './messages';
 
@@ -468,7 +469,7 @@ function DensitySample({ m, row }: { m: Messages; row: string }) {
   );
 }
 
-/** Les composants de L10, L11a et L11b, une section par famille, puis les deux densités côte à côte. */
+/** Les composants de L10, L11a, L11b et L12a, une section par famille, puis les deux densités côte à côte. */
 export function ComponentsSections({ g }: { g: GalleryMessages }) {
   const t = useT();
   const locale = useLocale();
@@ -505,6 +506,22 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-toasts" title={m.sections.toasts} note={m.notes.toasts}>
         <Toasts m={m.toast} />
+      </Section>
+      <Section id="gal-components-menus" title={m.sections.menus} note={m.notes.menus}>
+        <Menus m={m} />
+      </Section>
+      <Section id="gal-components-tabs" title={m.sections.tabs} note={m.notes.tabs}>
+        <TabsDemo m={m} />
+      </Section>
+      <Section id="gal-components-toggles" title={m.sections.toggles} note={m.notes.toggles}>
+        <Toggles m={m} />
+      </Section>
+      <Section
+        id="gal-components-section-nav"
+        title={m.sections.sectionNav}
+        note={m.notes.sectionNav}
+      >
+        <SectionNavDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

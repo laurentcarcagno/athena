@@ -1,0 +1,131 @@
+/*
+ * Onglets soulignés : le trait de l'onglet actif est posé par sa bordure basse, sur le filet de la rangée. Le compteur et la mention
+ * « plugin » suivent le libellé en texte : ni l'un ni l'autre ne repose sur la couleur. Cibles de 44 px au doigt.
+ */
+
+.ath-tabs {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ath-tabs__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-tabs-gap);
+  border-block-end: var(--ath-size-border) solid var(--ath-tabs-border);
+}
+
+.ath-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-tabs-count-gap);
+  box-sizing: border-box;
+  block-size: var(--ath-tabs-height);
+  /* Le trait de l'onglet actif recouvre le filet de la rangée. */
+  margin-block-end: calc(-1 * var(--ath-size-border));
+  padding-inline: var(--ath-tabs-padding-x);
+  border: 0;
+  border-block-end: var(--ath-tabs-indicator-width) solid transparent;
+  border-start-start-radius: var(--ath-tabs-radius);
+  border-start-end-radius: var(--ath-tabs-radius);
+  background: transparent;
+  color: var(--ath-tabs-fg);
+  font-family: var(--ath-tabs-text-family);
+  font-size: var(--ath-tabs-text-size);
+  font-weight: var(--ath-tabs-text-weight);
+  letter-spacing: var(--ath-tabs-text-letter-spacing);
+  line-height: var(--ath-tabs-text-line-height);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-tabs--sm .ath-tab {
+  block-size: var(--ath-tabs-height-sm);
+  padding-inline: var(--ath-tabs-padding-x-sm);
+  font-family: var(--ath-tabs-text-sm-family);
+  font-size: var(--ath-tabs-text-sm-size);
+  font-weight: var(--ath-tabs-text-sm-weight);
+  letter-spacing: var(--ath-tabs-text-sm-letter-spacing);
+  line-height: var(--ath-tabs-text-sm-line-height);
+}
+
+.ath-tab[data-hovered] {
+  background: var(--ath-tabs-bg-hover);
+  color: var(--ath-tabs-fg-active);
+}
+
+.ath-tab[data-selected] {
+  border-block-end-color: var(--ath-tabs-indicator);
+  color: var(--ath-tabs-fg-active);
+}
+
+.ath-tab[data-disabled] {
+  background: transparent;
+  color: var(--ath-color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* Mention d'origine d'un onglet de plugin : « Équipement · plugin ». */
+.ath-tab__plugin {
+  color: var(--ath-tabs-plugin-fg);
+  font-family: var(--ath-tabs-plugin-text-family);
+  font-size: var(--ath-tabs-plugin-text-size);
+  font-weight: var(--ath-tabs-plugin-text-weight);
+  letter-spacing: var(--ath-tabs-plugin-text-letter-spacing);
+  line-height: var(--ath-tabs-plugin-text-line-height);
+}
+
+.ath-tabpanel {
+  min-inline-size: 0;
+  outline: none;
+}
+
+@media (pointer: coarse) {
+  .ath-tab,
+  .ath-tabs--sm .ath-tab {
+    min-block-size: var(--ath-size-target-min);
+  }
+}
+
+/*
+ * Couleurs forcées : le fond et la bordure transparente prennent les couleurs du système. Le trait des onglets au repos reprendrait la
+ * couleur du texte (la bordure « transparente » est rendue) : on le peint comme le fond (`Canvas`), et seul l'actif prend `Highlight`.
+ */
+@media (forced-colors: active) {
+  /* Le filet de la rangée n'apparaîtrait que dans les écarts entre onglets : seul le trait de l'onglet actif reste. */
+  .ath-tabs__list {
+    border-block-end-color: Canvas;
+  }
+
+  /* `forced-color-adjust: none` de l'onglet s'hérite : le compteur reprend la couleur du texte, pas celle de son jeton. */
+  .ath-tab .ath-counter {
+    color: inherit;
+  }
+
+  .ath-tab {
+    border-block-end-color: Canvas;
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .ath-tab[data-hovered] {
+    border-block-end-color: GrayText;
+    color: ButtonText;
+  }
+
+  .ath-tab[data-selected] {
+    border-block-end-color: Highlight;
+    color: ButtonText;
+  }
+
+  .ath-tab[data-disabled] {
+    color: GrayText;
+  }
+
+  .ath-tab__plugin {
+    color: inherit;
+  }
+}

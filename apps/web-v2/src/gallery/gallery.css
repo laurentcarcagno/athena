@@ -474,6 +474,23 @@
   text-align: end;
 }
 
+/* Le texte d'un panneau d'onglets : un peu d'air sous le filet de la rangée. */
+.gal__tab-body {
+  padding-block: var(--ath-gap-xl);
+}
+
+/* Une navigation de section tient dans une colonne étroite, comme à côté d'un écran. */
+.gal__sample--nav {
+  align-self: flex-start;
+  inline-size: 100%;
+  max-inline-size: var(--ath-size-search);
+}
+
+/* La carte aligne ses enfants au début : la navigation doit pourtant occuper toute la colonne, comme les liens qu'elle contient. */
+.gal__sample--nav > .ath-section-nav {
+  align-self: stretch;
+}
+
 /* Seuil du jeton `breakpoint.narrow` (une variable CSS ne s'emploie pas dans @media). */
 @media (max-width: 820px) {
   .gal__tracker {

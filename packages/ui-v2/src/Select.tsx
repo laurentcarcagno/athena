@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button as AriaButton,
   ListBox,
@@ -10,6 +10,7 @@ import {
   type SelectProps as AriaSelectProps,
 } from 'react-aria-components';
 import { cx } from './cx';
+import { useDismissOnOutsidePress } from './dismiss';
 import { FieldChrome, invalidOf, type FieldTextProps } from './FieldChrome';
 import { Icon } from './icons/Icon';
 
@@ -80,19 +81,8 @@ export function Select({
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
-  // Un popover non modal ne se ferme pas à l'appui sur une zone non focalisable de la page (la perte du focus n'a pas de cible) :
-  // on ferme la liste à tout appui hors du bouton et de la liste. `pointerdown` est écouté en capture, avant les autres gestionnaires.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node | null;
-      if (!target) return;
-      if (buttonRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointerDown, true);
-    return () => document.removeEventListener('pointerdown', onPointerDown, true);
-  }, [open]);
+  // Un popover non modal ne se ferme pas à l'appui sur une zone non focalisable de la page : voir `useDismissOnOutsidePress`.
+  useDismissOnOutsidePress(open, () => setOpen(false), [buttonRef, popoverRef]);
   return (
     <AriaSelect
       {...props}

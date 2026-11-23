@@ -57,3 +57,19 @@ export {
   showToast,
 } from './Toast';
 export type { ShowToastOptions, ToastData, ToastQueue, ToastRegionProps } from './Toast';
+export { MenuButton } from './Menu';
+export type {
+  MenuButtonProps,
+  MenuEntry,
+  MenuItemSpec,
+  MenuSectionSpec,
+  MenuSeparatorSpec,
+} from './Menu';
+export { Popover } from './Popover';
+export type { PopoverProps } from './Popover';
+export { TabPanel, Tabs, orderTabs } from './Tabs';
+export type { TabItem, TabPanelProps, TabsProps } from './Tabs';
+export { ToggleButton } from './ToggleButton';
+export type { ToggleButtonProps } from './ToggleButton';
+export { SectionNav } from './SectionNav';
+export type { SectionNavGroup, SectionNavItem, SectionNavProps } from './SectionNav';

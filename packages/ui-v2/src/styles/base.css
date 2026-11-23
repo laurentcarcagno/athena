@@ -71,16 +71,23 @@
     .ath-listbox,
     .ath-chip__body,
     .ath-chip__remove,
-    .ath-chip--add
+    .ath-chip--add,
+    .ath-menu__item,
+    .ath-tab,
+    .ath-tabpanel,
+    .ath-section-nav__link
   )[data-focus-visible] {
   outline: var(--ath-focus-width) solid var(--ath-focus-color);
   outline-offset: var(--ath-focus-offset);
 }
 
-/* Dans une option de liste et dans une puce de filtre, l'anneau est tracé à l'intérieur : le conteneur le rognerait ou le ferait déborder. */
+/* Dans une option de liste ou de menu, une puce de filtre, un onglet et une entrée de navigation, l'anneau est tracé à l'intérieur : le conteneur le rognerait ou le ferait déborder sur le voisin. */
 .ath-listbox__option[data-focus-visible],
 .ath-chip__body[data-focus-visible],
-.ath-chip__remove[data-focus-visible] {
+.ath-chip__remove[data-focus-visible],
+.ath-menu__item[data-focus-visible],
+.ath-tab[data-focus-visible],
+.ath-section-nav__link[data-focus-visible] {
   outline-offset: calc(-1 * var(--ath-focus-width));
 }
 

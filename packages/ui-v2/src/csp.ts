@@ -5,8 +5,8 @@
  * qu'elle aurait écrite est dans `styles/base.css` (`[data-react-aria-pressable]`).
  *
  * `usePreventScroll` (popover modal, modale, tiroir) injecte aussi son `<style>` sur iOS, sans identifiant à réserver : la CSP le
- * refuserait. Le `Select` n'y passe pas (sa liste est un popover non modal, voir `Select.tsx`, testé en simulant iOS). Les
- * composants modaux à venir (modale, tiroir, L12) devront l'éviter de même ou être traités un à un. `csp.test.ts` échoue si une
+ * refuserait. Le `Select`, le `MenuButton` et le `Popover` n'y passent pas (ce sont des popovers non modaux, voir `Select.tsx`, `Menu.tsx` et `Popover.tsx`, testés en simulant iOS). Les
+ * composants modaux à venir (modale, tiroir, L12b) devront l'éviter de même ou être traités un à un. `csp.test.ts` échoue si une
  * autre injection apparaît dans la version installée de React Aria.
  */
 export const PRESSABLE_STYLE_ID = 'react-aria-pressable-style';

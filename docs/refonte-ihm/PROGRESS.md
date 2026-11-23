@@ -14,6 +14,25 @@ Gabarit d'entrée :
 
 ---
 
+## L12a : Composants, menus et onglets (commit voir `git log`)
+- Fait (détail : D-21 de `docs/ui-v2/decisions.md`) :
+  - **jetons** (`tokens-v2`) : `popover.*`, `menu.*`, `section-nav.*`, `toggle.*`, `tabs.*` complétés, `listbox.*` aliasé sur `popover.*`, paires de contraste (focus étendu) : 107 tests, aucun échec ;
+  - **composants** (`ui-v2`) : `MenuButton` (actions ou choix, sections, séparateur, raccourci, danger, lien, bouton carré), `Popover`, `Tabs` et `TabPanel` (compteur, mention de plugin, plugins en dernier, lien, taille `sm`, activation manuelle), `ToggleButton`, `SectionNav`, `dismiss.ts`, `refs.ts` ; `Button` et `IconButton` en `forwardRef` ;
+  - **tests** : 318 dans `ui-v2` (dont menu, popover, onglets, bascule, navigation, `dismiss`, feuilles : cibles de 44 px et couleurs forcées), 153 dans `web-v2` (6 tests de galerie ajoutés, 15 sections de composants) ; `build`, `lint`, `typecheck`, `test` verts sur `tokens-v2`, `web-core`, `ui-v2`, `web-v2` ; `check-external-urls` propre ;
+  - **galerie** : sections « Menu et popover », « Onglets soulignés », « Boutons à bascule », « Navigation de section » (FR et EN), `test-setup.ts` de `web-v2` complété (`ResizeObserver`, `CSS.escape` pour jsdom) ;
+  - **vérifié dans Chromium** (script ad hoc, non versionné) : aucune balise `<style>` ajoutée, `Échap` restitue le focus au bouton, clic à côté ferme, cibles à 44 px au doigt, couleurs forcées claires et sombres. Captures `docs/refonte-ihm/captures/L12a/` (menu, menu-choix, popover, tabs, toggles, section-nav : encre clair et sombre 1440 et 390, encre-contraste clair ; `forces-*` en couleurs forcées). **Relues** : `menu-encre-light-1440`, `tabs-encre-dark-1440`, `toggles-encre-light-1440`, `section-nav-encre-{light,dark}-1440`, `popover-encre-light-390`, `popover-encre-dark-1440`, `forces-tabs-dark-1440`, `forces-menu-light-1440` (avant correction de la description au focus, non rouverte ensuite). Les autres ne l'ont pas été.
+- Défauts trouvés et corrigés pendant le lot : `menuLabel` ignoré (nom du bouton prioritaire) ; menu et popover jamais refermés par leur bouton ; `aria-haspopup="dialog"` annoncé à tort dans la doc de `Popover` (React Aria ne le pose pas) ; onglets sans panneau (`aria-controls` vide, violation axe) : `children` devient obligatoire ; texte de l'onglet actif invisible en couleurs forcées sombres ; compteur des onglets en gris sur fond noir en couleurs forcées ; navigation de section réduite à son contenu dans la carte de la galerie.
+- Écarts au plan : aucun. `PLAN.md` laissé non coché.
+- Points à vérifier / restes :
+  - le `Select` (lot antérieur) a le même défaut de bascule (un appui sur son bouton ouvert le referme puis le rouvre, constaté en test) : non corrigé, hors lot ; reprise possible avec `keepOpenForTrigger` et le traitement du menu ;
+  - regroupement des sections de Paramètres du projet, Administration et Portefeuille : non fixé, groupes de démonstration dans la galerie (à décider en L16 ou aux écrans concernés) ;
+  - `aria-haspopup` absent du déclencheur d'un popover (limite de React Aria) ; essai VoiceOver et NVDA des menus non fait (L12b) ;
+  - non revérifié visuellement après la dernière correction : description et touche de raccourci d'une entrée de menu au focus en couleurs forcées (règle ajoutée, mesure non refaite) ; `README.md` du paquet `ui-v2` non mis à jour ;
+  - `check-external-urls` : `node tools/check-external-urls.mjs`.
+- Pièges : un heredoc Bash avec apostrophes casse (utiliser Write) ; `pnpm turbo run … --filter=` et non `pnpm --filter x build lint` ; `pairs.json` est en format compact ; jsdom manque de `ResizeObserver` et `CSS.escape` pour tout test de menu ou popover ; la restitution du focus se fait après la disparition du panneau (utiliser `waitFor`).
+
+---
+
 ## L11c : Reprise des composants de mesure (commit 224b023)
 - Fait (détail et mesures : D-20 de `docs/ui-v2/decisions.md`) :
   - **délais du toast** : export ciblé `@athena/tokens-v2/timing` (`TIMING`, généré par `emitTiming` depuis `motion.delay.*` et ses alias de composant, 353 octets) ; le générateur refuse durée nulle ou illisible, valeur différente selon le contexte, variante de mouvement réduit, absence de délai. `Toast.tsx` le lit ; `durationMs` retiré du composant. `guard.test.ts` interdit la racine `@athena/tokens-v2` en production dans `ui-v2`. **Poids** (esbuild, minifié) : 457 480 octets avant, 209 051 après (moins 248 Ko) ; plus aucun nom de variable dans le paquet ;

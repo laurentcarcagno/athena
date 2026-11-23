@@ -1,0 +1,31 @@
+/*
+ * Panneaux flottants : un popover (contenu libre) et un menu partagent la surface `.ath-popover`, déjà posée par `field.css` pour la
+ * liste du sélecteur (mêmes jetons : `listbox.*` vise `popover.*`). Ces règles n'ajoutent que ce qui est propre à chacun.
+ */
+
+/* Un menu ne se réduit pas à la largeur de son bouton : deux entrées courtes feraient un panneau étroit. */
+.ath-popover--menu {
+  min-inline-size: max(var(--trigger-width), var(--ath-menu-min-width));
+}
+
+.ath-popover--panel {
+  max-inline-size: var(--ath-popover-max-width);
+}
+
+/* Le contenu libre d'un popover : une boîte de dialogue nommée, sans anneau sur la boîte (le focus se voit sur ses contrôles). */
+.ath-popover__panel {
+  box-sizing: border-box;
+  padding: var(--ath-popover-panel-padding);
+  outline: none;
+  color: var(--ath-popover-fg);
+  font-family: var(--ath-text-body-family);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-weight);
+  letter-spacing: var(--ath-text-body-letter-spacing);
+  line-height: var(--ath-text-body-line-height);
+}
+
+/* Le déclencheur d'un popover est enveloppé pour que le document sache ce qui est « dedans » : l'enveloppe ne dessine rien. */
+.ath-popover__anchor {
+  display: contents;
+}

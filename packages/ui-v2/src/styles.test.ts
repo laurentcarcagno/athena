@@ -23,6 +23,11 @@ const FILES = [
   'gauge',
   'toast',
   'marking',
+  'popover',
+  'menu',
+  'tabs',
+  'toggle',
+  'section-nav',
 ];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');
@@ -48,7 +53,7 @@ function coarse(text: string): string {
 }
 
 describe('feuille de style', () => {
-  it('les onze fichiers sont importés par styles.css, dans l’ordre des dépendances', () => {
+  it('les feuilles sont toutes importées par styles.css, dans l’ordre des dépendances', () => {
     const entry = readFileSync(join(SRC, 'styles.css'), 'utf8');
     const imports = [...entry.matchAll(/@import '\.\/styles\/([a-z-]+)\.css';/g)].map((m) => m[1]);
     expect(imports).toEqual(FILES);
@@ -162,6 +167,9 @@ describe('cibles au doigt (pointeur grossier)', () => {
     field: ['.ath-input', '.ath-listbox__option'],
     choice: ['.ath-choice', '.ath-switch'],
     chip: ['.ath-chip', '.ath-chip__body', '.ath-chip__remove'],
+    menu: ['.ath-menu__item'],
+    tabs: ['.ath-tab', '.ath-tabs--sm .ath-tab'],
+    'section-nav': ['.ath-section-nav__link'],
   };
   for (const [file, selectors] of Object.entries(roots))
     it(`${file}.css impose size.target-min à ${selectors.join(', ')}`, () => {
@@ -251,6 +259,25 @@ describe('couleurs forcées (forced-colors: active)', () => {
     expect(forced(css['choice']!)).toMatch(
       /\.ath-switch\[data-focus-visible\] \.ath-switch__track\s*\{[^}]*outline-color:\s*Highlight/,
     );
+  });
+
+  it('l’onglet actif, la bascule enfoncée, la page courante et l’entrée de menu au focus gardent un repère en couleurs forcées', () => {
+    const tabs = forced(css['tabs']!);
+    // Le texte de l'onglet actif reprend aussi la couleur du système : sa couleur d'encre disparaîtrait sur le fond noir du mode sombre.
+    expect(tabs).toMatch(
+      /\.ath-tab\[data-selected\]\s*\{[^}]*border-block-end-color:\s*Highlight[^}]*color:\s*ButtonText/,
+    );
+    // Au repos, le trait reprendrait la couleur du texte : il est peint comme le fond.
+    expect(tabs).toMatch(/\.ath-tab\s*\{[^}]*border-block-end-color:\s*Canvas/);
+    expect(forced(css['toggle']!)).toMatch(
+      /\.ath-toggle\[data-selected\]:not\(\[data-disabled\]\)\s*\{[^}]*background:\s*Highlight/,
+    );
+    expect(forced(css['section-nav']!)).toMatch(
+      /\.ath-section-nav__link\[data-current\]\s*\{[^}]*background:\s*Highlight[^}]*color:\s*HighlightText/,
+    );
+    const menu = forced(css['menu']!);
+    expect(menu).toMatch(/\.ath-menu__separator\s*\{[^}]*background:\s*CanvasText/);
+    expect(menu).toMatch(/\.ath-menu__item\[data-focused\][^{]*\{[^}]*background:\s*Highlight/);
   });
 });
 

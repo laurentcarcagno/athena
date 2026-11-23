@@ -1,0 +1,145 @@
+/*
+ * Menu : une liste d'actions ou de choix dans un panneau flottant. L'entrée sous le curseur ou au focus prend le fond de survol,
+ * l'entrée choisie ajoute une coche (le fond ne porte jamais seul le choix), l'entrée qui supprime est en rouge ET nommée par son
+ * libellé. Cibles de 44 px au doigt.
+ */
+
+.ath-menu {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-block-size: inherit;
+  padding: var(--ath-popover-padding);
+  overflow: auto;
+  outline: none;
+}
+
+.ath-menu__section {
+  display: flex;
+  flex-direction: column;
+}
+
+.ath-menu__heading {
+  padding: var(--ath-menu-item-padding-y) var(--ath-menu-item-padding-x);
+  color: var(--ath-menu-heading-fg);
+  text-transform: var(--ath-font-transform-label);
+  font-family: var(--ath-menu-heading-text-family);
+  font-size: var(--ath-menu-heading-text-size);
+  font-weight: var(--ath-menu-heading-text-weight);
+  letter-spacing: var(--ath-menu-heading-text-letter-spacing);
+  line-height: var(--ath-menu-heading-text-line-height);
+}
+
+.ath-menu__separator {
+  block-size: var(--ath-size-border);
+  margin-block: var(--ath-menu-separator-margin);
+  background: var(--ath-menu-separator);
+}
+
+.ath-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-menu-item-gap);
+  box-sizing: border-box;
+  min-block-size: var(--ath-field-height);
+  padding: var(--ath-menu-item-padding-y) var(--ath-menu-item-padding-x);
+  border-radius: var(--ath-menu-item-radius);
+  color: var(--ath-menu-item-fg);
+  font-family: var(--ath-menu-item-text-family);
+  font-size: var(--ath-menu-item-text-size);
+  font-weight: var(--ath-menu-item-text-weight);
+  letter-spacing: var(--ath-menu-item-text-letter-spacing);
+  line-height: var(--ath-menu-item-text-line-height);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-menu__item--danger {
+  color: var(--ath-menu-item-fg-danger);
+}
+
+.ath-menu__item[data-hovered],
+.ath-menu__item[data-focused] {
+  background: var(--ath-menu-item-bg-hover);
+}
+
+.ath-menu__item[data-selected] {
+  background: var(--ath-menu-item-bg-selected);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-menu__item[data-disabled] {
+  color: var(--ath-menu-item-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ath-menu__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ath-menu__description {
+  color: var(--ath-menu-item-desc-fg);
+  font-family: var(--ath-menu-item-desc-text-family);
+  font-size: var(--ath-menu-item-desc-text-size);
+  font-weight: var(--ath-menu-item-desc-text-weight);
+  letter-spacing: var(--ath-menu-item-desc-text-letter-spacing);
+  line-height: var(--ath-menu-item-desc-text-line-height);
+}
+
+.ath-menu__item[data-disabled] .ath-menu__description {
+  color: inherit;
+}
+
+/* La coche tient sa place même quand elle est cachée : le texte ne bouge pas d'une entrée à l'autre. */
+.ath-menu__check {
+  flex: none;
+  color: var(--ath-menu-check);
+  visibility: hidden;
+}
+
+.ath-menu__item[data-selected] .ath-menu__check {
+  visibility: visible;
+}
+
+.ath-menu__chevron {
+  flex: none;
+}
+
+@media (pointer: coarse) {
+  .ath-menu__item {
+    min-block-size: var(--ath-size-target-min);
+  }
+}
+
+/*
+ * Couleurs forcées : les fonds sont remplacés par celui du système. Le filet du séparateur et l'entrée sous le curseur ou au focus
+ * seraient invisibles : on les peint avec les couleurs du système, comme un élément choisi d'une liste.
+ */
+@media (forced-colors: active) {
+  .ath-menu__separator {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .ath-menu__item[data-hovered],
+  .ath-menu__item[data-focused] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ath-menu__item[data-hovered] .ath-menu__description,
+  .ath-menu__item[data-focused] .ath-menu__description,
+  .ath-menu__item[data-hovered] .ath-kbd,
+  .ath-menu__item[data-focused] .ath-kbd {
+    color: inherit;
+  }
+
+  .ath-menu__item[data-disabled] {
+    color: GrayText;
+  }
+}

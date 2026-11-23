@@ -472,15 +472,16 @@
   "listbox": {
     "bg": {
       "$type": "color",
-      "$value": "{color.bg.surface}"
+      "$value": "{popover.bg}",
+      "$description": "Surface de la liste : celle de tout panneau flottant (popover.bg), pour que menu, popover et liste se confondent."
     },
     "border": {
       "$type": "color",
-      "$value": "{color.border.control}"
+      "$value": "{popover.border}"
     },
     "radius": {
       "$type": "dimension",
-      "$value": "{radius.lg}"
+      "$value": "{popover.radius}"
     },
     "padding": {
       "$type": "dimension",
@@ -488,11 +489,11 @@
     },
     "elevation": {
       "$type": "shadow",
-      "$value": "{elevation.palette}"
+      "$value": "{popover.elevation}"
     },
     "layer": {
       "$type": "number",
-      "$value": "{layer.popover}"
+      "$value": "{popover.layer}"
     },
     "option-fg": {
       "$type": "color",
@@ -521,6 +522,192 @@
     "option-text": {
       "$type": "typography",
       "$value": "{text.body}"
+    }
+  },
+  "popover": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.bg.surface}",
+      "$description": "Panneau flottant : menu et popover."
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.control}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "elevation": {
+      "$type": "shadow",
+      "$value": "{elevation.palette}"
+    },
+    "layer": {
+      "$type": "number",
+      "$value": "{layer.popover}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Marge d’un menu."
+    },
+    "panel-padding": {
+      "$type": "dimension",
+      "$value": "{inset.card-tight}",
+      "$description": "Marge d’un popover qui porte un contenu libre."
+    },
+    "max-width": {
+      "$type": "dimension",
+      "$value": "{size.popover-max}"
+    }
+  },
+  "menu": {
+    "min-width": {
+      "$type": "dimension",
+      "$value": "{size.menu-min}"
+    },
+    "item-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "item-fg-danger": {
+      "$type": "color",
+      "$value": "{color.state.blocking.fg}",
+      "$description": "Entrée qui supprime : texte rouge, jamais le seul signal (le libellé le dit)."
+    },
+    "item-fg-disabled": {
+      "$type": "color",
+      "$value": "{color.text.disabled}"
+    },
+    "item-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}",
+      "$description": "Survol et focus d’une entrée."
+    },
+    "item-bg-selected": {
+      "$type": "color",
+      "$value": "{color.bg.selected}"
+    },
+    "item-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "item-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "item-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "item-gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Entre le pictogramme, le libellé et le raccourci."
+    },
+    "item-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "item-desc-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "item-desc-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "heading-fg": {
+      "$type": "color",
+      "$value": "{color.text.subtle}"
+    },
+    "heading-text": {
+      "$type": "typography",
+      "$value": "{text.label}"
+    },
+    "separator": {
+      "$type": "color",
+      "$value": "{color.border.subtle}"
+    },
+    "separator-margin": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "check": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Coche d’une entrée choisie : la coche s’ajoute au fond, qui ne porte jamais seul le choix."
+    }
+  },
+  "section-nav": {
+    "item-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    },
+    "item-fg-active": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "item-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "item-bg-active": {
+      "$type": "color",
+      "$value": "{color.bg.selected}"
+    },
+    "item-radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}"
+    },
+    "item-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.nav-x}"
+    },
+    "item-padding-y": {
+      "$type": "dimension",
+      "$value": "{inset.nav-y}"
+    },
+    "item-gap": {
+      "$type": "dimension",
+      "$value": "{gap.hair}",
+      "$description": "Entre deux entrées d’un groupe."
+    },
+    "item-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "item-text-active": {
+      "$type": "typography",
+      "$value": "{text.control}",
+      "$description": "Page courante : graisse 500 en plus du fond, la teinte ne la porte pas seule."
+    },
+    "inner-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Entre le libellé et le compteur d’une entrée."
+    },
+    "group-gap": {
+      "$type": "dimension",
+      "$value": "{gap.3xl}",
+      "$description": "Entre deux groupes."
+    },
+    "group-label": {
+      "$type": "typography",
+      "$value": "{text.label}"
+    },
+    "group-label-fg": {
+      "$type": "color",
+      "$value": "{color.text.subtle}"
+    },
+    "group-label-gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Entre le titre d’un groupe et ses entrées."
     }
   }
 }

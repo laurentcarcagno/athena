@@ -1,0 +1,21 @@
+/*
+ * Bouton à bascule (`aria-pressed`) : un bouton secondaire dont l'état enfoncé change le fond ET le contour (encre). La planche ne
+ * distingue l'état que par un fond à peine plus foncé : WCAG 1.4.11 exige 3:1 entre l'état enfoncé et l'état au repos.
+ * Il garde la hauteur, le focus et la cible de 44 px de `.ath-btn`.
+ */
+
+.ath-toggle[data-selected]:not([data-disabled]) {
+  border-color: var(--ath-toggle-border-selected);
+  background: var(--ath-toggle-bg-selected);
+  color: var(--ath-toggle-fg-selected);
+}
+
+/* Couleurs forcées : l'état enfoncé prend le fond de sélection du système, comme un élément choisi d'une liste. */
+@media (forced-colors: active) {
+  .ath-toggle[data-selected]:not([data-disabled]) {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { forwardRef } from 'react';
 import {
   Button as AriaButton,
   Link as AriaLink,
@@ -8,6 +8,7 @@ import {
 import { cx } from './cx';
 import { Icon, type IconSize } from './icons/Icon';
 import { useKeyShortcuts } from './key-shortcuts';
+import { useForwardedRef } from './refs';
 import type { IconName } from './icons/paths';
 import { Tooltip } from './Tooltip';
 
@@ -41,11 +42,14 @@ export type ButtonProps = Omit<AriaButtonProps, 'className' | 'style'> &
  * Bouton. Il est actionné au pointeur, à `Entrée` et à `Espace`. Un raccourci se montre en y glissant un `<Kbd>` ; le contrôle qui
  * l'active porte `aria-keyshortcuts`. Sans libellé visible (icône seule), utiliser `IconButton`.
  */
-export function Button({ variant, size, className, keyShortcuts, ...props }: ButtonProps) {
-  const ref = useRef<HTMLButtonElement>(null);
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
+  { variant, size, className, keyShortcuts, ...props },
+  forwardedRef,
+) {
+  const ref = useForwardedRef(forwardedRef);
   useKeyShortcuts(ref, keyShortcuts);
   return <AriaButton {...props} ref={ref} className={classes({ variant, size, className })} />;
-}
+});
 
 export type ButtonLinkProps = Omit<AriaLinkProps, 'className' | 'style'> & Look;
 
@@ -66,19 +70,22 @@ export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-la
 }
 
 /** Bouton carré, icône seule : le nom accessible et l'info-bulle viennent de `label`, le raccourci de `shortcut`. */
-export function IconButton({
-  icon,
-  label,
-  shortcut,
-  keyShortcuts,
-  iconSize,
-  tooltip = true,
-  variant,
-  size,
-  className,
-  ...props
-}: IconButtonProps) {
-  const ref = useRef<HTMLButtonElement>(null);
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
+  {
+    icon,
+    label,
+    shortcut,
+    keyShortcuts,
+    iconSize,
+    tooltip = true,
+    variant,
+    size,
+    className,
+    ...props
+  },
+  forwardedRef,
+) {
+  const ref = useForwardedRef(forwardedRef);
   useKeyShortcuts(ref, keyShortcuts ?? shortcut);
   const button = (
     <AriaButton
@@ -100,4 +107,4 @@ export function IconButton({
   ) : (
     button
   );
-}
+});

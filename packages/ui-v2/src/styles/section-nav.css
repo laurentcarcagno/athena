@@ -1,0 +1,82 @@
+/*
+ * Navigation de section verticale, groupée : Paramètres du projet, Administration, Portefeuille (plus de six entrées, donc pas des
+ * onglets). La page courante est dite par `aria-current`, un fond ET une graisse de 500 : la teinte ne la porte pas seule.
+ */
+
+.ath-section-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-section-nav-group-gap);
+  min-inline-size: 0;
+}
+
+.ath-section-nav__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-section-nav-group-label-gap);
+}
+
+.ath-section-nav__title {
+  margin: 0;
+  padding-inline: var(--ath-section-nav-item-padding-x);
+  color: var(--ath-section-nav-group-label-fg);
+  text-transform: var(--ath-font-transform-label);
+  font-family: var(--ath-section-nav-group-label-family);
+  font-size: var(--ath-section-nav-group-label-size);
+  font-weight: var(--ath-section-nav-group-label-weight);
+  letter-spacing: var(--ath-section-nav-group-label-letter-spacing);
+  line-height: var(--ath-section-nav-group-label-line-height);
+}
+
+.ath-section-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-section-nav-item-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-section-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-section-nav-inner-gap);
+  box-sizing: border-box;
+  padding: var(--ath-section-nav-item-padding-y) var(--ath-section-nav-item-padding-x);
+  border-radius: var(--ath-section-nav-item-radius);
+  color: var(--ath-section-nav-item-fg);
+  font-family: var(--ath-section-nav-item-text-family);
+  font-size: var(--ath-section-nav-item-text-size);
+  font-weight: var(--ath-section-nav-item-text-weight);
+  letter-spacing: var(--ath-section-nav-item-text-letter-spacing);
+  line-height: var(--ath-section-nav-item-text-line-height);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-section-nav__link[data-hovered] {
+  background: var(--ath-section-nav-item-bg-hover);
+}
+
+.ath-section-nav__link[data-current] {
+  background: var(--ath-section-nav-item-bg-active);
+  color: var(--ath-section-nav-item-fg-active);
+  font-weight: var(--ath-section-nav-item-text-active-weight);
+}
+
+@media (pointer: coarse) {
+  .ath-section-nav__link {
+    min-block-size: var(--ath-size-target-min);
+  }
+}
+
+/* Couleurs forcées : la page courante prend le fond de sélection du système. */
+@media (forced-colors: active) {
+  .ath-section-nav__link[data-current] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
