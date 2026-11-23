@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L10, correction : revue L10 (commit SHA_CORR)
+## L10, correction : revue L10 (commit ac92992)
 - Fait (détail : D-17 de `docs/ui-v2/decisions.md`) :
   - **bloquant 1** : `data-invalid` est sur la racine `.ath-field` du `Select`, pas sur son bouton ; `field.css` porte `:where(.ath-field[data-invalid]) .ath-select__button.ath-input` (même spécificité qu'un champ : la lecture seule et l'inactif passent après). Test : la racine porte `data-invalid`, le bouton non, et un sélecteur de la règle de bordure d'erreur atteint le bouton (et pas celui d'un sélecteur sans erreur) ; mutation : retour à `.ath-select__button.ath-input[data-invalid]`, le test échoue. Mesuré dans Chromium : bordure rouge sur le sélecteur en erreur. La galerie montre un second sélecteur en erreur (Priorité) ;
   - **bloquant 2** : la liste du `Select` est un `Popover` non modal (`isNonModal`), il n'appelle plus `usePreventScroll`. Test qui simule iOS (plateforme et agent) : aucune balise `<style>` ajoutée, `overflow` de la page intact ; mutation : sans `isNonModal` il échoue. Effet de bord corrigé : un popover non modal ne se ferme plus à l'appui sur une zone non focalisable (aucune cible de blur), le `Select` ferme donc sa liste à tout appui hors du bouton et de la liste (écouteur `pointerdown` à la capture, ouverture contrôlée ; `isOpen` et `defaultOpen` retirés de son type). Tests : `Échap`, choix d'une option, retour du focus au bouton (déjà là), clic sur un autre bouton, clic sur la page (mutation sans l'écouteur : échec). Chromium réel : un clic à l'écart ferme la liste. Reste connu pour L12 : les composants modaux (modale, tiroir) appelleront `usePreventScroll` ;
