@@ -160,6 +160,9 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L11b (revue L11a) : `countLabel` facultatif sur la pastille (nombre lu sans contexte dans un lien ou un bouton) ; `aria-haspopup`/`aria-expanded` et nom « modifier » sur le libellé de `FilterChip` ; mesurer `focus.color` sur `chip.bg` et `chip.bg-hover` ; galerie : croix de « Priorité : Haute » fonctionnelle, `counters.named` utilisé ou supprimé, teinte violette renommée (pas « Suspect ») ; rayon des deux boutons de la puce limité au côté extérieur.
+- Pour L13a (revue L11a) : libellés tronqués des puces et pastilles sans texte complet visible.
+- Décision de l'utilisateur (2026-11-24, D-18) : puce de filtre en deux boutons confirmée (libellé = modifier, croix = retirer).
 - ~~Pour L11a (revue correction 2 L10)~~ traité en L11a pour la mesure (`field.border-invalid`, `field.placeholder` sur `field.bg-readonly`, aucun échec) ; reste la lecture seule peu visible en encre sombre, à trancher avec l'utilisateur en L16.
 - Pour L12b (revue correction L10) : essai réel VoiceOver iOS et NVDA de la liste non modale du `Select` (le reste de la page n'est plus masqué aux lecteurs d'écran) ; la modale et le tiroir rencontreront le même `usePreventScroll`.
 - Au premier pipeline GitLab (revue L10) : confirmer vert sur l'image Playwright 1.55.1 le test `smoke.spec.ts` (l. 76) qui attend `style-src-elem` (absent des messages du Chromium local) ; sur le poste, l'origine 3000 est prise par un autre projet.

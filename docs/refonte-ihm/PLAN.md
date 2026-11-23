@@ -233,13 +233,14 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 
 > **Découpage du 2026-11-24.** L08, L09 et L10 ont chacun dépassé les 80 tours d'un agent. Les lots de composants L11 à L15 sont donc coupés en deux sous-lots (a, b) d'environ 3 à 5 composants. Numéros de tâche : `Lnna` = T-(0276+nn), `Lnnb` = même numéro suffixé `b`.
 
-#### L11a [ ] Composants : pastilles et puces
+#### L11a [x] Composants : pastilles et puces
 - **Composants** : pastille de statut (12 teintes) et pastille d'état sémantique ; compteur ; puce de clé (mono) ; avatar ; puce de filtre (actif, « + Filtre »).
 - **Exigence d'accessibilité** : la couleur ne porte jamais seule l'information (libellé ou motif).
 - **Maquettes** : Fondations, Main, Tracker, Board.
 - **Reprend** les remarques reportées pour L11 (voir PROGRESS.md).
 
 #### L11b [ ] Composants : jauges, toast, marquage
+- **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Composants** : jauge linéaire ; barre empilée d'états ; anneau de couverture ; toast annulable (région live) ; bandeau de marquage.
 - **Exigence d'accessibilité** : la couleur ne porte jamais seule l'information (libellé ou motif).
 - **Maquettes** : Fondations, Main, Traçabilité, Planning.
@@ -257,6 +258,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Tracker, Ticket, Palette.
 
 #### L13a [ ] Composant : tableau virtualisé
+- **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Composant** : tableau (TanStack Table et TanStack Virtual) : sélection par `X` et par plage, groupes repliables, tri, colonnes redimensionnables, édition en cellule, densités, chiffres tabulaires.
 - **Critères** : 10 000 lignes affichées en moins d'1 s, mesuré par un test de performance en navigateur.
 - **Maquettes** : Tracker, Portefeuille.
