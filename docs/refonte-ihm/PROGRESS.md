@@ -188,6 +188,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L11c (revue correction L11b) : export ciblé des délais (`resolved` = 271 Ko non compressé) ; barre empilée au-delà de cinq parts en couleurs forcées ; rendu de `Mark` ; relecture des captures `composants-*` de L11b.
 - Pour L16 (revue L11b) : faire valider l'anneau et la jauge en teinte de jugement (orange « à risque » à 87 % pour 95 %, planches en vert), l'intervalle entre parts de la barre empilée et la légende sous les barres (planche Main : en haut à droite).
 - Pour L17/L18 (revue L11b) : monter la région des toasts dans la coque ; surveiller `UNSTABLE_Toast*` de React Aria et le wrapper `display: contents` ; essai réel NVDA et VoiceOver de l'annonce du toast.
 - ~~Pour L11b (revue L11a)~~ traité en L11b (voir l'entrée L11b).

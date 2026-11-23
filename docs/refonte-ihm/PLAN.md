@@ -239,12 +239,20 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Fondations, Main, Tracker, Board.
 - **Reprend** les remarques reportées pour L11 (voir PROGRESS.md).
 
-#### L11b [ ] Composants : jauges, toast, marquage
+#### L11b [x] Composants : jauges, toast, marquage
 - **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Composants** : jauge linéaire ; barre empilée d'états ; anneau de couverture ; toast annulable (région live) ; bandeau de marquage.
 - **Exigence d'accessibilité** : la couleur ne porte jamais seule l'information (libellé ou motif).
 - **Maquettes** : Fondations, Main, Traçabilité, Planning.
 - **Skills** : DV.
+
+#### L11c [ ] Reprise des composants de mesure
+- **Objectif** : solder les remarques non bloquantes des revues L11a et L11b qui touchent `tokens-v2` et `ui-v2`, avant les couches.
+- **Livrables** :
+  - export ciblé des durées utilisées en JS (par ex. `@athena/tokens-v2/timing`, généré depuis `motion.delay.*`) ; `Toast.tsx` le lit au lieu de `resolved` ; poids vérifié dans le bundle ;
+  - barre empilée au-delà de cinq parts en couleurs forcées (couleur par défaut ou limite documentée et testée) ; rendu de `Mark` vérifié dans Chromium ;
+  - relecture des 8 captures `composants-*` de L11b.
+- **Règle désormais suivie par l'orchestrateur** : les remarques non bloquantes d'un lot validé qui touchent le même paquet vont dans un lot de reprise, et non dans le lot suivant.
 
 #### L12a [ ] Composants : menus et onglets
 - **Composants** : menu ; popover ; onglets soulignés, avec compteur et emplacement de plugin ; bascule `aria-pressed` ; navigation de section verticale groupée (Paramètres, Administration, Portefeuille).
