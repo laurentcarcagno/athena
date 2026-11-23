@@ -113,7 +113,7 @@ Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
   - `check-external-urls` reste vert.
 - **Skills** : aucun.
 
-#### L02 [ ] Paquet `apps/web-v2` minimal et test d'inventaire
+#### L02 [x] Paquet `apps/web-v2` minimal et test d'inventaire
 - **Objectif** : un paquet de workspace sans interface, qui porte le test d'inventaire.
 - **Livrables** :
   - `apps/web-v2/package.json` (vitest) ;
@@ -125,6 +125,7 @@ Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
 - **Skills** : IA.
 
 #### L03 [ ] Inventaire, fin
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : 358 opérations sur 358 placées, chacune avec son écran ou son action et ses rôles.
 - **Livrables** :
   - domaines restants : normatif, accès, approbations, tableaux de bord, équipes, finances, portefeuille, notifications, automatisation, administration, Bff, Health, Metrics, GraphQL, OpenApi ;
@@ -133,6 +134,7 @@ Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
 - **Skills** : IA.
 
 #### L04 [ ] Parcours et contrat d'URL
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : fixer les parcours par profil et le contrat d'URL.
 - **Livrables** :
   - `docs/ui-v2/parcours.md` : 6 profils, tâches courantes, nombre d'actions, au plus 3 pour atteindre un ticket ;
@@ -185,6 +187,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Skills** : aucun.
 
 #### L08 [ ] Application `apps/web-v2`
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : une application qui démarre, avec ses thèmes et ses langues.
 - **Livrables** :
   - Vite et React 18 ;

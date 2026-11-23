@@ -15,6 +15,9 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L03 (revue L02) : `inventory.test.ts` — exiger que tout rôle de `x-athena-roles` soit dans `ROLE_ORDER` ; figer le nombre d'opérations en attente (ou corriger D-03) ; supprimer le test redondant et remplacer `screen.length > 10` par un contrôle de préfixe du glossaire.
+- Pour L04 (revue L02) : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
+- Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
 
 ## L02 : Paquet `apps/web-v2` minimal et test d'inventaire (T-0278)
