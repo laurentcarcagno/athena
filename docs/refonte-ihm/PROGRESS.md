@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L11c : Reprise des composants de mesure (commit à renseigner)
+## L11c : Reprise des composants de mesure (commit 224b023)
 - Fait (détail et mesures : D-20 de `docs/ui-v2/decisions.md`) :
   - **délais du toast** : export ciblé `@athena/tokens-v2/timing` (`TIMING`, généré par `emitTiming` depuis `motion.delay.*` et ses alias de composant, 353 octets) ; le générateur refuse durée nulle ou illisible, valeur différente selon le contexte, variante de mouvement réduit, absence de délai. `Toast.tsx` le lit ; `durationMs` retiré du composant. `guard.test.ts` interdit la racine `@athena/tokens-v2` en production dans `ui-v2`. **Poids** (esbuild, minifié) : 457 480 octets avant, 209 051 après (moins 248 Ko) ; plus aucun nom de variable dans le paquet ;
   - **barre empilée au-delà de quatre parts en couleurs forcées** : `forcedSlot` répète les rangs (voisins toujours différents), testé (composant, CSS, galerie) ; carte « Sept états » ajoutée à la galerie (FR et EN) ;
