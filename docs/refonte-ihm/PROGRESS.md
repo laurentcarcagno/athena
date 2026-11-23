@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L10, correction 2 : revue de la correction L10 (commit SHA_CORR2)
+## L10, correction 2 : revue de la correction L10 (commit ea38e62)
 - Fait (détail : D-17 de `docs/ui-v2/decisions.md`) :
   - **bloquant, lecture seule** : le contour `field.border-disabled` (exempté du contrôle, environ 1,4:1) est abandonné. Un champ en lecture seule garde `field.border` (3:1 sur `field.bg` et `color.bg.surface`) et son texte, et se distingue par son fond : nouveau jeton `field.bg-readonly` (alias de `color.bg.disabled`). Mesuré dans `pairs.json` : `field.fg` en texte, `field.border` et `field.border-focus` en repère, sur le nouveau fond, 2 thèmes x 2 modes : 1 252 mesures, aucun échec ; test et mutation (fond égal au texte ou à la bordure : échec). Test générique dans `ui-v2` : aucun jeton exempté pour cause d'inactif (`pairs.json`) ne style un sélecteur sans `[data-disabled]` ; mutation : retour à `field.border-disabled`, échec ;
   - **2** : couleurs forcées : le point du radio coché et inactif passe en `GrayText` (règle et test) ; le test générique couvre `background` et `background-color` et les sélecteurs `__thumb` et `__track` en plus des pseudo-éléments (il a trouvé un cas : sélecteurs groupés, désormais séparés) ; mutations : règle retirée, 2 échecs ;
