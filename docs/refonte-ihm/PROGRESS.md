@@ -17,6 +17,26 @@ Gabarit d'entrée :
 ## Remarques reportées
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
 
+## L02 : Paquet `apps/web-v2` minimal et test d'inventaire (T-0278)
+- Fait :
+  - paquet `@athena/web-v2` sans interface : `package.json` (vitest 4.1.12, `@types/node`, mêmes versions que le reste du dépôt), `tsconfig.json`, `vitest.config.ts` ; `build` et `typecheck` = `tsc --noEmit`, `lint` provisoire (message, comme `@athena/api`), branché sur `lint-v2` en L06 ;
+  - `docs/ui-v2/inventaire.md` : 143 opérations sur 358 placées, une ligne chacune (identifiant, méthode et chemin, écran ou action, rôles, droit projet, implémenté). Domaines : Tickets 21, Trackers 33, Recherche 10, Agile 28, Planning 5, Traçabilité 27, Baselines 4, Code et livraison 15 ;
+  - `apps/web-v2/src/inventory.test.ts` (7 tests) : compare l'inventaire à `openapi.json` (identifiant, méthode, chemin, rôles), exige une seule place par opération, interdit « item » et « artefact », vérifie la synthèse et la liste `PENDING` (215 opérations, 16 domaines en attente, explicite dans le test et dans le fichier). Contrôle fait par mutations : ligne supprimée, rôle, chemin, mot interdit et domaine en attente retiré font échouer le test ;
+  - D-03 dans `decisions.md`.
+- Écarts au plan :
+  - le plan liste 15 domaines pour L03 ; il en manque un : **Projets** (`Core_listProjects`, `Core_createProject`, écran `/projets`), qui ne relève d'aucun domaine du prompt. Ajouté à `PENDING` pour L03 ;
+  - `Worklog_plannedVsConsumed` est laissé à « Équipes » (L03), les trois autres opérations Worklog sont dans Tickets ;
+  - `ItemApproval_flow` et `ItemApproval_setFlow` (circuit d'un tracker) sont classées dans Trackers, `ItemApproval_state` et `ItemApproval_decide` dans Tickets ;
+  - `Integrations_releaseNotes` est dans Agile (écran Versions), pas dans Code et livraison ; les webhooks entrants GitLab et historique (sans rôle, appel machine) sont dans Code et livraison, `receiveInbound` reste en « Automatisation » ;
+  - colonne « Droit projet » ajoutée (responsable du projet, administrateur du tracker), relevée dans les contrôleurs et `member.service.ts` ; elle n'est pas dans l'OpenAPI et n'est pas contrôlée par le test (vocabulaire seulement).
+- Décisions : D-03. Les rôles de l'inventaire sont les rôles effectifs (`x-athena-roles` plus l'héritage du garde d'authentification), pas la liste brute.
+- Points à vérifier :
+  - le garde d'authentification donne les droits de membre d'équipe à `qa`, `manager`, `pmo` et au `director` en lecture, mais pas à `pm` : les routes déclarées `athena-team-member, athena-admin` (lecture d'un ticket, commentaires, historique, pièces jointes) excluent donc un chef de projet qui n'aurait pas aussi le rôle `athena-team-member` dans Keycloak. À confirmer avec le jeu de rôles réel avant de filtrer le rail et les actions en L08 et suivants ;
+  - la lecture du contrôleur et du garde d'authentification (`apps/api`) n'enfreint pas l'interdit du plan (seuls les fichiers de l'ancienne interface sont interdits) ;
+  - `turbo run build` signale « no output files » pour `@athena/web-v2#build` : normal, le paquet ne produit rien avant le lot du socle Vite ;
+  - `pnpm-lock.yaml` : ajout de l'importateur `apps/web-v2` seulement.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L01 : Socle du chantier (T-0277, commit 238cad5) : revue OK
 - Fait :
   - `design/` (10 planches, runtime, assets, `canvas.json`) et `logo-athena.svg` versionnés ;

@@ -1,0 +1,17 @@
+{
+  "name": "@athena/web-v2",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Interface v2 d'Athena. Au lot L02, le paquet ne contient que le test d'inventaire OpenAPI vers interface.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "node -e \"console.log('lint web-v2 : lint-v2 branché au lot L06')\"",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.7.5",
+    "vitest": "4.1.12"
+  }
+}
