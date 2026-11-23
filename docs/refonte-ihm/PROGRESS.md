@@ -253,6 +253,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue correction L12b) : `F6` vers les toasts à essayer dans Chromium (superposition avec le gestionnaire de repères de React Aria, retour au panneau par `F6`/`Maj F6`, viser la région des toasts nommément) ; remettre au moins une capture relue en couleurs forcées de la modale et du tiroir.
 - Pour la reprise avant L16 (revue L12b) : bouton « + Vue » au même ton discret que les onglets inactifs (planche Tracker) ; taille de cible du chevron du fil d'Ariane au pointeur fin (WCAG 2.5.8, 24 px).
 - Règle des captures (orchestrateur, 2026-11-24) : ne versionner que les captures relues par l'agent ; les autres se produisent à la demande.
 - Pour la reprise avant L16 (revue correction L12a) : remonter le commentaire de `assertNoDangerChoice` au-dessus de celui de `MenuButton` ; interdire `tone: 'danger'` en mode choix par le type plutôt que par une exception au rendu ; refaire les captures en couleurs forcées (onglets, bascule, navigation) et tester l'anneau de la navigation de section.

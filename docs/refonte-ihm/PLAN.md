@@ -261,7 +261,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Tracker, Ticket, Planning.
 - **Reprend** les remarques reportées pour L12 (voir PROGRESS.md).
 
-#### L12b [ ] Composants : fil d'Ariane, tiroir, modale, barre de vues
+#### L12b [x] Composants : fil d'Ariane, tiroir, modale, barre de vues
 - **Composants** : fil d'Ariane avec sélecteur de frères ; tiroir redimensionnable de 480 à 720 px ; modale ; barre de vues.
 - **Critères** : le focus est piégé puis restitué ; `Échap` ferme ; aucune injection de `<style>`.
 - **Maquettes** : Tracker, Ticket, Palette.
