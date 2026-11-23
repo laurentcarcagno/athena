@@ -337,6 +337,14 @@
       "240": {
         "$value": "240ms"
       },
+      "6000": {
+        "$value": "6000ms",
+        "$description": "Délai d'un message passager (toast) : un temps de lecture, pas un mouvement."
+      },
+      "10000": {
+        "$value": "10000ms",
+        "$description": "Délai d'un message qui propose une action : le temps de lire puis d'annuler."
+      },
       "reduced": {
         "$value": "1ms",
         "$description": "Mouvement réduit : 1 ms et non 0 ms, pour que transitionend et animationend soient encore émis."

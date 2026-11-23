@@ -7,6 +7,7 @@ import {
   UNSTABLE_ToastQueue as AriaToastQueue,
   UNSTABLE_ToastRegion as AriaToastRegion,
 } from 'react-aria-components';
+import { DEFAULTS, resolved } from '@athena/tokens-v2';
 import { Icon } from './icons/Icon';
 
 /** Ce qu'un toast porte : un message, et une action facultative (« Annuler »). */
@@ -21,10 +22,24 @@ export interface ToastData {
 
 export type ToastQueue = AriaToastQueue<ToastData>;
 
-/** Durée d'affichage d'un toast sans action, en millisecondes. */
-export const TOAST_TIMEOUT = 6000;
-/** Durée d'un toast qui propose une action : plus longue, pour laisser le temps de lire puis d'annuler. */
-export const TOAST_ACTION_TIMEOUT = 10000;
+/**
+ * Millisecondes d'une durée de jeton (« 6000ms », « 6s »). Une valeur illisible lève une erreur : un délai nul ou absent ferait
+ * disparaître le toast aussitôt, ou jamais.
+ */
+export function durationMs(value: string): number {
+  const match = /^(\d+(?:\.\d+)?)(ms|s)$/.exec(value.trim());
+  const amount = Number(match?.[1]);
+  if (!match || !(amount > 0)) throw new Error(`Durée illisible ou nulle : « ${value} »`);
+  return match[2] === 's' ? amount * 1000 : amount;
+}
+
+// Ces deux durées ne dépendent ni du thème, ni du mode, ni de la densité (un test le vérifie) : le contexte par défaut suffit.
+const tokens = resolved[DEFAULTS.theme][DEFAULTS.mode][DEFAULTS.density];
+
+/** Durée d'affichage d'un toast sans action, en millisecondes (jeton `toast.timeout`). */
+export const TOAST_TIMEOUT = durationMs(tokens['--ath-toast-timeout']);
+/** Durée d'un toast qui propose une action : plus longue, pour laisser le temps de lire puis d'annuler (`toast.timeout-action`). */
+export const TOAST_ACTION_TIMEOUT = durationMs(tokens['--ath-toast-timeout-action']);
 /** Nombre maximal de toasts affichés ensemble ; les suivants attendent la fermeture d'un autre. */
 export const TOAST_MAX_VISIBLE = 3;
 

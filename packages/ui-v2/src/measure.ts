@@ -1,14 +1,15 @@
 import type { IconName } from './icons/paths';
-import type { SemanticState } from './Pill';
+import type { SemanticState, StatusTone } from './Pill';
 
 /**
- * Teinte d'une mesure (jauge, anneau, part d'une barre empilée) : l'un des cinq états sémantiques, ou `neutral` (gris : « à faire »,
- * mesure sans jugement). Les teintes de statut du tracker ne servent pas ici : une mesure dit un état, pas un statut.
+ * Teinte d'une part de mesure (barre empilée, légende) : `neutral` (gris, mesure sans jugement), l'un des cinq états sémantiques, ou
+ * l'une des 12 teintes de statut (`color.hue.*`). Une part d'état de workflow (« En revue ») prend la teinte de son statut, pas
+ * celle d'un état de risque (plan, § 2, règle « Ambre »).
  */
-export type MeasureTone = 'neutral' | SemanticState;
+export type MeasureTone = 'neutral' | SemanticState | StatusTone;
 
-/** Teinte d'une jauge ou d'un anneau : un jugement sur la valeur, sans « lien suspect » qui ne qualifie pas un taux. */
-export type GaugeTone = Exclude<MeasureTone, 'neutral' | 'suspect'>;
+/** Teinte d'une jauge ou d'un anneau : un jugement sur la valeur (validé, en cours, à risque, bloquant), jamais une teinte de statut. */
+export type GaugeTone = 'validated' | 'in-progress' | 'at-risk' | 'blocking';
 
 /**
  * Pictogramme qui double la teinte : la couleur ne porte jamais seule le jugement (WCAG 1.4.1). La forme dit l'état (coche, horloge,

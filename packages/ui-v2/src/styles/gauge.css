@@ -29,6 +29,55 @@
   --tone: var(--ath-color-state-suspect-solid);
 }
 
+/* Teintes de statut : une part d'état de workflow prend la couleur de son statut (« En revue » : orange). */
+.ath-tone--gray {
+  --tone: var(--ath-color-hue-gray-solid);
+}
+
+.ath-tone--slate {
+  --tone: var(--ath-color-hue-slate-solid);
+}
+
+.ath-tone--blue {
+  --tone: var(--ath-color-hue-blue-solid);
+}
+
+.ath-tone--sky {
+  --tone: var(--ath-color-hue-sky-solid);
+}
+
+.ath-tone--teal {
+  --tone: var(--ath-color-hue-teal-solid);
+}
+
+.ath-tone--green {
+  --tone: var(--ath-color-hue-green-solid);
+}
+
+.ath-tone--lime {
+  --tone: var(--ath-color-hue-lime-solid);
+}
+
+.ath-tone--yellow {
+  --tone: var(--ath-color-hue-yellow-solid);
+}
+
+.ath-tone--orange {
+  --tone: var(--ath-color-hue-orange-solid);
+}
+
+.ath-tone--red {
+  --tone: var(--ath-color-hue-red-solid);
+}
+
+.ath-tone--pink {
+  --tone: var(--ath-color-hue-pink-solid);
+}
+
+.ath-tone--purple {
+  --tone: var(--ath-color-hue-purple-solid);
+}
+
 /* Jauge linéaire. */
 .ath-gauge {
   --gauge-height: var(--ath-progress-height);
@@ -262,28 +311,29 @@
     background: GrayText;
   }
 
-  .ath-stack__part.ath-tone--validated,
-  .ath-legend__swatch.ath-tone--validated {
+  /* La couleur du système vient du rang de la part (`data-slot`, le même pour la part et son carré de légende), pas de sa teinte. */
+  .ath-stack__part[data-slot='1'],
+  .ath-legend__swatch[data-slot='1'] {
     background: Highlight;
   }
 
-  .ath-stack__part.ath-tone--in-progress,
-  .ath-legend__swatch.ath-tone--in-progress {
+  .ath-stack__part[data-slot='2'],
+  .ath-legend__swatch[data-slot='2'] {
     background: LinkText;
   }
 
-  .ath-stack__part.ath-tone--at-risk,
-  .ath-legend__swatch.ath-tone--at-risk {
-    background: VisitedText;
+  .ath-stack__part[data-slot='3'],
+  .ath-legend__swatch[data-slot='3'] {
+    background: GrayText;
   }
 
-  .ath-stack__part.ath-tone--blocking,
-  .ath-legend__swatch.ath-tone--blocking {
-    background: ActiveText;
-  }
-
-  .ath-stack__part.ath-tone--suspect,
-  .ath-legend__swatch.ath-tone--suspect {
+  .ath-stack__part[data-slot='4'],
+  .ath-legend__swatch[data-slot='4'] {
     background: CanvasText;
+  }
+
+  .ath-stack__part[data-slot='5'],
+  .ath-legend__swatch[data-slot='5'] {
+    background: Mark;
   }
 }

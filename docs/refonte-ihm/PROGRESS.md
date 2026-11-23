@@ -14,6 +14,17 @@ Gabarit d'entrée :
 
 ---
 
+## L11b, correction : revue L11b (commit à renseigner)
+- Fait (détail : D-19 mis à jour) :
+  - **1 (bloquant) délais du toast** : `toast.timeout` et `toast.timeout-action` (type duration), alias de `motion.delay.notice` et `notice-action` (nouveaux jetons sémantiques, valeurs `core.duration.6000` et `10000`), sans variante `reduced` (test sur `tokens.css`). `Toast.tsx` les lit par `resolved` (`durationMs` refuse une durée nulle ou illisible). Tests : identiques dans tous les contextes, le toast se ferme à la milliseconde que dit le jeton (avec et sans action), durée nulle refusée, pas de raccourci en mouvement réduit. Mutations : 5000 en dur et 0 : détectés (2 et 3 échecs). Coût à noter : `resolved` entre dans le paquet de tout écran qui importe `Toast` (la table fait environ 270 Ko non compressés) : à mesurer et à réduire quand la coque montera le toast (L17-L18) ;
+  - **2 (bloquant) jugement sans valeur** : le typage de `Gauge` interdit `showValue={false}` avec `state` (`@ts-expect-error` testé) et un garde d'exécution écrit la valeur dès qu'il y a un jugement ; la carte « Couverture de traçabilité » de la galerie est une jauge neutre (test) ;
+  - **3 (bloquant) teintes de la barre empilée** : `MeasureTone` accepte les 12 teintes de statut, les cinq états et le neutre ; `GaugeTone` est limité aux quatre jugements. `.ath-tone--<teinte>` lit `color.hue.<teinte>.solid` (12 règles testées), la galerie met Validé en vert, En cours en bleu, En revue en orange, À faire en gris ; `card.bg` ajouté aux surfaces mesurées des teintes pleines (1 460 mesures, aucun échec). **Conséquence en couleurs forcées** : les parts ne portent plus de teinte d'état, la couleur du système vient du rang (`data-slot`, identique pour la part et le carré de légende : `Highlight`, `LinkText`, `GrayText`, `CanvasText`, `Mark`). Les anciens `VisitedText` et `ActiveText` sont écartés : Chromium les rend comme `LinkText` (mesuré, parts 2 à 4 identiques), les quatre parts de la galerie sont maintenant distinctes (capture relue) ;
+  - **4** : `mesures-couleurs-forcees-1440.png` régénérée (supprimée par erreur lors d'un nettoyage), captures `composants-*` et `mesures-*` refaites et relues (mesures encre clair 1440, couleurs forcées 1440) ;
+  - **5** : test des seuils `@media` de `gallery.css` : tout seuil doit être celui d'un jeton `breakpoint.*`, et celui des barres est `breakpoint.narrow` (mutation 800 px : détectée) ;
+  - **6** : casse du marquage en capitales : point clos, la casse de phrase est suspendue pendant la refonte (prompt, l. 47).
+- Contrôles : `build`, `lint`, `typecheck`, `test` verts sur `tokens-v2`, `web-core`, `ui-v2` (251 tests), `web-v2` ; toast re-vérifié dans Chromium (action à 44 px, 0 balise `<style>`, aucune erreur de console). 7 mutations de contrôle toutes détectées.
+- Écarts au plan : aucun. Reportés comme demandé : teinte de l'anneau et de la jauge face aux planches, position de la légende (L16) ; `UNSTABLE_Toast*`, `display: contents`, essai lecteur d'écran (L17-L18).
+
 ## L11b : Composants, jauges, toast et marquage (commit c0a6436)
 - Fait (détail : D-19 de `docs/ui-v2/decisions.md`) :
   - **composants** (`packages/ui-v2`) : `Gauge` (3 épaisseurs, `stack` et `inline` repliable), `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner` (haut et bas). Valeur toujours écrite, jugement = pictogramme + `stateLabel` obligatoire (typage), parts nommées par description et légende ;
@@ -21,15 +32,13 @@ Gabarit d'entrée :
   - **remarques de la revue L11a** : toutes traitées (`countLabel`, `editLabel`/`popup`/`isExpanded`, `focus.color` sur la puce, rayons des boutons de la puce, croix de « Priorité : Haute » fonctionnelle, `counters.named` supprimé, teinte violette « À arbitrer ») ;
   - **galerie** : sections « Jauges, anneau et barres empilées » (règles de Traçabilité, 3 épaisseurs, carte de synthèse, anneau 87 %, 5 barres de Main avec légende) et « Toast annulable », marquage par `MarkingBanner` (`.gal__marking-band` supprimé) ;
   - **tests** : 230 dans `ui-v2`, 144 dans `web-v2` ; `build`, `lint` (prettier et `lint-v2`), `typecheck`, `test` verts sur `tokens-v2`, `web-core`, `ui-v2`, `web-v2` ; `check-external-urls` propre. 6 mutations de contrôle (pictogramme, description de la barre, bouton de fermeture, minuteur persistant, `aria-hidden` du bas, texte lu) : toutes détectées ;
-  - **vérifié dans Chromium** : anneau (départ en haut, bouts arrondis, rayon lu dans le CSS), couleurs forcées (émulation `forcedColors: active`), impression du bandeau (`print-color-adjust: exact`, fond conservé), toast à 390 px avec `pointer: coarse` (action à 44 px, 0 balise `<style>`, aucune erreur de console), jauge `inline` repliée à 390 px. Captures `docs/refonte-ihm/captures/L11b/` : `composants-<thème>-<mode>-<largeur>.png` (8), `marquage-*` (4), `mesures-encre-light-390`, `toast-encre-light-{1440,390}`, `mesures-couleurs-forcees-1440`, `marquage-couleurs-forcees-1440`, `marquage-impression`. Relues : mesures encre clair et sombre 1440, mesures encre clair 390, marquage encre clair, toast 1440, mesures en couleurs forcées ; les huit `composants-*` n'ont pas été ouvertes.
+  - **vérifié dans Chromium** : anneau (départ en haut, bouts arrondis, rayon lu dans le CSS), couleurs forcées (émulation `forcedColors: active`), impression du bandeau (`print-color-adjust: exact`, fond conservé), toast à 390 px avec `pointer: coarse` (action à 44 px, 0 balise `<style>`, aucune erreur de console), jauge `inline` repliée à 390 px. Captures `docs/refonte-ihm/captures/L11b/` : `composants-<thème>-<mode>-<largeur>.png` (8), `marquage-*` (4), `mesures-encre-<mode>-<largeur>` (4), `toast-encre-light-{1440,390}`, `mesures-couleurs-forcees-1440`, `marquage-couleurs-forcees-1440`, `marquage-impression`. Relues : mesures encre clair et sombre 1440, mesures encre clair 390, marquage encre clair, toast 1440, mesures en couleurs forcées ; les huit `composants-*` n'ont pas été ouvertes.
 - Écarts au plan : aucun. `PLAN.md` laissé non coché (décision de l'agent appelant).
 - Décisions : D-19.
 - Points à vérifier :
-  - choix non tranchés par une maquette : région des toasts en bas et centrée (480 px) ; fermeture visible seulement pour un toast persistant ; survol de l'action = soulignement ; une seule taille d'anneau ; pictogrammes de jugement ; part « à faire » en gris ; délais 6 s et 10 s écrits dans le code ; en revue = teinte `at-risk` (orange) dans la barre empilée, faute d'état « en revue » ; positionnement fixe des bandeaux laissé à la coque (L16) ;
-  - casse du marquage en capitales (`font.transform.label`), à confirmer avec la règle de casse de phrase du thème (L16) ;
-  - couleurs forcées : deux parts voisines peuvent paraître proches selon le thème système ; seule la description et l'ordre de la légende les distinguent ;
+  - choix non tranchés par une maquette : région des toasts en bas et centrée (480 px) ; fermeture visible seulement pour un toast persistant ; survol de l'action = soulignement ; une seule taille d'anneau ; pictogrammes de jugement ; part « à faire » en gris ; positionnement fixe des bandeaux laissé à la coque (L16) ;
   - jauge neutre : trois épaisseurs montrées en gris sans jugement dans la galerie (aucune maquette n'en donne la teinte) ;
-  - toast : le rôle `alertdialog` est posé par React Aria sur le toast, l'annonce vient d'un `role="alert"` interne ; un wrapper de React Aria porte `style="display: contents"` (posé par le CSSOM) ; API `UNSTABLE_Toast*` à surveiller aux mises à jour ;
+  - toast : le rôle `alertdialog` est posé par React Aria sur le toast, l'annonce vient d'un `role="alert"` interne (le reste est reporté en L17-L18, voir « Remarques reportées ») ;
   - `e2e` v2 non relancé (aucun écran touché, la galerie n'existe pas en production) ; essai lecteur d'écran réel (NVDA, VoiceOver) de l'annonce du toast non fait.
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
@@ -179,6 +188,8 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L16 (revue L11b) : faire valider l'anneau et la jauge en teinte de jugement (orange « à risque » à 87 % pour 95 %, planches en vert), l'intervalle entre parts de la barre empilée et la légende sous les barres (planche Main : en haut à droite).
+- Pour L17/L18 (revue L11b) : monter la région des toasts dans la coque ; surveiller `UNSTABLE_Toast*` de React Aria et le wrapper `display: contents` ; essai réel NVDA et VoiceOver de l'annonce du toast.
 - ~~Pour L11b (revue L11a)~~ traité en L11b (voir l'entrée L11b).
 - Pour L13a (revue L11a) : libellés tronqués des puces et pastilles sans texte complet visible.
 - Décision de l'utilisateur (2026-11-24, D-18) : puce de filtre en deux boutons confirmée (libellé = modifier, croix = retirer).

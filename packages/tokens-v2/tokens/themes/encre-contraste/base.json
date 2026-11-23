@@ -537,6 +537,18 @@
         }
       }
     },
+    "delay": {
+      "$type": "duration",
+      "$description": "Temps de lecture, pas mouvement : aucune variante de mouvement réduit (un message ne doit pas disparaître plus vite).",
+      "notice": {
+        "$value": "{core.duration.6000}",
+        "$description": "Message passager sans action (toast)."
+      },
+      "notice-action": {
+        "$value": "{core.duration.10000}",
+        "$description": "Message passager qui propose une action : le temps de lire puis d'annuler."
+      }
+    },
     "easing": {
       "$type": "cubicBezier",
       "standard": {

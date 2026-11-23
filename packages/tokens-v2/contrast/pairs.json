@@ -257,7 +257,7 @@
     {
       "kind": "ui",
       "fg": "color.hue.{h}.solid",
-      "on": ["color.bg.surface"],
+      "on": ["color.bg.surface", "card.bg"],
       "for": {
         "h": [
           "gray",

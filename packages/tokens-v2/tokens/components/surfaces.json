@@ -248,6 +248,16 @@
     }
   },
   "toast": {
+    "timeout": {
+      "$type": "duration",
+      "$value": "{motion.delay.notice}",
+      "$description": "Durée d'affichage d'un toast sans action. Un temps de lecture : il ne suit pas la variante de mouvement réduit."
+    },
+    "timeout-action": {
+      "$type": "duration",
+      "$value": "{motion.delay.notice-action}",
+      "$description": "Durée d'affichage d'un toast qui propose une action (Annuler). Ne suit pas la variante de mouvement réduit."
+    },
     "bg": {
       "$type": "color",
       "$value": "{color.inverse.bg}"

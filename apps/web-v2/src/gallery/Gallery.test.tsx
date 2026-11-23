@@ -175,6 +175,41 @@ describe('galerie des jetons', () => {
     await waitFor(() => expect(screen.queryByText(m.persistent)).toBeNull());
   });
 
+  it('jauges : la carte de synthèse sans valeur écrite reste neutre, les parts de la barre portent la teinte de leur statut', () => {
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.measures;
+    const section = screen.getByRole('region', { name: g.sections.measures });
+    const card = within(section).getByRole('meter', { name: m.kpi });
+    expect(card.className).toContain('ath-tone--neutral');
+    expect(card.querySelector('.ath-gauge__value')).toBeNull();
+    // « En revue » est orange comme son statut, pas la teinte du risque.
+    const legend = within(section).getByRole('list', { name: m.legend });
+    const toneOf = (label: string) =>
+      within(legend).getByText(label).querySelector('.ath-legend__swatch')?.className ?? '';
+    expect(toneOf(m.done)).toContain('ath-tone--green');
+    expect(toneOf(m.doing)).toContain('ath-tone--blue');
+    expect(toneOf(m.review)).toContain('ath-tone--orange');
+    expect(toneOf(m.todo)).toContain('ath-tone--gray');
+    expect(legend.innerHTML).not.toContain('ath-tone--at-risk');
+  });
+
+  it('les seuils de média de la galerie sont ceux des jetons breakpoint.*', () => {
+    const css = readFileSync(join(import.meta.dirname, 'gallery.css'), 'utf8');
+    const table = resolved.encre.light.normal as Record<string, string>;
+    const allowed = new Set([
+      table['--ath-breakpoint-narrow'],
+      table['--ath-breakpoint-rail-overlay'],
+    ]);
+    const written = [...css.matchAll(/@media\s*\((?:max|min)-width:\s*([^)]+)\)/g)].map((m) =>
+      m[1]!.trim(),
+    );
+    expect(written.length).toBeGreaterThan(0);
+    for (const width of written) expect(allowed.has(width), width).toBe(true);
+    // Le seuil de repli des barres de la galerie est `breakpoint.narrow`.
+    expect(written).toContain(table['--ath-breakpoint-narrow']);
+  });
+
   it('marquage : le bandeau du haut est une note avec son détail, celui du bas est une copie masquée', () => {
     mount();
     const g = GALLERY_MESSAGES.fr;

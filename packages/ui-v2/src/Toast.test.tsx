@@ -1,12 +1,16 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DENSITIES, MODES, THEMES, resolved } from '@athena/tokens-v2';
 import { MarkingBanner } from './MarkingBanner';
 import {
   TOAST_ACTION_TIMEOUT,
   TOAST_TIMEOUT,
   ToastRegion,
   createToastQueue,
+  durationMs,
   showToast,
 } from './Toast';
 import { violationsOf } from './test-utils';
@@ -198,5 +202,62 @@ describe('MarkingBanner', () => {
       </>,
     );
     expect(await violationsOf(container)).toEqual([]);
+  });
+});
+
+describe('délais du toast : lus sur les jetons', () => {
+  const NAMES = ['--ath-toast-timeout', '--ath-toast-timeout-action'] as const;
+  const contexts = THEMES.flatMap((theme) =>
+    MODES.flatMap((mode) => DENSITIES.map((density) => resolved[theme][mode][density])),
+  );
+
+  it('les deux délais viennent de `toast.timeout` et `toast.timeout-action`, identiques dans tous les contextes', () => {
+    for (const name of NAMES) {
+      const values = new Set(contexts.map((table) => table[name]));
+      expect(values.size, name).toBe(1);
+    }
+    const [short, long] = NAMES.map((name) => durationMs(contexts[0]![name]));
+    expect(TOAST_TIMEOUT).toBe(short);
+    expect(TOAST_ACTION_TIMEOUT).toBe(long);
+    expect(TOAST_TIMEOUT).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['sans action', undefined, '--ath-toast-timeout'],
+    ['avec action', 'Annuler', '--ath-toast-timeout-action'],
+  ] as const)(
+    'un toast %s se ferme à la milliseconde que dit son jeton',
+    (_name, actionLabel, token) => {
+      vi.useFakeTimers();
+      const delay = durationMs(resolved.encre.light.normal[token]);
+      const { queue } = setup();
+      act(() => {
+        showToast(queue, { message: 'Enregistré', ...(actionLabel ? { actionLabel } : {}) });
+      });
+      act(() => {
+        vi.advanceTimersByTime(delay - 1);
+      });
+      expect(screen.queryByRole('alertdialog')).not.toBeNull();
+      act(() => {
+        vi.advanceTimersByTime(2);
+      });
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+    },
+  );
+
+  it('une durée nulle ou illisible est refusée, et les secondes sont converties', () => {
+    for (const bad of ['0ms', '0s', '', 'vite', '-5ms', '1ms2'])
+      expect(() => durationMs(bad), bad).toThrow();
+    expect(durationMs('6000ms')).toBe(6000);
+    expect(durationMs('6s')).toBe(6000);
+  });
+
+  it('aucun des deux délais n’est raccourci par le mouvement réduit', () => {
+    const css = readFileSync(join(__dirname, '../../tokens-v2/dist/tokens.css'), 'utf8');
+    const reduced = [
+      ...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\n\}/g),
+    ].map((m) => m[0]);
+    expect(reduced.length).toBeGreaterThan(0);
+    for (const block of reduced) for (const name of NAMES) expect(block).not.toContain(name);
   });
 });

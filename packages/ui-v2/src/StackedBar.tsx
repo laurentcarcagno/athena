@@ -19,6 +19,10 @@ export interface StackedBarProps {
   className?: string;
 }
 
+/** Rang de la part (1 à 5) : en couleurs forcées, la couleur du système vient du rang, le même pour la part et son carré de légende. */
+const SLOTS = 5;
+const slotOf = (index: number) => (index < SLOTS ? index + 1 : undefined);
+
 const countable = (value: number) => (Number.isFinite(value) && value > 0 ? value : 0);
 
 /**
@@ -37,6 +41,7 @@ export function StackedBar({ label, parts, className }: StackedBarProps) {
           <span
             key={p.key}
             className={cx('ath-stack__part', `ath-tone--${p.tone}`)}
+            data-slot={slotOf(parts.indexOf(p))}
             style={{ '--stack-share': countable(p.value) } as CSSProperties}
           />
         ))}
@@ -65,9 +70,13 @@ export interface StackedBarLegendProps {
 export function StackedBarLegend({ items, label, className }: StackedBarLegendProps) {
   return (
     <ul className={cx('ath-legend', className)} aria-label={label}>
-      {items.map((item) => (
+      {items.map((item, index) => (
         <li key={item.key} className="ath-legend__item">
-          <span className={cx('ath-legend__swatch', `ath-tone--${item.tone}`)} aria-hidden="true" />
+          <span
+            className={cx('ath-legend__swatch', `ath-tone--${item.tone}`)}
+            data-slot={slotOf(index)}
+            aria-hidden="true"
+          />
           {item.label}
         </li>
       ))}

@@ -27,22 +27,27 @@ interface GaugeBase {
   layout?: 'stack' | 'inline';
   /** Affiche le libellé. Faux quand le nom est écrit à côté (titre d'une carte) : il reste le nom accessible. */
   showLabel?: boolean;
-  /**
-   * Affiche la valeur écrite. Faux seulement quand un grand nombre la porte juste à côté (carte de synthèse) : la valeur reste lue
-   * par les lecteurs d'écran, mais l'état, lui, n'est alors visible que par la teinte, à l'appelant de l'écrire.
-   */
-  showValue?: boolean;
   className?: string;
 }
 
 export type GaugeProps = GaugeBase &
   (
-    | { state?: 'neutral'; stateLabel?: undefined }
+    | {
+        state?: 'neutral';
+        stateLabel?: undefined;
+        /**
+         * Affiche la valeur écrite. Faux seulement quand un grand nombre la porte juste à côté (carte de synthèse) : la valeur reste
+         * lue par les lecteurs d'écran. Réservé à une jauge sans jugement : le typage l'interdit avec `state`.
+         */
+        showValue?: boolean;
+      }
     | {
         /** Jugement sur la valeur : validé, en cours, à risque ou bloquant. */
         state: GaugeTone;
         /** Le jugement en toutes lettres (« objectif atteint », « à risque ») : obligatoire, la teinte ne le porte pas seule. */
         stateLabel: string;
+        /** Un jugement s'affiche avec la valeur (pictogramme et texte) : la valeur ne peut pas être masquée, la teinte porterait seule l'état. */
+        showValue?: true;
       }
   );
 
@@ -66,6 +71,8 @@ export function Gauge({
 }: GaugeProps) {
   const percent = percentOf(value, max);
   const icon = state === 'neutral' ? null : TONE_ICON[state];
+  // Garde d'exécution du typage : un jugement s'écrit toujours avec la valeur.
+  const writeValue = showValue || state !== 'neutral';
   return (
     <Meter
       className={cx(
@@ -90,7 +97,7 @@ export function Gauge({
               style={{ '--gauge-percent': `${percent}%` } as CSSProperties}
             />
           </span>
-          {showValue ? (
+          {writeValue ? (
             <span className="ath-gauge__value" aria-hidden="true">
               {icon ? <Icon name={icon} size="sm" /> : null}
               {valueText}

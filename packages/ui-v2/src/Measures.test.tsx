@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CoverageRing } from './CoverageRing';
 import { Gauge } from './Gauge';
-import { clampTo, percentOf, spokenValue } from './measure';
+import { clampTo, percentOf, spokenValue, type GaugeTone } from './measure';
+import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 import { StackedBar, StackedBarLegend, type StackedBarPart } from './StackedBar';
 import { violationsOf } from './test-utils';
 
@@ -103,6 +104,22 @@ describe('Gauge', () => {
     expect(meter.getAttribute('aria-valuetext')).toBe('87 %');
   });
 
+  it('la valeur ne se masque pas avec un jugement : la teinte porterait seule l’état', () => {
+    render(
+      // @ts-expect-error `showValue={false}` est interdit avec `state` (WCAG 1.4.1).
+      <Gauge
+        label="x"
+        value={1}
+        valueText="1 %"
+        state="at-risk"
+        stateLabel="à risque"
+        showValue={false}
+      />,
+    );
+    // Garde d'exécution : même contourné, le jugement reste écrit.
+    expect(document.querySelector('.ath-gauge__value')?.textContent).toContain('1 %');
+  });
+
   it('trois épaisseurs et deux dispositions', () => {
     const { container } = render(
       <>
@@ -185,10 +202,10 @@ describe('CoverageRing', () => {
 });
 
 const parts: StackedBarPart[] = [
-  { key: 'validated', label: 'Validé', value: 255, tone: 'validated' },
-  { key: 'in-progress', label: 'En cours', value: 58, tone: 'in-progress' },
-  { key: 'at-risk', label: 'En revue', value: 66, tone: 'at-risk' },
-  { key: 'todo', label: 'À faire', value: 33, tone: 'neutral' },
+  { key: 'validated', label: 'Validé', value: 255, tone: 'green' },
+  { key: 'in-progress', label: 'En cours', value: 58, tone: 'blue' },
+  { key: 'review', label: 'En revue', value: 66, tone: 'orange' },
+  { key: 'todo', label: 'À faire', value: 33, tone: 'gray' },
 ];
 
 describe('StackedBar', () => {
@@ -203,10 +220,10 @@ describe('StackedBar', () => {
     const { container } = render(<StackedBar label="x" parts={parts} />);
     const drawn = Array.from(container.querySelectorAll<HTMLElement>('.ath-stack__part'));
     expect(drawn.map((p) => p.className.match(/ath-tone--[a-z-]+/)?.[0])).toEqual([
-      'ath-tone--validated',
-      'ath-tone--in-progress',
-      'ath-tone--at-risk',
-      'ath-tone--neutral',
+      'ath-tone--green',
+      'ath-tone--blue',
+      'ath-tone--orange',
+      'ath-tone--gray',
     ]);
     expect(drawn.map((p) => p.style.getPropertyValue('--stack-share'))).toEqual([
       '255',
@@ -254,6 +271,43 @@ describe('StackedBar', () => {
       n.getAttribute('aria-describedby'),
     );
     expect(new Set(ids).size).toBe(2);
+  });
+
+  it('accepte les 12 teintes de statut, les états et le neutre, une part par teinte', () => {
+    const tones = [...STATUS_TONES, ...SEMANTIC_STATES, 'neutral'] as const;
+    const { container } = render(
+      <StackedBar
+        label="x"
+        parts={tones.map((tone) => ({ key: tone, label: tone, value: 1, tone }))}
+      />,
+    );
+    const drawn = Array.from(container.querySelectorAll('.ath-stack__part'));
+    expect(drawn.map((p) => p.className.match(/ath-tone--[a-z-]+/)?.[0])).toEqual(
+      tones.map((t) => `ath-tone--${t}`),
+    );
+  });
+
+  it('la part et son carré de légende portent le même rang, même quand une part vide est écartée', () => {
+    const withEmpty = [{ ...parts[0]!, value: 0 }, ...parts.slice(1)];
+    const { container } = render(
+      <>
+        <StackedBar label="x" parts={withEmpty} />
+        <StackedBarLegend
+          label="Légende"
+          items={withEmpty.map(({ key, label, tone }) => ({ key, label, tone }))}
+        />
+      </>,
+    );
+    const slots = (selector: string) =>
+      Array.from(container.querySelectorAll(selector)).map((e) => e.getAttribute('data-slot'));
+    expect(slots('.ath-stack__part')).toEqual(['2', '3', '4']);
+    expect(slots('.ath-legend__swatch')).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('un jugement de jauge n’accepte que les quatre états de mesure, pas une teinte de statut', () => {
+    // @ts-expect-error « orange » est une teinte de statut, pas un jugement.
+    const bad: GaugeTone = 'orange';
+    expect(bad).toBe('orange');
   });
 
   it('axe : aucun défaut, barre et légende', async () => {

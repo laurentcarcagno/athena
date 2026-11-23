@@ -286,7 +286,8 @@ const TRACKERS = [
   ['anomalies', [40, 10, 2, 5]],
 ] as const;
 
-const PART_TONES: readonly MeasureTone[] = ['validated', 'in-progress', 'at-risk', 'neutral'];
+/** Teintes de statut des quatre parts de la planche Main : Validé (vert), En cours (bleu), En revue (orange), À faire (gris). */
+const PART_TONES: readonly MeasureTone[] = ['green', 'blue', 'orange', 'gray'];
 
 function Measures({ m }: { m: Messages['measures'] }) {
   const locale = useLocale();
@@ -342,8 +343,6 @@ function Measures({ m }: { m: Messages['measures'] }) {
             showValue={false}
             value={87}
             valueText={percent(87)}
-            state="at-risk"
-            stateLabel={m.ringState}
           />
           <span className="gal__value">{m.kpiGoal}</span>
         </div>

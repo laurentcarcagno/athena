@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resolved, THEMES } from '@athena/tokens-v2';
-import { SEMANTIC_STATES } from './Pill';
+import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 
 /** Feuilles des mesures, du toast, du bandeau de marquage et de la puce, lues comme du texte (comme `styles.test.ts`). */
 const read = (name: string) =>
@@ -39,6 +39,13 @@ describe('teintes des mesures', () => {
     it(`${state} lit color.state.${state}.solid, la couleur déjà mesurée sur la surface et la piste`, () => {
       expect(rule(gauge, `.ath-tone--${state}`)).toContain(
         `--tone: var(--ath-color-state-${state}-solid)`,
+      );
+    });
+
+  for (const hue of STATUS_TONES)
+    it(`la teinte de statut ${hue} lit color.hue.${hue}.solid`, () => {
+      expect(rule(gauge, `.ath-tone--${hue}`)).toContain(
+        `--tone: var(--ath-color-hue-${hue}-solid)`,
       );
     });
 
@@ -121,15 +128,16 @@ describe('couleurs forcées des mesures', () => {
     expect(forced).toMatch(/forced-color-adjust:\s*none/);
   });
 
-  it('les cinq états de la barre empilée prennent cinq couleurs du système différentes', () => {
-    const colors = SEMANTIC_STATES.map(
-      (s) =>
-        forced.match(
-          new RegExp(`\\.ath-stack__part\\.ath-tone--${s}[^{]*\\{[^}]*background:\\s*(\\w+)`),
-        )?.[1],
-    );
-    expect(colors.every(Boolean)).toBe(true);
-    expect(new Set(colors).size).toBe(5);
+  it('les cinq rangs de la barre empilée prennent cinq couleurs du système différentes, part et légende identiques', () => {
+    const colorOf = (selector: string, slot: number) =>
+      forced.match(
+        new RegExp(String.raw`${selector}\[data-slot='${slot}'\][^{]*\{[^}]*background:\s*(\w+)`),
+      )?.[1];
+    const parts = [1, 2, 3, 4, 5].map((slot) => colorOf(String.raw`\.ath-stack__part`, slot));
+    const swatches = [1, 2, 3, 4, 5].map((slot) => colorOf(String.raw`\.ath-legend__swatch`, slot));
+    expect(parts.every(Boolean)).toBe(true);
+    expect(new Set(parts).size).toBe(5);
+    expect(swatches).toEqual(parts);
   });
 });
 
