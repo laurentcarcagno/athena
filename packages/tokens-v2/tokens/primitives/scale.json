@@ -1,0 +1,381 @@
+{
+  "core": {
+    "font": {
+      "family": {
+        "$type": "fontFamily",
+        "inter": {
+          "$value": ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+          "$description": "Texte. Polices livrées en fichiers locaux (@fontsource, OFL-1.1)."
+        },
+        "jetbrains-mono": {
+          "$value": [
+            "JetBrains Mono",
+            "ui-monospace",
+            "SFMono-Regular",
+            "Menlo",
+            "Consolas",
+            "monospace"
+          ],
+          "$description": "Identifiants, requêtes, valeurs techniques."
+        }
+      },
+      "weight": {
+        "400": {
+          "$value": 400
+        },
+        "500": {
+          "$value": 500
+        },
+        "600": {
+          "$value": 600
+        },
+        "700": {
+          "$value": 700
+        },
+        "$type": "fontWeight"
+      },
+      "size": {
+        "10": {
+          "$value": "10px",
+          "$description": "Micro."
+        },
+        "11": {
+          "$value": "11px",
+          "$description": "En-tête de colonne, étiquette."
+        },
+        "12": {
+          "$value": "12px",
+          "$description": "Secondaire, mono."
+        },
+        "13": {
+          "$value": "13px",
+          "$description": "Corps."
+        },
+        "14": {
+          "$value": "14px",
+          "$description": "Titre de carte."
+        },
+        "15": {
+          "$value": "15px",
+          "$description": "Titre de section."
+        },
+        "18": {
+          "$value": "18px",
+          "$description": "Titre de vue dense."
+        },
+        "22": {
+          "$value": "22px",
+          "$description": "Titre de page."
+        },
+        "28": {
+          "$value": "28px",
+          "$description": "Chiffre clé."
+        },
+        "$type": "dimension",
+        "$extensions": {
+          "athena": {
+            "emit": "rem"
+          }
+        }
+      },
+      "line-height": {
+        "$type": "number",
+        "tight": {
+          "$value": 1.2,
+          "$description": "Dérivé : chiffre clé."
+        },
+        "snug": {
+          "$value": 1.3,
+          "$description": "Dérivé : titres."
+        },
+        "normal": {
+          "$value": 1.45,
+          "$description": "Fondations : corps."
+        }
+      },
+      "tracking": {
+        "$type": "dimension",
+        "none": {
+          "$value": "0em"
+        },
+        "title": {
+          "$value": "-0.01em",
+          "$description": "Fondations : titre de page."
+        },
+        "label": {
+          "$value": "0.04em",
+          "$description": "Fondations : en-tête de colonne."
+        },
+        "section": {
+          "$value": "0.06em",
+          "$description": "Fondations : titre de bloc."
+        },
+        "marking": {
+          "$value": "0.08em",
+          "$description": "Fondations : bandeau de marquage."
+        }
+      },
+      "numeric": {
+        "$type": "string",
+        "tabular": {
+          "$value": "tabular-nums",
+          "$description": "Chiffres tabulaires (tableaux, chiffres clés)."
+        },
+        "normal": {
+          "$value": "normal"
+        }
+      },
+      "transform": {
+        "$type": "string",
+        "uppercase": {
+          "$value": "uppercase",
+          "$description": "Étiquettes de colonne et de section des planches."
+        },
+        "none": {
+          "$value": "none"
+        }
+      }
+    },
+    "space": {
+      "0": {
+        "$value": "0px"
+      },
+      "2": {
+        "$value": "2px"
+      },
+      "4": {
+        "$value": "4px"
+      },
+      "6": {
+        "$value": "6px"
+      },
+      "8": {
+        "$value": "8px"
+      },
+      "10": {
+        "$value": "10px"
+      },
+      "12": {
+        "$value": "12px"
+      },
+      "14": {
+        "$value": "14px"
+      },
+      "16": {
+        "$value": "16px"
+      },
+      "18": {
+        "$value": "18px"
+      },
+      "20": {
+        "$value": "20px"
+      },
+      "24": {
+        "$value": "24px"
+      },
+      "28": {
+        "$value": "28px"
+      },
+      "32": {
+        "$value": "32px"
+      },
+      "40": {
+        "$value": "40px"
+      },
+      "48": {
+        "$value": "48px"
+      },
+      "64": {
+        "$value": "64px"
+      },
+      "$type": "dimension",
+      "$description": "Grille de 4 px, avec les demi-pas 2, 6, 10 et 14 que les planches emploient."
+    },
+    "radius": {
+      "2": {
+        "$value": "2px"
+      },
+      "4": {
+        "$value": "4px"
+      },
+      "6": {
+        "$value": "6px"
+      },
+      "8": {
+        "$value": "8px"
+      },
+      "10": {
+        "$value": "10px"
+      },
+      "12": {
+        "$value": "12px"
+      },
+      "$type": "dimension",
+      "full": {
+        "$value": "9999px",
+        "$description": "Pilule et disque."
+      }
+    },
+    "size": {
+      "0": {
+        "$value": "0px"
+      },
+      "1": {
+        "$value": "1px"
+      },
+      "2": {
+        "$value": "2px"
+      },
+      "4": {
+        "$value": "4px"
+      },
+      "6": {
+        "$value": "6px"
+      },
+      "7": {
+        "$value": "7px"
+      },
+      "8": {
+        "$value": "8px"
+      },
+      "10": {
+        "$value": "10px"
+      },
+      "12": {
+        "$value": "12px"
+      },
+      "14": {
+        "$value": "14px"
+      },
+      "16": {
+        "$value": "16px"
+      },
+      "22": {
+        "$value": "22px"
+      },
+      "24": {
+        "$value": "24px"
+      },
+      "26": {
+        "$value": "26px"
+      },
+      "28": {
+        "$value": "28px"
+      },
+      "30": {
+        "$value": "30px"
+      },
+      "32": {
+        "$value": "32px"
+      },
+      "34": {
+        "$value": "34px"
+      },
+      "36": {
+        "$value": "36px"
+      },
+      "40": {
+        "$value": "40px"
+      },
+      "44": {
+        "$value": "44px",
+        "$description": "Cible tactile minimale (WCAG 2.5.8 renforcé)."
+      },
+      "48": {
+        "$value": "48px"
+      },
+      "56": {
+        "$value": "56px"
+      },
+      "60": {
+        "$value": "60px"
+      },
+      "232": {
+        "$value": "232px"
+      },
+      "280": {
+        "$value": "280px"
+      },
+      "340": {
+        "$value": "340px"
+      },
+      "480": {
+        "$value": "480px"
+      },
+      "640": {
+        "$value": "640px"
+      },
+      "720": {
+        "$value": "720px"
+      },
+      "820": {
+        "$value": "820px"
+      },
+      "1024": {
+        "$value": "1024px"
+      },
+      "$type": "dimension",
+      "$description": "Dimensions en px relevées dans les planches."
+    },
+    "duration": {
+      "0": {
+        "$value": "0ms"
+      },
+      "100": {
+        "$value": "100ms"
+      },
+      "160": {
+        "$value": "160ms"
+      },
+      "240": {
+        "$value": "240ms"
+      },
+      "$type": "duration",
+      "$description": "Dérivé : les planches ne fixent aucun mouvement."
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "$description": "Dérivé : les planches ne fixent aucun mouvement.",
+      "standard": {
+        "$value": [0.2, 0, 0, 1]
+      },
+      "enter": {
+        "$value": [0, 0, 0, 1]
+      },
+      "exit": {
+        "$value": [0.3, 0, 1, 1]
+      }
+    },
+    "layer": {
+      "0": {
+        "$value": 0
+      },
+      "10": {
+        "$value": 10
+      },
+      "20": {
+        "$value": 20
+      },
+      "30": {
+        "$value": 30
+      },
+      "40": {
+        "$value": 40
+      },
+      "50": {
+        "$value": 50
+      },
+      "60": {
+        "$value": 60
+      },
+      "70": {
+        "$value": 70
+      },
+      "80": {
+        "$value": 80
+      },
+      "$type": "number",
+      "$description": "Dérivé : ordre d'empilement de la coque."
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "size": {
+    "$type": "dimension",
+    "row": { "$value": "{core.size.32}", "$description": "Fondations : compact, 32 px." },
+    "row-head": { "$value": "{core.size.32}", "$description": "En-tête de tableau." }
+  },
+  "text": {
+    "$type": "typography",
+    "cell": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{core.font.size.12}",
+        "fontWeight": "{core.font.weight.400}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Texte de cellule (Fondations : 12 px en compact)."
+    },
+    "cell-id": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": "{core.font.size.11}",
+        "fontWeight": "{core.font.weight.400}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Identifiant dans une cellule (Fondations : 11 px en compact)."
+    }
+  }
+}

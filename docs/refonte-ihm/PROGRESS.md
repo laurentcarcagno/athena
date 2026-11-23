@@ -28,6 +28,31 @@ Gabarit d'entrée :
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
 
+## L05 : Jetons et thème `encre` (T-0281)
+- Fait :
+  - paquet `packages/tokens-v2` (`@athena/tokens-v2`) : sources DTCG en 3 niveaux (277 primitives, 230 jetons sémantiques dont 124 par mode et 4 par densité, 175 jetons de composant) ; thème `encre` en clair et sombre, densités normale et compacte ;
+  - générateur Node sans dépendance (`scripts/lib/model.mjs`, `emit.mjs`, `scripts/build.mjs`) : refuse un littéral hors des primitives, un composant qui lit une primitive, un alias absent, de mauvais type ou en cycle, une parité de modes, de densités ou de thèmes cassée. Produit `dist/tokens.css` (`[data-theme][data-mode][data-density]`, 565 variables par contexte, mouvement réduit), `fonts.css` et 6 fichiers `woff2` locaux avec leur licence OFL, `index.js` et `index.d.ts` ;
+  - valeurs : neutres, 5 états (dont suspect), 12 teintes de statut (noms de l'API, contrôlés contre `hues.ts`), palette de données de 8 teintes validée avec le script `dataviz`, échelle de 28 à 10 px, espacements, rayons, élévations (palette, barre de masse), mouvement, dimensions de la coque ; jetons de composant pour bouton, puce, pastille, champ, touche, avatar, jauge, onglets, chronomètre, bandeau de marquage, carte, rail, barre haute, page, tiroir, dialogue, toast, barre de masse, tableau ;
+  - 52 tests : 27 sur le générateur (sources fictives), 25 sur les sources réelles (valeurs des planches, contrastes de base : texte sur 8 surfaces, états, 12 teintes, palette de données, focus, sortie construite). 5 mutations contrôlées (valeur de planche, littéral dans un composant, composant qui lit une primitive, texte sous 4,5:1, jeton absent d'un mode) : chacune fait échouer un test ;
+  - D-11 (format et outillage) et D-12 (relevés et écarts) dans `decisions.md` ; `README.md` du paquet.
+- Écarts au plan :
+  - `text.subtle` assombri en clair (`#636B7D`) et éclairci en sombre (`#848DA2`) : les valeurs des planches font 4,0 à 4,4:1 sur le survol, la sélection et les puces, sous l'AA exigé (D-12) ;
+  - espacements : grille de 4 px avec les demi-pas 2, 6, 10, 14 et 18, que les planches emploient ; rayons 3, 9 et 13 px des planches ramenés à l'échelle du plan ;
+  - fusion de 6 valeurs voisines des planches (écart d'une à deux unités), listées en D-12 ;
+  - un test de contraste de base est livré dès L05 (plan : L06). Il sert de garde aux valeurs dérivées et L06 le reprend.
+- Décisions : D-11, D-12.
+- Points à vérifier :
+  - **casse des étiquettes** : les planches mettent en capitales les en-têtes de colonne et les titres de bloc ; la charte de la v1 impose la casse de phrase mais le prompt la suspend. Le jeton `font.transform.label` vaut `uppercase` (la planche) ; `none` suffit à changer. À trancher en revue ;
+  - **valeurs dérivées**, sans modèle dans les planches, à relire : 7 teintes de statut (slate, sky, teal, lime, yellow, orange, pink ; gray réutilise les neutres : voir `core.color.*` « Dérivé »), mouvement (100/160/240 ms), anneau de focus, surface inversée sombre, voile clair, lignes ajoutée et retirée en clair, fonds discrets sombres. Vérification visuelle : les jetons ont été posés sur une page qui refait la planche Fondations (clair, sombre, densité compacte), rendue avec Chromium : fidèle à la planche. Cette page n'est pas versionnée (la galerie `/_galerie` du lot L08 la remplace) et ne donne pas lieu à des captures du lot ;
+  - la palette de données a 8 teintes, ordre fixe, valable pour des graphiques en barres, lignes et empilements (voisines seulement) ; pour nuage de points, bulles ou carte, le script limite à 3 séries (règle de `dataviz`) ;
+  - polices : jeu `latin` seul (français et anglais, œ compris). Il faudra `latin-ext` si une langue l'exige ;
+  - `dist/` est ignoré par git : `turbo` construit le paquet avant ses consommateurs (`dependsOn: ^build`). Un consommateur doit déclarer `@athena/tokens-v2` en dépendance ;
+  - `pnpm-lock.yaml` : ajout de l'importateur `packages/tokens-v2` seulement ; `check-external-urls` ne couvre pas encore le paquet (lot L09), un contrôle à la main ne trouve aucune adresse externe ;
+  - `turbo run build lint typecheck` complet : 24 tâches sur 24 vertes ; `test` complet non relancé (échecs préexistants et sans lien, voir L01), seul `@athena/tokens-v2#test` a été exécuté.
+- Pour L06 : reprendre les 4 contrôles de contraste de `test/encre.test.mjs` en un script qui lit `resolved` de `@athena/tokens-v2`, l'étendre à toutes les paires déclarées et à l'AAA du contraste élevé ; le lint ne doit pas autoriser de variable `--ath-core-*` (elles n'existent pas) ; un thème est un dossier de plus sous `tokens/themes/`.
+- Pour L08 : l'exécution des thèmes pose `data-theme`, `data-mode` et `data-density` sur `<html>` avant le premier rendu ; importer `fonts.css` et `tokens.css`.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L04, correction : décisions de l'utilisateur et remarques de revue
 - Fait :
   - D-06 : chef de projet = `athena-pm` + `athena-team-member`. B-03 reclassé en hypothèse de déploiement. Les 97 lignes d'inventaire ouvertes au membre d'équipe donnent désormais `pm`, et `inventory.test.ts` applique la règle. Le realm de développement est conforme : `pm.dev` a les deux rôles (rien à signaler, realm non modifié), contrôlé par `contract.test.ts` ;

@@ -1,0 +1,33 @@
+{
+  "size": {
+    "$type": "dimension",
+    "row": {
+      "$value": "{core.size.40}",
+      "$description": "Fondations : confort, 40 px. Le Gantt suit cette hauteur."
+    },
+    "row-head": { "$value": "{core.size.36}", "$description": "En-tête de tableau." }
+  },
+  "text": {
+    "$type": "typography",
+    "cell": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{core.font.size.13}",
+        "fontWeight": "{core.font.weight.400}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Texte de cellule."
+    },
+    "cell-id": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": "{core.font.size.12}",
+        "fontWeight": "{core.font.weight.400}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Identifiant dans une cellule."
+    }
+  }
+}

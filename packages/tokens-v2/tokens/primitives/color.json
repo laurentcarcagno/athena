@@ -1,0 +1,754 @@
+{
+  "core": {
+    "color": {
+      "$type": "color",
+      "$description": "Primitives de couleur du thème encre. Valeurs relevées dans les 10 planches (design/) ; les valeurs dérivées sont signalées « Dérivé » (aucune valeur dans les planches).",
+      "neutral": {
+        "0": {
+          "$value": "#FFFFFF",
+          "$description": "Blanc. Surface claire, texte sur action."
+        },
+        "25": {
+          "$value": "#FBFBFC",
+          "$description": "Rail clair (Fondations, neutres clairs)."
+        },
+        "50": {
+          "$value": "#F5F6F8",
+          "$description": "Fond clair."
+        },
+        "75": {
+          "$value": "#F4F6FA",
+          "$description": "Papier : action en mode sombre, texte fort sombre."
+        },
+        "100": {
+          "$value": "#F1F3F6",
+          "$description": "Survol clair."
+        },
+        "125": {
+          "$value": "#EEF0F4",
+          "$description": "Puce neutre, séparateur de ligne clairs. Fusionne #EEF0F3."
+        },
+        "150": {
+          "$value": "#E9ECF1",
+          "$description": "Sélection claire, piste de jauge. Fusionne #E9ECF3."
+        },
+        "175": {
+          "$value": "#E6E9F0",
+          "$description": "Texte courant sombre."
+        },
+        "200": {
+          "$value": "#E3E6EC",
+          "$description": "Bordure claire, avatar clair."
+        },
+        "225": {
+          "$value": "#D5DAE4",
+          "$description": "Texte de lecture longue sombre (fiche ticket)."
+        },
+        "250": {
+          "$value": "#D3D8E1",
+          "$description": "Bordure de champ et de contrôle claire."
+        },
+        "275": {
+          "$value": "#C9CFDB",
+          "$description": "Texte de navigation sombre, bordure forte claire. Fusionne #C9CED8."
+        },
+        "300": {
+          "$value": "#9AA2B2",
+          "$description": "Teinte à faire claire, texte désactivé clair."
+        },
+        "325": {
+          "$value": "#8D96A8",
+          "$description": "Texte secondaire sombre."
+        },
+        "340": {
+          "$value": "#848DA2",
+          "$description": "Texte tertiaire sombre. Écart aux planches (#7C859A, 4,1 à 4,4:1 sur survol, sélection et puce) : éclairci pour atteindre 4,5:1 sur tous les fonds."
+        },
+        "350": {
+          "$value": "#7C859A",
+          "$description": "Texte tertiaire sombre, trait de la teinte grise."
+        },
+        "375": {
+          "$value": "#636B7D",
+          "$description": "Texte tertiaire clair. Écart aux planches (#6B7385, 4,0 à 4,4:1 sur survol, sélection et fond) : assombri pour atteindre 4,5:1 sur tous les fonds."
+        },
+        "400": {
+          "$value": "#586174",
+          "$description": "Texte secondaire clair."
+        },
+        "425": {
+          "$value": "#3A4256",
+          "$description": "Teinte à faire sombre, bordure forte sombre."
+        },
+        "450": {
+          "$value": "#343C4F",
+          "$description": "Bordure de contrôle sombre (kbd)."
+        },
+        "475": {
+          "$value": "#2C3344",
+          "$description": "Texte de navigation clair."
+        },
+        "500": {
+          "$value": "#2A3040",
+          "$description": "Avatar sombre, bouton dans le toast clair. Fusionne #2A3042."
+        },
+        "525": {
+          "$value": "#262D3D",
+          "$description": "Bordure de champ sombre, piste de jauge sombre."
+        },
+        "550": {
+          "$value": "#222937",
+          "$description": "Bordure de panneau sombre."
+        },
+        "575": {
+          "$value": "#20263A",
+          "$description": "Fond de la teinte grise sombre (statut Obsolète)."
+        },
+        "600": {
+          "$value": "#1F2533",
+          "$description": "Puce neutre sombre."
+        },
+        "625": {
+          "$value": "#1C2232",
+          "$description": "Entrée de rail et ligne sélectionnées sombres. Fusionne #1F2638."
+        },
+        "650": {
+          "$value": "#1A2030",
+          "$description": "Survol sombre."
+        },
+        "675": {
+          "$value": "#1A1F2B",
+          "$description": "Séparateur de ligne sombre."
+        },
+        "700": {
+          "$value": "#161B26",
+          "$description": "Champ sombre."
+        },
+        "725": {
+          "$value": "#151A24",
+          "$description": "Surface sombre."
+        },
+        "750": {
+          "$value": "#141824",
+          "$description": "Encre : action et texte forts clairs."
+        },
+        "775": {
+          "$value": "#121620",
+          "$description": "En-tête de tableau sombre."
+        },
+        "800": {
+          "$value": "#11151D",
+          "$description": "Rail sombre."
+        },
+        "825": {
+          "$value": "#0E1118",
+          "$description": "Nuit : fond sombre, texte sur action sombre."
+        },
+        "clear": {
+          "$value": "#00000000",
+          "$description": "Transparent."
+        }
+      },
+      "alpha": {
+        "scrim-dark": {
+          "$value": "#06080D9E",
+          "$description": "rgba(6, 8, 13, .62) : voile de la palette (Palette)."
+        },
+        "scrim-light": {
+          "$value": "#14182473",
+          "$description": "Dérivé : encre à 45 %. Voile clair, absent des planches."
+        },
+        "shadow-ink": {
+          "$value": "#14182440",
+          "$description": "rgba(20, 24, 36, .25) : ombre de la barre de masse (Board)."
+        },
+        "shadow-black": {
+          "$value": "#00000080",
+          "$description": "rgba(0, 0, 0, .5) : ombre de la palette (Palette)."
+        }
+      },
+      "chart": {
+        "light": {
+          "1": {
+            "$value": "#2A78D6",
+            "$description": "Bleu. Palette de données validée (dataviz), surface #FFFFFF."
+          },
+          "2": {
+            "$value": "#E0602A",
+            "$description": "Orange. Dérivé de la palette de référence, assombri pour 3:1."
+          },
+          "3": {
+            "$value": "#11936A",
+            "$description": "Aqua. Dérivé, assombri pour 3:1."
+          },
+          "4": {
+            "$value": "#B87B00",
+            "$description": "Jaune. Dérivé, assombri pour 3:1."
+          },
+          "5": {
+            "$value": "#D4558A",
+            "$description": "Magenta. Dérivé, assombri pour 3:1."
+          },
+          "6": {
+            "$value": "#008300",
+            "$description": "Vert."
+          },
+          "7": {
+            "$value": "#6250D6",
+            "$description": "Violet."
+          },
+          "8": {
+            "$value": "#E34948",
+            "$description": "Rouge."
+          }
+        },
+        "dark": {
+          "1": {
+            "$value": "#3987E5",
+            "$description": "Bleu. Palette de données validée (dataviz), surface #151A24."
+          },
+          "2": {
+            "$value": "#D95926",
+            "$description": "Orange."
+          },
+          "3": {
+            "$value": "#199E70",
+            "$description": "Aqua."
+          },
+          "4": {
+            "$value": "#C98500",
+            "$description": "Jaune."
+          },
+          "5": {
+            "$value": "#D55181",
+            "$description": "Magenta."
+          },
+          "6": {
+            "$value": "#0CA30C",
+            "$description": "Vert."
+          },
+          "7": {
+            "$value": "#9085E9",
+            "$description": "Violet."
+          },
+          "8": {
+            "$value": "#E66767",
+            "$description": "Rouge."
+          }
+        }
+      },
+      "blue": {
+        "25": {
+          "$value": "#F3F7FE",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#E6EEFC",
+          "$description": "Fondations : en cours, clair."
+        },
+        "200": {
+          "$value": "#A9BDE8",
+          "$description": "Planning : bordure."
+        },
+        "300": {
+          "$value": "#8DB8FF",
+          "$description": "Fondations : texte, sombre."
+        },
+        "400": {
+          "$value": "#6EA8FE",
+          "$description": "Main : trait de jauge, sombre."
+        },
+        "600": {
+          "$value": "#2152B8",
+          "$description": "Board : trait de jauge, clair."
+        },
+        "700": {
+          "$value": "#2152B8",
+          "$description": "Fondations : texte, clair."
+        },
+        "800": {
+          "$value": "#284269",
+          "$description": "Dérivé : bordure sombre."
+        },
+        "900": {
+          "$value": "#17263F",
+          "$description": "Fondations : en cours, sombre."
+        },
+        "950": {
+          "$value": "#131C2D",
+          "$description": "Dérivé."
+        }
+      },
+      "green": {
+        "25": {
+          "$value": "#F2FAF5",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#E3F4EA",
+          "$description": "Fondations : validé, clair."
+        },
+        "100": {
+          "$value": "#A7E8C1",
+          "$description": "Ticket : texte de la ligne ajoutée, sombre."
+        },
+        "200": {
+          "$value": "#9ED3B2",
+          "$description": "Traçabilité : bordure."
+        },
+        "300": {
+          "$value": "#6FD69C",
+          "$description": "Fondations : texte, sombre."
+        },
+        "400": {
+          "$value": "#5BC88A",
+          "$description": "Main : trait de jauge, sombre."
+        },
+        "600": {
+          "$value": "#1B7A43",
+          "$description": "Board : trait de jauge, clair."
+        },
+        "700": {
+          "$value": "#1B7A43",
+          "$description": "Fondations : texte, clair."
+        },
+        "800": {
+          "$value": "#2D5A3F",
+          "$description": "Main : bordure du chronomètre."
+        },
+        "900": {
+          "$value": "#13281D",
+          "$description": "Fondations : validé, sombre."
+        },
+        "950": {
+          "$value": "#112019",
+          "$description": "Dérivé."
+        }
+      },
+      "amber": {
+        "25": {
+          "$value": "#FBF5EA",
+          "$description": "Portefeuille : alerte discrète."
+        },
+        "50": {
+          "$value": "#FCF0DD",
+          "$description": "Fondations : à risque, clair."
+        },
+        "200": {
+          "$value": "#EBCB94",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#F0B95B",
+          "$description": "Fondations : texte, sombre."
+        },
+        "400": {
+          "$value": "#F0A04B",
+          "$description": "Main : trait de jauge, sombre."
+        },
+        "600": {
+          "$value": "#C77A0A",
+          "$description": "Board : trait de jauge, clair."
+        },
+        "700": {
+          "$value": "#9A5A06",
+          "$description": "Fondations : texte, clair."
+        },
+        "800": {
+          "$value": "#5A4718",
+          "$description": "Dérivé : bordure sombre."
+        },
+        "900": {
+          "$value": "#2A2312",
+          "$description": "Fondations : à risque, sombre."
+        },
+        "950": {
+          "$value": "#211C10",
+          "$description": "Dérivé."
+        }
+      },
+      "red": {
+        "25": {
+          "$value": "#FDF3F2",
+          "$description": "Portefeuille : alerte discrète."
+        },
+        "50": {
+          "$value": "#FBE5E4",
+          "$description": "Fondations : bloquant, clair."
+        },
+        "100": {
+          "$value": "#F7B4B4",
+          "$description": "Ticket : texte de la ligne retirée, sombre."
+        },
+        "200": {
+          "$value": "#F2C5C2",
+          "$description": "Board : bordure."
+        },
+        "300": {
+          "$value": "#F58B8B",
+          "$description": "Fondations : texte, sombre."
+        },
+        "400": {
+          "$value": "#F27373",
+          "$description": "Dérivé : trait sombre."
+        },
+        "600": {
+          "$value": "#B42F2A",
+          "$description": "Fondations : bandeau de marquage, trait, clair."
+        },
+        "700": {
+          "$value": "#B42F2A",
+          "$description": "Fondations : texte, clair."
+        },
+        "800": {
+          "$value": "#5E3236",
+          "$description": "Dérivé : bordure sombre."
+        },
+        "900": {
+          "$value": "#331A1C",
+          "$description": "Fondations : bloquant, sombre."
+        },
+        "950": {
+          "$value": "#26171A",
+          "$description": "Dérivé."
+        }
+      },
+      "purple": {
+        "25": {
+          "$value": "#F7F5FC",
+          "$description": "Traçabilité : fond discret."
+        },
+        "50": {
+          "$value": "#EFE7FB",
+          "$description": "Fondations : suspect, clair."
+        },
+        "200": {
+          "$value": "#C3A9EE",
+          "$description": "Traçabilité : bordure."
+        },
+        "300": {
+          "$value": "#C4A5F8",
+          "$description": "Fondations : texte, sombre."
+        },
+        "400": {
+          "$value": "#C4A5F8",
+          "$description": "Ticket : trait, sombre."
+        },
+        "600": {
+          "$value": "#6D3FC0",
+          "$description": "Fondations : texte et trait, clair."
+        },
+        "700": {
+          "$value": "#6D3FC0",
+          "$description": "Fondations : texte, clair."
+        },
+        "800": {
+          "$value": "#3A2D5C",
+          "$description": "Ticket : bordure sombre."
+        },
+        "900": {
+          "$value": "#1D1730",
+          "$description": "Fondations : suspect, sombre."
+        },
+        "950": {
+          "$value": "#181326",
+          "$description": "Dérivé."
+        }
+      },
+      "sky": {
+        "25": {
+          "$value": "#F3F9FD",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#E0F1FA",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#9CCDE8",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#7CCDF2",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#5BB8E6",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#0F77AB",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#0B6591",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#24506A",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#112733",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#0F1E28",
+          "$description": "Dérivé."
+        }
+      },
+      "teal": {
+        "25": {
+          "$value": "#F2FAF9",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#DDF3F0",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#98D3CD",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#6DD5CB",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#4DC2B8",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#0E7C76",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#0E6B66",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#25504F",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#10282A",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#0E1F20",
+          "$description": "Dérivé."
+        }
+      },
+      "lime": {
+        "25": {
+          "$value": "#F7FBEC",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#EBF5D3",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#C6E08A",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#B5DB6B",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#A3CC4F",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#5E8A12",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#46680F",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#3B4F1C",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#1B2410",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#151C0D",
+          "$description": "Dérivé."
+        }
+      },
+      "yellow": {
+        "25": {
+          "$value": "#FEFBEA",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#FBF3C9",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#E8D685",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#E6CF5C",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#E0C040",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#A07C00",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#6F5400",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#5A4C16",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#272212",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#1E1A0E",
+          "$description": "Dérivé."
+        }
+      },
+      "orange": {
+        "25": {
+          "$value": "#FEF6F0",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#FDE9DC",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#F3C1A2",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#F4A06C",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#F08A4B",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#C2510E",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#9C3E06",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#5B3520",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#2E1B10",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#231610",
+          "$description": "Dérivé."
+        }
+      },
+      "pink": {
+        "25": {
+          "$value": "#FEF5F9",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#FCE6F0",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#F1B5CF",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#F59CC2",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#EE79AD",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#BE2F71",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#A62360",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#5E2B43",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#321522",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#26111B",
+          "$description": "Dérivé."
+        }
+      },
+      "slate": {
+        "25": {
+          "$value": "#F6F8FB",
+          "$description": "Dérivé."
+        },
+        "50": {
+          "$value": "#E6EAF2",
+          "$description": "Dérivé."
+        },
+        "200": {
+          "$value": "#BFC8DB",
+          "$description": "Dérivé."
+        },
+        "300": {
+          "$value": "#AEBBD6",
+          "$description": "Dérivé."
+        },
+        "400": {
+          "$value": "#7F90B1",
+          "$description": "Dérivé."
+        },
+        "600": {
+          "$value": "#5A6B8C",
+          "$description": "Dérivé."
+        },
+        "700": {
+          "$value": "#36425E",
+          "$description": "Dérivé."
+        },
+        "800": {
+          "$value": "#34405A",
+          "$description": "Dérivé."
+        },
+        "900": {
+          "$value": "#1B2233",
+          "$description": "Dérivé."
+        },
+        "950": {
+          "$value": "#151A28",
+          "$description": "Dérivé."
+        }
+      }
+    }
+  }
+}
