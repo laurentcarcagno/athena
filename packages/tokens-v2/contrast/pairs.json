@@ -247,7 +247,11 @@
         "toggle.bg-selected",
         "tabs.bg-hover",
         "section-nav.item-bg-hover",
-        "section-nav.item-bg-active"
+        "section-nav.item-bg-active",
+        "drawer.bg",
+        "dialog.bg",
+        "drawer.handle-bg-hover",
+        "breadcrumb.trigger-bg-hover"
       ]
     },
     { "kind": "ui", "fg": "color.focus.ring-inverse", "on": ["color.inverse.bg"] },
@@ -506,7 +510,52 @@
       "kind": "text",
       "fg": "section-nav.group-label-fg",
       "on": ["color.bg.surface", "color.bg.canvas"]
-    }
+    },
+    {
+      "kind": "text",
+      "fg": "breadcrumb.fg",
+      "on": [
+        "topbar.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "drawer.bg",
+        "dialog.bg",
+        "breadcrumb.trigger-bg-hover"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "breadcrumb.fg-hover",
+      "on": [
+        "topbar.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "drawer.bg",
+        "dialog.bg",
+        "breadcrumb.trigger-bg-hover"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "breadcrumb.fg-current",
+      "on": [
+        "topbar.bg",
+        "color.bg.canvas",
+        "color.bg.surface",
+        "drawer.bg",
+        "dialog.bg",
+        "breadcrumb.trigger-bg-hover"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "breadcrumb.separator-fg",
+      "on": ["topbar.bg", "color.bg.canvas", "color.bg.surface", "drawer.bg", "dialog.bg"]
+    },
+    { "kind": "text", "fg": "dialog.title-fg", "on": ["dialog.bg"] },
+    { "kind": "separator", "fg": "dialog.divider", "on": ["dialog.bg"] },
+    { "kind": "separator", "fg": "drawer.divider", "on": ["drawer.bg"] },
+    { "kind": "ui", "fg": "drawer.handle-grip-fg", "on": ["drawer.bg", "drawer.handle-bg-hover"] }
   ],
   "exempt": [
     {
@@ -527,8 +576,8 @@
       "reason": "Transparent : le fond est celui de la surface dessous, contrôlée par les paires du bouton discret."
     },
     {
-      "tokens": ["color.scrim", "dialog.scrim"],
-      "reason": "Voile derrière une modale : la modale se détache par sa bordure, le voile ne porte aucun sens."
+      "tokens": ["color.scrim", "dialog.scrim", "drawer.scrim"],
+      "reason": "Voile derrière une modale ou un tiroir : le panneau se détache par sa bordure, le voile ne porte aucun sens."
     },
     {
       "tokens": ["color.bg.strong"],

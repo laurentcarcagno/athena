@@ -28,6 +28,9 @@ const FILES = [
   'tabs',
   'toggle',
   'section-nav',
+  'breadcrumbs',
+  'modal',
+  'drawer',
 ];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');
@@ -170,6 +173,7 @@ describe('cibles au doigt (pointeur grossier)', () => {
     menu: ['.ath-menu__item'],
     tabs: ['.ath-tab', '.ath-tabs--sm .ath-tab'],
     'section-nav': ['.ath-section-nav__link'],
+    breadcrumbs: ['.ath-breadcrumbs__link', '.ath-breadcrumbs__trigger'],
   };
   for (const [file, selectors] of Object.entries(roots))
     it(`${file}.css impose size.target-min à ${selectors.join(', ')}`, () => {
@@ -179,6 +183,13 @@ describe('cibles au doigt (pointeur grossier)', () => {
         expect(block.slice(0, block.indexOf('{')), selector).toContain(selector);
       expect(block).toMatch(/min-block-size:\s*var\(--ath-size-target-min\)/);
     });
+
+  it('la poignée du tiroir a une zone d’appui d’au moins size.target-min au doigt, centrée sur le bord', () => {
+    const block = coarse(css['drawer']!);
+    expect(block.slice(0, block.indexOf('{'))).toContain('.ath-drawer__handle');
+    expect(block).toMatch(/inline-size:\s*var\(--ath-size-target-min\)/);
+    expect(block).toMatch(/inset-inline-start:\s*calc\(-0\.5 \* var\(--ath-size-target-min\)\)/);
+  });
 
   it('la valeur de size.target-min est 44 px dans chaque thème, mode et densité', () => {
     for (const theme of THEMES)
@@ -284,6 +295,82 @@ describe('couleurs forcées (forced-colors: active)', () => {
     const menu = forced(css['menu']!);
     expect(menu).toMatch(/\.ath-menu__separator\s*\{[^}]*background:\s*CanvasText/);
     expect(menu).toMatch(/\.ath-menu__item\[data-focused\][^{]*\{[^}]*background:\s*Highlight/);
+  });
+});
+
+describe('modale, tiroir et fil d’Ariane', () => {
+  const forcedOf = (text: string): string => {
+    const start = text.indexOf('@media (forced-colors: active)');
+    if (start < 0) return '';
+    const open = text.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < text.length; i++) {
+      if (text[i] === '{') depth++;
+      if (text[i] === '}' && --depth === 0) return text.slice(open + 1, i);
+    }
+    return '';
+  };
+
+  it('la page est bloquée par un attribut de la racine, que Layer.tsx pose : aucun style n’est écrit en JavaScript', () => {
+    expect(css['modal']).toMatch(/:root\[data-ath-scroll-locked\]\s*\{[^}]*overflow:\s*hidden/);
+    const layer = readFileSync(join(SRC, 'Layer.tsx'), 'utf8');
+    expect(layer).toContain('data-ath-scroll-locked');
+    expect(layer).not.toMatch(/\.style\.|style=\{|createElement\(\s*['"]style/);
+  });
+
+  it('le voile, le panneau et le tiroir ne lisent que les jetons de leur composant : couche, voile, bordure, durée', () => {
+    for (const name of [
+      '--ath-dialog-layer',
+      '--ath-dialog-scrim',
+      '--ath-dialog-border',
+      '--ath-dialog-duration',
+    ])
+      expect(css['modal'], name).toContain(`var(${name})`);
+    for (const name of [
+      '--ath-drawer-layer',
+      '--ath-drawer-scrim',
+      '--ath-drawer-border',
+      '--ath-drawer-width',
+      '--ath-drawer-width-max',
+    ])
+      expect(css['drawer'], name).toContain(`var(${name})`);
+  });
+
+  it('le panneau et le tiroir sont posés sur le même empilement que leur voile : aucune couche à part', () => {
+    expect(css['modal']).not.toMatch(/\.ath-modal\s*\{[^}]*z-index/);
+    expect(css['drawer']).not.toMatch(/\.ath-drawer\s*\{[^}]*z-index/);
+  });
+
+  it('la largeur du tiroir est bornée par les jetons : `clamp` entre drawer.width et drawer.width-max', () => {
+    expect(css['drawer']).toMatch(
+      /inline-size:\s*clamp\(\s*var\(--ath-drawer-width\),\s*var\(--drawer-live-width, var\(--ath-drawer-width\)\),\s*var\(--ath-drawer-width-max\)\s*\)/,
+    );
+  });
+
+  it('la poignée reprend l’anneau de focus du paquet et se redessine en couleurs forcées', () => {
+    expect(css['drawer']).toMatch(
+      /\.ath-drawer__handle:focus-visible\s*\{[^}]*outline:\s*var\(--ath-focus-width\) solid var\(--ath-focus-color\)/,
+    );
+    expect(forcedOf(css['drawer']!)).toMatch(
+      /\.ath-drawer__grip\s*\{[^}]*background:\s*ButtonText/,
+    );
+  });
+
+  it('en couleurs forcées, la page courante du fil d’Ariane se lit à sa graisse, et ses liens ont l’anneau de focus du paquet', () => {
+    expect(forcedOf(css['breadcrumbs']!)).toMatch(
+      /\.ath-breadcrumbs__current\s*\{[^}]*font-weight:/,
+    );
+    const focus = css['base']!;
+    const targets = focus.slice(0, focus.indexOf('outline:'));
+    expect(targets).toContain('.ath-breadcrumbs__link');
+    expect(targets).toContain('.ath-breadcrumbs__trigger');
+  });
+
+  it('la rangée des onglets porte le filet, et en couleurs forcées seul le trait de l’onglet actif reste', () => {
+    expect(css['tabs']).toMatch(/\.ath-tabs__bar\s*\{[^}]*border-block-end:/);
+    expect(forcedOf(css['tabs']!)).toMatch(
+      /\.ath-tabs__bar\s*\{[^}]*border-block-end-color:\s*Canvas/,
+    );
   });
 });
 

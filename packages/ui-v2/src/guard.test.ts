@@ -105,7 +105,11 @@ describe('indépendance de @athena/ui-v2', () => {
       'optionalDependencies',
     ].flatMap((k) => Object.keys(manifest[k] ?? {}));
     expect(declared.filter((name) => FORBIDDEN_PACKAGES.some((re) => re.test(name)))).toEqual([]);
-    expect(manifest['dependencies']).toEqual({ 'react-aria-components': expect.any(String) });
+    // `react-aria` : la modale et le tiroir (`Layer.tsx`) en emploient les briques, sans passer par `Modal` de React Aria Components.
+    expect(manifest['dependencies']).toEqual({
+      'react-aria': expect.any(String),
+      'react-aria-components': expect.any(String),
+    });
   });
 
   it('le contrôle voit chaque forme d’import interdite', () => {

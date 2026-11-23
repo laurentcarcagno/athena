@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les quinze sections des composants de L10 à L12a, chacune nommée par son titre', () => {
+  it('montre les dix-neuf sections des composants de L10 à L12b, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(15);
+    expect(titles).toHaveLength(19);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -284,6 +284,129 @@ describe('galerie des jetons', () => {
     expect(current.map((link) => link.textContent)).toEqual([m.members]);
     expect(within(nav).getByRole('list', { name: m.workflow })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: new RegExp(m.pending(3)) })).toBeTruthy();
+  });
+
+  it('fil d’Ariane : les parents sont des liens, la page courante n’en est pas un, et ses voisines se choisissent', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.breadcrumbs;
+    const section = screen.getByRole('region', { name: g.sections.breadcrumbs });
+    const nav = within(section).getByRole('navigation', { name: m.label });
+    expect(within(nav).getAllByRole('link').length).toBe(3);
+    expect(nav.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+    await user.click(within(nav).getByRole('button', { name: m.trackersLabel }));
+    const menu = await screen.findByRole('menu', { name: m.trackersLabel });
+    const checked = within(menu)
+      .getAllByRole('menuitemradio')
+      .filter((item) => item.getAttribute('aria-checked') === 'true');
+    expect(checked.map((item) => item.textContent)).toEqual([m.tracker]);
+    const ticket = within(section).getByRole('navigation', { name: m.ticketLabel });
+    expect(
+      within(ticket).getByText(m.ticket).classList.contains('ath-breadcrumbs__text--mono'),
+    ).toBe(true);
+  });
+
+  it('barre de vues : une vue est sélectionnée, « + Vue » vient après la liste, un plugin vient en dernier', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.viewBar;
+    const section = screen.getByRole('region', { name: g.sections.viewBar });
+    const list = within(section).getByRole('tablist', { name: m.label });
+    expect(
+      within(list)
+        .getAllByRole('tab')
+        .filter((tab) => tab.getAttribute('aria-selected') === 'true')
+        .map((tab) => tab.textContent),
+    ).toEqual([g.tabs.list]);
+    expect(within(list).getByRole('tab', { name: g.tabs.matrix }).getAttribute('href')).toBe(
+      '#gal-components-view-bar',
+    );
+    const plugin = within(section).getByRole('tablist', { name: m.pluginLabel });
+    expect(within(plugin).getAllByRole('tab').at(-1)?.textContent).toContain(`· ${m.plugin}`);
+    await user.click(within(section).getAllByRole('button', { name: m.addName })[0]!);
+    expect(within(section).getByText(m.added)).toBeTruthy();
+  });
+
+  it('modale : le focus revient au bouton, la confirmation attend une réponse, la page est masquée', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.modals;
+    const section = screen.getByRole('region', { name: g.sections.modal });
+    const open = within(section).getByRole('button', { name: m.openCreate });
+    await user.click(open);
+    const dialog = await screen.findByRole('dialog', { name: m.createTitle });
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: m.create }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(within(section).getByText(new RegExp(m.created))).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(open));
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+
+    await user.click(within(section).getByRole('button', { name: m.openDelete }));
+    const alert = await screen.findByRole('alertdialog', { name: m.deleteTitle });
+    await user.click(alert.parentElement as HTMLElement);
+    expect(screen.queryByRole('alertdialog')).toBe(alert);
+    await user.click(within(alert).getByRole('button', { name: m.keep }));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    expect(within(section).getByText(new RegExp(m.kept))).toBeTruthy();
+  });
+
+  it('modale : la liste du sélecteur s’ouvre dans la modale sans la fermer', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const m = g.modals;
+    const section = screen.getByRole('region', { name: g.sections.modal });
+    await user.click(within(section).getByRole('button', { name: m.openCreate }));
+    const dialog = await screen.findByRole('dialog', { name: m.createTitle });
+    await user.click(within(dialog).getByRole('button', { name: new RegExp(m.trackerField) }));
+    await user.click(await screen.findByRole('option', { name: g.breadcrumbs.trackerRisk }));
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    expect(screen.getByRole('dialog', { name: m.createTitle })).toBeTruthy();
+  });
+
+  it('tiroir : la poignée change la largeur, qui est gardée pour la prochaine ouverture', async () => {
+    const user = userEvent.setup();
+    // jsdom ne charge pas la feuille de jetons : les mesures que le tiroir lit sont posées ici, celles du thème (480, 720, 16).
+    const table = resolved.encre.light.normal as Record<string, string>;
+    const tokens = document.createElement('style');
+    tokens.textContent = `*{${[
+      '--ath-drawer-width',
+      '--ath-drawer-width-max',
+      '--ath-drawer-resize-step',
+    ]
+      .map((name) => `${name}:${table[name]}`)
+      .join(';')}}`;
+    document.head.append(tokens);
+    try {
+      mount();
+      const g = GALLERY_MESSAGES.fr.components;
+      const m = g.drawerDemo;
+      const section = screen.getByRole('region', { name: g.sections.drawer });
+      expect(within(section).getByText(m.widthNone)).toBeTruthy();
+      const open = within(section).getByRole('button', { name: m.open });
+      await user.click(open);
+      const dialog = await screen.findByRole('dialog', { name: m.label });
+      const handle = within(dialog).getByRole('separator', { name: m.resize });
+      const start = Number(handle.getAttribute('aria-valuenow'));
+      expect(start).toBe(Number.parseFloat(table['--ath-drawer-width']!));
+      handle.focus();
+      await user.keyboard('{ArrowLeft}{ArrowLeft}');
+      const step = Number.parseFloat(table['--ath-drawer-resize-step']!);
+      expect(Number(handle.getAttribute('aria-valuenow'))).toBe(start + 2 * step);
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await waitFor(() => expect(document.activeElement).toBe(open));
+      expect(within(section).getByText(m.width(start + 2 * step))).toBeTruthy();
+      await user.click(open);
+      const again = await screen.findByRole('separator', { name: m.resize });
+      expect(Number(again.getAttribute('aria-valuenow'))).toBe(start + 2 * step);
+    } finally {
+      tokens.remove();
+    }
   });
 
   it('jauges : la carte de synthèse sans valeur écrite reste neutre, les parts de la barre portent la teinte de leur statut', () => {

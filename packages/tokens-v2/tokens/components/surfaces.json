@@ -203,6 +203,60 @@
     "easing": {
       "$type": "cubicBezier",
       "$value": "{motion.easing.enter}"
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "{color.scrim}",
+      "$description": "Voile derrière le tiroir modal."
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{color.border.default}",
+      "$description": "Filet sous l’en-tête."
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.3xl}"
+    },
+    "header-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.xl}"
+    },
+    "body-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}"
+    },
+    "header-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "handle-width": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Zone d’appui de la poignée de redimensionnement (le bord gauche du tiroir)."
+    },
+    "handle-grip-length": {
+      "$type": "dimension",
+      "$value": "{size.control.md}"
+    },
+    "handle-grip-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}"
+    },
+    "handle-grip-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Repère de la poignée : un composant graphique (3:1 en AA)."
+    },
+    "handle-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}",
+      "$description": "Poignée sous le curseur, au focus ou pendant le glissement."
+    },
+    "resize-step": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}",
+      "$description": "Pas du redimensionnement au clavier (flèches)."
     }
   },
   "dialog": {
@@ -245,6 +299,52 @@
     "easing": {
       "$type": "cubicBezier",
       "$value": "{motion.easing.enter}"
+    },
+    "width-sm": {
+      "$type": "dimension",
+      "$value": "{size.dialog-sm}"
+    },
+    "offset-top": {
+      "$type": "dimension",
+      "$value": "{size.dialog-offset}"
+    },
+    "margin": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}",
+      "$description": "Marge minimale entre la modale et le bord de l’écran."
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.card}"
+    },
+    "header-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.xl}"
+    },
+    "body-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}"
+    },
+    "footer-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "header-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{color.border.default}",
+      "$description": "Filets sous l’en-tête et au-dessus du pied."
+    },
+    "title-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "title": {
+      "$type": "typography",
+      "$value": "{text.section-title}"
     }
   },
   "toast": {
@@ -708,6 +808,57 @@
       "$type": "dimension",
       "$value": "{gap.xs}",
       "$description": "Entre le titre d’un groupe et ses entrées."
+    }
+  },
+  "breadcrumb": {
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Segment parent (lien)."
+    },
+    "fg-hover": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "fg-current": {
+      "$type": "color",
+      "$value": "{color.text.default}",
+      "$description": "Segment courant : la page où l’on est."
+    },
+    "separator-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "trigger-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}",
+      "$description": "Fond du sélecteur de frères sous le curseur ou au focus."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Entre un segment et son séparateur."
+    },
+    "trigger-gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Entre le libellé d’un segment et son chevron."
+    },
+    "trigger-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "trigger-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "text-mono": {
+      "$type": "typography",
+      "$value": "{text.mono}"
     }
   }
 }

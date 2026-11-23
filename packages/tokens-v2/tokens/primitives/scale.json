@@ -297,6 +297,10 @@
       "104": {
         "$value": "104px"
       },
+      "110": {
+        "$value": "110px",
+        "$description": "Planche Palette : marge haute de la modale."
+      },
       "160": {
         "$value": "160px"
       },

@@ -38,6 +38,7 @@ import { resolved } from '@athena/tokens-v2';
 import { useLocale, useT } from '../i18n';
 import { usePreferences } from '../preferences/provider';
 import { SAMPLE_KEY, STATES } from './tokens';
+import { BreadcrumbsDemo, DrawerDemo, ModalDemo, ViewBarDemo } from './Layers';
 import { Menus, SectionNavDemo, TabsDemo, Toggles } from './Navigation';
 import { Section } from './parts';
 import type { GalleryMessages } from './messages';
@@ -522,6 +523,22 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
         note={m.notes.sectionNav}
       >
         <SectionNavDemo m={m} />
+      </Section>
+      <Section
+        id="gal-components-breadcrumbs"
+        title={m.sections.breadcrumbs}
+        note={m.notes.breadcrumbs}
+      >
+        <BreadcrumbsDemo m={m} />
+      </Section>
+      <Section id="gal-components-view-bar" title={m.sections.viewBar} note={m.notes.viewBar}>
+        <ViewBarDemo m={m} />
+      </Section>
+      <Section id="gal-components-modal" title={m.sections.modal} note={m.notes.modal}>
+        <ModalDemo m={m} />
+      </Section>
+      <Section id="gal-components-drawer" title={m.sections.drawer} note={m.notes.drawer}>
+        <DrawerDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

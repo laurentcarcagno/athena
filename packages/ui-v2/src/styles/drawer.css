@@ -1,0 +1,121 @@
+/*
+ * Tiroir : un panneau modal posé au bord droit, sur le voile de la couche (voir `modal.css`). Sa largeur est la valeur de
+ * `drawer.width` (480) tant que la personne n'a rien tiré ; la poignée du bord gauche écrit la largeur voulue dans
+ * `--drawer-live-width`, que `clamp` ramène entre `drawer.width` et `drawer.width-max` (720). Plus étroit que 480, l'écran borne le
+ * tiroir et la poignée n'existe pas.
+ */
+
+@keyframes ath-drawer-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+.ath-layer--drawer {
+  z-index: var(--ath-drawer-layer);
+  justify-content: flex-end;
+  background: var(--ath-drawer-scrim);
+  animation: ath-layer-in var(--ath-drawer-duration) var(--ath-drawer-easing);
+}
+
+.ath-drawer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: clamp(
+    var(--ath-drawer-width),
+    var(--drawer-live-width, var(--ath-drawer-width)),
+    var(--ath-drawer-width-max)
+  );
+  max-inline-size: 100%;
+  block-size: 100%;
+  border-inline-start: var(--ath-size-border) solid var(--ath-drawer-border);
+  background: var(--ath-drawer-bg);
+  color: var(--ath-color-text-default);
+  font-family: var(--ath-text-body-family);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-weight);
+  letter-spacing: var(--ath-text-body-letter-spacing);
+  line-height: var(--ath-text-body-line-height);
+  outline: none;
+  animation: ath-drawer-in var(--ath-drawer-duration) var(--ath-drawer-easing);
+}
+
+.ath-drawer__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ath-drawer-header-gap);
+  padding: var(--ath-drawer-header-padding-y) var(--ath-drawer-padding-x);
+  border-block-end: var(--ath-size-border) solid var(--ath-drawer-divider);
+}
+
+.ath-drawer__header-start {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--ath-drawer-header-gap);
+  min-inline-size: 0;
+}
+
+.ath-drawer__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-drawer__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  padding: var(--ath-drawer-body-padding-y) var(--ath-drawer-padding-x);
+  overflow: auto;
+}
+
+/* La poignée chevauche le bord gauche du tiroir ; seul le repère (le trait) est dessiné, la zone d'appui est plus large. */
+.ath-drawer__handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(-0.5 * var(--ath-drawer-handle-width));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ath-drawer-handle-width);
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.ath-drawer__handle:hover,
+.ath-drawer__handle:active,
+.ath-drawer__handle:focus-visible {
+  background: var(--ath-drawer-handle-bg-hover);
+}
+
+.ath-drawer__handle:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-drawer__grip {
+  inline-size: var(--ath-drawer-handle-grip-width);
+  block-size: var(--ath-drawer-handle-grip-length);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-drawer-handle-grip-fg);
+}
+
+@media (pointer: coarse) {
+  .ath-drawer__handle {
+    inline-size: var(--ath-size-target-min);
+    inset-inline-start: calc(-0.5 * var(--ath-size-target-min));
+  }
+}
+
+@media (forced-colors: active) {
+  .ath-drawer__grip {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+}

@@ -82,3 +82,40 @@ describe('aucune autre injection de <style> dans React Aria', () => {
     expect(found.sort()).toEqual([...KNOWN].sort());
   });
 });
+
+describe('composants modaux sans blocage de défilement de React Aria', () => {
+  /** `Modal`, `ModalOverlay` et `useModalOverlay` appellent `usePreventScroll` : sur iOS, il injecte un `<style>` que la CSP refuse. */
+  const FORBIDDEN = /\b(usePreventScroll|useModalOverlay|ModalOverlay)\b/;
+  const FORBIDDEN_IMPORT = /import\s*\{[^}]*\bModal\b[^}]*\}\s*from\s*'react-aria-components'/;
+
+  function* production(dir: string): Generator<string> {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) yield* production(full);
+      else if (/\.(ts|tsx)$/.test(name) && !/\.test\./.test(name)) yield full;
+    }
+  }
+
+  it('aucun composant du paquet n’emploie les briques modales de React Aria qui bloquent le défilement', () => {
+    const offenders: string[] = [];
+    for (const file of production(import.meta.dirname)) {
+      const code = readFileSync(file, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '');
+      if (FORBIDDEN.test(code) || FORBIDDEN_IMPORT.test(code))
+        offenders.push(relative(import.meta.dirname, file));
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('la modale et le tiroir passent par Layer, qui masque le reste de la page sans balise <style> ni inert', () => {
+    const layer = readFileSync(join(import.meta.dirname, 'Layer.tsx'), 'utf8');
+    expect(layer).toContain('ariaHideOutside(');
+    expect(layer).not.toMatch(/shouldUseInert|createElement\(\s*'style'/);
+    expect(layer).toContain('data-ath-scroll-locked');
+    for (const name of ['Modal.tsx', 'Drawer.tsx'])
+      expect(readFileSync(join(import.meta.dirname, name), 'utf8'), name).toContain(
+        "from './Layer'",
+      );
+  });
+});

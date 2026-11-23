@@ -1,0 +1,143 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Overlay, UNSAFE_PortalProvider, mergeProps, useDialog, useOverlay } from 'react-aria';
+import { ariaHideOutside } from 'react-aria/private/overlays/ariaHideOutside';
+import { cx } from './cx';
+
+/**
+ * Couche modale de la modale et du tiroir : un voile plein écran, un panneau, le focus piégé puis restitué, `Échap` et l'appui sur
+ * le voile qui ferment.
+ *
+ * On n'emploie ni `Modal` ni `ModalOverlay` de React Aria Components : ils appellent `usePreventScroll`, qui injecte sur iOS une
+ * balise `<style>` refusée par la CSP de production (voir `csp.ts`, `csp.test.ts`). Les briques qui restent sont celles dont ils
+ * sont faits, moins le blocage du défilement et le masquage du reste de la page :
+ *
+ * - `Overlay` : le portail dans `<body>` et un `FocusScope` qui restitue le focus à l'élément qui l'avait à l'ouverture ;
+ * - `useDialog` : le rôle, le nom (le titre ou `aria-label`) et le focus de départ ; il demande à `Overlay` de piéger le focus ;
+ * - `useOverlay` : `Échap` et l'appui à l'extérieur, pour la seule couche du dessus (un menu ouvert dans la modale se ferme d'abord) ;
+ * - `ariaHideOutside` : tout le reste de la page reçoit `aria-hidden` tant que la couche est ouverte (et les éléments ajoutés
+ *   ensuite hors de la couche aussi), ce que `aria-modal` seul ne garantit pas selon les lecteurs d'écran. Il n'ajoute aucune
+ *   balise `<style>` et ne pose pas `inert` : le voile bloque déjà le pointeur et le focus est piégé. Les portails ouverts depuis
+ *   le panneau (liste d'un `Select`, `MenuButton`, `Popover`, autre modale) se posent dans la couche (`UNSAFE_PortalProvider`) : sans
+ *   cela ils atterriraient dans `<body>` et seraient masqués à leur tour.
+ *
+ * Le défilement de la page est bloqué par un attribut sur la racine, que la feuille de style lit (`data-ath-scroll-locked`). L'essai
+ * avec VoiceOver iOS et NVDA reste à faire (voir D-22).
+ */
+export type LayerRole = 'dialog' | 'alertdialog';
+
+type DialogAria = ReturnType<typeof useDialog>;
+
+export interface LayerParts {
+  /** À poser sur le titre visible du panneau : il en devient le nom accessible. */
+  titleProps: DialogAria['titleProps'];
+  /** À poser sur le texte d'une boîte d'alerte : il en devient la description. */
+  contentProps: DialogAria['contentProps'];
+  /**
+   * Le panneau, ou `null` au premier rendu : un enfant est monté avant que le panneau soit attaché, il le reçoit au rendu suivant
+   * (avant l'affichage). Le tiroir y lit ses mesures.
+   */
+  panel: HTMLDivElement | null;
+}
+
+export interface LayerProps {
+  variant: 'modal' | 'drawer';
+  isOpen: boolean;
+  onClose: () => void;
+  /** L'appui sur le voile ferme. */
+  isDismissable: boolean;
+  role?: LayerRole;
+  /** Nom du panneau quand il n'a pas de titre visible. */
+  'aria-label'?: string;
+  'aria-describedby'?: string;
+  /** Classes et attributs du panneau. */
+  panelClassName: string;
+  panelProps?: DialogAria['dialogProps'];
+  /** Classe du voile, en plus de celle de la variante. */
+  className?: string | undefined;
+  children: (parts: LayerParts) => ReactNode;
+}
+
+/** Nombre de couches ouvertes : la page reste bloquée tant qu'il en reste une. */
+let locks = 0;
+
+/** Bloque le défilement de la page pendant que la couche est montée. Un attribut, que `base.css` lit : aucun style écrit ici. */
+function useScrollLock(): void {
+  useEffect(() => {
+    const root = document.documentElement;
+    locks += 1;
+    root.setAttribute('data-ath-scroll-locked', '');
+    return () => {
+      locks -= 1;
+      if (locks === 0) root.removeAttribute('data-ath-scroll-locked');
+    };
+  }, []);
+}
+
+function LayerBody({
+  variant,
+  onClose,
+  isDismissable,
+  role,
+  panelClassName,
+  panelProps,
+  className,
+  children,
+  ...labels
+}: Omit<LayerProps, 'isOpen'>) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const attachPanel = useCallback((node: HTMLDivElement | null) => {
+    panelRef.current = node;
+    setPanel(node);
+  }, []);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const { overlayProps, underlayProps } = useOverlay(
+    { isOpen: true, onClose, isDismissable },
+    panelRef,
+  );
+  const { dialogProps, titleProps, contentProps } = useDialog(
+    { ...(role ? { role } : {}), ...labels },
+    panelRef,
+  );
+  useScrollLock();
+  // Le reste de la page est masqué aux lecteurs d'écran ; la couche (voile, panneau et ce qui s'y ouvre) reste visible, et le masque
+  // est levé à la fermeture.
+  useLayoutEffect(() => {
+    const layer = layerRef.current;
+    return layer ? ariaHideOutside([layer]) : undefined;
+  }, []);
+  return (
+    <div
+      {...underlayProps}
+      // Un appui sur le voile ne prend pas le focus : le panneau le garde, et `Échap` y reste entendu (Chromium blurrait sinon).
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) event.preventDefault();
+      }}
+      ref={layerRef}
+      className={cx('ath-layer', `ath-layer--${variant}`, className)}
+    >
+      {/* Les listes, menus et autres modales ouverts depuis le panneau se posent dans la couche, non dans `<body>` : ils restent
+          visibles aux lecteurs d'écran et leur appui n'est pas pris pour un appui à l'extérieur. */}
+      <UNSAFE_PortalProvider getContainer={() => layerRef.current}>
+        <div
+          {...mergeProps(overlayProps, dialogProps, panelProps ?? {})}
+          ref={attachPanel}
+          aria-modal="true"
+          className={panelClassName}
+        >
+          {children({ titleProps, contentProps, panel })}
+        </div>
+      </UNSAFE_PortalProvider>
+    </div>
+  );
+}
+
+/** La couche, montée à l'ouverture seulement : fermée, elle ne rend rien et ne bloque rien. */
+export function Layer({ isOpen, ...props }: LayerProps) {
+  if (!isOpen) return null;
+  return (
+    <Overlay>
+      <LayerBody {...props} />
+    </Overlay>
+  );
+}

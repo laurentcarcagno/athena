@@ -1,20 +1,22 @@
 # @athena/ui-v2
 
-Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L12a sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus et onglets) ; la modale, le tiroir, le tableau et la palette suivent. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-21.
+Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L12b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale et tiroir) ; le tableau et la palette suivent. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-22.
 
 ## Composants
 
-| Famille    | Composants                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions    | `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`.                                              |
-| Aide       | `Tooltip` avec raccourci.                                                                                                                         |
-| Image      | `Icon` (tracés locaux, grille de 24, trait par jeton), `Logo` (tracé de `logo-athena.svg`).                                                       |
-| Saisie     | `TextField`, `TextArea`, `Select`.                                                                                                                |
-| Choix      | `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`.                                                                                     |
-| Statut     | `StatusPill` (12 teintes), `StatePill` (5 états), `Counter`, `KeyChip`, `Avatar`, `FilterChip`, `AddFilterChip`.                                  |
-| Mesure     | `Gauge`, `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner`.           |
-| Menus      | `MenuButton` (actions ou choix ; `danger` refusé en mode choix), `Popover`.                                                                       |
-| Navigation | `Tabs` et `TabPanel` (compteur, mention de plugin, panneau obligatoire), `ToggleButton` (`aria-pressed`), `SectionNav` (groupes, `aria-current`). |
+| Famille    | Composants                                                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions    | `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`.                                                                                                  |
+| Aide       | `Tooltip` avec raccourci.                                                                                                                                                                             |
+| Image      | `Icon` (tracés locaux, grille de 24, trait par jeton), `Logo` (tracé de `logo-athena.svg`).                                                                                                           |
+| Saisie     | `TextField`, `TextArea`, `Select`.                                                                                                                                                                    |
+| Choix      | `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`.                                                                                                                                         |
+| Statut     | `StatusPill` (12 teintes), `StatePill` (5 états), `Counter`, `KeyChip`, `Avatar`, `FilterChip`, `AddFilterChip`.                                                                                      |
+| Mesure     | `Gauge`, `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner`.                                                               |
+| Menus      | `MenuButton` (actions ou choix ; `danger` refusé en mode choix), `Popover`.                                                                                                                           |
+| Navigation | `Tabs` et `TabPanel` (compteur, mention de plugin, panneau obligatoire), `ToggleButton` (`aria-pressed`), `SectionNav` (groupes, `aria-current`).                                                     |
+| Couches    | `Modal` (titrée, `alertdialog` ou nue), `Drawer` (480 à 720 px, poignée au pointeur et au clavier), sur `Layer` (focus piégé puis restitué, reste de la page masqué, défilement bloqué par attribut). |
+| Repères    | `Breadcrumbs` (parents en liens, page courante, sélecteur de frères), `ViewBar` (onglets + « + Vue »).                                                                                                |
 
 La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 
@@ -43,7 +45,7 @@ Le paquet est consommé en source (`exports` vers `src/`), sans `dist`. L'applic
 - Au pointeur grossier (`@media (pointer: coarse)`), chaque cible mesure au moins `size.target-min` (44 px).
 - Le texte visible passe par les propriétés des composants : le paquet n'embarque aucune chaîne de langue.
 - Le paquet n'importe ni `apps/*`, ni `packages/ui`, ni `@nuance/*`, ni `@athena/web-core` : `src/guard.test.ts`.
-- CSP : aucun style en ligne écrit par le paquet ; la balise `<style>` de `usePress` est réservée par `src/csp.ts`, et la liste du `Select`, le `MenuButton` et le `Popover` sont non modaux pour ne pas appeler `usePreventScroll` (voir D-17 et D-21) ; la fermeture à l'extérieur est écoutée par `useDismissOnOutsidePress` (`dismiss.ts`).
+- CSP : aucun style en ligne écrit par le paquet ; la balise `<style>` de `usePress` est réservée par `src/csp.ts`, et la liste du `Select`, le `MenuButton` et le `Popover` sont non modaux pour ne pas appeler `usePreventScroll` (voir D-17 et D-21) ; la modale et le tiroir (`Layer.tsx`, D-22) se passent de `Modal` de React Aria Components pour la même raison ; la fermeture à l'extérieur est écoutée par `useDismissOnOutsidePress` (`dismiss.ts`).
 - Couleurs forcées : un aplat dessiné en pseudo-élément, en pastille ou en piste a sa règle `@media (forced-colors: active)` (mots-clés de couleur du système, seule exception aux jetons). Un composant qui pose `forced-color-adjust: none` reprend aussi au système le fond de survol et l'anneau de focus (`Canvas`, `Highlight`).
 - Un état actif (lecture seule, survol, erreur, focus) n'emploie jamais un jeton exempté du contrôle de contraste parce que « inactif » : `styles.test.ts` le refuse.
 - La couleur ne porte jamais seule l'information : une pastille a toujours son libellé (`label` obligatoire), un compteur son nombre, une puce son texte. Un fond peint a un `outline` transparent pour les couleurs forcées.

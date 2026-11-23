@@ -9,11 +9,26 @@
   min-inline-size: 0;
 }
 
+/* La rangée : le filet est posé ici, sous les onglets et sous ce qui les suit (« + Vue »). */
+.ath-tabs__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--ath-tabs-gap);
+  border-block-end: var(--ath-size-border) solid var(--ath-tabs-border);
+}
+
+/* En bas de la rangée : le trait de l'onglet actif recouvre le filet, que le contenu qui suit soit plus haut ou non. */
 .ath-tabs__list {
   display: flex;
   flex-wrap: wrap;
+  align-self: flex-end;
   gap: var(--ath-tabs-gap);
-  border-block-end: var(--ath-size-border) solid var(--ath-tabs-border);
+}
+
+.ath-tabs__trailing {
+  display: flex;
+  align-items: center;
 }
 
 .ath-tab {
@@ -96,7 +111,7 @@
  */
 @media (forced-colors: active) {
   /* Le filet de la rangée n'apparaîtrait que dans les écarts entre onglets : seul le trait de l'onglet actif reste. */
-  .ath-tabs__list {
+  .ath-tabs__bar {
     border-block-end-color: Canvas;
   }
 

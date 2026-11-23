@@ -75,7 +75,9 @@
     .ath-menu__item,
     .ath-tab,
     .ath-tabpanel,
-    .ath-section-nav__link
+    .ath-section-nav__link,
+    .ath-breadcrumbs__link,
+    .ath-breadcrumbs__trigger
   )[data-focus-visible] {
   outline: var(--ath-focus-width) solid var(--ath-focus-color);
   outline-offset: var(--ath-focus-offset);

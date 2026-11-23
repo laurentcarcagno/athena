@@ -20,6 +20,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "react-aria": "3.53.1",
     "react-aria-components": "1.22.1"
   },
   "peerDependencies": {

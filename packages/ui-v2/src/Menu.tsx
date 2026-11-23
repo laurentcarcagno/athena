@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useId, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
 import {
   Header,
   Keyboard,
@@ -115,14 +115,6 @@ function renderEntry(entry: MenuEntry, index: number, choice: boolean): ReactNod
 }
 
 /**
- * Menu d'actions ou de choix, ouvert par un bouton. `Entrée`, `Espace` ou `↓` l'ouvrent (`↑` ouvre sur la dernière entrée), les
- * flèches et la frappe d'une lettre déplacent le choix, `Entrée` valide, `Échap` ferme et rend le focus au bouton.
- *
- * Le menu est un `Popover` non modal, comme la liste du `Select` : un popover modal appelle `usePreventScroll`, qui injecte sur
- * iOS une balise `<style>` refusée par la CSP de production (voir `csp.ts`). La page n'est donc pas masquée aux lecteurs d'écran
- * pendant qu'il est ouvert, et l'appui à l'extérieur est écouté par le composant (`useDismissOnOutsidePress`).
- */
-/**
  * Une entrée dangereuse n'est jamais cochée : `menu.item-fg-danger` n'est pas mesuré sur `menu.item-bg-selected` (6,87:1 pour 7:1
  * en encre-contraste clair, voir `exempt` de `contrast/pairs.json`). En mode choix, `tone: 'danger'` est donc refusé.
  */
@@ -138,21 +130,29 @@ export function assertNoDangerChoice(items: readonly MenuEntry[]): void {
   }
 }
 
-export function MenuButton({
-  label,
-  icon,
-  iconOnly,
-  variant,
-  size,
+/** Le menu sans son bouton : déclencheur fourni par l'appelant (bouton, sélecteur d'un fil d'Ariane). */
+export interface MenuShellProps
+  extends Pick<
+    MenuButtonProps,
+    'items' | 'onAction' | 'selectedKey' | 'onSelectionChange' | 'placement' | 'menuLabel'
+  > {
+  /** Rend le déclencheur : il doit poser `ref` sur le bouton (le menu y rend le focus et ignore ses appuis comme « extérieurs »). */
+  renderTrigger: (ref: RefObject<HTMLButtonElement>) => ReactNode;
+}
+
+/**
+ * Menu d'actions ou de choix, sans bouton imposé : ouverture, fermeture à l'extérieur, bascule du déclencheur, mode choix.
+ * `MenuButton` et le sélecteur de frères du fil d'Ariane s'appuient dessus.
+ */
+export function MenuShell({
+  renderTrigger,
   items,
   onAction,
   selectedKey,
   onSelectionChange,
   placement,
   menuLabel,
-  isDisabled,
-  className,
-}: MenuButtonProps) {
+}: MenuShellProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
@@ -179,29 +179,7 @@ export function MenuButton({
   return (
     <MenuTrigger isOpen={open} onOpenChange={onOpenChange}>
       <span className="ath-popover__anchor" onPointerDownCapture={onTriggerPointerDown}>
-        {iconOnly ? (
-          <IconButton
-            ref={triggerRef}
-            icon={icon ?? 'more'}
-            label={label}
-            variant={variant ?? 'ghost'}
-            {...(size ? { size } : {})}
-            {...(isDisabled ? { isDisabled } : {})}
-            {...(className ? { className } : {})}
-          />
-        ) : (
-          <Button
-            ref={triggerRef}
-            variant={variant ?? 'secondary'}
-            {...(size ? { size } : {})}
-            {...(isDisabled ? { isDisabled } : {})}
-            {...(className ? { className } : {})}
-          >
-            {icon ? <Icon name={icon} /> : null}
-            {label}
-            <Icon name="chevron-down" size="sm" className="ath-menu__chevron" />
-          </Button>
-        )}
+        {renderTrigger(triggerRef)}
       </span>
       <Popover
         ref={popoverRef}
@@ -231,5 +209,55 @@ export function MenuButton({
         </Menu>
       </Popover>
     </MenuTrigger>
+  );
+}
+
+/**
+ * Menu d'actions ou de choix, ouvert par un bouton. `Entrée`, `Espace` ou `↓` l'ouvrent (`↑` ouvre sur la dernière entrée), les
+ * flèches et la frappe d'une lettre déplacent le choix, `Entrée` valide, `Échap` ferme et rend le focus au bouton.
+ *
+ * Le menu est un `Popover` non modal, comme la liste du `Select` : un popover modal appelle `usePreventScroll`, qui injecte sur
+ * iOS une balise `<style>` refusée par la CSP de production (voir `csp.ts`). La page n'est donc pas masquée aux lecteurs d'écran
+ * pendant qu'il est ouvert, et l'appui à l'extérieur est écouté par le composant (`useDismissOnOutsidePress`).
+ */
+export function MenuButton({
+  label,
+  icon,
+  iconOnly,
+  variant,
+  size,
+  isDisabled,
+  className,
+  ...menu
+}: MenuButtonProps) {
+  return (
+    <MenuShell
+      {...menu}
+      renderTrigger={(ref) =>
+        iconOnly ? (
+          <IconButton
+            ref={ref}
+            icon={icon ?? 'more'}
+            label={label}
+            variant={variant ?? 'ghost'}
+            {...(size ? { size } : {})}
+            {...(isDisabled ? { isDisabled } : {})}
+            {...(className ? { className } : {})}
+          />
+        ) : (
+          <Button
+            ref={ref}
+            variant={variant ?? 'secondary'}
+            {...(size ? { size } : {})}
+            {...(isDisabled ? { isDisabled } : {})}
+            {...(className ? { className } : {})}
+          >
+            {icon ? <Icon name={icon} /> : null}
+            {label}
+            <Icon name="chevron-down" size="sm" className="ath-menu__chevron" />
+          </Button>
+        )
+      }
+    />
   );
 }

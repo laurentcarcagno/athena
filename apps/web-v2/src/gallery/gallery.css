@@ -491,6 +491,33 @@
   align-self: stretch;
 }
 
+/* Le contenu des démonstrations de couche (le tiroir et la palette vivent hors de la page, dans <body>). */
+.gal__key {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-size);
+  font-weight: var(--ath-text-mono-weight);
+  line-height: var(--ath-text-mono-line-height);
+}
+
+.gal__muted {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+}
+
+.gal__drawer-title {
+  margin: 0;
+  font-family: var(--ath-text-card-title-family);
+  font-size: var(--ath-text-card-title-size);
+  font-weight: var(--ath-text-card-title-weight);
+  line-height: var(--ath-text-card-title-line-height);
+}
+
+.gal__bare {
+  display: grid;
+  gap: var(--ath-gap-md);
+  padding: var(--ath-dialog-padding-x);
+}
+
 /* Seuil du jeton `breakpoint.narrow` (une variable CSS ne s'emploie pas dans @media). */
 @media (max-width: 820px) {
   .gal__tracker {

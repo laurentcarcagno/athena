@@ -20,6 +20,7 @@ export const ICON_PATHS = {
   'arrow-down': 'M12 5v14 M6 13l6 6 6-6',
   'arrow-left': 'M19 12H5 M11 6l-6 6 6 6',
   'arrow-right': 'M5 12h14 M13 6l6 6-6 6',
+  maximize: 'M14 4h6v6 M10 20H4v-6 M20 4l-7 7 M4 20l7-7',
   more: 'M5 12h.01 M12 12h.01 M19 12h.01',
   menu: 'M4 6h16 M4 12h16 M4 18h16',
   'panel-left': 'M4 5h16v14H4z M9 5v14',

@@ -1,0 +1,117 @@
+/*
+ * Fil d'Ariane : une liste de segments séparés par un chevron. Les parents sont des liens, le dernier est la page courante ; un
+ * segment peut ouvrir le menu de ses frères. Les segments passent à la ligne au lieu d'être tronqués : un libellé coupé cacherait où
+ * l'on est. Le segment courant se lit à sa couleur et, en couleurs forcées, à sa graisse. Cibles de 44 px au doigt.
+ */
+
+.ath-breadcrumbs {
+  min-inline-size: 0;
+}
+
+.ath-breadcrumbs__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-breadcrumb-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-breadcrumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-breadcrumb-gap);
+  min-inline-size: 0;
+}
+
+.ath-breadcrumbs__separator {
+  color: var(--ath-breadcrumb-separator-fg);
+}
+
+.ath-breadcrumbs__text {
+  color: var(--ath-breadcrumb-fg);
+  font-family: var(--ath-breadcrumb-text-family);
+  font-size: var(--ath-breadcrumb-text-size);
+  font-weight: var(--ath-breadcrumb-text-weight);
+  letter-spacing: var(--ath-breadcrumb-text-letter-spacing);
+  line-height: var(--ath-breadcrumb-text-line-height);
+  overflow-wrap: anywhere;
+}
+
+.ath-breadcrumbs__text--mono {
+  font-family: var(--ath-breadcrumb-text-mono-family);
+  font-size: var(--ath-breadcrumb-text-mono-size);
+  font-weight: var(--ath-breadcrumb-text-mono-weight);
+  letter-spacing: var(--ath-breadcrumb-text-mono-letter-spacing);
+  line-height: var(--ath-breadcrumb-text-mono-line-height);
+}
+
+.ath-breadcrumbs__current {
+  color: var(--ath-breadcrumb-fg-current);
+}
+
+.ath-breadcrumbs__link {
+  border-radius: var(--ath-breadcrumb-trigger-radius);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-breadcrumbs__link[data-hovered] {
+  color: var(--ath-breadcrumb-fg-hover);
+  text-decoration: underline;
+}
+
+/* Le sélecteur de frères : un bouton sans cadre, le libellé du segment courant ou un chevron après un parent. */
+.ath-breadcrumbs__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-breadcrumb-trigger-gap);
+  padding-block: 0;
+  padding-inline: var(--ath-breadcrumb-trigger-padding-x);
+  border: 0;
+  border-radius: var(--ath-breadcrumb-trigger-radius);
+  background: transparent;
+  color: var(--ath-breadcrumb-fg);
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-breadcrumbs__trigger.ath-breadcrumbs__current {
+  color: var(--ath-breadcrumb-fg-current);
+}
+
+.ath-breadcrumbs__trigger[data-hovered],
+.ath-breadcrumbs__trigger[data-pressed],
+.ath-breadcrumbs__trigger[aria-expanded='true'] {
+  background: var(--ath-breadcrumb-trigger-bg-hover);
+  color: var(--ath-breadcrumb-fg-hover);
+}
+
+.ath-breadcrumbs__trigger.ath-breadcrumbs__current[data-hovered],
+.ath-breadcrumbs__trigger.ath-breadcrumbs__current[data-pressed],
+.ath-breadcrumbs__trigger.ath-breadcrumbs__current[aria-expanded='true'] {
+  color: var(--ath-breadcrumb-fg-current);
+}
+
+@media (pointer: coarse) {
+  .ath-breadcrumbs__link,
+  .ath-breadcrumbs__trigger {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--ath-size-target-min);
+  }
+
+  .ath-breadcrumbs__trigger {
+    min-inline-size: var(--ath-size-target-min);
+    justify-content: center;
+  }
+}
+
+/* Couleurs forcées : les teintes disparaissent, la page courante se distingue par sa graisse. */
+@media (forced-colors: active) {
+  .ath-breadcrumbs__current {
+    font-weight: var(--ath-text-body-strong-weight);
+  }
+}

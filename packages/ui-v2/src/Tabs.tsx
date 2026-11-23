@@ -43,6 +43,11 @@ export interface TabsProps {
    */
   keyboardActivation?: 'automatic' | 'manual';
   /**
+   * Contenu posé à la suite des onglets, dans la même rangée et sous le même filet (« + Vue » de la barre de vues). Il n'est pas un
+   * onglet : il reste hors de la liste, un arrêt de `Tab` de plus après elle.
+   */
+  trailing?: ReactNode;
+  /**
    * Les panneaux : un `TabPanel` par onglet, de même `id`. Obligatoires : l'onglet actif désigne son panneau par `aria-controls`, un
    * panneau absent laisse une référence vide. Une rangée qui change de page enveloppe le contenu de la page dans le `TabPanel`.
    */
@@ -68,6 +73,7 @@ export function Tabs({
   onSelectionChange,
   size = 'md',
   keyboardActivation,
+  trailing,
   children,
   className,
 }: TabsProps) {
@@ -79,36 +85,39 @@ export function Tabs({
       {...(keyboardActivation ? { keyboardActivation } : {})}
       onSelectionChange={(key: Key) => onSelectionChange?.(String(key))}
     >
-      <TabList aria-label={label} className="ath-tabs__list">
-        {orderTabs(items).map((item) => (
-          <AriaTab
-            key={item.id}
-            id={item.id}
-            className="ath-tab"
-            {...(item.href ? { href: item.href } : {})}
-            {...(item.isDisabled ? { isDisabled: true } : {})}
-          >
-            {/* Les espaces entre les éléments ne s'affichent pas (flex) mais séparent les mots du nom accessible. */}
-            <span>{item.label}</span>
-            {item.count !== undefined ? (
-              <>
-                {' '}
-                <Counter
-                  value={item.count}
-                  tone="quiet"
-                  {...(item.countLabel ? { label: item.countLabel } : {})}
-                />
-              </>
-            ) : null}
-            {item.plugin ? (
-              <>
-                {' '}
-                <span className="ath-tab__plugin">{`· ${item.plugin}`}</span>
-              </>
-            ) : null}
-          </AriaTab>
-        ))}
-      </TabList>
+      <div className="ath-tabs__bar">
+        <TabList aria-label={label} className="ath-tabs__list">
+          {orderTabs(items).map((item) => (
+            <AriaTab
+              key={item.id}
+              id={item.id}
+              className="ath-tab"
+              {...(item.href ? { href: item.href } : {})}
+              {...(item.isDisabled ? { isDisabled: true } : {})}
+            >
+              {/* Les espaces entre les éléments ne s'affichent pas (flex) mais séparent les mots du nom accessible. */}
+              <span>{item.label}</span>
+              {item.count !== undefined ? (
+                <>
+                  {' '}
+                  <Counter
+                    value={item.count}
+                    tone="quiet"
+                    {...(item.countLabel ? { label: item.countLabel } : {})}
+                  />
+                </>
+              ) : null}
+              {item.plugin ? (
+                <>
+                  {' '}
+                  <span className="ath-tab__plugin">{`· ${item.plugin}`}</span>
+                </>
+              ) : null}
+            </AriaTab>
+          ))}
+        </TabList>
+        {trailing ? <div className="ath-tabs__trailing">{trailing}</div> : null}
+      </div>
       {children}
     </AriaTabs>
   );

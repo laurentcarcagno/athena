@@ -459,6 +459,14 @@
     "palette": {
       "$value": "{core.size.640}"
     },
+    "dialog-sm": {
+      "$value": "{core.size.480}",
+      "$description": "Modale de confirmation ou de saisie courte : largeur de la modale étroite."
+    },
+    "dialog-offset": {
+      "$value": "{core.size.110}",
+      "$description": "Marge haute d'une modale posée en haut de l'écran (planche Palette)."
+    },
     "drawer": {
       "$value": "{core.size.480}",
       "$description": "Tiroir de détail, largeur par défaut."

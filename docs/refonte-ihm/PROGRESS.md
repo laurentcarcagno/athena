@@ -14,6 +14,23 @@ Gabarit d'entrée :
 
 ---
 
+## L12b : Fil d'Ariane, tiroir, modale, barre de vues (commit voir `git log`)
+- Fait (détail : D-22 de `docs/ui-v2/decisions.md`) :
+  - **jetons** (`tokens-v2`) : `breadcrumb.*`, `drawer.*`, `dialog.*`, `size.dialog-sm`, `size.dialog-offset`, 8 paires de contraste ;
+  - **composants** (`ui-v2`) : `Breadcrumbs` (sélecteur de frères), `Modal` (titrée, `alertdialog`, nue), `Drawer` (480 à 720, poignée), `ViewBar`, prop `trailing` de `Tabs`, `Layer` (focus piégé puis restitué, `Échap`, voile, **reste de la page masqué par `ariaHideOutside`**, défilement bloqué par attribut, aucune balise `<style>`), `MenuShell` extrait de `MenuButton` ; dépendance directe `react-aria` 3.53.1 (garde mise à jour) ;
+  - **tests** : modale, tiroir, fil d'Ariane, barre de vues, feuilles, CSP (aucune brique modale de React Aria qui bloque le défilement) ; 4 sections de galerie FR et EN (19 sections de composants) et leurs tests ;
+  - **vérifié dans Chromium** (script ad hoc non versionné) : voir D-22. Captures `docs/refonte-ihm/captures/L12b/` (encre clair et sombre, encre-contraste clair, 1440 et 390 ; `forces-*` en couleurs forcées). Relues : modale avec liste ouverte (clair), tiroir large (sombre), modale forcée sombre, tiroir 390, tiroir forcé clair, palette sombre, fil d'Ariane et alerte à 390. Les autres ne l'ont pas été.
+- Défauts trouvés et corrigés pendant le lot : bornes du tiroir jamais mesurées (panneau pas encore attaché) ; listes et menus ouverts dans une modale masqués par `ariaHideOutside` (portails dans la couche) ; `Échap` perdu après un appui sur le voile d'une alerte (Chromium).
+- Écarts au plan : aucun. `PLAN.md` laissé non coché (consigne de l'appelant).
+- Non fait / à vérifier :
+  - essai VoiceOver iOS et NVDA (modale, tiroir, listes et menus de L12a) : impossible ici ;
+  - le `preventDefault` du `mousedown` sur le voile (`Layer.tsx`) n'a pas de test jsdom (le gestionnaire n'y est pas appelé par un événement synthétique, cause non cherchée) : il est vérifié dans Chromium seulement (`Échap` après un appui sur le voile d'une alerte) ;
+  - `ariaHideOutside` est importé d'un chemin privé de `react-aria` (version figée) ; `aria-hidden` sans `inert` ;
+  - toasts émis pendant qu'une couche est ouverte : masqués aux lecteurs d'écran (`keepVisible`) ;
+  - bande vide laissée par `scrollbar-gutter: stable` à droite du voile ; voile translucide en couleurs forcées (la bordure du panneau le distingue) ;
+  - choix à confirmer : tiroir modal seulement (le tiroir fixé de la planche Tracker est une composition d'écran) ; fil d'Ariane sans repli des segments intermédiaires ; barre de vues = onglets et « + Vue ».
+- Pièges : un heredoc Bash avec apostrophes casse (utiliser Write) ; un `\b` dans une chaîne Python non brute devient un retour arrière ; jsdom n'a pas `PointerEvent` (`useMove` lit la souris, sur `window`) ; un enfant monté avant l'attache du ref du parent ne voit pas `ref.current`.
+
 ## L12a, correction : revue L12a (commit voir `git log`)
 - Fait (détail : D-21 mis à jour) :
   - **1** `MenuButton` refuse `tone: 'danger'` en mode choix (erreur à l'exécution, testée seule et en section, permis en mode actions) ; `menu.item-fg-danger` sur `menu.item-bg-selected` inscrite dans `exempt` de `pairs.json` par une exemption de paire (clé `pairs`, support ajouté dans `contrast-check.mjs`, testé : une paire exemptée pourtant mesurée est une erreur) ;
