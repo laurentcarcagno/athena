@@ -32,6 +32,33 @@ Gabarit d'entrée :
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
 
+## L07 : Logique partagée `packages/web-core` (T-0283)
+- Fait :
+  - paquet `@athena/web-core` : `api` (client, session, CSRF, écritures identiques fusionnées, 401 et 429, envoi de fichier, types de l'API), `roles`, `project-role`, `features`, `visibility`, `protection`, `filter-query`, `duration`, `schedule`, `create-target`, `place` (`placeOf`), `origin`, `ticket-events`, plus `messages` (FR et EN) et le flux SSE (`event-stream`, `stream-hooks`). `react` est la seule dépendance paire ; build `tsc` vers `dist/`, `lint` = Prettier puis lint-v2, `turbo.json` du paquet ajoutant les jetons au hash du lint (24 fichiers de `tokens-v2` dans le hash, contrôlé par `--dry=json`) ;
+  - coupures : `writeActivity` devient `setWriteActivity` (rappel injecté), `Layout` devient `TrackerLayout` (écrit d'après `LayoutSchema` de l'API), `placeOf` réécrit d'après `urls.md` avec un `basename` pour `/v2`, `origin` sans routeur, `ticket-events` branché sur le flux partagé ;
+  - flux SSE unique : une connexion pour la fenêtre, abonnements par type (`notification`, `unread`, `ticket`), ouverture au premier abonné et fermeture au dernier, reconnexion (1 s doublée jusqu'à 30 s, 20 % de hasard), chien de garde de 60 s, `resync` après reconnexion, état observable ;
+  - messages d'erreur métier repris de `errors` et `steer.roleNames` de `i18n.ts`, en français et en anglais, mêmes clés imposées par le type, et ceux qui étaient écrits dans `api.ts` ;
+  - 121 tests dans 15 fichiers, dont `guard.test.ts` (aucun import de `@athena/ui*`, `@athena/web*`, `@nuance/*`, du routeur, aucun chemin relatif vers `apps/web*` ou `packages/ui*`, aucune dépendance déclarée) et `place.test.ts` qui relit les tableaux « Routes » et « Redirections » de `urls.md` (chaque adresse d'un projet, avec ou sans tracker). Mutations contrôlées : import `@athena/ui` (guard), tracker de `/t/` retiré, `resync` supprimé, fusion des écritures identiques supprimée : chacune fait échouer un test. Deux mutations survivantes (condition redondante dans `placeOf`, plafond redondant de l'attente) ont été supprimées du code ;
+  - D-14 dans `decisions.md` ; `README.md` du paquet.
+- Écarts au plan :
+  - `ROW_HEIGHT`, `HEAD_HEIGHT`, `DAY_WIDTH` du planning supprimés : `axisOf(tasks, dayWidth)`, `visibleWindow(…, rowHeight)` et `Axis.dayWidth` reçoivent des pixels de l'appelant (règle « aucune valeur en dur ») ;
+  - `primaryRole` ajoute `athena-finance` (le rôle retombait sur « Membre d'équipe », alors que D-09 en fait un profil) : modification de comportement par rapport à la copie ;
+  - `useOrigin` non repris (il lisait le routeur) ; `publishTicketChange` supprimé ;
+  - `hooks.ts` et `status.ts` (cités par le constat C7 mais absents des livrables de L07) non repris : `useFailure` lit un toast de `@athena/ui`, `status.ts` des types de teinte de `@athena/ui`. `useBusy` est un crochet d'écran. À poser avec les composants (L10) ; `errorMessage(error)` est fourni ;
+  - `pnpm-lock.yaml` : ajout de l'importateur `packages/web-core` seulement.
+- Décisions : D-14.
+- Points à vérifier :
+  - lecture des tests de l'ancienne suite pour les seuls modules repris : `lib/filter-query.test.ts` (copié), `lib/ticket-events.test.tsx` (réécrit, le flux a changé), `project-role.test.tsx` et `features.test.tsx` (seules les parties de crochets, la moitié « pages » de `project-role.test.tsx` a été survolée et ignorée) ; aucun fichier de `pages/` ou `components/` ouvert ;
+  - **flux refusé (403)** : `Notify_stream` est réservé à `team-member`, `admin` et `qa` ; un compte `pm` sans `athena-team-member` ou un compte `finance` seul (B-03, B-04) reçoit 403 et `EventSource` ne dit pas pourquoi : le gestionnaire réessaie toutes les 30 s sans fin. L'écran de la cloche (L08 et suivants) devrait ne pas s'abonner pour ces rôles, ou B-03 et B-04 être réglés côté API ;
+  - **un ticket n'a pas de tracker dans son adresse** (`/p/:p/a/:clé`) : la cible de création y est le projet. Si l'on veut le tracker du ticket ouvert, il vient de l'API, pas de `placeOf` ;
+  - `createTarget` et `placeOf` reçoivent l'adresse du routeur (sans préfixe) ; avec `window.location.pathname`, passer `basename` (`/v2`) ;
+  - `loginUrl(returnTo)` attend l'adresse complète, préfixe compris (`/v2/...`) ; le BFF la renvoie telle quelle (urls.md) ;
+  - le guard d'import n'existe que dans `web-core` : `apps/web-v2` (L08) et `packages/ui-v2` (L10) devront avoir le leur (« la v2 n'importe jamais `apps/web` ni `packages/ui*` ») ;
+  - `check-external-urls` ne couvre pas encore `packages/web-core` (L09, à ajouter à la liste) ; contrôle à la main : aucune adresse externe ;
+  - `turbo run build lint typecheck test --filter=@athena/web-core --filter=@athena/web-v2 --filter=@athena/tokens-v2` : 12 tâches sur 12 vertes ; `test` complet du dépôt non relancé (échecs préexistants, voir L01) ;
+  - le flux n'est pas testé contre le vrai serveur (pas d'infra de développement lancée) : le comportement du navigateur (rouverture seule, `readyState`) est simulé ; à confirmer par l'e2e de L09 ou L14.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L06, correction : revue L06
 - Fait :
   - **bloquant** : le lint de `apps/web-v2` était mis en cache par turbo sans dépendre de `tokens-v2` (aucun fichier du paquet dans le hash). `@athena/tokens-v2` est déclaré en devDependency (`workspace:*`, `pnpm-lock.yaml` : l'importateur `apps/web-v2` seulement) et `apps/web-v2/turbo.json` ajoute `tokens/`, `scripts/` et `package.json` du paquet aux entrées de `lint` (la dépendance seule n'y suffit pas : `lint` n'a pas de `dependsOn`). Vérifié par `turbo run lint --filter=@athena/web-v2 --dry=json` : 24 fichiers de `tokens-v2` dans le hash, et le hash change quand un fichier de jeton change (puis revient à l'identique) ;

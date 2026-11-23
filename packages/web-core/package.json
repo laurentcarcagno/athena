@@ -1,0 +1,41 @@
+{
+  "name": "@athena/web-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Logique sans rendu de l'interface v2 d'Athena : client d'API, rôles, fonctionnalités, flux temps réel, filtres, durées, planning, cible de création.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "prettier --check src README.md && node ../tokens-v2/scripts/lint-v2.mjs src",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "18.3.1"
+  },
+  "devDependencies": {
+    "@athena/tokens-v2": "workspace:*",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.0.1",
+    "@types/node": "22.7.5",
+    "@types/react": "18.3.11",
+    "@types/react-dom": "18.3.1",
+    "jsdom": "25.0.1",
+    "prettier": "3.3.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.6.3",
+    "vitest": "4.1.12"
+  }
+}
