@@ -40,4 +40,5 @@ Le paquet est consommé en source (`exports` vers `src/`), sans `dist`. L'applic
 - Le texte visible passe par les propriétés des composants : le paquet n'embarque aucune chaîne de langue.
 - Le paquet n'importe ni `apps/*`, ni `packages/ui`, ni `@nuance/*`, ni `@athena/web-core` : `src/guard.test.ts`.
 - CSP : aucun style en ligne écrit par le paquet ; la balise `<style>` de `usePress` est réservée par `src/csp.ts`, et la liste du `Select` est non modale pour ne pas appeler `usePreventScroll` (voir D-17).
-- Couleurs forcées : un aplat dessiné en pseudo-élément ou en pastille a sa règle `@media (forced-colors: active)` (mots-clés de couleur du système, seule exception aux jetons).
+- Couleurs forcées : un aplat dessiné en pseudo-élément, en pastille ou en piste a sa règle `@media (forced-colors: active)` (mots-clés de couleur du système, seule exception aux jetons).
+- Un état actif (lecture seule, survol, erreur, focus) n'emploie jamais un jeton exempté du contrôle de contraste parce que « inactif » : `styles.test.ts` le refuse.

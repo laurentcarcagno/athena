@@ -112,7 +112,7 @@
     { "kind": "text", "fg": "chip.fg", "on": ["chip.bg"] },
     { "kind": "text", "fg": "chip.add-fg", "on": ["color.bg.surface", "color.bg.canvas"] },
     { "kind": "text", "fg": "badge.counter-fg", "on": ["badge.counter-bg"] },
-    { "kind": "text", "fg": "field.fg", "on": ["field.bg"] },
+    { "kind": "text", "fg": "field.fg", "on": ["field.bg", "field.bg-readonly"] },
     { "kind": "text", "fg": "field.placeholder", "on": ["field.bg"] },
     { "kind": "text", "fg": "kbd.fg", "on": ["color.bg.surface", "color.bg.canvas"] },
     { "kind": "text", "fg": "avatar.fg", "on": ["avatar.bg"] },
@@ -187,8 +187,16 @@
       "fg": "color.border.field",
       "on": ["color.bg.field", "color.bg.surface", "color.bg.canvas", "color.bg.hover"]
     },
-    { "kind": "ui", "fg": "field.border", "on": ["field.bg", "color.bg.surface"] },
-    { "kind": "ui", "fg": "field.border-focus", "on": ["field.bg", "color.bg.surface"] },
+    {
+      "kind": "ui",
+      "fg": "field.border",
+      "on": ["field.bg", "color.bg.surface", "field.bg-readonly"]
+    },
+    {
+      "kind": "ui",
+      "fg": "field.border-focus",
+      "on": ["field.bg", "color.bg.surface", "field.bg-readonly"]
+    },
     {
       "kind": "ui",
       "fg": "color.state.{s}.solid",

@@ -251,6 +251,11 @@
       "$type": "color",
       "$value": "{color.bg.disabled}"
     },
+    "bg-readonly": {
+      "$type": "color",
+      "$value": "{color.bg.disabled}",
+      "$description": "Champ en lecture seule : focalisable et lisible, il garde sa bordure et son texte ; seul le fond le distingue d'un champ modifiable."
+    },
     "fg-disabled": {
       "$type": "color",
       "$value": "{color.text.disabled}"

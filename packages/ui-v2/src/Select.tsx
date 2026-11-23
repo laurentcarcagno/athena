@@ -53,9 +53,14 @@ export type SelectProps = Omit<
  * s'envoie dans le formulaire par `name`.
  *
  * La liste est un `Popover` non modal : un popover modal appelle `usePreventScroll`, qui injecte sur iOS une balise `<style>`
- * refusée par la CSP de production (voir `csp.ts`). Non modal, il ne bloque pas le défilement de la page (le défilement ferme la
- * liste) et ne masque pas le reste de la page aux lecteurs d'écran ; il se ferme à `Échap`, à la perte du focus (clic ailleurs)
- * et au choix d'une option, ce que `TextField.test.tsx` vérifie.
+ * refusée par la CSP de production (voir `csp.ts`). Conséquences :
+ * - la page n'est pas masquée aux lecteurs d'écran pendant que la liste est ouverte ;
+ * - la liste se ferme à `Échap`, au choix d'une option et quand le focus quitte la liste vers un autre élément, mais pas
+ *   d'elle-même à un appui sur une zone non focalisable : le composant écoute `pointerdown` sur le document, en capture, et
+ *   ferme la liste pour tout appui hors du bouton et de la liste ;
+ * - ce `pointerdown` est aussi celui qui commence un geste de défilement au doigt : poser le doigt sur la page pour la faire
+ *   défiler ferme la liste (le défilement d'un parent la ferme aussi). C'est voulu : une liste ouverte ne suit pas la page.
+ * Les tests de `TextField.test.tsx` couvrent ces fermetures et l'absence de `<style>` sur iOS.
  */
 export function Select({
   label,
@@ -76,7 +81,7 @@ export function Select({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   // Un popover non modal ne se ferme pas à l'appui sur une zone non focalisable de la page (la perte du focus n'a pas de cible) :
-  // on ferme la liste à tout appui hors du bouton et de la liste. Il se fait à la capture, avant les autres gestionnaires.
+  // on ferme la liste à tout appui hors du bouton et de la liste. `pointerdown` est écouté en capture, avant les autres gestionnaires.
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (event: PointerEvent) => {

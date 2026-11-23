@@ -234,6 +234,20 @@ describe('mutations : le contrôle doit échouer', () => {
     }
   });
 
+  it('le fond d’un champ en lecture seule est mesuré : texte et bordure restent lisibles dessus', () => {
+    /** @param {string} theme @param {string} color */
+    const failingOn = (theme, color) =>
+      checkContrast(mutated(theme, 'light', '--ath-field-bg-readonly', color), file, paths)
+        .failures.filter((r) => r.theme === theme && r.on === 'field.bg-readonly')
+        .map((r) => r.fg);
+    for (const theme of ['encre', 'encre-contraste']) {
+      /** @param {string} name */
+      const at = (name) => table[theme]?.['light']?.['normal']?.[name] ?? '';
+      expect(failingOn(theme, at('--ath-field-fg')), theme).toContain('field.fg');
+      expect(failingOn(theme, at('--ath-field-border')), theme).toContain('field.border');
+    }
+  });
+
   it('une couleur qui change avec la densité est une erreur (le contrôle ne lit qu’une densité)', () => {
     const copy = structuredClone(table);
     const compact = copy['encre']?.['light']?.['compact'];

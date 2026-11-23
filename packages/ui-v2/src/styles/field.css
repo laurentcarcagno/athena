@@ -79,9 +79,9 @@
   resize: vertical;
 }
 
-/* Lecture seule : le texte garde sa couleur (il se lit, se sélectionne, se copie), seul le contour s'efface. */
+/* Lecture seule : focalisable et lisible, le champ garde sa bordure et son texte (1.4.3, 1.4.11) ; seul son fond change. */
 .ath-input[readonly] {
-  border-color: var(--ath-field-border-disabled);
+  background: var(--ath-field-bg-readonly);
 }
 
 .ath-input[data-focused],

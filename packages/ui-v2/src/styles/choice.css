@@ -164,10 +164,19 @@
     background: CanvasText;
   }
 
+  .ath-choice[data-selected][data-disabled] .ath-choice__box--radio::after {
+    background: GrayText;
+  }
+
   .ath-switch__track {
     forced-color-adjust: none;
     border-color: CanvasText;
     background: Canvas;
+  }
+
+  /* `forced-color-adjust: none` garde la couleur d'anneau des jetons : on la redonne au système pour qu'elle reste visible. */
+  .ath-switch[data-focus-visible] .ath-switch__track {
+    outline-color: Highlight;
   }
 
   .ath-switch__thumb {

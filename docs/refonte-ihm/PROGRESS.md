@@ -14,6 +14,18 @@ Gabarit d'entrée :
 
 ---
 
+## L10, correction 2 : revue de la correction L10 (commit SHA_CORR2)
+- Fait (détail : D-17 de `docs/ui-v2/decisions.md`) :
+  - **bloquant, lecture seule** : le contour `field.border-disabled` (exempté du contrôle, environ 1,4:1) est abandonné. Un champ en lecture seule garde `field.border` (3:1 sur `field.bg` et `color.bg.surface`) et son texte, et se distingue par son fond : nouveau jeton `field.bg-readonly` (alias de `color.bg.disabled`). Mesuré dans `pairs.json` : `field.fg` en texte, `field.border` et `field.border-focus` en repère, sur le nouveau fond, 2 thèmes x 2 modes : 1 252 mesures, aucun échec ; test et mutation (fond égal au texte ou à la bordure : échec). Test générique dans `ui-v2` : aucun jeton exempté pour cause d'inactif (`pairs.json`) ne style un sélecteur sans `[data-disabled]` ; mutation : retour à `field.border-disabled`, échec ;
+  - **2** : couleurs forcées : le point du radio coché et inactif passe en `GrayText` (règle et test) ; le test générique couvre `background` et `background-color` et les sélecteurs `__thumb` et `__track` en plus des pseudo-éléments (il a trouvé un cas : sélecteurs groupés, désormais séparés) ; mutations : règle retirée, 2 échecs ;
+  - **3** : `.ath-switch[data-focus-visible] .ath-switch__track { outline-color: Highlight }` en couleurs forcées (test, mutation) ;
+  - **4** : les 4 captures compactes sont supprimées. Deux étaient identiques octet pour octet aux captures normales (contraste élevé) ; les deux autres (encre) ne différaient que par du bruit de rendu (écart maximal de 33 sur 255, trois bandes de moins de 10 px de haut). Les contrôles gardent la même hauteur dans les deux densités : la section « Composants dans les deux densités » de chaque capture montre déjà les deux colonnes. Il reste 8 captures (`composants-<thème>-<mode>-<largeur>.png`) ;
+  - **5** : le commentaire de `Select.tsx` décrit le mécanisme réel : `pointerdown` écouté sur le document en capture, et l'effet de bord (poser le doigt sur la page pour la faire défiler ferme la liste, le défilement d'un parent aussi).
+- Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2` (98 tests), `@athena/web-core` (129), `@athena/ui-v2` (90), `@athena/web-v2` (137) : verts ; `pnpm check` filtré : 35 tâches sur 35 ; `check-external-urls` propre ; `git diff --check` propre.
+- Écarts au plan : aucun.
+- Points à vérifier : essai de la liste non modale avec VoiceOver iOS et NVDA (avant L12b, reporté sur demande de la revue) ; le fond de lecture seule est un alias de `color.bg.disabled` (à reprendre si un thème veut un fond propre) ; e2e `stub` non relancé.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L10, correction : revue L10 (commit ac92992)
 - Fait (détail : D-17 de `docs/ui-v2/decisions.md`) :
   - **bloquant 1** : `data-invalid` est sur la racine `.ath-field` du `Select`, pas sur son bouton ; `field.css` porte `:where(.ath-field[data-invalid]) .ath-select__button.ath-input` (même spécificité qu'un champ : la lecture seule et l'inactif passent après). Test : la racine porte `data-invalid`, le bouton non, et un sélecteur de la règle de bordure d'erreur atteint le bouton (et pas celui d'un sélecteur sans erreur) ; mutation : retour à `.ath-select__button.ath-input[data-invalid]`, le test échoue. Mesuré dans Chromium : bordure rouge sur le sélecteur en erreur. La galerie montre un second sélecteur en erreur (Priorité) ;
@@ -23,7 +35,7 @@ Gabarit d'entrée :
   - **5** : `IconButton` avec info-bulle pose `aria-describedby=""` (l'info-bulle répète le nom accessible ; l'appelant peut poser le sien) ; test qui exige l'absence de l'identifiant de l'info-bulle, mutation : échec ;
   - **6** : galerie : le champ de recherche garde son libellé visible (la note de section dit que le libellé reste visible) ; « Champ verrouillé » en `isReadOnly` (la feuille donne à `.ath-input[readonly]` le contour `field.border-disabled`, texte inchangé : aucun jeton ajouté) ; « règle de gate » remplacé par « Valeur fixée par le projet » ; « 40 px » et « 32 px » avec espace insécable (`nbspUnit`) ; 3 tests de galerie ;
   - **7** : `focus.color` est mesuré sur `listbox.bg`, `listbox.option-bg-hover` et `listbox.option-bg-selected` (`pairs.json`, ajout textuel) : 1 240 mesures, aucun échec ; test et mutation (paires retirées : échec). Le premier test de `csp.test.ts` appelait lui-même `claimInjectedStyles` : il importe désormais l'entrée du paquet après `vi.resetModules()` et contrôle l'effet de bord ;
-  - petits ajouts : `turbo.json` de `ui-v2` déclare `build` sans sortie (l'avertissement « no output files » disparaît), README et `csp.ts` mis à jour, 12 captures refaites.
+  - petits ajouts : `turbo.json` de `ui-v2` déclare `build` sans sortie (l'avertissement « no output files » disparaît), README et `csp.ts` mis à jour, captures refaites.
 - Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2` (97 tests), `@athena/web-core` (129), `@athena/ui-v2` (86), `@athena/web-v2` (137) : verts ; `check-contrast` : 1 240 mesures, aucun échec ; `check-external-urls` propre ; `git diff --check` propre, fins de ligne LF ; `pnpm check` filtré comme `verify` : 35 tâches sur 35 vertes.
 - Écarts au plan : aucun nouveau. Un choix à confirmer : la lecture seule n'a pas de jeton propre (elle réemploie `field.border-disabled`) ; un jeton dédié se décidera avec les formulaires de L12 si le contour ne suffit pas.
 - Points à vérifier : popover non modal sur de vrais lecteurs d'écran (la page n'est plus masquée pendant que la liste est ouverte) ; e2e `stub` non relancé (aucun écran de cette correction n'est dans le smoke) ; les 3 fichiers non suivis de la racine ne sont pas à moi.
@@ -39,7 +51,7 @@ Gabarit d'entrée :
   - **cibles de 44 px prouvées au pointeur grossier** (Chromium avec `hasTouch` et `isMobile`, `pointer: coarse` vrai) : 53 contrôles de la galerie mesurés, aucun sous 44 px dans les deux densités, options de la liste à 44 px. La mesure a trouvé une case sans libellé large de 16 px : `min-inline-size` ajouté à `.ath-choice` au doigt, avec son test ;
   - **mutations de contrôle** (chacune fait échouer un test, puis restaurée) : `data-disabled` renommé dans la feuille du bouton, `min-block-size` de `target-min` retiré, tracé d'icône hors de la grille de 24, import interdit (`@athena/web-core`) ; contrôle des densités réduit à la première densité (nouveau test) ;
   - **revue L06 traitée** : `contrast-check` compare l'union des jetons de chaque densité, une couleur présente seulement dans une densité suivante est signalée ;
-  - 12 captures dans `docs/refonte-ihm/captures/L10/` (`composants-<thème>-<mode>-<largeur>.png`, `composants-compact-<thème>-<mode>-1440.png`), relues : encre clair 1440 et 390, encre sombre 1440, contraste élevé clair 1440, contraste élevé sombre 390, compact clair 1440 ; les six autres suivent le même gabarit et n'ont pas été ouvertes.
+  - 8 captures dans `docs/refonte-ihm/captures/L10/` (`composants-<thème>-<mode>-<largeur>.png`; les captures compactes ont été retirées à la correction 2), relues : encre clair 1440 et 390, encre sombre 1440, contraste élevé clair 1440, contraste élevé sombre 390, compact clair 1440 ; les six autres suivent le même gabarit et n'ont pas été ouvertes.
 - Écarts au plan : `pnpm-lock.yaml` touche aussi `@swc/core` et `unplugin-swc` (suffixe `@swc/helpers`, apporté par React Aria) ; les contrôles ne changent pas de hauteur selon la densité (la planche Fondations ne fait varier que la ligne de tableau) ; `PLAN.md` laissé non coché (décision de l'agent appelant).
 - Décisions : D-17.
 - Points à vérifier :
@@ -131,6 +143,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L12b (revue correction L10) : essai réel VoiceOver iOS et NVDA de la liste non modale du `Select` (le reste de la page n'est plus masqué aux lecteurs d'écran) ; la modale et le tiroir rencontreront le même `usePreventScroll`.
 - Au premier pipeline GitLab (revue L10) : confirmer vert sur l'image Playwright 1.55.1 le test `smoke.spec.ts` (l. 76) qui attend `style-src-elem` (absent des messages du Chromium local) ; sur le poste, l'origine 3000 est prise par un autre projet.
 - Au premier pipeline GitLab (revue L09) : confirmer que `e2e-v2` et `verify` filtré tournent ; `@athena/api#test` (`isolated.test.ts`) parcourt des sources v2 hors de ses entrées turbo (rattrapé par `check-external-urls` dans `e2e-v2`).
 - Pour L17 (revue correction L08 ; anciennement « L12 », renuméroté par l'orchestrateur) : une panne de `/v1/appearance` seule fait ignorer des préférences bien lues ; un 404 sur les préférences compte comme panne : revoir avec B-04/B-05 sur les comptes réels.

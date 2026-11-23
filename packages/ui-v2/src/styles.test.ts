@@ -108,6 +108,41 @@ describe('feuille de style', () => {
   });
 });
 
+describe('jetons exemptés du contraste', () => {
+  /**
+   * `contrast/pairs.json` exempte les jetons d'un contrôle inactif (WCAG 1.4.3, 1.4.6, 1.4.11) : le contrôle ne les mesure pas.
+   * Un état actif (lecture seule, survol, erreur, focus) qui les emploierait échapperait donc à toute mesure.
+   */
+  const pairs = JSON.parse(
+    readFileSync(join(SRC, '..', '..', 'tokens-v2', 'contrast', 'pairs.json'), 'utf8'),
+  ) as { exempt: { tokens: string[]; reason: string }[] };
+  const exempt = pairs.exempt
+    .filter((e) => /inactif/i.test(e.reason))
+    .flatMap((e) => e.tokens.map((t) => `--ath-${t.replaceAll('.', '-')}`));
+  const disabledSelector = /\[data-disabled\]|\[disabled\]|:disabled|\[aria-disabled/;
+
+  it('les jetons d’inactif exemptés sont bien relevés dans pairs.json', () => {
+    expect(exempt).toEqual(
+      expect.arrayContaining(['--ath-field-border-disabled', '--ath-field-bg-disabled']),
+    );
+  });
+
+  it('aucun jeton exempté (inactif) ne style un état actif', () => {
+    const misused: string[] = [];
+    for (const [file, text] of Object.entries(css))
+      for (const m of text.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+        const active = m[1]!
+          .split(',')
+          .map((x) => x.trim())
+          .filter((x) => x && !disabledSelector.test(x));
+        for (const token of exempt)
+          if (active.length > 0 && m[2]!.includes(`var(${token})`))
+            misused.push(`${file} : ${active.join(', ')} emploie ${token}`);
+      }
+    expect(misused).toEqual([]);
+  });
+});
+
 describe('cibles au doigt (pointeur grossier)', () => {
   const roots: Record<string, string[]> = {
     button: ['.ath-btn'],
@@ -172,15 +207,36 @@ describe('couleurs forcées (forced-colors: active)', () => {
     expect(block).toMatch(/forced-color-adjust:\s*none/);
   });
 
-  it('tout pseudo-élément ou pastille peints en aplat (background) a sa règle en couleurs forcées', () => {
+  it('tout élément dessiné en aplat (pseudo-élément, pastille, piste) a sa règle en couleurs forcées', () => {
+    // Un fond est remplacé par celui du système : un point ou une pastille peints par `background` ou `background-color` disparaîtraient.
+    const painted = /::(after|before)|__thumb|__track/;
     const filled: string[] = [];
-    for (const [file, text] of Object.entries(css))
-      for (const m of text.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
-        const selector = m[1]!.trim();
-        if (/::(after|before)/.test(selector) && /background:/.test(m[2]!))
-          if (!forced(text).includes(selector)) filled.push(`${file} : ${selector}`);
+    for (const [file, text] of Object.entries(css)) {
+      const withoutForced = text.replace(forced(text), '');
+      for (const m of withoutForced.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+        if (!/(^|[\s;])background(-color)?:/.test(m[2]!)) continue;
+        for (const selector of m[1]!.split(',').map((x) => x.trim()))
+          if (painted.test(selector) && !forced(text).includes(selector))
+            filled.push(`${file} : ${selector}`);
       }
+    }
     expect(filled).toEqual([]);
+  });
+
+  it('le point du bouton radio coché et inactif, et la pastille inactive, passent en GrayText comme l’interrupteur', () => {
+    const block = forced(css['choice']!);
+    expect(block).toMatch(
+      /\.ath-choice\[data-selected\]\[data-disabled\] \.ath-choice__box--radio::after\s*\{[^}]*background:\s*GrayText/,
+    );
+    expect(block).toMatch(
+      /\.ath-switch\[data-disabled\] \.ath-switch__thumb\s*\{[^}]*background:\s*GrayText/,
+    );
+  });
+
+  it('l’anneau de focus de la piste de l’interrupteur reprend Highlight (forced-color-adjust: none)', () => {
+    expect(forced(css['choice']!)).toMatch(
+      /\.ath-switch\[data-focus-visible\] \.ath-switch__track\s*\{[^}]*outline-color:\s*Highlight/,
+    );
   });
 });
 
