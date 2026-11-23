@@ -318,9 +318,6 @@
       "$description": "Dimensions en px relevées dans les planches."
     },
     "duration": {
-      "0": {
-        "$value": "0ms"
-      },
       "100": {
         "$value": "100ms"
       },
@@ -329,6 +326,10 @@
       },
       "240": {
         "$value": "240ms"
+      },
+      "reduced": {
+        "$value": "1ms",
+        "$description": "Mouvement réduit : 1 ms et non 0 ms, pour que transitionend et animationend soient encore émis."
       },
       "$type": "duration",
       "$description": "Dérivé : les planches ne fixent aucun mouvement."

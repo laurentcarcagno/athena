@@ -15,6 +15,8 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L08 (revue L05) : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
+- Pour L16 (revue L05) : faire valider par l'utilisateur la casse des étiquettes (`font.transform.label` = `uppercase`), les demi-pas d'espacement 2/6/10/14/18, les fusions de valeurs et `text.subtle`, et les 7 teintes de statut dérivées.
 - Pour L08 (revue correction L04) : `contract.test.ts` — vérifier que les rôles de chaque profil recoupent ceux de la section d'arrivée de chaque tâche (`urls.md`) ; déclarer `Ctrl+K` dans le tableau « Raccourcis » et contrôler toutes les touches citées, pas seulement en début d'étape.
 - Pour L20 (revue correction L04) : WCAG 2.1.4 — 13 raccourcis d'une seule touche : les rendre désactivables ou remappables dans les préférences, et inactifs quand le focus est dans un champ de saisie.
 - Écart au plan accepté par l'utilisateur : 8 profils au lieu de 6 (D-09).
@@ -27,6 +29,22 @@ Gabarit d'entrée :
 - ~~Pour L04 (revue L02)~~ traité en L04 : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
+
+## L05, correction : revue L05
+- Fait :
+  - focus sur surfaces inversées : `color.focus.ring-inverse` (papier en clair, encre en sombre, 16:1 sur `inverse.bg`), `toast.focus` et `bulk-bar.focus` ; paire testée ;
+  - `color.border.field` portée à `#7C859A` (clair) et `#636B7D` (sombre) : au moins 3:1 sur `bg-field`, `bg-surface` et `bg-canvas` dans les deux modes ; paires testées ; écart consigné en D-12 ;
+  - trois paires sous 3:1 déclarées dans le test avec leur mesure (`data.neutral` sur surface en clair et en sombre, trait « à risque » sur `bg-track` en clair), à traiter en L06 ; parade : le libellé porte le sens ;
+  - D-12 : rail 232 px (Fondations dit 240) et recherche 280 px (6 planches sur 7 disent 240), plan retenu ; phrase des rayons corrigée ;
+  - mouvement réduit à 1 ms (primitive `core.duration.reduced`) et `unicode-range` du jeu `latin` dans chaque `@font-face` ;
+  - 56 tests (4 de plus). Mutations contrôlées : anneau inversé égal au fond, bordure de champ d'origine : chacune fait échouer un test.
+- Écarts au plan : aucun.
+- Décisions : D-11 et D-12 mis à jour.
+- Points à vérifier :
+  - `border.field` plus sombre que les planches (champs et recherche de la barre haute) : à regarder en L09 sur les composants ;
+  - L06 retire du test les trois paires connues dès qu'elles passent 3:1 ;
+  - cibles de 44 px (L08) et validations de casse, d'espacements, de fusions, de `text.subtle` et des teintes dérivées (L16) : reportées par la revue, non traitées ici.
+- Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## L05 : Jetons et thème `encre` (T-0281)
 - Fait :

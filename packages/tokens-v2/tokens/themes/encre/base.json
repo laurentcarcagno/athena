@@ -313,17 +313,17 @@
       "fast": {
         "$value": "{core.duration.100}",
         "$description": "Survol, focus.",
-        "$extensions": { "athena": { "reduced": "{core.duration.0}" } }
+        "$extensions": { "athena": { "reduced": "{core.duration.reduced}" } }
       },
       "base": {
         "$value": "{core.duration.160}",
         "$description": "Menu, popover, onglet.",
-        "$extensions": { "athena": { "reduced": "{core.duration.0}" } }
+        "$extensions": { "athena": { "reduced": "{core.duration.reduced}" } }
       },
       "slow": {
         "$value": "{core.duration.240}",
         "$description": "Tiroir, modale.",
-        "$extensions": { "athena": { "reduced": "{core.duration.0}" } }
+        "$extensions": { "athena": { "reduced": "{core.duration.reduced}" } }
       }
     },
     "easing": {

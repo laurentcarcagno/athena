@@ -61,8 +61,8 @@
         "$description": "Bordure de carte, de panneau, de rail."
       },
       "field": {
-        "$value": "{core.color.neutral.525}",
-        "$description": "Bordure de champ."
+        "$value": "{core.color.neutral.375}",
+        "$description": "Bordure de champ. Écart aux planches (clair #D3D8E1, sombre #262D3D, 1,3 à 1,4:1) : portée à 3:1 au moins sur le champ et la surface (WCAG 1.4.11), la bordure étant la seule limite du champ."
       },
       "control": {
         "$value": "{core.color.neutral.450}",
@@ -125,6 +125,10 @@
       "ring": {
         "$value": "{core.color.neutral.75}",
         "$description": "Dérivé : anneau de focus, décalé de 2 px."
+      },
+      "ring-inverse": {
+        "$value": "{core.color.neutral.750}",
+        "$description": "Dérivé : anneau de focus sur une surface inversée (toast, barre de masse)."
       }
     },
     "inverse": {

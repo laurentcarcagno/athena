@@ -32,11 +32,12 @@ export function buildFonts(outDir) {
   const faces = [];
   for (const font of FONTS) {
     const root = dirname(require.resolve(`${font.package}/package.json`));
+    const range = JSON.parse(readFileSync(join(root, 'unicode.json'), 'utf8')).latin;
     for (const weight of font.weights) {
       const file = `${font.slug}-latin-${weight}-normal.woff2`;
       copyFileSync(join(root, 'files', file), join(outDir, 'fonts', file));
       faces.push(
-        `@font-face {\n  font-family: '${font.family}';\n  font-style: normal;\n  font-weight: ${weight};\n  font-display: swap;\n  src: url('./fonts/${file}') format('woff2');\n}`,
+        `@font-face {\n  font-family: '${font.family}';\n  font-style: normal;\n  font-weight: ${weight};\n  font-display: swap;\n  unicode-range: ${range};\n  src: url('./fonts/${file}') format('woff2');\n}`,
       );
     }
     // OFL-1.1 : la licence accompagne les fichiers redistribués.

@@ -317,6 +317,54 @@ describe('contrastes de base (le contrôle complet vient au lot L06)', () => {
         .concat(failures('focus-ring', 'bg-canvas', 3), failures('focus-ring', 'bg-surface', 3)),
     ).toEqual([]);
   });
+
+  it('anneau de focus sur surface inversée (toast, barre de masse) : 3:1', () => {
+    expect(failures('focus-ring-inverse', 'inverse-bg', 3)).toEqual([]);
+    for (const component of ['toast', 'bulk-bar']) {
+      expect(emitCss(model)).toContain(
+        `--ath-${component}-focus: var(--ath-color-focus-ring-inverse);`,
+      );
+      for (const mode of MODES) {
+        expect(values(mode)[`--ath-${component}-focus`]).toBe(color(mode, 'focus-ring-inverse'));
+        expect(values(mode)[`--ath-${component}-bg`]).toBe(color(mode, 'inverse-bg'));
+      }
+    }
+  });
+
+  it('bordure de champ : 3:1 sur le champ, la surface et le fond (WCAG 1.4.11)', () => {
+    expect(
+      ['bg-field', 'bg-surface', 'bg-canvas'].flatMap((bg) => failures('border-field', bg, 3)),
+    ).toEqual([]);
+  });
+
+  // Paires connues sous 3:1, déclarées ici pour que L06 les traite. Parade : un libellé ou un motif porte déjà
+  // le sens (« À faire », « À risque »), la couleur n'est jamais seule. Si l'une passe 3:1, retirer la ligne.
+  it('paires connues sous 3:1, à traiter au lot L06', () => {
+    /** @type {[string, string, string, number, number][]} */
+    const known = [
+      ['light', 'data-neutral', 'bg-surface', 2.5, 2.6],
+      ['dark', 'data-neutral', 'bg-surface', 1.7, 1.8],
+      ['light', 'state-at-risk-solid', 'bg-track', 2.8, 2.9],
+    ];
+    for (const [mode, fg, bg, min, max] of known) {
+      const ratio = contrast(
+        color(/** @type {'light' | 'dark'} */ (mode), fg),
+        color(/** @type {'light' | 'dark'} */ (mode), bg),
+      );
+      expect(ratio, `${mode} ${fg} sur ${bg}`).toBeGreaterThanOrEqual(min);
+      expect(ratio, `${mode} ${fg} sur ${bg}`).toBeLessThan(max);
+    }
+  });
+});
+
+describe('mouvement réduit et polices', () => {
+  it('ramène les durées à 1 ms (transitionend reste émis), pas à 0', () => {
+    const css = emitCss(model);
+    const block = /@media \(prefers-reduced-motion: reduce\) \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(block).toMatch(/--ath-motion-duration-fast: 1ms;/);
+    expect(block).not.toMatch(/: 0ms;/);
+    expect((block.match(/1ms/g) ?? []).length).toBe(3);
+  });
 });
 
 describe('sortie construite', () => {
@@ -339,6 +387,7 @@ describe('sortie construite', () => {
     const fonts = readFileSync(join(out, 'fonts.css'), 'utf8');
     expect(fonts).not.toMatch(/https?:/);
     expect((fonts.match(/@font-face/g) ?? []).length).toBe(6);
+    expect((fonts.match(/unicode-range: U\+0000-00FF,/g) ?? []).length).toBe(6);
     expect(readFileSync(join(out, 'tokens.css'), 'utf8')).toBe(emitCss(model));
   });
 
