@@ -15,6 +15,7 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L10 (revue L06) : `packages/ui-v2` déclare `@athena/tokens-v2` et ses entrées de hash dans un `turbo.json` de paquet ; le contrôle des densités doit aussi comparer les couleurs absentes de la première densité.
 - ~~Pour L06 (revue L05)~~ traité en L06 : garder la paire `border.field` sur `bg-hover` en sombre (3,04:1) dans le contrôle ; unifier l'écriture des fichiers de jetons (`surfaces.json` reformaté, `controls.json` compact).
 - Pour L08 (revue L05) : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
 - Pour L16 (revue L05) : faire valider par l'utilisateur la casse des étiquettes (`font.transform.label` = `uppercase`), les demi-pas d'espacement 2/6/10/14/18, les fusions de valeurs et `text.subtle`, et les 7 teintes de statut dérivées.
@@ -56,7 +57,7 @@ Gabarit d'entrée :
   - écriture des fichiers de jetons unifiée (remarque de la revue L05) : tous les fichiers de thème et de composant sont au format développé de Prettier (`controls.json`, `base.json`, densités) ;
   - 94 tests dans le paquet (56 avant : 19 sur les contrastes et 24 sur le lint ajoutés, 6 anciens tests de contraste de base retirés). Mutations contrôlées : bordure de champ sombre éclaircie vers le fond (19 échecs), texte à 5:1 (échoue en AAA seulement), teintes gray, yellow, pink, palette de données, jeton sans paire, exemption fausse, fichier CSS `#fff` dans `apps/web-v2/src` (lint échoue, sortie 1).
 - Écarts au plan :
-  - le lint vit dans `packages/tokens-v2` (il lit la liste des variables émises) et non dans un paquet à part ; `apps/web-v2` l'appelle par chemin relatif, sans nouvelle dépendance ni changement de `pnpm-lock.yaml` ;
+  - le lint vit dans `packages/tokens-v2` (il lit la liste des variables émises) et non dans un paquet à part ; `apps/web-v2` l'appelle par chemin relatif, (depuis la correction 09271ac : devDependency `@athena/tokens-v2` et `apps/web-v2/turbo.json`, lockfile modifié) ;
   - ajout de la sorte `edge` et `separator` (bordures de carte et filets) : mesurées en AA, exigées en contraste élevé (D-13) ;
   - ajout de la règle `unknown-token` et de la désactivation motivée, non listées au plan.
 - Décisions : D-13.

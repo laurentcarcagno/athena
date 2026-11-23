@@ -161,7 +161,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Fondations, puis toutes.
 - **Skills** : TS, DV (palette de données).
 
-#### L06 [ ] Contraste élevé, contrôle des contrastes, lint
+#### L06 [x] Contraste élevé, contrôle des contrastes, lint
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : le troisième thème et les garde-fous automatiques.
 - **Livrables** :
@@ -175,6 +175,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Skills** : TS, DV.
 
 #### L07 [ ] Logique partagée `packages/web-core`
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : réutiliser la logique sans rendu de la v1 sans en hériter les dépendances.
 - **Livrables** :
   - copie de `api.ts`, `roles`, `project-role`, `features`, `visibility`, `protection`, `ticket-events`, `filter-query`, `duration`, `schedule`, `create-target` et `origin` ;
@@ -220,6 +221,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Skills** : aucun.
 
 #### L10 [ ] Composants : actions et saisie
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Paquet** : `packages/ui-v2` (`@athena/ui-v2`), sur React Aria Components (justifié dans `decisions.md`).
 - **Composants** : Bouton (principal, secondaire, discret, danger, icône seule), Kbd, Info-bulle avec raccourci, Icônes (SVG locaux, trait de 2 px, 24 px), Logo (`logo-athena.svg` en `currentColor` : encre en clair, inversé en sombre), Champ texte, Zone de texte, Sélecteur, Case, Radio, Interrupteur.
 - **Critères** :
