@@ -15,6 +15,12 @@ importers:
 
   .:
     devDependencies:
+      '@fontsource/inter':
+        specifier: 5.1.0
+        version: 5.1.0
+      '@fontsource/jetbrains-mono':
+        specifier: 5.1.0
+        version: 5.1.0
       prettier:
         specifier: 3.3.3
         version: 3.3.3
@@ -578,6 +584,12 @@ packages:
 
   '@fontsource/ibm-plex-sans@5.1.0':
     resolution: {integrity: sha512-v2aFHGh33ogG+At6dVNUCX6vWlNAhQ6STWj5WrBKPxVWX1SsAnHNq8sXQBa7WHEt29Irmozuk7GTp6GzFlpwdQ==}
+
+  '@fontsource/inter@5.1.0':
+    resolution: {integrity: sha512-zKZR3kf1G0noIes1frLfOHP5EXVVm0M7sV/l9f/AaYf+M/DId35FO4LkigWjqWYjTJZGgplhdv4cB+ssvCqr5A==}
+
+  '@fontsource/jetbrains-mono@5.1.0':
+    resolution: {integrity: sha512-YzWpGYY3PoqvmvwW2Hb4NwkN5C7LO0FmZugEGcFe6cNNE/cMgH9JhW5LI6hjG+1+nwgSHyJtKmblHNrUqlyhWg==}
 
   '@isaacs/nonrecursive-glob-match@1.0.3':
     resolution: {integrity: sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA==}
@@ -2601,6 +2613,10 @@ snapshots:
   '@fontsource/ibm-plex-mono@5.1.0': {}
 
   '@fontsource/ibm-plex-sans@5.1.0': {}
+
+  '@fontsource/inter@5.1.0': {}
+
+  '@fontsource/jetbrains-mono@5.1.0': {}
 
   '@isaacs/nonrecursive-glob-match@1.0.3': {}
 

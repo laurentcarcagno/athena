@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Tracker Exigences logicielles</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1118}
+a{color:#F4F6FA;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #0E1118; color: #E6E9F0; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+<nav aria-label="Navigation principale (repliée)" style="flex: 0 0 56px; box-sizing: border-box; background: #11151D; border-right: 1px solid #222937; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<img src="./assets/d9526b7b6519f7fca649c83ec250669d.png" alt="Athena" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<a href="Main.dc.html" aria-label="Vue d'ensemble du projet" style="margin-top: 10px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #C9CFDB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></a>
+<a href="#" aria-label="Trackers" aria-current="page" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #1C2232; color: #F4F6FA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></a>
+<a href="Tracabilite.dc.html" aria-label="Traçabilité" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #C9CFDB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M7 6h10M6 8l5 8M18 8l-5 8"></path></svg></a>
+<a href="Board.dc.html" aria-label="Planification" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #C9CFDB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 9h18M8 2v4M16 2v4"></path></svg></a>
+<span style="margin-top: auto; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7C859A">[ ]</span>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #222937; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #8D96A8">
+<a href="Portefeuille.dc.html" style="color: #8D96A8">Observation</a><span aria-hidden="true">›</span><a href="Main.dc.html" style="color: #8D96A8">SAT1</a><span aria-hidden="true">›</span><span style="color: #E6E9F0">Exigences logicielles</span><span aria-hidden="true">›</span><span style="color: #E6E9F0">Liste · Mes exigences en revue ▾</span>
+</nav>
+<a href="Palette.dc.html" style="margin-left: auto; display: flex; align-items: center; gap: 8px; width: 240px; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: #161B26; border: 1px solid #262D3D; color: #8D96A8">Rechercher ou agir…<kbd style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #343C4F; border-radius: 4px; padding: 0 5px">Ctrl K</kbd></a>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: #F4F6FA; color: #0E1118; font: 600 13px Inter, sans-serif">+ Nouvelle exigence</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex: 1; min-height: 0">
+<section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 18px; font-weight: 600">Exigences logicielles</h1>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ</span>
+<div aria-label="Workflow" style="display: flex; align-items: center; gap: 4px; font-size: 11px; color: #8D96A8">
+<span style="padding: 2px 8px; border-radius: 4px; background: #20263A">Brouillon 34</span><span aria-hidden="true">→</span><span style="padding: 2px 8px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue 66</span><span aria-hidden="true">→</span><span style="padding: 2px 8px; border-radius: 4px; background: #13281D; color: #6FD69C">Validée 255</span><span aria-hidden="true">→</span><span style="padding: 2px 8px; border-radius: 4px; background: #20263A">Obsolète 57</span>
+</div>
+</div>
+<div role="tablist" aria-label="Vues du tracker" style="display: flex; gap: 2px; border-bottom: 1px solid #222937">
+<button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 2px solid #F4F6FA; color: #F4F6FA; padding: 7px 10px; font: 500 13px Inter, sans-serif">Liste</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Arbre</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Document</button>
+<a href="Tracabilite.dc.html" role="tab" aria-selected="false" style="border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font-weight: 500">Matrice</a>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Graphe</button>
+<button type="button" style="background: none; border: 0; color: #7C859A; padding: 7px 10px; font: 500 13px Inter, sans-serif">+ Vue</button>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #3A4256; background: #1F2533; color: #FFFFFF; font: 500 12px Inter, sans-serif">État : En revue ×</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #3A4256; background: #1F2533; color: #FFFFFF; font: 500 12px Inter, sans-serif">Assigné à moi ×</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px dashed #343C4F; background: transparent; color: #8D96A8; font: 500 12px Inter, sans-serif">+ Filtre</button>
+<span style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #7C859A">etat = "En revue" AND responsable = moi()</span>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: #151A24; color: #C9CFDB; font: 500 12px Inter, sans-serif">Enregistrer la vue</button>
+</div>
+</div>
+
+<div role="table" aria-label="Exigences" style="margin-top: 10px; overflow-x: auto">
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 32px; color: #7C859A; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid #222937; min-width: 820px">
+<span role="columnheader"></span><span role="columnheader">Clé</span><span role="columnheader">Titre</span><span role="columnheader">État</span><span role="columnheader">Cat.</span><span role="columnheader">Vérif.</span><span role="columnheader">Liens</span>
+</div>
+<div role="row" style="display: flex; align-items: center; gap: 8px; padding: 0 20px; height: 30px; background: #121620; color: #8D96A8; font-size: 12px; min-width: 820px"><span aria-hidden="true">▾</span><b style="color: #C9CFDB; font-weight: 600">3.2 Modes et reprise</b><span>4</span></div>
+
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 34px; border-bottom: 1px solid #1A1F2B; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0040" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0040</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Passage en mode survie sur perte de pointage</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">B</span><span role="cell" style="color: #C9CFDB">Test</span><span role="cell" style="color: #8D96A8">3</span>
+</div>
+<div role="row" aria-selected="true" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px 0 18px; height: 34px; border-bottom: 1px solid #1A1F2B; background: #1A2030; border-left: 2px solid #F4F6FA; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0042" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F4F6FA">SAT1-REQ-0042</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #F4F6FA">Délai de reprise après reset watchdog</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">B</span><span role="cell" style="color: #C9CFDB">Test, Analyse</span><span role="cell" style="color: #C4A5F8">4 · 1 suspect</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 34px; border-bottom: 1px solid #1A1F2B; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0045" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0045</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Conservation du contexte de mission en mémoire non volatile</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">A</span><span role="cell" style="color: #C9CFDB">Inspection</span><span role="cell" style="color: #8D96A8">2</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 34px; border-bottom: 1px solid #1A1F2B; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0047" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0047</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Journalisation horodatée des transitions de mode</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">C</span><span role="cell" style="color: #C9CFDB">Test</span><span role="cell" style="color: #F58B8B">0 · non vérifiée</span>
+</div>
+
+<div role="row" style="display: flex; align-items: center; gap: 8px; padding: 0 20px; height: 30px; background: #121620; color: #8D96A8; font-size: 12px; min-width: 820px"><span aria-hidden="true">▾</span><b style="color: #C9CFDB; font-weight: 600">4.1 Interfaces bord / sol</b><span>3</span></div>
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 34px; border-bottom: 1px solid #1A1F2B; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0061" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0061</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Rejet des télécommandes non authentifiées (SDLS)</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">A</span><span role="cell" style="color: #C9CFDB">Test</span><span role="cell" style="color: #8D96A8">5</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 34px; border-bottom: 1px solid #1A1F2B; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0063" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0063</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Format des trames de télémesure CCSDS TM</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">B</span><span role="cell" style="color: #C9CFDB">Revue</span><span role="cell" style="color: #C4A5F8">3 · 2 suspects</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: 28px 130px minmax(220px, 1fr) 96px 64px 110px 72px; gap: 0 10px; align-items: center; padding: 0 20px; height: 34px; border-bottom: 1px solid #1A1F2B; min-width: 820px">
+<span role="cell"><input type="checkbox" aria-label="Sélectionner SAT1-REQ-0064" style="accent-color: #F4F6FA"></span><span role="cell" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0064</span><span role="cell" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Débit minimal de la liaison descendante en mode nominal</span><span role="cell"><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></span><span role="cell" style="color: #C9CFDB">C</span><span role="cell" style="color: #C9CFDB">Analyse</span><span role="cell" style="color: #8D96A8">2</span>
+</div>
+<div style="padding: 12px 20px; color: #7C859A; font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap"><span>7 exigences · 1 sans vérification · 3 liens suspects</span><span style="margin-left: auto"><kbd style="font-family: 'JetBrains Mono', monospace; border: 1px solid #343C4F; border-radius: 4px; padding: 0 4px">J</kbd> <kbd style="font-family: 'JetBrains Mono', monospace; border: 1px solid #343C4F; border-radius: 4px; padding: 0 4px">K</kbd> naviguer · <kbd style="font-family: 'JetBrains Mono', monospace; border: 1px solid #343C4F; border-radius: 4px; padding: 0 4px">X</kbd> sélectionner · <kbd style="font-family: 'JetBrains Mono', monospace; border: 1px solid #343C4F; border-radius: 4px; padding: 0 4px">T</kbd> transition</span></div>
+</div>
+</section>
+
+<aside aria-label="Détail de SAT1-REQ-0042" style="flex: 1 1 440px; max-width: 100%; box-sizing: border-box; border-left: 1px solid #222937; background: #121620; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid #222937">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F4F6FA">SAT1-REQ-0042</span><span style="font-size: 11px; color: #7C859A">v4</span>
+<span style="margin-left: auto; display: flex; gap: 4px">
+<button type="button" aria-label="Ticket précédent" style="width: 26px; height: 26px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB">↑</button>
+<button type="button" aria-label="Ticket suivant" style="width: 26px; height: 26px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB">↓</button>
+<button type="button" aria-label="Ouvrir en pleine page" style="width: 26px; height: 26px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB">⤢</button>
+<button type="button" aria-label="Fermer" style="width: 26px; height: 26px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB">×</button>
+</span>
+</div>
+<div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3">Délai de reprise après reset watchdog</h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+<span style="font-size: 12px; padding: 3px 9px; border-radius: 4px; background: #2A2312; color: #F0B95B; font-weight: 500">En revue</span>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #2D5A3F; background: #13281D; color: #6FD69C; font: 500 12px Inter, sans-serif">Valider</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Renvoyer en brouillon</button>
+</div>
+<p style="margin: 0; color: #C9CFDB">Après un reset déclenché par le watchdog matériel, le logiciel de vol <b style="color: #F4F6FA; font-weight: 600">doit</b> reprendre l'émission de télémesure de servitude en moins de <b style="color: #F4F6FA; font-weight: 600">2 s</b>, contexte de mission restauré depuis la mémoire non volatile.</p>
+<div style="display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 12px">
+<span style="color: #8D96A8">Responsable</span><span>Laurent C.</span>
+<span style="color: #8D96A8">Catégorie ECSS</span><span>B</span>
+<span style="color: #8D96A8">Vérification</span><span>Test, Analyse</span>
+<span style="color: #8D96A8">Version cible</span><span>V2.0</span>
+<span style="color: #8D96A8">Source</span><a href="#">URD §5.3.2 (StrictDoc)</a>
+</div>
+<div role="tablist" aria-label="Relations" style="display: flex; gap: 2px; border-bottom: 1px solid #222937">
+<button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 2px solid #F4F6FA; color: #F4F6FA; padding: 6px 8px; font: 500 12px Inter, sans-serif">Liens 4</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 6px 8px; font: 500 12px Inter, sans-serif">Code 2</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 6px 8px; font: 500 12px Inter, sans-serif">Tests 2</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 6px 8px; font: 500 12px Inter, sans-serif">Discussion 3</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 6px 8px; font: 500 12px Inter, sans-serif">Historique</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 12px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #1D1730; border: 1px solid #3A2D5C"><span style="color: #C4A5F8; font-weight: 600">Suspect</span><span style="color: #8D96A8">raffine</span><span style="font-family: 'JetBrains Mono', monospace; color: #E6E9F0">SAT1-SYS-0012</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #C9CFDB">Disponibilité du segment bord</span><button type="button" style="height: 24px; padding: 0 8px; border-radius: 5px; border: 1px solid #3A2D5C; background: transparent; color: #C4A5F8; font: 500 11px Inter, sans-serif">Revoir</button></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #151A24"><span style="color: #8D96A8; width: 80px">vérifiée par</span><span style="font-family: 'JetBrains Mono', monospace">SAT1-TC-0118</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #C9CFDB">Reset watchdog à chaud</span><span style="color: #6FD69C">Réussi</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #151A24"><span style="color: #8D96A8; width: 80px">vérifiée par</span><span style="font-family: 'JetBrains Mono', monospace">SAT1-TC-0119</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #C9CFDB">Reset watchdog à froid</span><span style="color: #F58B8B">Échec</span></div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #151A24"><span style="color: #8D96A8; width: 80px">implémentée par</span><span style="font-family: 'JetBrains Mono', monospace">SAT1-TSK-0131</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #C9CFDB">Restauration du contexte NVM</span><span style="color: #8DB8FF">En cours</span></div>
+<button type="button" style="align-self: flex-start; margin-top: 4px; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px dashed #343C4F; background: transparent; color: #8D96A8; font: 500 12px Inter, sans-serif">+ Lier  <kbd style="font-family: 'JetBrains Mono', monospace">L</kbd></button>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

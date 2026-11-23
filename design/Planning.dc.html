@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Planning du projet SAT1</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#141824;text-decoration:none}a:hover{color:#2C3344}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #F5F6F8; color: #141824; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+<nav aria-label="Navigation principale (repliée)" style="flex: 0 0 56px; box-sizing: border-box; background: #FBFBFC; border-right: 1px solid #E3E6EC; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<img src="./assets/84b69890ba396f3af37d701533a6f39c.png" alt="Athena" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<a href="Main.dc.html" aria-label="Vue d'ensemble du projet" style="margin-top: 10px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></a>
+<a href="#" aria-label="Planning" aria-current="page" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #E9ECF3; color: #141824"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h8M7 12h10M5 18h6"></path></svg></a>
+<a href="Board.dc.html" aria-label="Board" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"></rect><rect x="10" y="4" width="5" height="10" rx="1"></rect><rect x="17" y="4" width="4" height="13" rx="1"></rect></svg></a>
+<a href="Tracabilite.dc.html" aria-label="Rapports" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #E3E6EC; background: #FFFFFF; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #586174">
+<a href="Portefeuille.dc.html" style="color: #586174">Observation</a><span aria-hidden="true">›</span><a href="Main.dc.html" style="color: #586174">SAT1</a><span aria-hidden="true">›</span><span style="color: #141824; font-weight: 500">Planning</span>
+</nav>
+<a href="Palette.dc.html" style="margin-left: auto; display: flex; align-items: center; gap: 8px; width: 240px; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: #F1F3F6; border: 1px solid #E3E6EC; color: #586174">Rechercher ou agir…<kbd style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #D3D8E1; border-radius: 4px; padding: 0 5px">Ctrl K</kbd></a>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: #141824; color: #FFFFFF; font: 600 13px Inter, sans-serif">+ Créer <kbd style="font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: .7">N</kbd></button>
+</header>
+
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 18px; font-weight: 600">Planning</h1>
+<span style="color: #586174">Fin prévue <b style="color: #141824; font-weight: 600">22 janv.</b> · <span style="color: #B42F2A; font-weight: 500">+3 j ouvrés</span> contre la baseline « Préparation CDR »</span>
+<span style="margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap">
+<button type="button" aria-pressed="true" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9CED8; background: #EEF0F3; color: #141824; font: 500 12px Inter, sans-serif">Chemin critique</button>
+<button type="button" aria-pressed="true" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9CED8; background: #EEF0F3; color: #141824; font: 500 12px Inter, sans-serif">Baseline : Préparation CDR ▾</button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #D3D8E1; background: #FFFFFF; color: #141824; font: 500 12px Inter, sans-serif">Semaines ▾</button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #D3D8E1; background: #FFFFFF; color: #141824; font: 500 12px Inter, sans-serif">Figer une baseline</button>
+</span>
+</div>
+<div role="tablist" aria-label="Vues du planning" style="display: flex; gap: 2px; border-bottom: 1px solid #E3E6EC">
+<button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 2px solid #141824; color: #141824; padding: 7px 10px; font: 500 13px Inter, sans-serif">Gantt</button>
+<a href="Board.dc.html" role="tab" aria-selected="false" style="border-bottom: 2px solid transparent; color: #586174; padding: 7px 10px; font-weight: 500">Board</a>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #586174; padding: 7px 10px; font: 500 13px Inter, sans-serif">Liste</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #586174; padding: 7px 10px; font: 500 13px Inter, sans-serif">Versions</button>
+</div>
+</div>
+
+<section aria-label="Diagramme de Gantt" style="margin: 12px 20px 20px; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; overflow-x: auto">
+<div style="min-width: 1120px; display: grid; grid-template-columns: 420px minmax(0, 1fr)">
+<div style="display: grid; grid-template-columns: 118px minmax(0, 1fr) 52px 46px; gap: 0 10px; align-items: center; padding: 0 12px; height: 40px; border-bottom: 1px solid #E3E6EC; border-right: 1px solid #E3E6EC; color: #6B7385; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em"><span>Clé</span><span>Titre</span><span>Durée</span><span>Marge</span></div>
+<div style="position: relative; height: 40px; border-bottom: 1px solid #E3E6EC; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr))">
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="10"><span style="font-size: 11px; color: #6B7385; padding: 12px 6px 0; border-left: 1px solid #EEF0F4">{{ w }}</span></sc-for>
+</div>
+
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="9">
+<div style="display: grid; grid-template-columns: 118px minmax(0, 1fr) 52px 46px; gap: 0 10px; align-items: center; padding: 0 12px; height: 38px; border-bottom: 1px solid #F1F3F6; border-right: 1px solid #E3E6EC">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">{{ r.key }}</span>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: {{ r.indent }}"><sc-if value="{{ r.parent }}" hint-placeholder-val="{{ false }}"><b style="font-weight: 600">{{ r.title }}</b></sc-if><sc-if value="{{ r.notParent }}" hint-placeholder-val="{{ true }}"><span>{{ r.title }}</span></sc-if><sc-if value="{{ r.critical }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 3px; background: #FBE5E4; color: #B42F2A">Critique</span></sc-if></span>
+<span style="font-variant-numeric: tabular-nums; color: #2C3344">{{ r.dur }}</span>
+<span style="font-variant-numeric: tabular-nums; color: #586174">{{ r.slack }}</span>
+</div>
+<div style="position: relative; height: 38px; border-bottom: 1px solid #F1F3F6">
+<sc-if value="{{ r.hasGhost }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 26px; height: 5px; border: 1px dashed #9AA2B2; border-radius: 3px; box-sizing: border-box; left: {{ r.gLeft }}; width: {{ r.gWidth }}"></span></sc-if>
+<sc-if value="{{ r.milestone }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 9px; display: flex; align-items: center; gap: 6px; left: {{ r.left }}"><span aria-hidden="true" style="width: 14px; height: 14px; transform: rotate(45deg); background: #141824"></span><span style="font-size: 11px; font-weight: 600">{{ r.mlabel }}</span></span></sc-if>
+<sc-if value="{{ r.parent }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 12px; height: 8px; background: #586174; border-radius: 2px; left: {{ r.left }}; width: {{ r.width }}"></span></sc-if>
+<sc-if value="{{ r.critBar }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 7px; height: 18px; box-sizing: border-box; border: 2px solid #B42F2A; background: #FBE5E4; border-radius: 4px; left: {{ r.left }}; width: {{ r.width }}"><span style="display: block; height: 100%; background: #F2C5C2; width: {{ r.progress }}"></span></span></sc-if>
+<sc-if value="{{ r.normBar }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 9px; height: 14px; box-sizing: border-box; border: 1px solid #A9BDE8; background: #E6EEFC; border-radius: 4px; left: {{ r.left }}; width: {{ r.width }}"><span style="display: block; height: 100%; background: #BCD0F5; width: {{ r.progress }}"></span></span></sc-if>
+</div>
+</sc-for>
+
+<div style="border-right: 1px solid #E3E6EC; padding: 10px 12px; color: #6B7385; font-size: 12px">Jours ouvrés du calendrier de l'organisation · absences déduites</div>
+<div style="position: relative; padding: 10px 12px; color: #6B7385; font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap">
+<span><span style="display: inline-block; width: 18px; height: 10px; border: 2px solid #B42F2A; background: #FBE5E4; border-radius: 3px; vertical-align: middle"></span> Chemin critique</span>
+<span><span style="display: inline-block; width: 18px; height: 5px; border: 1px dashed #9AA2B2; border-radius: 3px; vertical-align: middle"></span> Baseline</span>
+<span><span style="display: inline-block; width: 10px; height: 10px; transform: rotate(45deg); background: #141824; vertical-align: middle"></span> Jalon</span>
+<span style="margin-left: auto">Glisser pour déplacer · étirer pour la durée · <kbd style="font-family: 'JetBrains Mono', monospace; border: 1px solid #D3D8E1; border-radius: 4px; padding: 0 4px">L</kbd> lier à…</span>
+</div>
+</div>
+</section>
+
+<div role="status" style="margin: 0 20px 20px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 8px; background: #141824; color: #FFFFFF; align-self: flex-start; flex-wrap: wrap">
+<span>SAT1-TSK-0108 prolongé de 2 j : <b style="font-weight: 600">5 tickets replanifiés</b> en un seul commit</span>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 0; background: #2A3042; color: #F4F6FA; font: 600 12px Inter, sans-serif">Annuler</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+const pct = function (d) { return (d / 50 * 100).toFixed(2) + '%'; };
+const weeks = ['17 nov.', '24 nov.', '1 déc.', '8 déc.', '15 déc.', '5 janv.', '12 janv.', '19 janv.', '26 janv.', '2 févr.'];
+const raw = [
+{ key: 'SAT1-TSK-0100', title: 'Pilote CSP sur CAN', s: 0, d: 16, kind: 'parent', dur: '16 j', slack: '0', p: 0 },
+{ key: 'SAT1-TSK-0108', title: 'Gestion des fragments', s: 0, d: 10, kind: 'crit', dur: '10 j', slack: '0', p: 70, g: [0, 8] },
+{ key: 'SAT1-TSK-0140', title: 'Tests unitaires du réassembleur', s: 10, d: 4, kind: 'crit', dur: '4 j', slack: '0', p: 0, g: [8, 4] },
+{ key: 'SAT1-TSK-0131', title: 'Restauration du contexte NVM', s: 3, d: 7, kind: 'norm', dur: '7 j', slack: '4', p: 40 },
+{ key: 'SAT1-TSK-0126', title: 'Crypto SDLS sur la chaîne TC', s: 6, d: 9, kind: 'norm', dur: '9 j', slack: '2', p: 20 },
+{ key: 'SAT1-TSK-0143', title: 'Mapping mémoire XNG', s: 14, d: 3, kind: 'crit', dur: '3 j', slack: '0', p: 0, g: [12, 3] },
+{ key: 'SAT1-MS-0004', title: 'CDR logiciel', s: 17, d: 0, kind: 'ms', dur: '—', slack: '0', label: 'CDR · 10 déc.' },
+{ key: 'SAT1-TSK-0150', title: 'Intégration au banc V2.0', s: 18, d: 22, kind: 'crit', dur: '22 j', slack: '0', p: 0, g: [18, 19] },
+{ key: 'SAT1-REL-2.0', title: 'Livraison V2.0 au banc', s: 40, d: 0, kind: 'ms', dur: '—', slack: '0', label: 'V2.0 · 22 janv.' }
+];
+const rows = raw.map(function (r) {
+return {
+key: r.key, title: r.title, dur: r.dur, slack: r.slack,
+indent: r.kind === 'parent' || r.kind === 'ms' ? '0px' : '14px',
+parent: r.kind === 'parent', notParent: r.kind !== 'parent',
+critical: r.kind === 'crit', critBar: r.kind === 'crit', normBar: r.kind === 'norm',
+milestone: r.kind === 'ms', mlabel: r.label || '',
+left: pct(r.s), width: pct(r.d), progress: (r.p || 0) + '%',
+hasGhost: !!r.g, gLeft: r.g ? pct(r.g[0]) : '0%', gWidth: r.g ? pct(r.g[1]) : '0%'
+};
+});
+return { weeks: weeks, rows: rows };
+}
+}
+</script>
+</body>
+</html>

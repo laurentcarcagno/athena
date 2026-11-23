@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Ticket SAT1-REQ-0042</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1118}
+a{color:#F4F6FA;text-decoration:none}a:hover{color:#FFFFFF}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #0E1118; color: #E6E9F0; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+<nav aria-label="Navigation principale (repliée)" style="flex: 0 0 56px; box-sizing: border-box; background: #11151D; border-right: 1px solid #222937; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<img src="./assets/d9526b7b6519f7fca649c83ec250669d.png" alt="Athena" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<a href="Main.dc.html" aria-label="Vue d'ensemble du projet" style="margin-top: 10px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #C9CFDB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></a>
+<a href="Tracker.dc.html" aria-label="Trackers" aria-current="page" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #1C2232; color: #F4F6FA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #222937; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #8D96A8">
+<a href="Main.dc.html" style="color: #8D96A8">SAT1</a><span aria-hidden="true">›</span><a href="Tracker.dc.html" style="color: #8D96A8">Exigences logicielles</a><span aria-hidden="true">›</span><span style="font-family: 'JetBrains Mono', monospace; color: #E6E9F0">SAT1-REQ-0042</span>
+</nav>
+<span style="margin-left: auto; display: flex; gap: 4px">
+<a href="Tracker.dc.html" style="height: 30px; display: flex; align-items: center; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; color: #C9CFDB">← Retour à la liste</a>
+<button type="button" aria-label="Ticket précédent" style="width: 30px; height: 30px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB">↑</button>
+<button type="button" aria-label="Ticket suivant" style="width: 30px; height: 30px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB">↓</button>
+</span>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: #F4F6FA; color: #0E1118; font: 600 13px Inter, sans-serif">+ Créer <kbd style="font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: .7">N</kbd></button>
+</header>
+
+<div style="padding: 18px 24px 8px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #222937">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<button type="button" aria-label="Copier la clé SAT1-REQ-0042" style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F4F6FA; border: 1px solid #3A4256; background: #1F2533; padding: 2px 8px; border-radius: 4px">SAT1-REQ-0042</button>
+<span style="font-size: 12px; color: #8D96A8">Exigence · version 4 · modifiée il y a 2 h par Laurent C.</span>
+<span style="font-size: 11px; padding: 1px 8px; border-radius: 4px; border: 1px solid #343C4F; color: #C9CFDB">Non protégé</span>
+</div>
+<h1 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 1.3">Délai de reprise après reset watchdog</h1>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-bottom: 8px">
+<span style="font-size: 12px; padding: 4px 10px; border-radius: 4px; background: #2A2312; color: #F0B95B; font-weight: 500">En revue</span>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #2D5A3F; background: #13281D; color: #6FD69C; font: 500 12px Inter, sans-serif">Valider <kbd style="font-family: 'JetBrains Mono', monospace; opacity: .7">T</kbd></button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Renvoyer en brouillon</button>
+<span style="width: 1px; height: 20px; background: #262D3D; margin: 0 4px"></span>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Lier <kbd style="font-family: 'JetBrains Mono', monospace; opacity: .7">L</kbd></button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Démarrer le chronomètre</button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Analyse d'impact</button>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 0">
+<section style="flex: 999 1 560px; min-width: 0; padding: 18px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A">Description</h2>
+<p style="margin: 0; color: #D5DAE4; max-width: 72ch">Après un reset déclenché par le watchdog matériel, le logiciel de vol <b style="color: #F4F6FA; font-weight: 600">doit</b> reprendre l'émission de télémesure de servitude en moins de <b style="color: #F4F6FA; font-weight: 600">2 s</b>, contexte de mission restauré depuis la mémoire non volatile.</p>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: #1D1730; border: 1px solid #3A2D5C; flex-wrap: wrap">
+<span style="color: #C4A5F8; font-weight: 600">Citation suspecte</span>
+<span style="color: #C9CFDB">URD §5.3.2 « Gestion des resets » a changé le 20 nov. dans StrictDoc</span>
+<span style="margin-left: auto; display: flex; gap: 6px"><button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #3A2D5C; background: transparent; color: #C4A5F8; font: 500 12px Inter, sans-serif">Voir l'écart</button><button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 0; background: #C4A5F8; color: #1D1730; font: 600 12px Inter, sans-serif">Acquitter</button></span>
+</div>
+
+<div role="tablist" aria-label="Onglets du ticket" style="display: flex; gap: 2px; border-bottom: 1px solid #222937; flex-wrap: wrap">
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Liens 4</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Tests 2</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Code 2</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Temps</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #8D96A8; padding: 7px 10px; font: 500 13px Inter, sans-serif">Discussion 3</button>
+<button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 2px solid #F4F6FA; color: #F4F6FA; padding: 7px 10px; font: 500 13px Inter, sans-serif">Historique</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #7C859A; padding: 7px 10px; font: 500 13px Inter, sans-serif">Équipement · plugin</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 0; border: 1px solid #222937; border-radius: 10px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #151A24; border-bottom: 1px solid #222937; flex-wrap: wrap">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">a41f9c2</span><b style="font-weight: 500">v4 · Laurent C.</b><span style="color: #8D96A8">il y a 2 h · commit GitLab</span>
+<span style="margin-left: auto; font-size: 12px; color: #8D96A8">2 champs modifiés</span>
+</div>
+<div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; background: #121620">
+<div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; font-size: 12px">
+<span style="color: #8D96A8">Description</span>
+<div style="display: flex; flex-direction: column; gap: 4px; font-family: 'JetBrains Mono', monospace">
+<span style="padding: 3px 8px; border-radius: 4px; background: #331A1C; color: #F7B4B4">− … en moins de <b>5 s</b>, contexte de mission restauré …</span>
+<span style="padding: 3px 8px; border-radius: 4px; background: #13281D; color: #A7E8C1">+ … en moins de <b>2 s</b>, contexte de mission restauré …</span>
+</div>
+<span style="color: #8D96A8">Vérification</span>
+<div style="display: flex; gap: 6px; font-family: 'JetBrains Mono', monospace"><span style="padding: 3px 8px; border-radius: 4px; background: #331A1C; color: #F7B4B4">− Test</span><span style="padding: 3px 8px; border-radius: 4px; background: #13281D; color: #A7E8C1">+ Test, Analyse</span></div>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #222937; flex-wrap: wrap">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">7be02d1</span><span>v3 · Chloé R. · transition « Brouillon » → « En revue »</span><span style="color: #8D96A8">18 nov.</span>
+<button type="button" style="margin-left: auto; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Restaurer cette version</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid #222937; flex-wrap: wrap">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">33c81aa</span><span>v2 · incluse dans la baseline <b style="font-weight: 500">URD v1.3 — PDR</b></span><span style="color: #8D96A8">2 oct.</span>
+<button type="button" style="margin-left: auto; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Comparer à v4</button>
+</div>
+</div>
+</section>
+
+<aside aria-label="Informations du ticket" style="flex: 1 1 340px; max-width: 100%; box-sizing: border-box; border-left: 1px solid #222937; padding: 18px 20px; display: flex; flex-direction: column; gap: 18px; background: #121620">
+<div style="display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 12px; align-items: center">
+<span style="color: #8D96A8">Responsable</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 20px; height: 20px; border-radius: 50%; background: #2A3040; color: #F4F6FA; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center">LC</span>Laurent C.</span>
+<span style="color: #8D96A8">Priorité</span><span>Haute</span>
+<span style="color: #8D96A8">Version cible</span><span>V2.0</span>
+<span style="color: #8D96A8">Échéance</span><span>mer. 25 nov.</span>
+<span style="color: #8D96A8">Catégorie ECSS</span><span>B</span>
+<span style="color: #8D96A8">Vérification</span><span>Test, Analyse</span>
+<span style="color: #8D96A8">Source</span><a href="#">URD §5.3.2 · StrictDoc</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A">Approbation</h2>
+<div style="display: flex; align-items: center; gap: 8px"><span style="color: #6FD69C">✓</span>Chloé R.<span style="margin-left: auto; font-size: 12px; color: #8D96A8">approuvé le 19 nov.</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="color: #F0B95B">○</span>Assurance qualité<span style="margin-left: auto; font-size: 12px; color: #8D96A8">en attente</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A">Développement</h2>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="font-family: 'JetBrains Mono', monospace">feat/SAT1-REQ-0042-reprise</span><span style="margin-left: auto; color: #6FD69C">pipeline ✓</span></div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span>MR !418 · en revue</span><span style="margin-left: auto; color: #8D96A8">2 approbations sur 2</span></div>
+<div style="display: flex; gap: 6px"><button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Créer une branche</button><button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; font: 500 12px Inter, sans-serif">Rétroporter…</button></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A">Temps</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+<div style="padding: 8px; border-radius: 8px; background: #151A24"><div style="font-size: 11px; color: #8D96A8">Estimé</div><b style="font-weight: 600; font-family: 'JetBrains Mono', monospace">2 j</b></div>
+<div style="padding: 8px; border-radius: 8px; background: #151A24"><div style="font-size: 11px; color: #8D96A8">Passé</div><b style="font-weight: 600; font-family: 'JetBrains Mono', monospace">8:36</b></div>
+<div style="padding: 8px; border-radius: 8px; background: #151A24"><div style="font-size: 11px; color: #8D96A8">Reste</div><b style="font-weight: 600; font-family: 'JetBrains Mono', monospace">0,5 j</b></div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

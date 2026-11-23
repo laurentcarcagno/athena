@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Traçabilité SAT1</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#141824;text-decoration:none}a:hover{color:#2C3344}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #F5F6F8; color: #141824; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+<nav aria-label="Navigation principale (repliée)" style="flex: 0 0 56px; box-sizing: border-box; background: #FBFBFC; border-right: 1px solid #E3E6EC; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<img src="./assets/84b69890ba396f3af37d701533a6f39c.png" alt="Athena" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<a href="Main.dc.html" aria-label="Vue d'ensemble du projet" style="margin-top: 10px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></a>
+<a href="Tracker.dc.html" aria-label="Trackers" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></a>
+<a href="#" aria-label="Traçabilité" aria-current="page" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #E9ECF3; color: #141824"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="6" r="2"></circle><circle cx="19" cy="6" r="2"></circle><circle cx="12" cy="18" r="2"></circle><path d="M7 6h10M6 8l5 8M18 8l-5 8"></path></svg></a>
+<a href="Board.dc.html" aria-label="Planification" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M3 9h18M8 2v4M16 2v4"></path></svg></a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #E3E6EC; background: #FFFFFF; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #586174">
+<a href="Portefeuille.dc.html" style="color: #586174">Observation</a><span aria-hidden="true">›</span><a href="Main.dc.html" style="color: #586174">SAT1</a><span aria-hidden="true">›</span><span style="color: #141824; font-weight: 500">Traçabilité</span>
+</nav>
+<a href="Palette.dc.html" style="margin-left: auto; display: flex; align-items: center; gap: 8px; width: 240px; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: #F1F3F6; border: 1px solid #E3E6EC; color: #586174">Rechercher ou agir…<kbd style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #D3D8E1; border-radius: 4px; padding: 0 5px">Ctrl K</kbd></a>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid #D3D8E1; background: #FFFFFF; color: #141824; font: 500 13px Inter, sans-serif">Exporter pour la CDR</button>
+</header>
+
+<div style="padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">Traçabilité du projet SAT1</h1>
+<span style="color: #586174">Baseline courante comparée à URD v1.3 · règles du gabarit Spatial ECSS v2.1</span>
+</div>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<section style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; padding: 16px; display: flex; align-items: center; gap: 18px">
+<svg width="104" height="104" viewBox="0 0 104 104" role="img" aria-label="Score de couverture 87 %"><circle cx="52" cy="52" r="44" fill="none" stroke="#E9ECF1" stroke-width="10"></circle><circle cx="52" cy="52" r="44" fill="none" stroke="#1B7A43" stroke-width="10" stroke-dasharray="240.5 276.5" stroke-linecap="round" transform="rotate(-90 52 52)"></circle><text x="52" y="58" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="700" fill="#141824">87 %</text></svg>
+<div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 15px; font-weight: 600">Score de couverture</b><span style="color: #586174">Objectif CDR 95 % · +4 pts en 2 semaines</span><a href="#" style="font-weight: 500">Voir les 31 trous →</a></div>
+</section>
+<section style="flex: 2 1 460px; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Règles de couverture</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 160px 48px; gap: 8px 14px; align-items: center">
+<span>Toute exigence logicielle validée est vérifiée par au moins un test</span><div style="height: 6px; border-radius: 3px; background: #E9ECF1"><div style="width: 91%; height: 6px; border-radius: 3px; background: #1B7A43"></div></div><b style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">91 %</b>
+<span>Toute exigence logicielle raffine une exigence système (RB)</span><div style="height: 6px; border-radius: 3px; background: #E9ECF1"><div style="width: 98%; height: 6px; border-radius: 3px; background: #1B7A43"></div></div><b style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">98 %</b>
+<span>Toute anomalie critique est liée à une version de correction</span><div style="height: 6px; border-radius: 3px; background: #E9ECF1"><div style="width: 67%; height: 6px; border-radius: 3px; background: #C77A0A"></div></div><b style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">67 %</b>
+<span>Tous les RID sont clos avant la clôture de revue</span><div style="height: 6px; border-radius: 3px; background: #E9ECF1"><div style="width: 44%; height: 6px; border-radius: 3px; background: #B42F2A"></div></div><b style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">44 %</b>
+</div>
+</section>
+</div>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start">
+<section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Matrice Exigences logicielles × Cas de test</h2>
+<span style="color: #586174; font-size: 12px">lien « vérifie » · chapitre 3.2</span>
+<span style="margin-left: auto; display: flex; gap: 12px; font-size: 11px; color: #586174"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #E3F4EA; border: 1px solid #9ED3B2"></span> Lien</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #EFE7FB; border: 1px solid #C3A9EE"></span> Suspect</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #FBE5E4; border: 1px solid #EDB3AF"></span> Exigence non vérifiée</span></span>
+</div>
+<div style="overflow-x: auto">
+<div role="table" aria-label="Matrice de traçabilité" style="display: grid; grid-template-columns: 220px repeat(7, 64px); gap: 3px; min-width: 680px">
+<span role="columnheader"></span>
+<sc-for list="{{ tests }}" as="t" hint-placeholder-count="7"><span role="columnheader" style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #586174; text-align: center; padding: 4px 0">{{ t }}</span></sc-for>
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="7">
+<sc-if value="{{ r.gap }}" hint-placeholder-val="{{ false }}"><span role="rowheader" style="display: flex; gap: 8px; align-items: center; padding: 0 8px; height: 30px; border-radius: 4px; background: #FBE5E4"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B42F2A">{{ r.key }}</span><span style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.title }}</span></span></sc-if>
+<sc-if value="{{ r.ok }}" hint-placeholder-val="{{ true }}"><span role="rowheader" style="display: flex; gap: 8px; align-items: center; padding: 0 8px; height: 30px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">{{ r.key }}</span><span style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.title }}</span></span></sc-if>
+<sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
+<sc-if value="{{ c.link }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Lien vérifie" style="height: 30px; border-radius: 4px; border: 1px solid #9ED3B2; background: #E3F4EA; color: #1B7A43; font: 600 13px Inter, sans-serif">✓</button></sc-if>
+<sc-if value="{{ c.suspect }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Lien suspect" style="height: 30px; border-radius: 4px; border: 1px solid #C3A9EE; background: #EFE7FB; color: #6D3FC0; font: 700 13px Inter, sans-serif">!</button></sc-if>
+<sc-if value="{{ c.empty }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Créer un lien" style="height: 30px; border-radius: 4px; border: 1px solid #EEF0F4; background: #FAFBFC; color: #C2C8D3; font: 400 13px Inter, sans-serif">+</button></sc-if>
+</sc-for>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section style="flex: 1 1 300px; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Liens suspects</h2><span style="margin-left: 8px; font-size: 11px; padding: 1px 7px; border-radius: 9px; background: #EFE7FB; color: #6D3FC0; font-weight: 600">14</span></div>
+<p style="margin: 0; color: #586174; font-size: 12px">Origine : modification de SAT1-SYS-0012 par Alice, il y a 12 min.</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label style="display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 6px; background: #F7F5FC"><input type="checkbox" checked="" style="accent-color: #6D3FC0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">SAT1-REQ-0042</span><span style="font-size: 12px; color: #586174">raffine SYS-0012</span></label>
+<label style="display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 6px; background: #F7F5FC"><input type="checkbox" checked="" style="accent-color: #6D3FC0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">SAT1-REQ-0063</span><span style="font-size: 12px; color: #586174">raffine SYS-0012</span></label>
+<label style="display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 6px; background: #F7F5FC"><input type="checkbox" style="accent-color: #6D3FC0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">SAT1-ICD-0017</span><span style="font-size: 12px; color: #586174">satisfait SYS-0012</span></label>
+</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: #141824; color: #FFFFFF; font: 600 12px Inter, sans-serif">Acquitter 2 liens</button>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid #D3D8E1; background: #FFFFFF; color: #141824; font: 500 12px Inter, sans-serif">Analyse d'impact</button>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+const tests = ['TC-0112', 'TC-0115', 'TC-0118', 'TC-0119', 'TC-0121', 'TC-0124', 'TC-0130'];
+const raw = [
+['SAT1-REQ-0040', 'Mode survie sur perte de pointage', 'L.....L'],
+['SAT1-REQ-0042', 'Reprise après reset watchdog', '..SL...'],
+['SAT1-REQ-0045', 'Contexte de mission en NVM', '...L.L.'],
+['SAT1-REQ-0047', 'Journalisation des transitions', '.......'],
+['SAT1-REQ-0061', 'Rejet des TC non authentifiées', '....LLL'],
+['SAT1-REQ-0063', 'Format des trames TM CCSDS', 'SS.....'],
+['SAT1-REQ-0064', 'Débit minimal liaison descendante', '.L.....']
+];
+const rows = raw.map(function (r) {
+const cells = r[2].split('').map(function (ch) {
+return { link: ch === 'L', suspect: ch === 'S', empty: ch === '.' };
+});
+const gap = r[2].indexOf('L') === -1 && r[2].indexOf('S') === -1;
+return { key: r[0], title: r[1], cells: cells, gap: gap, ok: !gap };
+});
+return { tests: tests, rows: rows };
+}
+}
+</script>
+</body>
+</html>

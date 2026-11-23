@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Board des tâches SAT1</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#141824;text-decoration:none}a:hover{color:#2C3344}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #F5F6F8; color: #141824; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45; position: relative">
+
+<nav aria-label="Navigation principale" style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; background: #FBFBFC; border-right: 1px solid #E3E6EC; padding: 12px 10px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 6px">
+<img src="./assets/84b69890ba396f3af37d701533a6f39c.png" alt="" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<div style="display: flex; flex-direction: column"><span style="font-weight: 600; font-size: 14px">Athena</span><span style="font-size: 11px; color: #586174">Hemeria · Spatial</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" style="padding: 7px 8px; border-radius: 6px; color: #2C3344">Mon travail</a>
+<a href="#" style="display: flex; padding: 7px 8px; border-radius: 6px; color: #2C3344">Boîte de réception<span style="margin-left: auto; background: #141824; color: #FFFFFF; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 9px">5</span></a>
+<a href="#" style="padding: 7px 8px; border-radius: 6px; color: #2C3344">Mes vues</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6B7385; padding: 0 8px 4px">Projet SAT1</span>
+<a href="Main.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #2C3344">Vue d'ensemble</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #2C3344">Planification</a>
+<a href="Tracabilite.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #2C3344">Traçabilité</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #6B7385; padding: 0 8px 4px">Trackers</span>
+<a href="Tracker.dc.html" style="padding: 5px 8px; border-radius: 6px; color: #2C3344">Exigences logicielles</a>
+<a href="#" aria-current="page" style="padding: 5px 8px; border-radius: 6px; background: #E9ECF3; color: #141824; font-weight: 500">Tâches</a>
+<a href="#" style="padding: 5px 8px 5px 22px; border-radius: 6px; color: #586174; font-size: 12px">Sprint 14 · board</a>
+<a href="#" style="padding: 5px 8px 5px 22px; border-radius: 6px; color: #586174; font-size: 12px">Backlog V2.0</a>
+<a href="#" style="padding: 5px 8px; border-radius: 6px; color: #2C3344">Anomalies (SPR)</a>
+<a href="#" style="padding: 5px 8px; border-radius: 6px; color: #2C3344">Cas de test</a>
+<a href="#" style="padding: 5px 8px; border-radius: 6px; color: #2C3344">Risques</a>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #E3E6EC; padding-top: 10px">
+<a href="Portefeuille.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #2C3344">Portefeuille</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #2C3344">Administration</a>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #E3E6EC; background: #FFFFFF; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #586174">
+<a href="Portefeuille.dc.html" style="color: #586174">Observation</a><span aria-hidden="true">›</span><a href="Main.dc.html" style="color: #586174">SAT1</a><span aria-hidden="true">›</span><span style="color: #141824">Tâches</span><span aria-hidden="true">›</span><span style="color: #141824; font-weight: 500">Sprint 14 · board ▾</span>
+</nav>
+<a href="Palette.dc.html" style="margin-left: auto; display: flex; align-items: center; gap: 8px; width: 240px; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: #F1F3F6; border: 1px solid #E3E6EC; color: #586174">Rechercher ou agir…<kbd style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #D3D8E1; border-radius: 4px; padding: 0 5px">Ctrl K</kbd></a>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: #141824; color: #FFFFFF; font: 600 13px Inter, sans-serif">+ Nouvelle tâche</button>
+</header>
+
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 18px; font-weight: 600">Sprint 14</h1>
+<span style="color: #586174">18 nov. → 1er déc. · objectif : pilote CSP/CAN prêt pour le banc</span>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #586174">
+<span>31 / 52 points</span>
+<div style="width: 140px; height: 6px; border-radius: 3px; background: #E3E6EC"><div style="width: 60%; height: 6px; border-radius: 3px; background: #1B7A43"></div></div>
+</div>
+</div>
+<div role="tablist" aria-label="Vues du tracker" style="display: flex; gap: 2px; border-bottom: 1px solid #E3E6EC">
+<a href="Tracker.dc.html" role="tab" aria-selected="false" style="border-bottom: 2px solid transparent; color: #586174; padding: 7px 10px; font-weight: 500">Liste</a>
+<button type="button" role="tab" aria-selected="true" style="background: none; border: 0; border-bottom: 2px solid #141824; color: #141824; padding: 7px 10px; font: 500 13px Inter, sans-serif">Board</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #586174; padding: 7px 10px; font: 500 13px Inter, sans-serif">Timeline</button>
+<button type="button" role="tab" aria-selected="false" style="background: none; border: 0; border-bottom: 2px solid transparent; color: #586174; padding: 7px 10px; font: 500 13px Inter, sans-serif">Calendrier</button>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #C9CED8; background: #EEF0F3; color: #141824; font: 500 12px Inter, sans-serif">Sprint : 14 ×</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px dashed #C7CDD8; background: transparent; color: #586174; font: 500 12px Inter, sans-serif">+ Filtre</button>
+<span style="margin-left: auto; color: #586174; font-size: 12px">Couloirs : <b style="font-weight: 600; color: #141824">aucun ▾</b></span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; padding: 14px 20px 90px; align-items: start">
+
+<section aria-label="À faire" style="background: #EEF0F4; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #9AA2B2"></span><b style="font-weight: 600">À faire</b><span style="color: #586174">4</span></div>
+<article style="background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0140</span><span style="font-weight: 500">Tests unitaires du réassembleur de fragments CSP</span>
+<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #F1F3F6; color: #586174">3 pts</span><span style="font-size: 11px; color: #586174">→ SAT1-REQ-0061</span><span style="margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #EEF0F4; color: #141824; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">BT</span></div>
+</article>
+<article style="background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0143</span><span style="font-weight: 500">Mettre à jour le mapping mémoire XNG (partition TM)</span>
+<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #F1F3F6; color: #586174">5 pts</span><span style="margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #EEF0F4; color: #141824; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">AM</span></div>
+</article>
+</section>
+
+<section aria-label="En cours" style="background: #EEF0F4; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2152B8"></span><b style="font-weight: 600">En cours</b><span style="color: #586174">3</span><span style="margin-left: auto; font-size: 11px; color: #586174">limite 4</span></div>
+<article aria-selected="true" style="background: #FFFFFF; border: 2px solid #141824; border-radius: 8px; padding: 9px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px"><input type="checkbox" checked="" aria-label="Sélectionner SAT1-TSK-0108" style="accent-color: #141824; margin: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0108</span></div>
+<span style="font-weight: 500">Pilote CSP sur CAN — gestion des fragments</span>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #F1F3F6; color: #586174">8 pts</span><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #E6EEFC; color: #2152B8">MR !412 · pipeline ✓</span><span style="margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #141824; color: #F4F6FA; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">LC</span></div>
+</article>
+<article style="background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 6px"><input type="checkbox" checked="" aria-label="Sélectionner SAT1-TSK-0131" style="accent-color: #141824; margin: 0"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0131</span></div>
+<span style="font-weight: 500">Restauration du contexte NVM après reset</span>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #EFE7FB; color: #6D3FC0">exigence amont suspecte</span><span style="margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #EEF0F4; color: #141824; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">CR</span></div>
+</article>
+<article style="background: #FFFFFF; border: 1px solid #F2C5C2; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0126</span><span style="font-weight: 500">Intégration crypto SDLS sur la chaîne TC</span>
+<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #FBE5E4; color: #B42F2A">Bloquée par SAT1-SPR-0057</span><span style="margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #EEF0F4; color: #141824; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">DL</span></div>
+</article>
+</section>
+
+<section aria-label="En revue" style="background: #EEF0F4; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C77A0A"></span><b style="font-weight: 600">En revue</b><span style="color: #586174">2</span></div>
+<article style="background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0119</span><span style="font-weight: 500">Horodatage des transitions de mode</span>
+<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #FCF0DD; color: #9A5A06">2 relecteurs</span><span style="margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #EEF0F4; color: #141824; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">BT</span></div>
+</article>
+</section>
+
+<section aria-label="Intégrée" style="background: #EEF0F4; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #1B7A43"></span><b style="font-weight: 600">Intégrée</b><span style="color: #586174">6</span></div>
+<article style="background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #586174">SAT1-TSK-0102</span><span style="font-weight: 500">Watchdog : réarmement en mode survie</span>
+<div style="display: flex; align-items: center; gap: 6px"><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #E3F4EA; color: #1B7A43">develop #1842 ✓</span></div>
+</article>
+<span style="font-size: 12px; color: #586174; padding: 2px 4px">+ 5 autres</span>
+</section>
+</div>
+
+<div role="toolbar" aria-label="Actions sur la sélection" style="position: absolute; left: 50%; bottom: 24px; transform: translateX(-30%); display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 14px; background: #141824; color: #FFFFFF; border-radius: 10px; box-shadow: 0 12px 30px rgba(20, 24, 36, .25); flex-wrap: wrap">
+<b style="font-weight: 600; margin-right: 8px">2 sélectionnées</b>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 0; background: #2A3042; color: #FFFFFF; font: 500 12px Inter, sans-serif">Assigner <kbd style="font-family: 'JetBrains Mono', monospace; opacity: .7">A</kbd></button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 0; background: #2A3042; color: #FFFFFF; font: 500 12px Inter, sans-serif">Transition <kbd style="font-family: 'JetBrains Mono', monospace; opacity: .7">T</kbd></button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 0; background: #2A3042; color: #FFFFFF; font: 500 12px Inter, sans-serif">Lier <kbd style="font-family: 'JetBrains Mono', monospace; opacity: .7">L</kbd></button>
+<button type="button" style="height: 28px; padding: 0 10px; border-radius: 6px; border: 0; background: #2A3042; color: #FFFFFF; font: 500 12px Inter, sans-serif">Déplacer au sprint 15</button>
+<button type="button" aria-label="Effacer la sélection" style="height: 28px; width: 28px; border-radius: 6px; border: 0; background: transparent; color: #C9CFDB; font: 500 14px Inter, sans-serif">×</button>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

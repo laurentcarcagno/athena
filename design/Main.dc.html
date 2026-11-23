@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Vue d'ensemble du projet SAT1</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0E1118}
+a{color:#F4F6FA;text-decoration:none}a:hover{color:#FFFFFF}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.bento>*{grid-column:1 / -1 !important}}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #0E1118; color: #E6E9F0; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+<nav aria-label="Navigation principale" style="flex: 1 1 232px; max-width: 100%; box-sizing: border-box; background: #11151D; border-right: 1px solid #222937; padding: 12px 10px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 6px">
+<img src="./assets/d9526b7b6519f7fca649c83ec250669d.png" alt="" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<div style="display: flex; flex-direction: column">
+<span style="font-weight: 600; font-size: 14px">Athena</span>
+<span style="font-size: 11px; color: #8D96A8">Hemeria · Spatial</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; color: #C9CFDB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Mon travail<span style="margin-left: auto; font-size: 11px; color: #8D96A8">12</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; color: #C9CFDB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 13h5l2 3h4l2-3h5"></path><path d="M5 5h14l2 8v6H3v-6z"></path></svg>Boîte de réception<span style="margin-left: auto; background: #F4F6FA; color: #0E1118; font-size: 11px; font-weight: 600; padding: 0 6px; border-radius: 9px">5</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 6px; color: #C9CFDB"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Mes vues</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A; padding: 0 8px 4px">Favoris</span>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Exigences SRS · arbre URD</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Matrice SRS × tests</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A; padding: 0 8px 4px">Projet SAT1</span>
+<a href="#" aria-current="page" style="padding: 6px 8px; border-radius: 6px; background: #1C2232; color: #F4F6FA; font-weight: 500">Vue d'ensemble</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Backlog</a>
+<a href="Board.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Board</a>
+<a href="Planning.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Planning</a>
+<a href="Tracker.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Trackers</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Documents</a>
+<a href="Tracabilite.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Rapports</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Paramètres</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #7C859A; padding: 0 8px 4px">Trackers</span>
+<span style="padding: 4px 8px; color: #8D96A8; font-size: 12px">Ingénierie</span>
+<a href="Tracker.dc.html" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">Exigences logicielles</a>
+<a href="#" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">Interfaces (ICD)</a>
+<span style="padding: 4px 8px; color: #8D96A8; font-size: 12px">Développement</span>
+<a href="#" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">Tâches</a>
+<a href="#" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">Anomalies (SPR)</a>
+<span style="padding: 4px 8px; color: #8D96A8; font-size: 12px">Vérification</span>
+<a href="#" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">Cas de test</a>
+<span style="padding: 4px 8px; color: #8D96A8; font-size: 12px">Pilotage</span>
+<a href="#" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">Risques</a>
+<a href="#" style="padding: 5px 8px 5px 20px; border-radius: 6px; color: #C9CFDB">RID de revue</a>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 2px; border-top: 1px solid #222937; padding-top: 10px">
+<a href="Portefeuille.dc.html" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Portefeuille</a>
+<a href="#" style="padding: 6px 8px; border-radius: 6px; color: #C9CFDB">Administration</a>
+</div>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #222937; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #8D96A8; font-size: 13px">
+<a href="Portefeuille.dc.html" style="color: #8D96A8">Observation</a><span aria-hidden="true">›</span><span style="color: #E6E9F0; font-weight: 500">SAT1</span><span aria-hidden="true">›</span><span style="color: #E6E9F0">Vue d'ensemble</span>
+</nav>
+<a href="Palette.dc.html" style="margin-left: auto; display: flex; align-items: center; gap: 8px; width: 280px; max-width: 100%; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: #161B26; border: 1px solid #262D3D; color: #8D96A8"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Rechercher ou agir…<kbd style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #343C4F; border-radius: 4px; padding: 0 5px">Ctrl K</kbd></a>
+<button type="button" aria-label="Chronomètre en cours sur SAT1-TSK-0108, mettre en pause" style="height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 6px; border: 1px solid #2D5A3F; background: #13281D; color: #6FD69C; font: 500 12px Inter, sans-serif"><span style="width: 7px; height: 7px; border-radius: 50%; background: #6FD69C"></span><span style="font-family: 'JetBrains Mono', monospace">SAT1-TSK-0108</span><span style="font-family: 'JetBrains Mono', monospace; color: #E6E9F0">1:24:10</span><span aria-hidden="true">❚❚</span></button>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 0; background: #F4F6FA; color: #0E1118; font: 600 13px Inter, sans-serif; cursor: pointer">+ Créer <kbd style="font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: .7">N</kbd></button>
+<button type="button" aria-label="Notifications" style="width: 30px; height: 30px; border-radius: 6px; border: 1px solid #262D3D; background: transparent; color: #C9CFDB; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg></button>
+<span aria-label="Laurent" style="width: 28px; height: 28px; border-radius: 50%; background: #2A3040; color: #F4F6FA; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">LC</span>
+</header>
+
+<div style="padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #F4F6FA; border: 1px solid #3A4256; background: #1F2533; padding: 1px 7px; border-radius: 4px">SAT1</span>
+<h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em">Logiciel de vol — satellite d'observation</h1>
+</div>
+<div style="display: flex; gap: 14px; color: #8D96A8; font-size: 12px; flex-wrap: wrap">
+<span>Gabarit Spatial ECSS v2.1 · Catégorie B</span><span>Phase en cours : <b style="color: #E6E9F0; font-weight: 500">CDR</b></span><span>18 membres</span>
+</div>
+</div>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #2A2312; color: #F0B95B; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 50%; background: #F0A04B"></span>Santé : à surveiller</div>
+</div>
+
+<div class="bento">
+<a href="Tracabilite.dc.html" style="grid-column: span 3; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; color: inherit">
+<span style="color: #8D96A8; font-size: 12px">Couverture de traçabilité</span>
+<span style="font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums">87 %</span>
+<div style="height: 4px; border-radius: 2px; background: #262D3D"><div style="width: 87%; height: 4px; border-radius: 2px; background: #5BC88A"></div></div>
+<span style="color: #8D96A8; font-size: 12px">Objectif CDR : 95 %</span>
+</a>
+<a href="Tracker.dc.html" style="grid-column: span 3; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; color: inherit">
+<span style="color: #8D96A8; font-size: 12px">Liens suspects</span>
+<span style="font-size: 28px; font-weight: 600; color: #C4A5F8; font-variant-numeric: tabular-nums">14</span>
+<span style="color: #8D96A8; font-size: 12px">Depuis la modification de 3 exigences système</span>
+</a>
+<a href="Board.dc.html" style="grid-column: span 3; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; color: inherit">
+<span style="color: #8D96A8; font-size: 12px">Tickets bloqués</span>
+<span style="font-size: 28px; font-weight: 600; color: #F58B8B; font-variant-numeric: tabular-nums">6</span>
+<span style="color: #8D96A8; font-size: 12px">Dont 2 anomalies critiques</span>
+</a>
+<a href="#" style="grid-column: span 3; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; color: inherit">
+<span style="color: #8D96A8; font-size: 12px">Prochaine revue</span>
+<span style="font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums">CDR · J-18</span>
+<span style="color: #8D96A8; font-size: 12px">23 RID ouverts sur 41</span>
+</a>
+
+<section style="grid-column: span 8; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center"><h2 style="margin: 0; font-size: 14px; font-weight: 600">Avancement par tracker</h2><span style="margin-left: auto; display: flex; gap: 12px; font-size: 11px; color: #8D96A8"><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #5BC88A"></span> Validé</span><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #6EA8FE"></span> En cours</span><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #F0A04B"></span> En revue</span><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #3A4256"></span> À faire</span></span></div>
+<div style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 56px; gap: 10px 14px; align-items: center">
+<span>Exigences logicielles</span><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden"><div style="width: 62%; background: #5BC88A"></div><div style="width: 14%; background: #6EA8FE"></div><div style="width: 16%; background: #F0A04B"></div><div style="width: 8%; background: #3A4256"></div></div><span style="text-align: right; color: #8D96A8; font-variant-numeric: tabular-nums">412</span>
+<span>Interfaces (ICD)</span><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden"><div style="width: 48%; background: #5BC88A"></div><div style="width: 22%; background: #6EA8FE"></div><div style="width: 12%; background: #F0A04B"></div><div style="width: 18%; background: #3A4256"></div></div><span style="text-align: right; color: #8D96A8; font-variant-numeric: tabular-nums">96</span>
+<span>Tâches</span><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden"><div style="width: 55%; background: #5BC88A"></div><div style="width: 25%; background: #6EA8FE"></div><div style="width: 6%; background: #F0A04B"></div><div style="width: 14%; background: #3A4256"></div></div><span style="text-align: right; color: #8D96A8; font-variant-numeric: tabular-nums">238</span>
+<span>Cas de test</span><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden"><div style="width: 41%; background: #5BC88A"></div><div style="width: 19%; background: #6EA8FE"></div><div style="width: 10%; background: #F0A04B"></div><div style="width: 30%; background: #3A4256"></div></div><span style="text-align: right; color: #8D96A8; font-variant-numeric: tabular-nums">301</span>
+<span>Anomalies (SPR)</span><div style="display: flex; height: 10px; border-radius: 3px; overflow: hidden"><div style="width: 70%; background: #5BC88A"></div><div style="width: 18%; background: #6EA8FE"></div><div style="width: 4%; background: #F0A04B"></div><div style="width: 8%; background: #3A4256"></div></div><span style="text-align: right; color: #8D96A8; font-variant-numeric: tabular-nums">57</span>
+</div>
+</section>
+
+<section style="grid-column: span 4; grid-row: span 2; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Activité récente</h2>
+<div style="display: flex; gap: 10px"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: #2A3040; color: #F4F6FA; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">AM</span><div><b style="font-weight: 500">Alice</b> a modifié <span style="font-family: 'JetBrains Mono', monospace; color: #F4F6FA">SAT1-SYS-0012</span><div style="color: #C4A5F8; font-size: 12px">4 liens aval passés en suspect</div><div style="color: #7C859A; font-size: 11px">il y a 12 min</div></div></div>
+<div style="display: flex; gap: 10px"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: #23384A; color: #6EA8FE; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">CI</span><div>Pipeline <b style="font-weight: 500">develop #1842</b> réussi<div style="color: #8D96A8; font-size: 12px">3 tâches passées à « Intégrée »</div><div style="color: #7C859A; font-size: 11px">il y a 40 min</div></div></div>
+<div style="display: flex; gap: 10px"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: #2A3040; color: #F4F6FA; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">BT</span><div><b style="font-weight: 500">Bruno</b> a ouvert <span style="font-family: 'JetBrains Mono', monospace; color: #F4F6FA">SAT1-SPR-0057</span><div style="color: #F58B8B; font-size: 12px">Critique · perte de trame CAN au démarrage</div><div style="color: #7C859A; font-size: 11px">il y a 2 h</div></div></div>
+<div style="display: flex; gap: 10px"><span style="width: 24px; height: 24px; flex: none; border-radius: 50%; background: #2A3040; color: #F4F6FA; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center">CR</span><div><b style="font-weight: 500">Chloé</b> a validé la baseline<div style="color: #8D96A8; font-size: 12px">URD v1.3 — livraison PDR</div><div style="color: #7C859A; font-size: 11px">hier</div></div></div>
+<a href="#" style="margin-top: auto; font-size: 12px">Tout le flux d'activité →</a>
+</section>
+
+<section style="grid-column: span 4; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">À traiter par moi</h2>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-REQ-0042</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Délai de reprise après reset watchdog</span><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #2A2312; color: #F0B95B">En revue</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-TSK-0108</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Pilote CSP sur CAN — gestion des fragments</span><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #17263F; color: #8DB8FF">En cours</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8D96A8">SAT1-RID-0031</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Réponse attendue — budget mémoire XNG</span><span style="font-size: 11px; padding: 1px 7px; border-radius: 4px; background: #331A1C; color: #F58B8B">J-2</span></div>
+</section>
+
+<section style="grid-column: span 4; background: #151A24; border: 1px solid #222937; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Jalons à venir</h2>
+<div style="display: flex; flex-direction: column; gap: 0; border-left: 2px solid #262D3D; margin-left: 5px">
+<div style="display: flex; gap: 10px; align-items: baseline; padding: 0 0 10px 12px; position: relative"><span style="position: absolute; left: -7px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #F4F6FA"></span><b style="font-weight: 600; width: 64px">10 déc.</b><span>CDR logiciel</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline; padding: 0 0 10px 12px; position: relative"><span style="position: absolute; left: -7px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #3A4256"></span><b style="font-weight: 600; width: 64px">22 janv.</b><span>Livraison V2.0 au banc</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline; padding: 0 0 0 12px; position: relative"><span style="position: absolute; left: -7px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #3A4256"></span><b style="font-weight: 600; width: 64px">3 mars</b><span>TRR qualification</span></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

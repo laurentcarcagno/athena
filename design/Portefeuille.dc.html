@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Athena — Portefeuille Observation</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F6F8}
+a{color:#141824;text-decoration:none}a:hover{color:#2C3344}
+</style>
+</helmet>
+<div style="min-height: 940px; display: flex; flex-wrap: wrap; background: #F5F6F8; color: #141824; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45">
+
+<nav aria-label="Navigation principale (repliée)" style="flex: 0 0 56px; box-sizing: border-box; background: #FBFBFC; border-right: 1px solid #E3E6EC; padding: 12px 0; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<img src="./assets/84b69890ba396f3af37d701533a6f39c.png" alt="Athena" width="34" height="34" style="width: 34px; height: 34px; display: block">
+<a href="#" aria-label="Portefeuille" aria-current="page" style="margin-top: 10px; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #E9ECF3; color: #141824"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></a>
+<a href="Main.dc.html" aria-label="Projet SAT1" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2C3344"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg></a>
+</nav>
+
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #E3E6EC; background: #FFFFFF; flex-wrap: wrap">
+<nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 6px; color: #586174"><span style="color: #141824; font-weight: 500">Portefeuille Observation ▾</span></nav>
+<a href="Palette.dc.html" style="margin-left: auto; display: flex; align-items: center; gap: 8px; width: 240px; height: 30px; box-sizing: border-box; padding: 0 10px; border-radius: 6px; background: #F1F3F6; border: 1px solid #E3E6EC; color: #586174">Rechercher ou agir…<kbd style="margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 11px; border: 1px solid #D3D8E1; border-radius: 4px; padding: 0 5px">Ctrl K</kbd></a>
+<button type="button" style="height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid #D3D8E1; background: #FFFFFF; color: #141824; font: 500 13px Inter, sans-serif">Exporter en PDF</button>
+</header>
+
+<div style="padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">Portefeuille Observation</h1>
+<span style="color: #586174">5 projets · comparé à l'instantané de la revue du 12 nov.</span>
+<span style="margin-left: auto; display: flex; gap: 6px">
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #C9CED8; background: #EEF0F3; color: #141824; font: 500 12px Inter, sans-serif">Tous les projets</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid #E3E6EC; background: #FFFFFF; color: #586174; font: 500 12px Inter, sans-serif">À risque</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #D3D8E1; background: #FFFFFF; color: #141824; font: 500 12px Inter, sans-serif">Figer un instantané</button>
+<button type="button" style="height: 26px; padding: 0 10px; border-radius: 6px; border: 0; background: #141824; color: #FFFFFF; font: 600 12px Inter, sans-serif">Préparer la revue</button>
+</span>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; overflow-x: auto">
+<div role="table" aria-label="Projets du portefeuille" style="min-width: 1000px">
+<div role="row" style="display: grid; grid-template-columns: minmax(240px, 1.6fr) 90px 230px 130px 150px 110px 120px; gap: 0 12px; padding: 0 16px; height: 36px; align-items: center; border-bottom: 1px solid #E3E6EC; color: #6B7385; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em">
+<span role="columnheader">Projet</span><span role="columnheader">Phase</span><span role="columnheader">Santé</span><span role="columnheader">Prochaine revue</span><span role="columnheader">Couverture</span><span role="columnheader">Risques</span><span role="columnheader">Charge</span>
+</div>
+<a href="Main.dc.html" role="row" style="display: grid; grid-template-columns: minmax(240px, 1.6fr) 90px 230px 130px 150px 110px 120px; gap: 0 12px; padding: 0 16px; height: 48px; align-items: center; border-bottom: 1px solid #EEF0F4; color: inherit">
+<span role="cell" style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #141824; background: #EEF0F3; padding: 1px 6px; border-radius: 4px">SAT1</span>Logiciel de vol — observation</span>
+<span role="cell">CDR</span>
+<span role="cell"><span style="font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #FCF0DD; color: #9A5A06; font-weight: 500">À surveiller</span><span style="margin-left: 6px; font-size: 12px; color: #B42F2A">▼ était Nominal</span></span>
+<span role="cell">CDR · 10 déc.</span>
+<span role="cell" style="display: flex; align-items: center; gap: 8px"><span style="width: 70px; height: 6px; border-radius: 3px; background: #E9ECF1"><span style="display: block; width: 87%; height: 6px; border-radius: 3px; background: #1B7A43"></span></span><span style="font-variant-numeric: tabular-nums">87 %</span></span>
+<span role="cell">2 majeurs</span>
+<span role="cell">108 %</span>
+</a>
+<div role="row" style="display: grid; grid-template-columns: minmax(240px, 1.6fr) 90px 230px 130px 150px 110px 120px; gap: 0 12px; padding: 0 16px; height: 48px; align-items: center; border-bottom: 1px solid #EEF0F4">
+<span role="cell" style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #141824; background: #EEF0F3; padding: 1px 6px; border-radius: 4px">SOL1</span>Segment sol — contrôle mission</span>
+<span role="cell">PDR</span>
+<span role="cell"><span style="font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #E3F4EA; color: #1B7A43; font-weight: 500">Nominal</span><span style="margin-left: 6px; font-size: 12px; color: #586174">= stable</span></span>
+<span role="cell">PDR · 28 janv.</span>
+<span role="cell" style="display: flex; align-items: center; gap: 8px"><span style="width: 70px; height: 6px; border-radius: 3px; background: #E9ECF1"><span style="display: block; width: 72%; height: 6px; border-radius: 3px; background: #C77A0A"></span></span><span style="font-variant-numeric: tabular-nums">72 %</span></span>
+<span role="cell">0 majeur</span>
+<span role="cell">84 %</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: minmax(240px, 1.6fr) 90px 230px 130px 150px 110px 120px; gap: 0 12px; padding: 0 16px; height: 48px; align-items: center; border-bottom: 1px solid #EEF0F4">
+<span role="cell" style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #141824; background: #EEF0F3; padding: 1px 6px; border-radius: 4px">CRY1</span>Boîtier de coupure SDLS</span>
+<span role="cell">SRR</span>
+<span role="cell"><span style="font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #FBE5E4; color: #B42F2A; font-weight: 500">En difficulté</span><span style="margin-left: 6px; font-size: 12px; color: #B42F2A">▼ était À surveiller</span></span>
+<span role="cell">SRR · 16 déc.</span>
+<span role="cell" style="display: flex; align-items: center; gap: 8px"><span style="width: 70px; height: 6px; border-radius: 3px; background: #E9ECF1"><span style="display: block; width: 41%; height: 6px; border-radius: 3px; background: #B42F2A"></span></span><span style="font-variant-numeric: tabular-nums">41 %</span></span>
+<span role="cell">3 majeurs</span>
+<span role="cell">121 %</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: minmax(240px, 1.6fr) 90px 230px 130px 150px 110px 120px; gap: 0 12px; padding: 0 16px; height: 48px; align-items: center; border-bottom: 1px solid #EEF0F4">
+<span role="cell" style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #141824; background: #EEF0F3; padding: 1px 6px; border-radius: 4px">BSP1</span>BSP Linux embarqué Zynq</span>
+<span role="cell">QR</span>
+<span role="cell"><span style="font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #E3F4EA; color: #1B7A43; font-weight: 500">Nominal</span><span style="margin-left: 6px; font-size: 12px; color: #1B7A43">▲ était À surveiller</span></span>
+<span role="cell">QR · 3 mars</span>
+<span role="cell" style="display: flex; align-items: center; gap: 8px"><span style="width: 70px; height: 6px; border-radius: 3px; background: #E9ECF1"><span style="display: block; width: 94%; height: 6px; border-radius: 3px; background: #1B7A43"></span></span><span style="font-variant-numeric: tabular-nums">94 %</span></span>
+<span role="cell">0 majeur</span>
+<span role="cell">76 %</span>
+</div>
+<div role="row" style="display: grid; grid-template-columns: minmax(240px, 1.6fr) 90px 230px 130px 150px 110px 120px; gap: 0 12px; padding: 0 16px; height: 48px; align-items: center">
+<span role="cell" style="display: flex; gap: 10px; align-items: center"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #141824; background: #EEF0F3; padding: 1px 6px; border-radius: 4px">SAT2</span>Charge utile — imageur</span>
+<span role="cell">SRR</span>
+<span role="cell"><span style="font-size: 12px; padding: 2px 8px; border-radius: 4px; background: #E3F4EA; color: #1B7A43; font-weight: 500">Nominal</span><span style="margin-left: 6px; font-size: 12px; color: #586174">= stable</span></span>
+<span role="cell">PDR · 14 avr.</span>
+<span role="cell" style="display: flex; align-items: center; gap: 8px"><span style="width: 70px; height: 6px; border-radius: 3px; background: #E9ECF1"><span style="display: block; width: 63%; height: 6px; border-radius: 3px; background: #C77A0A"></span></span><span style="font-variant-numeric: tabular-nums">63 %</span></span>
+<span role="cell">1 majeur</span>
+<span role="cell">92 %</span>
+</div>
+</div>
+</section>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start">
+<section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Jalons consolidés · déc. → avr.</h2>
+<div style="overflow-x: auto">
+<div style="min-width: 640px; display: grid; grid-template-columns: 60px repeat(5, minmax(0, 1fr)); row-gap: 10px; align-items: center">
+<span></span><span style="font-size: 11px; color: #6B7385">Déc.</span><span style="font-size: 11px; color: #6B7385">Janv.</span><span style="font-size: 11px; color: #6B7385">Févr.</span><span style="font-size: 11px; color: #6B7385">Mars</span><span style="font-size: 11px; color: #6B7385">Avr.</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">SAT1</span>
+<div style="grid-column: 2 / 7; position: relative; height: 24px; border-top: 1px dashed #E3E6EC"><span style="position: absolute; left: 6%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #141824; color: #FFFFFF">◆ CDR</span><span style="position: absolute; left: 34%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #EEF0F3; color: #141824">V2.0 banc</span><span style="position: absolute; left: 60%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #EEF0F3; color: #141824">TRR</span></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">CRY1</span>
+<div style="grid-column: 2 / 7; position: relative; height: 24px; border-top: 1px dashed #E3E6EC"><span style="position: absolute; left: 10%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #B42F2A; color: #FFFFFF">◆ SRR · à risque</span></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">SOL1</span>
+<div style="grid-column: 2 / 7; position: relative; height: 24px; border-top: 1px dashed #E3E6EC"><span style="position: absolute; left: 36%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #141824; color: #FFFFFF">◆ PDR</span></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">BSP1</span>
+<div style="grid-column: 2 / 7; position: relative; height: 24px; border-top: 1px dashed #E3E6EC"><span style="position: absolute; left: 60%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #141824; color: #FFFFFF">◆ QR</span></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px">SAT2</span>
+<div style="grid-column: 2 / 7; position: relative; height: 24px; border-top: 1px dashed #E3E6EC"><span style="position: absolute; left: 82%; top: 2px; font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #141824; color: #FFFFFF">◆ PDR</span></div>
+</div>
+</div>
+</section>
+
+<section style="flex: 1 1 320px; background: #FFFFFF; border: 1px solid #E3E6EC; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 14px; font-weight: 600">Alertes</h2>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: #FDF3F2; font-size: 12px"><b style="font-weight: 600; color: #B42F2A">Gate</b><span>CRY1 : SRR dans 24 j, 4 critères d'entrée non remplis</span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: #FBF5EA; font-size: 12px"><b style="font-weight: 600; color: #9A5A06">Jalon</b><span>SAT1 : V2.0 glisse de 3 j ouvrés (MTA)</span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: #FBF5EA; font-size: 12px"><b style="font-weight: 600; color: #9A5A06">Charge</b><span>Équipe bord à 118 % en décembre</span></div>
+<h2 style="margin: 8px 0 0; font-size: 14px; font-weight: 600">Risques majeurs</h2>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: #FDF3F2"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B42F2A">CRY1-RSK-0004</span><span style="font-size: 12px">Fournisseur de la carte crypto non qualifié</span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: #FDF3F2"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #B42F2A">SAT1-RSK-0011</span><span style="font-size: 12px">Marge mémoire XNG inférieure à 15 %</span></div>
+<div style="display: flex; gap: 8px; padding: 8px; border-radius: 6px; background: #FBF5EA"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9A5A06">SAT2-RSK-0002</span><span style="font-size: 12px">Livraison du détecteur décalée de 6 semaines</span></div>
+<a href="#" style="font-size: 12px; font-weight: 500">Registre des risques du portefeuille →</a>
+</section>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

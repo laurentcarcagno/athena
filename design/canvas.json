@@ -1,0 +1,161 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "Vue d'ensemble projet — sombre",
+      "expand": "fill"
+    },
+    {
+      "file": "Tracker.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "Tracker Exigences — liste dense + tiroir",
+      "expand": "fill"
+    },
+    {
+      "file": "Palette.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 940,
+      "title": "Palette de commandes Ctrl+K",
+      "expand": "fill"
+    },
+    {
+      "file": "Board.dc.html",
+      "x": 0,
+      "y": 1360,
+      "w": 1440,
+      "h": 940,
+      "title": "Board Tâches — clair",
+      "expand": "fill"
+    },
+    {
+      "file": "Tracabilite.dc.html",
+      "x": 1520,
+      "y": 1360,
+      "w": 1440,
+      "h": 940,
+      "title": "Traçabilité — couverture et matrice",
+      "expand": "fill"
+    },
+    {
+      "file": "Portefeuille.dc.html",
+      "x": 3040,
+      "y": 1360,
+      "w": 1440,
+      "h": 940,
+      "title": "Portefeuille (PPM)",
+      "expand": "fill"
+    },
+    {
+      "file": "Fondations.dc.html",
+      "x": 0,
+      "y": 2720,
+      "w": 1440,
+      "h": 1000,
+      "title": "Fondations — tokens Athena"
+    },
+    {
+      "file": "MonTravail.dc.html",
+      "x": 0,
+      "y": 4080,
+      "w": 1440,
+      "h": 940,
+      "title": "Mon travail — approbations, temps, mentions",
+      "expand": "fill"
+    },
+    {
+      "file": "Planning.dc.html",
+      "x": 1520,
+      "y": 4080,
+      "w": 1440,
+      "h": 940,
+      "title": "Planning — Gantt, chemin critique, baseline",
+      "expand": "fill"
+    },
+    {
+      "file": "Ticket.dc.html",
+      "x": 3040,
+      "y": 4080,
+      "w": 1440,
+      "h": 940,
+      "title": "Fiche ticket — historique Git, citation StrictDoc",
+      "expand": "fill"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "row1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Thème sombre — mode « Fast & Dense » (dev, V&V, exigences)",
+      "kind": "title1"
+    },
+    {
+      "id": "row2",
+      "x": 0,
+      "y": 1060,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Thème clair — mode « Analytique & Exécutif » (chef de projet, PMO, AQ)",
+      "kind": "title1"
+    },
+    {
+      "id": "row3",
+      "x": 0,
+      "y": 2420,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Fondations du système de design",
+      "kind": "title1"
+    },
+    {
+      "id": "n1",
+      "x": 1520,
+      "y": 2720,
+      "w": 420,
+      "text": "Une seule coque pour tous les profils : rail repliable à gauche, barre fine avec fil d'Ariane, palette Ctrl+K, tiroir de détail à droite. Le profil change la page d'accueil et les vues par défaut, jamais la structure.",
+      "size": 24,
+      "fill": "teal"
+    },
+    {
+      "id": "n2",
+      "x": 2020,
+      "y": 2720,
+      "w": 420,
+      "text": "Couleur réservée à l'état des données. « Suspect » a sa propre teinte violette, distincte de l'avertissement. Identité monochrome reprise de la nouvelle icône : action en encre (papier en thème sombre), aucun accent de marque coloré.",
+      "size": 24,
+      "fill": "blue"
+    },
+    {
+      "id": "row4",
+      "x": 0,
+      "y": 3780,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Parcours ajoutés après lecture du dépôt (temps, planning, historique Git)",
+      "kind": "title1"
+    },
+    {
+      "id": "n3",
+      "x": 2520,
+      "y": 2720,
+      "w": 420,
+      "text": "Terminologie du dépôt appliquée : « Ticket » partout. Chronomètre dans la barre haute, création par N sans quitter la page, sections du projet dans le rail (Vue d'ensemble, Backlog, Board, Planning, Trackers, Documents, Rapports, Paramètres).",
+      "size": 24,
+      "fill": "green"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
