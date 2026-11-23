@@ -91,6 +91,32 @@
         "$type": "color",
         "$value": "{color.text.disabled}"
       }
+    },
+    "danger": {
+      "bg": {
+        "$type": "color",
+        "$value": "{color.state.blocking.solid}"
+      },
+      "bg-hover": {
+        "$type": "color",
+        "$value": "{color.state.blocking.solid-hover}"
+      },
+      "bg-active": {
+        "$type": "color",
+        "$value": "{color.state.blocking.solid-active}"
+      },
+      "fg": {
+        "$type": "color",
+        "$value": "{color.action.fg}"
+      },
+      "text": {
+        "$type": "typography",
+        "$value": "{text.control-strong}"
+      }
+    },
+    "icon-size": {
+      "$type": "dimension",
+      "$value": "{size.icon.md}"
     }
   },
   "focus": {
@@ -216,6 +242,50 @@
     "text": {
       "$type": "typography",
       "$value": "{text.body}"
+    },
+    "border-invalid": {
+      "$type": "color",
+      "$value": "{color.state.blocking.solid}"
+    },
+    "bg-disabled": {
+      "$type": "color",
+      "$value": "{color.bg.disabled}"
+    },
+    "fg-disabled": {
+      "$type": "color",
+      "$value": "{color.text.disabled}"
+    },
+    "border-disabled": {
+      "$type": "color",
+      "$value": "{color.border.control}"
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "label-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    },
+    "label-text": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}"
+    },
+    "hint-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "hint-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "error-fg": {
+      "$type": "color",
+      "$value": "{color.state.blocking.fg}"
     }
   },
   "kbd": {
@@ -360,6 +430,121 @@
     "text": {
       "$type": "typography",
       "$value": "{text.marking}"
+    }
+  },
+  "icon": {
+    "size-sm": {
+      "$type": "dimension",
+      "$value": "{size.icon.sm}"
+    },
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.icon.md}"
+    },
+    "size-lg": {
+      "$type": "dimension",
+      "$value": "{size.icon.lg}"
+    },
+    "stroke": {
+      "$type": "dimension",
+      "$value": "{size.icon-stroke}"
+    }
+  },
+  "logo": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.logo}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Encre en clair, papier en sombre : le trait suit le texte."
+    }
+  },
+  "select": {
+    "chevron-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    }
+  },
+  "choice": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{size.icon.md}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "dot-size": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}"
+    },
+    "bg": {
+      "$type": "color",
+      "$value": "{color.bg.field}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.field}"
+    },
+    "bg-checked": {
+      "$type": "color",
+      "$value": "{color.action.bg}"
+    },
+    "fg-checked": {
+      "$type": "color",
+      "$value": "{color.action.fg}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    }
+  },
+  "switch": {
+    "width": {
+      "$type": "dimension",
+      "$value": "{size.switch.width}"
+    },
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.switch.height}"
+    },
+    "thumb": {
+      "$type": "dimension",
+      "$value": "{size.switch.thumb}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "track-bg": {
+      "$type": "color",
+      "$value": "{color.bg.field}"
+    },
+    "track-border": {
+      "$type": "color",
+      "$value": "{color.border.field}"
+    },
+    "track-bg-checked": {
+      "$type": "color",
+      "$value": "{color.action.bg}"
+    },
+    "thumb-bg": {
+      "$type": "color",
+      "$value": "{color.border.field}"
+    },
+    "thumb-bg-checked": {
+      "$type": "color",
+      "$value": "{color.action.fg}"
     }
   }
 }

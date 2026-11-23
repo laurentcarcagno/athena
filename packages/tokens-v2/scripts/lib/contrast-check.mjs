@@ -79,11 +79,16 @@ export function checkContrast(table, file, colorPaths) {
     for (const [mode, densities] of Object.entries(modes)) {
       const values = Object.values(densities)[0] ?? {};
       // Les couleurs appartiennent aux modes : une densité qui en change une rendrait la mesure fausse.
+      /** @param {string | undefined} v */
+      const isColor = (v) => v !== undefined && /^#[0-9a-f]{6,8}$/i.test(v);
+      // On compare l'union des jetons : une couleur absente de la première densité mais présente dans une autre compte aussi.
       for (const [density, other] of Object.entries(densities)) {
-        for (const [name, value] of Object.entries(values)) {
-          if (/^#[0-9a-f]{6,8}$/i.test(value) && other[name] !== value)
+        for (const name of new Set([...Object.keys(values), ...Object.keys(other)])) {
+          const value = values[name];
+          const next = other[name];
+          if ((isColor(value) || isColor(next)) && next !== value)
             problems.push(
-              `${theme}/${mode} : ${name} change avec la densité ${density} (${value} puis ${other[name]})`,
+              `${theme}/${mode} : ${name} change avec la densité ${density} (${value ?? 'absent'} puis ${next ?? 'absent'})`,
             );
         }
       }

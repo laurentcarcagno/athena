@@ -229,6 +229,15 @@ describe('mutations : le contrôle doit échouer', () => {
     expect(checkContrast(table, file, paths).problems).toEqual([]);
   });
 
+  it('une couleur présente dans une seule densité (absente de la première) est aussi une erreur', () => {
+    const copy = structuredClone(table);
+    const compact = copy['encre']?.['light']?.['compact'];
+    if (compact) compact['--ath-color-seulement-compact'] = '#FFFFFF';
+    expect(checkContrast(copy, file, paths).problems.join('\n')).toMatch(
+      /encre\/light : --ath-color-seulement-compact change avec la densité compact \(absent puis #FFFFFF\)/,
+    );
+  });
+
   it('un jeton de couleur sans paire ni exemption est signalé', () => {
     expect(checkContrast(table, file, [...paths, 'color.nouveau.fg']).uncovered).toEqual([
       'color.nouveau.fg',

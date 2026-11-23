@@ -289,6 +289,73 @@
       "kind": "separator",
       "fg": "table.row-border",
       "on": ["color.bg.surface", "table.row-bg-hover", "table.row-bg-selected"]
+    },
+    {
+      "kind": "text",
+      "fg": "button.danger.fg",
+      "on": ["button.danger.bg", "button.danger.bg-hover", "button.danger.bg-active"]
+    },
+    { "kind": "ui", "fg": "field.border-invalid", "on": ["field.bg", "color.bg.surface"] },
+    {
+      "kind": "text",
+      "fg": "field.error-fg",
+      "on": ["field.bg", "color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    {
+      "kind": "text",
+      "fg": "field.label-fg",
+      "on": ["field.bg", "color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    {
+      "kind": "text",
+      "fg": "field.hint-fg",
+      "on": ["field.bg", "color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    { "kind": "ui", "fg": "select.chevron-fg", "on": ["field.bg", "color.bg.surface"] },
+    {
+      "kind": "text",
+      "fg": "choice.fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "dialog.bg", "drawer.bg"]
+    },
+    {
+      "kind": "ui",
+      "fg": "choice.border",
+      "on": ["choice.bg", "color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    {
+      "kind": "ui",
+      "fg": "choice.bg-checked",
+      "on": ["color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    { "kind": "ui", "fg": "choice.fg-checked", "on": ["choice.bg-checked"] },
+    {
+      "kind": "ui",
+      "fg": "switch.track-border",
+      "on": ["switch.track-bg", "color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    { "kind": "ui", "fg": "switch.thumb-bg", "on": ["switch.track-bg"] },
+    {
+      "kind": "ui",
+      "fg": "switch.track-bg-checked",
+      "on": ["color.bg.surface", "color.bg.canvas", "dialog.bg"]
+    },
+    { "kind": "ui", "fg": "switch.thumb-bg-checked", "on": ["switch.track-bg-checked"] },
+    { "kind": "text", "fg": "tooltip.fg", "on": ["tooltip.bg"] },
+    { "kind": "text", "fg": "tooltip.kbd-fg", "on": ["tooltip.kbd-bg"] },
+    {
+      "kind": "text",
+      "fg": "listbox.option-fg",
+      "on": ["listbox.bg", "listbox.option-bg-hover", "listbox.option-bg-selected"]
+    },
+    {
+      "kind": "edge",
+      "fg": "listbox.border",
+      "on": ["listbox.bg", "color.bg.surface", "color.bg.canvas"]
+    },
+    {
+      "kind": "ui",
+      "fg": "logo.fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "rail.bg", "topbar.bg"]
     }
   ],
   "exempt": [
@@ -311,6 +378,14 @@
     {
       "tokens": ["color.bg.strong"],
       "reason": "Repère plein neutre : seul l'avatar l'emploie, et ses paires (avatar.fg sur avatar.bg) sont contrôlées."
+    },
+    {
+      "tokens": ["field.bg-disabled", "field.fg-disabled", "field.border-disabled"],
+      "reason": "Champ inactif : exempté par WCAG 1.4.3, 1.4.6 et 1.4.11."
+    },
+    {
+      "tokens": ["color.state.blocking.solid-hover", "color.state.blocking.solid-active"],
+      "reason": "États du bouton danger : mesurés sous leur nom de composant (button.danger.bg-hover et bg-active)."
     }
   ]
 }

@@ -1,0 +1,6 @@
+/* Feuille de style des composants de @athena/ui-v2. À importer après les jetons (`@athena/tokens-v2/tokens.css`). */
+@import './styles/base.css';
+@import './styles/button.css';
+@import './styles/field.css';
+@import './styles/choice.css';
+@import './styles/tooltip.css';

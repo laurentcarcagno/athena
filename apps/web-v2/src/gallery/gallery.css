@@ -348,3 +348,69 @@
   align-items: center;
   gap: var(--ath-gap-xl);
 }
+
+/* Composants de @athena/ui-v2 (L10) : rangées de démonstration. */
+.gal__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-xl);
+}
+
+.gal__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xl);
+}
+
+.gal__row--tight {
+  gap: var(--ath-gap-md);
+}
+
+.gal__icons {
+  /* La pile aligne ses enfants au début : sans étirement, la grille se rétracte à une seule colonne. */
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--ath-size-search) / 2), 1fr));
+  gap: var(--ath-gap-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gal__icon {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-lg);
+}
+
+.gal__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-size-search), 1fr));
+  align-items: start;
+  gap: var(--ath-gap-2xl);
+}
+
+.gal__samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-size-search), 1fr));
+  gap: var(--ath-gap-2xl);
+}
+
+.gal__sample {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-xl);
+  padding: var(--ath-card-padding);
+  background: var(--ath-card-bg);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-lg);
+  color: var(--ath-color-text-default);
+}
+
+.gal__group {
+  display: grid;
+  gap: var(--ath-page-gap);
+}

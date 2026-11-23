@@ -1,0 +1,176 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { resolved, THEMES } from '@athena/tokens-v2';
+
+/**
+ * Le CSS est lu comme du texte : un jeton remplacé par une valeur, un bloc retiré ou une classe oubliée fait échouer un test.
+ * lint-v2 (branché sur `pnpm lint`) refuse de son côté toute valeur écrite et tout jeton inconnu.
+ */
+const SRC = import.meta.dirname;
+const read = (name: string) =>
+  readFileSync(join(SRC, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const FILES = ['base', 'button', 'field', 'choice', 'tooltip'];
+const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
+const allCss = Object.values(css).join('\n');
+
+function* tsx(dir: string): Generator<string> {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) yield* tsx(join(dir, e.name));
+    else if (/\.tsx$/.test(e.name) && !/\.test\./.test(e.name)) yield join(dir, e.name);
+  }
+}
+
+/** Corps du premier bloc `@media (pointer: coarse)`. */
+function coarse(text: string): string {
+  const start = text.indexOf('@media (pointer: coarse)');
+  if (start < 0) return '';
+  const open = text.indexOf('{', start);
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++;
+    if (text[i] === '}' && --depth === 0) return text.slice(open + 1, i);
+  }
+  return '';
+}
+
+describe('feuille de style', () => {
+  it('les cinq fichiers sont importés par styles.css, dans l’ordre des dépendances', () => {
+    const entry = readFileSync(join(SRC, 'styles.css'), 'utf8');
+    const imports = [...entry.matchAll(/@import '\.\/styles\/([a-z-]+)\.css';/g)].map((m) => m[1]);
+    expect(imports).toEqual(FILES);
+  });
+
+  it('chaque classe ath-* écrite dans un composant existe dans la feuille de style', () => {
+    const known = new Set([...allCss.matchAll(/\.(ath-[a-z0-9_-]+)/g)].map((m) => m[1]));
+    const missing: string[] = [];
+    for (const file of tsx(SRC)) {
+      const text = readFileSync(file, 'utf8');
+      for (const m of text.matchAll(/['"`]((?:ath-[a-z0-9_-]+)(?:\s+ath-[a-z0-9_-]+)*)['"`]/g))
+        for (const name of m[1]!.split(/\s+/))
+          if (!known.has(name)) missing.push(`${file} : ${name}`);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('chaque variante de bouton et chaque variante dynamique (ath-btn--*, ath-icon--*) a sa règle', () => {
+    for (const v of ['primary', 'secondary', 'ghost', 'danger', 'sm', 'icon'])
+      expect(css['button'], v).toContain(`.ath-btn--${v}`);
+    for (const v of ['sm', 'lg']) expect(css['base'], v).toContain(`.ath-icon--${v}`);
+  });
+
+  it('chaque état de React Aria est stylé par un attribut data-* : survol, pression, inactif, coché, invalide', () => {
+    for (const state of ['hovered', 'pressed', 'disabled'])
+      expect(css['button'], state).toContain(`[data-${state}]`);
+    for (const state of ['selected', 'disabled', 'invalid'])
+      expect(css['choice'], state).toContain(`[data-${state}]`);
+    for (const state of ['invalid', 'disabled', 'focused'])
+      expect(css['field'], state).toContain(`[data-${state}]`);
+    expect(css['field']).toContain('[data-selected]');
+    expect(css['base']).toContain('[data-focus-visible]');
+  });
+
+  it('l’anneau de focus est tracé avec les jetons de focus, sur chaque composant focalisable', () => {
+    const focus = css['base']!;
+    expect(focus).toMatch(/outline:\s*var\(--ath-focus-width\)\s+solid\s+var\(--ath-focus-color\)/);
+    expect(focus).toMatch(/outline-offset:\s*var\(--ath-focus-offset\)/);
+    for (const target of [
+      '.ath-btn',
+      '.ath-input',
+      '.ath-choice',
+      '.ath-switch',
+      '.ath-listbox__option',
+    ])
+      expect(focus.slice(0, focus.indexOf('outline:')), target).toContain(target);
+  });
+
+  it('un composant de la liste ne lit jamais une primitive : toute variable est un jeton sémantique ou de composant', () => {
+    expect(allCss).not.toMatch(/--ath-core-/);
+  });
+
+  it('toute variable --ath-* lue existe pour chaque thème, mode et densité', () => {
+    const used = new Set([...allCss.matchAll(/var\((--ath-[a-z0-9-]+)/g)].map((m) => m[1]!));
+    // Les variables locales (`--switch-inset`) n'ont pas le préfixe ; `--trigger-width` vient de React Aria.
+    expect(used.size).toBeGreaterThan(80);
+    const missing: string[] = [];
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const)
+        for (const density of ['normal', 'compact'] as const) {
+          const table = resolved[theme][mode][density] as Record<string, string>;
+          for (const name of used)
+            if (!(name in table)) missing.push(`${theme}/${mode}/${density} ${name}`);
+        }
+    expect(missing).toEqual([]);
+  });
+
+  it('couleurs : rien d’écrit à la main (aucun littéral hors jetons, couleur courante ou transparente)', () => {
+    expect(allCss).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
+  });
+});
+
+describe('cibles au doigt (pointeur grossier)', () => {
+  const roots: Record<string, string[]> = {
+    button: ['.ath-btn'],
+    field: ['.ath-input', '.ath-listbox__option'],
+    choice: ['.ath-choice', '.ath-switch'],
+  };
+  for (const [file, selectors] of Object.entries(roots))
+    it(`${file}.css impose size.target-min à ${selectors.join(', ')}`, () => {
+      const block = coarse(css[file]!);
+      expect(block).toContain('--ath-size-target-min');
+      for (const selector of selectors)
+        expect(block.slice(0, block.indexOf('{')), selector).toContain(selector);
+      expect(block).toMatch(/min-block-size:\s*var\(--ath-size-target-min\)/);
+    });
+
+  it('la valeur de size.target-min est 44 px dans chaque thème, mode et densité', () => {
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const)
+        for (const density of ['normal', 'compact'] as const)
+          expect(resolved[theme][mode][density]['--ath-size-target-min']).toBe('44px');
+  });
+
+  it('une case sans libellé visible garde aussi la largeur minimale au doigt', () => {
+    expect(coarse(css['choice']!)).toMatch(
+      /\.ath-choice\s*\{[^}]*min-inline-size:\s*var\(--ath-size-target-min\)/,
+    );
+  });
+
+  it('un bouton carré (icône seule) est aussi large que haut, y compris au doigt', () => {
+    expect(css['button']).toMatch(
+      /\.ath-btn--icon\s*\{[^}]*inline-size:\s*var\(--ath-button-height\)/,
+    );
+    expect(coarse(css['button']!)).toMatch(/min-inline-size:\s*var\(--ath-size-target-min\)/);
+  });
+});
+
+describe('deux densités', () => {
+  /**
+   * La planche Fondations ne fait varier que la ligne de tableau (40 et 32) : les contrôles gardent leurs mesures, les composants
+   * de ce lot sont donc identiques dans les deux densités. Ce test le fige : si une densité change la hauteur d'un contrôle, il
+   * faut le décider (D-17) et styler les deux cas.
+   */
+  const controls = [
+    '--ath-button-height',
+    '--ath-button-height-sm',
+    '--ath-field-height',
+    '--ath-choice-size',
+    '--ath-switch-width',
+    '--ath-switch-height',
+    '--ath-icon-size',
+    '--ath-tooltip-padding-y',
+  ] as const;
+  for (const theme of THEMES)
+    for (const mode of ['light', 'dark'] as const)
+      it(`les mesures des contrôles sont les mêmes en densité normale et compacte (${theme}, ${mode})`, () => {
+        const normal = resolved[theme][mode]['normal'] as Record<string, string>;
+        const compact = resolved[theme][mode]['compact'] as Record<string, string>;
+        for (const name of controls) expect(compact[name], name).toBe(normal[name]);
+      });
+
+  it('la ligne de tableau, elle, change : 40 px en normale, 32 px en compacte', () => {
+    const table = resolved['encre']['light'];
+    expect(table['normal']['--ath-size-row']).toBe('40px');
+    expect(table['compact']['--ath-size-row']).toBe('32px');
+  });
+});

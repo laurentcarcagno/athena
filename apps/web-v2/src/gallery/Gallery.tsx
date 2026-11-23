@@ -1,9 +1,12 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
+import { Button } from '@athena/ui-v2';
 import { cssVar, resolved, type TokenName } from '@athena/tokens-v2';
 import { useLocale, useT } from '../i18n';
 import { LOCALES, MODE_SETTINGS, isLocale, isModeSetting, isTheme } from '../preferences/model';
 import { usePreferences } from '../preferences/provider';
 import { GALLERY_MESSAGES } from './messages';
+import { ComponentsSections } from './Components';
+import { Choice, Section } from './parts';
 import './gallery.css';
 import {
   BORDERS,
@@ -36,64 +39,9 @@ import {
 
 /**
  * Galerie des jetons (développement seulement). Elle montre chaque jeton dans le contexte courant (thème, mode, densité), en
- * s'appuyant sur le CSS généré, et affiche la valeur finale tirée de la table du générateur. Les composants viennent aux lots
- * L10 et suivants : cette page n'en montre aucun.
+ * s'appuyant sur le CSS généré, et affiche la valeur finale tirée de la table du générateur. Elle montre aussi les composants de
+ * `@athena/ui-v2` à mesure que les lots les livrent (`Components.tsx` : actions et saisie, L10).
  */
-
-function Section({
-  id,
-  title,
-  note,
-  children,
-}: {
-  id: string;
-  title: string;
-  note: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="gal__section" aria-labelledby={id}>
-      <h2 className="gal__section-title" id={id}>
-        {title}
-      </h2>
-      <p className="gal__note">{note}</p>
-      {children}
-    </section>
-  );
-}
-
-function Choice<V extends string>({
-  legend,
-  name,
-  value,
-  options,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  value: V;
-  /** `lang` : langue du libellé quand elle diffère de celle de la page (WCAG 3.1.2), pour les noms de langue. */
-  options: readonly { value: V; label: string; lang?: string }[];
-  onChange: (next: V) => void;
-}) {
-  return (
-    <fieldset className="gal__choice">
-      <legend className="gal__legend">{legend}</legend>
-      {options.map((o) => (
-        <label className="gal__option" key={o.value}>
-          <input
-            type="radio"
-            name={name}
-            value={o.value}
-            checked={value === o.value}
-            onChange={() => onChange(o.value)}
-          />
-          <span lang={o.lang}>{o.label}</span>
-        </label>
-      ))}
-    </fieldset>
-  );
-}
 
 export default function Gallery() {
   const t = useT();
@@ -151,9 +99,9 @@ export default function Gallery() {
           {overridden ? g.overridden : null}
         </p>
         {overridden ? (
-          <button type="button" className="ath-button" onClick={clearOverride}>
+          <Button variant="primary" onPress={clearOverride}>
             {g.reset}
-          </button>
+          </Button>
         ) : null}
       </header>
 
@@ -426,18 +374,16 @@ export default function Gallery() {
 
       <Section id="gal-focus" title={g.sections.focus} note={g.notes.focus}>
         <div className="gal__actions">
-          <button type="button" className="ath-button">
-            {g.labels.focusAction}
-          </button>
-          <button type="button" className="ath-button">
-            {g.labels.touchAction}
-          </button>
+          <Button variant="primary">{g.labels.focusAction}</Button>
+          <Button variant="primary">{g.labels.touchAction}</Button>
           <code className="gal__value">
             {stem('--ath-size-target-min')} {value('--ath-size-target-min')},{' '}
             {stem('--ath-focus-width')} {value('--ath-focus-width')}
           </code>
         </div>
       </Section>
+
+      <ComponentsSections g={g} />
     </main>
   );
 }

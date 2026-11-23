@@ -9,6 +9,8 @@
  *
  * Usage : node scripts/captures.mjs [--lot L08] [--themes encre,encre-contraste] [--modes light,dark] [--widths 1440,390]
  *                                   [--density normal] [--lang fr] [--path /_galerie] [--out dossier]
+ *                                   [--selector '#gal-components'] [--name composants]
+ * Avec `--selector`, la capture est celle de l'élément (et non de la page entière) ; `--name` préfixe le fichier (défaut `galerie`).
  * Navigateur : Chromium de Playwright, sinon le plus récent installé ; CHROMIUM_PATH impose un exécutable.
  */
 import { createRequire } from 'node:module';
@@ -36,6 +38,8 @@ function options(argv) {
     density: 'normal',
     lang: 'fr',
     path: '/_galerie',
+    selector: '',
+    name: 'galerie',
     out: '',
   };
   for (let i = 0; i < argv.length; i += 2) {
@@ -157,8 +161,12 @@ async function main() {
             problems.push(`${label} : contexte posé ${JSON.stringify(applied)}`);
           if (!applied.inter || !applied.mono)
             problems.push(`${label} : polices locales non chargées`);
-          await page.screenshot({ path: join(o.out, `galerie-${label}.png`), fullPage: true });
-          console.log(`galerie-${label}.png (${width}x${height}, pleine page)`);
+          const file = join(o.out, `${o.name}-${label}.png`);
+          if (o.selector) await page.locator(o.selector).screenshot({ path: file });
+          else await page.screenshot({ path: file, fullPage: true });
+          console.log(
+            `${o.name}-${label}.png (${width}x${height}, ${o.selector || 'pleine page'})`,
+          );
           count++;
           await context.close();
         }

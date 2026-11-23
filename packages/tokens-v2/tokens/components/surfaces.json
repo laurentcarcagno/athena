@@ -392,5 +392,101 @@
       "$type": "color",
       "$value": "{color.text.strong}"
     }
+  },
+  "tooltip": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.inverse.bg}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.inverse.fg}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}"
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "kbd-bg": {
+      "$type": "color",
+      "$value": "{color.inverse.control-bg}"
+    },
+    "kbd-fg": {
+      "$type": "color",
+      "$value": "{color.inverse.control-fg}"
+    },
+    "layer": {
+      "$type": "number",
+      "$value": "{layer.tooltip}"
+    }
+  },
+  "listbox": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.bg.surface}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.control}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "padding": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "elevation": {
+      "$type": "shadow",
+      "$value": "{elevation.palette}"
+    },
+    "layer": {
+      "$type": "number",
+      "$value": "{layer.popover}"
+    },
+    "option-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "option-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "option-bg-selected": {
+      "$type": "color",
+      "$value": "{color.bg.selected}"
+    },
+    "option-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "option-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "option-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "option-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    }
   }
 }

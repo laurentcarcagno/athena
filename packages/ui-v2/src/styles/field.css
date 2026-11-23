@@ -1,0 +1,171 @@
+/* Champ texte, zone de texte et sélecteur : libellé, contrôle, aide, erreur. Cibles de 44 px au doigt. */
+
+.ath-field,
+.ath-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-field-gap);
+  min-inline-size: 0;
+}
+
+.ath-visually-hidden {
+  position: absolute;
+  inline-size: var(--ath-size-border);
+  block-size: var(--ath-size-border);
+  margin: calc(-1 * var(--ath-size-border));
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ath-field__label {
+  color: var(--ath-field-label-fg);
+  font-family: var(--ath-field-label-text-family);
+  font-size: var(--ath-field-label-text-size);
+  font-weight: var(--ath-field-label-text-weight);
+  letter-spacing: var(--ath-field-label-text-letter-spacing);
+  line-height: var(--ath-field-label-text-line-height);
+}
+
+.ath-field__hint {
+  color: var(--ath-field-hint-fg);
+  font-family: var(--ath-field-hint-text-family);
+  font-size: var(--ath-field-hint-text-size);
+  font-weight: var(--ath-field-hint-text-weight);
+  letter-spacing: var(--ath-field-hint-text-letter-spacing);
+  line-height: var(--ath-field-hint-text-line-height);
+}
+
+.ath-field__error {
+  color: var(--ath-field-error-fg);
+  font-family: var(--ath-field-hint-text-family);
+  font-size: var(--ath-field-hint-text-size);
+  font-weight: var(--ath-field-label-text-weight);
+  letter-spacing: var(--ath-field-hint-text-letter-spacing);
+  line-height: var(--ath-field-hint-text-line-height);
+}
+
+.ath-input {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--ath-field-height);
+  padding-inline: var(--ath-field-padding-x);
+  border: var(--ath-size-border) solid var(--ath-field-border);
+  border-radius: var(--ath-field-radius);
+  background: var(--ath-field-bg);
+  color: var(--ath-field-fg);
+  font-family: var(--ath-field-text-family);
+  font-size: var(--ath-field-text-size);
+  font-weight: var(--ath-field-text-weight);
+  letter-spacing: var(--ath-field-text-letter-spacing);
+  line-height: var(--ath-field-text-line-height);
+  text-align: start;
+}
+
+.ath-input::placeholder {
+  color: var(--ath-field-placeholder);
+}
+
+.ath-input--mono {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-size);
+  font-weight: var(--ath-text-mono-weight);
+}
+
+.ath-input--area {
+  padding-block: var(--ath-field-padding-y);
+  resize: vertical;
+}
+
+.ath-input[data-focused],
+.ath-input[data-focus-visible] {
+  border-color: var(--ath-field-border-focus);
+}
+
+.ath-input[data-invalid] {
+  border-color: var(--ath-field-border-invalid);
+}
+
+.ath-input[data-disabled] {
+  border-color: var(--ath-field-border-disabled);
+  background: var(--ath-field-bg-disabled);
+  color: var(--ath-field-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ath-select__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-gap-md);
+  cursor: pointer;
+}
+
+.ath-select__value[data-placeholder] {
+  color: var(--ath-field-placeholder);
+}
+
+.ath-select__chevron {
+  color: var(--ath-select-chevron-fg);
+}
+
+/* Liste déroulante : une surface posée sur la page, au-dessus d'une modale. */
+.ath-popover {
+  min-inline-size: var(--trigger-width);
+  box-sizing: border-box;
+  border: var(--ath-size-border) solid var(--ath-listbox-border);
+  border-radius: var(--ath-listbox-radius);
+  background: var(--ath-listbox-bg);
+  box-shadow: var(--ath-listbox-elevation);
+  z-index: var(--ath-listbox-layer);
+}
+
+.ath-listbox {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-block-size: inherit;
+  padding: var(--ath-listbox-padding);
+  overflow: auto;
+  outline: none;
+}
+
+.ath-listbox__option {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--ath-field-height);
+  padding: var(--ath-listbox-option-padding-y) var(--ath-listbox-option-padding-x);
+  border-radius: var(--ath-listbox-option-radius);
+  color: var(--ath-listbox-option-fg);
+  font-family: var(--ath-listbox-option-text-family);
+  font-size: var(--ath-listbox-option-text-size);
+  font-weight: var(--ath-listbox-option-text-weight);
+  letter-spacing: var(--ath-listbox-option-text-letter-spacing);
+  line-height: var(--ath-listbox-option-text-line-height);
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-listbox__option[data-hovered],
+.ath-listbox__option[data-focused] {
+  background: var(--ath-listbox-option-bg-hover);
+}
+
+.ath-listbox__option[data-selected] {
+  background: var(--ath-listbox-option-bg-selected);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-listbox__option[data-disabled] {
+  color: var(--ath-field-fg-disabled);
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .ath-input,
+  .ath-listbox__option {
+    min-block-size: var(--ath-size-target-min);
+  }
+}

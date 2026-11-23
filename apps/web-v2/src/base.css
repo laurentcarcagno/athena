@@ -1,7 +1,7 @@
 /*
  * Base de l'application : repères communs que lit toute la v2. Rien d'autre que des jetons (lint-v2).
- * Les composants (packages/ui-v2, lots L10 et suivants) ajoutent les leurs ; `.ath-button` et `.ath-notice` sont provisoires,
- * pour les écrans de démarrage, et disparaissent avec le composant Bouton.
+ * Les composants vivent dans packages/ui-v2 (lots L10 et suivants) ; `.ath-notice` est provisoire, pour les écrans de démarrage,
+ * et disparaît avec la coque (L12).
  */
 
 *,
@@ -38,7 +38,7 @@ body {
 /*
  * Cibles au doigt (D-15) : sur un pointeur grossier, tout contrôle natif atteint `size.target-min`. La règle est à poids nul
  * (`:where`) pour qu'un composant puisse la préciser. Cases et boutons radio natifs : leur libellé est la cible, le composant
- * qui les habille (L10) s'en charge.
+ * qui les habille (`@athena/ui-v2`, L10) s'en charge.
  */
 @media (pointer: coarse) {
   :where(
@@ -50,8 +50,7 @@ body {
       summary,
       select,
       textarea,
-      input:not([type='checkbox'], [type='radio']),
-      .ath-button
+      input:not([type='checkbox'], [type='radio'])
     ) {
     min-block-size: var(--ath-size-target-min);
     min-inline-size: var(--ath-size-target-min);
@@ -84,30 +83,7 @@ body {
   color: var(--ath-color-text-prose);
 }
 
-.ath-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+/* Un bouton dans une carte de notice garde sa largeur : la carte est une colonne. */
+.ath-notice > .ath-btn {
   align-self: flex-start;
-  min-block-size: var(--ath-button-height);
-  padding-inline: var(--ath-button-padding-x);
-  border: 0;
-  border-radius: var(--ath-button-radius);
-  background: var(--ath-button-primary-bg);
-  color: var(--ath-button-primary-fg);
-  font-family: var(--ath-button-primary-text-family);
-  font-size: var(--ath-button-primary-text-size);
-  font-weight: var(--ath-button-primary-text-weight);
-  letter-spacing: var(--ath-button-primary-text-letter-spacing);
-  line-height: var(--ath-button-primary-text-line-height);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.ath-button:hover {
-  background: var(--ath-button-primary-bg-hover);
-}
-
-.ath-button:active {
-  background: var(--ath-button-primary-bg-active);
 }

@@ -14,6 +14,27 @@ Gabarit d'entrée :
 
 ---
 
+## L10 : Composants, actions et saisie (commit SHA_A_REMPLIR)
+- Fait (détail et justifications : D-17 de `docs/ui-v2/decisions.md`) :
+  - **jetons** (`packages/tokens-v2`) : bouton danger (`red.650` dérivé, `solid-hover` et `solid-active` des états bloquants ; en clair le contraste élevé prend `red.750`, `800`, `900` pour tenir 7:1), `size.icon.lg`, `size.icon-stroke`, `size.switch.*`, `layer.popover`, jetons de composant `icon`, `logo`, `choice`, `switch`, `select`, `tooltip`, `listbox` et compléments de `field` ; 19 paires et 2 exemptions dans `contrast/pairs.json`. `check-contrast` : 1 228 mesures, aucun échec ;
+  - **`packages/ui-v2`** (nouveau, `@athena/ui-v2`, React Aria Components 1.22.1, Apache-2.0) : `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`, `Tooltip` avec raccourci, `Icon` (43 tracés locaux, grille de 24, trait par jeton), `Logo` (`currentColor`), `TextField`, `TextArea`, `Select`, `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`. 81 tests (axe sans contraste, clavier, étiquettes, erreurs, états `data-*`, 44 px, densités, garde d'import, CSP) ; README ; `turbo.json` avec les jetons dans le hachage ;
+  - **CSP** : la balise `<style>` de `usePress` est réservée par un `<meta id>` (`csp.ts`), règle recopiée dans `base.css`. Preuve par mutation : sans la réservation le smoke e2e sous CSP échoue, avec il passe ; `csp.test.ts` échoue si une autre injection apparaît ;
+  - **`apps/web-v2`** : le bouton provisoire de `base.css` est supprimé, `Start`, `SessionGate` et la galerie utilisent `Button` et `ButtonLink` ; galerie : six sections de composants (`Components.tsx`, `parts.tsx`, textes dans `messages.ts`), le test de galerie les exige ; option `--selector` et `--name` pour `scripts/captures.mjs` ;
+  - **galerie corrigée** : la grille des icônes se rétractait à une colonne (la pile aligne ses enfants au début : `align-self: stretch` posé) ; les deux densités s'empilent à 390 px (grille propre `gal__samples`, le champ n'est plus tronqué) ;
+  - **cibles de 44 px prouvées au pointeur grossier** (Chromium avec `hasTouch` et `isMobile`, `pointer: coarse` vrai) : 53 contrôles de la galerie mesurés, aucun sous 44 px dans les deux densités, options de la liste à 44 px. La mesure a trouvé une case sans libellé large de 16 px : `min-inline-size` ajouté à `.ath-choice` au doigt, avec son test ;
+  - **mutations de contrôle** (chacune fait échouer un test, puis restaurée) : `data-disabled` renommé dans la feuille du bouton, `min-block-size` de `target-min` retiré, tracé d'icône hors de la grille de 24, import interdit (`@athena/web-core`) ; contrôle des densités réduit à la première densité (nouveau test) ;
+  - **revue L06 traitée** : `contrast-check` compare l'union des jetons de chaque densité, une couleur présente seulement dans une densité suivante est signalée ;
+  - 12 captures dans `docs/refonte-ihm/captures/L10/` (`composants-<thème>-<mode>-<largeur>.png`, `composants-compact-<thème>-<mode>-1440.png`), relues : encre clair 1440 et 390, encre sombre 1440, contraste élevé clair 1440, contraste élevé sombre 390, compact clair 1440 ; les six autres suivent le même gabarit et n'ont pas été ouvertes.
+- Écarts au plan : `pnpm-lock.yaml` touche aussi `@swc/core` et `unplugin-swc` (suffixe `@swc/helpers`, apporté par React Aria) ; les contrôles ne changent pas de hauteur selon la densité (la planche Fondations ne fait varier que la ligne de tableau) ; `PLAN.md` laissé non coché (décision de l'agent appelant).
+- Décisions : D-17.
+- Points à vérifier :
+  - `usePreventScroll` injecte un `<style>` sur iOS seulement, refusé par la CSP : à traiter en L12 avec la coque ;
+  - favicon : `favicon.ico` répond toujours 404 (hors livrables, ignoré par les e2e) ; le logo existe maintenant, le favicon reste à décider ;
+  - navigation de section verticale (Paramètres du projet, Administration, Portefeuille : plus de six entrées) renvoyée à L12 ;
+  - e2e `stub` (dernier passage, avant les derniers ajouts de CSS sans effet sur la CSP) : 2 échecs sans lien avec le lot sur cette machine (origine 3000 codée en dur alors que le port 3000 est pris par un autre projet ; message CSP `style-src-elem` absent du Chromium 1248) ; le smoke sous CSP passe sur 3055 ;
+  - `Logo-Athena.png`, `PROMPT_REFONTE_IHM_ATHENA.md` et `prompt-ppm-athena-v2.md` à la racine ne sont pas à moi : non ajoutés au commit.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L09, correction : revue L09
 - Fait :
   - **bloquant 1** : `e2e/support/api-env.ts` ne lit plus `deploy/dev/.env` à l'import mais dans `apiEnv()`, appelé seulement par la branche `live` (les configurations v1 et v2 l'appellent). Preuve : mode `stub` lancé avec `deploy/dev/.env` renommé (5 passés, 8 ignorés), fichier restauré ;

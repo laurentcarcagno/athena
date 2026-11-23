@@ -1,3 +1,4 @@
+import { ButtonLink } from '@athena/ui-v2';
 import { currentUser } from '@athena/web-core';
 import { useT } from './i18n';
 
@@ -13,9 +14,9 @@ export function Start() {
       <h1 className="ath-notice__title">{t.start.title}</h1>
       {name ? <p className="ath-notice__body">{t.start.signedInAs(name)}</p> : null}
       <p className="ath-notice__body">{t.start.body}</p>
-      <a className="ath-button" href="/">
+      <ButtonLink variant="primary" href="/">
         {t.start.backToCurrent}
-      </a>
+      </ButtonLink>
     </main>
   );
 }

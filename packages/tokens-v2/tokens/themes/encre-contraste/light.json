@@ -227,10 +227,18 @@
           "$value": "{core.color.red.600}"
         },
         "solid": {
-          "$value": "{core.color.red.600}"
+          "$value": "{core.color.red.750}"
         },
         "subtle": {
           "$value": "{core.color.red.25}"
+        },
+        "solid-hover": {
+          "$value": "{core.color.red.800}",
+          "$description": "Bouton danger au survol."
+        },
+        "solid-active": {
+          "$value": "{core.color.red.900}",
+          "$description": "Bouton danger pressé."
         }
       },
       "suspect": {

@@ -1,0 +1,42 @@
+/* Info-bulle : surface inversée, texte court, raccourci à la fin. Elle ne capte pas le focus. */
+
+.ath-tooltip {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-tooltip-gap);
+  box-sizing: border-box;
+  max-inline-size: var(--ath-size-search);
+  padding: var(--ath-tooltip-padding-y) var(--ath-tooltip-padding-x);
+  border-radius: var(--ath-tooltip-radius);
+  background: var(--ath-tooltip-bg);
+  color: var(--ath-tooltip-fg);
+  font-family: var(--ath-tooltip-text-family);
+  font-size: var(--ath-tooltip-text-size);
+  font-weight: var(--ath-tooltip-text-weight);
+  letter-spacing: var(--ath-tooltip-text-letter-spacing);
+  line-height: var(--ath-tooltip-text-line-height);
+  z-index: var(--ath-tooltip-layer);
+  forced-color-adjust: none;
+}
+
+.ath-tooltip[data-placement='top'] {
+  margin-block-end: var(--ath-gap-xs);
+}
+
+.ath-tooltip[data-placement='bottom'] {
+  margin-block-start: var(--ath-gap-xs);
+}
+
+.ath-tooltip[data-placement='start'] {
+  margin-inline-end: var(--ath-gap-xs);
+}
+
+.ath-tooltip[data-placement='end'] {
+  margin-inline-start: var(--ath-gap-xs);
+}
+
+.ath-tooltip__kbd {
+  border-color: transparent;
+  background: var(--ath-tooltip-kbd-bg);
+  color: var(--ath-tooltip-kbd-fg);
+}

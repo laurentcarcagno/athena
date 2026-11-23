@@ -231,6 +231,14 @@
         },
         "subtle": {
           "$value": "{core.color.red.950}"
+        },
+        "solid-hover": {
+          "$value": "{core.color.red.300}",
+          "$description": "Bouton danger au survol."
+        },
+        "solid-active": {
+          "$value": "{core.color.red.100}",
+          "$description": "Bouton danger pressé."
         }
       },
       "suspect": {

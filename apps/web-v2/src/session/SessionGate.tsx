@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { loginUrl } from '@athena/web-core';
+import { Button } from '@athena/ui-v2';
 import { useT } from '../i18n';
 import { returnToOf } from '../router';
 import { leaveTo } from './navigate';
@@ -29,9 +30,9 @@ export function SessionGate({ children }: { children: ReactNode }) {
             ? t.session.rateLimited(state.retryAfter)
             : t.session.unavailableHint}
         </p>
-        <button type="button" className="ath-button" onClick={reload}>
+        <Button variant="primary" onPress={reload}>
           {t.session.retry}
-        </button>
+        </Button>
       </main>
     );
   }

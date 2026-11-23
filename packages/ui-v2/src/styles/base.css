@@ -1,0 +1,89 @@
+/*
+ * Repères communs des composants : icône, logo, touche, anneau de focus. Aucune valeur écrite : des jetons (lint-v2).
+ * Les composants lisent des jetons de composant (`--ath-button-*`, `--ath-field-*`…), jamais une primitive.
+ */
+
+/*
+ * Règle que React Aria injecterait dans une balise <style> (refusée par la CSP de production) : voir `csp.ts`. Elle évite le délai
+ * du double toucher sur les éléments pressables sans empêcher le zoom.
+ */
+[data-react-aria-pressable] {
+  touch-action: pan-x pan-y pinch-zoom;
+}
+
+.ath-icon {
+  flex: none;
+  inline-size: var(--ath-icon-size);
+  block-size: var(--ath-icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--ath-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ath-icon--sm {
+  inline-size: var(--ath-icon-size-sm);
+  block-size: var(--ath-icon-size-sm);
+}
+
+.ath-icon--lg {
+  inline-size: var(--ath-icon-size-lg);
+  block-size: var(--ath-icon-size-lg);
+}
+
+.ath-logo {
+  flex: none;
+  block-size: var(--ath-logo-size);
+  inline-size: auto;
+  fill: currentColor;
+  color: var(--ath-logo-fg);
+}
+
+.ath-kbd {
+  display: inline-block;
+  padding-inline: var(--ath-kbd-padding-x);
+  border: var(--ath-size-border) solid var(--ath-kbd-border);
+  border-radius: var(--ath-kbd-radius);
+  color: var(--ath-kbd-fg);
+  font-family: var(--ath-kbd-text-family);
+  font-size: var(--ath-kbd-text-size);
+  font-weight: var(--ath-kbd-text-weight);
+  letter-spacing: var(--ath-kbd-text-letter-spacing);
+  line-height: var(--ath-kbd-text-line-height);
+  white-space: nowrap;
+}
+
+/* Sur un aplat de bouton, la touche reprend la couleur du texte : le contraste du texte la couvre aussi. */
+.ath-btn .ath-kbd {
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* Anneau de focus : le même sur tous les composants, à partir des jetons de focus (WCAG 2.4.7 et 2.4.11). */
+:is(
+    .ath-btn,
+    .ath-input,
+    .ath-choice,
+    .ath-switch,
+    .ath-listbox__option,
+    .ath-listbox
+  )[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-listbox__option[data-focus-visible] {
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+/* Le focus d'une case, d'un bouton radio ou d'un interrupteur se voit sur la pastille, pas sur la ligne entière. */
+.ath-choice[data-focus-visible],
+.ath-switch[data-focus-visible] {
+  outline: none;
+}
+
+:is(.ath-choice, .ath-switch)[data-focus-visible] :is(.ath-choice__box, .ath-switch__track) {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}

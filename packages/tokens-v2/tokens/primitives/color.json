@@ -396,6 +396,10 @@
           "$value": "#B42F2A",
           "$description": "Fondations : bandeau de marquage, trait, clair."
         },
+        "650": {
+          "$value": "#9E2822",
+          "$description": "Dérivé : survol du bouton danger, clair (6,6:1 avec du blanc)."
+        },
         "700": {
           "$value": "#B42F2A",
           "$description": "Fondations : texte, clair."

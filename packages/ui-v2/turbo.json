@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/tokens-v2/tokens/**",
+        "$TURBO_ROOT$/packages/tokens-v2/package.json"
+      ]
+    },
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/tokens-v2/tokens/**",
+        "$TURBO_ROOT$/packages/tokens-v2/scripts/**",
+        "$TURBO_ROOT$/packages/tokens-v2/package.json"
+      ]
+    }
+  }
+}

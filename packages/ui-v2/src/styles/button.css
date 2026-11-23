@@ -1,0 +1,112 @@
+/* Bouton : quatre variantes, deux hauteurs, un carré pour l'icône seule. Cibles de 44 px au doigt (pointeur grossier). */
+
+.ath-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ath-button-gap);
+  box-sizing: border-box;
+  block-size: var(--ath-button-height);
+  padding-inline: var(--ath-button-padding-x);
+  border: var(--ath-size-border) solid transparent;
+  border-radius: var(--ath-button-radius);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ath-motion-duration-fast) var(--ath-motion-easing-standard);
+}
+
+.ath-btn--sm {
+  block-size: var(--ath-button-height-sm);
+  padding-inline: var(--ath-gap-lg);
+}
+
+.ath-btn--icon {
+  inline-size: var(--ath-button-height);
+  padding-inline: 0;
+}
+
+.ath-btn--icon.ath-btn--sm {
+  inline-size: var(--ath-button-height-sm);
+}
+
+.ath-btn--primary {
+  background: var(--ath-button-primary-bg);
+  color: var(--ath-button-primary-fg);
+  font-family: var(--ath-button-primary-text-family);
+  font-size: var(--ath-button-primary-text-size);
+  font-weight: var(--ath-button-primary-text-weight);
+  letter-spacing: var(--ath-button-primary-text-letter-spacing);
+  line-height: var(--ath-button-primary-text-line-height);
+}
+
+.ath-btn--primary[data-hovered] {
+  background: var(--ath-button-primary-bg-hover);
+}
+
+.ath-btn--primary[data-pressed] {
+  background: var(--ath-button-primary-bg-active);
+}
+
+.ath-btn--secondary {
+  border-color: var(--ath-button-secondary-border);
+  background: var(--ath-button-secondary-bg);
+  color: var(--ath-button-secondary-fg);
+  font-family: var(--ath-button-secondary-text-family);
+  font-size: var(--ath-button-secondary-text-size);
+  font-weight: var(--ath-button-secondary-text-weight);
+  letter-spacing: var(--ath-button-secondary-text-letter-spacing);
+  line-height: var(--ath-button-secondary-text-line-height);
+}
+
+.ath-btn--secondary[data-hovered],
+.ath-btn--secondary[data-pressed] {
+  background: var(--ath-button-secondary-bg-hover);
+}
+
+.ath-btn--ghost {
+  background: var(--ath-button-ghost-bg);
+  color: var(--ath-button-ghost-fg);
+  font-family: var(--ath-button-ghost-text-family);
+  font-size: var(--ath-button-ghost-text-size);
+  font-weight: var(--ath-button-ghost-text-weight);
+  letter-spacing: var(--ath-button-ghost-text-letter-spacing);
+  line-height: var(--ath-button-ghost-text-line-height);
+}
+
+.ath-btn--ghost[data-hovered],
+.ath-btn--ghost[data-pressed] {
+  background: var(--ath-button-ghost-bg-hover);
+}
+
+.ath-btn--danger {
+  background: var(--ath-button-danger-bg);
+  color: var(--ath-button-danger-fg);
+  font-family: var(--ath-button-danger-text-family);
+  font-size: var(--ath-button-danger-text-size);
+  font-weight: var(--ath-button-danger-text-weight);
+  letter-spacing: var(--ath-button-danger-text-letter-spacing);
+  line-height: var(--ath-button-danger-text-line-height);
+}
+
+.ath-btn--danger[data-hovered] {
+  background: var(--ath-button-danger-bg-hover);
+}
+
+.ath-btn--danger[data-pressed] {
+  background: var(--ath-button-danger-bg-active);
+}
+
+.ath-btn[data-disabled] {
+  border-color: transparent;
+  background: var(--ath-button-disabled-bg);
+  color: var(--ath-button-disabled-fg);
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .ath-btn {
+    min-block-size: var(--ath-size-target-min);
+    min-inline-size: var(--ath-size-target-min);
+  }
+}

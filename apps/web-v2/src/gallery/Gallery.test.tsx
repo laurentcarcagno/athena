@@ -50,6 +50,17 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
+  it('montre les six sections des composants de L10, chacune nommée par son titre', () => {
+    mount();
+    const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
+    expect(titles).toHaveLength(6);
+    for (const title of titles)
+      expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
+    expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
+      GALLERY_MESSAGES.fr.components.sections,
+    );
+  });
+
   for (const theme of THEMES)
     for (const mode of ['light', 'dark'] as const)
       it(`affiche les valeurs du générateur pour ${theme}, ${mode}`, () => {
@@ -161,11 +172,36 @@ describe('galerie des jetons', () => {
     expect(css).not.toMatch(/\.gal__bar--shell\s*{[^}]*min\(/);
   });
 
-  it('n’écrit aucun style en ligne autre qu’une propriété personnalisée', () => {
+  it('n’écrit aucun style en ligne autre qu’une propriété personnalisée, hors le masquage visuel de React Aria', () => {
     const { container } = mount();
+    // React Aria cache les `<input>` natifs des cases, boutons radio, interrupteurs et le `<select>` miroir du sélecteur avec
+    // son composant `VisuallyHidden` : un style posé par le DOM (CSSOM), que la CSP de production laisse passer, pas une
+    // balise ni un attribut HTML. On le reconnaît à son jeu exact de propriétés ; tout autre style en ligne reste refusé.
+    const HIDDEN = new Set([
+      'border',
+      'clip-path',
+      'height',
+      'margin',
+      'overflow',
+      'padding',
+      'position',
+      'width',
+      'white-space',
+      'top',
+      'left',
+    ]);
+    const hiddenOnly = (style: CSSStyleDeclaration) =>
+      [...Array(style.length).keys()].every((i) => HIDDEN.has(style.item(i))) &&
+      style.getPropertyValue('clip-path') === 'inset(50%)';
+    let hidden = 0;
     for (const el of container.querySelectorAll('[style]')) {
       const style = (el as HTMLElement).style;
+      if (hiddenOnly(style)) {
+        hidden++;
+        continue;
+      }
       for (let i = 0; i < style.length; i++) expect(style.item(i), el.outerHTML).toMatch(/^--/);
     }
+    expect(hidden).toBeGreaterThan(5);
   });
 });

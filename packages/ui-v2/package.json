@@ -1,0 +1,50 @@
+{
+  "name": "@athena/ui-v2",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Composants de l'interface v2 d'Athena, sur React Aria Components : actions et saisie, lus sur les jetons de @athena/tokens-v2.",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "prettier --check src README.md turbo.json && node ../tokens-v2/scripts/lint-v2.mjs src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react-aria-components": "1.22.1"
+  },
+  "peerDependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@athena/tokens-v2": "workspace:*",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.0.1",
+    "@testing-library/user-event": "14.5.2",
+    "@types/node": "22.7.5",
+    "@types/react": "18.3.11",
+    "@types/react-dom": "18.3.1",
+    "axe-core": "4.10.2",
+    "jsdom": "25.0.1",
+    "prettier": "3.3.3",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "5.6.3",
+    "vitest": "4.1.12"
+  },
+  "sideEffects": [
+    "./src/csp.ts",
+    "./src/index.ts",
+    "**/*.css"
+  ]
+}

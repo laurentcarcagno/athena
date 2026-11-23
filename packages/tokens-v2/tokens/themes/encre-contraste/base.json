@@ -367,6 +367,10 @@
       },
       "md": {
         "$value": "{core.size.16}"
+      },
+      "lg": {
+        "$value": "{core.size.24}",
+        "$description": "Grille des icônes (viewBox 24)."
       }
     },
     "dot": {
@@ -423,6 +427,21 @@
     "marking": {
       "$value": "{core.size.26}",
       "$description": "Hauteur du bandeau de marquage."
+    },
+    "icon-stroke": {
+      "$value": "{core.size.2}",
+      "$description": "Trait des icônes, en unités de la grille."
+    },
+    "switch": {
+      "width": {
+        "$value": "{core.size.28}"
+      },
+      "height": {
+        "$value": "{core.size.16}"
+      },
+      "thumb": {
+        "$value": "{core.size.12}"
+      }
     }
   },
   "breakpoint": {
@@ -509,6 +528,10 @@
     },
     "tooltip": {
       "$value": "{core.layer.80}"
+    },
+    "popover": {
+      "$value": "{core.layer.70}",
+      "$description": "Liste déroulante et popover : au-dessus d’une modale."
     }
   }
 }
