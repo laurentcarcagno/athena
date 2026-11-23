@@ -147,7 +147,7 @@ Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
 ### Phase B : système de design (R2)
 Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 
-#### L05 [ ] Jetons et thème `encre`
+#### L05 [x] Jetons et thème `encre`
 - **Objectif** : le modèle de jetons et le premier thème, clair et sombre.
 - **Livrables** : paquet `packages/tokens-v2` (`@athena/tokens-v2`), qui contient :
   - des sources au format DTCG (JSON) en 3 niveaux : primitives, sémantiques, composants ;
@@ -162,6 +162,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Skills** : TS, DV (palette de données).
 
 #### L06 [ ] Contraste élevé, contrôle des contrastes, lint
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : le troisième thème et les garde-fous automatiques.
 - **Livrables** :
   - famille `encre-contraste`, en clair et en sombre ;

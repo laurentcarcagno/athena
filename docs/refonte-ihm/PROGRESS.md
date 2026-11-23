@@ -15,6 +15,7 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L06 (revue L05) : garder la paire `border.field` sur `bg-hover` en sombre (3,04:1) dans le contrôle ; unifier l'écriture des fichiers de jetons (`surfaces.json` reformaté, `controls.json` compact).
 - Pour L08 (revue L05) : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
 - Pour L16 (revue L05) : faire valider par l'utilisateur la casse des étiquettes (`font.transform.label` = `uppercase`), les demi-pas d'espacement 2/6/10/14/18, les fusions de valeurs et `text.subtle`, et les 7 teintes de statut dérivées.
 - Pour L08 (revue correction L04) : `contract.test.ts` — vérifier que les rôles de chaque profil recoupent ceux de la section d'arrivée de chaque tâche (`urls.md`) ; déclarer `Ctrl+K` dans le tableau « Raccourcis » et contrôler toutes les touches citées, pas seulement en début d'étape.
