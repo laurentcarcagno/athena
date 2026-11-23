@@ -59,6 +59,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L09/L12 (revue correction L08) : une panne de `/v1/appearance` seule fait ignorer des préférences bien lues ; un 404 sur les préférences compte comme panne : revoir avec B-04/B-05 sur les comptes réels.
 - Pour L10 (revue L08) : appliquer explicitement les cibles de 44 px (`pointer: coarse`) aux cases, radios et options ; la galerie sert de référence.
 - Pour L09 (revue correction L07) : mesurer en e2e le délai de `resync` après reconnexion sur flux calme (25 à 28 s) ; si gênant, confirmation côté client après un court délai sans `error`, ou battement à l'ouverture côté API (`besoins-api.md`).
 - ~~Pour L08 (revue L07)~~ traité en L08 : `apps/web-v2/turbo.json` — déclarer en entrées de `test` les fichiers lus par `contract.test.ts` et `inventory.test.ts` (`docs/ui-v2/*.md`, `docs/api/openapi.json`) ; décider si `useFeature` masque l'entrée pendant le chargement (règle 7 du plan) et le noter dans `decisions.md` ; garde d'import propre à `apps/web-v2`.

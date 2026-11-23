@@ -188,7 +188,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - aucun import de `apps/web` ni de `packages/ui*` (test de garde).
 - **Skills** : aucun.
 
-#### L08 [ ] Application `apps/web-v2`
+#### L08 [x] Application `apps/web-v2`
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : une application qui démarre, avec ses thèmes et ses langues.
 - **Livrables** :
