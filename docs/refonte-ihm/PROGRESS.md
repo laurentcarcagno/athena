@@ -15,6 +15,7 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L04 (revue L03) : (1) compléter les trous de rôles `pm` (`Integrations_listRules`, `ProjectTemplate_status`, `Core_listProjects`, `ProjectOverview_overviewOf/modules/activity`, notifications, favoris ; `finance` seul ; préférences `director`) et les inscrire dans `besoins-api.md` ; (2) archivage des notifications absent de l'API : corriger la ligne `Notify_list` et l'inscrire dans `besoins-api.md` ; (3) compléter la liste des sections du Portefeuille dans « Lecture » ; (4) citer tous les écrans lecteurs de `Lifecycle_config` ; (5) réécrire D-03 sans `PENDING`, et ajouter au test le contrôle des sections par écran une fois `parcours.md`/`urls.md` fixés.
 - ~~Pour L03 (revue L02)~~ traité en L03 : `inventory.test.ts` — exiger que tout rôle de `x-athena-roles` soit dans `ROLE_ORDER` ; figer le nombre d'opérations en attente (ou corriger D-03) ; supprimer le test redondant et remplacer `screen.length > 10` par un contrôle de préfixe du glossaire.
 - Pour L04 (revue L02) : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).

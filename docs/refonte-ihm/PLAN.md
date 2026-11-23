@@ -124,7 +124,7 @@ Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
   - les autres domaines sont listés « en attente » dans une liste explicite du test.
 - **Skills** : IA.
 
-#### L03 [ ] Inventaire, fin
+#### L03 [x] Inventaire, fin
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : 358 opérations sur 358 placées, chacune avec son écran ou son action et ses rôles.
 - **Livrables** :
