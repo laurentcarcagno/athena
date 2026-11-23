@@ -15,6 +15,7 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
+- Pour L09 (revue correction L07) : mesurer en e2e le délai de `resync` après reconnexion sur flux calme (25 à 28 s) ; si gênant, confirmation côté client après un court délai sans `error`, ou battement à l'ouverture côté API (`besoins-api.md`).
 - Pour L08 (revue L07) : `apps/web-v2/turbo.json` — déclarer en entrées de `test` les fichiers lus par `contract.test.ts` et `inventory.test.ts` (`docs/ui-v2/*.md`, `docs/api/openapi.json`) ; décider si `useFeature` masque l'entrée pendant le chargement (règle 7 du plan) et le noter dans `decisions.md` ; garde d'import propre à `apps/web-v2`.
 - Pour L10 (revue L07) : garde d'import propre à `packages/ui-v2`.
 - Pour L18 (orchestrateur) : rôle `finance` seul (B-04) refusé sur le flux SSE : la cloche ne s'abonne pas pour ce rôle.

@@ -174,7 +174,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - le lint échoue sur un fichier de test fautif.
 - **Skills** : TS, DV.
 
-#### L07 [ ] Logique partagée `packages/web-core`
+#### L07 [x] Logique partagée `packages/web-core`
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Objectif** : réutiliser la logique sans rendu de la v1 sans en hériter les dépendances.
 - **Livrables** :
@@ -321,6 +321,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Skills** : IA.
 
 #### L18 [ ] Barre haute
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Livrables** :
   - fil d'Ariane avec sélecteurs ;
   - champ qui ouvre la palette ;
