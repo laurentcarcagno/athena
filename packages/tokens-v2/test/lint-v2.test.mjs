@@ -197,6 +197,17 @@ describe('scripts', () => {
     expect(rules('a.ts', "const v = 'var(--ath-color-inconnu)';")).toEqual(['unknown-token']);
   });
 
+  it('laisse importer les feuilles générées (tokens.css, fonts.css) et refuse les sources', () => {
+    expect(rules('a.ts', "import '@athena/tokens-v2/tokens.css';")).toEqual([]);
+    expect(rules('a.ts', "import '@athena/tokens-v2/fonts.css';")).toEqual([]);
+    expect(
+      rules('a.ts', "import x from '@athena/tokens-v2/tokens/themes/encre/base.json';"),
+    ).toEqual(['no-primitive-read']);
+    expect(rules('a.ts', "import x from '@athena/tokens-v2/scripts/build.mjs';")).toEqual([
+      'no-primitive-read',
+    ]);
+  });
+
   it('vérifie un nom de variable bâti par gabarit contre la liste des jetons', () => {
     expect(rules('a.ts', 'const v = `var(--ath-color-hue-${h}-bg)`;')).toEqual([]);
     expect(rules('a.ts', 'const v = `var(--ath-color-teinte-${h}-bg)`;')).toEqual([

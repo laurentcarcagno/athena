@@ -1,0 +1,113 @@
+/*
+ * Base de l'application : repères communs que lit toute la v2. Rien d'autre que des jetons (lint-v2).
+ * Les composants (packages/ui-v2, lots L10 et suivants) ajoutent les leurs ; `.ath-button` et `.ath-notice` sont provisoires,
+ * pour les écrans de démarrage, et disparaissent avec le composant Bouton.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--ath-page-bg);
+  color: var(--ath-color-text-default);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background: var(--ath-page-bg);
+  color: var(--ath-color-text-default);
+  font-family: var(--ath-text-body-family);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-weight);
+  letter-spacing: var(--ath-text-body-letter-spacing);
+  line-height: var(--ath-text-body-line-height);
+}
+
+/* Anneau de focus : le même partout, visible sur les surfaces claires et sombres de chaque thème. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/*
+ * Cibles au doigt (D-15) : sur un pointeur grossier, tout contrôle natif atteint `size.target-min`. La règle est à poids nul
+ * (`:where`) pour qu'un composant puisse la préciser. Cases et boutons radio natifs : leur libellé est la cible, le composant
+ * qui les habille (L10) s'en charge.
+ */
+@media (pointer: coarse) {
+  :where(
+      button,
+      [role='button'],
+      [role='tab'],
+      [role='menuitem'],
+      [role='switch'],
+      summary,
+      select,
+      textarea,
+      input:not([type='checkbox'], [type='radio']),
+      .ath-button
+    ) {
+    min-block-size: var(--ath-size-target-min);
+    min-inline-size: var(--ath-size-target-min);
+  }
+}
+
+.ath-notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-card-gap);
+  inline-size: min(var(--ath-size-palette), calc(100% - 2 * var(--ath-page-padding-x)));
+  margin: var(--ath-gap-4xl) auto;
+  padding: var(--ath-card-padding);
+  background: var(--ath-card-bg);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+}
+
+.ath-notice__title {
+  margin: 0;
+  font-family: var(--ath-page-title-family);
+  font-size: var(--ath-page-title-size);
+  font-weight: var(--ath-page-title-weight);
+  letter-spacing: var(--ath-page-title-letter-spacing);
+  line-height: var(--ath-page-title-line-height);
+}
+
+.ath-notice__body {
+  margin: 0;
+  color: var(--ath-color-text-prose);
+}
+
+.ath-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-block-size: var(--ath-button-height);
+  padding-inline: var(--ath-button-padding-x);
+  border: 0;
+  border-radius: var(--ath-button-radius);
+  background: var(--ath-button-primary-bg);
+  color: var(--ath-button-primary-fg);
+  font-family: var(--ath-button-primary-text-family);
+  font-size: var(--ath-button-primary-text-size);
+  font-weight: var(--ath-button-primary-text-weight);
+  letter-spacing: var(--ath-button-primary-text-letter-spacing);
+  line-height: var(--ath-button-primary-text-line-height);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ath-button:hover {
+  background: var(--ath-button-primary-bg-hover);
+}
+
+.ath-button:active {
+  background: var(--ath-button-primary-bg-active);
+}

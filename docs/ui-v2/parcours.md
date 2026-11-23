@@ -223,7 +223,7 @@ Objectif 4. Une fois dans le projet, la santé et la couverture se lisent sans e
 
 ## Raccourcis
 
-Les touches employées dans les tableaux ci-dessus. Chaque raccourci s’affiche dans l’info-bulle de son bouton (prompt § 8.2). `H` est la seule touche ajoutée au prompt (D-08).
+Les touches employées dans les tableaux ci-dessus : d’abord les raccourcis d’Athena, puis les touches du système (champ de saisie, navigateur). Chaque raccourci d’Athena s’affiche dans l’info-bulle de son bouton (prompt § 8.2). `H` est la seule touche ajoutée au prompt (D-08).
 
 | Touche | Action | Origine |
 |---|---|---|
@@ -240,4 +240,16 @@ Les touches employées dans les tableaux ci-dessus. Chaque raccourci s’affiche
 | `G` | Aller à une section (puis une lettre) | prompt § 8.2 |
 | `/` | Filtrer | prompt § 8.2 |
 | `?` | Aide-mémoire | prompt § 8.2 |
+| `Ctrl+K` | Palette de commandes | prompt § 8.2 |
 | `H` | Saisir du temps (heures) | ajoutée |
+
+### Touches du système
+
+Touches de saisie et du navigateur : Athena ne les définit pas, elle les emploie. Le test exige que chaque touche citée dans ce fichier soit déclarée dans l’un des deux tableaux, et que chaque touche de celui-ci soit citée.
+
+| Touche | Action | Contexte |
+|---|---|---|
+| `Entrée` | Valider la saisie ou le choix | champ de saisie, liste |
+| `Ctrl+Entrée` | Envoyer un texte sur plusieurs lignes | zone de texte |
+| `Tab` | Passer au champ suivant | formulaire |
+| `Ctrl+P` | Imprimer | navigateur |

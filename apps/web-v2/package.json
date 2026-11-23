@@ -2,17 +2,36 @@
   "name": "@athena/web-v2",
   "version": "0.0.0",
   "private": true,
-  "description": "Interface v2 d'Athena. Au lot L02, le paquet ne contient que le test d'inventaire OpenAPI vers interface.",
+  "description": "Interface v2 d'Athena : application Vite et React 18, thèmes, langues, galerie des jetons (développement).",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.json --noEmit",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "node ../../packages/tokens-v2/scripts/lint-v2.mjs src",
-    "test": "vitest run"
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build && node scripts/check-dist.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "prettier --check src scripts README.md && node ../../packages/tokens-v2/scripts/lint-v2.mjs src",
+    "test": "vitest run",
+    "captures": "node scripts/captures.mjs"
+  },
+  "dependencies": {
+    "@athena/web-core": "workspace:*",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "7.18.5"
   },
   "devDependencies": {
     "@athena/tokens-v2": "workspace:*",
+    "@testing-library/dom": "10.4.0",
+    "@testing-library/react": "16.0.1",
+    "@testing-library/user-event": "14.5.2",
     "@types/node": "22.7.5",
+    "@types/react": "18.3.11",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.7.0",
+    "axe-core": "4.10.2",
+    "jsdom": "25.0.1",
+    "prettier": "3.3.3",
+    "typescript": "5.6.3",
+    "vite": "6.4.5",
     "vitest": "4.1.12"
   }
 }

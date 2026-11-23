@@ -391,7 +391,7 @@ export function lintScript(text, file, ctx) {
       if (
         spec &&
         ts.isStringLiteral(spec) &&
-        /tokens-v2\/(?:tokens|scripts)|\/primitives?\b/.test(spec.text)
+        /tokens-v2\/(?:tokens\/|scripts\b)|\/primitives?\b/.test(spec.text)
       )
         push(
           spec,

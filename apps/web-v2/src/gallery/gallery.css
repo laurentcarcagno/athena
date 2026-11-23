@@ -1,0 +1,330 @@
+/*
+ * Galerie des jetons (développement). Chaque règle lit un jeton ; les valeurs propres à un aperçu (couleur, taille, ombre) arrivent
+ * par des propriétés personnalisées `--gal-*` posées par le composant, jamais par une valeur écrite ici (lint-v2, CSP de production).
+ */
+
+.gal {
+  --gal-cell: calc(var(--ath-size-search) / 2);
+  display: grid;
+  gap: var(--ath-page-gap);
+  max-inline-size: calc(var(--ath-size-palette) * 2);
+  margin-inline: auto;
+  padding: var(--ath-page-padding-y) var(--ath-page-padding-x);
+}
+
+.gal__header {
+  display: grid;
+  gap: var(--ath-card-gap);
+}
+
+.gal__title {
+  margin: 0;
+  font-family: var(--ath-page-title-family);
+  font-size: var(--ath-page-title-size);
+  font-weight: var(--ath-page-title-weight);
+  letter-spacing: var(--ath-page-title-letter-spacing);
+  line-height: var(--ath-page-title-line-height);
+}
+
+.gal__intro,
+.gal__note,
+.gal__status {
+  margin: 0;
+  color: var(--ath-color-text-prose);
+}
+
+.gal__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-2xl);
+}
+
+.gal__choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xl);
+  margin: 0;
+  padding: var(--ath-gap-md) var(--ath-gap-xl);
+  background: var(--ath-card-bg);
+  border: var(--ath-size-border) solid var(--ath-color-border-field);
+  border-radius: var(--ath-radius-md);
+}
+
+.gal__legend {
+  padding-inline: var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.gal__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  min-block-size: var(--ath-size-control-md);
+}
+
+.gal__section {
+  display: grid;
+  gap: var(--ath-card-gap);
+  padding: var(--ath-card-padding);
+  background: var(--ath-card-bg);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+}
+
+.gal__section-title {
+  margin: 0;
+  font-family: var(--ath-text-section-title-family);
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-section-title-weight);
+  letter-spacing: var(--ath-text-section-title-letter-spacing);
+  line-height: var(--ath-text-section-title-line-height);
+}
+
+.gal__subtitle {
+  margin: 0;
+  font-family: var(--ath-text-block-label-family);
+  font-size: var(--ath-text-block-label-size);
+  font-weight: var(--ath-text-block-label-weight);
+  letter-spacing: var(--ath-text-block-label-letter-spacing);
+  line-height: var(--ath-text-block-label-line-height);
+  color: var(--ath-color-text-muted);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.gal__grid,
+.gal__list {
+  display: grid;
+  gap: var(--ath-gap-xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gal__grid {
+  grid-template-columns: repeat(auto-fill, minmax(var(--gal-cell), 1fr));
+}
+
+.gal__grid--wide {
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--gal-cell) * 1.5), 1fr));
+}
+
+.gal__swatch {
+  display: grid;
+  align-content: start;
+  gap: var(--ath-gap-xs);
+  min-inline-size: 0;
+}
+
+.gal__chip {
+  display: block;
+  block-size: var(--ath-size-row-rich);
+  background: var(--gal-sample);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+}
+
+.gal__chip--border {
+  background: var(--ath-card-bg);
+  border-color: var(--gal-sample);
+  border-width: var(--ath-size-focus-ring);
+}
+
+.gal__chip--radius {
+  background: var(--ath-color-bg-muted);
+  border-radius: var(--gal-radius);
+}
+
+.gal__chip--raised {
+  background: var(--ath-card-bg);
+  box-shadow: var(--gal-shadow);
+}
+
+.gal__label {
+  font-family: var(--ath-text-body-strong-family);
+  font-size: var(--ath-text-body-strong-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.gal__name,
+.gal__value {
+  overflow-wrap: anywhere;
+  font-family: var(--ath-text-mono-sm-family);
+  font-size: var(--ath-text-mono-sm-size);
+  font-weight: var(--ath-text-mono-sm-weight);
+  line-height: var(--ath-text-mono-sm-line-height);
+}
+
+.gal__name {
+  color: var(--ath-color-text-soft);
+}
+
+.gal__value {
+  color: var(--ath-color-text-muted);
+}
+
+.gal__text-row,
+.gal__type-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--ath-gap-xl);
+  padding-block: var(--ath-gap-sm);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.gal__text-sample {
+  color: var(--gal-sample);
+}
+
+.gal__action {
+  justify-self: start;
+  padding: var(--ath-gap-sm) var(--ath-button-padding-x);
+  border-radius: var(--ath-button-radius);
+  background: var(--ath-color-action-bg);
+  color: var(--ath-color-action-fg);
+  font-family: var(--ath-text-control-strong-family);
+  font-size: var(--ath-text-control-strong-size);
+  font-weight: var(--ath-text-control-strong-weight);
+}
+
+.gal__type-sample {
+  font-family: var(--gal-family);
+  font-size: var(--gal-size);
+  font-weight: var(--gal-weight);
+  letter-spacing: var(--gal-spacing);
+  line-height: var(--gal-leading);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  overflow-wrap: anywhere;
+}
+
+.gal__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  justify-self: start;
+  min-block-size: var(--ath-chip-height);
+  padding-inline: var(--ath-chip-padding-x);
+  background: var(--gal-bg);
+  color: var(--gal-fg);
+  border: var(--ath-size-border) solid var(--gal-border);
+  border-radius: var(--ath-chip-radius);
+  font-family: var(--ath-chip-text-family);
+  font-size: var(--ath-chip-text-size);
+  font-weight: var(--ath-chip-text-weight);
+}
+
+.gal__dot {
+  inline-size: var(--ath-size-dot-md);
+  block-size: var(--ath-size-dot-md);
+  border-radius: var(--ath-radius-full);
+  background: var(--gal-solid);
+}
+
+.gal__bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ath-gap-xl);
+}
+
+.gal__bar-row:has(.gal__label) {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.gal__bar {
+  display: block;
+  inline-size: min(var(--gal-size), 100%);
+  block-size: var(--ath-size-dot-md);
+  background: var(--ath-color-action-bg);
+  border-radius: var(--ath-radius-xs);
+}
+
+.gal__bar--shell {
+  background: var(--ath-color-bg-strong);
+}
+
+.gal__densities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--gal-cell), 1fr));
+  gap: var(--ath-gap-2xl);
+}
+
+.gal__table {
+  background: var(--ath-card-bg);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-lg);
+  overflow: hidden;
+  color: var(--ath-color-text-default);
+}
+
+.gal__table-head {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--ath-table-header-height);
+  padding-inline: var(--ath-table-cell-padding-x);
+  background: var(--ath-table-header-bg);
+  color: var(--ath-table-header-fg);
+  font-family: var(--ath-table-header-text-family);
+  font-size: var(--ath-table-header-text-size);
+  font-weight: var(--ath-table-header-text-weight);
+  letter-spacing: var(--ath-table-header-text-letter-spacing);
+}
+
+.gal__table-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ath-table-cell-gap);
+  min-block-size: var(--ath-table-row-height);
+  padding-inline: var(--ath-table-cell-padding-x);
+  border-block-start: var(--ath-size-border) solid var(--ath-table-row-border);
+  font-family: var(--ath-table-cell-text-family);
+  font-size: var(--ath-table-cell-text-size);
+  font-weight: var(--ath-table-cell-text-weight);
+  line-height: var(--ath-table-cell-text-line-height);
+}
+
+.gal__table-id {
+  color: var(--ath-table-id-fg);
+  font-family: var(--ath-table-id-text-family);
+  font-size: var(--ath-table-id-text-size);
+  font-weight: var(--ath-table-id-text-weight);
+}
+
+.gal__marking {
+  overflow: hidden;
+  background: var(--ath-color-bg-sunken);
+  border-radius: var(--ath-radius-lg);
+}
+
+.gal__marking-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--ath-marking-banner-height);
+  background: var(--ath-marking-banner-bg);
+  color: var(--ath-marking-banner-fg);
+  font-family: var(--ath-marking-banner-text-family);
+  font-size: var(--ath-marking-banner-text-size);
+  font-weight: var(--ath-marking-banner-text-weight);
+  letter-spacing: var(--ath-marking-banner-text-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.gal__marking-body {
+  margin: 0;
+  padding: var(--ath-card-padding);
+  color: var(--ath-color-text-prose);
+}
+
+.gal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xl);
+}

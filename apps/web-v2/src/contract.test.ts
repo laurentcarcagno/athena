@@ -477,6 +477,54 @@ describe('parcours.md : profils', () => {
   });
 });
 
+/** Rôles d'un profil : la ligne « Rôles » de sa section de `parcours.md`. */
+function profileRoles(profile: string): string[] {
+  const body = journeysText.split(/^## /m).find((part) => part.split('\n')[0]!.trim() === profile)!;
+  const line = /^- \*\*Rôles\*\* : (.+)$/m.exec(body)!;
+  return [...line[1]!.matchAll(/`athena-([a-z-]+)`/g)].map((m) => m[1]!);
+}
+
+/**
+ * Rôles que l'API laisse entrer à l'écran d'arrivée d'une tâche : ceux de la section de `urls.md` quand l'arrivée en nomme une,
+ * sinon l'union des rôles des opérations de l'inventaire dont une des lignes d'écran commence par cet écran.
+ */
+function arrivalRoles(arrival: string): Set<string> {
+  const screen = screenOf(arrival)!;
+  const section = arrival.slice(screen.length).replace(/^, /, '');
+  const found = new Set<string>();
+  if (section !== '') {
+    const entry = declared.get(`${screen}|${section}`);
+    if (entry) return new Set(entry.roles);
+    for (const row of inventoryRows)
+      for (const s of sectionsOf(row))
+        if (s.screen === screen && s.section === section) for (const r of row.roles) found.add(r);
+    return found;
+  }
+  for (const row of inventoryRows)
+    if (row.screen.split(' ; ').some((part) => screenOf(part) === screen))
+      for (const r of row.roles) found.add(r);
+  return found;
+}
+
+describe('parcours.md : rôles et écrans d’arrivée', () => {
+  it('mène chaque tâche à un écran que l’un des rôles du profil peut ouvrir', () => {
+    const problems: string[] = [];
+    for (const profile of PROFILES) {
+      const roles = profileRoles(profile);
+      expect(roles.length, `${profile} : rôles`).toBeGreaterThan(0);
+      for (const r of journeyOf(profile).rows) {
+        const allowed = arrivalRoles(r[4]!);
+        if (allowed.size === 0) problems.push(`${profile}, ${r[0]} : « ${r[4]} » sans rôle connu`);
+        else if (!roles.some((role) => allowed.has(role)))
+          problems.push(
+            `${profile}, ${r[0]} : « ${r[4]} » n’est ouvert qu’à ${[...allowed].join(', ')}`,
+          );
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
 describe('parcours.md : objectifs mesurables du § 5.2', () => {
   const objectives = table(journeys, ['Objectif', 'Mesure', 'Cible', 'Résultat', 'Détail']).rows;
   const reach = journeyOf('Atteindre un ticket');
@@ -558,17 +606,43 @@ describe('parcours.md : objectifs mesurables du § 5.2', () => {
         .filter((r) => r[2]!.startsWith('prompt'))
         .map((r) => unquote(r[0]!))
         .sort(),
-    ).toEqual(['N', 'E', 'C', 'L', 'T', 'A', 'M', 'J', 'K', 'X', 'G', '/', '?'].sort());
+    ).toEqual(['N', 'E', 'C', 'L', 'T', 'A', 'M', 'J', 'K', 'X', 'G', '/', '?', 'Ctrl+K'].sort());
     expect(rows.filter((r) => r[2] === 'ajoutée').map((r) => unquote(r[0]!))).toEqual(['H']);
-    for (const tb of journeys)
-      for (const r of tb.rows)
-        for (const step of r
-          .filter((c) => c.includes(' › ') || /^`[A-Z?/]`/.test(c))
-          .flatMap((c) => c.split(' › '))) {
-          const key = /^`([A-Z?/])`/.exec(step)?.[1];
-          if (key)
-            expect(keys, `touche ${key} employée sans être déclarée (${r[0]})`).toContain(key);
-        }
+  });
+
+  it('déclare toute touche citée, où qu’elle soit citée, et ne déclare aucune touche du système qui ne soit citée', () => {
+    const shortcuts = table(journeys, ['Touche', 'Action', 'Origine']).rows.map((r) =>
+      unquote(r[0]!),
+    );
+    const system = table(journeys, ['Touche', 'Action', 'Contexte']).rows.map((r) =>
+      unquote(r[0]!),
+    );
+    expect(new Set([...shortcuts, ...system]).size, 'touche déclarée deux fois').toBe(
+      shortcuts.length + system.length,
+    );
+    // Hors des deux tableaux de touches : le reste du fichier, tableaux de tâches et texte courant.
+    const body = journeysText.split(/^## Raccourcis$/m)[0]!;
+    const cited = new Set<string>();
+    for (const m of body.matchAll(/`([^`\n]+)`/g)) {
+      const span = m[1]!;
+      if (
+        /^athena-[a-z-]+$/.test(span) ||
+        /\.(md|ts)$/.test(span) ||
+        (span.startsWith('/') && span.length > 1)
+      )
+        continue;
+      if (span === '›' || span === '—') continue;
+      cited.add(span);
+    }
+    const declaredKeys = new Set([...shortcuts, ...system]);
+    expect(
+      [...cited].filter((k) => !declaredKeys.has(k)),
+      'touches citées sans être déclarées',
+    ).toEqual([]);
+    expect(
+      system.filter((k) => !cited.has(k)),
+      'touches du système déclarées sans être citées',
+    ).toEqual([]);
   });
 });
 

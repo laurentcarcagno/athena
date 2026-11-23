@@ -15,7 +15,7 @@ et `useStreamStatus`.
 | `messages`                                      | Messages produits par la logique (session expirée, trop de requêtes, erreur générique, noms des rôles), en français et en anglais, mêmes clés imposées par le type. |
 | `roles`                                         | Rôle principal affiché sous le nom.                                                                                                                                 |
 | `project-role`                                  | Responsable d'un projet (administrateur, ou chef de projet `manager` du projet), en cache par projet et par personne.                                               |
-| `features`                                      | Interrupteurs de fonctionnalité de l'organisation. Tant qu'ils sont inconnus, tout est actif.                                                                       |
+| `features`                                      | Interrupteurs de fonctionnalité de l'organisation (`useFeature`, `useFeatureState`). Tant qu'ils sont inconnus ou illisibles, rien n'est montré (règle 7).          |
 | `visibility`                                    | Visibilité conditionnelle des champs (même règle que `apps/api/src/core/field-visibility.ts`).                                                                      |
 | `protection`                                    | Niveau de protection de l'instance et marquage des exports CSV.                                                                                                     |
 | `event-stream`, `stream-hooks`, `ticket-events` | Flux temps réel unique de la fenêtre (voir ci-dessous).                                                                                                             |

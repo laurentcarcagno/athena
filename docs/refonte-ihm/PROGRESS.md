@@ -14,26 +14,56 @@ Gabarit d'entrée :
 
 ---
 
+## L08 : Application `apps/web-v2`
+- Fait :
+  - **application** : Vite 6.4.5, React 18.3.1, react-router-dom 7.18.5, `@athena/web-core`. `base` `/v2/` (`ATHENA_BASE`), `basename` du routeur tiré de `BASE_URL`, proxy `/auth` `/v1` `/healthz` vers `ATHENA_API`, `assetsInlineLimit: 0` (CSP), polices locales (`@athena/tokens-v2/fonts.css`), `tsconfig` qui inclut `vite.config.ts` et `vitest.config.ts`, entrées de `test` dans `turbo.json` (`docs/ui-v2/*.md`, `openapi.json`, realm Keycloak) ;
+  - **thèmes** (`src/preferences/`, `public/theme-boot.js`) : préférences du compte, thème par défaut et thèmes autorisés de l'organisation, mode système suivi en direct, densité, dernier réglage gardé dans `localStorage`, aucun flash (script de démarrage comparé à `model.ts` par `boot.test.ts`), changement sans rechargement ;
+  - **langues** : `fr.ts` et `en.ts`, parité imposée par le type `Dictionary` ; tests de vocabulaire (ADR-0003) et de texte en dur ;
+  - **session** : `SessionGate` (renvoi vers `/auth/login?returnTo=` avec le préfixe, panne, 429 avec « Réessayer »), `leaveTo` isolé pour les tests, écran de démarrage provisoire ;
+  - **galerie** `/_galerie` (développement seulement, absente de `dist`), `scripts/check-dist.mjs` (CSP) branché sur `build`, `scripts/captures.mjs` : 8 captures dans `docs/refonte-ihm/captures/L08/` (encre et encre-contraste, clair et sombre, 1440 et 390), lues, fidèles aux jetons, aucune requête externe ni erreur de console ;
+  - **remarques de revue traitées** : garde d'import de `apps/web-v2` (`guard.test.ts`) ; `useFeature` pendant le chargement (règle 7 : inactif tant que la liste est inconnue ou illisible, `useFeatureState` et état d'erreur, `packages/web-core/src/features.ts` et son test, D-15) ; cibles de 44 px (`base.css`, `base.css.test.ts`) ; `contract.test.ts` : rôles de chaque profil comparés à l'écran d'arrivée de chaque tâche, toute touche citée déclarée (`Ctrl+K` ajouté aux raccourcis, nouveau tableau « Touches du système » dans `parcours.md`) ; correction hors paquet de `lint-v2` (`no-primitive-read` refusait `import '@athena/tokens-v2/tokens.css'`) et son test ;
+  - tests ajoutés : `guard`, `router`, `SessionGate` (7, dont anonyme, panne, 429 et galerie sans session), `base.css`, `contract` (+2), `features` (8 au lieu de 5) ; D-15 dans `decisions.md` ; `README.md` du paquet ;
+  - `turbo run build lint typecheck test` sur `@athena/tokens-v2`, `@athena/web-core` et `@athena/web-v2` : 12 tâches sur 12 vertes (web-v2 : 113 tests, web-core : 129). Mutations contrôlées, chacune fait échouer un test : import `@athena/ui` dans `Start.tsx`, redirection anonyme sans l'adresse de retour, bloc `pointer: coarse` retiré, densité par défaut de `theme-boot.js`, mot interdit dans `fr.ts`, texte en dur dans `Start.tsx`, `useFeature` actif pendant le chargement, `Ctrl+K` non déclaré, touche `Échap` citée, rôle du profil Finance changé, touche du système retirée.
+- Écarts au plan :
+  - « 3 thèmes » (critère de la galerie) : C10 et Q5 n'en fixent que deux familles, `encre` et `encre-contraste`, chacune en clair et sombre. La galerie et les captures couvrent ces deux familles dans les deux modes (4 contextes) ; un troisième thème n'est prévu par aucun lot. À confirmer par l'utilisateur ;
+  - `comfortable` lu comme `normal` (C10) ; vocabulaire et galerie : les textes de la galerie sont hors du dictionnaire de production (`gallery/messages.ts`) ;
+  - Vitest ne reprend pas la `base` de Vite : `src/test-setup.ts` pose `BASE_URL` à `/v2/`.
+- Décisions : D-15.
+- Points à vérifier :
+  - non faisables sans infra de développement, renvoyés : confirmation par e2e des valeurs de `:vue` de la v1 (D-04), comptes réels pour B-04 (finance seul) et B-05 (directeur), `pm` sans `team-member` (L09 et L12) ;
+  - `setWriteActivity` non branché (pas d'indicateur de travail avant la coque, L12) ; favicon absent (le logo vient en L10) ; `prefers-contrast: more` non lu (hors plan) ;
+  - la coque (L12) doit lire `useFeatureState` : rail en attente pendant le chargement, erreur avec « Réessayer », route de module qui attend avant d'afficher « introuvable » ;
+  - le test `lint-v2` de `tokens-v2` (« code de la v2 conforme ») est vert depuis la correction de la galerie ;
+  - `check-external-urls` ne couvre pas encore `apps/web-v2` ni `packages/web-core` (L09).
+- Pièges rencontrés :
+  - `style` : lint-v2 exige un objet littéral de propriétés `--x` (`style={{ '--x': … } as CSSProperties}`), pas `style={vars({…})}` ;
+  - Vite remplace mal `%BASE_URL%` pour un script classique : `index.html` référence `/theme-boot.js`, Vite ajoute le préfixe ;
+  - les polices en `data:` (seuil d'inlining) violeraient `font-src 'self'` : `assetsInlineLimit: 0` ;
+  - le dictionnaire de la galerie dans le paquet principal l'aurait embarquée en production ;
+  - jsdom remplace `URL` (lire un fichier avec `import.meta.dirname`) et ne laisse pas simuler `location.assign` (d'où `leaveTo`) ;
+  - dans l'outil Bash, un heredoc contenant des apostrophes casse : écrire ces fichiers avec l'outil Write.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## Remarques reportées
 - Pour L09 (revue correction L07) : mesurer en e2e le délai de `resync` après reconnexion sur flux calme (25 à 28 s) ; si gênant, confirmation côté client après un court délai sans `error`, ou battement à l'ouverture côté API (`besoins-api.md`).
-- Pour L08 (revue L07) : `apps/web-v2/turbo.json` — déclarer en entrées de `test` les fichiers lus par `contract.test.ts` et `inventory.test.ts` (`docs/ui-v2/*.md`, `docs/api/openapi.json`) ; décider si `useFeature` masque l'entrée pendant le chargement (règle 7 du plan) et le noter dans `decisions.md` ; garde d'import propre à `apps/web-v2`.
+- ~~Pour L08 (revue L07)~~ traité en L08 : `apps/web-v2/turbo.json` — déclarer en entrées de `test` les fichiers lus par `contract.test.ts` et `inventory.test.ts` (`docs/ui-v2/*.md`, `docs/api/openapi.json`) ; décider si `useFeature` masque l'entrée pendant le chargement (règle 7 du plan) et le noter dans `decisions.md` ; garde d'import propre à `apps/web-v2`.
 - Pour L10 (revue L07) : garde d'import propre à `packages/ui-v2`.
 - Pour L18 (orchestrateur) : rôle `finance` seul (B-04) refusé sur le flux SSE : la cloche ne s'abonne pas pour ce rôle.
 - Pour L10 (revue L06) : `packages/ui-v2` déclare `@athena/tokens-v2` et ses entrées de hash dans un `turbo.json` de paquet ; le contrôle des densités doit aussi comparer les couleurs absentes de la première densité.
 - ~~Pour L06 (revue L05)~~ traité en L06 : garder la paire `border.field` sur `bg-hover` en sombre (3,04:1) dans le contrôle ; unifier l'écriture des fichiers de jetons (`surfaces.json` reformaté, `controls.json` compact).
-- Pour L08 (revue L05) : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
+- ~~Pour L08 (revue L05)~~ traité en L08 : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
 - Pour L16 (revue L05) : faire valider par l'utilisateur la casse des étiquettes (`font.transform.label` = `uppercase`), les demi-pas d'espacement 2/6/10/14/18, les fusions de valeurs et `text.subtle`, et les 7 teintes de statut dérivées.
-- Pour L08 (revue correction L04) : `contract.test.ts` — vérifier que les rôles de chaque profil recoupent ceux de la section d'arrivée de chaque tâche (`urls.md`) ; déclarer `Ctrl+K` dans le tableau « Raccourcis » et contrôler toutes les touches citées, pas seulement en début d'étape.
+- ~~Pour L08 (revue correction L04)~~ traité en L08 : `contract.test.ts` — vérifier que les rôles de chaque profil recoupent ceux de la section d'arrivée de chaque tâche (`urls.md`) ; déclarer `Ctrl+K` dans le tableau « Raccourcis » et contrôler toutes les touches citées, pas seulement en début d'étape.
 - Pour L20 (revue correction L04) : WCAG 2.1.4 — 13 raccourcis d'une seule touche : les rendre désactivables ou remappables dans les préférences, et inactifs quand le focus est dans un champ de saisie.
 - Écart au plan accepté par l'utilisateur : 8 profils au lieu de 6 (D-09).
 - ~~Revue L04 (non bloquant)~~ traité dans le commit de correction de L04 : `?tab=` étendu à Rapports, Avancement et Portefeuille ; écrans « Aide », « Fiche projet imprimable » et « Page introuvable » dans `screens.ts`, colonne Écran des routes testée ; objectifs 1, 3 et 4 remesurés (voir l'entrée « L04, correction ») ; regex d'adresse sans accents, rôles du rail global comparés à l'inventaire, entrée Paramètres sans module ; `ROLE_ORDER` défini une seule fois, `inventory.test.ts` conforme à Prettier ; Administration réservée à `athena-admin` (D-10).
 - ~~Pour L04 (revue L03)~~ traité en L04 : (1) compléter les trous de rôles `pm` (`Integrations_listRules`, `ProjectTemplate_status`, `Core_listProjects`, `ProjectOverview_overviewOf/modules/activity`, notifications, favoris ; `finance` seul ; préférences `director`) et les inscrire dans `besoins-api.md` ; (2) archivage des notifications absent de l'API : corriger la ligne `Notify_list` et l'inscrire dans `besoins-api.md` ; (3) compléter la liste des sections du Portefeuille dans « Lecture » ; (4) citer tous les écrans lecteurs de `Lifecycle_config` ; (5) réécrire D-03 sans `PENDING`, et ajouter au test le contrôle des sections par écran une fois `parcours.md`/`urls.md` fixés.
 - Pour L39 (revue L04, rattachée par la revue de L06) : boîte de réception sans archivage ni pagination au-delà de 200 (B-06) : afficher le plafond, ne pas proposer « Archiver ».
-- Pour L08 (revue L04) : confirmer par les e2e les valeurs de `:vue` que la v1 acceptait (D-04), la route index de `/p/:p` et le comportement de l'accueil ; vérifier sur les comptes réels les trous du rôle finance seul (B-04) et du directeur (B-05) avant de filtrer le rail ; le chef de projet n'est plus concerné (D-06).
+- Pour L09 et L12 (revue L04, renvoyé par L08, pas d'infra) : confirmer par les e2e les valeurs de `:vue` que la v1 acceptait (D-04), la route index de `/p/:p` et le comportement de l'accueil ; vérifier sur les comptes réels les trous du rôle finance seul (B-04) et du directeur (B-05) avant de filtrer le rail ; le chef de projet n'est plus concerné (D-06).
 - Pour L10 et L12 (revue L04) : sections nommées par des noms de travail (`urls.md`) ; Paramètres du projet (15 sections), Administration (17) et Portefeuille (16) dépassent six entrées : prévoir une navigation de section verticale groupée, pas des onglets. Équipes vit désormais dans Capacité (D-10).
 - ~~Pour L03 (revue L02)~~ traité en L03 : `inventory.test.ts` — exiger que tout rôle de `x-athena-roles` soit dans `ROLE_ORDER` ; figer le nombre d'opérations en attente (ou corriger D-03) ; supprimer le test redondant et remplacer `screen.length > 10` par un contrôle de préfixe du glossaire.
 - ~~Pour L04 (revue L02)~~ traité en L04 : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
-- Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
+- Pour L09 et L12 (revue L02, renvoyé par L08) : (`vitest.config.ts` dans le tsconfig : fait en L08) vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
 
 ## L07, correction : revue L07
