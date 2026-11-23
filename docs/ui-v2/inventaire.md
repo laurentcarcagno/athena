@@ -4,9 +4,9 @@ Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’éc
 
 ## Lecture
 
-- **Écran ou action** : le nom suit le glossaire (Ticket, Tracker, Backlog, Board, Sprint, Version, Planning, Rapports, Documents, Paramètres du projet, Administration). Les écrans « Paramètres du projet », « Paramètres du tracker », « Rapports », « Administration », « Portefeuille », « Profil », « Finances » et « Planning » sont suivis de leur section, déclarée avec son adresse dans `urls.md` (section « Sections des écrans ») : le test `contract.test.ts` refuse une section absente de ce fichier.
-- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Jalons, Gates, Risques, Actions, Alertes, Décisions, Instantanés, Revues, Dépendances, Objectifs, Scoring, Scénarios, Valeur acquise et Demandes, et Journal d’usage sur la page Portefeuilles), Charge (`/charge`), Capacité (`/capacite`), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
-- **Rôles** : rôles Keycloak autorisés, calculés d’après `x-athena-roles` de l’OpenAPI et la règle du garde d’authentification (les trous qui en résultent pour le chef de projet, le rôle finance seul et le directeur sont décrits en B-03, B-04 et B-05 de `besoins-api.md`) : un rôle qualité, manager ou PMO a aussi les droits d’un membre d’équipe, et le directeur ceux d’un membre d’équipe en lecture seule (GET). `tous` désigne les huit rôles. `public` : appel sans session (webhook, authentification). Abréviations : `admin`, `pm`, `pmo`, `director`, `manager`, `qa`, `finance`, `team-member` (préfixe `athena-` omis).
+- **Écran ou action** : le nom suit le glossaire (Ticket, Tracker, Backlog, Board, Sprint, Version, Planning, Rapports, Documents, Paramètres du projet, Administration). Les écrans « Paramètres du projet », « Paramètres du tracker », « Rapports », « Administration », « Portefeuille », « Profil », « Finances », « Capacité » et « Planning » sont suivis de leur section, déclarée avec son adresse dans `urls.md` (section « Sections des écrans ») : le test `contract.test.ts` refuse une section absente de ce fichier.
+- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Jalons, Gates, Risques, Actions, Alertes, Décisions, Instantanés, Revues, Dépendances, Objectifs, Scoring, Scénarios, Valeur acquise et Demandes, et Journal d’usage sur la page Portefeuilles), Charge (`/charge`), Capacité (`/capacite`, avec sa section Équipes), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
+- **Rôles** : rôles Keycloak autorisés, calculés d’après `x-athena-roles` de l’OpenAPI et la règle du garde d’authentification (hypothèse de déploiement B-03 : un chef de projet a toujours aussi `athena-team-member`, donc les mêmes droits de membre d’équipe, ce que le test applique ; les trous du rôle finance seul et du directeur sont en B-04 et B-05 de `besoins-api.md`) : un rôle qualité, manager ou PMO a aussi les droits d’un membre d’équipe, et le directeur ceux d’un membre d’équipe en lecture seule (GET). `tous` désigne les huit rôles. `public` : appel sans session (webhook, authentification). Abréviations : `admin`, `pm`, `pmo`, `director`, `manager`, `qa`, `finance`, `team-member` (préfixe `athena-` omis).
 - **Droit projet** : droit complémentaire contrôlé dans le service. `responsable du projet` : rôle `manager` dans le projet (hors administrateur). `administrateur du tracker` : administrateur délégué du tracker, responsable du projet ou administrateur. `—` : aucun. Ni le module actif ni le marquage ne figurent ici : ils filtrent l’écran, pas l’opération.
 - **Implémenté** : `non` jusqu’à ce qu’un lot d’écran livre la fonction avec ses tests ; ce lot passe alors la cellule à `oui`.
 - Une opération n’a qu’une place. Quand elle apparaît à plusieurs endroits (par exemple l’acquittement d’un lien suspect), la ligne les cite tous.
@@ -48,24 +48,24 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Core_createArtifact` | `POST /v1/projects/{project}/trackers/{tracker}/artifacts` | Création contextuelle (bouton Créer, touche N) : dialogue Nouveau ticket, on reste sur la page | admin, pmo, manager, qa, team-member | — | non |
-| `Core_getArtifact` | `GET /v1/projects/{project}/artifacts/{key}` | Fiche ticket (panneau de détail et page) : en-tête, champs par sections | admin, pmo, director, manager, qa, team-member | — | non |
-| `Core_updateArtifact` | `PATCH /v1/projects/{project}/artifacts/{key}` | Fiche ticket, modification en place (version attendue, conflit signalé) ; liste dense, cellule éditable | admin, pmo, manager, qa, team-member | — | non |
-| `Core_transition` | `POST /v1/projects/{project}/artifacts/{key}/transitions` | Fiche ticket, transitions visibles dans l’en-tête (T) ; palette : « passer SAT1-REQ-0042 à… » | admin, pmo, manager, qa, team-member | — | non |
-| `Core_addComment` | `POST /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : commenter (C), mentionner | admin, pmo, manager, qa, team-member | — | non |
-| `Core_comments` | `GET /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : fil des commentaires | admin, pmo, director, manager, qa, team-member | — | non |
-| `Core_history` | `GET /v1/projects/{project}/artifacts/{key}/history` | Fiche ticket, onglet Historique : versions Git et diff | admin, pmo, director, manager, qa, team-member | — | non |
-| `Core_restore` | `POST /v1/projects/{project}/artifacts/{key}/restore` | Fiche ticket, onglet Historique : restaurer une version (aperçu, puis toast Annuler) | admin, pmo, manager, qa, team-member | — | non |
-| `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette | admin, pmo, manager, qa, team-member | — | non |
-| `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects | admin, pmo, director, manager, qa, team-member | — | non |
-| `Core_removeLink` | `DELETE /v1/projects/{project}/links/{id}` | Fiche ticket, onglet Liens : Retirer un lien | admin, pmo, manager, qa, team-member | — | non |
-| `Core_clearSuspect` | `POST /v1/projects/{project}/links/{id}/clear-suspect` | Fiche ticket, onglet Liens ; Rapports, Traçabilité : acquitter un lien suspect | admin, pmo, manager, qa, team-member | — | non |
-| `Attachment_upload` | `POST /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : Ajouter un fichier (glisser ou sélecteur) | admin, pmo, manager, qa, team-member | — | non |
-| `Attachment_list` | `GET /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : liste | admin, pmo, director, manager, qa, team-member | — | non |
-| `Attachment_download` | `GET /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : télécharger (bandeau de marquage appliqué) | admin, pmo, director, manager, qa, team-member | — | non |
-| `Attachment_remove` | `DELETE /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : Supprimer (confirmation) | admin, pmo, manager, qa, team-member | — | non |
+| `Core_createArtifact` | `POST /v1/projects/{project}/trackers/{tracker}/artifacts` | Création contextuelle (bouton Créer, touche N) : dialogue Nouveau ticket, on reste sur la page | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_getArtifact` | `GET /v1/projects/{project}/artifacts/{key}` | Fiche ticket (panneau de détail et page) : en-tête, champs par sections | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_updateArtifact` | `PATCH /v1/projects/{project}/artifacts/{key}` | Fiche ticket, modification en place (version attendue, conflit signalé) ; liste dense, cellule éditable | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_transition` | `POST /v1/projects/{project}/artifacts/{key}/transitions` | Fiche ticket, transitions visibles dans l’en-tête (T) ; palette : « passer SAT1-REQ-0042 à… » | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_addComment` | `POST /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : commenter (C), mentionner | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_comments` | `GET /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : fil des commentaires | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_history` | `GET /v1/projects/{project}/artifacts/{key}/history` | Fiche ticket, onglet Historique : versions Git et diff | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_restore` | `POST /v1/projects/{project}/artifacts/{key}/restore` | Fiche ticket, onglet Historique : restaurer une version (aperçu, puis toast Annuler) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_removeLink` | `DELETE /v1/projects/{project}/links/{id}` | Fiche ticket, onglet Liens : Retirer un lien | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_clearSuspect` | `POST /v1/projects/{project}/links/{id}/clear-suspect` | Fiche ticket, onglet Liens ; Rapports, Traçabilité : acquitter un lien suspect | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Attachment_upload` | `POST /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : Ajouter un fichier (glisser ou sélecteur) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Attachment_list` | `GET /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Attachment_download` | `GET /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : télécharger (bandeau de marquage appliqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Attachment_remove` | `DELETE /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : Supprimer (confirmation) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `ItemApproval_state` | `GET /v1/projects/{project}/artifacts/{key}/approval` | Fiche ticket, onglet Approbation : état, approbateurs et décisions | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `ItemApproval_decide` | `POST /v1/projects/{project}/artifacts/{key}/approval/decision` | Fiche ticket, onglet Approbation : approuver ou refuser ; Mon travail, carte À approuver | admin, pmo, manager, qa, team-member | — | non |
+| `ItemApproval_decide` | `POST /v1/projects/{project}/artifacts/{key}/approval/decision` | Fiche ticket, onglet Approbation : approuver ou refuser ; Mon travail, carte À approuver | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Worklog_add` | `POST /v1/projects/{p}/artifacts/{key}/worklog` | Fiche ticket, onglet Temps : saisir ; chronomètre de la barre haute ; feuille de temps de Mon travail | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Worklog_forTicket` | `GET /v1/projects/{p}/artifacts/{key}/worklog` | Fiche ticket, onglet Temps : temps passé par personne | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Worklog_remove` | `DELETE /v1/projects/{p}/worklog/{id}` | Fiche ticket, onglet Temps ; feuille de temps : Supprimer une saisie | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -76,8 +76,8 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Core_listTrackers` | `GET /v1/projects/{project}/trackers` | Rail du projet (trackers par groupe), page Trackers, sélecteur du fil d’Ariane, cible de création | admin, pmo, director, manager, qa, team-member | — | non |
-| `Core_getTracker` | `GET /v1/projects/{project}/trackers/{tracker}` | Vues du tracker (liste dense, board, arbre) : définition des champs, statuts et transitions | admin, pmo, director, manager, qa, team-member | — | non |
+| `Core_listTrackers` | `GET /v1/projects/{project}/trackers` | Rail du projet (trackers par groupe), page Trackers, sélecteur du fil d’Ariane, cible de création | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_getTracker` | `GET /v1/projects/{project}/trackers/{tracker}` | Vues du tracker (liste dense, board, arbre) : définition des champs, statuts et transitions | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_createTracker` | `POST /v1/projects/{project}/trackers` | Paramètres du projet, Trackers : Créer un tracker (depuis un type ou un gabarit) | admin, pm | responsable du projet | non |
 | `Core_setLayout` | `PATCH /v1/projects/{project}/trackers/{tracker}/layout` | Paramètres du tracker, Disposition de la fiche | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_setType` | `PATCH /v1/projects/{project}/trackers/{tracker}/type` | Paramètres du tracker, Général : type de tracker | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
@@ -89,13 +89,13 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 | `Core_addStatus` | `POST /v1/projects/{project}/trackers/{tracker}/statuses` | Paramètres du tracker, Statuts : Créer un statut, choisir sa teinte (12) | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_patchStatus` | `PATCH /v1/projects/{project}/trackers/{tracker}/statuses/{status}` | Paramètres du tracker, Statuts : renommer, changer de catégorie ou de teinte | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_addTransition` | `POST /v1/projects/{project}/trackers/{tracker}/transitions` | Paramètres du tracker, Workflow : Créer une transition (conditions, validateurs) | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
-| `Core_trackerAdmins` | `GET /v1/projects/{project}/trackers/{tracker}/admins` | Paramètres du tracker, Administrateurs : liste | admin, pmo, director, manager, qa, team-member | — | non |
+| `Core_trackerAdmins` | `GET /v1/projects/{project}/trackers/{tracker}/admins` | Paramètres du tracker, Administrateurs : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_grantTrackerAdmin` | `PUT /v1/projects/{project}/trackers/{tracker}/admins/{subject}` | Paramètres du tracker, Administrateurs : Ajouter un administrateur délégué | admin, pm | responsable du projet | non |
 | `Core_revokeTrackerAdmin` | `DELETE /v1/projects/{project}/trackers/{tracker}/admins/{subject}` | Paramètres du tracker, Administrateurs : Retirer un administrateur délégué | admin, pm | responsable du projet | non |
 | `ItemApproval_flow` | `GET /v1/projects/{project}/trackers/{tracker}/approval-flow` | Paramètres du tracker, Approbation : circuit en lecture | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ItemApproval_setFlow` | `PUT /v1/projects/{project}/trackers/{tracker}/approval-flow` | Paramètres du tracker, Approbation : définir le circuit | admin, pm | — | non |
-| `Tree_children` | `GET /v1/projects/{project}/trackers/{tracker}/tree` | Vue Arbre du tracker : enfants d’un nœud, chargés au déploiement | admin, pmo, director, manager, qa, team-member | — | non |
-| `TrackerType_list` | `GET /v1/tracker-types` | Administration, Types de tracker : liste ; sélecteur de type à la création | admin, pmo, director, manager, qa, team-member | — | non |
+| `Tree_children` | `GET /v1/projects/{project}/trackers/{tracker}/tree` | Vue Arbre du tracker : enfants d’un nœud, chargés au déploiement | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `TrackerType_list` | `GET /v1/tracker-types` | Administration, Types de tracker : liste ; sélecteur de type à la création | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `TrackerType_create` | `POST /v1/tracker-types` | Administration, Types de tracker : Créer | admin | — | non |
 | `TrackerType_update` | `PUT /v1/tracker-types/{key}` | Administration, Types de tracker : modifier | admin | — | non |
 | `TrackerType_remove` | `DELETE /v1/tracker-types/{key}` | Administration, Types de tracker : Supprimer (confirmation) | admin | — | non |
@@ -103,10 +103,10 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 | `TrackerTemplate_create` | `POST /v1/tracker-templates` | Administration, Gabarits de tracker : Créer | admin | — | non |
 | `TrackerTemplate_update` | `PUT /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : modifier | admin | — | non |
 | `TrackerTemplate_remove` | `DELETE /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : Supprimer (confirmation) | admin | — | non |
-| `SharedField_listOrg` | `GET /v1/shared-fields` | Administration, Champs partagés : liste ; sélecteur dans Paramètres du tracker, Champs | admin, pmo, director, manager, qa, team-member | — | non |
+| `SharedField_listOrg` | `GET /v1/shared-fields` | Administration, Champs partagés : liste ; sélecteur dans Paramètres du tracker, Champs | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SharedField_putOrg` | `PUT /v1/shared-fields/{key}` | Administration, Champs partagés : Créer ou modifier un champ d’organisation | admin | — | non |
 | `SharedField_deleteOrg` | `DELETE /v1/shared-fields/{key}` | Administration, Champs partagés : Supprimer (confirmation) | admin | — | non |
-| `SharedField_listProject` | `GET /v1/projects/{project}/shared-fields` | Paramètres du projet, Champs partagés : liste | admin, pmo, director, manager, qa, team-member | — | non |
+| `SharedField_listProject` | `GET /v1/projects/{project}/shared-fields` | Paramètres du projet, Champs partagés : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SharedField_putProject` | `PUT /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés : Créer ou modifier un champ de projet | admin, pm | responsable du projet | non |
 | `SharedField_deleteProject` | `DELETE /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés : Supprimer (confirmation) | admin, pm | responsable du projet | non |
 
@@ -116,16 +116,16 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits ; palette Ctrl K | admin, pmo, director, manager, qa, team-member | — | non |
-| `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes | admin, pmo, director, manager, qa, team-member | — | non |
-| `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées d’organisation (barre de vues) | admin, pmo, director, manager, qa, team-member | — | non |
-| `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche | admin, pmo, manager, qa, team-member | — | non |
-| `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée | admin, pmo, manager, qa, team-member | — | non |
-| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée) ; listes et vues de trackers ; auto-complétion ATQL | admin, pmo, director, manager, qa, team-member | — | non |
-| `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pmo, director, manager, qa, team-member | — | non |
-| `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pmo, manager, qa, team-member | — | non |
-| `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pmo, manager, qa, team-member | — | non |
-| `SavedFilter_remove` | `DELETE /v1/projects/{project}/filters/{id}` | Barre de vues du projet : Supprimer un filtre enregistré | admin, pmo, manager, qa, team-member | — | non |
+| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits ; palette Ctrl K | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées d’organisation (barre de vues) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée) ; listes et vues de trackers ; auto-complétion ATQL | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pm, pmo, manager, qa, team-member | — | non |
+| `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pm, pmo, manager, qa, team-member | — | non |
+| `SavedFilter_remove` | `DELETE /v1/projects/{project}/filters/{id}` | Barre de vues du projet : Supprimer un filtre enregistré | admin, pm, pmo, manager, qa, team-member | — | non |
 
 ## Agile
 
@@ -133,34 +133,34 @@ Source : tag Agile ; Integrations (notes de version).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Agile_backlog` | `GET /v1/projects/{project}/backlog` | Backlog : tickets ordonnés | admin, pmo, director, manager, qa, team-member | — | non |
+| `Agile_backlog` | `GET /v1/projects/{project}/backlog` | Backlog : tickets ordonnés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_rankBacklog` | `POST /v1/projects/{project}/backlog/rank` | Backlog : réordonner (glisser ou clavier) | admin, pm | responsable du projet | non |
-| `Agile_sprintList` | `GET /v1/projects/{project}/sprints` | Backlog, volet Sprints ; sélecteur de sprint | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_sprint` | `GET /v1/projects/{project}/sprints/{id}` | Page du sprint : contenu et dates | admin, pmo, director, manager, qa, team-member | — | non |
+| `Agile_sprintList` | `GET /v1/projects/{project}/sprints` | Backlog, volet Sprints ; sélecteur de sprint | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_sprint` | `GET /v1/projects/{project}/sprints/{id}` | Page du sprint : contenu et dates | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_createSprint` | `POST /v1/projects/{project}/sprints` | Backlog : Créer un sprint | admin, pm | responsable du projet | non |
 | `Agile_start` | `POST /v1/projects/{project}/sprints/{id}/start` | Page du sprint : Démarrer | admin, pm | responsable du projet | non |
 | `Agile_close` | `POST /v1/projects/{project}/sprints/{id}/close` | Page du sprint : Clôturer, avec report des tickets non terminés | admin, pm | responsable du projet | non |
-| `Agile_addItem` | `POST /v1/projects/{project}/sprints/{id}/items` | Backlog : Ajouter un ticket à un sprint (glisser ou menu) | admin, pmo, manager, qa, team-member | — | non |
+| `Agile_addItem` | `POST /v1/projects/{project}/sprints/{id}/items` | Backlog : Ajouter un ticket à un sprint (glisser ou menu) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Agile_removeItem` | `DELETE /v1/projects/{project}/sprints/{id}/items/{key}` | Backlog, page du sprint : Retirer un ticket du sprint | admin, pm | responsable du projet | non |
-| `Agile_burndown` | `GET /v1/projects/{project}/sprints/{id}/burndown` | Page du sprint : burndown | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_itemSprint` | `GET /v1/projects/{project}/artifacts/{key}/sprint` | Fiche ticket : champ Sprint | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_boardList` | `GET /v1/projects/{project}/boards` | Board : sélecteur de boards du projet | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_board` | `GET /v1/projects/{project}/boards/{board}` | Board : colonnes et cartes | admin, pmo, director, manager, qa, team-member | — | non |
+| `Agile_burndown` | `GET /v1/projects/{project}/sprints/{id}/burndown` | Page du sprint : burndown | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_itemSprint` | `GET /v1/projects/{project}/artifacts/{key}/sprint` | Fiche ticket : champ Sprint | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_boardList` | `GET /v1/projects/{project}/boards` | Board : sélecteur de boards du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_board` | `GET /v1/projects/{project}/boards/{board}` | Board : colonnes et cartes | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_createBoard` | `POST /v1/projects/{project}/boards` | Paramètres du projet, Boards : Créer un board | admin, pm | responsable du projet | non |
-| `Agile_move` | `POST /v1/projects/{project}/boards/{board}/cards/{key}/move` | Board : déplacer une carte = transition (glisser ou clavier) | admin, pmo, manager, qa, team-member | — | non |
-| `Agile_velocity` | `GET /v1/projects/{project}/velocity` | Rapports, Avancement : vélocité | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_flow` | `GET /v1/projects/{project}/flow` | Rapports, Avancement : flux cumulé | admin, pmo, director, manager, qa, team-member | — | non |
+| `Agile_move` | `POST /v1/projects/{project}/boards/{board}/cards/{key}/move` | Board : déplacer une carte = transition (glisser ou clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Agile_velocity` | `GET /v1/projects/{project}/velocity` | Rapports, Avancement : vélocité | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_flow` | `GET /v1/projects/{project}/flow` | Rapports, Avancement : flux cumulé | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_kpis` | `GET /v1/projects/{project}/kpis` | Rapports, Avancement : indicateurs | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_codeQuality` | `GET /v1/projects/{project}/quality` | Rapports, Livraison : qualité du code | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_pipelineRuns` | `GET /v1/projects/{project}/pipelines` | Rapports, Livraison : pipelines | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_dashboard` | `GET /v1/projects/{project}/dashboard` | Vue d’ensemble du projet : cartes d’avancement | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_roadmap` | `GET /v1/projects/{project}/roadmap` | Planning, onglet Versions : roadmap du projet | admin, pmo, director, manager, qa, team-member | — | non |
+| `Agile_dashboard` | `GET /v1/projects/{project}/dashboard` | Vue d’ensemble du projet : cartes d’avancement | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_roadmap` | `GET /v1/projects/{project}/roadmap` | Planning, onglet Versions : roadmap du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_createRelease` | `POST /v1/projects/{project}/releases` | Versions : Créer une version | admin, pm | responsable du projet | non |
-| `Agile_releaseItems` | `GET /v1/projects/{project}/releases/{id}/items` | Versions : contenu d’une version | admin, pmo, director, manager, qa, team-member | — | non |
-| `Agile_assignRelease` | `POST /v1/projects/{project}/releases/{id}/items` | Versions ; fiche ticket : Ajouter un ticket à une version | admin, pmo, manager, qa, team-member | — | non |
+| `Agile_releaseItems` | `GET /v1/projects/{project}/releases/{id}/items` | Versions : contenu d’une version | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_assignRelease` | `POST /v1/projects/{project}/releases/{id}/items` | Versions ; fiche ticket : Ajouter un ticket à une version | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Agile_unassignRelease` | `DELETE /v1/projects/{project}/releases/{id}/items/{key}` | Versions : Retirer un ticket d’une version | admin, pm | responsable du projet | non |
 | `Agile_publishRelease` | `POST /v1/projects/{project}/releases/{id}/publish` | Versions : Publier (aperçu, puis toast Annuler) | admin, pm | responsable du projet | non |
-| `Integrations_releaseNotes` | `GET /v1/projects/{project}/releases/{id}/notes` | Versions : notes de version (aperçu et export) | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_releaseNotes` | `GET /v1/projects/{project}/releases/{id}/notes` | Versions : notes de version (aperçu et export) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 
 ## Planning
 
@@ -180,20 +180,20 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité : score de couverture et jauges de règles ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pmo, director, manager, qa, team-member | — | non |
-| `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste | admin, pmo, director, manager, qa, team-member | — | non |
+| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité : score de couverture et jauges de règles ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Coverage_createOrg` | `POST /v1/coverage-rules` | Administration, Règles de couverture : Créer | admin | — | non |
 | `Coverage_updateOrg` | `PUT /v1/coverage-rules/{key}` | Administration, Règles de couverture : modifier | admin | — | non |
 | `Coverage_removeOrg` | `DELETE /v1/coverage-rules/{key}` | Administration, Règles de couverture : Supprimer (confirmation) | admin | — | non |
 | `Coverage_createProject` | `POST /v1/projects/{project}/coverage-rules` | Paramètres du projet, Règles de couverture : Créer | admin | — | non |
 | `Coverage_updateProject` | `PUT /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : modifier | admin | — | non |
 | `Coverage_removeProject` | `DELETE /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : Supprimer (confirmation) | admin | — | non |
-| `Matrix_get` | `GET /v1/projects/{project}/matrix` | Rapports, Traçabilité : matrice entre deux trackers | admin, pmo, director, manager, qa, team-member | — | non |
-| `LinkType_list` | `GET /v1/link-types` | Administration, Types de lien : liste | admin, pmo, director, manager, qa, team-member | — | non |
+| `Matrix_get` | `GET /v1/projects/{project}/matrix` | Rapports, Traçabilité : matrice entre deux trackers | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `LinkType_list` | `GET /v1/link-types` | Administration, Types de lien : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `LinkType_create` | `POST /v1/link-types` | Administration, Types de lien : Créer | admin | — | non |
 | `LinkType_update` | `PUT /v1/link-types/{key}` | Administration, Types de lien : modifier | admin | — | non |
 | `LinkType_remove` | `DELETE /v1/link-types/{key}` | Administration, Types de lien : Supprimer (confirmation) | admin | — | non |
-| `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket | admin, pmo, director, manager, qa, team-member | — | non |
+| `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_createLinkType` | `POST /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien : Créer | admin, pm | responsable du projet | non |
 | `Doc_list` | `GET /v1/projects/{project}/docs` | Documents : liste des documents du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Doc_tree` | `GET /v1/projects/{project}/docs/{doc}/tree` | Documents, page d’un document : arbre des nœuds | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -201,9 +201,9 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 | `Doc_citations` | `GET /v1/projects/{project}/docs/nodes/{uid}/citations` | Documents, page d’un document : tickets qui citent le nœud | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Doc_search` | `GET /v1/projects/{project}/docs/search` | Documents : recherche dans le texte | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Doc_acknowledge` | `POST /v1/projects/{project}/artifacts/{key}/doc-links/{source}/{uid}/acknowledge` | Fiche ticket, onglet Liens : acquitter une citation devenue suspecte | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Integrations_docLinks` | `GET /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : citations de documents | admin, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_docLink` | `POST /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : Ajouter une citation de document | admin, pmo, manager, qa, team-member | — | non |
-| `Integrations_coverage` | `GET /v1/projects/{project}/docs/{source}/coverage` | Documents, page d’un document : couverture par source | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_docLinks` | `GET /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : citations de documents | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_docLink` | `POST /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : Ajouter une citation de document | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Integrations_coverage` | `GET /v1/projects/{project}/docs/{source}/coverage` | Documents, page d’un document : couverture par source | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_indexDocs` | `POST /v1/projects/{project}/docs/{source}/index` | Documents : Indexer une source | admin | — | non |
 | `Integrations_syncDocs` | `POST /v1/projects/{project}/docs/{source}/sync` | Documents : Synchroniser une source | admin | — | non |
 | `Integrations_writebackDocs` | `POST /v1/projects/{project}/docs/{source}/writeback` | Documents : Réécrire dans la source (selon les droits) | admin | — | non |
@@ -214,10 +214,10 @@ Source : tag Integrations (baselines du projet).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Integrations_listBaselines` | `GET /v1/projects/{project}/baselines` | Paramètres du projet, Baselines ; sélecteurs de comparaison : liste | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_listBaselines` | `GET /v1/projects/{project}/baselines` | Paramètres du projet, Baselines ; sélecteurs de comparaison : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_createBaseline` | `POST /v1/projects/{project}/baselines` | Paramètres du projet, Baselines : Créer une baseline | admin, pm | responsable du projet | non |
-| `Integrations_diffBaselines` | `GET /v1/projects/{project}/baselines-diff` | Paramètres du projet, Baselines : comparer deux baselines | admin, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_exportBaselineDiff` | `GET /v1/projects/{project}/baselines-diff/export` | Paramètres du projet, Baselines : exporter la comparaison (CSV marqué) | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_diffBaselines` | `GET /v1/projects/{project}/baselines-diff` | Paramètres du projet, Baselines : comparer deux baselines | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_exportBaselineDiff` | `GET /v1/projects/{project}/baselines-diff/export` | Paramètres du projet, Baselines : exporter la comparaison (CSV marqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 
 ## Code et livraison
 
@@ -225,15 +225,15 @@ Source : tag Integrations (code, GitLab, historique, rétroportages, DORA).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Integrations_codeRepos` | `GET /v1/projects/{project}/code-repos` | Paramètres du projet, Code : dépôts reliés | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_codeRepos` | `GET /v1/projects/{project}/code-repos` | Paramètres du projet, Code : dépôts reliés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_addCodeRepo` | `POST /v1/projects/{project}/code-repos` | Paramètres du projet, Code : Ajouter un dépôt | admin | — | non |
-| `Integrations_codeRefs` | `GET /v1/projects/{project}/artifacts/{key}/code-refs` | Fiche ticket, onglet Code : commits et merge requests liés | admin, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_createBranch` | `POST /v1/projects/{project}/artifacts/{key}/branch` | Fiche ticket, onglet Code : Créer une branche | admin, pmo, manager, qa, team-member | — | non |
-| `Integrations_createMergeRequest` | `POST /v1/projects/{project}/artifacts/{key}/merge-request` | Fiche ticket, onglet Code : Créer une merge request | admin, pmo, manager, qa, team-member | — | non |
-| `Integrations_backports` | `GET /v1/projects/{project}/artifacts/{key}/backports` | Fiche ticket, onglet Code : suivi des rétroportages | admin, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_planBackports` | `POST /v1/projects/{project}/artifacts/{key}/backports` | Fiche ticket, onglet Code : Créer des rétroportages | admin, pmo, manager, qa, team-member | — | non |
+| `Integrations_codeRefs` | `GET /v1/projects/{project}/artifacts/{key}/code-refs` | Fiche ticket, onglet Code : commits et merge requests liés | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_createBranch` | `POST /v1/projects/{project}/artifacts/{key}/branch` | Fiche ticket, onglet Code : Créer une branche | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Integrations_createMergeRequest` | `POST /v1/projects/{project}/artifacts/{key}/merge-request` | Fiche ticket, onglet Code : Créer une merge request | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Integrations_backports` | `GET /v1/projects/{project}/artifacts/{key}/backports` | Fiche ticket, onglet Code : suivi des rétroportages | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_planBackports` | `POST /v1/projects/{project}/artifacts/{key}/backports` | Fiche ticket, onglet Code : Créer des rétroportages | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_cancelBackport` | `POST /v1/projects/{project}/artifacts/{key}/backports/cancel` | Fiche ticket, onglet Code : annuler un rétroportage | admin | — | non |
-| `Integrations_dora` | `GET /v1/projects/{project}/dora` | Rapports, Livraison : indicateurs DORA | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_dora` | `GET /v1/projects/{project}/dora` | Rapports, Livraison : indicateurs DORA | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_gitlabIntegration` | `POST /v1/projects/{project}/integrations/gitlab` | Paramètres du projet, Intégrations : relier GitLab | admin | — | non |
 | `Integrations_historyIntegration` | `POST /v1/projects/{project}/integrations/history` | Paramètres du projet, Intégrations : source d’historique | admin | — | non |
 | `Integrations_migrateKeys` | `POST /v1/projects/{project}/history/migrate-keys` | Paramètres du projet, Intégrations : migrer les clés (aperçu, puis confirmation) | admin | — | non |
@@ -258,7 +258,7 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie : Rétablir la configuration d’origine (confirmation) | admin | — | non |
 | `Lifecycle_forProject` | `GET /v1/projects/{p}/lifecycle` | Vue d’ensemble du projet : état du cycle de vie et historique des passages | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Lifecycle_transition` | `POST /v1/projects/{p}/lifecycle/transition` | Vue d’ensemble du projet : changer l’état du cycle de vie (confirmation) | admin, pm, pmo | — | non |
-| `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée | admin, pmo, director, manager, qa, team-member | — | non |
+| `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectTemplate_phaseDates` | `PUT /v1/projects/{project}/template/phases/{phase}` | Paramètres du projet, Gabarit : dates prévues d’une phase (début, fin, revue) | admin, pm | responsable du projet | non |
 | `ProjectTemplate_checkCriterion` | `PUT /v1/projects/{project}/template/phase/criteria` | Paramètres du projet, Gabarit : confirmer ou annuler un critère manuel de la phase en cours | admin, pm | — | non |
 | `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Paramètres du projet, Gabarit : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase | admin, pm, qa | responsable du projet | non |
@@ -283,7 +283,7 @@ Source : tags Access, Member.
 | `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres : liste des membres et de leur rôle dans le projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Ajouter un membre ou changer son rôle (responsable ou membre) | admin, pm | responsable du projet | non |
 | `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Retirer un membre (confirmation) | admin, pm | responsable du projet | non |
-| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Administration, Équipes | admin, pm, pmo | — | non |
+| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes | admin, pm, pmo | — | non |
 | `Access_list` | `GET /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : listes d’ayants droit du projet et de ses trackers | admin, pm | — | non |
 | `Access_set` | `PUT /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : définir une liste d’ayants droit (projet ou tracker) | admin, pm | — | non |
 | `Access_remove` | `DELETE /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : Retirer une liste d’ayants droit (le tracker revient aux droits du projet) | admin, pm | — | non |
@@ -330,9 +330,9 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `DashboardTemplate_preview` | `POST /v1/dashboard-templates/{key}/preview` | Administration, Gabarits de tableau de bord : aperçu sur données réelles | admin | — | non |
 | `DashboardTemplate_setDefault` | `PUT /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : définir le gabarit par défaut d’un type et d’un rôle | admin | — | non |
 | `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : Retirer le gabarit par défaut d’un type et d’un rôle | admin | — | non |
-| `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pmo, director, manager, qa, team-member | — | non |
-| `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pmo, director, manager, qa, team-member | — | non |
-| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : fil d’activité ; Rapports, Activité | admin, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : fil d’activité ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet ; Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
 | `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -345,13 +345,13 @@ Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Team_list` | `GET /v1/teams` | Administration, Équipes : liste (le manager voit les équipes qu’il dirige) | admin, pm, pmo, director, manager | — | non |
-| `Team_get` | `GET /v1/teams/{key}` | Administration, Équipes : fiche d’une équipe et de ses membres | admin, pm, pmo, director, manager | — | non |
-| `Team_create` | `POST /v1/teams` | Administration, Équipes : Créer une équipe | admin, pmo | — | non |
-| `Team_update` | `PATCH /v1/teams/{key}` | Administration, Équipes : modifier une équipe | admin, pmo | — | non |
-| `Team_remove` | `DELETE /v1/teams/{key}` | Administration, Équipes : Supprimer une équipe (confirmation) | admin, pmo | — | non |
-| `Team_setMember` | `PUT /v1/teams/{key}/members/{subject}` | Administration, Équipes : Ajouter un membre ou changer son rôle (manager ou membre) | admin, pmo | — | non |
-| `Team_removeMember` | `DELETE /v1/teams/{key}/members/{subject}` | Administration, Équipes : Retirer un membre | admin, pmo | — | non |
+| `Team_list` | `GET /v1/teams` | Capacité, Équipes : liste (le manager voit les équipes qu’il dirige) | admin, pm, pmo, director, manager | — | non |
+| `Team_get` | `GET /v1/teams/{key}` | Capacité, Équipes : fiche d’une équipe et de ses membres | admin, pm, pmo, director, manager | — | non |
+| `Team_create` | `POST /v1/teams` | Capacité, Équipes : Créer une équipe | admin, pmo | — | non |
+| `Team_update` | `PATCH /v1/teams/{key}` | Capacité, Équipes : modifier une équipe | admin, pmo | — | non |
+| `Team_remove` | `DELETE /v1/teams/{key}` | Capacité, Équipes : Supprimer une équipe (confirmation) | admin, pmo | — | non |
+| `Team_setMember` | `PUT /v1/teams/{key}/members/{subject}` | Capacité, Équipes : Ajouter un membre ou changer son rôle (manager ou membre) | admin, pmo | — | non |
+| `Team_removeMember` | `DELETE /v1/teams/{key}/members/{subject}` | Capacité, Équipes : Retirer un membre | admin, pmo | — | non |
 | `Team_load` | `GET /v1/teams/{key}/load` | Charge : charge par personne et par équipe | admin, pm, pmo, director, manager | — | non |
 | `Capacity_view` | `GET /v1/capacity` | Capacité : capacité par équipe et par période, disponibilités et absences déduites | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Capacity_availability` | `GET /v1/capacity/availability` | Capacité : disponibilités déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -443,21 +443,21 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Notify_list` | `GET /v1/me/notifications` | Boîte de réception : notifications, filtres par type et par lu ou non lu (200 au plus) ; l’archivage n’existe pas dans l’API (B-06) | admin, pmo, director, manager, qa, team-member | — | non |
-| `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pmo, manager, qa, team-member | — | non |
-| `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pmo, director, manager, qa, team-member | — | non |
-| `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pmo, director, manager, qa, team-member | — | non |
-| `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pmo, manager, qa, team-member | — | non |
-| `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Fiche ticket, en-tête : Ne plus suivre ; Boîte de réception, Abonnements : Retirer un abonnement | admin, pmo, manager, qa, team-member | — | non |
-| `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, onglet Discussion : liste des personnes mentionnables (@) | admin, pmo, director, manager, qa, team-member | — | non |
-| `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement | admin, pmo, director, manager, qa, team-member | — | non |
-| `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pmo, manager, qa, team-member | — | non |
-| `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel | admin, pmo, director, manager, qa, team-member | — | non |
-| `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel | admin, pmo, manager, qa, team-member | — | non |
-| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents | admin, pmo, director, manager, qa, team-member | — | non |
-| `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pmo, manager, qa, team-member | — | non |
-| `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pmo, manager, qa, team-member | — | non |
-| `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pmo, manager, qa, team-member | — | non |
+| `Notify_list` | `GET /v1/me/notifications` | Boîte de réception : notifications, filtres par type et par lu ou non lu (200 au plus) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Fiche ticket, en-tête : Ne plus suivre ; Boîte de réception, Abonnements : Retirer un abonnement | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, onglet Discussion : liste des personnes mentionnables (@) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Preference_get` | `GET /v1/me/preferences` | Profil, Préférences : thème, mode, densité, accueil | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Preference_put` | `PUT /v1/me/preferences` | Profil, Préférences : modifier thème, mode, densité et accueil (projet choisi comme accueil) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pat_list` | `GET /v1/me/tokens` | Profil, Jetons d’accès : liste de mes jetons | tous | — | non |
@@ -471,7 +471,7 @@ Source : tag Integrations (règles, webhooks, sources entrantes, import, plugins
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Integrations_listRules` | `GET /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : liste des règles | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_listRules` | `GET /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : liste des règles | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_createRule` | `POST /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : Créer une règle depuis l’un des 3 modèles | admin, pm | responsable du projet | non |
 | `Integrations_toggleRule` | `POST /v1/automations/{id}/{state}` | Paramètres du projet, Automatisations : activer ou désactiver une règle | admin, pm | responsable du projet | non |
 | `Integrations_ruleRuns` | `GET /v1/automations/{id}/runs` | Paramètres du projet, Automatisations : historique des exécutions d’une règle | admin, pm | responsable du projet | non |
@@ -486,11 +486,11 @@ Source : tag Integrations (règles, webhooks, sources entrantes, import, plugins
 | `Integrations_installPlugin` | `POST /v1/plugins` | Administration, Plugins : Installer un plugin | admin | — | non |
 | `Integrations_togglePlugin` | `POST /v1/plugins/{id}/{state}` | Administration, Plugins : activer ou désactiver un plugin | admin | — | non |
 | `Integrations_uninstallPlugin` | `DELETE /v1/plugins/{id}` | Administration, Plugins : Supprimer un plugin (confirmation) | admin | — | non |
-| `Integrations_pluginAction` | `POST /v1/plugins/{id}/actions/{name}` | Fiche ticket et listes : action fournie par un plugin (menu d’actions) | admin, pmo, manager, qa, team-member | — | non |
-| `Integrations_pluginConnector` | `POST /v1/projects/{project}/plugins/{id}/connectors/{name}` | Paramètres du projet, Intégrations : appeler le connecteur d’un plugin (tester, synchroniser) | admin, pmo, manager, qa, team-member | — | non |
-| `Integrations_pluginWidget` | `GET /v1/plugins/{id}/widgets/{name}` | Mon travail et Vue d’ensemble du projet : carte fournie par un plugin | admin, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_listWidgets` | `GET /v1/widgets` | Mon travail, Ajouter une carte : cartes de plugins du catalogue | admin, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs : types de champ proposés (dont ceux des plugins) | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_pluginAction` | `POST /v1/plugins/{id}/actions/{name}` | Fiche ticket et listes : action fournie par un plugin (menu d’actions) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Integrations_pluginConnector` | `POST /v1/projects/{project}/plugins/{id}/connectors/{name}` | Paramètres du projet, Intégrations : appeler le connecteur d’un plugin (tester, synchroniser) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Integrations_pluginWidget` | `GET /v1/plugins/{id}/widgets/{name}` | Mon travail et Vue d’ensemble du projet : carte fournie par un plugin | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_listWidgets` | `GET /v1/widgets` | Mon travail, Ajouter une carte : cartes de plugins du catalogue | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs : types de champ proposés (dont ceux des plugins) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 
 ## Administration
 
@@ -518,7 +518,7 @@ Source : tag Core (liste et création de projets).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K | admin, pmo, director, manager, qa, team-member | — | non |
+| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_createProject` | `POST /v1/projects` | Projets : Créer un projet (depuis un gabarit de projet) | admin | — | non |
 
 ## Bff
@@ -557,8 +557,8 @@ Source : tag Graphql.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Graphql_get` | `GET /v1/graphql` | Aucun écran : requêtes GraphQL en lecture (outils, jetons d’accès personnels) | admin, pmo, director, manager, qa, team-member | — | non |
-| `Graphql_post` | `POST /v1/graphql` | Aucun écran : requêtes GraphQL (outils, jetons d’accès personnels) | admin, pmo, manager, qa, team-member | — | non |
+| `Graphql_get` | `GET /v1/graphql` | Aucun écran : requêtes GraphQL en lecture (outils, jetons d’accès personnels) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Graphql_post` | `POST /v1/graphql` | Aucun écran : requêtes GraphQL (outils, jetons d’accès personnels) | admin, pm, pmo, manager, qa, team-member | — | non |
 
 ## OpenApi
 
@@ -566,4 +566,4 @@ Source : tag OpenApi.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `OpenApi_spec` | `GET /v1/openapi.json` | Aucun écran : description de l’API, lue par les outils | admin, pmo, director, manager, qa, team-member | — | non |
+| `OpenApi_spec` | `GET /v1/openapi.json` | Aucun écran : description de l’API, lue par les outils | admin, pm, pmo, director, manager, qa, team-member | — | non |

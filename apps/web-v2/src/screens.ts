@@ -4,6 +4,7 @@
  */
 export const SCREENS = [
   'Administration',
+  'Aide',
   'Aucun écran',
   'Backlog',
   'Barre de vues du projet',
@@ -16,10 +17,12 @@ export const SCREENS = [
   'Coque',
   'Création contextuelle',
   'Documents',
+  'Fiche projet imprimable',
   'Fiche ticket',
   'Finances',
   'Mon travail',
   'Page du sprint',
+  'Page introuvable',
   'Paramètres du projet',
   'Paramètres du tracker',
   'Planning',

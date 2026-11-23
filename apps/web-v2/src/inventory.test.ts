@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ROLE_ORDER } from './docs';
 import { screenOf } from './screens';
 
 /**
@@ -38,8 +39,6 @@ const DOMAINS = [
   'OpenApi',
 ] as const;
 
-/** Rôles Keycloak, dans l'ordre d'affichage de l'inventaire (préfixe `athena-` omis). */
-const ROLE_ORDER = ['admin', 'pm', 'pmo', 'director', 'manager', 'qa', 'finance', 'team-member'] as const;
 const PROJECT_RIGHTS = ['—', 'responsable du projet', 'administrateur du tracker'] as const;
 const IMPLEMENTED = ['non', 'oui'] as const;
 /** Vocabulaire (ADR-0003) : « Ticket », jamais « item » ni « artefact » dans le texte de l'interface. */
@@ -66,7 +65,13 @@ interface Row {
 
 function readOperations(): Operation[] {
   const spec = JSON.parse(readFileSync(OPENAPI, 'utf8')) as {
-    paths: Record<string, Record<string, { operationId?: string; tags?: string[]; security?: unknown[]; 'x-athena-roles'?: string[] }>>;
+    paths: Record<
+      string,
+      Record<
+        string,
+        { operationId?: string; tags?: string[]; security?: unknown[]; 'x-athena-roles'?: string[] }
+      >
+    >;
   };
   const out: Operation[] = [];
   for (const [path, item] of Object.entries(spec.paths)) {
@@ -87,7 +92,8 @@ function readOperations(): Operation[] {
 
 /**
  * Rôles autorisés, affichés comme dans l'inventaire. Règle du garde d'authentification : l'assurance qualité, le manager et le PMO
- * ont aussi les droits d'un membre d'équipe ; le directeur ceux d'un membre d'équipe en lecture seule (GET).
+ * ont aussi les droits d'un membre d'équipe ; le directeur ceux d'un membre d'équipe en lecture seule (GET). Hypothèse de
+ * déploiement (D-06) : un chef de projet a toujours aussi le rôle `athena-team-member`, donc ses droits.
  */
 function effectiveRoles(op: Operation): string {
   if (!op.roles) return op.open ? 'public' : 'compte connecté';
@@ -96,6 +102,7 @@ function effectiveRoles(op: Operation): string {
     set.add('qa');
     set.add('manager');
     set.add('pmo');
+    set.add('pm');
     if (op.method === 'GET') set.add('director');
   }
   const list = ROLE_ORDER.filter((r) => set.has(r));
@@ -103,14 +110,24 @@ function effectiveRoles(op: Operation): string {
 }
 
 function cells(line: string): string[] {
-  return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((c) => c.trim());
 }
 
 function unquote(cell: string): string {
   return cell.replace(/^`|`$/g, '');
 }
 
-function readInventory(): { rows: Row[]; summary: Map<string, number>; total: number; sections: string[] } {
+function readInventory(): {
+  rows: Row[];
+  summary: Map<string, number>;
+  total: number;
+  sections: string[];
+} {
   const rows: Row[] = [];
   const summary = new Map<string, number>();
   const sections: string[] = [];
@@ -131,7 +148,8 @@ function readInventory(): { rows: Row[]; summary: Map<string, number>; total: nu
       else summary.set(c[0]!, Number(c[1]));
       continue;
     }
-    if (c.length !== 6) throw new Error(`Ligne mal formée dans l'inventaire (6 colonnes attendues) : ${line}`);
+    if (c.length !== 6)
+      throw new Error(`Ligne mal formée dans l'inventaire (6 colonnes attendues) : ${line}`);
     rows.push({
       domain: section,
       id: unquote(c[0]!),
@@ -156,7 +174,10 @@ describe('inventaire OpenAPI vers interface', () => {
     const known = new Set<string>(ROLE_ORDER);
     for (const op of operations)
       for (const role of op.roles ?? [])
-        expect(known.has(role.replace(/^athena-/, '')), `${op.id} : rôle inconnu de l'inventaire (${role})`).toBe(true);
+        expect(
+          known.has(role.replace(/^athena-/, '')),
+          `${op.id} : rôle inconnu de l'inventaire (${role})`,
+        ).toBe(true);
   });
 
   it('place chaque opération exactement une fois, sans exception', () => {
@@ -195,9 +216,17 @@ describe('inventaire OpenAPI vers interface', () => {
   it('renseigne chaque ligne avec des valeurs du vocabulaire', () => {
     for (const row of inventory.rows) {
       const screen = screenOf(row.screen);
-      expect(screen, `${row.id} : « ${row.screen} » ne commence pas par un écran du glossaire`).toBeDefined();
-      expect(FORBIDDEN_WORDS.test(row.screen), `${row.id} : « item » ou « artefact » dans « ${row.screen} »`).toBe(false);
-      expect(PROJECT_RIGHTS as readonly string[], `${row.id} : droit projet`).toContain(row.projectRight);
+      expect(
+        screen,
+        `${row.id} : « ${row.screen} » ne commence pas par un écran du glossaire`,
+      ).toBeDefined();
+      expect(
+        FORBIDDEN_WORDS.test(row.screen),
+        `${row.id} : « item » ou « artefact » dans « ${row.screen} »`,
+      ).toBe(false);
+      expect(PROJECT_RIGHTS as readonly string[], `${row.id} : droit projet`).toContain(
+        row.projectRight,
+      );
       expect(IMPLEMENTED as readonly string[], `${row.id} : implémenté`).toContain(row.implemented);
     }
   });

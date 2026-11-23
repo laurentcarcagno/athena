@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ROLE_ORDER,
@@ -21,6 +22,8 @@ const urls = readTables(readDoc('urls.md'), 'urls.md');
 const journeys = readTables(readDoc('parcours.md'), 'parcours.md');
 const journeysText = readDoc('parcours.md');
 const needsText = readDoc('besoins-api.md');
+const urlsText = readDoc('urls.md');
+const REALM = new URL('../../../deploy/dev/keycloak/athena-realm.json', import.meta.url);
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Adresses
@@ -132,6 +135,30 @@ function table(all: readonly Table[], header: readonly string[]): Table {
   return found[0]!;
 }
 
+interface InventoryRow {
+  readonly id: string;
+  readonly screen: string;
+  readonly roles: string[];
+}
+
+const inventoryRows: InventoryRow[] = inventory
+  .filter((t) => t.header[0] === 'operationId')
+  .flatMap((t) =>
+    t.rows.map((r) => ({ id: unquote(r[0]!), screen: r[2]!, roles: parseRoles(r[3]!) })),
+  );
+
+const roleOf = new Map(inventoryRows.map((r) => [r.id, r.roles]));
+
+/** Union des rôles des lignes d'inventaire dont le premier écran est `names`. */
+function rolesOfScreens(...names: string[]): string {
+  const set = new Set<string>();
+  for (const row of inventoryRows)
+    if (names.includes(screenOf(row.screen.split(' ; ')[0]!) ?? ''))
+      for (const r of row.roles) set.add(r);
+  const list = ROLE_ORDER.filter((r) => set.has(r));
+  return list.length === ROLE_ORDER.length ? 'tous' : list.join(', ');
+}
+
 const routes = table(urls, ['Adresse', 'Statut', 'Écran', 'Module ou rôle']).rows.map((r) => ({
   address: unquote(r[0]!),
   status: r[1]!,
@@ -226,6 +253,66 @@ describe('urls.md : adresses et redirections', () => {
     for (const r of [...global, ...project])
       if (r[1]!.startsWith('`')) expect(matchesRoute(r[1]!), `${r[0]} : ${r[1]}`).toBe(true);
   });
+
+  it('compare les rôles du rail global à l’inventaire, l’Administration étant réservée à athena-admin', () => {
+    const global = table(urls, ['Entrée', 'Adresse', 'Module', 'Rôles']).rows;
+    const expected: Record<string, string> = {
+      'Mon travail': rolesOfScreens('Mon travail'),
+      'Boîte de réception': rolesOfScreens('Boîte de réception'),
+      Recherche: rolesOfScreens('Recherche'),
+      Projets: rolesOfScreens('Projets'),
+      Portefeuilles: rolesOfScreens('Portefeuille', 'Portefeuilles'),
+      Charge: rolesOfScreens('Charge'),
+      Capacité: rolesOfScreens('Capacité'),
+      Finances: rolesOfScreens('Finances'),
+      Favoris: ROLE_ORDER.filter((r) => roleOf.get('Pin_list')!.includes(r)).join(', '),
+      Récents: ROLE_ORDER.filter((r) => roleOf.get('Pin_list')!.includes(r)).join(', '),
+      Administration: 'admin',
+    };
+    for (const [entry, roles] of Object.entries(expected))
+      expect(global.find((r) => r[0] === entry)?.[3], `rail global : rôles de ${entry}`).toBe(
+        roles,
+      );
+    const admin = tablesWith(urls, ['Écran', 'Section', 'Adresse', 'Module', 'Rôles'])
+      .flatMap((tb) => tb.rows)
+      .filter((r) => r[0] === 'Administration');
+    expect(admin.length).toBeGreaterThan(0);
+    for (const r of admin) expect(r[4], `Administration, ${r[1]}`).toBe('admin');
+  });
+
+  it('nomme un écran du glossaire dans la colonne Écran de chaque route', () => {
+    for (const r of routes)
+      expect(
+        screenOf(r.screen),
+        `${r.address} : « ${r.screen} » ne commence pas par un écran`,
+      ).toBeDefined();
+  });
+
+  it('laisse l’entrée Paramètres et l’onglet Temps sans condition de module, et ne conditionne rien à ppm.capacity', () => {
+    const project = table(urls, ['Entrée', 'Adresse', 'Module']).rows;
+    expect(project.find((r) => r[0] === 'Paramètres')?.[2]).toBe('—');
+    const tabs = table(urls, ['Onglet', 'Valeur de `onglet`', 'Condition']).rows;
+    expect(tabs.find((r) => r[0] === 'Temps')?.[2]).toBe('—');
+    for (const tb of urls) {
+      const col = tb.header.indexOf('Module');
+      if (col >= 0)
+        for (const r of tb.rows)
+          expect(r[col], `${tb.heading} : ${r[0]}`).not.toContain('ppm.capacity');
+    }
+    expect(readDoc('parcours.md')).not.toContain('ppm.capacity');
+  });
+
+  it('étend ?tab= aux quatre portées du moteur de tableaux de bord', () => {
+    const row = table(urls, ['Paramètre', 'Écrans', 'Valeurs']).rows.find((r) => r[0] === '`tab`');
+    expect(row).toBeDefined();
+    for (const screen of [
+      'Mon travail',
+      'Vue d’ensemble du projet',
+      'Rapports (Avancement)',
+      'Portefeuille',
+    ])
+      expect(row![1], `tab : ${screen}`).toContain(screen);
+  });
 });
 
 // ---------------------------------------------------------------------------------------------------------------------------------
@@ -243,19 +330,8 @@ const SECTIONED = [
   'Finances',
   'Boîte de réception',
   'Planning',
+  'Capacité',
 ];
-
-interface InventoryRow {
-  readonly id: string;
-  readonly screen: string;
-  readonly roles: string[];
-}
-
-const inventoryRows: InventoryRow[] = inventory
-  .filter((t) => t.header[0] === 'operationId')
-  .flatMap((t) =>
-    t.rows.map((r) => ({ id: unquote(r[0]!), screen: r[2]!, roles: parseRoles(r[3]!) })),
-  );
 
 /** Les couples (écran, section) cités par une ligne d'inventaire, avec les rôles de la ligne. */
 function sectionsOf(row: InventoryRow): { screen: string; section: string; tab: boolean }[] {
@@ -334,7 +410,8 @@ describe('urls.md : sections des écrans', () => {
   });
 
   it('utilise des adresses de section stables : segment ou paramètre, jamais un autre mécanisme', () => {
-    for (const [key, value] of declared) expect(value.address, key).toMatch(/^\/[a-z0-9/:é?=&-]*$/);
+    for (const [key, value] of declared)
+      expect(value.address.replace(/:[^/?=&]+/g, ':x'), key).toMatch(/^\/[a-z0-9/:?=&-]*$/);
   });
 });
 
@@ -346,6 +423,8 @@ const PROFILES = [
   'Ingénieur exigences',
   'Chef de projet',
   'PMO, directeur',
+  'Finance',
+  'Manager',
   'Assurance qualité',
   'Administrateur',
 ];
@@ -363,7 +442,7 @@ function journeyOf(heading: string): Table {
 }
 
 describe('parcours.md : profils', () => {
-  it('décrit les six profils, chacun avec ses rôles et un parcours d’écrans connus', () => {
+  it('décrit les huit profils (six du prompt, plus Finance et Manager), chacun avec ses rôles et un parcours d’écrans connus', () => {
     const headings = [...journeysText.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
     for (const profile of PROFILES) expect(headings, `profil ${profile}`).toContain(profile);
     const roles = new Set<string>();
@@ -414,6 +493,11 @@ describe('parcours.md : objectifs mesurables du § 5.2', () => {
     const palette = reach.rows.find((r) => r[0] === 'N’importe quel écran, clé connue');
     expect(palette?.[1]).toMatch(/^`Ctrl\+K`/);
     expect(Number(palette?.[2])).toBe(2);
+    const word = reach.rows.find((r) => r[0] === 'N’importe quel écran, mot du titre');
+    expect(word?.[1], 'le choix du résultat compte').toMatch(/flèches/);
+    expect(Number(word?.[2])).toBe(3);
+    for (const r of reach.rows)
+      expect(r[1], `${r[0]} : ne suppose pas le premier résultat`).not.toMatch(/premier/);
     expect(Number(objectives[0]![3])).toBe(Math.max(...reach.rows.map((r) => Number(r[2]))));
   });
 
@@ -431,23 +515,60 @@ describe('parcours.md : objectifs mesurables du § 5.2', () => {
       expect(Number(r[2]), `${r[0]} : actions`).toBe(steps(r[1]!));
     }
     expect(Number(objectives[1]![3])).toBe(keyboard.rows.filter((r) => r[3] === 'non').length);
+    expect(keyboard.rows.find((r) => r[0] === 'Saisir du temps')?.[1]).toMatch(/^`H` ›/);
   });
 
-  it('garde la même structure pour tous les projets : le rail du projet compte autant d’entrées que l’objectif', () => {
+  it('garde la même structure pour tous les projets : chaque entrée du rail du projet a une adresse /p/:p/… qui est une route', () => {
     const project = table(urls, ['Entrée', 'Adresse', 'Module']).rows;
-    expect(Number(objectives[2]![3])).toBe(project.length);
+    const common = project.filter((r) => /^`\/p\/:p(\/|`)/.test(r[1]!) && matchesRoute(r[1]!));
+    expect(Number(objectives[2]![3]), 'objectif 3 : entrées communes').toBe(common.length);
+    expect(common.length, 'toutes les entrées du rail du projet sont communes').toBe(
+      project.length,
+    );
+    expect(new Set(project.map((r) => r[1])).size, 'adresses distinctes').toBe(project.length);
+    expect(project.map((r) => r[0])).toEqual(PROJECT_RAIL);
   });
 
-  it('montre la couverture et la santé sans export, en 2 actions au plus', () => {
-    expect(health.header).toEqual(['Information', 'Écran', 'Actions', 'Export']);
+  it('lit la santé et la couverture sans action ni export une fois dans le projet', () => {
+    expect(health.header).toEqual(['Information', 'Étapes', 'Actions', 'Export']);
     for (const r of health.rows) {
       expect(r[3], `${r[0]} : export`).toBe('non');
-      expect(screenOf(r[1]!), `${r[0]} : écran`).toBeDefined();
+      expect(Number(r[2]), `${r[0]} : actions`).toBe(steps(r[1]!));
     }
-    expect(health.rows.map((r) => r[0])).toEqual(
-      expect.arrayContaining(['Santé du projet', 'Couverture de traçabilité']),
+    const direct = health.rows.filter((r) =>
+      ['Santé du projet', 'Couverture de traçabilité'].includes(r[0]!),
     );
-    expect(Number(objectives[3]![3])).toBe(Math.max(...health.rows.map((r) => Number(r[2]))));
+    expect(direct.length).toBe(2);
+    expect(Number(objectives[3]![3])).toBe(Math.max(...direct.map((r) => Number(r[2]))));
+    for (const r of health.rows)
+      expect(Number(r[2]), `${r[0]} : 2 actions au plus`).toBeLessThanOrEqual(2);
+    const arrival = journeyOf('Chef de projet').rows.find(
+      (r) => r[0] === 'Savoir où en est un projet',
+    );
+    expect(Number(arrival?.[3]), 'arrivée dans le projet').toBe(1);
+    expect(arrival?.[4]).toBe('Vue d’ensemble du projet');
+  });
+
+  it('déclare les raccourcis employés, `H` étant la seule touche ajoutée au prompt', () => {
+    const rows = table(journeys, ['Touche', 'Action', 'Origine']).rows;
+    const keys = rows.map((r) => unquote(r[0]!));
+    expect(new Set(keys).size, 'touche en double').toBe(keys.length);
+    expect(
+      rows
+        .filter((r) => r[2]!.startsWith('prompt'))
+        .map((r) => unquote(r[0]!))
+        .sort(),
+    ).toEqual(['N', 'E', 'C', 'L', 'T', 'A', 'M', 'J', 'K', 'X', 'G', '/', '?'].sort());
+    expect(rows.filter((r) => r[2] === 'ajoutée').map((r) => unquote(r[0]!))).toEqual(['H']);
+    for (const tb of journeys)
+      for (const r of tb.rows)
+        for (const step of r
+          .filter((c) => c.includes(' › ') || /^`[A-Z?/]`/.test(c))
+          .flatMap((c) => c.split(' › '))) {
+          const key = /^`([A-Z?/])`/.exec(step)?.[1];
+          if (key)
+            expect(keys, `touche ${key} employée sans être déclarée (${r[0]})`).toContain(key);
+        }
   });
 });
 
@@ -464,17 +585,29 @@ function needSection(id: string): string {
 
 const idsIn = (text: string): string[] =>
   [...text.matchAll(/`([A-Z][A-Za-z]+_[A-Za-z]+)`/g)].map((m) => m[1]!);
-const roleOf = new Map(inventoryRows.map((r) => [r.id, r.roles]));
 
-describe('besoins-api.md : trous de rôles', () => {
-  it('B-03 liste exactement les opérations ouvertes au membre d’équipe mais pas au chef de projet', () => {
-    const expected = inventoryRows
-      .filter((r) => r.roles.includes('team-member') && !r.roles.includes('pm'))
-      .map((r) => r.id)
-      .sort();
-    const listed = idsIn(needSection('B-03')).sort();
-    expect(listed).toEqual(expected);
-    expect(expected.length).toBeGreaterThan(0);
+describe('besoins-api.md : rôles et modules', () => {
+  it('B-03 est une hypothèse de déploiement que le realm de développement vérifie', () => {
+    const text = needSection('B-03');
+    expect(text).toMatch(/^- Statut : hypothèse retenue$/m);
+    const realm = JSON.parse(readFileSync(REALM, 'utf8')) as {
+      users: { username: string; realmRoles: string[] }[];
+    };
+    const pm = realm.users.find((u) => u.username === 'pm.dev');
+    expect(pm?.realmRoles, 'pm.dev porte les deux rôles').toEqual(
+      expect.arrayContaining(['athena-pm', 'athena-team-member']),
+    );
+    expect(urlsText).not.toMatch(/B-03/);
+    for (const row of inventoryRows)
+      if (row.roles.includes('team-member'))
+        expect(row.roles, `${row.id} : pm hérite de team-member`).toContain('pm');
+  });
+
+  it('B-07 décrit le module ppm.capacity toujours actif comme une tâche back-end à traiter', () => {
+    const text = needSection('B-07');
+    expect(text).toContain('ppm.capacity');
+    expect(text).toContain('feature.service.ts');
+    expect(text).toMatch(/^- Statut : à traiter$/m);
   });
 
   it('B-04 ne cite que des opérations que le rôle finance ne peut pas appeler', () => {
@@ -504,6 +637,8 @@ describe('besoins-api.md : trous de rôles', () => {
     const titles = [...needsText.matchAll(/^## (B-\d+) :/gm)].map((m) => m[1]!);
     expect(new Set(titles).size).toBe(titles.length);
     for (const id of titles)
-      expect(needSection(id), `${id} : statut`).toMatch(/^- Statut : (à traiter|en cours|fait)$/m);
+      expect(needSection(id), `${id} : statut`).toMatch(
+        /^- Statut : (à traiter|en cours|fait|hypothèse retenue)$/m,
+      );
   });
 });
