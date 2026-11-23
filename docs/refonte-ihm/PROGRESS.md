@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L11a : Composants, pastilles et puces (commit à renseigner)
+## L11a : Composants, pastilles et puces (commit 24a08dd)
 - Fait (détail : D-18 de `docs/ui-v2/decisions.md`) :
   - **composants** (`packages/ui-v2`) : `StatusPill` (12 teintes, `count`, apparence en point), `StatePill` (5 états), `Counter` (`strong` et `quiet`, `99+`, `label` pour le lecteur d'écran), `KeyChip` (mono, `plain` ou `boxed`), `Avatar` (initiales, 3 tailles, `strong`, `decorative`), `FilterChip` (libellé et croix = deux boutons) et `AddFilterChip` (« + Filtre », bordure en tirets). Le libellé est obligatoire dans les pastilles (typage) : la couleur ne porte jamais seule le sens ;
   - **jetons** : `size.counter`, `text.micro-strong`, `text.caption-strong` (deux thèmes), `badge.*`, `avatar.*`, `chip.*` complétés, groupe `key.*`, paires de contraste correspondantes : `check-contrast` 1 340 mesures, aucun échec ;
