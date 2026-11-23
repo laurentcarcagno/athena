@@ -15,10 +15,29 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
-- Pour L03 (revue L02) : `inventory.test.ts` — exiger que tout rôle de `x-athena-roles` soit dans `ROLE_ORDER` ; figer le nombre d'opérations en attente (ou corriger D-03) ; supprimer le test redondant et remplacer `screen.length > 10` par un contrôle de préfixe du glossaire.
+- ~~Pour L03 (revue L02)~~ traité en L03 : `inventory.test.ts` — exiger que tout rôle de `x-athena-roles` soit dans `ROLE_ORDER` ; figer le nombre d'opérations en attente (ou corriger D-03) ; supprimer le test redondant et remplacer `screen.length > 10` par un contrôle de préfixe du glossaire.
 - Pour L04 (revue L02) : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
+
+## L03 : Inventaire, fin
+- Fait :
+  - `docs/ui-v2/inventaire.md` : 358 opérations sur 358 placées, 24 domaines (215 ajoutés : Normatif 26, Accès 10, Approbations 3, Tableaux de bord 31, Équipes 19, Finances 11, Portefeuille 47, Notifications 21, Automatisation 20, Administration 13, Projets 2, Bff 5, Health 3, Metrics 1, GraphQL 2, OpenApi 1). Chaque ligne a son écran ou son action, ses rôles effectifs, son droit projet et « Implémenté : non ». La section « En attente » est supprimée ; une ligne « Écrans hors projet » précise les écrans globaux et les routes ;
+  - `apps/web-v2/src/inventory.test.ts` (5 tests) : `PENDING` supprimé, plus aucune exception. Remarques de la revue L02 traitées : tout rôle de `x-athena-roles` doit figurer dans `ROLE_ORDER` ; test redondant supprimé ; `screen.length > 10` remplacé par un contrôle de préfixe (liste `SCREENS` : glossaire, routes du contrat d'URL, « Aucun écran ») ; total de la synthèse égal au nombre d'opérations. Mutations contrôlées (ligne supprimée, écran hors glossaire, rôle modifié, mot interdit, total faux) : chacune fait échouer le test ;
+  - D-03 mise à jour dans `decisions.md`.
+- Écarts au plan :
+  - le plan liste 15 domaines ; le seizième, **Projets** (`Core_listProjects`, `Core_createProject`), a été ajouté en L02 et est placé ici ;
+  - `Privacy_exportMine` est rangé dans Notifications (écran Profil, « Notifications et moi » du prompt), pas dans Administration comme dans la liste `PENDING` de L02 ; `Privacy_exportOf` et `Privacy_erase` restent dans Administration ;
+  - colonne « Droit projet » : `responsable du projet` pour les opérations qui appellent `requireManager` (membres, règles d'automatisation, phases et passage de gate, allocations, méta du projet, notes de statut). `ProjectTemplate_checkCriterion` n'a pas de contrôle de ce type dans le contrôleur : « — ».
+- Décisions : aucune nouvelle. Les noms de sections des écrans « Paramètres du projet » (Général, Membres, Accès, Gabarit, Approbations, Automatisations, Intégrations, Import) et « Administration » (Cycle de vie, Gabarits de projet, Gabarits de tableau de bord, Modules, Calendrier, Apparence, Réglages PPM, Équipes, Plugins, Webhooks, État de la plateforme, RGPD) sont des noms de travail tirés du § 4 et du § 9 (R10) du prompt ; L04 et L10 et suivants les confirment.
+- Points à vérifier :
+  - rôles : la colonne « Rôles » montre des trous probables, à confirmer avec le jeu réel de Keycloak avant de filtrer l'interface. Un chef de projet (`pm`) sans `athena-team-member` n'a ni les notifications, ni les favoris, ni les abonnements ; un rôle `finance` seul n'a ni notifications, ni favoris, ni préférences, ni apparence, ni lecture du calendrier ; un directeur ne peut pas enregistrer ses préférences (`PUT` sans lui) . À consigner dans `besoins-api.md` si confirmé ;
+  - le prompt prévoit l'archivage des notifications ; l'API n'expose que lu et non lu (`Notify_read`). Pas de ligne « archiver » : à trancher en L06 (boîte de réception) ou à demander dans `besoins-api.md` ;
+  - `OpenApi_spec`, `Graphql_get` et `Graphql_post` sont placés en « Aucun écran » : le prompt ne prévoit pas de lien vers la description de l'API ni de console GraphQL. Si l'on veut un lien dans Profil, Jetons d'accès, c'est une décision à prendre ;
+  - `Integrations_pluginAction` est rattaché à « Fiche ticket et listes » (menu d'actions) et `Integrations_pluginWidget` / `listWidgets` à Mon travail et à la vue d'ensemble du projet : les points d'extension des plugins sont décrits en B-02 (`besoins-api.md`), pas ici ;
+  - `ProjectTemplate_advance` accepte aussi le rôle qualité quand le gabarit lui confie la gate : la colonne « Droit projet » ne le dit pas, le texte de la ligne si ;
+  - `turbo` complet non relancé : seuls les scripts du paquet `@athena/web-v2` (build, typecheck, lint provisoire, test) et `check-external-urls` ont été exécutés, ce lot ne touche rien d'autre.
+- Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## L02 : Paquet `apps/web-v2` minimal et test d'inventaire (T-0278)
 - Fait :

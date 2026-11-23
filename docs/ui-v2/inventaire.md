@@ -5,6 +5,7 @@ Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’éc
 ## Lecture
 
 - **Écran ou action** : le nom suit le glossaire (Ticket, Tracker, Backlog, Board, Sprint, Version, Planning, Rapports, Documents, Paramètres du projet, Administration). Les écrans « Paramètres du projet » et « Rapports » sont ceux des routes `/p/:p/parametres/:s` et `/p/:p/rapports/:r`.
+- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Gates, Risques, Revues, Instantanés, Dépendances, Scoring et Scénarios), Charge (`/charge`), Capacité (`/capacite`), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
 - **Rôles** : rôles Keycloak autorisés, calculés d’après `x-athena-roles` de l’OpenAPI et la règle du garde d’authentification : un rôle qualité, manager ou PMO a aussi les droits d’un membre d’équipe, et le directeur ceux d’un membre d’équipe en lecture seule (GET). `tous` désigne les huit rôles. `public` : appel sans session (webhook, authentification). Abréviations : `admin`, `pm`, `pmo`, `director`, `manager`, `qa`, `finance`, `team-member` (préfixe `athena-` omis).
 - **Droit projet** : droit complémentaire contrôlé dans le service. `responsable du projet` : rôle `manager` dans le projet (hors administrateur). `administrateur du tracker` : administrateur délégué du tracker, responsable du projet ou administrateur. `—` : aucun. Ni le module actif ni le marquage ne figurent ici : ils filtrent l’écran, pas l’opération.
 - **Implémenté** : `non` jusqu’à ce qu’un lot d’écran livre la fonction avec ses tests ; ce lot passe alors la cellule à `oui`.
@@ -22,8 +23,24 @@ Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’éc
 | Traçabilité | 27 | placé (L02) |
 | Baselines | 4 | placé (L02) |
 | Code et livraison | 15 | placé (L02) |
+| Normatif | 26 | placé (L03) |
+| Accès | 10 | placé (L03) |
+| Approbations | 3 | placé (L03) |
+| Tableaux de bord | 31 | placé (L03) |
+| Équipes | 19 | placé (L03) |
+| Finances | 11 | placé (L03) |
+| Portefeuille | 47 | placé (L03) |
+| Notifications | 21 | placé (L03) |
+| Automatisation | 20 | placé (L03) |
+| Administration | 13 | placé (L03) |
+| Projets | 2 | placé (L03) |
+| Bff | 5 | placé (L03) |
+| Health | 3 | placé (L03) |
+| Metrics | 1 | placé (L03) |
+| GraphQL | 2 | placé (L03) |
+| OpenApi | 1 | placé (L03) |
+| **Total** | **358** | toutes les opérations sont placées |
 
-Les domaines en attente sont listés en fin de fichier.
 
 ## Tickets
 
@@ -224,23 +241,329 @@ Source : tag Integrations (code, GitLab, historique, rétroportages, DORA).
 | `Integrations_receiveGitlab` | `POST /hooks/in/gitlab/{org}/{project}` | Aucun écran : appelé par GitLab ; l’adresse s’affiche dans Paramètres du projet, Intégrations | public | — | non |
 | `Integrations_receiveHistory` | `POST /hooks/in/history/{org}/{project}` | Aucun écran : appelé par la source d’historique ; l’adresse s’affiche dans Paramètres du projet, Intégrations | public | — | non |
 
-## En attente
+## Normatif
 
-Domaines à placer au lot L03. La liste faisant foi est `PENDING` dans le test.
+Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 
-- Normatif
-- Accès
-- Approbations
-- Tableaux de bord
-- Équipes
-- Finances
-- Portefeuille
-- Notifications
-- Automatisation
-- Administration
-- Projets
-- Bff
-- Health
-- Metrics
-- GraphQL
-- OpenApi
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Normative_importClauses` | `POST /v1/projects/{project}/clauses/import` | Rapports, Conformité : Importer des clauses (fichier), aperçu avant validation | admin, pm | — | non |
+| `Normative_conformity` | `GET /v1/projects/{project}/conformity` | Rapports, Conformité : taux de conformité par clause et par catégorie ; vue d’ensemble du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Normative_conformityExport` | `GET /v1/projects/{project}/conformity/export` | Rapports, Conformité : Exporter la conformité (fichier CSV marqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Normative_tailoring` | `GET /v1/projects/{project}/tailoring` | Rapports, Conformité : matrice de tailoring (clause par catégorie) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Normative_setTailoring` | `PUT /v1/projects/{project}/tailoring` | Rapports, Conformité : décider un tailoring sur une clause, avec sa justification | admin, pm | — | non |
+| `Normative_clearTailoring` | `DELETE /v1/projects/{project}/tailoring/{category}/{clause}` | Rapports, Conformité : Retirer un tailoring (la clause redevient applicable) | admin, pm | — | non |
+| `Lifecycle_config` | `GET /v1/lifecycle` | Administration, Cycle de vie : états regroupés en catégories, transitions et historique des changements | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Lifecycle_put` | `PUT /v1/admin/lifecycle` | Administration, Cycle de vie : modifier les états et les transitions, avec aperçu d’impact avant validation | admin | — | non |
+| `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie : Rétablir la configuration d’origine (confirmation) | admin | — | non |
+| `Lifecycle_forProject` | `GET /v1/projects/{p}/lifecycle` | Vue d’ensemble du projet : état du cycle de vie et historique des passages | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Lifecycle_transition` | `POST /v1/projects/{p}/lifecycle/transition` | Vue d’ensemble du projet : changer l’état du cycle de vie (confirmation) | admin, pm, pmo | — | non |
+| `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée | admin, pmo, director, manager, qa, team-member | — | non |
+| `ProjectTemplate_phaseDates` | `PUT /v1/projects/{project}/template/phases/{phase}` | Paramètres du projet, Gabarit : dates prévues d’une phase (début, fin, revue) | admin, pm | responsable du projet | non |
+| `ProjectTemplate_checkCriterion` | `PUT /v1/projects/{project}/template/phase/criteria` | Paramètres du projet, Gabarit : confirmer ou annuler un critère manuel de la phase en cours | admin, pm | — | non |
+| `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Paramètres du projet, Gabarit : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase | admin, pm, qa | responsable du projet | non |
+| `ProjectTemplate_preview` | `POST /v1/projects/{project}/template/upgrade-preview` | Paramètres du projet, Gabarit : aperçu d’une montée de version du gabarit | admin | — | non |
+| `ProjectTemplate_upgrade` | `POST /v1/projects/{project}/template/upgrade` | Paramètres du projet, Gabarit : Monter de version (après l’aperçu, confirmation) | admin | — | non |
+| `Template_list` | `GET /v1/project-templates` | Administration, Gabarits de projet : liste | admin | — | non |
+| `Template_create` | `POST /v1/project-templates` | Administration, Gabarits de projet : Créer un gabarit | admin | — | non |
+| `Template_update` | `PUT /v1/project-templates/{key}` | Administration, Gabarits de projet : modifier le brouillon | admin | — | non |
+| `Template_remove` | `DELETE /v1/project-templates/{key}` | Administration, Gabarits de projet : Supprimer (confirmation) | admin | — | non |
+| `Template_publish` | `POST /v1/project-templates/{key}/publish` | Administration, Gabarits de projet : Publier une version | admin | — | non |
+| `Template_versions` | `GET /v1/project-templates/{key}/versions` | Administration, Gabarits de projet : versions publiées | admin | — | non |
+| `Template_resolved` | `GET /v1/project-templates/{key}/resolved` | Administration, Gabarits de projet : version résolue (héritage appliqué) | admin | — | non |
+| `Template_exportYaml` | `GET /v1/project-templates/{key}/export` | Administration, Gabarits de projet : Exporter en YAML | admin | — | non |
+| `Template_importYaml` | `POST /v1/project-templates/import` | Administration, Gabarits de projet : Importer un fichier YAML, aperçu avant validation | admin | — | non |
+
+## Accès
+
+Source : tags Access, Member.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres : liste des membres et de leur rôle dans le projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Ajouter un membre ou changer son rôle (responsable ou membre) | admin, pm | responsable du projet | non |
+| `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Retirer un membre (confirmation) | admin, pm | responsable du projet | non |
+| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Administration, Équipes | admin, pm, pmo | — | non |
+| `Access_list` | `GET /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : listes d’ayants droit du projet et de ses trackers | admin, pm | — | non |
+| `Access_set` | `PUT /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : définir une liste d’ayants droit (projet ou tracker) | admin, pm | — | non |
+| `Access_remove` | `DELETE /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : Retirer une liste d’ayants droit (le tracker revient aux droits du projet) | admin, pm | — | non |
+| `Access_exportMembers` | `GET /v1/projects/{project}/export-control` | Paramètres du projet, Accès : personnes autorisées à manipuler des tickets sous contrôle export | admin, pm | — | non |
+| `Access_setExportMembers` | `PUT /v1/projects/{project}/export-control` | Paramètres du projet, Accès : modifier les personnes autorisées sous contrôle export | admin, pm | — | non |
+| `Access_setMarking` | `PUT /v1/projects/{project}/artifacts/{key}/marking` | Fiche ticket, en-tête : marquer ou démarquer le ticket sous contrôle export (audité) | admin, pm | — | non |
+
+## Approbations
+
+Source : tag Approval (objets du projet : baselines, jalons, gates). L’approbation d’un ticket est dans Tickets.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Approval_list` | `GET /v1/projects/{project}/approvals` | Paramètres du projet, Approbations : approbations requises et décisions rendues, par objet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Approval_setRequired` | `PUT /v1/projects/{project}/approvals/{type}/{ref}/required` | Paramètres du projet, Approbations : exiger ou non une approbation pour un type d’objet | admin, pm | — | non |
+| `Approval_decide` | `POST /v1/projects/{project}/approvals/{type}/{ref}/decision` | Paramètres du projet, Approbations : approuver ou refuser (décision nominative et horodatée de la qualité) ; Mon travail, carte À approuver | qa | — | non |
+
+## Tableaux de bord
+
+Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, ProjectMeta, ProjectRisk.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Dashboard_get` | `GET /v1/me/dashboard` | Mon travail : cartes de l’onglet courant (aussi la vue d’ensemble du projet et l’avancement, même moteur) | tous | — | non |
+| `Dashboard_put` | `PUT /v1/me/dashboard` | Mon travail : enregistrer l’organisation des cartes (glisser, clavier, largeur) | tous | — | non |
+| `Dashboard_reset` | `DELETE /v1/me/dashboard` | Mon travail : Rétablir la disposition par défaut (confirmation) | tous | — | non |
+| `Dashboard_catalog` | `GET /v1/me/dashboard/catalog` | Mon travail, Ajouter une carte : catalogue des cartes selon le rôle | tous | — | non |
+| `Dashboard_tabs` | `GET /v1/me/dashboard/tabs` | Mon travail : onglets personnels (8 au plus par portée) | tous | — | non |
+| `Dashboard_createTab` | `POST /v1/me/dashboard/tabs` | Mon travail : Créer un onglet | tous | — | non |
+| `Dashboard_renameTab` | `PATCH /v1/me/dashboard/tabs/{id}` | Mon travail : renommer un onglet | tous | — | non |
+| `Dashboard_deleteTab` | `DELETE /v1/me/dashboard/tabs/{id}` | Mon travail : Supprimer un onglet (confirmation) | tous | — | non |
+| `Dashboard_proposed` | `GET /v1/me/dashboard/templates` | Mon travail : gabarits proposés pour mon rôle | tous | — | non |
+| `Dashboard_apply` | `POST /v1/me/dashboard/templates/{key}/apply` | Mon travail : appliquer un gabarit proposé, aperçu avant validation | tous | — | non |
+| `Dashboard_portfolios` | `GET /v1/me/dashboard/portfolios` | Mon travail, carte Portefeuille : portefeuilles que je peux choisir | tous | — | non |
+| `Dashboard_awaiting` | `GET /v1/me/approvals` | Mon travail, carte À approuver : approbations qui m’attendent | tous | — | non |
+| `DashboardTemplate_list` | `GET /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : liste des 23 gabarits | admin | — | non |
+| `DashboardTemplate_catalog` | `GET /v1/dashboard-templates/catalog` | Administration, Gabarits de tableau de bord : catalogue de cartes disponibles | admin | — | non |
+| `DashboardTemplate_one` | `GET /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : ouvrir un gabarit | admin | — | non |
+| `DashboardTemplate_create` | `POST /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : Créer un gabarit | admin | — | non |
+| `DashboardTemplate_update` | `PUT /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : modifier un gabarit | admin | — | non |
+| `DashboardTemplate_duplicate` | `POST /v1/dashboard-templates/{key}/duplicate` | Administration, Gabarits de tableau de bord : Dupliquer un gabarit | admin | — | non |
+| `DashboardTemplate_remove` | `DELETE /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : Supprimer (confirmation) | admin | — | non |
+| `DashboardTemplate_hidden` | `PUT /v1/dashboard-templates/{key}/hidden` | Administration, Gabarits de tableau de bord : masquer ou afficher un gabarit | admin | — | non |
+| `DashboardTemplate_preview` | `POST /v1/dashboard-templates/{key}/preview` | Administration, Gabarits de tableau de bord : aperçu sur données réelles | admin | — | non |
+| `DashboardTemplate_setDefault` | `PUT /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : définir le gabarit par défaut d’un type et d’un rôle | admin | — | non |
+| `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : Retirer le gabarit par défaut d’un type et d’un rôle | admin | — | non |
+| `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : fil d’activité ; Rapports, Activité | admin, pmo, director, manager, qa, team-member | — | non |
+| `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet et Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
+| `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `StatusNote_write` | `POST /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : Écrire une note de statut (ajout seul) | admin, pm | responsable du projet | non |
+| `ProjectRisk_matrix` | `GET /v1/projects/{p}/risk-matrix` | Rapports, Risques : matrice 5 par 5, score écrit dans chaque case, 4 paliers nommés | admin, pm, pmo, director, qa | — | non |
+
+## Équipes
+
+Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Team_list` | `GET /v1/teams` | Administration, Équipes : liste (le manager voit les équipes qu’il dirige) | admin, pm, pmo, director, manager | — | non |
+| `Team_get` | `GET /v1/teams/{key}` | Administration, Équipes : fiche d’une équipe et de ses membres | admin, pm, pmo, director, manager | — | non |
+| `Team_create` | `POST /v1/teams` | Administration, Équipes : Créer une équipe | admin, pmo | — | non |
+| `Team_update` | `PATCH /v1/teams/{key}` | Administration, Équipes : modifier une équipe | admin, pmo | — | non |
+| `Team_remove` | `DELETE /v1/teams/{key}` | Administration, Équipes : Supprimer une équipe (confirmation) | admin, pmo | — | non |
+| `Team_setMember` | `PUT /v1/teams/{key}/members/{subject}` | Administration, Équipes : Ajouter un membre ou changer son rôle (manager ou membre) | admin, pmo | — | non |
+| `Team_removeMember` | `DELETE /v1/teams/{key}/members/{subject}` | Administration, Équipes : Retirer un membre | admin, pmo | — | non |
+| `Team_load` | `GET /v1/teams/{key}/load` | Charge : charge par personne et par équipe | admin, pm, pmo, director, manager | — | non |
+| `Capacity_view` | `GET /v1/capacity` | Capacité : capacité par équipe et par période, disponibilités et absences déduites | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_availability` | `GET /v1/capacity/availability` | Capacité : disponibilités déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_addAvailability` | `POST /v1/capacity/availability` | Capacité : Ajouter une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_removeAvailability` | `DELETE /v1/capacity/availability/{id}` | Capacité : Retirer une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_absences` | `GET /v1/capacity/absences` | Capacité : absences déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_addAbsence` | `POST /v1/capacity/absences` | Capacité : Ajouter une absence | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_removeAbsence` | `DELETE /v1/capacity/absences/{id}` | Capacité : Retirer une absence | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Allocation_list` | `GET /v1/projects/{p}/allocations` | Rapports, Charge : allocations en ETP du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Allocation_add` | `POST /v1/projects/{p}/allocations` | Rapports, Charge : Ajouter une allocation (personne ou besoin générique, en ETP) | admin, pm | responsable du projet | non |
+| `Allocation_remove` | `DELETE /v1/projects/{p}/allocations/{id}` | Rapports, Charge : Retirer une allocation | admin, pm | responsable du projet | non |
+| `Worklog_plannedVsConsumed` | `GET /v1/projects/{p}/planned-vs-consumed` | Rapports, Charge : temps planifié contre temps consommé du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+
+## Finances
+
+Source : tag Finance (rôle athena-finance, avec administrateur et PMO).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Finance_categories` | `GET /v1/finance/categories` | Finances : catégories de coût | admin, pmo, director, finance | — | non |
+| `Finance_category` | `PUT /v1/finance/categories` | Finances, Catégories : Créer ou modifier une catégorie | admin, pmo, finance | — | non |
+| `Finance_rates` | `GET /v1/finance/rates` | Finances, Taux : taux par profil | admin, pmo, finance | — | non |
+| `Finance_rate` | `POST /v1/finance/rates` | Finances, Taux : définir un taux par profil | admin, pmo, finance | — | non |
+| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances : budget, engagé, réel, prévision, EAC et alertes du projet | admin, pm, pmo, director, finance | — | non |
+| `Finance_budget` | `POST /v1/finance/budget` | Finances, projet : saisir le budget | admin, pmo, finance | — | non |
+| `Finance_commitment` | `POST /v1/finance/commitments` | Finances, projet : Ajouter un engagement | admin, pmo, finance | — | non |
+| `Finance_actual` | `POST /v1/finance/actuals` | Finances, projet : Ajouter un réel | admin, pmo, finance | — | non |
+| `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, projet : Importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | non |
+| `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, projet : saisir la prévision | admin, pmo, finance | — | non |
+| `Finance_timeCost` | `GET /v1/finance/projects/{p}/time-cost` | Finances ; Rapports, Finances : coût du temps passé du projet | admin, pmo, finance | — | non |
+
+## Portefeuille
+
+Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Portfolio_list` | `GET /v1/portfolios` | Portefeuilles : liste des portefeuilles que je peux voir | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_create` | `POST /v1/portfolios` | Portefeuilles : Créer un portefeuille | admin, pmo | — | non |
+| `Portfolio_get` | `GET /v1/portfolios/{key}` | Portefeuille : en-tête et projets rattachés, avec santé forcée et note | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_update` | `PATCH /v1/portfolios/{key}` | Portefeuille : modifier le portefeuille | admin, pmo | — | non |
+| `Portfolio_remove` | `DELETE /v1/portfolios/{key}` | Portefeuille : Supprimer le portefeuille (confirmation) | admin, pmo | — | non |
+| `Portfolio_setProject` | `PUT /v1/portfolios/{key}/projects/{project}` | Portefeuille : Ajouter un projet, ou forcer sa santé avec une note | admin, pm, pmo | — | non |
+| `Portfolio_removeProject` | `DELETE /v1/portfolios/{key}/projects/{project}` | Portefeuille : Retirer un projet | admin, pm, pmo | — | non |
+| `Portfolio_summaries` | `GET /v1/portfolios/summary` | Portefeuilles : synthèse de chaque portefeuille (santé, tendance) | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_health` | `GET /v1/portfolios/{key}/health` | Portefeuille, Santé : météo de chaque projet | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_trend` | `GET /v1/portfolios/{key}/trend` | Portefeuille, Santé : tendance dans le temps | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_roadmap` | `GET /v1/portfolios/{key}/roadmap` | Portefeuille, Roadmap : phases, revues, versions, réel contre baseline | admin, pm, pmo, director | — | non |
+| `Portfolio_milestoneTrend` | `GET /v1/portfolios/{key}/milestone-trend/{project}` | Portefeuille, Jalons : analyse de tendance des jalons (MTA) d’un projet | admin, pm, pmo, director | — | non |
+| `Portfolio_gates` | `GET /v1/portfolios/{key}/gates` | Portefeuille, Gates : gates à venir et décisions | admin, pm, pmo, director | — | non |
+| `Portfolio_risks` | `GET /v1/portfolios/{key}/risks` | Portefeuille, Risques : risques consolidés | admin, pm, pmo, director | — | non |
+| `Portfolio_actions` | `GET /v1/portfolios/{key}/actions` | Portefeuille, Actions : actions ouvertes de tous les projets | admin, pm, pmo, director | — | non |
+| `Portfolio_alerts` | `GET /v1/portfolios/{key}/alerts` | Portefeuille, Alertes : centre d’alertes | admin, pm, pmo, director | — | non |
+| `Portfolio_decisionList` | `GET /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : décisions prises et en attente | admin, pm, pmo, director | — | non |
+| `Portfolio_decisionCreate` | `POST /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : Créer une décision | admin, pmo | — | non |
+| `Portfolio_decisionApply` | `POST /v1/portfolios/{key}/decisions/{id}/apply` | Portefeuille, Décisions : Appliquer une décision (confirmation, rôle finance compris) | admin, pmo, finance | — | non |
+| `Portfolio_snapshotList` | `GET /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés : liste | admin, pm, pmo, director | — | non |
+| `Portfolio_snapshotTake` | `POST /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés : Créer un instantané | admin, pmo | — | non |
+| `Portfolio_snapshotGet` | `GET /v1/portfolios/{key}/snapshots/{id}` | Portefeuille, Instantanés : ouvrir un instantané | admin, pm, pmo, director | — | non |
+| `Portfolio_snapshotCompare` | `GET /v1/portfolios/{key}/snapshots/compare` | Portefeuille, Instantanés : comparer deux instantanés | admin, pm, pmo, director | — | non |
+| `Portfolio_retention` | `PUT /v1/portfolios/{key}/snapshot-retention` | Portefeuille, Instantanés : durée de rétention | admin, pmo | — | non |
+| `Portfolio_reviewList` | `GET /v1/portfolios/{key}/reviews` | Portefeuille, Revues : liste | admin, pm, pmo, director | — | non |
+| `Portfolio_reviewCreate` | `POST /v1/portfolios/{key}/reviews` | Portefeuille, Revues : Créer une revue | admin, pmo | — | non |
+| `Portfolio_reviewGet` | `GET /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues : dossier de revue, imprimable en PDF par le navigateur | admin, pm, pmo, director | — | non |
+| `Portfolio_reviewPatch` | `PATCH /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues : modifier la revue (décisions, compte rendu) | admin, pmo | — | non |
+| `Portfolio_usageReport` | `GET /v1/portfolios/usage` | Portefeuilles, Journal d’usage : journal d’usage des portefeuilles (PMO) | admin, pmo | — | non |
+| `Dependency_graph` | `GET /v1/portfolios/{key}/dependencies` | Portefeuille, Dépendances : graphe des dépendances entre projets | admin, pm, pmo, director | — | non |
+| `Dependency_add` | `POST /v1/dependencies` | Portefeuille, Dépendances : Créer une dépendance entre projets | admin, pmo | — | non |
+| `Dependency_remove` | `DELETE /v1/dependencies/{id}` | Portefeuille, Dépendances : Supprimer une dépendance (confirmation) | admin, pmo | — | non |
+| `Dependency_propagate` | `POST /v1/dependencies/propagate` | Portefeuille, Dépendances : propager un retard, aperçu avant validation | admin, pm, pmo, director | — | non |
+| `Prioritization_objectiveFlow` | `GET /v1/portfolios/{key}/objectives` | Portefeuille, Objectifs : objectifs et projets qui les servent | admin, pm, pmo, director | — | non |
+| `Prioritization_objective` | `POST /v1/objectives` | Portefeuille, Objectifs : Créer un objectif | admin, pmo | — | non |
+| `Prioritization_objectiveLink` | `POST /v1/objectives/{key}/projects` | Portefeuille, Objectifs : Ajouter un projet à un objectif | admin, pmo | — | non |
+| `Prioritization_model` | `POST /v1/portfolios/{key}/scoring-model` | Portefeuille, Scoring : publier une version du modèle de scoring | admin, pmo | — | non |
+| `Prioritization_score` | `POST /v1/portfolios/{key}/scores` | Portefeuille, Scoring : noter un projet ou une demande | admin, pmo | — | non |
+| `Prioritization_ranking` | `GET /v1/portfolios/{key}/ranking` | Portefeuille, Scoring : classement | admin, pm, pmo, director | — | non |
+| `Prioritization_scenarioList` | `GET /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : liste (lecture) | admin, pm, pmo, director | — | non |
+| `Prioritization_scenarioCreate` | `POST /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : Créer un scénario | admin, pmo | — | non |
+| `Prioritization_scenarioEvaluate` | `GET /v1/portfolios/{key}/scenarios/{id}/evaluate` | Portefeuille, Scénarios : évaluer un scénario (lecture seule) | admin, pm, pmo, director | — | non |
+| `Prioritization_earnedValue` | `GET /v1/portfolios/{key}/earned-value` | Portefeuille, Valeur acquise : valeur acquise (finance, PMO, directeur) | admin, pmo, director, finance | — | non |
+| `Prioritization_convert` | `POST /v1/requests/{ticket}/convert` | Portefeuille, Demandes : convertir une demande en projet (confirmation) | admin, pmo | — | non |
+| `Prioritization_refuse` | `POST /v1/requests/{ticket}/refuse` | Portefeuille, Demandes : refuser une demande, avec motif | admin, pmo | — | non |
+| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `PpmSettings_put` | `PUT /v1/admin/ppm-settings` | Administration, Réglages PPM : modifier les seuils et paramètres | admin | — | non |
+
+## Notifications
+
+Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Notify_list` | `GET /v1/me/notifications` | Boîte de réception : notifications, filtres par type, lu et archivage | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pmo, manager, qa, team-member | — | non |
+| `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pmo, manager, qa, team-member | — | non |
+| `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Fiche ticket, en-tête : Ne plus suivre ; Boîte de réception, Abonnements : Retirer un abonnement | admin, pmo, manager, qa, team-member | — | non |
+| `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, onglet Discussion : liste des personnes mentionnables (@) | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pmo, manager, qa, team-member | — | non |
+| `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel | admin, pmo, manager, qa, team-member | — | non |
+| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents | admin, pmo, director, manager, qa, team-member | — | non |
+| `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pmo, manager, qa, team-member | — | non |
+| `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pmo, manager, qa, team-member | — | non |
+| `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pmo, manager, qa, team-member | — | non |
+| `Preference_get` | `GET /v1/me/preferences` | Profil, Préférences : thème, mode, densité, accueil | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Preference_put` | `PUT /v1/me/preferences` | Profil, Préférences : modifier thème, mode, densité et accueil (projet choisi comme accueil) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Pat_list` | `GET /v1/me/tokens` | Profil, Jetons d’accès : liste de mes jetons | tous | — | non |
+| `Pat_create` | `POST /v1/me/tokens` | Profil, Jetons d’accès : Créer un jeton (affiché une seule fois) | tous | — | non |
+| `Pat_revoke` | `DELETE /v1/me/tokens/{id}` | Profil, Jetons d’accès : Révoquer un jeton (confirmation) | tous | — | non |
+| `Privacy_exportMine` | `GET /v1/me/data-export` | Profil, Mes données : Exporter mes données | tous | — | non |
+
+## Automatisation
+
+Source : tag Integrations (règles, webhooks, sources entrantes, import, plugins, types de champ).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Integrations_listRules` | `GET /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : liste des règles | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_createRule` | `POST /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : Créer une règle depuis l’un des 3 modèles | admin, pm | responsable du projet | non |
+| `Integrations_toggleRule` | `POST /v1/automations/{id}/{state}` | Paramètres du projet, Automatisations : activer ou désactiver une règle | admin, pm | responsable du projet | non |
+| `Integrations_ruleRuns` | `GET /v1/automations/{id}/runs` | Paramètres du projet, Automatisations : historique des exécutions d’une règle | admin, pm | responsable du projet | non |
+| `Integrations_listWebhooks` | `GET /v1/webhooks` | Administration, Webhooks : liste | admin | — | non |
+| `Integrations_createWebhook` | `POST /v1/webhooks` | Administration, Webhooks : Créer un webhook | admin | — | non |
+| `Integrations_deliveries` | `GET /v1/webhooks/{id}/deliveries` | Administration, Webhooks : livraisons d’un webhook | admin | — | non |
+| `Integrations_replay` | `POST /v1/webhooks/deliveries/{id}/replay` | Administration, Webhooks : rejouer une livraison | admin | — | non |
+| `Integrations_createInbound` | `POST /v1/projects/{project}/inbound-sources` | Paramètres du projet, Intégrations : Créer une source entrante (l’adresse d’appel s’affiche) | admin | — | non |
+| `Integrations_receiveInbound` | `POST /hooks/in/source/{org}/{project}/{name}` | Aucun écran : appelé par la source entrante ; l’adresse s’affiche dans Paramètres du projet, Intégrations | public | — | non |
+| `Integrations_importData` | `POST /v1/projects/{project}/import` | Paramètres du projet, Import : importer depuis Jira ou Tuleap, rapport d’import | admin | — | non |
+| `Integrations_listPlugins` | `GET /v1/plugins` | Administration, Plugins : liste | admin | — | non |
+| `Integrations_installPlugin` | `POST /v1/plugins` | Administration, Plugins : Installer un plugin | admin | — | non |
+| `Integrations_togglePlugin` | `POST /v1/plugins/{id}/{state}` | Administration, Plugins : activer ou désactiver un plugin | admin | — | non |
+| `Integrations_uninstallPlugin` | `DELETE /v1/plugins/{id}` | Administration, Plugins : Supprimer un plugin (confirmation) | admin | — | non |
+| `Integrations_pluginAction` | `POST /v1/plugins/{id}/actions/{name}` | Fiche ticket et listes : action fournie par un plugin (menu d’actions) | admin, pmo, manager, qa, team-member | — | non |
+| `Integrations_pluginConnector` | `POST /v1/projects/{project}/plugins/{id}/connectors/{name}` | Paramètres du projet, Intégrations : appeler le connecteur d’un plugin (tester, synchroniser) | admin, pmo, manager, qa, team-member | — | non |
+| `Integrations_pluginWidget` | `GET /v1/plugins/{id}/widgets/{name}` | Mon travail et Vue d’ensemble du projet : carte fournie par un plugin | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_listWidgets` | `GET /v1/widgets` | Mon travail, Ajouter une carte : cartes de plugins du catalogue | admin, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs : types de champ proposés (dont ceux des plugins) | admin, pmo, director, manager, qa, team-member | — | non |
+
+## Administration
+
+Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (administrateur).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules : activer ou désactiver un module (masque rail et routes) | admin | — | non |
+| `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier ; Planning : calendrier ouvré, jours fériés | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier : modifier le calendrier ouvré | admin | — | non |
+| `Appearance_get` | `GET /v1/appearance` | Profil, Préférences : thèmes autorisés et thème par défaut de l’organisation | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Appearance_put` | `PUT /v1/admin/appearance` | Administration, Apparence : choisir le thème par défaut et les thèmes autorisés | admin | — | non |
+| `Brand_list` | `GET /v1/brand` | Coque : icônes de marque par thème ; Administration, Apparence | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Brand_image` | `GET /v1/brand/{theme}/{kind}` | Coque : image de marque d’un thème (logo, icône) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Brand_upload` | `PUT /v1/admin/brand/{theme}/{kind}` | Administration, Apparence : Envoyer une icône de marque | admin | — | non |
+| `Brand_remove` | `DELETE /v1/admin/brand/{theme}/{kind}` | Administration, Apparence : Retirer une icône de marque (retour à l’icône d’Athena) | admin | — | non |
+| `PlatformStatus_get` | `GET /v1/admin/platform-status` | Administration, État de la plateforme : services, files et versions | admin | — | non |
+| `Privacy_exportOf` | `GET /v1/admin/users/{subject}/data-export` | Administration, RGPD : Exporter les données d’un compte | admin | — | non |
+| `Privacy_erase` | `POST /v1/admin/users/{subject}/erase` | Administration, RGPD : Effacer un compte (confirmation renforcée, audité) | admin | — | non |
+
+## Projets
+
+Source : tag Core (liste et création de projets).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K | admin, pmo, director, manager, qa, team-member | — | non |
+| `Core_createProject` | `POST /v1/projects` | Projets : Créer un projet (depuis un gabarit de projet) | admin | — | non |
+
+## Bff
+
+Source : tag Bff (session et authentification, sans jeton d’API).
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Bff_login` | `GET /auth/login` | Connexion : redirection vers Keycloak | public | — | non |
+| `Bff_callback` | `GET /auth/callback` | Aucun écran : retour de Keycloak, ouvre la session puis revient à l’adresse demandée | public | — | non |
+| `Bff_session` | `GET /auth/session` | Coque : état de la session (profil, rôles) lu au chargement | public | — | non |
+| `Bff_logout` | `POST /auth/logout` | Barre haute, menu du profil : Se déconnecter | public | — | non |
+| `Bff_backchannelLogout` | `POST /auth/backchannel-logout` | Aucun écran : déconnexion demandée par Keycloak | public | — | non |
+
+## Health
+
+Source : tag Health.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Health_health` | `GET /healthz` | Aucun écran : sonde de disponibilité, lue par l’infrastructure | public | — | non |
+| `Health_me` | `GET /v1/me` | Coque : compte connecté et rôles, pour filtrer le rail et les actions | compte connecté | — | non |
+| `Health_adminPing` | `GET /v1/admin/ping` | Aucun écran : contrôle d’accès administrateur (diagnostic, utilisé par les tests) | admin | — | non |
+
+## Metrics
+
+Source : tag Metrics.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Metrics_scrape` | `GET /metrics` | Aucun écran : mesures lues par la supervision (Prometheus) | public | — | non |
+
+## GraphQL
+
+Source : tag Graphql.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `Graphql_get` | `GET /v1/graphql` | Aucun écran : requêtes GraphQL en lecture (outils, jetons d’accès personnels) | admin, pmo, director, manager, qa, team-member | — | non |
+| `Graphql_post` | `POST /v1/graphql` | Aucun écran : requêtes GraphQL (outils, jetons d’accès personnels) | admin, pmo, manager, qa, team-member | — | non |
+
+## OpenApi
+
+Source : tag OpenApi.
+
+| operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
+|---|---|---|---|---|---|
+| `OpenApi_spec` | `GET /v1/openapi.json` | Aucun écran : description de l’API, lue par les outils | admin, pmo, director, manager, qa, team-member | — | non |
