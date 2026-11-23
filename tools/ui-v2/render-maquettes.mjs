@@ -15,10 +15,10 @@
  */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { browsersBase, newestChromium } from './chromium.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DESIGN = join(ROOT, 'design');
@@ -69,23 +69,6 @@ function serveDesign() {
     res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
-}
-
-/** Dossier où Playwright installe ses navigateurs, selon le système. */
-function browsersBase() {
-  if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
-  if (process.platform === 'win32') return join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'ms-playwright');
-  if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', 'ms-playwright');
-  return join(homedir(), '.cache', 'ms-playwright');
-}
-
-/** Exécutable du plus récent Chromium installé dans `base`, ou `undefined`. */
-function newestChromium(base) {
-  if (!existsSync(base)) return undefined;
-  return readdirSync(base).filter((d) => /^chromium-d+$/.test(d))
-    .sort((x, y) => Number(y.split('-')[1]) - Number(x.split('-')[1]))
-    .flatMap((d) => ['chrome-win/chrome.exe', 'chrome-win64/chrome.exe', 'chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium', 'chrome-mac-arm64/Chromium.app/Contents/MacOS/Chromium'].map((p) => join(base, d, p)))
-    .find(existsSync);
 }
 
 /** Chromium de Playwright ; à défaut (navigateur absent seulement), le plus récent des navigateurs déjà installés. */

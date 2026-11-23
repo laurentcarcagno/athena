@@ -7,7 +7,9 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/docs/ui-v2/*.md",
         "$TURBO_ROOT$/docs/api/openapi.json",
-        "$TURBO_ROOT$/deploy/dev/keycloak/athena-realm.json"
+        "$TURBO_ROOT$/deploy/dev/keycloak/athena-realm.json",
+        "$TURBO_ROOT$/deploy/docker/headers.inc",
+        "$TURBO_ROOT$/deploy/docker/nginx.conf"
       ]
     },
     "lint": {

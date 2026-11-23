@@ -14,6 +14,19 @@ Gabarit d'entrée :
 
 ---
 
+## L09, correction : revue L09
+- Fait :
+  - **bloquant 1** : `e2e/support/api-env.ts` ne lit plus `deploy/dev/.env` à l'import mais dans `apiEnv()`, appelé seulement par la branche `live` (les configurations v1 et v2 l'appellent). Preuve : mode `stub` lancé avec `deploy/dev/.env` renommé (5 passés, 8 ignorés), fichier restauré ;
+  - **bloquant 2** : `newestChromium` déplacé dans `tools/ui-v2/chromium.mjs` (regex `/^chromium-\d+$/` rétablie, fichier écrit avec l'outil Write) ; 2 tests sur un dossier factice (ordre numérique, dossiers étrangers ignorés, révision sans exécutable sautée, dossier absent). Mutation `d+` : 2 échecs. Les autres fichiers du lot ont été relus : aucune autre barre oblique inverse perdue ;
+  - **bloquant 3** : `apps/web-v2/turbo.json` déclare `deploy/docker/headers.inc` et `deploy/docker/nginx.conf` dans les entrées de `test` ; `apps/api/turbo.json` déclare `tools/check-external-urls.mjs` et `tools/ui-v2/*.mjs` pour les tests des outils. Vérifié par `turbo run test --dry=json` (les fichiers figurent dans le hachage) ;
+  - **non bloquants** : points de l'exception des polices échappés (test : un point remplacé par une lettre n'est plus toléré) ; `turbo.build` n'est plus un hôte autorisé partout, seulement dans les fichiers nommés `turbo.json` (test) ; `apps/web-v2/src/nginx.test.ts` (5 tests : `location = /v2`, `/v2/assets/` immuable sans `always`, retour sur `/v2/index.html`, en-têtes inclus, v1 inchangée ; mutation du retour : échec) ; report à L12 de la confirmation de D-04 (`:vue`) noté dans D-16. Mutations des deux exceptions de `check-external-urls` : chacune fait échouer un test ;
+  - **régression de mon commit précédent** : l'entrée B-08 de `besoins-api.md` portait « à traiter (optionnel) » et le test `contract.test.ts` refusait ce statut (non relancé après l'ajout) : statut « à traiter », « optionnel » passé dans le besoin ;
+  - **décision de l'utilisateur** : `verify` exécute `pnpm check --filter='!@athena/e2e' --filter='!@athena/sdk'` (les paquets ne sont pas touchés). Mesure provisoire, à revoir plus tard, consignée dans `docs/dev/CI.md` et D-16. Le filtre a été contrôlé par `pnpm check ... --dry=json` : les deux paquets sont absents du plan, `@athena/plugin-sdk` y reste, le YAML est relu.
+- Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2`, `@athena/web-core`, `@athena/web-v2`, `@athena/api` : 16 tâches sur 16 vertes (web-v2 : 134 tests, api : 949 passés, 7 ignorés) ; `check-external-urls` avec et sans `--dist` ; mode `stub` sans `.env` : 5 passés ; `pnpm check` filtré : plan à 10 paquets sans `@athena/e2e` ni `@athena/sdk` ; `pnpm maquettes` : 10 planches rendues sans requête externe ; listes de tests e2e v1 (79) et v2 (13) chargées. Un premier passage de `@athena/api#test` a échoué pendant que d'autres tests tournaient en parallèle sur la même base ; relancé seul : vert (voir aussi le second passage complet).
+- Écarts au plan : aucun. Le défaut de `verify` relevé à L09 est traité par la mesure provisoire ci-dessus (il n'est plus « non traité »).
+- Points à vérifier : premier pipeline GitLab (`verify` filtré, `e2e-v2`) ; retirer le filtre quand l'infra d'`@athena/e2e` et le test de `@athena/sdk` seront prêts.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L09 : Déploiement, CI et e2e de la v2
 - Fait (détail et mesures : D-16 de `docs/ui-v2/decisions.md`) :
   - **nginx et Dockerfile** : `/v2/` sert `apps/web-v2/dist` avec retour sur son `index.html`, ressources hachées immuables, redirection `/v2` vers `/v2/`. Image `web` construite et contrôlée au `curl` (301, 200, adresse profonde, 404 sans en-tête immuable, v1 inchangée, `nginx -t`). Le Dockerfile de la v1, cassé avant le lot (`@athena/ui` non construit, `docs/user/GUIDE.md` exclu du contexte), est corrigé ;
@@ -25,7 +38,7 @@ Gabarit d'entrée :
 - Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2`, `@athena/web-core`, `@athena/web-v2` (12 tâches sur 12) ; `turbo run lint typecheck test` sur tout le dépôt sauf `@athena/e2e` et `@athena/sdk` : 31 tâches sur 31 vertes (api : 945 tests passés, 7 ignorés) ; `check-external-urls` avec et sans `--dist` verts ; fins de ligne des fichiers modifiés en LF (`git diff --check` propre).
 - Écarts au plan :
   - **« le job e2e de la CI est vérifié » : vérifié en partie seulement.** Le job `e2e-v2` n'a jamais tourné sur GitLab (pas de runner ici), son YAML est analysé et ses trois commandes passent à la main ; il tourne en mode `stub`, le mode `live` ne tourne que sur le poste de développement ;
-  - **défaut antérieur au lot, non traité (ne pas modifier `verify`, consigné)** : le job `verify` exécute `pnpm check`, qui inclut `@athena/e2e#test` (Keycloak, MinIO et base requis) et `@athena/sdk#test` (échec antérieur au lot) ; il ne passe pas sur le seul service PostgreSQL. Décision à prendre hors lot : exclure ces deux paquets de `verify` ou leur donner l'infra ;
+  - **défaut antérieur au lot (traité dans la correction : mesure provisoire, filtre de `verify`)** : le job `verify` exécute `pnpm check`, qui inclut `@athena/e2e#test` (Keycloak, MinIO et base requis) et `@athena/sdk#test` (échec antérieur au lot) ; il ne passe pas sur le seul service PostgreSQL. Décision à prendre hors lot : exclure ces deux paquets de `verify` ou leur donner l'infra ;
   - `PLAN.md` : L09 non cochée (consigne de l'agent lanceur).
 - Décisions : D-16 (déploiement, CI, deux modes d'e2e), D-14 mis à jour.
 - Points à vérifier :

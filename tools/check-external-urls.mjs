@@ -6,13 +6,13 @@
  * Usage : node tools/check-external-urls.mjs [--dist]   (--dist contrôle aussi le dist de chaque paquet d'interface, s'il existe)
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Hôtes autorisés : sans point (services du cluster), locaux, ou espaces de noms et pages de documentation qui ne sont jamais des cibles de requête. */
-export const ALLOWED_HOSTS = [/^[^.]+$/, /^localhost$/, /^127\.0\.0\.1$/, /^\[?::1\]?$/, /^www\.w3\.org$/, /^react\.dev$/, /^reactjs\.org$/, /^schemas\.openid\.net$/, /^turbo\.build$/, /\.(local|lan|internal|svc|example)$/, /^example\.(com|org)$/];
+export const ALLOWED_HOSTS = [/^[^.]+$/, /^localhost$/, /^127\.0\.0\.1$/, /^\[?::1\]?$/, /^www\.w3\.org$/, /^react\.dev$/, /^reactjs\.org$/, /^schemas\.openid\.net$/, /\.(local|lan|internal|svc|example)$/, /^example\.(com|org)$/];
 /** Dossiers de données de référence : liens de documentation des normes, affichés mais jamais interrogés. */
 export const REFERENCE_DATA = ['apps/api/src/core/templates/'];
 /**
@@ -26,7 +26,9 @@ export const DISTS = ['apps/web/dist', 'packages/ui/dist', 'apps/web-v2/dist', '
  * Exceptions par fichier : hôtes nommés dans le code sans jamais être joints. `render-maquettes.mjs` reconnaît la requête de polices des
  * maquettes (Google Fonts) pour la remplacer par les polices locales : l'adresse sert de motif d'interception, la requête est interrompue.
  */
-export const FILE_EXCEPTIONS = { 'tools/ui-v2/render-maquettes.mjs': [/^fonts.(googleapis|gstatic).com$/] };
+export const FILE_EXCEPTIONS = { 'tools/ui-v2/render-maquettes.mjs': [/^fonts\.(googleapis|gstatic)\.com$/] };
+/** Exception par nom de fichier : `turbo.json` nomme le schéma de Turborepo (`$schema`), jamais interrogé ; nulle part ailleurs. */
+export const NAME_EXCEPTIONS = { 'turbo.json': [/^turbo\.build$/] };
 const URL_RE = /https?:\/\/[^\s"'`<>)\]{}\\,;]+/g;
 const TEXT = /\.(ts|tsx|css|html|svg|json|yaml|yml|js|mjs|cjs|tpl|conf|inc)$/;
 const SKIP_DIR = new Set(['node_modules', 'dist', '.turbo', 'coverage', 'test-results', '.git', 'stories', 'design']);
@@ -72,7 +74,7 @@ export function scan({ dist = false, root = ROOT } = {}) {
       // dans les fichiers produits, seuls HTML, CSS et SVG sont contrôlés strictement (le JavaScript des bibliothèques contient des textes d'erreur)
       if (rel.includes('/dist/') && !/\.(html|css|svg)$/.test(file)) continue;
       // les valeurs du chart sont des exemples de configuration (.exemple.lan) : l'hôte doit rester interne
-      const exceptions = FILE_EXCEPTIONS[rel] ?? [];
+      const exceptions = [...(FILE_EXCEPTIONS[rel] ?? []), ...(NAME_EXCEPTIONS[basename(rel)] ?? [])];
       for (const url of externalUrls(readFileSync(file, 'utf8'))) if (!exceptions.some((re) => re.test(hostOf(url)))) found.push({ file: rel, url });
     }
   }

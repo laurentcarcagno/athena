@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test';
-import { API_ENV } from './support/api-env';
+import { apiEnv } from './support/api-env';
 
 /**
  * Parcours de la v2, servie comme en production : `vite preview` sert `apps/web-v2/dist` sous `/v2/`, avec les en-têtes de
@@ -32,7 +32,7 @@ export default defineConfig({
   webServer: [
     ...(stub
       ? []
-      : [{ command: 'node ../apps/api/dist/main.js', url: 'http://127.0.0.1:3001/healthz', env: API_ENV, reuseExistingServer: false, timeout: 60_000 }]),
+      : [{ command: 'node ../apps/api/dist/main.js', url: 'http://127.0.0.1:3001/healthz', env: apiEnv(), reuseExistingServer: false, timeout: 60_000 }]),
     { command: 'pnpm --filter @athena/web-v2 exec vite preview --port 3000 --strictPort', url: 'http://localhost:3000/v2/', reuseExistingServer: false, timeout: 60_000 },
   ],
 });

@@ -81,6 +81,54 @@ describe('contrôle des URL externes : interface v2', () => {
     expect(externalUrls('const o = `http://127.0.0.1:${port}`;')).toEqual([]);
     expect(externalUrls('const o = `https://cdn.public-site.net:${port}`;')).toHaveLength(1);
   });
+
+  it('l’exception des polices vise les hôtes exacts (les points ne sont pas des jokers)', async () => {
+    const { scan } = await load('check-external-urls.mjs');
+    const fake = join(tmp, 'repo-dots');
+    mkdirSync(join(fake, 'tools/ui-v2'), { recursive: true });
+    // un hôte qui ressemble seulement à l'exception : un point remplacé par une autre lettre
+    writeFileSync(join(fake, 'tools/ui-v2/render-maquettes.mjs'), 'const c = "https://fontsXgstatic.com/c"; const d = "https://fonts.gstaticXcom/d";');
+    expect(scan({ root: fake }).map((f: { url: string }) => f.url).sort()).toEqual(['https://fonts.gstaticXcom/d', 'https://fontsXgstatic.com/c']);
+  });
+
+  it('le schéma de Turborepo n’est toléré que dans un fichier turbo.json', async () => {
+    const { scan } = await load('check-external-urls.mjs');
+    const fake = join(tmp, 'repo-turbo');
+    mkdirSync(join(fake, 'apps/web-v2'), { recursive: true });
+    const schema = '{ "$schema": "https://turbo.build/schema.json" }';
+    writeFileSync(join(fake, 'apps/web-v2/turbo.json'), schema);
+    writeFileSync(join(fake, 'apps/web-v2/autre.json'), schema);
+    expect(scan({ root: fake })).toEqual([{ file: 'apps/web-v2/autre.json', url: 'https://turbo.build/schema.json' }]);
+  });
+});
+
+describe('rendu des maquettes : repli sur un Chromium déjà installé', () => {
+  const exe = (base: string, dir: string) => {
+    mkdirSync(join(base, dir, 'chrome-linux'), { recursive: true });
+    writeFileSync(join(base, dir, 'chrome-linux', 'chrome'), '');
+    return join(base, dir, 'chrome-linux', 'chrome');
+  };
+
+  it('choisit la révision la plus récente, par ordre numérique, et ignore les autres dossiers', async () => {
+    const { newestChromium } = await load('ui-v2/chromium.mjs');
+    const base = join(tmp, 'ms-playwright');
+    exe(base, 'chromium-999');
+    const newest = exe(base, 'chromium-1208');
+    exe(base, 'chromium_headless_shell-9999');
+    exe(base, 'chromium-tip-of-tree-5000');
+    exe(base, 'chromium-abc');
+    expect(newestChromium(base)).toBe(newest);
+  });
+
+  it('un dossier de révision sans exécutable est sauté ; aucun navigateur ou dossier absent : undefined', async () => {
+    const { newestChromium } = await load('ui-v2/chromium.mjs');
+    const base = join(tmp, 'ms-playwright-vide');
+    mkdirSync(join(base, 'chromium-2000'), { recursive: true });
+    const older = exe(base, 'chromium-1000');
+    expect(newestChromium(base)).toBe(older);
+    expect(newestChromium(join(tmp, 'ms-playwright-vide', 'chromium-2000'))).toBeUndefined();
+    expect(newestChromium(join(tmp, 'nexiste-pas'))).toBeUndefined();
+  });
 });
 
 describe('lot transférable', () => {
