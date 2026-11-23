@@ -125,12 +125,25 @@
         "color.bg.canvas",
         "color.bg.sunken",
         "color.bg.muted",
-        "color.bg.hover"
+        "color.bg.hover",
+        "tabs.bg-hover",
+        "section-nav.item-bg-hover",
+        "section-nav.item-bg-active"
       ]
     },
     { "kind": "text", "fg": "field.fg", "on": ["field.bg", "field.bg-readonly"] },
     { "kind": "text", "fg": "field.placeholder", "on": ["field.bg", "field.bg-readonly"] },
-    { "kind": "text", "fg": "kbd.fg", "on": ["color.bg.surface", "color.bg.canvas"] },
+    {
+      "kind": "text",
+      "fg": "kbd.fg",
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "popover.bg",
+        "menu.item-bg-hover",
+        "menu.item-bg-selected"
+      ]
+    },
     { "kind": "text", "fg": "avatar.fg", "on": ["avatar.bg"] },
     { "kind": "text", "fg": "avatar.strong-fg", "on": ["avatar.strong-bg"] },
     {
@@ -496,6 +509,11 @@
     }
   ],
   "exempt": [
+    {
+      "tokens": [],
+      "pairs": [{ "fg": "menu.item-fg-danger", "on": "menu.item-bg-selected" }],
+      "reason": "Une entrée dangereuse n'est jamais cochée : `MenuButton` refuse `tone: 'danger'` en mode choix (6,87:1 pour 7:1 en encre-contraste clair, D-21)."
+    },
     {
       "tokens": ["color.text.disabled", "button.disabled.fg", "menu.item-fg-disabled"],
       "reason": "Texte d'un contrôle inactif : exempté par WCAG 1.4.3 et 1.4.6."

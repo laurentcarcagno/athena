@@ -14,6 +14,15 @@ Gabarit d'entrée :
 
 ---
 
+## L12a, correction : revue L12a (commit voir `git log`)
+- Fait (détail : D-21 mis à jour) :
+  - **1** `MenuButton` refuse `tone: 'danger'` en mode choix (erreur à l'exécution, testée seule et en section, permis en mode actions) ; `menu.item-fg-danger` sur `menu.item-bg-selected` inscrite dans `exempt` de `pairs.json` par une exemption de paire (clé `pairs`, support ajouté dans `contrast-check.mjs`, testé : une paire exemptée pourtant mesurée est une erreur) ;
+  - **2** onglets en couleurs forcées : fond de survol `Canvas`, anneau `Highlight` (test). Même défaut corrigé pour la bascule enfoncée (anneau `Highlight`) et la page courante de `SectionNav` (anneau `HighlightText`), testés pour les onglets et la bascule ;
+  - **3** paires ajoutées : `kbd.fg` sur `popover.bg`, `menu.item-bg-hover`, `menu.item-bg-selected` ; `badge.counter-quiet-fg` sur `tabs.bg-hover`, `section-nav.item-bg-hover`, `section-nav.item-bg-active` : 1 652 mesures, aucun échec ;
+  - **4** `README.md` de `ui-v2` mis à jour (familles, CSP, couleurs forcées).
+- Contrôles : `build`, `lint`, `typecheck`, `test` verts sur `tokens-v2` (108), `ui-v2` (319) ; le test `module timing` de `tokens-v2` a dépassé son délai une fois sous charge parallèle et passe seul. Captures non refaites (CSS forcé seulement).
+- Reportés au lot L15c, comme demandé : bascule du `Select`, compteur et mention « · plugin » face à la planche, `aria-haspopup` du Popover, test du nom calculé de `menuLabel`, vérification en couleurs forcées d'une entrée à raccourci au focus. Non mesuré dans Chromium : les anneaux forcés de la bascule et de la navigation (ajoutés sans nouvelle capture).
+
 ## L12a : Composants, menus et onglets (commit voir `git log`)
 - Fait (détail : D-21 de `docs/ui-v2/decisions.md`) :
   - **jetons** (`tokens-v2`) : `popover.*`, `menu.*`, `section-nav.*`, `toggle.*`, `tabs.*` complétés, `listbox.*` aliasé sur `popover.*`, paires de contraste (focus étendu) : 107 tests, aucun échec ;
@@ -218,6 +227,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue L12a) : bascule du `Select` (un appui sur le bouton ouvert le referme puis le rouvre) ; compteur des onglets au même poids que le libellé et « · plugin » à la taille du libellé en teinte atténuée (planche Ticket) ; `aria-haspopup` posé par `Popover` sur son déclencheur ; test du nom calculé de `menuLabel` ; vérifier en couleurs forcées une entrée de menu à raccourci au focus.
 - Pour la reprise avant L16 (revue L11c) : test de bundle qui refuse la table `resolved` (`--ath-`) dans le JS d'une entrée de production (`apps/web-v2/src/preferences/model.ts` importe la racine de tokens-v2) ; `Object.freeze` sur `TIMING` ; test de l'intervalle entre parts en couleurs forcées ; espaces insécables autour des guillemets français dans les textes (toast coupé à 390 px).
 - Pour L16 (revue L11c) : gris `gray` et `slate` presque identiques dans la barre et la légende ; palette de couleurs forcées à vérifier sur de vrais thèmes de contraste Windows.
 - ~~Pour L11c (revue correction L11b)~~ traité en L11c (voir l'entrée L11c).

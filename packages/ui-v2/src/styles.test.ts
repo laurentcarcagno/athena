@@ -275,6 +275,12 @@ describe('couleurs forcées (forced-colors: active)', () => {
     expect(forced(css['section-nav']!)).toMatch(
       /\.ath-section-nav__link\[data-current\]\s*\{[^}]*background:\s*Highlight[^}]*color:\s*HighlightText/,
     );
+    // `forced-color-adjust: none` laisse le fond de survol et l'anneau de focus aux couleurs du thème : le système les reprend.
+    expect(tabs).toMatch(/\.ath-tab\[data-hovered\]\s*\{[^}]*background:\s*Canvas/);
+    expect(tabs).toMatch(/\.ath-tab\[data-focus-visible\]\s*\{[^}]*outline-color:\s*Highlight/);
+    expect(forced(css['toggle']!)).toMatch(
+      /\.ath-toggle\[data-selected\]\[data-focus-visible\]\s*\{[^}]*outline-color:\s*Highlight/,
+    );
     const menu = forced(css['menu']!);
     expect(menu).toMatch(/\.ath-menu__separator\s*\{[^}]*background:\s*CanvasText/);
     expect(menu).toMatch(/\.ath-menu__item\[data-focused\][^{]*\{[^}]*background:\s*Highlight/);

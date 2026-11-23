@@ -204,6 +204,29 @@ describe('MenuButton, menu d’actions', () => {
 });
 
 describe('MenuButton, mode choix', () => {
+  it('refuse une entrée dangereuse, seule ou dans une section : elle n’est jamais cochée', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const danger: MenuEntry = { id: 'delete', label: 'Supprimer', tone: 'danger' };
+      expect(() =>
+        render(<MenuButton label="Échelle" items={[danger]} selectedKey="delete" />),
+      ).toThrow(/dangereuse/);
+      expect(() =>
+        render(
+          <MenuButton
+            label="Échelle"
+            items={[{ type: 'section', id: 's', label: 'S', items: [danger] }]}
+            selectedKey={null}
+          />,
+        ),
+      ).toThrow(/dangereuse/);
+      // En mode actions, l'entrée dangereuse reste permise.
+      expect(() => render(<MenuButton label="Actions" items={[danger]} />)).not.toThrow();
+    } finally {
+      quiet.mockRestore();
+    }
+  });
+
   const CHOICES: MenuEntry[] = [
     { id: 'weeks', label: 'Semaines' },
     { id: 'months', label: 'Mois' },

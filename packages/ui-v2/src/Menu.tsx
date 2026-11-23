@@ -122,6 +122,22 @@ function renderEntry(entry: MenuEntry, index: number, choice: boolean): ReactNod
  * iOS une balise `<style>` refusée par la CSP de production (voir `csp.ts`). La page n'est donc pas masquée aux lecteurs d'écran
  * pendant qu'il est ouvert, et l'appui à l'extérieur est écouté par le composant (`useDismissOnOutsidePress`).
  */
+/**
+ * Une entrée dangereuse n'est jamais cochée : `menu.item-fg-danger` n'est pas mesuré sur `menu.item-bg-selected` (6,87:1 pour 7:1
+ * en encre-contraste clair, voir `exempt` de `contrast/pairs.json`). En mode choix, `tone: 'danger'` est donc refusé.
+ */
+export function assertNoDangerChoice(items: readonly MenuEntry[]): void {
+  for (const entry of items) {
+    if (entry.type === 'separator') continue;
+    const list = entry.type === 'section' ? entry.items : [entry];
+    for (const item of list)
+      if (item.tone === 'danger')
+        throw new Error(
+          `MenuButton : l'entrée « ${item.id} » est dangereuse, ce qu'un menu à choix ne permet pas (une entrée dangereuse n'est jamais cochée).`,
+        );
+  }
+}
+
 export function MenuButton({
   label,
   icon,
@@ -142,6 +158,7 @@ export function MenuButton({
   const popoverRef = useRef<HTMLElement>(null);
   useDismissOnOutsidePress(open, () => setOpen(false), [triggerRef, popoverRef]);
   const choice = selectedKey !== undefined;
+  if (choice) assertNoDangerChoice(items);
   const menuId = useId();
   // À la souris, React Aria ouvre le menu dès l'appui (`onPressStart`) et ne le referme jamais : un appui sur le bouton d'un menu
   // ouvert doit pourtant le refermer. On ferme à l'appui, avant lui, et l'ouverture qui suit dans le même appui est écartée.

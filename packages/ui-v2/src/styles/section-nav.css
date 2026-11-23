@@ -79,4 +79,9 @@
     color: HighlightText;
     forced-color-adjust: none;
   }
+
+  /* L'anneau est tracé à l'intérieur, sur le fond `Highlight` : il prend la couleur du texte posé dessus. */
+  .ath-section-nav__link[data-current][data-focus-visible] {
+    outline-color: HighlightText;
+  }
 }

@@ -9,7 +9,7 @@ import { varName } from './emit.mjs';
  *   kinds: Record<string, string>;
  *   themes: Record<string, string>;
  *   pairs: PairSpec[];
- *   exempt: { tokens: string[]; reason: string }[];
+ *   exempt: { tokens: string[]; pairs?: { fg: string; on: string }[]; reason: string }[];
  * }} PairsFile
  * @typedef {{ kind: string; fg: string; on: string }} Pair
  * @typedef {{
@@ -130,6 +130,13 @@ export function checkContrast(table, file, colorPaths) {
     }
   }
   const uncovered = colorPaths.filter((p) => !covered.has(p) && !exempt.has(p)).sort();
+  // Une paire exemptée n'est mesurée nulle part : l'exemption nomme la paire (et non le jeton, qui reste mesuré ailleurs).
+  for (const { fg, on } of file.exempt.flatMap((e) => e.pairs ?? [])) {
+    if (pairs.some((p) => p.fg === fg && p.on === on))
+      problems.push(`${fg} sur ${on} : paire exemptée et pourtant mesurée`);
+    for (const token of [fg, on])
+      if (!colorPaths.includes(token)) problems.push(`${token} : exemption d'un jeton inconnu`);
+  }
   for (const token of exempt) {
     if (covered.has(token)) problems.push(`${token} : exempté et pourtant dans une paire`);
     if (!colorPaths.includes(token)) problems.push(`${token} : exemption d'un jeton inconnu`);

@@ -292,6 +292,25 @@ describe('mutations : le contrôle doit échouer', () => {
     );
   });
 
+  it('une paire exemptée qui est pourtant mesurée est une erreur, et la paire exemptée du fichier ne l’est pas', () => {
+    expect(file.exempt.some((e) => e.pairs?.length)).toBe(true);
+    expect(checkContrast(table, file, paths).problems).toEqual([]);
+    const bad = {
+      ...file,
+      exempt: [
+        ...file.exempt,
+        {
+          tokens: [],
+          pairs: [{ fg: 'color.text.default', on: 'color.bg.canvas' }],
+          reason: 'test',
+        },
+      ],
+    };
+    expect(checkContrast(table, bad, paths).problems.join('\n')).toMatch(
+      /paire exemptée et pourtant mesurée/,
+    );
+  });
+
   it('une exemption d’un jeton qui est dans une paire est une erreur', () => {
     const faux = {
       ...file,

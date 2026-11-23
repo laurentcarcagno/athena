@@ -111,9 +111,15 @@
     forced-color-adjust: none;
   }
 
+  /* `forced-color-adjust: none` laisse aussi le fond de survol et l'anneau de focus aux couleurs du thème : on les reprend au système. */
   .ath-tab[data-hovered] {
     border-block-end-color: GrayText;
+    background: Canvas;
     color: ButtonText;
+  }
+
+  .ath-tab[data-focus-visible] {
+    outline-color: Highlight;
   }
 
   .ath-tab[data-selected] {
