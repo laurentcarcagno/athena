@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L11b : Composants, jauges, toast et marquage (commit à renseigner)
+## L11b : Composants, jauges, toast et marquage (commit c0a6436)
 - Fait (détail : D-19 de `docs/ui-v2/decisions.md`) :
   - **composants** (`packages/ui-v2`) : `Gauge` (3 épaisseurs, `stack` et `inline` repliable), `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner` (haut et bas). Valeur toujours écrite, jugement = pictogramme + `stateLabel` obligatoire (typage), parts nommées par description et légende ;
   - **jetons** (`packages/tokens-v2`) : `progress.*`, `ring.*`, `marking-banner.*`, `toast.*`, tailles et textes ajoutés, paires de contraste : 1 412 mesures, aucun échec ;
