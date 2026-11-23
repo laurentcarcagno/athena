@@ -335,6 +335,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Palette.
 
 #### L20 [ ] Panneau de détail et clavier
+- **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Livrables** :
   - tiroir piloté par l'adresse ;
   - `J` et `K`, `Entrée` pour la page complète, `Échap` ;

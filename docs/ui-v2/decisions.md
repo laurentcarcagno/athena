@@ -51,7 +51,7 @@ Gabarit :
   - une action est un geste distinct : un clic, une touche ou un accord de touches, ou une saisie de texte avec sa validation ; un choix au clavier dans une liste (flèches puis `Entrée`) vaut une action ; lire ne compte pas. Le test recalcule le nombre d'actions de chaque ligne à partir de ses étapes ;
   - rattachement : `team-member` aux deux profils d'ingénierie, `pm` au chef de projet, `pmo` et `director` au profil PMO et directeur, `qa` à l'assurance qualité, `admin` à l'administrateur, `finance` et `manager` à leurs profils dédiés (D-09) ; le test exige que les huit rôles soient rattachés ;
   - un objectif se mesure sur des chemins que le test recalcule : l'objectif 1 ne suppose pas le premier résultat de la palette, l'objectif 3 compte les entrées du rail dont l'adresse est `/p/:p/…`, l'objectif 4 compte les actions une fois dans le projet (l'arrivée est comptée à part).
-- Alternatives écartées : compter la saisie et sa validation comme deux actions (gonfle tous les chemins sans rien dire de l'effort) ; créer un profil « manager » ou « finance » (le prompt n'en fixe que six).
+- Alternatives écartées : compter la saisie et sa validation comme deux actions (gonfle tous les chemins sans rien dire de l'effort). (Profils « manager » et « finance » : d'abord écartés, puis créés à la demande de l'utilisateur, voir D-09.)
 - Conséquences : `parcours.md` est contrôlé par `contract.test.ts`.
 
 ## D-06 : le chef de projet a toujours aussi le rôle membre d'équipe (lot L04, revue)
