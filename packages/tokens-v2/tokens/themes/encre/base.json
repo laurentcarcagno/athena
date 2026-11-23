@@ -2,13 +2,21 @@
   "font": {
     "family": {
       "$type": "fontFamily",
-      "sans": { "$value": "{core.font.family.inter}" },
-      "mono": { "$value": "{core.font.family.jetbrains-mono}" }
+      "sans": {
+        "$value": "{core.font.family.inter}"
+      },
+      "mono": {
+        "$value": "{core.font.family.jetbrains-mono}"
+      }
     },
     "numeric": {
       "$type": "string",
-      "tabular": { "$value": "{core.font.numeric.tabular}" },
-      "normal": { "$value": "{core.font.numeric.normal}" }
+      "tabular": {
+        "$value": "{core.font.numeric.tabular}"
+      },
+      "normal": {
+        "$value": "{core.font.numeric.normal}"
+      }
     },
     "transform": {
       "$type": "string",
@@ -16,7 +24,9 @@
         "$value": "{core.font.transform.uppercase}",
         "$description": "Casse des étiquettes de colonne et de section : les planches les mettent en capitales. Passer à {core.font.transform.none} les ramène en casse de phrase."
       },
-      "none": { "$value": "{core.font.transform.none}" }
+      "none": {
+        "$value": "{core.font.transform.none}"
+      }
     }
   },
   "text": {
@@ -194,97 +204,214 @@
   "gap": {
     "$type": "dimension",
     "$description": "Intervalles entre éléments d'une même rangée ou colonne.",
-    "hair": { "$value": "{core.space.2}" },
-    "xs": { "$value": "{core.space.4}" },
-    "sm": { "$value": "{core.space.6}" },
-    "md": { "$value": "{core.space.8}" },
-    "lg": { "$value": "{core.space.10}" },
-    "xl": { "$value": "{core.space.12}" },
-    "2xl": { "$value": "{core.space.16}" },
-    "3xl": { "$value": "{core.space.18}" },
-    "4xl": { "$value": "{core.space.24}" }
+    "hair": {
+      "$value": "{core.space.2}"
+    },
+    "xs": {
+      "$value": "{core.space.4}"
+    },
+    "sm": {
+      "$value": "{core.space.6}"
+    },
+    "md": {
+      "$value": "{core.space.8}"
+    },
+    "lg": {
+      "$value": "{core.space.10}"
+    },
+    "xl": {
+      "$value": "{core.space.12}"
+    },
+    "2xl": {
+      "$value": "{core.space.16}"
+    },
+    "3xl": {
+      "$value": "{core.space.18}"
+    },
+    "4xl": {
+      "$value": "{core.space.24}"
+    }
   },
   "inset": {
     "$type": "dimension",
     "$description": "Marges intérieures des composants et de la page.",
-    "control-x": { "$value": "{core.space.12}", "$description": "Bouton (Fondations)." },
-    "chip-x": { "$value": "{core.space.10}" },
-    "badge-x": { "$value": "{core.space.8}" },
-    "badge-y": { "$value": "{core.space.2}" },
-    "field-x": { "$value": "{core.space.10}" },
-    "cell-x": { "$value": "{core.space.10}" },
-    "nav-x": { "$value": "{core.space.8}" },
-    "nav-y": { "$value": "{core.space.6}" },
-    "card": { "$value": "{core.space.16}" },
-    "card-tight": { "$value": "{core.space.14}", "$description": "Carte de chiffre clé (Main)." },
-    "toast-x": { "$value": "{core.space.12}" },
-    "toast-y": { "$value": "{core.space.10}" },
+    "control-x": {
+      "$value": "{core.space.12}",
+      "$description": "Bouton (Fondations)."
+    },
+    "chip-x": {
+      "$value": "{core.space.10}"
+    },
+    "badge-x": {
+      "$value": "{core.space.8}"
+    },
+    "badge-y": {
+      "$value": "{core.space.2}"
+    },
+    "field-x": {
+      "$value": "{core.space.10}"
+    },
+    "cell-x": {
+      "$value": "{core.space.10}"
+    },
+    "nav-x": {
+      "$value": "{core.space.8}"
+    },
+    "nav-y": {
+      "$value": "{core.space.6}"
+    },
+    "card": {
+      "$value": "{core.space.16}"
+    },
+    "card-tight": {
+      "$value": "{core.space.14}",
+      "$description": "Carte de chiffre clé (Main)."
+    },
+    "toast-x": {
+      "$value": "{core.space.12}"
+    },
+    "toast-y": {
+      "$value": "{core.space.10}"
+    },
     "bar-x": {
       "$value": "{core.space.20}",
       "$description": "Barre haute et lignes de liste (Main, Tracker)."
     },
-    "page-x": { "$value": "{core.space.24}" },
-    "page-y": { "$value": "{core.space.20}" }
+    "page-x": {
+      "$value": "{core.space.24}"
+    },
+    "page-y": {
+      "$value": "{core.space.20}"
+    }
   },
   "radius": {
     "$type": "dimension",
-    "xs": { "$value": "{core.radius.2}" },
-    "sm": { "$value": "{core.radius.4}" },
-    "md": { "$value": "{core.radius.6}" },
-    "lg": { "$value": "{core.radius.8}" },
-    "xl": { "$value": "{core.radius.10}" },
-    "xxl": { "$value": "{core.radius.12}" },
-    "full": { "$value": "{core.radius.full}" }
+    "xs": {
+      "$value": "{core.radius.2}"
+    },
+    "sm": {
+      "$value": "{core.radius.4}"
+    },
+    "md": {
+      "$value": "{core.radius.6}"
+    },
+    "lg": {
+      "$value": "{core.radius.8}"
+    },
+    "xl": {
+      "$value": "{core.radius.10}"
+    },
+    "xxl": {
+      "$value": "{core.radius.12}"
+    },
+    "full": {
+      "$value": "{core.radius.full}"
+    }
   },
   "size": {
     "$type": "dimension",
-    "border": { "$value": "{core.size.1}", "$description": "Filet." },
-    "marker": { "$value": "{core.size.2}", "$description": "Repère d'onglet ou de ligne active." },
-    "focus-ring": { "$value": "{core.size.2}" },
-    "focus-offset": { "$value": "{core.size.2}" },
-    "target-min": { "$value": "{core.size.44}", "$description": "Cible tactile minimale." },
+    "border": {
+      "$value": "{core.size.1}",
+      "$description": "Filet."
+    },
+    "marker": {
+      "$value": "{core.size.2}",
+      "$description": "Repère d'onglet ou de ligne active."
+    },
+    "focus-ring": {
+      "$value": "{core.size.2}"
+    },
+    "focus-offset": {
+      "$value": "{core.size.2}"
+    },
+    "target-min": {
+      "$value": "{core.size.44}",
+      "$description": "Cible tactile minimale."
+    },
     "control": {
-      "sm": { "$value": "{core.size.24}" },
+      "sm": {
+        "$value": "{core.size.24}"
+      },
       "md": {
         "$value": "{core.size.30}",
         "$description": "Bouton, champ, barre haute (Fondations)."
       },
-      "lg": { "$value": "{core.size.36}" }
+      "lg": {
+        "$value": "{core.size.36}"
+      }
     },
-    "chip": { "$value": "{core.size.26}" },
+    "chip": {
+      "$value": "{core.size.26}"
+    },
     "avatar": {
-      "sm": { "$value": "{core.size.22}" },
-      "md": { "$value": "{core.size.28}" },
-      "lg": { "$value": "{core.size.34}" }
+      "sm": {
+        "$value": "{core.size.22}"
+      },
+      "md": {
+        "$value": "{core.size.28}"
+      },
+      "lg": {
+        "$value": "{core.size.34}"
+      }
     },
-    "logo": { "$value": "{core.size.34}" },
-    "rail-icon": { "$value": "{core.size.36}", "$description": "Bouton d'icône du rail replié." },
+    "logo": {
+      "$value": "{core.size.34}"
+    },
+    "rail-icon": {
+      "$value": "{core.size.36}",
+      "$description": "Bouton d'icône du rail replié."
+    },
     "icon": {
-      "sm": { "$value": "{core.size.14}" },
-      "md": { "$value": "{core.size.16}" }
+      "sm": {
+        "$value": "{core.size.14}"
+      },
+      "md": {
+        "$value": "{core.size.16}"
+      }
     },
     "dot": {
-      "sm": { "$value": "{core.size.7}" },
-      "md": { "$value": "{core.size.8}" }
+      "sm": {
+        "$value": "{core.size.7}"
+      },
+      "md": {
+        "$value": "{core.size.8}"
+      }
     },
     "progress": {
-      "sm": { "$value": "{core.size.4}" },
-      "md": { "$value": "{core.size.6}" },
-      "lg": { "$value": "{core.size.10}" }
+      "sm": {
+        "$value": "{core.size.4}"
+      },
+      "md": {
+        "$value": "{core.size.6}"
+      },
+      "lg": {
+        "$value": "{core.size.10}"
+      }
     },
-    "rail": { "$value": "{core.size.232}", "$description": "Rail déplié." },
-    "rail-collapsed": { "$value": "{core.size.56}" },
-    "topbar": { "$value": "{core.size.48}" },
+    "rail": {
+      "$value": "{core.size.232}",
+      "$description": "Rail déplié."
+    },
+    "rail-collapsed": {
+      "$value": "{core.size.56}"
+    },
+    "topbar": {
+      "$value": "{core.size.48}"
+    },
     "search": {
       "$value": "{core.size.280}",
       "$description": "Champ de recherche de la barre haute."
     },
-    "palette": { "$value": "{core.size.640}" },
+    "palette": {
+      "$value": "{core.size.640}"
+    },
     "drawer": {
       "$value": "{core.size.480}",
       "$description": "Tiroir de détail, largeur par défaut."
     },
-    "drawer-max": { "$value": "{core.size.720}" },
+    "drawer-max": {
+      "$value": "{core.size.720}"
+    },
     "aside": {
       "$value": "{core.size.340}",
       "$description": "Volet latéral de la fiche pleine page."
@@ -293,7 +420,10 @@
       "$value": "{core.size.48}",
       "$description": "Ligne du tableau de Portefeuille (variante riche)."
     },
-    "marking": { "$value": "{core.size.26}", "$description": "Hauteur du bandeau de marquage." }
+    "marking": {
+      "$value": "{core.size.26}",
+      "$description": "Hauteur du bandeau de marquage."
+    }
   },
   "breakpoint": {
     "$type": "dimension",
@@ -313,36 +443,72 @@
       "fast": {
         "$value": "{core.duration.100}",
         "$description": "Survol, focus.",
-        "$extensions": { "athena": { "reduced": "{core.duration.reduced}" } }
+        "$extensions": {
+          "athena": {
+            "reduced": "{core.duration.reduced}"
+          }
+        }
       },
       "base": {
         "$value": "{core.duration.160}",
         "$description": "Menu, popover, onglet.",
-        "$extensions": { "athena": { "reduced": "{core.duration.reduced}" } }
+        "$extensions": {
+          "athena": {
+            "reduced": "{core.duration.reduced}"
+          }
+        }
       },
       "slow": {
         "$value": "{core.duration.240}",
         "$description": "Tiroir, modale.",
-        "$extensions": { "athena": { "reduced": "{core.duration.reduced}" } }
+        "$extensions": {
+          "athena": {
+            "reduced": "{core.duration.reduced}"
+          }
+        }
       }
     },
     "easing": {
       "$type": "cubicBezier",
-      "standard": { "$value": "{core.easing.standard}" },
-      "enter": { "$value": "{core.easing.enter}" },
-      "exit": { "$value": "{core.easing.exit}" }
+      "standard": {
+        "$value": "{core.easing.standard}"
+      },
+      "enter": {
+        "$value": "{core.easing.enter}"
+      },
+      "exit": {
+        "$value": "{core.easing.exit}"
+      }
     }
   },
   "layer": {
     "$type": "number",
-    "base": { "$value": "{core.layer.0}" },
-    "sticky": { "$value": "{core.layer.10}" },
-    "rail": { "$value": "{core.layer.20}" },
-    "topbar": { "$value": "{core.layer.30}" },
-    "drawer": { "$value": "{core.layer.40}" },
-    "scrim": { "$value": "{core.layer.50}" },
-    "dialog": { "$value": "{core.layer.60}" },
-    "toast": { "$value": "{core.layer.70}" },
-    "tooltip": { "$value": "{core.layer.80}" }
+    "base": {
+      "$value": "{core.layer.0}"
+    },
+    "sticky": {
+      "$value": "{core.layer.10}"
+    },
+    "rail": {
+      "$value": "{core.layer.20}"
+    },
+    "topbar": {
+      "$value": "{core.layer.30}"
+    },
+    "drawer": {
+      "$value": "{core.layer.40}"
+    },
+    "scrim": {
+      "$value": "{core.layer.50}"
+    },
+    "dialog": {
+      "$value": "{core.layer.60}"
+    },
+    "toast": {
+      "$value": "{core.layer.70}"
+    },
+    "tooltip": {
+      "$value": "{core.layer.80}"
+    }
   }
 }

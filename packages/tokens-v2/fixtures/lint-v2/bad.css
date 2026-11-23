@@ -1,0 +1,17 @@
+/* Fichier fautif : chaque déclaration enfreint une règle de lint-v2. */
+.card {
+  background: #fff;
+  color: rgb(20 24 36);
+  border: 1px solid red;
+  padding: 12px;
+  transition: opacity 0.2s;
+  box-shadow: 0 4px 8px #00000040;
+  color: var(--ath-core-color-neutral-750);
+  background: var(--ath-color-bg-inconnu);
+}
+
+@media (min-width: 777px) {
+  .card {
+    margin: 0;
+  }
+}

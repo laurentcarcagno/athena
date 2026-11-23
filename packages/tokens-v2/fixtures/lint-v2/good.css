@@ -1,0 +1,20 @@
+/* Fichier conforme : tout passe par les jetons. */
+.card {
+  background: var(--ath-card-bg);
+  color: var(--ath-color-text-default);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  padding: var(--ath-inset-card);
+  transition: opacity var(--ath-motion-duration-fast) var(--ath-motion-easing-standard);
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg width="12px"/>');
+  /* lint-v2-disable-next-line no-size-literal : diagramme SVG importé, mesure du dessin d'origine */
+  mask-size: 24px;
+}
+
+@media (min-width: 820px) {
+  .card {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

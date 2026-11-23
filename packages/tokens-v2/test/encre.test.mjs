@@ -5,7 +5,6 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { build } from '../scripts/build.mjs';
-import { contrast } from '../scripts/lib/contrast.mjs';
 import { emitCss, emitModule, resolvedTable } from '../scripts/lib/emit.mjs';
 import { aliasOf, compile, loadSources } from '../scripts/lib/model.mjs';
 
@@ -28,7 +27,7 @@ const color = (mode, name) => {
 
 describe('sources', () => {
   it('se compilent : 3 niveaux, alias valides, parité des modes et des densités', () => {
-    expect(Object.keys(model.themes)).toEqual(['encre']);
+    expect(Object.keys(model.themes).sort()).toEqual(['encre', 'encre-contraste']);
     expect(Object.keys(model.themes['encre']?.modes ?? {}).sort()).toEqual(['dark', 'light']);
     expect(Object.keys(model.themes['encre']?.densities ?? {}).sort()).toEqual([
       'compact',
@@ -236,123 +235,15 @@ describe('teintes de statut et palette de données', () => {
   });
 });
 
-describe('contrastes de base (le contrôle complet vient au lot L06)', () => {
-  const TEXTS = [
-    'text-strong',
-    'text-default',
-    'text-soft',
-    'text-muted',
-    'text-subtle',
-    'text-prose',
-  ];
-  const SURFACES = [
-    'bg-canvas',
-    'bg-rail',
-    'bg-surface',
-    'bg-sunken',
-    'bg-hover',
-    'bg-selected',
-    'bg-field',
-    'bg-muted',
-  ];
-  const STATES = ['validated', 'in-progress', 'at-risk', 'blocking', 'suspect'];
-  const HUES = [
-    'gray',
-    'slate',
-    'blue',
-    'sky',
-    'teal',
-    'green',
-    'lime',
-    'yellow',
-    'orange',
-    'red',
-    'pink',
-    'purple',
-  ];
-
-  /** @param {string} fg @param {string} bg @param {number} min */
-  const failures = (fg, bg, min) =>
-    MODES.flatMap((mode) => {
-      const ratio = contrast(color(mode, fg), color(mode, bg));
-      return ratio < min ? [`${mode} ${fg} sur ${bg} : ${ratio.toFixed(2)}`] : [];
-    });
-
-  it('texte sur toutes les surfaces : 4,5:1', () => {
-    expect(TEXTS.flatMap((t) => SURFACES.flatMap((s) => failures(t, s, 4.5)))).toEqual([]);
-  });
-
-  it('action, surface inversée et marquage : 4,5:1', () => {
-    expect([
-      ...['action-bg', 'action-bg-hover', 'action-bg-active'].flatMap((b) =>
-        failures('action-fg', b, 4.5),
-      ),
-      ...failures('inverse-fg', 'inverse-bg', 4.5),
-      ...failures('inverse-control-fg', 'inverse-control-bg', 4.5),
-      ...failures('marking-fg', 'marking-bg', 4.5),
-    ]).toEqual([]);
-  });
-
-  it('états et teintes : texte sur fond 4,5:1, trait sur surface 3:1', () => {
-    const problems = [
-      ...STATES.flatMap((s) => [
-        ...failures(`state-${s}-fg`, `state-${s}-bg`, 4.5),
-        ...failures(`state-${s}-fg`, `state-${s}-subtle`, 4.5),
-        ...failures(`state-${s}-solid`, 'bg-surface', 3),
-      ]),
-      ...HUES.flatMap((h) => [
-        ...failures(`hue-${h}-fg`, `hue-${h}-bg`, 4.5),
-        ...failures(`hue-${h}-solid`, 'bg-surface', 3),
-      ]),
-      ...failures('diff-added-fg', 'diff-added-bg', 4.5),
-      ...failures('diff-removed-fg', 'diff-removed-bg', 4.5),
-    ];
-    expect(problems).toEqual([]);
-  });
-
-  it('palette de données et focus sur surface : 3:1', () => {
-    expect(
-      [1, 2, 3, 4, 5, 6, 7, 8]
-        .flatMap((i) => failures(`data-${i}`, 'bg-surface', 3))
-        .concat(failures('focus-ring', 'bg-canvas', 3), failures('focus-ring', 'bg-surface', 3)),
-    ).toEqual([]);
-  });
-
-  it('anneau de focus sur surface inversée (toast, barre de masse) : 3:1', () => {
-    expect(failures('focus-ring-inverse', 'inverse-bg', 3)).toEqual([]);
+describe('focus sur surface inversée', () => {
+  it('toast et barre de masse lisent l’anneau inversé, sur le fond inversé', () => {
+    const css = emitCss(model);
     for (const component of ['toast', 'bulk-bar']) {
-      expect(emitCss(model)).toContain(
-        `--ath-${component}-focus: var(--ath-color-focus-ring-inverse);`,
-      );
+      expect(css).toContain(`--ath-${component}-focus: var(--ath-color-focus-ring-inverse);`);
       for (const mode of MODES) {
         expect(values(mode)[`--ath-${component}-focus`]).toBe(color(mode, 'focus-ring-inverse'));
         expect(values(mode)[`--ath-${component}-bg`]).toBe(color(mode, 'inverse-bg'));
       }
-    }
-  });
-
-  it('bordure de champ : 3:1 sur le champ, la surface et le fond (WCAG 1.4.11)', () => {
-    expect(
-      ['bg-field', 'bg-surface', 'bg-canvas'].flatMap((bg) => failures('border-field', bg, 3)),
-    ).toEqual([]);
-  });
-
-  // Paires connues sous 3:1, déclarées ici pour que L06 les traite. Parade : un libellé ou un motif porte déjà
-  // le sens (« À faire », « À risque »), la couleur n'est jamais seule. Si l'une passe 3:1, retirer la ligne.
-  it('paires connues sous 3:1, à traiter au lot L06', () => {
-    /** @type {[string, string, string, number, number][]} */
-    const known = [
-      ['light', 'data-neutral', 'bg-surface', 2.5, 2.6],
-      ['dark', 'data-neutral', 'bg-surface', 1.7, 1.8],
-      ['light', 'state-at-risk-solid', 'bg-track', 2.8, 2.9],
-    ];
-    for (const [mode, fg, bg, min, max] of known) {
-      const ratio = contrast(
-        color(/** @type {'light' | 'dark'} */ (mode), fg),
-        color(/** @type {'light' | 'dark'} */ (mode), bg),
-      );
-      expect(ratio, `${mode} ${fg} sur ${bg}`).toBeGreaterThanOrEqual(min);
-      expect(ratio, `${mode} ${fg} sur ${bg}`).toBeLessThan(max);
     }
   });
 });
@@ -399,7 +290,7 @@ describe('sortie construite', () => {
 
   it('déclare les types : un nom par variable, thème, mode et densité', () => {
     const { dts } = emitModule(model);
-    expect(dts).toContain("export type ThemeId = 'encre'");
+    expect(dts).toContain("export type ThemeId = 'encre' | 'encre-contraste'");
     expect(dts).toContain("export type Mode = 'light' | 'dark'");
     expect(dts).toContain("export type Density = 'normal' | 'compact'");
     expect(dts).toContain("| '--ath-color-bg-surface'");

@@ -1,8 +1,14 @@
 {
   "size": {
     "$type": "dimension",
-    "row": { "$value": "{core.size.32}", "$description": "Fondations : compact, 32 px." },
-    "row-head": { "$value": "{core.size.32}", "$description": "En-tête de tableau." }
+    "row": {
+      "$value": "{core.size.32}",
+      "$description": "Fondations : compact, 32 px."
+    },
+    "row-head": {
+      "$value": "{core.size.32}",
+      "$description": "En-tête de tableau."
+    }
   },
   "text": {
     "$type": "typography",

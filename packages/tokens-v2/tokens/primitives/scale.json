@@ -226,6 +226,10 @@
       "2": {
         "$value": "2px"
       },
+      "3": {
+        "$value": "3px",
+        "$description": "Dérivé : anneau de focus du contraste élevé."
+      },
       "4": {
         "$value": "4px"
       },

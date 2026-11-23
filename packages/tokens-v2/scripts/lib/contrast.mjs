@@ -1,5 +1,5 @@
 // Contraste WCAG 2.x entre deux couleurs hexadécimales opaques.
-// Le contrôle complet (toutes les paires déclarées, AAA du contraste élevé) arrive au lot L06 ; ceci sert aux tests du lot L05.
+// Utilisé par le contrôle des contrastes (contrast-check.mjs, lot L06).
 
 /** @param {string} hex @returns {[number, number, number]} */
 function channels(hex) {

@@ -21,7 +21,9 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "prettier --check tokens scripts test README.md",
+    "contrast": "node scripts/check-contrast.mjs",
+    "lint-v2": "node scripts/lint-v2.mjs",
+    "lint": "prettier --check tokens scripts test contrast fixtures README.md && node scripts/check-contrast.mjs",
     "test": "vitest run"
   },
   "devDependencies": {

@@ -449,7 +449,7 @@
         "$value": "{core.color.chart.dark.8}"
       },
       "neutral": {
-        "$value": "{core.color.neutral.425}",
+        "$value": "{core.color.neutral.375}",
         "$description": "Valeur « à faire » et « autres » des graphiques."
       },
       "$description": "Palette de données catégorielle (8 teintes, ordre fixe), validée avec le script dataviz sur la surface du mode."

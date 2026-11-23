@@ -1,0 +1,166 @@
+{
+  "core": {
+    "color": {
+      "$type": "color",
+      "$description": "Primitives de couleur ajoutées au lot L06 : le contraste élevé (pas de planche, tout est « Dérivé ») et deux valeurs de correction du thème encre.",
+      "neutral": {
+        "850": {
+          "$value": "#0B0E14",
+          "$description": "Dérivé : surface sombre du contraste élevé."
+        },
+        "900": {
+          "$value": "#000000",
+          "$description": "Dérivé : noir, fond sombre du contraste élevé."
+        }
+      },
+      "blue": {
+        "750": {
+          "$value": "#1747AC",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "green": {
+        "675": {
+          "$value": "#1A7942",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#0B5C30",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "amber": {
+        "650": {
+          "$value": "#BE7614",
+          "$description": "Dérivé : trait « à risque » à 3:1 sur la piste de jauge (thème encre, clair)."
+        },
+        "675": {
+          "$value": "#975D0E",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#784400",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "red": {
+        "150": {
+          "$value": "#F98E8E",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 900 et 950."
+        },
+        "750": {
+          "$value": "#9A0E12",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "purple": {
+        "750": {
+          "$value": "#5E2DAE",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "sky": {
+        "675": {
+          "$value": "#1070A1",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#03547A",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "teal": {
+        "675": {
+          "$value": "#017771",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#035854",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "lime": {
+        "675": {
+          "$value": "#4F750A",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#3A5901",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "yellow": {
+        "675": {
+          "$value": "#846608",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#674D00",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "orange": {
+        "675": {
+          "$value": "#B34909",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "750": {
+          "$value": "#863403",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "pink": {
+        "750": {
+          "$value": "#960D53",
+          "$description": "Dérivé : contraste élevé, texte 7:1 sur les fonds 25 et 50."
+        }
+      },
+      "slate": {
+        "350": {
+          "$value": "#8395B6",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        },
+        "675": {
+          "$value": "#58698A",
+          "$description": "Dérivé : contraste élevé, trait 4,5:1 sur la surface et la piste."
+        }
+      },
+      "chart": {
+        "contrast-light": {
+          "1": {
+            "$value": "#2675D2",
+            "$description": "Bleu. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "2": {
+            "$value": "#CA4C0D",
+            "$description": "Orange. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "3": {
+            "$value": "#04855F",
+            "$description": "Aqua. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "4": {
+            "$value": "#A06A01",
+            "$description": "Jaune. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "5": {
+            "$value": "#C4477D",
+            "$description": "Magenta. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "6": {
+            "$value": "#008300",
+            "$description": "Vert. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "7": {
+            "$value": "#6250D6",
+            "$description": "Violet. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          },
+          "8": {
+            "$value": "#D53B3D",
+            "$description": "Rouge. Dérivé de la palette claire, assombri pour 4,5:1 sur #FFFFFF."
+          }
+        }
+      }
+    }
+  }
+}

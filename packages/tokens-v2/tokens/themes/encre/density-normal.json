@@ -5,7 +5,10 @@
       "$value": "{core.size.40}",
       "$description": "Fondations : confort, 40 px. Le Gantt suit cette hauteur."
     },
-    "row-head": { "$value": "{core.size.36}", "$description": "En-tête de tableau." }
+    "row-head": {
+      "$value": "{core.size.36}",
+      "$description": "En-tête de tableau."
+    }
   },
   "text": {
     "$type": "typography",

@@ -1,0 +1,499 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": {
+        "$value": "{core.color.neutral.50}",
+        "$description": "Fond de page."
+      },
+      "rail": {
+        "$value": "{core.color.neutral.0}",
+        "$description": "Rail latéral."
+      },
+      "surface": {
+        "$value": "{core.color.neutral.0}",
+        "$description": "Carte, panneau, tiroir, modale."
+      },
+      "sunken": {
+        "$value": "{core.color.neutral.50}",
+        "$description": "En-tête de tableau, zone en creux."
+      },
+      "field": {
+        "$value": "{core.color.neutral.0}",
+        "$description": "Champ de saisie."
+      },
+      "hover": {
+        "$value": "{core.color.neutral.150}",
+        "$description": "Survol et ligne active."
+      },
+      "selected": {
+        "$value": "{core.color.neutral.200}",
+        "$description": "Entrée de rail et ligne sélectionnées."
+      },
+      "muted": {
+        "$value": "{core.color.neutral.150}",
+        "$description": "Puce, étiquette neutre."
+      },
+      "strong": {
+        "$value": "{core.color.neutral.275}",
+        "$description": "Avatar, repère plein neutre."
+      },
+      "track": {
+        "$value": "{core.color.neutral.150}",
+        "$description": "Piste d'une jauge."
+      },
+      "disabled": {
+        "$value": "{core.color.neutral.100}",
+        "$description": "Dérivé : fond d'un contrôle désactivé."
+      },
+      "clear": {
+        "$value": "{core.color.neutral.clear}",
+        "$description": "Transparent (bouton discret)."
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": "{core.color.neutral.375}",
+        "$description": "Séparateur de ligne."
+      },
+      "default": {
+        "$value": "{core.color.neutral.400}",
+        "$description": "Bordure de carte, de panneau, de rail."
+      },
+      "field": {
+        "$value": "{core.color.neutral.400}",
+        "$description": "Bordure de champ. Écart aux planches (clair #D3D8E1, sombre #262D3D, 1,3 à 1,4:1) : portée à 3:1 au moins sur le champ et la surface (WCAG 1.4.11), la bordure étant la seule limite du champ."
+      },
+      "control": {
+        "$value": "{core.color.neutral.425}",
+        "$description": "Bordure de bouton secondaire, de touche (kbd)."
+      },
+      "strong": {
+        "$value": "{core.color.neutral.450}",
+        "$description": "Bordure d'une puce active."
+      }
+    },
+    "text": {
+      "strong": {
+        "$value": "{core.color.neutral.825}",
+        "$description": "Titre, valeur, texte actif."
+      },
+      "default": {
+        "$value": "{core.color.neutral.825}",
+        "$description": "Texte courant."
+      },
+      "soft": {
+        "$value": "{core.color.neutral.475}",
+        "$description": "Navigation, texte secondaire fort."
+      },
+      "muted": {
+        "$value": "{core.color.neutral.450}",
+        "$description": "Texte secondaire."
+      },
+      "subtle": {
+        "$value": "{core.color.neutral.425}",
+        "$description": "Étiquette, en-tête de colonne, texte indicatif."
+      },
+      "prose": {
+        "$value": "{core.color.neutral.475}",
+        "$description": "Lecture longue (description d'un ticket)."
+      },
+      "disabled": {
+        "$value": "{core.color.neutral.300}",
+        "$description": "Dérivé : contrôle désactivé (exempté de contraste)."
+      }
+    },
+    "action": {
+      "$description": "Action principale : encre sur papier en clair, papier sur nuit en sombre.",
+      "bg": {
+        "$value": "{core.color.neutral.825}",
+        "$description": "Fondations : bouton principal."
+      },
+      "bg-hover": {
+        "$value": "{core.color.neutral.475}",
+        "$description": "Dérivé."
+      },
+      "bg-active": {
+        "$value": "{core.color.neutral.750}",
+        "$description": "Dérivé."
+      },
+      "fg": {
+        "$value": "{core.color.neutral.0}"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{core.color.neutral.825}",
+        "$description": "Dérivé : anneau de focus, décalé de 2 px."
+      },
+      "ring-inverse": {
+        "$value": "{core.color.neutral.75}",
+        "$description": "Dérivé : anneau de focus sur une surface inversée (toast, barre de masse)."
+      }
+    },
+    "inverse": {
+      "$description": "Surface inversée (toast, barre de masse).",
+      "bg": {
+        "$value": "{core.color.neutral.825}"
+      },
+      "fg": {
+        "$value": "{core.color.neutral.0}"
+      },
+      "control-bg": {
+        "$value": "{core.color.neutral.500}",
+        "$description": "Fondations : bouton du toast (clair) ; dérivé en sombre."
+      },
+      "control-fg": {
+        "$value": "{core.color.neutral.75}"
+      }
+    },
+    "scrim": {
+      "$value": "{core.color.alpha.scrim-light}",
+      "$description": "Dérivé."
+    },
+    "marking": {
+      "$description": "Bandeau de marquage : rouge identique dans les deux modes (Fondations).",
+      "bg": {
+        "$value": "{core.color.red.750}"
+      },
+      "fg": {
+        "$value": "{core.color.neutral.0}"
+      }
+    },
+    "state": {
+      "validated": {
+        "$description": "Validé. Teinte green.",
+        "bg": {
+          "$value": "{core.color.green.50}"
+        },
+        "fg": {
+          "$value": "{core.color.green.750}"
+        },
+        "border": {
+          "$value": "{core.color.green.675}"
+        },
+        "solid": {
+          "$value": "{core.color.green.675}"
+        },
+        "subtle": {
+          "$value": "{core.color.green.25}"
+        }
+      },
+      "in-progress": {
+        "$description": "En cours. Teinte blue.",
+        "bg": {
+          "$value": "{core.color.blue.50}"
+        },
+        "fg": {
+          "$value": "{core.color.blue.750}"
+        },
+        "border": {
+          "$value": "{core.color.blue.600}"
+        },
+        "solid": {
+          "$value": "{core.color.blue.600}"
+        },
+        "subtle": {
+          "$value": "{core.color.blue.25}"
+        }
+      },
+      "at-risk": {
+        "$description": "À risque. Teinte amber.",
+        "bg": {
+          "$value": "{core.color.amber.50}"
+        },
+        "fg": {
+          "$value": "{core.color.amber.750}"
+        },
+        "border": {
+          "$value": "{core.color.amber.675}"
+        },
+        "solid": {
+          "$value": "{core.color.amber.675}"
+        },
+        "subtle": {
+          "$value": "{core.color.amber.25}"
+        }
+      },
+      "blocking": {
+        "$description": "Bloquant. Teinte red.",
+        "bg": {
+          "$value": "{core.color.red.50}"
+        },
+        "fg": {
+          "$value": "{core.color.red.750}"
+        },
+        "border": {
+          "$value": "{core.color.red.600}"
+        },
+        "solid": {
+          "$value": "{core.color.red.600}"
+        },
+        "subtle": {
+          "$value": "{core.color.red.25}"
+        }
+      },
+      "suspect": {
+        "$description": "Suspect. Teinte purple.",
+        "bg": {
+          "$value": "{core.color.purple.50}"
+        },
+        "fg": {
+          "$value": "{core.color.purple.750}"
+        },
+        "border": {
+          "$value": "{core.color.purple.600}"
+        },
+        "solid": {
+          "$value": "{core.color.purple.600}"
+        },
+        "subtle": {
+          "$value": "{core.color.purple.25}"
+        }
+      }
+    },
+    "hue": {
+      "gray": {
+        "bg": {
+          "$value": "{core.color.neutral.150}"
+        },
+        "fg": {
+          "$value": "{core.color.neutral.450}"
+        },
+        "border": {
+          "$value": "{core.color.neutral.400}"
+        },
+        "solid": {
+          "$value": "{core.color.neutral.400}"
+        }
+      },
+      "slate": {
+        "bg": {
+          "$value": "{core.color.slate.50}"
+        },
+        "fg": {
+          "$value": "{core.color.slate.700}"
+        },
+        "border": {
+          "$value": "{core.color.slate.675}"
+        },
+        "solid": {
+          "$value": "{core.color.slate.675}"
+        }
+      },
+      "blue": {
+        "bg": {
+          "$value": "{core.color.blue.50}"
+        },
+        "fg": {
+          "$value": "{core.color.blue.750}"
+        },
+        "border": {
+          "$value": "{core.color.blue.600}"
+        },
+        "solid": {
+          "$value": "{core.color.blue.600}"
+        }
+      },
+      "sky": {
+        "bg": {
+          "$value": "{core.color.sky.50}"
+        },
+        "fg": {
+          "$value": "{core.color.sky.750}"
+        },
+        "border": {
+          "$value": "{core.color.sky.675}"
+        },
+        "solid": {
+          "$value": "{core.color.sky.675}"
+        }
+      },
+      "teal": {
+        "bg": {
+          "$value": "{core.color.teal.50}"
+        },
+        "fg": {
+          "$value": "{core.color.teal.750}"
+        },
+        "border": {
+          "$value": "{core.color.teal.675}"
+        },
+        "solid": {
+          "$value": "{core.color.teal.675}"
+        }
+      },
+      "green": {
+        "bg": {
+          "$value": "{core.color.green.50}"
+        },
+        "fg": {
+          "$value": "{core.color.green.750}"
+        },
+        "border": {
+          "$value": "{core.color.green.675}"
+        },
+        "solid": {
+          "$value": "{core.color.green.675}"
+        }
+      },
+      "lime": {
+        "bg": {
+          "$value": "{core.color.lime.50}"
+        },
+        "fg": {
+          "$value": "{core.color.lime.750}"
+        },
+        "border": {
+          "$value": "{core.color.lime.675}"
+        },
+        "solid": {
+          "$value": "{core.color.lime.675}"
+        }
+      },
+      "yellow": {
+        "bg": {
+          "$value": "{core.color.yellow.50}"
+        },
+        "fg": {
+          "$value": "{core.color.yellow.750}"
+        },
+        "border": {
+          "$value": "{core.color.yellow.675}"
+        },
+        "solid": {
+          "$value": "{core.color.yellow.675}"
+        }
+      },
+      "orange": {
+        "bg": {
+          "$value": "{core.color.orange.50}"
+        },
+        "fg": {
+          "$value": "{core.color.orange.750}"
+        },
+        "border": {
+          "$value": "{core.color.orange.675}"
+        },
+        "solid": {
+          "$value": "{core.color.orange.675}"
+        }
+      },
+      "red": {
+        "bg": {
+          "$value": "{core.color.red.50}"
+        },
+        "fg": {
+          "$value": "{core.color.red.750}"
+        },
+        "border": {
+          "$value": "{core.color.red.600}"
+        },
+        "solid": {
+          "$value": "{core.color.red.600}"
+        }
+      },
+      "pink": {
+        "bg": {
+          "$value": "{core.color.pink.50}"
+        },
+        "fg": {
+          "$value": "{core.color.pink.750}"
+        },
+        "border": {
+          "$value": "{core.color.pink.600}"
+        },
+        "solid": {
+          "$value": "{core.color.pink.600}"
+        }
+      },
+      "purple": {
+        "bg": {
+          "$value": "{core.color.purple.50}"
+        },
+        "fg": {
+          "$value": "{core.color.purple.750}"
+        },
+        "border": {
+          "$value": "{core.color.purple.600}"
+        },
+        "solid": {
+          "$value": "{core.color.purple.600}"
+        }
+      },
+      "$description": "Les 12 noms de teinte stockés par l'API (Core, statuts). Fond, texte, bordure et trait."
+    },
+    "data": {
+      "1": {
+        "$value": "{core.color.chart.contrast-light.1}"
+      },
+      "2": {
+        "$value": "{core.color.chart.contrast-light.2}"
+      },
+      "3": {
+        "$value": "{core.color.chart.contrast-light.3}"
+      },
+      "4": {
+        "$value": "{core.color.chart.contrast-light.4}"
+      },
+      "5": {
+        "$value": "{core.color.chart.contrast-light.5}"
+      },
+      "6": {
+        "$value": "{core.color.chart.contrast-light.6}"
+      },
+      "7": {
+        "$value": "{core.color.chart.contrast-light.7}"
+      },
+      "8": {
+        "$value": "{core.color.chart.contrast-light.8}"
+      },
+      "neutral": {
+        "$value": "{core.color.neutral.400}",
+        "$description": "Valeur « à faire » et « autres » des graphiques."
+      },
+      "$description": "Palette de données catégorielle (8 teintes, ordre fixe), validée avec le script dataviz sur la surface du mode."
+    },
+    "diff": {
+      "added": {
+        "bg": {
+          "$value": "{core.color.green.50}"
+        },
+        "fg": {
+          "$value": "{core.color.green.750}"
+        }
+      },
+      "removed": {
+        "bg": {
+          "$value": "{core.color.red.50}"
+        },
+        "fg": {
+          "$value": "{core.color.red.750}"
+        }
+      }
+    }
+  },
+  "elevation": {
+    "$type": "shadow",
+    "bulk-bar": {
+      "$value": {
+        "color": "{core.color.alpha.shadow-ink}",
+        "offsetX": "{core.size.0}",
+        "offsetY": "{core.size.12}",
+        "blur": "{core.size.30}",
+        "spread": "{core.size.0}"
+      },
+      "$description": "Barre de masse et élément déplacé (Board)."
+    },
+    "palette": {
+      "$value": {
+        "color": "{core.color.alpha.shadow-ink}",
+        "offsetX": "{core.size.0}",
+        "offsetY": "{core.size.24}",
+        "blur": "{core.size.60}",
+        "spread": "{core.size.0}"
+      },
+      "$description": "Palette de commandes et modales (Palette)."
+    }
+  }
+}

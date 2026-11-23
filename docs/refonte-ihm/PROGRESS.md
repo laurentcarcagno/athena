@@ -15,7 +15,7 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
-- Pour L06 (revue L05) : garder la paire `border.field` sur `bg-hover` en sombre (3,04:1) dans le contrôle ; unifier l'écriture des fichiers de jetons (`surfaces.json` reformaté, `controls.json` compact).
+- ~~Pour L06 (revue L05)~~ traité en L06 : garder la paire `border.field` sur `bg-hover` en sombre (3,04:1) dans le contrôle ; unifier l'écriture des fichiers de jetons (`surfaces.json` reformaté, `controls.json` compact).
 - Pour L08 (revue L05) : cibles de 44 px — `size.target-min` n'est utilisé par aucun composant ; bloc `pointer: coarse` ou règle écrite.
 - Pour L16 (revue L05) : faire valider par l'utilisateur la casse des étiquettes (`font.transform.label` = `uppercase`), les demi-pas d'espacement 2/6/10/14/18, les fusions de valeurs et `text.subtle`, et les 7 teintes de statut dérivées.
 - Pour L08 (revue correction L04) : `contract.test.ts` — vérifier que les rôles de chaque profil recoupent ceux de la section d'arrivée de chaque tâche (`urls.md`) ; déclarer `Ctrl+K` dans le tableau « Raccourcis » et contrôler toutes les touches citées, pas seulement en début d'étape.
@@ -30,6 +30,30 @@ Gabarit d'entrée :
 - ~~Pour L04 (revue L02)~~ traité en L04 : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
+
+## L06 : Contraste élevé, contrôle des contrastes, lint-v2
+- Fait :
+  - thème `encre-contraste` (clair et sombre, densités normale et compacte) : texte à 7:1, repères et bordures à 4,5:1, filets à 3:1, filet de 2 px et anneau de focus de 3 px ; primitives ajoutées dans `tokens/primitives/color-contrast.json` (toutes « Dérivé ») ; palette de données validée avec le script `dataviz` (clair CVD 8,1 et vision normale 16,8 ; sombre 8,4 et 19,3) ;
+  - contrôle des contrastes : `contrast/pairs.json` (paires par chemin de jeton, niveaux AA et AAA par thème) et `scripts/check-contrast.mjs` : 984 mesures (246 paires, 2 thèmes, 2 modes), 12 teintes, 5 états, palette de données, focus, composants ; échoue aussi sur un jeton de couleur sans paire ni exemption, une paire vers un jeton absent ou translucide, un thème sans niveau ;
+  - corrections de `encre` : les trois paires sous 3:1 de L05 sont traitées (trait « à risque » clair `amber.650`, valeur « à faire » `neutral.350` et `neutral.375`), le test qui les figeait est supprimé ; `border.field` sur `bg.hover` en sombre (3,04:1) est une paire déclarée ;
+  - lint-v2 (`scripts/lint-v2.mjs`) : couleur, taille et durée littérales, `style` hors propriétés personnalisées, écriture directe du style, primitive lue, jeton `--ath-*` inconnu, requête de média hors points de rupture des jetons ; désactivation locale avec raison obligatoire. Fichiers fautifs de démonstration dans `packages/tokens-v2/fixtures/lint-v2/` ;
+  - branchement : `pnpm lint` de `@athena/tokens-v2` (Prettier puis contrastes) et `lint` de `@athena/web-v2` (lint-v2), donc `pnpm check` ; D-13 dans `decisions.md` ; README du paquet ;
+  - écriture des fichiers de jetons unifiée (remarque de la revue L05) : tous les fichiers de thème et de composant sont au format développé de Prettier (`controls.json`, `base.json`, densités) ;
+  - 93 tests dans le paquet (56 avant : 19 sur les contrastes et 24 sur le lint ajoutés, 6 anciens tests de contraste de base retirés). Mutations contrôlées : bordure de champ sombre éclaircie vers le fond (19 échecs), texte à 5:1 (échoue en AAA seulement), teintes gray, yellow, pink, palette de données, jeton sans paire, exemption fausse, fichier CSS `#fff` dans `apps/web-v2/src` (lint échoue, sortie 1).
+- Écarts au plan :
+  - le lint vit dans `packages/tokens-v2` (il lit la liste des variables émises) et non dans un paquet à part ; `apps/web-v2` l'appelle par chemin relatif, sans nouvelle dépendance ni changement de `pnpm-lock.yaml` ;
+  - ajout de la sorte `edge` et `separator` (bordures de carte et filets) : mesurées en AA, exigées en contraste élevé (D-13) ;
+  - ajout de la règle `unknown-token` et de la désactivation motivée, non listées au plan.
+- Décisions : D-13.
+- Points à vérifier :
+  - **seuils non-texte du contraste élevé** (4,5:1 repères et bordures, 3:1 filets) : choix du projet, WCAG n'a pas de critère AAA pour les composants graphiques ; à confirmer en revue ;
+  - **valeurs dérivées sans planche** : toutes les couleurs de `encre-contraste` (surfaces, neutres, 11 teintes, noir `#000000`, `#0B0E14`) et les deux corrections de `encre` (`amber.650` `#BE7614`, `data.neutral`) ; à voir sur les composants (L09 et suivants) ;
+  - en contraste élevé le mode clair garde `bg.canvas` gris (`#F5F6F8`) et `bg.surface` blanc : l'écart de 1,1:1 est porté par la bordure à 4,5:1, pas par le fond ;
+  - `no-size-literal` laisse passer `100vh`/`100dvh`, `%` et `fr` ; il ne voit pas un nombre passé à une bibliothèque (`size={16}`), ni un faux positif possible sur une chaîne de texte qui ressemble à une couleur (`'#add'`, `'5s'`) : la désactivation motivée existe ;
+  - le lint saute les fichiers `*.test.*` et `*.spec.*` ; `packages/ui-v2` (L10) doit appeler lint-v2 dans son `lint` ; `check-external-urls` ne couvre toujours pas ces paquets (L09) ;
+  - la remarque « Pour L06 (revue L04) » (boîte de réception sans archivage, B-06) concerne un écran, pas ce lot : laissée en attente, à rattacher au lot de la boîte de réception ;
+  - `turbo run build lint typecheck` complet : 24 tâches sur 24 vertes ; `test` complet non relancé (échecs préexistants, voir L01), seuls les tests de `@athena/tokens-v2` et `@athena/web-v2` ont été exécutés ; un dossier `test/` supprimé par erreur en cours de lot a été recréé (aucune perte, tout est versionné au commit).
+- Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## L05, correction : revue L05
 - Fait :
@@ -68,7 +92,7 @@ Gabarit d'entrée :
   - `dist/` est ignoré par git : `turbo` construit le paquet avant ses consommateurs (`dependsOn: ^build`). Un consommateur doit déclarer `@athena/tokens-v2` en dépendance ;
   - `pnpm-lock.yaml` : ajout de l'importateur `packages/tokens-v2` seulement ; `check-external-urls` ne couvre pas encore le paquet (lot L09), un contrôle à la main ne trouve aucune adresse externe ;
   - `turbo run build lint typecheck` complet : 24 tâches sur 24 vertes ; `test` complet non relancé (échecs préexistants et sans lien, voir L01), seul `@athena/tokens-v2#test` a été exécuté.
-- Pour L06 : reprendre les 4 contrôles de contraste de `test/encre.test.mjs` en un script qui lit `resolved` de `@athena/tokens-v2`, l'étendre à toutes les paires déclarées et à l'AAA du contraste élevé ; le lint ne doit pas autoriser de variable `--ath-core-*` (elles n'existent pas) ; un thème est un dossier de plus sous `tokens/themes/`.
+- ~~Pour L06~~ traité en L06 : reprendre les 4 contrôles de contraste de `test/encre.test.mjs` en un script qui lit `resolved` de `@athena/tokens-v2`, l'étendre à toutes les paires déclarées et à l'AAA du contraste élevé ; le lint ne doit pas autoriser de variable `--ath-core-*` (elles n'existent pas) ; un thème est un dossier de plus sous `tokens/themes/`.
 - Pour L08 : l'exécution des thèmes pose `data-theme`, `data-mode` et `data-density` sur `<html>` avant le premier rendu ; importer `fonts.css` et `tokens.css`.
 - Tests de l'ancienne suite e2e remplacés : aucun.
 

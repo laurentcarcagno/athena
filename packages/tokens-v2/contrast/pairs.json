@@ -1,0 +1,316 @@
+{
+  "$description": "Paires de couleurs contrôlées par scripts/check-contrast.mjs, pour chaque thème et chaque mode. Un jeton se cite par son chemin (color.text.strong, button.primary.fg). `for` répète la paire pour chaque valeur d'une variable ({s}, {h}, {i}, {t}, {b}).",
+  "levels": {
+    "AA": {
+      "$description": "WCAG 2.2 niveau AA. Bordures de carte et filets : mesurés, non exigés.",
+      "text": 4.5,
+      "ui": 3,
+      "edge": null,
+      "separator": null
+    },
+    "AAA": {
+      "$description": "Contraste élevé : texte AAA (1.4.6). Le niveau AAA n'a pas de critère pour les composants graphiques : le projet exige 4,5:1 pour les repères et les bordures, 3:1 pour les filets.",
+      "text": 7,
+      "ui": 4.5,
+      "edge": 4.5,
+      "separator": 3
+    }
+  },
+  "kinds": {
+    "text": "Texte qui porte du sens (1.4.3 et 1.4.6)",
+    "ui": "Composant graphique, bordure de champ, focus (1.4.11 et 2.4.11)",
+    "edge": "Bordure de carte, de panneau ou de contrôle : la surface et le libellé portent la limite",
+    "separator": "Filet entre deux lignes"
+  },
+  "themes": {
+    "encre": "AA",
+    "encre-contraste": "AAA"
+  },
+  "pairs": [
+    {
+      "kind": "text",
+      "fg": "color.text.{t}",
+      "on": [
+        "color.bg.canvas",
+        "color.bg.rail",
+        "color.bg.surface",
+        "color.bg.sunken",
+        "color.bg.hover",
+        "color.bg.selected",
+        "color.bg.field",
+        "color.bg.muted"
+      ],
+      "for": { "t": ["strong", "default", "soft", "muted", "subtle", "prose"] }
+    },
+    {
+      "kind": "text",
+      "fg": "color.text.default",
+      "on": [
+        "page.bg",
+        "card.bg",
+        "drawer.bg",
+        "dialog.bg",
+        "topbar.bg",
+        "rail.bg",
+        "table.header-bg",
+        "table.row-bg-hover",
+        "table.row-bg-selected"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "color.action.fg",
+      "on": ["color.action.bg", "color.action.bg-hover", "color.action.bg-active"]
+    },
+    { "kind": "text", "fg": "color.inverse.fg", "on": ["color.inverse.bg"] },
+    { "kind": "text", "fg": "color.inverse.control-fg", "on": ["color.inverse.control-bg"] },
+    { "kind": "text", "fg": "color.marking.fg", "on": ["color.marking.bg"] },
+    {
+      "kind": "text",
+      "fg": "color.state.{s}.fg",
+      "on": ["color.state.{s}.bg", "color.state.{s}.subtle"],
+      "for": { "s": ["validated", "in-progress", "at-risk", "blocking", "suspect"] }
+    },
+    {
+      "kind": "text",
+      "fg": "color.hue.{h}.fg",
+      "on": ["color.hue.{h}.bg"],
+      "for": {
+        "h": [
+          "gray",
+          "slate",
+          "blue",
+          "sky",
+          "teal",
+          "green",
+          "lime",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple"
+        ]
+      }
+    },
+    { "kind": "text", "fg": "color.diff.added.fg", "on": ["color.diff.added.bg"] },
+    { "kind": "text", "fg": "color.diff.removed.fg", "on": ["color.diff.removed.bg"] },
+    {
+      "kind": "text",
+      "fg": "button.primary.fg",
+      "on": ["button.primary.bg", "button.primary.bg-hover", "button.primary.bg-active"]
+    },
+    {
+      "kind": "text",
+      "fg": "button.secondary.fg",
+      "on": ["button.secondary.bg", "button.secondary.bg-hover"]
+    },
+    {
+      "kind": "text",
+      "fg": "button.ghost.fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "button.ghost.bg-hover"]
+    },
+    { "kind": "text", "fg": "chip.fg", "on": ["chip.bg"] },
+    { "kind": "text", "fg": "chip.add-fg", "on": ["color.bg.surface", "color.bg.canvas"] },
+    { "kind": "text", "fg": "badge.counter-fg", "on": ["badge.counter-bg"] },
+    { "kind": "text", "fg": "field.fg", "on": ["field.bg"] },
+    { "kind": "text", "fg": "field.placeholder", "on": ["field.bg"] },
+    { "kind": "text", "fg": "kbd.fg", "on": ["color.bg.surface", "color.bg.canvas"] },
+    { "kind": "text", "fg": "avatar.fg", "on": ["avatar.bg"] },
+    {
+      "kind": "text",
+      "fg": "tabs.fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
+    },
+    {
+      "kind": "text",
+      "fg": "tabs.fg-active",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
+    },
+    { "kind": "text", "fg": "timer.fg", "on": ["timer.bg"] },
+    { "kind": "text", "fg": "marking-banner.fg", "on": ["marking-banner.bg"] },
+    {
+      "kind": "text",
+      "fg": "rail.item-fg",
+      "on": ["rail.bg", "rail.item-bg-hover", "rail.item-bg-active"]
+    },
+    {
+      "kind": "text",
+      "fg": "rail.item-fg-active",
+      "on": ["rail.bg", "rail.item-bg-hover", "rail.item-bg-active"]
+    },
+    { "kind": "text", "fg": "rail.group-label-fg", "on": ["rail.bg"] },
+    { "kind": "text", "fg": "topbar.crumb-fg", "on": ["topbar.bg"] },
+    { "kind": "text", "fg": "topbar.crumb-fg-current", "on": ["topbar.bg"] },
+    { "kind": "text", "fg": "toast.fg", "on": ["toast.bg"] },
+    { "kind": "text", "fg": "toast.action-fg", "on": ["toast.action-bg"] },
+    { "kind": "text", "fg": "bulk-bar.fg", "on": ["bulk-bar.bg"] },
+    { "kind": "text", "fg": "table.header-fg", "on": ["table.header-bg"] },
+    {
+      "kind": "text",
+      "fg": "table.id-fg",
+      "on": ["color.bg.surface", "table.row-bg-hover", "table.row-bg-selected"]
+    },
+    {
+      "kind": "text",
+      "fg": "table.id-fg-active",
+      "on": ["color.bg.surface", "table.row-bg-hover", "table.row-bg-selected"]
+    },
+    {
+      "kind": "ui",
+      "fg": "color.focus.ring",
+      "on": [
+        "color.bg.canvas",
+        "color.bg.rail",
+        "color.bg.surface",
+        "color.bg.sunken",
+        "color.bg.hover",
+        "color.bg.selected",
+        "color.bg.field"
+      ]
+    },
+    { "kind": "ui", "fg": "focus.color", "on": ["color.bg.canvas", "color.bg.surface"] },
+    { "kind": "ui", "fg": "color.focus.ring-inverse", "on": ["color.inverse.bg"] },
+    { "kind": "ui", "fg": "toast.focus", "on": ["toast.bg"] },
+    { "kind": "ui", "fg": "bulk-bar.focus", "on": ["bulk-bar.bg"] },
+    {
+      "kind": "ui",
+      "fg": "color.border.field",
+      "on": ["color.bg.field", "color.bg.surface", "color.bg.canvas", "color.bg.hover"]
+    },
+    { "kind": "ui", "fg": "field.border", "on": ["field.bg", "color.bg.surface"] },
+    { "kind": "ui", "fg": "field.border-focus", "on": ["field.bg", "color.bg.surface"] },
+    {
+      "kind": "ui",
+      "fg": "color.state.{s}.solid",
+      "on": ["color.bg.surface", "color.bg.track", "progress.track"],
+      "for": { "s": ["validated", "in-progress", "at-risk", "blocking", "suspect"] }
+    },
+    {
+      "kind": "ui",
+      "fg": "color.hue.{h}.solid",
+      "on": ["color.bg.surface"],
+      "for": {
+        "h": [
+          "gray",
+          "slate",
+          "blue",
+          "sky",
+          "teal",
+          "green",
+          "lime",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple"
+        ]
+      }
+    },
+    { "kind": "ui", "fg": "timer.dot", "on": ["timer.bg"] },
+    {
+      "kind": "ui",
+      "fg": "color.data.{i}",
+      "on": ["color.bg.surface"],
+      "for": { "i": ["1", "2", "3", "4", "5", "6", "7", "8", "neutral"] }
+    },
+    {
+      "kind": "ui",
+      "fg": "tabs.indicator",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
+    },
+    {
+      "kind": "ui",
+      "fg": "table.row-marker",
+      "on": ["color.bg.surface", "table.row-bg-hover", "table.row-bg-selected"]
+    },
+    {
+      "kind": "edge",
+      "fg": "color.border.default",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.rail"]
+    },
+    {
+      "kind": "edge",
+      "fg": "color.border.control",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
+    },
+    {
+      "kind": "edge",
+      "fg": "color.border.strong",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.muted"]
+    },
+    {
+      "kind": "edge",
+      "fg": "{b}.border",
+      "on": ["color.bg.surface", "color.bg.canvas"],
+      "for": { "b": ["card", "rail", "topbar", "drawer", "dialog"] }
+    },
+    {
+      "kind": "edge",
+      "fg": "button.secondary.border",
+      "on": ["button.secondary.bg", "button.secondary.bg-hover", "color.bg.canvas"]
+    },
+    { "kind": "edge", "fg": "chip.border", "on": ["chip.bg", "color.bg.surface"] },
+    { "kind": "edge", "fg": "chip.add-border", "on": ["color.bg.surface", "color.bg.canvas"] },
+    { "kind": "edge", "fg": "kbd.border", "on": ["color.bg.surface", "color.bg.canvas"] },
+    {
+      "kind": "edge",
+      "fg": "color.state.{s}.border",
+      "on": ["color.bg.surface"],
+      "for": { "s": ["validated", "in-progress", "at-risk", "blocking", "suspect"] }
+    },
+    {
+      "kind": "edge",
+      "fg": "color.hue.{h}.border",
+      "on": ["color.bg.surface"],
+      "for": {
+        "h": [
+          "gray",
+          "slate",
+          "blue",
+          "sky",
+          "teal",
+          "green",
+          "lime",
+          "yellow",
+          "orange",
+          "red",
+          "pink",
+          "purple"
+        ]
+      }
+    },
+    { "kind": "edge", "fg": "timer.border", "on": ["color.bg.surface"] },
+    {
+      "kind": "separator",
+      "fg": "color.border.subtle",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
+    },
+    {
+      "kind": "separator",
+      "fg": "table.row-border",
+      "on": ["color.bg.surface", "table.row-bg-hover", "table.row-bg-selected"]
+    }
+  ],
+  "exempt": [
+    {
+      "tokens": ["color.text.disabled", "button.disabled.fg"],
+      "reason": "Texte d'un contrôle inactif : exempté par WCAG 1.4.3 et 1.4.6."
+    },
+    {
+      "tokens": ["color.bg.disabled", "button.disabled.bg"],
+      "reason": "Fond d'un contrôle inactif : exempté avec son texte."
+    },
+    {
+      "tokens": ["color.bg.clear", "button.ghost.bg"],
+      "reason": "Transparent : le fond est celui de la surface dessous, contrôlée par les paires du bouton discret."
+    },
+    {
+      "tokens": ["color.scrim", "dialog.scrim"],
+      "reason": "Voile derrière une modale : la modale se détache par sa bordure, le voile ne porte aucun sens."
+    },
+    {
+      "tokens": ["color.bg.strong"],
+      "reason": "Repère plein neutre : seul l'avatar l'emploie, et ses paires (avatar.fg sur avatar.bg) sont contrôlées."
+    }
+  ]
+}
