@@ -153,3 +153,43 @@
     min-inline-size: var(--ath-size-target-min);
   }
 }
+
+/*
+ * Couleurs forcées (Windows contraste élevé) : le navigateur remplace les fonds par ceux du système, un point ou une pastille
+ * peints en aplat disparaîtraient. On les redessine avec les mots-clés de couleur du système, sans jeton.
+ */
+@media (forced-colors: active) {
+  .ath-choice[data-selected] .ath-choice__box--radio::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .ath-switch__track {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+
+  .ath-switch__thumb {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .ath-switch[data-selected] .ath-switch__track {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .ath-switch[data-selected] .ath-switch__thumb {
+    background: HighlightText;
+  }
+
+  .ath-switch[data-disabled] .ath-switch__track {
+    border-color: GrayText;
+    background: Canvas;
+  }
+
+  .ath-switch[data-disabled] .ath-switch__thumb {
+    background: GrayText;
+  }
+}

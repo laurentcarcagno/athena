@@ -108,8 +108,8 @@ function Fields({ m }: { m: Messages['fields'] }) {
     <div className="gal__fields">
       <TextField label={m.title} hint={m.titleHint} />
       <TextField label={m.key} mono defaultValue={m.keyValue} errorMessage={m.keyError} />
-      <TextField label={m.locked} defaultValue={m.lockedValue} isDisabled />
-      <TextField label={m.search} hideLabel type="search" placeholder={m.searchPlaceholder} />
+      <TextField label={m.locked} defaultValue={m.lockedValue} isReadOnly />
+      <TextField label={m.search} type="search" placeholder={m.searchPlaceholder} />
       <TextArea label={m.description} hint={m.descriptionHint} rows={3} />
       <Select
         label={m.status}
@@ -117,6 +117,15 @@ function Fields({ m }: { m: Messages['fields'] }) {
         options={options}
         value={status}
         onChange={setStatus}
+      />
+      <Select
+        label={m.priority}
+        placeholder={m.priorityPlaceholder}
+        errorMessage={m.priorityError}
+        options={[
+          { id: 'high', label: m.priorityHigh },
+          { id: 'low', label: m.priorityLow },
+        ]}
       />
     </div>
   );

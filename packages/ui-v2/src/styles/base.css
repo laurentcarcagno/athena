@@ -5,9 +5,10 @@
 
 /*
  * Règle que React Aria injecterait dans une balise <style> (refusée par la CSP de production) : voir `csp.ts`. Elle évite le délai
- * du double toucher sur les éléments pressables sans empêcher le zoom.
+ * du double toucher sur les éléments pressables sans empêcher le zoom. `:where` la ramène à une spécificité nulle : un
+ * `touch-action` posé plus tard sur un composant (zone de glisser-déposer, carte déplaçable) l'emporte toujours.
  */
-[data-react-aria-pressable] {
+:where([data-react-aria-pressable]) {
   touch-action: pan-x pan-y pinch-zoom;
 }
 

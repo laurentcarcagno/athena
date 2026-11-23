@@ -61,6 +61,29 @@ describe('galerie des jetons', () => {
     );
   });
 
+  it('champs : le verrouillé est en lecture seule (pas inactif), la recherche garde son libellé visible', () => {
+    mount();
+    const f = GALLERY_MESSAGES.fr.components.fields;
+    const locked = screen.getByLabelText(f.locked) as HTMLInputElement;
+    expect(locked.readOnly).toBe(true);
+    expect(locked.disabled).toBe(false);
+    expect(locked.value).not.toMatch(/gate/i);
+    const search = screen.getByLabelText(f.search);
+    const label = document.querySelector(`label[for="${search.id}"]`);
+    expect(label?.textContent).toBe(f.search);
+    expect(label?.className).not.toContain('visually-hidden');
+  });
+
+  it('densités des composants : le nombre et l’unité sont séparés par une espace insécable', () => {
+    mount();
+    const section = screen.getByRole('region', {
+      name: GALLERY_MESSAGES.fr.components.sections.densities,
+    });
+    // getByText normalise les espaces : on lit le texte brut.
+    expect(section.textContent).toContain('ligne de 40 px');
+    expect(section.textContent).toContain('ligne de 32 px');
+  });
+
   for (const theme of THEMES)
     for (const mode of ['light', 'dark'] as const)
       it(`affiche les valeurs du générateur pour ${theme}, ${mode}`, () => {

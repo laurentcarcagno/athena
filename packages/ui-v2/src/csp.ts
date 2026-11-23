@@ -4,9 +4,10 @@
  * son identifiant existe déjà dans le document : on le pose avant tout rendu (une balise `<meta>`, sans effet), et la règle
  * qu'elle aurait écrite est dans `styles/base.css` (`[data-react-aria-pressable]`).
  *
- * Reste connu : `usePreventScroll` (modale, tiroir, liste déroulante) injecte son `<style>` sur iOS seulement, sans
- * identifiant à réserver. Il sera refusé par la CSP sur iOS : l'effet perdu est `overscroll-behavior: contain` (le défilement
- * de la page peut suivre celui d'une liste). Voir D-17 et `csp.test.ts`, qui échoue si une autre injection apparaît.
+ * `usePreventScroll` (popover modal, modale, tiroir) injecte aussi son `<style>` sur iOS, sans identifiant à réserver : la CSP le
+ * refuserait. Le `Select` n'y passe pas (sa liste est un popover non modal, voir `Select.tsx`, testé en simulant iOS). Les
+ * composants modaux à venir (modale, tiroir, L12) devront l'éviter de même ou être traités un à un. `csp.test.ts` échoue si une
+ * autre injection apparaît dans la version installée de React Aria.
  */
 export const PRESSABLE_STYLE_ID = 'react-aria-pressable-style';
 

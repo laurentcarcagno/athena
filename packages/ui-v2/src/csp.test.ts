@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { claimInjectedStyles, PRESSABLE_STYLE_ID } from './csp';
 import './index';
 
@@ -10,9 +10,12 @@ const base = readFileSync(join(import.meta.dirname, 'styles', 'base.css'), 'utf8
 describe('réservation des styles injectés par React Aria', () => {
   beforeEach(() => document.getElementById(PRESSABLE_STYLE_ID)?.remove());
 
-  it('est faite au chargement du paquet : un élément porte l’identifiant, et ce n’est pas un <style>', async () => {
+  it('est faite à l’import du paquet : un élément porte l’identifiant, et ce n’est pas un <style>', async () => {
     document.getElementById(PRESSABLE_STYLE_ID)?.remove();
-    claimInjectedStyles();
+    expect(document.getElementById(PRESSABLE_STYLE_ID)).toBeNull();
+    // Sans appeler claimInjectedStyles : c'est l'effet de bord de l'entrée du paquet que l'on contrôle.
+    vi.resetModules();
+    await import('./index');
     const claimed = document.getElementById(PRESSABLE_STYLE_ID);
     expect(claimed).not.toBeNull();
     expect(claimed?.tagName).not.toBe('STYLE');
@@ -24,9 +27,9 @@ describe('réservation des styles injectés par React Aria', () => {
     expect(document.querySelectorAll(`#${PRESSABLE_STYLE_ID}`)).toHaveLength(1);
   });
 
-  it('la règle que React Aria aurait injectée est dans la feuille de style', () => {
+  it('la règle que React Aria aurait injectée est dans la feuille de style, sans spécificité (:where)', () => {
     expect(base).toMatch(
-      /\[data-react-aria-pressable\]\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom/,
+      /:where\(\[data-react-aria-pressable\]\)\s*\{[^}]*touch-action:\s*pan-x pan-y pinch-zoom/,
     );
   });
 

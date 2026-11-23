@@ -219,6 +219,21 @@ describe('mutations : le contrôle doit échouer', () => {
     expect(checkContrast(mid, file, paths).failures.filter((r) => r.theme === 'encre')).toEqual([]);
   });
 
+  it('l’anneau de focus est mesuré sur le survol et la sélection des options de liste', () => {
+    for (const token of ['--ath-listbox-option-bg-hover', '--ath-listbox-option-bg-selected']) {
+      const ring = table['encre']?.['light']?.['normal']?.['--ath-focus-color'] ?? '';
+      expect(ring, token).toMatch(/^#[0-9a-f]{6}$/i);
+      const t = mutated('encre', 'light', token, ring);
+      const failing = checkContrast(t, file, paths).failures.filter(
+        (r) => r.fg === 'focus.color' && r.theme === 'encre',
+      );
+      expect(
+        failing.map((r) => r.on),
+        token,
+      ).toContain(token.replace('--ath-', '').replace('listbox-option-', 'listbox.option-'));
+    }
+  });
+
   it('une couleur qui change avec la densité est une erreur (le contrôle ne lit qu’une densité)', () => {
     const copy = structuredClone(table);
     const compact = copy['encre']?.['light']?.['compact'];

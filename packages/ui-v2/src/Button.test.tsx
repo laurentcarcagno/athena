@@ -118,7 +118,10 @@ describe('IconButton', () => {
     const tooltip = await screen.findByRole('tooltip');
     expect(tooltip.textContent).toContain('Créer un ticket');
     expect(tooltip.querySelector('kbd')?.textContent).toBe('N');
-    expect(screen.getByRole('button').getAttribute('aria-describedby')).toBe(tooltip.id);
+    // Le nom accessible est déjà le texte de l'info-bulle : elle ne doit pas être relue comme description.
+    const describedby = screen.getByRole('button').getAttribute('aria-describedby') ?? '';
+    expect(describedby.split(/\s+/)).not.toContain(tooltip.id);
+    expect(screen.getByRole('button').getAttribute('aria-label')).toBe('Créer un ticket');
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
   });

@@ -79,12 +79,19 @@
   resize: vertical;
 }
 
+/* Lecture seule : le texte garde sa couleur (il se lit, se sélectionne, se copie), seul le contour s'efface. */
+.ath-input[readonly] {
+  border-color: var(--ath-field-border-disabled);
+}
+
 .ath-input[data-focused],
 .ath-input[data-focus-visible] {
   border-color: var(--ath-field-border-focus);
 }
 
-.ath-input[data-invalid] {
+.ath-input[data-invalid],
+/* React Aria pose data-invalid sur la racine du sélecteur, pas sur son bouton ; :where garde la même spécificité qu'un champ. */
+:where(.ath-field[data-invalid]) .ath-select__button.ath-input {
   border-color: var(--ath-field-border-invalid);
 }
 

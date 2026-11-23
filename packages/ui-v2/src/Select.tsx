@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   Button as AriaButton,
   ListBox,
@@ -33,6 +34,8 @@ export type SelectProps = Omit<
   | 'value'
   | 'defaultValue'
   | 'onChange'
+  | 'isOpen'
+  | 'defaultOpen'
 > &
   FieldTextProps & {
     options: readonly SelectOption[];
@@ -48,6 +51,11 @@ export type SelectProps = Omit<
  * Sélecteur à choix unique. Le bouton ouvre une liste : `Entrée`, `Espace` ou `↓` l'ouvrent, les flèches et la frappe d'une
  * lettre déplacent le choix, `Entrée` le valide, `Échap` ferme et rend le focus au bouton. Le choix se lit au bouton et
  * s'envoie dans le formulaire par `name`.
+ *
+ * La liste est un `Popover` non modal : un popover modal appelle `usePreventScroll`, qui injecte sur iOS une balise `<style>`
+ * refusée par la CSP de production (voir `csp.ts`). Non modal, il ne bloque pas le défilement de la page (le défilement ferme la
+ * liste) et ne masque pas le reste de la page aux lecteurs d'écran ; il se ferme à `Échap`, à la perte du focus (clic ailleurs)
+ * et au choix d'une option, ce que `TextField.test.tsx` vérifie.
  */
 export function Select({
   label,
@@ -64,9 +72,30 @@ export function Select({
   ...props
 }: SelectProps) {
   const invalid = invalidOf(isInvalid, errorMessage);
+  const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLElement>(null);
+  // Un popover non modal ne se ferme pas à l'appui sur une zone non focalisable de la page (la perte du focus n'a pas de cible) :
+  // on ferme la liste à tout appui hors du bouton et de la liste. Il se fait à la capture, avant les autres gestionnaires.
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (buttonRef.current?.contains(target) || popoverRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [open]);
   return (
     <AriaSelect
       {...props}
+      isOpen={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        props.onOpenChange?.(next);
+      }}
       {...(placeholder ? { placeholder } : {})}
       {...(value !== undefined ? { selectedKey: value } : {})}
       {...(defaultValue !== undefined ? { defaultSelectedKey: defaultValue } : {})}
@@ -82,12 +111,12 @@ export function Select({
         {...(hint ? { hint } : {})}
         {...(errorMessage ? { errorMessage } : {})}
       >
-        <AriaButton className="ath-input ath-select__button">
+        <AriaButton ref={buttonRef} className="ath-input ath-select__button">
           <SelectValue className="ath-select__value" />
           <Icon name="chevron-down" className="ath-select__chevron" />
         </AriaButton>
       </FieldChrome>
-      <Popover className="ath-popover">
+      <Popover ref={popoverRef} className="ath-popover" isNonModal>
         <ListBox className="ath-listbox" items={options}>
           {(o) => (
             <ListBoxItem

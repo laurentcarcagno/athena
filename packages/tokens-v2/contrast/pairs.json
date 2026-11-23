@@ -168,7 +168,17 @@
         "color.bg.field"
       ]
     },
-    { "kind": "ui", "fg": "focus.color", "on": ["color.bg.canvas", "color.bg.surface"] },
+    {
+      "kind": "ui",
+      "fg": "focus.color",
+      "on": [
+        "color.bg.canvas",
+        "color.bg.surface",
+        "listbox.bg",
+        "listbox.option-bg-hover",
+        "listbox.option-bg-selected"
+      ]
+    },
     { "kind": "ui", "fg": "color.focus.ring-inverse", "on": ["color.inverse.bg"] },
     { "kind": "ui", "fg": "toast.focus", "on": ["toast.bg"] },
     { "kind": "ui", "fg": "bulk-bar.focus", "on": ["bulk-bar.bg"] },

@@ -85,6 +85,9 @@ export function IconButton({
       {...props}
       ref={ref}
       aria-label={label}
+      // L'info-bulle répète le nom accessible : React Aria la poserait en `aria-describedby` et le lecteur d'écran lirait deux fois
+      // le même texte. Une valeur vide l'emporte sur celle de l'info-bulle ; l'appelant peut toujours poser la sienne.
+      {...(tooltip ? { 'aria-describedby': props['aria-describedby'] ?? '' } : {})}
       className={classes({ variant: variant ?? 'ghost', size, className }, 'ath-btn--icon')}
     >
       <Icon name={icon} {...(iconSize ? { size: iconSize } : {})} />

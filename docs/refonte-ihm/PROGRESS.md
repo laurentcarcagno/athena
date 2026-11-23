@@ -14,6 +14,21 @@ Gabarit d'entrée :
 
 ---
 
+## L10, correction : revue L10 (commit SHA_CORR)
+- Fait (détail : D-17 de `docs/ui-v2/decisions.md`) :
+  - **bloquant 1** : `data-invalid` est sur la racine `.ath-field` du `Select`, pas sur son bouton ; `field.css` porte `:where(.ath-field[data-invalid]) .ath-select__button.ath-input` (même spécificité qu'un champ : la lecture seule et l'inactif passent après). Test : la racine porte `data-invalid`, le bouton non, et un sélecteur de la règle de bordure d'erreur atteint le bouton (et pas celui d'un sélecteur sans erreur) ; mutation : retour à `.ath-select__button.ath-input[data-invalid]`, le test échoue. Mesuré dans Chromium : bordure rouge sur le sélecteur en erreur. La galerie montre un second sélecteur en erreur (Priorité) ;
+  - **bloquant 2** : la liste du `Select` est un `Popover` non modal (`isNonModal`), il n'appelle plus `usePreventScroll`. Test qui simule iOS (plateforme et agent) : aucune balise `<style>` ajoutée, `overflow` de la page intact ; mutation : sans `isNonModal` il échoue. Effet de bord corrigé : un popover non modal ne se ferme plus à l'appui sur une zone non focalisable (aucune cible de blur), le `Select` ferme donc sa liste à tout appui hors du bouton et de la liste (écouteur `pointerdown` à la capture, ouverture contrôlée ; `isOpen` et `defaultOpen` retirés de son type). Tests : `Échap`, choix d'une option, retour du focus au bouton (déjà là), clic sur un autre bouton, clic sur la page (mutation sans l'écouteur : échec). Chromium réel : un clic à l'écart ferme la liste. Reste connu pour L12 : les composants modaux (modale, tiroir) appelleront `usePreventScroll` ;
+  - **3** : `:where([data-react-aria-pressable])` dans `base.css` (spécificité nulle), `csp.test.ts` mis à jour ;
+  - **4** : `@media (forced-colors: active)` dans `choice.css` pour le point du radio et la pastille de l'interrupteur (mots-clés de couleur du système, `forced-color-adjust: none`) ; deux tests (règles présentes, et tout `::before` ou `::after` rempli d'un fichier a sa règle) ; mutation : bloc retiré, 2 échecs. Vérifié en émulation Chromium `forcedColors: active` : point, pastilles et pistes visibles, états cochés, inactifs et normaux distincts ;
+  - **5** : `IconButton` avec info-bulle pose `aria-describedby=""` (l'info-bulle répète le nom accessible ; l'appelant peut poser le sien) ; test qui exige l'absence de l'identifiant de l'info-bulle, mutation : échec ;
+  - **6** : galerie : le champ de recherche garde son libellé visible (la note de section dit que le libellé reste visible) ; « Champ verrouillé » en `isReadOnly` (la feuille donne à `.ath-input[readonly]` le contour `field.border-disabled`, texte inchangé : aucun jeton ajouté) ; « règle de gate » remplacé par « Valeur fixée par le projet » ; « 40 px » et « 32 px » avec espace insécable (`nbspUnit`) ; 3 tests de galerie ;
+  - **7** : `focus.color` est mesuré sur `listbox.bg`, `listbox.option-bg-hover` et `listbox.option-bg-selected` (`pairs.json`, ajout textuel) : 1 240 mesures, aucun échec ; test et mutation (paires retirées : échec). Le premier test de `csp.test.ts` appelait lui-même `claimInjectedStyles` : il importe désormais l'entrée du paquet après `vi.resetModules()` et contrôle l'effet de bord ;
+  - petits ajouts : `turbo.json` de `ui-v2` déclare `build` sans sortie (l'avertissement « no output files » disparaît), README et `csp.ts` mis à jour, 12 captures refaites.
+- Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2` (97 tests), `@athena/web-core` (129), `@athena/ui-v2` (86), `@athena/web-v2` (137) : verts ; `check-contrast` : 1 240 mesures, aucun échec ; `check-external-urls` propre ; `git diff --check` propre, fins de ligne LF ; `pnpm check` filtré comme `verify` : 35 tâches sur 35 vertes.
+- Écarts au plan : aucun nouveau. Un choix à confirmer : la lecture seule n'a pas de jeton propre (elle réemploie `field.border-disabled`) ; un jeton dédié se décidera avec les formulaires de L12 si le contour ne suffit pas.
+- Points à vérifier : popover non modal sur de vrais lecteurs d'écran (la page n'est plus masquée pendant que la liste est ouverte) ; e2e `stub` non relancé (aucun écran de cette correction n'est dans le smoke) ; les 3 fichiers non suivis de la racine ne sont pas à moi.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L10 : Composants, actions et saisie (commit 6c85ebc)
 - Fait (détail et justifications : D-17 de `docs/ui-v2/decisions.md`) :
   - **jetons** (`packages/tokens-v2`) : bouton danger (`red.650` dérivé, `solid-hover` et `solid-active` des états bloquants ; en clair le contraste élevé prend `red.750`, `800`, `900` pour tenir 7:1), `size.icon.lg`, `size.icon-stroke`, `size.switch.*`, `layer.popover`, jetons de composant `icon`, `logo`, `choice`, `switch`, `select`, `tooltip`, `listbox` et compléments de `field` ; 19 paires et 2 exemptions dans `contrast/pairs.json`. `check-contrast` : 1 228 mesures, aucun échec ;
@@ -28,7 +43,7 @@ Gabarit d'entrée :
 - Écarts au plan : `pnpm-lock.yaml` touche aussi `@swc/core` et `unplugin-swc` (suffixe `@swc/helpers`, apporté par React Aria) ; les contrôles ne changent pas de hauteur selon la densité (la planche Fondations ne fait varier que la ligne de tableau) ; `PLAN.md` laissé non coché (décision de l'agent appelant).
 - Décisions : D-17.
 - Points à vérifier :
-  - `usePreventScroll` injecte un `<style>` sur iOS seulement, refusé par la CSP : à traiter en L12 avec la coque ;
+  - `usePreventScroll` sur iOS : corrigé pour le `Select` dans la correction de la revue L10 (liste non modale) ; les composants modaux de L12 (modale, tiroir) devront l'éviter de même ;
   - favicon : `favicon.ico` répond toujours 404 (hors livrables, ignoré par les e2e) ; le logo existe maintenant, le favicon reste à décider ;
   - navigation de section verticale (Paramètres du projet, Administration, Portefeuille : plus de six entrées) renvoyée à L12 ;
   - e2e `stub` (dernier passage, avant les derniers ajouts de CSS sans effet sur la CSP) : 2 échecs sans lien avec le lot sur cette machine (origine 3000 codée en dur alors que le port 3000 est pris par un autre projet ; message CSP `style-src-elem` absent du Chromium 1248) ; le smoke sous CSP passe sur 3055 ;
@@ -116,6 +131,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Au premier pipeline GitLab (revue L10) : confirmer vert sur l'image Playwright 1.55.1 le test `smoke.spec.ts` (l. 76) qui attend `style-src-elem` (absent des messages du Chromium local) ; sur le poste, l'origine 3000 est prise par un autre projet.
 - Au premier pipeline GitLab (revue L09) : confirmer que `e2e-v2` et `verify` filtré tournent ; `@athena/api#test` (`isolated.test.ts`) parcourt des sources v2 hors de ses entrées turbo (rattrapé par `check-external-urls` dans `e2e-v2`).
 - Pour L17 (revue correction L08 ; anciennement « L12 », renuméroté par l'orchestrateur) : une panne de `/v1/appearance` seule fait ignorer des préférences bien lues ; un 404 sur les préférences compte comme panne : revoir avec B-04/B-05 sur les comptes réels.
 - Pour L10 (revue L08) : appliquer explicitement les cibles de 44 px (`pointer: coarse`) aux cases, radios et options ; la galerie sert de référence.

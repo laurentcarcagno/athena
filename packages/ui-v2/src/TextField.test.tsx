@@ -1,10 +1,17 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Select } from './Select';
 import { TextArea, TextField } from './TextField';
 import { violationsOf } from './test-utils';
+
+const fieldCss = readFileSync(join(import.meta.dirname, 'styles', 'field.css'), 'utf8').replace(
+  /\/\*[\s\S]*?\*\//g,
+  '',
+);
 
 describe('TextField', () => {
   it('lie le libellé au champ et reçoit la saisie', async () => {
@@ -186,6 +193,73 @@ describe('Select', () => {
     const button = screen.getByRole('button', { name: /Priorité/ });
     expect(button.textContent).toContain('Choisir une priorité');
     expect(screen.getByText('Choisissez une priorité.')).toBeTruthy();
+  });
+
+  it('en erreur, data-invalid est sur la racine du sélecteur et la règle de bordure atteint son bouton', () => {
+    const { container } = render(
+      <Select
+        label="Priorité"
+        options={[{ id: 'high', label: 'Haute' }]}
+        errorMessage="Choisissez une priorité."
+      />,
+    );
+    const root = container.querySelector('.ath-field') as HTMLElement;
+    const button = screen.getByRole('button', { name: /Priorité/ });
+    expect(root.hasAttribute('data-invalid')).toBe(true);
+    // React Aria ne pose pas data-invalid sur le bouton : la feuille doit partir de la racine.
+    expect(button.hasAttribute('data-invalid')).toBe(false);
+    const rule = [...fieldCss.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) =>
+      /border-color:\s*var\(--ath-field-border-invalid\)/.test(m[2]!),
+    );
+    expect(rule).toBeTruthy();
+    const selectors = rule![1]!.split(',').map((x) => x.trim());
+    expect(selectors.some((x) => button.matches(x))).toBe(true);
+    // Hors erreur, le bouton n'est pas concerné.
+    const calm = render(<Select label="Statut" options={[{ id: 'a', label: 'A' }]} />);
+    const calmButton = calm.getByRole('button', { name: /Statut/ });
+    expect(selectors.some((x) => calmButton.matches(x))).toBe(false);
+  });
+
+  it('un clic ailleurs ferme la liste, sans changer le choix (liste non modale)', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <>
+        <Controlled onChange={onChange} />
+        <button type="button">Ailleurs</button>
+      </>,
+    );
+    await user.click(screen.getByRole('button', { name: /Statut/ }));
+    const list = await screen.findByRole('listbox');
+    await user.click(screen.getByRole('button', { name: 'Ailleurs' }));
+    await waitFor(() => expect(list.isConnected).toBe(false));
+    expect(onChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: /Statut/ }));
+    const again = await screen.findByRole('listbox');
+    await user.click(document.body);
+    await waitFor(() => expect(again.isConnected).toBe(false));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('sur iOS, ouvrir la liste n’injecte aucune balise <style> (CSP de production)', async () => {
+    const user = userEvent.setup();
+    const platform = vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('iPhone');
+    const agent = vi
+      .spyOn(window.navigator, 'userAgent', 'get')
+      .mockReturnValue(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+      );
+    try {
+      render(<Controlled />);
+      const before = document.querySelectorAll('style').length;
+      await user.click(screen.getByRole('button', { name: /Statut/ }));
+      await screen.findByRole('listbox');
+      expect(document.querySelectorAll('style').length).toBe(before);
+      expect(document.documentElement.style.overflow).not.toBe('hidden');
+    } finally {
+      platform.mockRestore();
+      agent.mockRestore();
+    }
   });
 
   it('n’a aucun défaut d’accessibilité détectable, fermé puis ouvert', async () => {

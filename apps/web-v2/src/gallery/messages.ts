@@ -1,6 +1,9 @@
 import type { Locale } from '@athena/web-core';
 import type { Widen } from '../i18n/fr';
 
+/** Une valeur en pixels s'écrit avec une espace insécable avant l'unité (`40 px`) : le nombre et l'unité ne se séparent pas à la ligne. */
+const nbspUnit = (value: string) => value.replace(/(\d)px$/, '$1\u00a0px');
+
 /**
  * Textes de la galerie des jetons. Ils ne sont pas dans le dictionnaire de l'application : la galerie n'existe qu'en développement,
  * ses textes ne doivent pas entrer dans le paquet de production. Mêmes règles que le dictionnaire : mêmes clés en français et en
@@ -196,7 +199,7 @@ export const fr = {
       description: 'Description',
       descriptionHint: 'Le texte brut est accepté, la mise en forme arrive avec l’éditeur.',
       locked: 'Champ verrouillé',
-      lockedValue: 'Modifié par la règle de gate',
+      lockedValue: 'Valeur fixée par le projet',
       search: 'Rechercher dans le projet',
       searchPlaceholder: 'Titre, clé ou texte',
       status: 'Statut',
@@ -205,6 +208,11 @@ export const fr = {
       statusDoing: 'En cours',
       statusReview: 'En revue',
       statusDone: 'Validé',
+      priority: 'Priorité',
+      priorityPlaceholder: 'Choisir une priorité',
+      priorityError: 'Choisissez une priorité avant de continuer.',
+      priorityHigh: 'Haute',
+      priorityLow: 'Basse',
     },
     choices: {
       option: 'Inclure les tickets archivés',
@@ -223,7 +231,7 @@ export const fr = {
       search: 'Rechercher',
       palette: 'Ouvrir la palette',
     },
-    density: (name: string, height: string) => `Densité ${name}, ligne de ${height}`,
+    density: (name: string, height: string) => `Densité ${name}, ligne de ${nbspUnit(height)}`,
   },
 } as const;
 
@@ -417,7 +425,7 @@ export const en: GalleryMessages = {
       description: 'Description',
       descriptionHint: 'Plain text is accepted, formatting comes with the editor.',
       locked: 'Locked field',
-      lockedValue: 'Changed by the gate rule',
+      lockedValue: 'Value set by the project',
       search: 'Search the project',
       searchPlaceholder: 'Title, key or text',
       status: 'Status',
@@ -426,6 +434,11 @@ export const en: GalleryMessages = {
       statusDoing: 'In progress',
       statusReview: 'In review',
       statusDone: 'Validated',
+      priority: 'Priority',
+      priorityPlaceholder: 'Choose a priority',
+      priorityError: 'Choose a priority before continuing.',
+      priorityHigh: 'High',
+      priorityLow: 'Low',
     },
     choices: {
       option: 'Include archived tickets',
@@ -444,7 +457,7 @@ export const en: GalleryMessages = {
       search: 'Search',
       palette: 'Open the palette',
     },
-    density: (name: string, height: string) => `${name} density, ${height} row`,
+    density: (name: string, height: string) => `${name} density, ${nbspUnit(height)} row`,
   },
 };
 

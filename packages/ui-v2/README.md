@@ -39,4 +39,5 @@ Le paquet est consommé en source (`exports` vers `src/`), sans `dist`. L'applic
 - Au pointeur grossier (`@media (pointer: coarse)`), chaque cible mesure au moins `size.target-min` (44 px).
 - Le texte visible passe par les propriétés des composants : le paquet n'embarque aucune chaîne de langue.
 - Le paquet n'importe ni `apps/*`, ni `packages/ui`, ni `@nuance/*`, ni `@athena/web-core` : `src/guard.test.ts`.
-- CSP : aucun style en ligne écrit par le paquet ; la balise `<style>` de `usePress` est réservée par `src/csp.ts` (voir D-17).
+- CSP : aucun style en ligne écrit par le paquet ; la balise `<style>` de `usePress` est réservée par `src/csp.ts`, et la liste du `Select` est non modale pour ne pas appeler `usePreventScroll` (voir D-17).
+- Couleurs forcées : un aplat dessiné en pseudo-élément ou en pastille a sa règle `@media (forced-colors: active)` (mots-clés de couleur du système, seule exception aux jetons).

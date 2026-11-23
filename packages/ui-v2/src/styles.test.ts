@@ -144,6 +144,46 @@ describe('cibles au doigt (pointeur grossier)', () => {
   });
 });
 
+describe('couleurs forcées (forced-colors: active)', () => {
+  /** Corps du bloc `@media (forced-colors: active)` d'un fichier. */
+  const forced = (text: string): string => {
+    const start = text.indexOf('@media (forced-colors: active)');
+    if (start < 0) return '';
+    const open = text.indexOf('{', start);
+    let depth = 0;
+    for (let i = open; i < text.length; i++) {
+      if (text[i] === '{') depth++;
+      if (text[i] === '}' && --depth === 0) return text.slice(open + 1, i);
+    }
+    return '';
+  };
+
+  it('le point du bouton radio et la pastille de l’interrupteur sont redessinés avec les couleurs du système', () => {
+    const block = forced(css['choice']!);
+    for (const selector of [
+      '.ath-choice[data-selected] .ath-choice__box--radio::after',
+      '.ath-switch__thumb',
+      '.ath-switch[data-selected] .ath-switch__thumb',
+      '.ath-switch__track',
+    ])
+      expect(block, selector).toContain(selector);
+    expect(block).toMatch(/background:\s*CanvasText/);
+    expect(block).toMatch(/background:\s*HighlightText/);
+    expect(block).toMatch(/forced-color-adjust:\s*none/);
+  });
+
+  it('tout pseudo-élément ou pastille peints en aplat (background) a sa règle en couleurs forcées', () => {
+    const filled: string[] = [];
+    for (const [file, text] of Object.entries(css))
+      for (const m of text.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+        const selector = m[1]!.trim();
+        if (/::(after|before)/.test(selector) && /background:/.test(m[2]!))
+          if (!forced(text).includes(selector)) filled.push(`${file} : ${selector}`);
+      }
+    expect(filled).toEqual([]);
+  });
+});
+
 describe('deux densités', () => {
   /**
    * La planche Fondations ne fait varier que la ligne de tableau (40 et 32) : les contrôles gardent leurs mesures, les composants
