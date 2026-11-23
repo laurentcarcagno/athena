@@ -231,69 +231,59 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - 2 densités, 44 px au doigt.
 - **Maquettes** : Fondations.
 
-#### L11 [ ] Composants : état et données
-- **Composants** :
-  - pastille de statut (12 teintes) et pastille d'état sémantique ;
-  - compteur ;
-  - puce de clé (mono) ;
-  - avatar ;
-  - puce de filtre (actif, « + Filtre ») ;
-  - jauge linéaire ;
-  - barre empilée d'états ;
-  - anneau de couverture ;
-  - toast annulable (région live) ;
-  - bandeau de marquage.
+> **Découpage du 2026-11-24.** L08, L09 et L10 ont chacun dépassé les 80 tours d'un agent. Les lots de composants L11 à L15 sont donc coupés en deux sous-lots (a, b) d'environ 3 à 5 composants. Numéros de tâche : `Lnna` = T-(0276+nn), `Lnnb` = même numéro suffixé `b`.
+
+#### L11a [ ] Composants : pastilles et puces
+- **Composants** : pastille de statut (12 teintes) et pastille d'état sémantique ; compteur ; puce de clé (mono) ; avatar ; puce de filtre (actif, « + Filtre »).
 - **Exigence d'accessibilité** : la couleur ne porte jamais seule l'information (libellé ou motif).
-- **Maquettes** : Fondations, Main, Traçabilité, Board.
+- **Maquettes** : Fondations, Main, Tracker, Board.
+- **Reprend** les remarques reportées pour L11 (voir PROGRESS.md).
+
+#### L11b [ ] Composants : jauges, toast, marquage
+- **Composants** : jauge linéaire ; barre empilée d'états ; anneau de couverture ; toast annulable (région live) ; bandeau de marquage.
+- **Exigence d'accessibilité** : la couleur ne porte jamais seule l'information (libellé ou motif).
+- **Maquettes** : Fondations, Main, Traçabilité, Planning.
 - **Skills** : DV.
 
-#### L12 [ ] Composants : couches et navigation
-- **Composants** :
-  - menu ;
-  - popover ;
-  - onglets soulignés, avec compteur et emplacement de plugin ;
-  - fil d'Ariane avec sélecteur de frères ;
-  - tiroir redimensionnable de 480 à 720 px ;
-  - modale ;
-  - barre de vues ;
-  - bascule `aria-pressed`.
-- **Critères** :
-  - le focus est piégé puis restitué ;
-  - `Échap` ferme ;
-  - aucune injection de `<style>`.
+#### L12a [ ] Composants : menus et onglets
+- **Composants** : menu ; popover ; onglets soulignés, avec compteur et emplacement de plugin ; bascule `aria-pressed` ; navigation de section verticale groupée (Paramètres, Administration, Portefeuille).
+- **Critères** : focus restitué ; `Échap` ferme ; aucune injection de `<style>`.
+- **Maquettes** : Tracker, Ticket, Planning.
+- **Reprend** les remarques reportées pour L12 (voir PROGRESS.md).
+
+#### L12b [ ] Composants : fil d'Ariane, tiroir, modale, barre de vues
+- **Composants** : fil d'Ariane avec sélecteur de frères ; tiroir redimensionnable de 480 à 720 px ; modale ; barre de vues.
+- **Critères** : le focus est piégé puis restitué ; `Échap` ferme ; aucune injection de `<style>`.
 - **Maquettes** : Tracker, Ticket, Palette.
 
-#### L13 [ ] Composants : tableau virtualisé, carte, états
-- **Composants** :
-  - tableau (TanStack Table et TanStack Virtual) : sélection par `X` et par plage, groupes repliables, tri, colonnes redimensionnables, édition en cellule, densités, chiffres tabulaires ;
-  - carte de tableau de bord (titre, lien vers la recherche source, largeurs) ;
-  - famille d'états : squelette, vide avec action nommée, erreur, interdit avec « qui peut agir », hors ligne, partiel.
+#### L13a [ ] Composant : tableau virtualisé
+- **Composant** : tableau (TanStack Table et TanStack Virtual) : sélection par `X` et par plage, groupes repliables, tri, colonnes redimensionnables, édition en cellule, densités, chiffres tabulaires.
 - **Critères** : 10 000 lignes affichées en moins d'1 s, mesuré par un test de performance en navigateur.
-- **Maquettes** : Tracker, Portefeuille, Main.
+- **Maquettes** : Tracker, Portefeuille.
 
-#### L14 [ ] Composants : palette, dates, chronomètre
-- **Composants** :
-  - palette de commandes (cmdk sans son `Dialog` Radix, dans une modale React Aria) : groupes, surlignage, accords de touches, mode `>` ;
-  - sélecteur de dates (jours ouvrés, localisé) ;
-  - chronomètre (pilule, pause et reprise).
+#### L13b [ ] Composants : carte et états
+- **Composants** : carte de tableau de bord (titre, lien vers la recherche source, largeurs) ; famille d'états : squelette, vide avec action nommée, erreur, interdit avec « qui peut agir », hors ligne, partiel.
+- **Maquettes** : Main, MonTravail.
+
+#### L14a [ ] Composant : palette de commandes
+- **Composant** : palette de commandes (cmdk sans son `Dialog` Radix, dans une modale React Aria) : groupes, surlignage, accords de touches, mode `>`.
 - **Critères** :
   - aucun `<style>` injecté (vérifié sous CSP) ;
   - si cmdk injecte des styles, repli sur React Aria Autocomplete, noté dans `decisions.md`.
-- **Maquettes** : Palette, Main.
+- **Maquettes** : Palette.
 
-#### L15 [ ] Composants : éditeur, mini-graphe, `<Chart>`
-- **Composants** :
-  - éditeur Markdown (mentions `@`, clés de ticket) ;
-  - mini-graphe de liens (SVG) ;
-  - `<Chart>`, qui suit les règles du § 3.3 du prompt :
-    - ECharts 5.6 chargé à la demande, rendu SVG ;
-    - lecture des jetons ;
-    - `aria`, motifs `decal` ;
-    - vue tableau équivalente et export CSV marqué ;
-    - chaque point est un lien.
-- **Critères** :
-  - le chunk ECharts est absent du bundle initial ;
-  - le graphe se rend sous CSP.
+#### L14b [ ] Composants : dates et chronomètre
+- **Composants** : sélecteur de dates (jours ouvrés, localisé) ; chronomètre (pilule, pause et reprise).
+- **Critères** : aucun `<style>` injecté (vérifié sous CSP).
+- **Maquettes** : Main, MonTravail, Planning.
+
+#### L15a [ ] Composants : éditeur et mini-graphe
+- **Composants** : éditeur Markdown (mentions `@`, clés de ticket) ; mini-graphe de liens (SVG).
+- **Maquettes** : Ticket, Tracker.
+
+#### L15b [ ] Composant : `<Chart>`
+- **Composant** : `<Chart>`, qui suit les règles du § 3.3 du prompt : ECharts 5.6 chargé à la demande, rendu SVG ; lecture des jetons ; `aria`, motifs `decal` ; vue tableau équivalente et export CSV marqué ; chaque point est un lien.
+- **Critères** : le chunk ECharts est absent du bundle initial ; le graphe se rend sous CSP.
 - **Maquettes** : Main, Traçabilité.
 - **Skills** : DV.
 
@@ -310,6 +300,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 ### Phase C : coque (R3)
 
 #### L17 [ ] Coque et rail
+- **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Livrables** :
   - mise en page (rail, barre, zone, emplacement du tiroir, bandeaux de marquage haut et bas) ;
   - rail global et rail du projet, filtrés par rôle, module et droit ;
@@ -349,6 +340,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Tracker.
 
 #### L21 [ ] Mobile, contrat d'URL, états globaux
+- **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Livrables** :
   - barre basse (Mon travail, Projets, Chercher, Menu) et sélecteur de section ;
   - test exhaustif de `urls.md` (chaque route répond, chaque redirection aboutit) ;
@@ -722,7 +714,7 @@ Point en suspens : la génération du thème de la page de connexion Keycloak d�
 - Ordre de la phase B :
   - L05 → L06 → L08 ;
   - L07 en parallèle logique de L05 et L06, mais exécuté en séquence ;
-  - L08 → L09 → L10 à L15 → L16.
+  - L08 → L09 → L10 → L11a à L15b → L16.
 - La phase C dépend de la phase B validée.
 - Les phases D à K suivent l'ordre du § 9 du prompt. Trois lots dépendent de la fiche (phase D) : L29 pour le tiroir, L38 pour le temps, L45 pour la création de lien.
 - L22 peut glisser en fin de phase J sans bloquer le reste.
