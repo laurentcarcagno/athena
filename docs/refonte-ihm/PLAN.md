@@ -220,7 +220,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - l'image se construit.
 - **Skills** : aucun.
 
-#### L10 [ ] Composants : actions et saisie
+#### L10 [x] Composants : actions et saisie
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Paquet** : `packages/ui-v2` (`@athena/ui-v2`), sur React Aria Components (justifié dans `decisions.md`).
 - **Composants** : Bouton (principal, secondaire, discret, danger, icône seule), Kbd, Info-bulle avec raccourci, Icônes (SVG locaux, trait de 2 px, 24 px), Logo (`logo-athena.svg` en `currentColor` : encre en clair, inversé en sombre), Champ texte, Zone de texte, Sélecteur, Case, Radio, Interrupteur.

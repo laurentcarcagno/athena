@@ -143,6 +143,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L11a (revue correction 2 L10) : mesurer `field.border-invalid` et `field.placeholder` sur `field.bg-readonly` ; lecture seule peu visible en encre sombre (fond ~1,07:1 contre la surface) et contour à 3,04:1 couplé à `color.bg.disabled` : envisager un fond propre ou l'icône `lock`, à trancher avec l'utilisateur en L16.
 - Pour L12b (revue correction L10) : essai réel VoiceOver iOS et NVDA de la liste non modale du `Select` (le reste de la page n'est plus masqué aux lecteurs d'écran) ; la modale et le tiroir rencontreront le même `usePreventScroll`.
 - Au premier pipeline GitLab (revue L10) : confirmer vert sur l'image Playwright 1.55.1 le test `smoke.spec.ts` (l. 76) qui attend `style-src-elem` (absent des messages du Chromium local) ; sur le poste, l'origine 3000 est prise par un autre projet.
 - Au premier pipeline GitLab (revue L09) : confirmer que `e2e-v2` et `verify` filtré tournent ; `@athena/api#test` (`isolated.test.ts`) parcourt des sources v2 hors de ses entrées turbo (rattrapé par `check-external-urls` dans `e2e-v2`).
