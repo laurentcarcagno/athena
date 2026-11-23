@@ -101,7 +101,7 @@ L'agent de développement charge lui-même, par l'outil Skill, ceux qui sont ind
 ### Phase A : cadrage (R0, R1)
 Fin de phase : **arrêt**, validation de l'inventaire et des parcours.
 
-#### L01 [ ] Socle du chantier
+#### L01 [x] Socle du chantier
 - **Objectif** : rendre le chantier outillé et traçable.
 - **Livrables** :
   - commit de `design/` et de `logo-athena.svg` ;
@@ -202,6 +202,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Skills** : TS.
 
 #### L09 [ ] Déploiement, CI et e2e de la v2
+- **Reprend** les remarques reportées de la revue L01 (voir PROGRESS.md).
 - **Objectif** : la v2 servie comme en production et contrôlée par la CI.
 - **Livrables** :
   - `nginx.conf` et Dockerfile : `/v2/` sert `apps/web-v2/dist`, avec retour sur son `index.html` ;

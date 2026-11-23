@@ -14,7 +14,10 @@ Gabarit d'entrée :
 
 ---
 
-## L01 : Socle du chantier (T-0277, commit « chore: socle du chantier de refonte IHM »)
+## Remarques reportées
+- Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
+
+## L01 : Socle du chantier (T-0277, commit 238cad5) : revue OK
 - Fait :
   - `design/` (10 planches, runtime, assets, `canvas.json`) et `logo-athena.svg` versionnés ;
   - squelettes `docs/ui-v2/decisions.md` (D-01, D-02), `besoins-api.md` (B-01 clé `ui.v2`, B-02 points d'extension des plugins) et `regles-metier-extraites.md` ;
@@ -28,7 +31,7 @@ Gabarit d'entrée :
   - `turbo run build lint typecheck test --continue` : 25 tâches sur 27 vertes. Deux échecs sans lien avec le lot, aucun fichier de ces paquets n'étant touché :
     - `@athena/sdk#test` : `packages/sdk-ts` déclare `vitest run` sans déclarer `vitest` en dépendance, donc la commande est introuvable. `pnpm install --frozen-lockfile` ne change rien (écart préexistant) ;
     - `@athena/e2e#test` : la suite exige l'infra de développement (Keycloak, PostgreSQL, MinIO) et a été interrompue par mon délai de 500 s (code 143). Non rejouée ici ;
-  - `core.hooksPath` n'est pas défini dans ce clone : les hooks `.githooks/` (dont `commit-msg`) ne tournent pas. Les commits des lots doivent donc être vérifiés à la main (auteur unique, aucun `Co-Authored-By`) ou le clone configuré (`git config core.hooksPath .githooks`), à décider par le coordinateur ;
+  - `core.hooksPath` n'est pas défini dans ce clone : les hooks `.githooks/` (dont `commit-msg`) ne tournent pas. Les commits des lots doivent donc être vérifiés à la main (auteur unique, aucun `Co-Authored-By`) ou le clone configuré (`git config core.hooksPath .githooks`). **Réglé le 2026-11-23 : `core.hooksPath = .githooks` activé par l'orchestrateur.** ;
   - sont restés non versionnés, hors périmètre du lot : `Logo-Athena.png`, `PROMPT_REFONTE_IHM_ATHENA.md`, `prompt-ppm-athena-v2.md` ;
   - `check-external-urls` vert ; il ignore `design/` et ne scanne pas `tools/` (la couverture de la v2 vient en L09).
 - Tests de l'ancienne suite e2e remplacés : aucun.
