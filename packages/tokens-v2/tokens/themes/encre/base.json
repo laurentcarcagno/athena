@@ -190,6 +190,26 @@
       },
       "$description": "Micro-texte (Fondations)."
     },
+    "micro-strong": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{core.font.size.10}",
+        "fontWeight": "{core.font.weight.600}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Initiales d’avatar de 22 px (Board : 10 px, 600)."
+    },
+    "caption-strong": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{core.font.size.11}",
+        "fontWeight": "{core.font.weight.600}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Compteur (Main et Board : 11 px, 600, sans interlettrage)."
+    },
     "marking": {
       "$value": {
         "fontFamily": "{font.family.sans}",
@@ -342,6 +362,10 @@
     },
     "chip": {
       "$value": "{core.size.26}"
+    },
+    "counter": {
+      "$value": "{core.size.16}",
+      "$description": "Compteur : hauteur et largeur minimales."
     },
     "avatar": {
       "sm": {

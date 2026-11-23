@@ -1,0 +1,43 @@
+/* Avatar : un rond avec les initiales. Trois tailles, une variante pour la personne connectée. */
+
+.ath-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--ath-avatar-size);
+  block-size: var(--ath-avatar-size);
+  border-radius: var(--ath-avatar-radius);
+  /* Contour transparent : en couleurs forcées le fond disparaît, le contour dessine encore le rond. */
+  outline: var(--ath-size-border) solid transparent;
+  outline-offset: calc(-1 * var(--ath-size-border));
+  background: var(--ath-avatar-bg);
+  color: var(--ath-avatar-fg);
+  font-family: var(--ath-avatar-text-family);
+  font-size: var(--ath-avatar-text-size);
+  font-weight: var(--ath-avatar-text-weight);
+  letter-spacing: var(--ath-avatar-text-letter-spacing);
+  line-height: var(--ath-avatar-text-line-height);
+  user-select: none;
+}
+
+.ath-avatar--sm {
+  inline-size: var(--ath-avatar-size-sm);
+  block-size: var(--ath-avatar-size-sm);
+  font-family: var(--ath-avatar-text-sm-family);
+  font-size: var(--ath-avatar-text-sm-size);
+  font-weight: var(--ath-avatar-text-sm-weight);
+  letter-spacing: var(--ath-avatar-text-sm-letter-spacing);
+  line-height: var(--ath-avatar-text-sm-line-height);
+}
+
+.ath-avatar--lg {
+  inline-size: var(--ath-avatar-size-lg);
+  block-size: var(--ath-avatar-size-lg);
+}
+
+.ath-avatar--strong {
+  background: var(--ath-avatar-strong-bg);
+  color: var(--ath-avatar-strong-fg);
+}

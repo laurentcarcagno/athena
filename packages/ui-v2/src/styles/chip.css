@@ -1,0 +1,85 @@
+/*
+ * Puce de filtre : « actif » (libellé et croix de retrait) et « + Filtre » (bordure en tirets). Le filtre est nommé par son texte,
+ * jamais par la couleur de la puce. Cibles de 44 px au doigt (pointeur grossier).
+ */
+
+.ath-chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--ath-chip-height);
+  border: var(--ath-size-border) solid var(--ath-chip-border);
+  border-radius: var(--ath-chip-radius);
+  background: var(--ath-chip-bg);
+  color: var(--ath-chip-fg);
+  font-family: var(--ath-chip-text-family);
+  font-size: var(--ath-chip-text-size);
+  font-weight: var(--ath-chip-text-weight);
+  letter-spacing: var(--ath-chip-text-letter-spacing);
+  line-height: var(--ath-chip-text-line-height);
+  white-space: nowrap;
+}
+
+.ath-chip__label {
+  padding-inline: var(--ath-chip-padding-x) var(--ath-chip-gap);
+}
+
+.ath-chip__body,
+.ath-chip__remove {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--ath-chip-radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ath-chip__body {
+  padding-inline: var(--ath-chip-padding-x) var(--ath-chip-gap);
+}
+
+.ath-chip__remove {
+  padding-inline: var(--ath-chip-gap) var(--ath-chip-padding-x);
+}
+
+.ath-chip__body[data-hovered],
+.ath-chip__body[data-pressed],
+.ath-chip__remove[data-hovered],
+.ath-chip__remove[data-pressed] {
+  background: var(--ath-chip-bg-hover);
+}
+
+.ath-chip--add {
+  gap: var(--ath-chip-gap);
+  margin: 0;
+  padding: 0 var(--ath-chip-padding-x);
+  border-style: dashed;
+  border-color: var(--ath-chip-add-border);
+  background: transparent;
+  color: var(--ath-chip-add-fg);
+  cursor: pointer;
+}
+
+.ath-chip--add[data-hovered],
+.ath-chip--add[data-pressed] {
+  background: var(--ath-chip-add-bg-hover);
+  color: var(--ath-chip-add-fg-hover);
+}
+
+@media (pointer: coarse) {
+  .ath-chip,
+  .ath-chip__body,
+  .ath-chip__remove {
+    min-block-size: var(--ath-size-target-min);
+  }
+
+  .ath-chip__remove {
+    min-inline-size: var(--ath-size-target-min);
+    justify-content: center;
+  }
+}

@@ -14,6 +14,23 @@ Gabarit d'entrée :
 
 ---
 
+## L11a : Composants, pastilles et puces (commit à renseigner)
+- Fait (détail : D-18 de `docs/ui-v2/decisions.md`) :
+  - **composants** (`packages/ui-v2`) : `StatusPill` (12 teintes, `count`, apparence en point), `StatePill` (5 états), `Counter` (`strong` et `quiet`, `99+`, `label` pour le lecteur d'écran), `KeyChip` (mono, `plain` ou `boxed`), `Avatar` (initiales, 3 tailles, `strong`, `decorative`), `FilterChip` (libellé et croix = deux boutons) et `AddFilterChip` (« + Filtre », bordure en tirets). Le libellé est obligatoire dans les pastilles (typage) : la couleur ne porte jamais seule le sens ;
+  - **jetons** : `size.counter`, `text.micro-strong`, `text.caption-strong` (deux thèmes), `badge.*`, `avatar.*`, `chip.*` complétés, groupe `key.*`, paires de contraste correspondantes : `check-contrast` 1 340 mesures, aucun échec ;
+  - **tests** : 156 dans `ui-v2` (axe, clavier, libellés, initiales, correspondance teinte et jetons pour les 12 teintes et 5 états, contour transparent, point en couleurs forcées, cibles de 44 px), 140 dans `web-v2` (galerie : 9 sections de composants, 12 teintes et 5 états écrits, retrait et ajout d'un filtre). Le test « chaque classe écrite existe dans la feuille » a trouvé une classe orpheline, supprimée ;
+  - **vérifié dans Chromium** : couleurs forcées (émulation `forcedColors: active` : formes lisibles ; un contour sur la pastille en point gênait, retiré), pointeur grossier (6 boutons de puces à 44 px) ;
+  - **galerie** : sections « Pastilles de statut et d'état », « Compteurs, clés et avatars », « Puces de filtre », et une ligne de ticket dans les deux densités ; 8 captures dans `docs/refonte-ihm/captures/L11a/` (`composants-<thème>-<mode>-<largeur>.png`), relues : encre clair et sombre 1440 ; les six autres n'ont pas été ouvertes ;
+  - **remarque reportée traitée** : `field.border-invalid` et `field.placeholder` mesurés sur `field.bg-readonly` (aucun échec).
+- Écarts au plan : aucun. Ambiguïté de la planche : « État : En revue × » est un seul bouton sans dire ce que le clic fait ; choix retenu : libellé = modifier, croix = retirer (à confirmer en revue).
+- Décisions : D-18.
+- Points à vérifier :
+  - lecture seule peu visible en encre sombre (fond ~1,07:1 contre la surface, contour 3,04:1) : reste à trancher avec l'utilisateur en L16 ;
+  - avatar sans photo (l'API n'en porte pas) ; nom court en initiales : à confirmer avec les noms réels ;
+  - pastille de 12 px dans une ligne de 32 px : à confirmer à la mise en page du tableau (L13a) ;
+  - `PLAN.md` laissé non coché (décision de l'agent appelant) ; e2e non relancé (aucun écran touché).
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L10, correction 2 : revue de la correction L10 (commit ea38e62)
 - Fait (détail : D-17 de `docs/ui-v2/decisions.md`) :
   - **bloquant, lecture seule** : le contour `field.border-disabled` (exempté du contrôle, environ 1,4:1) est abandonné. Un champ en lecture seule garde `field.border` (3:1 sur `field.bg` et `color.bg.surface`) et son texte, et se distingue par son fond : nouveau jeton `field.bg-readonly` (alias de `color.bg.disabled`). Mesuré dans `pairs.json` : `field.fg` en texte, `field.border` et `field.border-focus` en repère, sur le nouveau fond, 2 thèmes x 2 modes : 1 252 mesures, aucun échec ; test et mutation (fond égal au texte ou à la bordure : échec). Test générique dans `ui-v2` : aucun jeton exempté pour cause d'inactif (`pairs.json`) ne style un sélecteur sans `[data-disabled]` ; mutation : retour à `field.border-disabled`, échec ;
@@ -143,7 +160,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
-- Pour L11a (revue correction 2 L10) : mesurer `field.border-invalid` et `field.placeholder` sur `field.bg-readonly` ; lecture seule peu visible en encre sombre (fond ~1,07:1 contre la surface) et contour à 3,04:1 couplé à `color.bg.disabled` : envisager un fond propre ou l'icône `lock`, à trancher avec l'utilisateur en L16.
+- ~~Pour L11a (revue correction 2 L10)~~ traité en L11a pour la mesure (`field.border-invalid`, `field.placeholder` sur `field.bg-readonly`, aucun échec) ; reste la lecture seule peu visible en encre sombre, à trancher avec l'utilisateur en L16.
 - Pour L12b (revue correction L10) : essai réel VoiceOver iOS et NVDA de la liste non modale du `Select` (le reste de la page n'est plus masqué aux lecteurs d'écran) ; la modale et le tiroir rencontreront le même `usePreventScroll`.
 - Au premier pipeline GitLab (revue L10) : confirmer vert sur l'image Playwright 1.55.1 le test `smoke.spec.ts` (l. 76) qui attend `style-src-elem` (absent des messages du Chromium local) ; sur le poste, l'origine 3000 est prise par un autre projet.
 - Au premier pipeline GitLab (revue L09) : confirmer que `e2e-v2` et `verify` filtré tournent ; `@athena/api#test` (`isolated.test.ts`) parcourt des sources v2 hors de ses entrées turbo (rattrapé par `check-external-urls` dans `e2e-v2`).

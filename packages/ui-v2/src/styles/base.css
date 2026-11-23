@@ -68,13 +68,19 @@
     .ath-choice,
     .ath-switch,
     .ath-listbox__option,
-    .ath-listbox
+    .ath-listbox,
+    .ath-chip__body,
+    .ath-chip__remove,
+    .ath-chip--add
   )[data-focus-visible] {
   outline: var(--ath-focus-width) solid var(--ath-focus-color);
   outline-offset: var(--ath-focus-offset);
 }
 
-.ath-listbox__option[data-focus-visible] {
+/* Dans une option de liste et dans une puce de filtre, l'anneau est tracé à l'intérieur : le conteneur le rognerait ou le ferait déborder. */
+.ath-listbox__option[data-focus-visible],
+.ath-chip__body[data-focus-visible],
+.ath-chip__remove[data-focus-visible] {
   outline-offset: calc(-1 * var(--ath-focus-width));
 }
 

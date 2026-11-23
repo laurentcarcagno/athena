@@ -170,6 +170,24 @@
     "add-border": {
       "$type": "color",
       "$value": "{color.border.control}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.selected}",
+      "$description": "Survol et pression d’une puce de filtre."
+    },
+    "add-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}",
+      "$description": "Survol de « + Filtre »."
+    },
+    "add-fg-hover": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
     }
   },
   "badge": {
@@ -203,7 +221,34 @@
     },
     "counter-text": {
       "$type": "typography",
-      "$value": "{text.label}"
+      "$value": "{text.caption-strong}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Pastille : entre le libellé et le nombre."
+    },
+    "dot-size": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}",
+      "$description": "Pastille en point : le point ne porte jamais seul le sens, le libellé le suit."
+    },
+    "dot-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "counter-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "counter-min-size": {
+      "$type": "dimension",
+      "$value": "{size.counter}"
+    },
+    "counter-quiet-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}",
+      "$description": "Compteur discret : nombre sans fond (colonne de board, onglet)."
     }
   },
   "field": {
@@ -343,6 +388,20 @@
     "text": {
       "$type": "typography",
       "$value": "{text.secondary-strong}"
+    },
+    "text-sm": {
+      "$type": "typography",
+      "$value": "{text.micro-strong}",
+      "$description": "Initiales de la petite taille (22 px)."
+    },
+    "strong-bg": {
+      "$type": "color",
+      "$value": "{color.action.bg}",
+      "$description": "Avatar de la personne connectée (Board : LC)."
+    },
+    "strong-fg": {
+      "$type": "color",
+      "$value": "{color.action.fg}"
     }
   },
   "progress": {
@@ -550,6 +609,47 @@
     "thumb-bg-checked": {
       "$type": "color",
       "$value": "{color.action.fg}"
+    }
+  },
+  "key": {
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Clé de ticket dans une cellule ou un titre (Tracker : 12 px, mono)."
+    },
+    "fg-quiet": {
+      "$type": "color",
+      "$value": "{color.text.soft}",
+      "$description": "Clé discrète sur une carte (Board : 11 px)."
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.mono}"
+    },
+    "text-sm": {
+      "$type": "typography",
+      "$value": "{text.mono-sm}"
+    },
+    "box-bg": {
+      "$type": "color",
+      "$value": "{color.bg.muted}",
+      "$description": "Clé de projet encadrée (Main : SAT1)."
+    },
+    "box-border": {
+      "$type": "color",
+      "$value": "{color.border.strong}"
+    },
+    "box-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "box-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.badge-x}"
+    },
+    "box-padding-y": {
+      "$type": "dimension",
+      "$value": "{inset.badge-y}"
     }
   }
 }

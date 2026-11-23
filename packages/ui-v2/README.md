@@ -1,16 +1,17 @@
 # @athena/ui-v2
 
-Composants de l'interface v2 d'Athena, sur React Aria Components. Ce lot (L10) livre les actions et la saisie ; les composants d'état et de données arrivent en L11. Décisions : `docs/ui-v2/decisions.md`, D-17.
+Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 (actions et saisie) et L11a (pastilles et puces) sont livrés ; les jauges, les menus et les données suivent. Décisions : `docs/ui-v2/decisions.md`, D-17 et D-18.
 
 ## Composants
 
-| Famille | Composants                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------- |
-| Actions | `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`. |
-| Aide    | `Tooltip` avec raccourci.                                                                            |
-| Image   | `Icon` (tracés locaux, grille de 24, trait par jeton), `Logo` (tracé de `logo-athena.svg`).          |
-| Saisie  | `TextField`, `TextArea`, `Select`.                                                                   |
-| Choix   | `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`.                                        |
+| Famille | Composants                                                                                                       |
+| ------- | ---------------------------------------------------------------------------------------------------------------- |
+| Actions | `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`.             |
+| Aide    | `Tooltip` avec raccourci.                                                                                        |
+| Image   | `Icon` (tracés locaux, grille de 24, trait par jeton), `Logo` (tracé de `logo-athena.svg`).                      |
+| Saisie  | `TextField`, `TextArea`, `Select`.                                                                               |
+| Choix   | `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`.                                                    |
+| Statut  | `StatusPill` (12 teintes), `StatePill` (5 états), `Counter`, `KeyChip`, `Avatar`, `FilterChip`, `AddFilterChip`. |
 
 La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 
@@ -42,3 +43,4 @@ Le paquet est consommé en source (`exports` vers `src/`), sans `dist`. L'applic
 - CSP : aucun style en ligne écrit par le paquet ; la balise `<style>` de `usePress` est réservée par `src/csp.ts`, et la liste du `Select` est non modale pour ne pas appeler `usePreventScroll` (voir D-17).
 - Couleurs forcées : un aplat dessiné en pseudo-élément, en pastille ou en piste a sa règle `@media (forced-colors: active)` (mots-clés de couleur du système, seule exception aux jetons).
 - Un état actif (lecture seule, survol, erreur, focus) n'emploie jamais un jeton exempté du contrôle de contraste parce que « inactif » : `styles.test.ts` le refuse.
+- La couleur ne porte jamais seule l'information : une pastille a toujours son libellé (`label` obligatoire), un compteur son nombre, une puce son texte. Un fond peint a un `outline` transparent pour les couleurs forcées.

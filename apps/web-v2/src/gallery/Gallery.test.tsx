@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les six sections des composants de L10, chacune nommée par son titre', () => {
+  it('montre les neuf sections des composants de L10 et L11a, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(6);
+    expect(titles).toHaveLength(9);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -72,6 +72,50 @@ describe('galerie des jetons', () => {
     const label = document.querySelector(`label[for="${search.id}"]`);
     expect(label?.textContent).toBe(f.search);
     expect(label?.className).not.toContain('visually-hidden');
+  });
+
+  it('pastilles : les douze teintes et les cinq états ont chacun leur libellé écrit', () => {
+    mount();
+    const m = GALLERY_MESSAGES.fr.components;
+    const section = screen.getByRole('region', { name: m.sections.pills });
+    const tones = within(section).getByRole('group', { name: m.pills.tones });
+    expect(tones.querySelectorAll('.ath-pill')).toHaveLength(12);
+    for (const label of Object.values(m.pills.tone))
+      expect(within(tones).getByText(label), label).toBeTruthy();
+    const states = within(section).getByRole('group', { name: m.pills.states });
+    expect(states.querySelectorAll('.ath-pill')).toHaveLength(5);
+    for (const label of Object.values(m.pills.state))
+      expect(within(states).getByText(label), label).toBeTruthy();
+    // La teinte seule ne porte jamais le sens : aucune pastille sans texte.
+    for (const pill of section.querySelectorAll('.ath-pill'))
+      expect((pill.textContent ?? '').trim(), pill.className).not.toBe('');
+  });
+
+  it('compteurs, clés et avatars : un nombre trop grand devient 99+, le lecteur d’écran lit le libellé', () => {
+    mount();
+    const m = GALLERY_MESSAGES.fr.components.counters;
+    const section = screen.getByRole('region', {
+      name: GALLERY_MESSAGES.fr.components.sections.counters,
+    });
+    expect(section.textContent).toContain('99+');
+    expect(within(section).getByText(m.overflow)).toBeTruthy();
+    expect(within(section).getByText(m.unread(5))).toBeTruthy();
+    expect(within(section).getByRole('img', { name: m.me }).textContent).toBe('LC');
+    expect(section.querySelector('.ath-key--boxed')?.textContent).toBe(m.keyProject);
+  });
+
+  it('puces de filtre : la croix retire le filtre, « + Filtre » le remet', async () => {
+    const user = userEvent.setup();
+    mount();
+    const m = GALLERY_MESSAGES.fr.components.chips;
+    const section = screen.getByRole('region', {
+      name: GALLERY_MESSAGES.fr.components.sections.chips,
+    });
+    const remove = () => within(section).getByRole('button', { name: m.remove(m.state) });
+    await user.click(remove());
+    expect(within(section).queryByRole('button', { name: m.remove(m.state) })).toBeNull();
+    await user.click(within(section).getByRole('button', { name: m.add }));
+    expect(remove()).toBeTruthy();
   });
 
   it('densités des composants : le nombre et l’unité sont séparés par une espace insécable', () => {

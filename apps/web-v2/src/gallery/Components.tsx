@@ -1,16 +1,24 @@
 import { useState } from 'react';
 import {
+  AddFilterChip,
+  Avatar,
   Button,
   ButtonLink,
   Checkbox,
+  Counter,
+  FilterChip,
   ICON_NAMES,
   Icon,
   IconButton,
   Kbd,
+  KeyChip,
   Logo,
   Radio,
   RadioGroup,
   Select,
+  STATUS_TONES,
+  StatePill,
+  StatusPill,
   Switch,
   TextArea,
   TextField,
@@ -20,7 +28,7 @@ import {
 import { resolved } from '@athena/tokens-v2';
 import { useLocale, useT } from '../i18n';
 import { usePreferences } from '../preferences/provider';
-import { SAMPLE_KEY } from './tokens';
+import { SAMPLE_KEY, STATES } from './tokens';
 import { Section } from './parts';
 import type { GalleryMessages } from './messages';
 
@@ -169,6 +177,101 @@ function Tooltips({ m }: { m: Messages['tooltip'] }) {
   );
 }
 
+function Pills({ m }: { m: Messages['pills'] }) {
+  return (
+    <div className="gal__stack">
+      <div className="gal__row" role="group" aria-label={m.tones}>
+        {STATUS_TONES.map((tone) => (
+          <StatusPill key={tone} tone={tone} label={m.tone[tone]} />
+        ))}
+      </div>
+      <div className="gal__row" role="group" aria-label={m.states}>
+        {STATES.map(([key, dictionaryKey]) => (
+          <StatePill key={key} state={key} label={m.state[dictionaryKey]} />
+        ))}
+      </div>
+      <div className="gal__row" role="group" aria-label={m.dot}>
+        {(['blue', 'orange', 'green', 'gray'] as const).map((tone) => (
+          <StatusPill key={tone} tone={tone} label={m.tone[tone]} appearance="dot" />
+        ))}
+      </div>
+      <div className="gal__row" role="group" aria-label={m.workflow}>
+        <StatusPill tone="gray" label={m.draft} count={34} />
+        <StatusPill tone="orange" label={m.review} count={66} />
+        <StatusPill tone="green" label={m.validated} count={255} />
+        <StatusPill tone="slate" label={m.obsolete} count={57} />
+      </div>
+    </div>
+  );
+}
+
+function Counters({ m }: { m: Messages['counters'] }) {
+  return (
+    <div className="gal__stack">
+      <div className="gal__row" role="group" aria-label={m.counters}>
+        <Button>
+          {m.inbox} <Counter value={5} label={m.unread(5)} />
+        </Button>
+        <Button>
+          {m.inbox} <Counter value={120} label={m.overflow} />
+        </Button>
+        <span className="gal__row gal__row--tight">
+          {m.todo} <Counter value={4} tone="quiet" label={m.todoCount} />
+        </span>
+      </div>
+      <div className="gal__row" role="group" aria-label={m.keys}>
+        <KeyChip>{m.keyTicket}</KeyChip>
+        <KeyChip size="sm" quiet>
+          {m.keyCard}
+        </KeyChip>
+        <KeyChip variant="boxed">{m.keyProject}</KeyChip>
+      </div>
+      <div className="gal__row" role="group" aria-label={m.avatars}>
+        <Avatar name={m.me} tone="strong" />
+        {m.others.map((name) => (
+          <Avatar key={name} name={name} />
+        ))}
+        <Avatar name={m.others[0] ?? m.me} size="sm" />
+        <Avatar name={m.others[1] ?? m.me} size="lg" />
+        <span className="gal__row gal__row--tight">
+          <Avatar name={m.others[2] ?? m.me} decorative /> {m.others[2]}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function Chips({ m }: { m: Messages['chips'] }) {
+  const pool = [m.state, m.assignee];
+  const [active, setActive] = useState<string[]>(pool);
+  const missing = pool.find((label) => !active.includes(label));
+  return (
+    <div className="gal__row">
+      {active.map((label) => (
+        <FilterChip
+          key={label}
+          label={label}
+          removeLabel={m.remove(label)}
+          onPress={() => undefined}
+          onRemove={() => setActive((list) => list.filter((x) => x !== label))}
+        />
+      ))}
+      <FilterChip
+        label={m.priority}
+        removeLabel={m.remove(m.priority)}
+        onRemove={() => undefined}
+      />
+      <AddFilterChip
+        onPress={() => {
+          if (missing) setActive((list) => [...list, missing]);
+        }}
+      >
+        {m.add}
+      </AddFilterChip>
+    </div>
+  );
+}
+
 function DensitySample({ m, row }: { m: Messages; row: string }) {
   return (
     <>
@@ -181,6 +284,11 @@ function DensitySample({ m, row }: { m: Messages; row: string }) {
       </div>
       <TextField label={m.fields.key} mono defaultValue={SAMPLE_KEY} />
       <div className="gal__row">
+        <KeyChip>{SAMPLE_KEY}</KeyChip>
+        <StatusPill tone="orange" label={m.sample.status} />
+        <Avatar name={m.sample.person} size="sm" />
+      </div>
+      <div className="gal__row">
         <Checkbox defaultSelected>{m.choices.option}</Checkbox>
         <Switch defaultSelected>{m.choices.toggle}</Switch>
       </div>
@@ -188,7 +296,7 @@ function DensitySample({ m, row }: { m: Messages; row: string }) {
   );
 }
 
-/** Les composants de L10, une section par famille, puis les deux densités côte à côte. */
+/** Les composants de L10 et L11a, une section par famille, puis les deux densités côte à côte. */
 export function ComponentsSections({ g }: { g: GalleryMessages }) {
   const t = useT();
   const locale = useLocale();
@@ -210,6 +318,15 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-tooltip" title={m.sections.tooltip} note={m.notes.tooltip}>
         <Tooltips m={m.tooltip} />
+      </Section>
+      <Section id="gal-components-pills" title={m.sections.pills} note={m.notes.pills}>
+        <Pills m={m.pills} />
+      </Section>
+      <Section id="gal-components-counters" title={m.sections.counters} note={m.notes.counters}>
+        <Counters m={m.counters} />
+      </Section>
+      <Section id="gal-components-chips" title={m.sections.chips} note={m.notes.chips}>
+        <Chips m={m.chips} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

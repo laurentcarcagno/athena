@@ -1,0 +1,232 @@
+/*
+ * Pastilles de statut et d'état, compteur, puce de clé. Rien n'est écrit en dur : les teintes viennent des jetons `color.hue.*` et
+ * `color.state.*`, les mesures de `badge.*` et `key.*`. Un contour transparent (`outline`) dessine la forme en couleurs forcées,
+ * où les fonds sont remplacés (voir le bloc en fin de fichier).
+ */
+
+.ath-pill {
+  --pill-bg: var(--ath-color-bg-muted);
+  --pill-fg: var(--ath-color-text-strong);
+  --pill-dot: var(--ath-color-text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-badge-gap);
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  padding: var(--ath-badge-padding-y) var(--ath-badge-padding-x);
+  border-radius: var(--ath-badge-radius);
+  outline: var(--ath-size-border) solid transparent;
+  outline-offset: calc(-1 * var(--ath-size-border));
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  font-family: var(--ath-badge-text-family);
+  font-size: var(--ath-badge-text-size);
+  font-weight: var(--ath-badge-text-weight);
+  letter-spacing: var(--ath-badge-text-letter-spacing);
+  line-height: var(--ath-badge-text-line-height);
+  white-space: nowrap;
+}
+
+.ath-pill__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ath-pill__count {
+  flex: none;
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+/* Douze teintes de statut. */
+.ath-pill--gray {
+  --pill-bg: var(--ath-color-hue-gray-bg);
+  --pill-fg: var(--ath-color-hue-gray-fg);
+  --pill-dot: var(--ath-color-hue-gray-solid);
+}
+
+.ath-pill--slate {
+  --pill-bg: var(--ath-color-hue-slate-bg);
+  --pill-fg: var(--ath-color-hue-slate-fg);
+  --pill-dot: var(--ath-color-hue-slate-solid);
+}
+
+.ath-pill--blue {
+  --pill-bg: var(--ath-color-hue-blue-bg);
+  --pill-fg: var(--ath-color-hue-blue-fg);
+  --pill-dot: var(--ath-color-hue-blue-solid);
+}
+
+.ath-pill--sky {
+  --pill-bg: var(--ath-color-hue-sky-bg);
+  --pill-fg: var(--ath-color-hue-sky-fg);
+  --pill-dot: var(--ath-color-hue-sky-solid);
+}
+
+.ath-pill--teal {
+  --pill-bg: var(--ath-color-hue-teal-bg);
+  --pill-fg: var(--ath-color-hue-teal-fg);
+  --pill-dot: var(--ath-color-hue-teal-solid);
+}
+
+.ath-pill--green {
+  --pill-bg: var(--ath-color-hue-green-bg);
+  --pill-fg: var(--ath-color-hue-green-fg);
+  --pill-dot: var(--ath-color-hue-green-solid);
+}
+
+.ath-pill--lime {
+  --pill-bg: var(--ath-color-hue-lime-bg);
+  --pill-fg: var(--ath-color-hue-lime-fg);
+  --pill-dot: var(--ath-color-hue-lime-solid);
+}
+
+.ath-pill--yellow {
+  --pill-bg: var(--ath-color-hue-yellow-bg);
+  --pill-fg: var(--ath-color-hue-yellow-fg);
+  --pill-dot: var(--ath-color-hue-yellow-solid);
+}
+
+.ath-pill--orange {
+  --pill-bg: var(--ath-color-hue-orange-bg);
+  --pill-fg: var(--ath-color-hue-orange-fg);
+  --pill-dot: var(--ath-color-hue-orange-solid);
+}
+
+.ath-pill--red {
+  --pill-bg: var(--ath-color-hue-red-bg);
+  --pill-fg: var(--ath-color-hue-red-fg);
+  --pill-dot: var(--ath-color-hue-red-solid);
+}
+
+.ath-pill--pink {
+  --pill-bg: var(--ath-color-hue-pink-bg);
+  --pill-fg: var(--ath-color-hue-pink-fg);
+  --pill-dot: var(--ath-color-hue-pink-solid);
+}
+
+.ath-pill--purple {
+  --pill-bg: var(--ath-color-hue-purple-bg);
+  --pill-fg: var(--ath-color-hue-purple-fg);
+  --pill-dot: var(--ath-color-hue-purple-solid);
+}
+
+/* Cinq états sémantiques. */
+.ath-pill--validated {
+  --pill-bg: var(--ath-color-state-validated-bg);
+  --pill-fg: var(--ath-color-state-validated-fg);
+  --pill-dot: var(--ath-color-state-validated-solid);
+}
+
+.ath-pill--in-progress {
+  --pill-bg: var(--ath-color-state-in-progress-bg);
+  --pill-fg: var(--ath-color-state-in-progress-fg);
+  --pill-dot: var(--ath-color-state-in-progress-solid);
+}
+
+.ath-pill--at-risk {
+  --pill-bg: var(--ath-color-state-at-risk-bg);
+  --pill-fg: var(--ath-color-state-at-risk-fg);
+  --pill-dot: var(--ath-color-state-at-risk-solid);
+}
+
+.ath-pill--blocking {
+  --pill-bg: var(--ath-color-state-blocking-bg);
+  --pill-fg: var(--ath-color-state-blocking-fg);
+  --pill-dot: var(--ath-color-state-blocking-solid);
+}
+
+.ath-pill--suspect {
+  --pill-bg: var(--ath-color-state-suspect-bg);
+  --pill-fg: var(--ath-color-state-suspect-fg);
+  --pill-dot: var(--ath-color-state-suspect-solid);
+}
+
+/* Apparence en point : le fond disparaît, le point garde la teinte, le libellé reste écrit. */
+.ath-pill--dot {
+  padding-inline: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ath-color-text-default);
+}
+
+.ath-pill__dot {
+  flex: none;
+  inline-size: var(--ath-badge-dot-size);
+  block-size: var(--ath-badge-dot-size);
+  margin-inline-end: calc(var(--ath-badge-dot-gap) - var(--ath-badge-gap));
+  border-radius: var(--ath-radius-full);
+  background: var(--pill-dot);
+}
+
+.ath-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--ath-badge-counter-min-size);
+  min-block-size: var(--ath-badge-counter-min-size);
+  border-radius: var(--ath-badge-counter-radius);
+  font-family: var(--ath-badge-counter-text-family);
+  font-size: var(--ath-badge-counter-text-size);
+  font-weight: var(--ath-badge-counter-text-weight);
+  letter-spacing: var(--ath-badge-counter-text-letter-spacing);
+  line-height: var(--ath-badge-counter-text-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  white-space: nowrap;
+}
+
+.ath-counter--strong {
+  padding-inline: var(--ath-badge-counter-padding-x);
+  outline: var(--ath-size-border) solid transparent;
+  outline-offset: calc(-1 * var(--ath-size-border));
+  background: var(--ath-badge-counter-bg);
+  color: var(--ath-badge-counter-fg);
+}
+
+.ath-counter--quiet {
+  min-inline-size: 0;
+  min-block-size: 0;
+  color: var(--ath-badge-counter-quiet-fg);
+}
+
+.ath-key {
+  color: var(--ath-key-fg);
+  font-family: var(--ath-key-text-family);
+  font-size: var(--ath-key-text-size);
+  font-weight: var(--ath-key-text-weight);
+  letter-spacing: var(--ath-key-text-letter-spacing);
+  line-height: var(--ath-key-text-line-height);
+  white-space: nowrap;
+}
+
+.ath-key--sm {
+  font-family: var(--ath-key-text-sm-family);
+  font-size: var(--ath-key-text-sm-size);
+  font-weight: var(--ath-key-text-sm-weight);
+  letter-spacing: var(--ath-key-text-sm-letter-spacing);
+  line-height: var(--ath-key-text-sm-line-height);
+}
+
+.ath-key--quiet {
+  color: var(--ath-key-fg-quiet);
+}
+
+.ath-key--boxed {
+  display: inline-block;
+  padding: var(--ath-key-box-padding-y) var(--ath-key-box-padding-x);
+  border: var(--ath-size-border) solid var(--ath-key-box-border);
+  border-radius: var(--ath-key-box-radius);
+  background: var(--ath-key-box-bg);
+}
+
+/*
+ * Couleurs forcées : les fonds sont remplacés par ceux du système. Le point d'une pastille est un aplat, il serait invisible :
+ * il prend la couleur du texte. Le contour transparent des pastilles et du compteur est alors rendu, la forme reste lisible.
+ */
+@media (forced-colors: active) {
+  .ath-pill__dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

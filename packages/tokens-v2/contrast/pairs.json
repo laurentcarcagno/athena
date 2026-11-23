@@ -109,13 +109,46 @@
       "fg": "button.ghost.fg",
       "on": ["color.bg.surface", "color.bg.canvas", "button.ghost.bg-hover"]
     },
-    { "kind": "text", "fg": "chip.fg", "on": ["chip.bg"] },
-    { "kind": "text", "fg": "chip.add-fg", "on": ["color.bg.surface", "color.bg.canvas"] },
+    { "kind": "text", "fg": "chip.fg", "on": ["chip.bg", "chip.bg-hover"] },
+    {
+      "kind": "text",
+      "fg": "chip.add-fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "chip.add-bg-hover"]
+    },
+    { "kind": "text", "fg": "chip.add-fg-hover", "on": ["chip.add-bg-hover"] },
     { "kind": "text", "fg": "badge.counter-fg", "on": ["badge.counter-bg"] },
+    {
+      "kind": "text",
+      "fg": "badge.counter-quiet-fg",
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "color.bg.sunken",
+        "color.bg.muted",
+        "color.bg.hover"
+      ]
+    },
     { "kind": "text", "fg": "field.fg", "on": ["field.bg", "field.bg-readonly"] },
-    { "kind": "text", "fg": "field.placeholder", "on": ["field.bg"] },
+    { "kind": "text", "fg": "field.placeholder", "on": ["field.bg", "field.bg-readonly"] },
     { "kind": "text", "fg": "kbd.fg", "on": ["color.bg.surface", "color.bg.canvas"] },
     { "kind": "text", "fg": "avatar.fg", "on": ["avatar.bg"] },
+    { "kind": "text", "fg": "avatar.strong-fg", "on": ["avatar.strong-bg"] },
+    {
+      "kind": "text",
+      "fg": "key.fg",
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "color.bg.hover",
+        "color.bg.selected",
+        "key.box-bg"
+      ]
+    },
+    {
+      "kind": "text",
+      "fg": "key.fg-quiet",
+      "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover", "color.bg.selected"]
+    },
     {
       "kind": "text",
       "fg": "tabs.fg",
@@ -270,6 +303,7 @@
     { "kind": "edge", "fg": "chip.border", "on": ["chip.bg", "color.bg.surface"] },
     { "kind": "edge", "fg": "chip.add-border", "on": ["color.bg.surface", "color.bg.canvas"] },
     { "kind": "edge", "fg": "kbd.border", "on": ["color.bg.surface", "color.bg.canvas"] },
+    { "kind": "edge", "fg": "key.box-border", "on": ["key.box-bg", "color.bg.surface"] },
     {
       "kind": "edge",
       "fg": "color.state.{s}.border",
@@ -313,7 +347,11 @@
       "fg": "button.danger.fg",
       "on": ["button.danger.bg", "button.danger.bg-hover", "button.danger.bg-active"]
     },
-    { "kind": "ui", "fg": "field.border-invalid", "on": ["field.bg", "color.bg.surface"] },
+    {
+      "kind": "ui",
+      "fg": "field.border-invalid",
+      "on": ["field.bg", "color.bg.surface", "field.bg-readonly"]
+    },
     {
       "kind": "text",
       "fg": "field.error-fg",

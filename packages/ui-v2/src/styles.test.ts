@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { resolved, THEMES } from '@athena/tokens-v2';
+import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 
 /**
  * Le CSS est lu comme du texte : un jeton remplacé par une valeur, un bloc retiré ou une classe oubliée fait échouer un test.
@@ -10,7 +11,7 @@ import { resolved, THEMES } from '@athena/tokens-v2';
 const SRC = import.meta.dirname;
 const read = (name: string) =>
   readFileSync(join(SRC, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const FILES = ['base', 'button', 'field', 'choice', 'tooltip'];
+const FILES = ['base', 'button', 'field', 'choice', 'tooltip', 'status', 'avatar', 'chip'];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');
 
@@ -35,7 +36,7 @@ function coarse(text: string): string {
 }
 
 describe('feuille de style', () => {
-  it('les cinq fichiers sont importés par styles.css, dans l’ordre des dépendances', () => {
+  it('les huit fichiers sont importés par styles.css, dans l’ordre des dépendances', () => {
     const entry = readFileSync(join(SRC, 'styles.css'), 'utf8');
     const imports = [...entry.matchAll(/@import '\.\/styles\/([a-z-]+)\.css';/g)].map((m) => m[1]);
     expect(imports).toEqual(FILES);
@@ -148,6 +149,7 @@ describe('cibles au doigt (pointeur grossier)', () => {
     button: ['.ath-btn'],
     field: ['.ath-input', '.ath-listbox__option'],
     choice: ['.ath-choice', '.ath-switch'],
+    chip: ['.ath-chip', '.ath-chip__body', '.ath-chip__remove'],
   };
   for (const [file, selectors] of Object.entries(roots))
     it(`${file}.css impose size.target-min à ${selectors.join(', ')}`, () => {
@@ -209,7 +211,7 @@ describe('couleurs forcées (forced-colors: active)', () => {
 
   it('tout élément dessiné en aplat (pseudo-élément, pastille, piste) a sa règle en couleurs forcées', () => {
     // Un fond est remplacé par celui du système : un point ou une pastille peints par `background` ou `background-color` disparaîtraient.
-    const painted = /::(after|before)|__thumb|__track/;
+    const painted = /::(after|before)|__thumb|__track|__dot/;
     const filled: string[] = [];
     for (const [file, text] of Object.entries(css)) {
       const withoutForced = text.replace(forced(text), '');
@@ -255,6 +257,9 @@ describe('deux densités', () => {
     '--ath-switch-height',
     '--ath-icon-size',
     '--ath-tooltip-padding-y',
+    '--ath-chip-height',
+    '--ath-avatar-size',
+    '--ath-badge-counter-min-size',
   ] as const;
   for (const theme of THEMES)
     for (const mode of ['light', 'dark'] as const)
