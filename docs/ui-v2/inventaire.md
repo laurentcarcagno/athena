@@ -4,9 +4,9 @@ Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’éc
 
 ## Lecture
 
-- **Écran ou action** : le nom suit le glossaire (Ticket, Tracker, Backlog, Board, Sprint, Version, Planning, Rapports, Documents, Paramètres du projet, Administration). Les écrans « Paramètres du projet » et « Rapports » sont ceux des routes `/p/:p/parametres/:s` et `/p/:p/rapports/:r`.
-- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Gates, Risques, Revues, Instantanés, Dépendances, Scoring et Scénarios), Charge (`/charge`), Capacité (`/capacite`), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
-- **Rôles** : rôles Keycloak autorisés, calculés d’après `x-athena-roles` de l’OpenAPI et la règle du garde d’authentification : un rôle qualité, manager ou PMO a aussi les droits d’un membre d’équipe, et le directeur ceux d’un membre d’équipe en lecture seule (GET). `tous` désigne les huit rôles. `public` : appel sans session (webhook, authentification). Abréviations : `admin`, `pm`, `pmo`, `director`, `manager`, `qa`, `finance`, `team-member` (préfixe `athena-` omis).
+- **Écran ou action** : le nom suit le glossaire (Ticket, Tracker, Backlog, Board, Sprint, Version, Planning, Rapports, Documents, Paramètres du projet, Administration). Les écrans « Paramètres du projet », « Paramètres du tracker », « Rapports », « Administration », « Portefeuille », « Profil », « Finances » et « Planning » sont suivis de leur section, déclarée avec son adresse dans `urls.md` (section « Sections des écrans ») : le test `contract.test.ts` refuse une section absente de ce fichier.
+- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Jalons, Gates, Risques, Actions, Alertes, Décisions, Instantanés, Revues, Dépendances, Objectifs, Scoring, Scénarios, Valeur acquise et Demandes, et Journal d’usage sur la page Portefeuilles), Charge (`/charge`), Capacité (`/capacite`), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
+- **Rôles** : rôles Keycloak autorisés, calculés d’après `x-athena-roles` de l’OpenAPI et la règle du garde d’authentification (les trous qui en résultent pour le chef de projet, le rôle finance seul et le directeur sont décrits en B-03, B-04 et B-05 de `besoins-api.md`) : un rôle qualité, manager ou PMO a aussi les droits d’un membre d’équipe, et le directeur ceux d’un membre d’équipe en lecture seule (GET). `tous` désigne les huit rôles. `public` : appel sans session (webhook, authentification). Abréviations : `admin`, `pm`, `pmo`, `director`, `manager`, `qa`, `finance`, `team-member` (préfixe `athena-` omis).
 - **Droit projet** : droit complémentaire contrôlé dans le service. `responsable du projet` : rôle `manager` dans le projet (hors administrateur). `administrateur du tracker` : administrateur délégué du tracker, responsable du projet ou administrateur. `—` : aucun. Ni le module actif ni le marquage ne figurent ici : ils filtrent l’écran, pas l’opération.
 - **Implémenté** : `non` jusqu’à ce qu’un lot d’écran livre la fonction avec ses tests ; ce lot passe alors la cellule à `oui`.
 - Une opération n’a qu’une place. Quand elle apparaît à plusieurs endroits (par exemple l’acquittement d’un lien suspect), la ligne les cite tous.
@@ -180,7 +180,7 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité : score de couverture et jauges de règles | admin, pmo, director, manager, qa, team-member | — | non |
+| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité : score de couverture et jauges de règles ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pmo, director, manager, qa, team-member | — | non |
 | `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste | admin, pmo, director, manager, qa, team-member | — | non |
 | `Coverage_createOrg` | `POST /v1/coverage-rules` | Administration, Règles de couverture : Créer | admin | — | non |
 | `Coverage_updateOrg` | `PUT /v1/coverage-rules/{key}` | Administration, Règles de couverture : modifier | admin | — | non |
@@ -253,7 +253,7 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `Normative_tailoring` | `GET /v1/projects/{project}/tailoring` | Rapports, Conformité : matrice de tailoring (clause par catégorie) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Normative_setTailoring` | `PUT /v1/projects/{project}/tailoring` | Rapports, Conformité : décider un tailoring sur une clause, avec sa justification | admin, pm | — | non |
 | `Normative_clearTailoring` | `DELETE /v1/projects/{project}/tailoring/{category}/{clause}` | Rapports, Conformité : Retirer un tailoring (la clause redevient applicable) | admin, pm | — | non |
-| `Lifecycle_config` | `GET /v1/lifecycle` | Administration, Cycle de vie : états regroupés en catégories, transitions et historique des changements | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Lifecycle_config` | `GET /v1/lifecycle` | Administration, Cycle de vie : états regroupés en catégories, transitions et historique des changements ; lu aussi par Projets (état et filtre par catégorie), Vue d’ensemble du projet (libellé et couleur de l’état, transitions permises) et Portefeuille, Santé et Roadmap (catégorie : les projets en amont s’affichent en pointillés, les états masqués sont écartés) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Lifecycle_put` | `PUT /v1/admin/lifecycle` | Administration, Cycle de vie : modifier les états et les transitions, avec aperçu d’impact avant validation | admin | — | non |
 | `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie : Rétablir la configuration d’origine (confirmation) | admin | — | non |
 | `Lifecycle_forProject` | `GET /v1/projects/{p}/lifecycle` | Vue d’ensemble du projet : état du cycle de vie et historique des passages | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -333,7 +333,7 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pmo, director, manager, qa, team-member | — | non |
 | `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pmo, director, manager, qa, team-member | — | non |
 | `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : fil d’activité ; Rapports, Activité | admin, pmo, director, manager, qa, team-member | — | non |
-| `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet et Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet ; Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
 | `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `StatusNote_write` | `POST /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : Écrire une note de statut (ajout seul) | admin, pm | responsable du projet | non |
@@ -376,11 +376,11 @@ Source : tag Finance (rôle athena-finance, avec administrateur et PMO).
 | `Finance_rates` | `GET /v1/finance/rates` | Finances, Taux : taux par profil | admin, pmo, finance | — | non |
 | `Finance_rate` | `POST /v1/finance/rates` | Finances, Taux : définir un taux par profil | admin, pmo, finance | — | non |
 | `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances : budget, engagé, réel, prévision, EAC et alertes du projet | admin, pm, pmo, director, finance | — | non |
-| `Finance_budget` | `POST /v1/finance/budget` | Finances, projet : saisir le budget | admin, pmo, finance | — | non |
-| `Finance_commitment` | `POST /v1/finance/commitments` | Finances, projet : Ajouter un engagement | admin, pmo, finance | — | non |
-| `Finance_actual` | `POST /v1/finance/actuals` | Finances, projet : Ajouter un réel | admin, pmo, finance | — | non |
-| `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, projet : Importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | non |
-| `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, projet : saisir la prévision | admin, pmo, finance | — | non |
+| `Finance_budget` | `POST /v1/finance/budget` | Finances, Projet : saisir le budget | admin, pmo, finance | — | non |
+| `Finance_commitment` | `POST /v1/finance/commitments` | Finances, Projet : Ajouter un engagement | admin, pmo, finance | — | non |
+| `Finance_actual` | `POST /v1/finance/actuals` | Finances, Projet : Ajouter un réel | admin, pmo, finance | — | non |
+| `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, Projet : Importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | non |
+| `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, Projet : saisir la prévision | admin, pmo, finance | — | non |
 | `Finance_timeCost` | `GET /v1/finance/projects/{p}/time-cost` | Finances ; Rapports, Finances : coût du temps passé du projet | admin, pmo, finance | — | non |
 
 ## Portefeuille
@@ -443,7 +443,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Notify_list` | `GET /v1/me/notifications` | Boîte de réception : notifications, filtres par type, lu et archivage | admin, pmo, director, manager, qa, team-member | — | non |
+| `Notify_list` | `GET /v1/me/notifications` | Boîte de réception : notifications, filtres par type et par lu ou non lu (200 au plus) ; l’archivage n’existe pas dans l’API (B-06) | admin, pmo, director, manager, qa, team-member | — | non |
 | `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pmo, manager, qa, team-member | — | non |
 | `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pmo, director, manager, qa, team-member | — | non |
 | `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pmo, director, manager, qa, team-member | — | non |

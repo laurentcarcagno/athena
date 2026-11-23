@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { screenOf } from './screens';
 
 /**
  * Test d'inventaire : chaque opération de `docs/api/openapi.json` a exactement une place dans `docs/ui-v2/inventaire.md`
@@ -35,46 +36,6 @@ const DOMAINS = [
   'Metrics',
   'GraphQL',
   'OpenApi',
-] as const;
-
-/**
- * Début obligatoire de la colonne « Écran ou action » : un écran nommé selon le glossaire et les routes du contrat d'URL
- * (le prompt, § 3.1, § 3.2 et § 8.1), ou « Aucun écran » pour un appel de machine à machine.
- */
-const SCREENS = [
-  'Administration',
-  'Aucun écran',
-  'Backlog',
-  'Barre de vues du projet',
-  'Barre haute',
-  'Boîte de réception',
-  'Board',
-  'Capacité',
-  'Charge',
-  'Connexion',
-  'Coque',
-  'Création contextuelle',
-  'Documents',
-  'Fiche ticket',
-  'Finances',
-  'Mon travail',
-  'Page du sprint',
-  'Paramètres du projet',
-  'Paramètres du tracker',
-  'Planning',
-  'Portefeuille',
-  'Portefeuilles',
-  'Profil',
-  'Projets',
-  'Rail',
-  'Rail du projet',
-  'Rapports',
-  'Recherche',
-  'Recherche du projet',
-  'Versions',
-  'Vue Arbre du tracker',
-  'Vue d’ensemble du projet',
-  'Vues du tracker',
 ] as const;
 
 /** Rôles Keycloak, dans l'ordre d'affichage de l'inventaire (préfixe `athena-` omis). */
@@ -233,7 +194,7 @@ describe('inventaire OpenAPI vers interface', () => {
 
   it('renseigne chaque ligne avec des valeurs du vocabulaire', () => {
     for (const row of inventory.rows) {
-      const screen = SCREENS.find((name) => row.screen === name || new RegExp(`^${name}(?=[ ,:;(])`).test(row.screen));
+      const screen = screenOf(row.screen);
       expect(screen, `${row.id} : « ${row.screen} » ne commence pas par un écran du glossaire`).toBeDefined();
       expect(FORBIDDEN_WORDS.test(row.screen), `${row.id} : « item » ou « artefact » dans « ${row.screen} »`).toBe(false);
       expect(PROJECT_RIGHTS as readonly string[], `${row.id} : droit projet`).toContain(row.projectRight);

@@ -15,11 +15,35 @@ Gabarit d'entrée :
 ---
 
 ## Remarques reportées
-- Pour L04 (revue L03) : (1) compléter les trous de rôles `pm` (`Integrations_listRules`, `ProjectTemplate_status`, `Core_listProjects`, `ProjectOverview_overviewOf/modules/activity`, notifications, favoris ; `finance` seul ; préférences `director`) et les inscrire dans `besoins-api.md` ; (2) archivage des notifications absent de l'API : corriger la ligne `Notify_list` et l'inscrire dans `besoins-api.md` ; (3) compléter la liste des sections du Portefeuille dans « Lecture » ; (4) citer tous les écrans lecteurs de `Lifecycle_config` ; (5) réécrire D-03 sans `PENDING`, et ajouter au test le contrôle des sections par écran une fois `parcours.md`/`urls.md` fixés.
+- ~~Pour L04 (revue L03)~~ traité en L04 : (1) compléter les trous de rôles `pm` (`Integrations_listRules`, `ProjectTemplate_status`, `Core_listProjects`, `ProjectOverview_overviewOf/modules/activity`, notifications, favoris ; `finance` seul ; préférences `director`) et les inscrire dans `besoins-api.md` ; (2) archivage des notifications absent de l'API : corriger la ligne `Notify_list` et l'inscrire dans `besoins-api.md` ; (3) compléter la liste des sections du Portefeuille dans « Lecture » ; (4) citer tous les écrans lecteurs de `Lifecycle_config` ; (5) réécrire D-03 sans `PENDING`, et ajouter au test le contrôle des sections par écran une fois `parcours.md`/`urls.md` fixés.
+- Pour L06 (revue L04) : boîte de réception sans archivage ni pagination au-delà de 200 (B-06) : afficher le plafond, ne pas proposer « Archiver ».
+- Pour L08 (revue L04) : confirmer par les e2e les valeurs de `:vue` que la v1 acceptait (D-04), la route index de `/p/:p` et le comportement de l'accueil ; vérifier sur les comptes réels le trou de rôles du chef de projet (B-03), du rôle finance seul (B-04) et du directeur (B-05) avant de filtrer le rail.
+- Pour L10 et L12 (revue L04) : sections nommées par des noms de travail (`urls.md`) ; Paramètres du projet (15 sections), Administration (17) et Portefeuille (16) dépassent six entrées : prévoir une navigation de section verticale groupée, pas des onglets ; décider où vit « Équipes » pour les rôles qui ne sont pas administrateur.
 - ~~Pour L03 (revue L02)~~ traité en L03 : `inventory.test.ts` — exiger que tout rôle de `x-athena-roles` soit dans `ROLE_ORDER` ; figer le nombre d'opérations en attente (ou corriger D-03) ; supprimer le test redondant et remplacer `screen.length > 10` par un contrôle de préfixe du glossaire.
-- Pour L04 (revue L02) : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
+- ~~Pour L04 (revue L02)~~ traité en L04 : rattacher à une entrée du rail les écrans « Versions », « Page du sprint », « Barre de vues du projet », « Vue Arbre du tracker » de l'inventaire.
 - Pour L08 (revue L02) : inclure `vitest.config.ts` dans le tsconfig de `apps/web-v2` ; vérifier sur les comptes réels si `athena-pm` sans `athena-team-member` peut lire un ticket (sinon `besoins-api.md`).
 - Pour L09 (revue L01) : `tools/ui-v2/render-maquettes.mjs` — attendre les polices avec `document.fonts.load` après rendu ; repli de `launch()` limité à l'absence du navigateur et chemins Linux/macOS ; exception commentée (ou cible) dans `check-external-urls` pour `tools/ui-v2` ; script `pnpm maquettes` à la racine ; `decodeURIComponent` protégé.
+
+## L04 : Parcours et contrat d'URL (T-0280)
+- Fait :
+  - `docs/ui-v2/urls.md` : 32 routes (dont 3 nouvelles), 18 redirections (toutes relevées dans `App.tsx` par Grep sur `path=` et `Navigate`), rail global (12 entrées) et rail du projet (8, ordre fixe), 27 écrans rattachés à une entrée du rail (dont Versions, Page du sprint, Barre de vues du projet, Vue Arbre du tracker), paramètres de requête réservés, onglets de la fiche ticket, 74 sections d'écran avec adresse, module et rôles ;
+  - `docs/ui-v2/parcours.md` : 6 profils (rôles, accueil, parcours, 5 à 12 tâches chiffrées chacun), règle de décompte des actions, 4 objectifs du § 5.2 chiffrés (ticket en 3 actions au plus, 5 tâches sans souris, rail du projet à 8 entrées identiques, santé et couverture en 2 actions au plus sans export) ;
+  - `apps/web-v2/src/contract.test.ts` (21 tests), `docs.ts`, `screens.ts` : adresses du § 3.2, redirections sans chaîne ni collision, écran → rail, sections de l'inventaire déclarées avec des rôles que l'API laisse entrer, nombre d'actions recalculé, résultats des objectifs recalculés, B-03 égal à l'inventaire. 15 mutations contrôlées (route, redirection, chaîne, section, rôle, rail, actions, souris, export, profil, B-03, B-04, B-05, sections et rôles d'inventaire) : chacune fait échouer le test ;
+  - revue L03 : trous de rôles inscrits en B-03 (97 opérations, chef de projet sans `athena-team-member`), B-04 (finance seul), B-05 (directeur) ; archivage des notifications en B-06 ; ligne `Notify_list` corrigée ; sections du Portefeuille complétées dans « Lecture » ; `Lifecycle_config` cite ses lecteurs ; D-03 réécrit sans `PENDING` ; revue L02 : les quatre écrans sont rattachés au rail.
+- Écarts au plan :
+  - ajout de 4 notes dans `besoins-api.md` (B-03 à B-06), non listées dans les livrables mais exigées par la revue de L03 ;
+  - écran « Trackers » ajouté au glossaire (`screens.ts`), déplacé hors de `inventory.test.ts` pour être partagé ;
+  - « Finances, projet » devient « Finances, Projet » et « Vue d'ensemble du projet et Paramètres du projet, Général » est scindé en deux écrans dans l'inventaire (le test lit une section par écran).
+- Décisions : D-04 (contrat d'URL), D-05 (décompte des actions, rattachement des rôles aux profils, temps par la palette).
+- Points à vérifier :
+  - le temps passé (onglet Temps, chronomètre, feuille de temps) dépend du module `ppm.capacity`, désactivé par défaut (`WorklogController`) ; `ppm.capacity` porte aussi les dépendances et les allocations, `ppm.demand` la priorisation (objectifs, scoring, scénarios, valeur acquise, demandes), `ppm.portfolios` les équipes et la charge. `ppm.roadmap` n'est lu ni par l'API ni par une route de la v1 : à confirmer avant de lui donner un rôle ;
+  - le prompt ne définit pas de raccourci pour le temps : la saisie passe par la palette (D-05), à confirmer ;
+  - le rôle finance n'a pas de profil dans le prompt : rattaché à PMO et directeur, comme manager l'est au chef de projet (D-05) ;
+  - les adresses nouvelles (`/admin/:s`, `/portefeuilles/:clé/:s`, `/p/:p/sprints/:id`) et les noms de sections sont des propositions ;
+  - l'objectif « lire n'importe quel autre projet sans formation » n'est mesuré que par la structure (rail et adresses identiques) ; seul un essai avec des utilisateurs le prouve ;
+  - le Grep ne montre pas la route index de `/p/:p`, le composant d'accueil ni les valeurs de `:vue` (voir D-04) ;
+  - `turbo` complet non relancé : seuls les scripts de `@athena/web-v2` et `check-external-urls` ont été exécutés, le lot ne touche rien d'autre ; `inventory.test.ts` n'est pas conforme à Prettier (déjà avant ce lot), laissé tel quel.
+- Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## L03 : Inventaire, fin
 - Fait :

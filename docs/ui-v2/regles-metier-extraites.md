@@ -5,4 +5,4 @@ Exception : une règle métier qui n'existe que là peut être lue pour cette r�
 
 | Fichier | Règle | Raison | Lot |
 |---|---|---|---|
-| `apps/web/src/App.tsx` | Routes et redirections (lecture par Grep sur `path=` et `Navigate` uniquement) | Le contrat d'URL (`docs/ui-v2/urls.md`) doit reprendre les chemins existants | L04 (prévu) |
+| `apps/web/src/App.tsx` | Adresses des routes, cibles des redirections et modules qui gardent une route (`FeatureRoute` : `ppm.portfolios`, `ppm.finance`, `ppm.capacity`). Lecture limitée au résultat d'un Grep sur `path=` et `Navigate` : les lignes qui n'en contiennent pas (route index du projet, composant d'accueil, contenu des composants `RedirectTo*`) n'ont pas été lues | Le contrat d'URL (`docs/ui-v2/urls.md`) doit reprendre toutes les adresses et redirections existantes (prompt § 3.2) | L04 |

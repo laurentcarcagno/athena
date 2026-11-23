@@ -1,0 +1,315 @@
+# Contrat d’URL de l’interface v2
+
+Les adresses de l’interface actuelle sont un contrat : elles figurent dans des documents et des courriels. La v2 les garde toutes, ajoute les siennes et ne casse aucune adresse existante (prompt § 3.2). Le test `apps/web-v2/src/contract.test.ts` contrôle ce fichier : toutes les adresses du § 3.2 y figurent, chaque redirection mène à une route déclarée sans chaîne, chaque section citée par l’inventaire a son adresse, chaque écran a son entrée du rail.
+
+## Lecture
+
+- Les paramètres suivent le prompt : `:p` (clé du projet), `:clé` (clé d’un portefeuille ou d’un ticket, `SAT1-REQ-0042`), `:tracker`, `:vue`, `:r` (rapport), `:s` (section), `:board`, `:doc`, `:id`.
+- **Statut** : `existante` si l’adresse est relevée dans `apps/web/src/App.tsx` (lecture par Grep sur `path=` et `Navigate`, voir `regles-metier-extraites.md`), `nouvelle` sinon. Une adresse nouvelle ne remplace jamais une existante.
+- **Redirection** : côté client, elle remplace l’entrée de l’historique. L’ancienne adresse reste valable sans limite de durée. Elle conserve la requête (`?…`), fusionnée avec celle de la cible. Aucune redirection n’en appelle une autre (pas de chaîne).
+- Les segments sont en français, en minuscules, sans accent, séparés par des tirets. Seules les clés (`:p`, `:clé`) gardent leur forme.
+- **Préfixe** : pendant la refonte, la v2 est servie sous `/v2/` (plan, constat C2). Toutes les adresses de ce fichier se lisent derrière ce préfixe, qui disparaît au retrait de la v1 (`base` Vite et `basename` du routeur configurables). L’adresse de retour de Keycloak (`/auth/callback`) ramène à l’adresse demandée, préfixe compris.
+- **Module** : clé d’un module d’organisation (`ppm.portfolios`, `ppm.roadmap`, `ppm.capacity`, `ppm.finance`, `ppm.demand`, liste fermée de `Feature_list`) ou module de projet (`overview`, `trackers`, `planning`, `traceability`, `conformity`, `documents`, `code`, `activity`, `members`, liste de `ProjectOverview_modules`). Un module inactif retire l’entrée du rail ; l’adresse reste valide (voir « Adresse refusée »).
+- **Rôles** : calculés dans `inventaire.md` (union des rôles des opérations de la section). Ils disent qui peut ouvrir la section ; les actions d’écriture dépendent en plus du droit projet ou tracker (colonne « Droit projet » de l’inventaire).
+
+## Rail
+
+Le rail est identique partout (plan § 2). Il se lit de haut en bas.
+
+### Rail global
+
+| Entrée | Adresse | Module | Rôles |
+|---|---|---|---|
+| Mon travail | `/` | — | tous |
+| Boîte de réception | `/notifications` | — | admin, pmo, director, manager, qa, team-member |
+| Recherche | `/recherche` | — | admin, pmo, director, manager, qa, team-member |
+| Projets | `/projets` | — | admin, pmo, director, manager, qa, team-member |
+| Portefeuilles | `/portefeuilles` | ppm.portfolios | admin, pm, pmo, director, finance |
+| Charge | `/charge` | ppm.portfolios | admin, pm, pmo, director, manager |
+| Capacité | `/capacite` | ppm.capacity | admin, pm, pmo, director, manager, qa, team-member |
+| Finances | `/finances` | ppm.finance | admin, pm, pmo, director, finance |
+| Favoris | — | — | admin, pmo, director, manager, qa, team-member |
+| Récents | — | — | admin, pmo, director, manager, qa, team-member |
+| Plugins | — | — | emplacement réservé, vide (B-02) |
+| Administration | `/admin` | — | admin ; la section Équipes s’ouvre aussi à pm, pmo, director, manager |
+
+### Rail du projet
+
+Ordre fixe. Un module inactif retire son entrée sans décaler les autres. Les trackers du projet suivent, regroupés par groupe, sous l’entrée Trackers.
+
+| Entrée | Adresse | Module |
+|---|---|---|
+| Vue d’ensemble | `/p/:p` | overview |
+| Backlog | `/p/:p/backlog` | trackers |
+| Board | `/p/:p/board` | trackers |
+| Planning | `/p/:p/planning` | planning |
+| Trackers | `/p/:p/trackers` | trackers |
+| Documents | `/p/:p/documents` | documents |
+| Rapports | `/p/:p/rapports/avancement` | au moins un rapport accessible |
+| Paramètres | `/p/:p/parametres/general` | members |
+
+## Écrans et entrée du rail
+
+Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rail. « Aucune » : l’écran n’a pas d’entrée propre, la colonne dit comment l’atteindre.
+
+| Écran | Adresse | Entrée du rail |
+|---|---|---|
+| Mon travail | `/` | Mon travail |
+| Boîte de réception | `/notifications` | Boîte de réception |
+| Recherche | `/recherche` | Recherche |
+| Recherche du projet | `/p/:p/recherche` | Recherche : même page, préfiltrée par le projet courant |
+| Projets | `/projets` | Projets |
+| Portefeuilles | `/portefeuilles` | Portefeuilles |
+| Portefeuille | `/portefeuilles/:clé` | Portefeuilles |
+| Charge | `/charge` | Charge |
+| Capacité | `/capacite` | Capacité |
+| Finances | `/finances` | Finances |
+| Profil | `/profil` | Aucune : menu du profil de la barre haute |
+| Administration | `/admin` | Administration |
+| Vue d’ensemble du projet | `/p/:p` | Vue d’ensemble |
+| Backlog | `/p/:p/backlog` | Backlog |
+| Page du sprint | `/p/:p/sprints/:id` | Backlog : lien depuis le volet Sprints |
+| Board | `/p/:p/board` | Board |
+| Planning | `/p/:p/planning` | Planning |
+| Versions | `/p/:p/planning?vue=versions` | Planning : vue Versions |
+| Trackers | `/p/:p/trackers` | Trackers |
+| Vues du tracker | `/p/:p/t/:tracker/:vue` | Trackers : le tracker, dans son groupe |
+| Vue Arbre du tracker | `/p/:p/t/:tracker/arbre` | Trackers : le tracker, vue Arbre |
+| Barre de vues du projet | composant de `/p/:p/t/:tracker/:vue` et de `/p/:p/recherche` | Trackers : le tracker, sous le titre de la page |
+| Documents | `/p/:p/documents` | Documents |
+| Rapports | `/p/:p/rapports/:r` | Rapports |
+| Paramètres du projet | `/p/:p/parametres/:s` | Paramètres |
+| Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Trackers, ou bouton Configurer de l’en-tête de la vue du tracker |
+| Fiche ticket | `/p/:p/a/:clé` | Aucune : on l’atteint depuis une liste, la palette ou un lien |
+
+Composants de la coque, sans adresse propre : Coque (cadre de l’application), Rail et Rail du projet (ci-dessus), Barre haute (fil d’Ariane, palette, Créer, chronomètre, cloche, profil), Création contextuelle (touche `N` et bouton Créer), Connexion (`/auth/login`, redirection vers l’identité, hors routeur). « Aucun écran » : appels de machine à machine, sans adresse d’interface.
+
+## Routes
+
+| Adresse | Statut | Écran | Module ou rôle |
+|---|---|---|---|
+| `/` | existante | Mon travail | compte connecté |
+| `/projets` | existante | Projets | compte connecté |
+| `/recherche` | existante | Recherche | compte connecté |
+| `/notifications` | existante | Boîte de réception | compte connecté |
+| `/profil` | existante | Profil | compte connecté |
+| `/help` | existante | Aide : aide-mémoire des raccourcis (touche `?`) | compte connecté |
+| `/admin` | existante | Administration | admin |
+| `/admin/:s` | nouvelle | Administration, section `:s` | rôles de la section |
+| `/charge` | existante | Charge | ppm.portfolios |
+| `/capacite` | existante | Capacité | ppm.capacity |
+| `/finances` | existante | Finances | ppm.finance |
+| `/portefeuilles` | existante | Portefeuilles | ppm.portfolios |
+| `/portefeuilles/:clé` | existante | Portefeuille, section Santé | ppm.portfolios |
+| `/portefeuilles/:clé/roadmap` | existante | Portefeuille, section Roadmap | ppm.portfolios |
+| `/portefeuilles/:clé/revues/:id` | existante | Portefeuille, dossier de revue imprimable | ppm.portfolios |
+| `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` | ppm.portfolios, ppm.capacity ou ppm.demand selon la section |
+| `/p/:p` | existante | Vue d’ensemble du projet | overview |
+| `/p/:p/fiche` | existante | Fiche projet imprimable (action de l’en-tête de la vue d’ensemble) | overview |
+| `/p/:p/backlog` | existante | Backlog | trackers |
+| `/p/:p/sprints/:id` | nouvelle | Page du sprint | trackers |
+| `/p/:p/board` | existante | Board (le board par défaut) | trackers |
+| `/p/:p/board/:board` | existante | Board | trackers |
+| `/p/:p/planning` | existante | Planning | planning |
+| `/p/:p/trackers` | existante | Trackers | trackers |
+| `/p/:p/t/:tracker/:vue` | existante | Vues du tracker (`:vue` vaut `tableau`, `board` ou `arbre`) | trackers |
+| `/p/:p/recherche` | existante | Recherche du projet | compte connecté, droits du projet |
+| `/p/:p/documents` | existante | Documents | documents |
+| `/p/:p/documents/:doc` | existante | Documents, page d’un document | documents |
+| `/p/:p/rapports/:r` | existante | Rapports, rapport `:r` | module du rapport |
+| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` | members, rôles de la section |
+| `/p/:p/parametres/:s/:tracker` | existante | Paramètres du tracker (`:s` vaut `trackers`) | administrateur du tracker pour écrire |
+| `/p/:p/a/:clé` | existante | Fiche ticket (page complète) | droits du projet et du tracker |
+
+Toute autre adresse affiche l’écran « Page introuvable » avec un lien de retour (existant : `*` et `/p/:p/*`).
+
+**Accueil** : `/` affiche Mon travail. Si la préférence « accueil » désigne un projet, l’arrivée sur `/` depuis l’extérieur (connexion, adresse sans chemin) ouvre `/p/:p` en remplaçant l’entrée de l’historique ; un clic sur Mon travail dans le rail ouvre toujours `/` (D-04).
+
+## Redirections
+
+Toutes les lignes sont relevées dans `App.tsx`. Là où la cible d’origine était elle-même une redirection (`parametres`), la v2 vise directement la destination finale (`parametres/general`) pour éviter toute chaîne.
+
+| Ancienne adresse | Cible | Origine |
+|---|---|---|
+| `/me` | `/` | existante |
+| `/org` | `/admin` | existante |
+| `/p/:p/dashboard` | `/p/:p` | existante |
+| `/p/:p/t/:tracker` | `/p/:p/t/:tracker/tableau` | existante |
+| `/p/:p/tracabilite` | `/p/:p/rapports/tracabilite` | existante |
+| `/p/:p/conformite` | `/p/:p/rapports/conformite` | existante |
+| `/p/:p/code` | `/p/:p/rapports/livraison` | existante |
+| `/p/:p/activite` | `/p/:p/rapports/activite` | existante |
+| `/p/:p/membres` | `/p/:p/parametres/membres` | existante |
+| `/p/:p/admin` | `/p/:p/parametres/automatisations` | existante |
+| `/p/:p/trackers/:tracker/config` | `/p/:p/parametres/trackers/:tracker` | existante |
+| `/p/:p/roadmap` | `/p/:p/planning?vue=versions` | existante |
+| `/p/:p/manage` | `/p/:p/parametres/general` | existante, cible adaptée |
+| `/p/:p/planification` | `/p/:p/parametres/general` | existante, cible adaptée |
+| `/p/:p/parametres` | `/p/:p/parametres/general` | existante, adresse nue |
+| `/p/:p/rapports` | `/p/:p/rapports/avancement` | existante, adresse nue |
+| `/p/:p/trackers/new` | `/p/:p/parametres/trackers?creer=1` | existante, ouvre le dialogue Créer un tracker |
+| `/widgets-test` | `/` | existante, page de test interne non reprise |
+
+Le prompt (§ 3.2) cite ces redirections sans leur préfixe : `/roadmap`, `/tracabilite`, `/conformite`, `/code`, `/activite`, `/membres`, `/planification`, `/manage` et `/trackers/:t/config` n’existent que sous `/p/:p`, comme le montre l’extraction. `/p/:p/t/:tracker/:vue` avec une valeur de `:vue` inconnue de la v2 mène à `tableau`, requête conservée (voir D-04).
+
+### Adresse refusée
+
+Une adresse valide dont le module est inactif, ou dont le rôle n’ouvre pas l’écran, ne redirige pas en silence : l’écran dit ce qui manque (« Le module Finances est désactivé. Un administrateur peut l’activer dans Administration, Modules ») et propose le retour à Mon travail. Aucune entrée du rail ne mène à cet état (prompt § 5.1).
+
+## Paramètres de requête
+
+L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous sont réservés ; tout autre filtre de liste est un paramètre nommé comme son champ.
+
+| Paramètre | Écrans | Valeurs |
+|---|---|---|
+| `onglet` | Fiche ticket | `liens`, `tests`, `code`, `temps`, `discussion`, `historique`, `approbation`, `plugin-<id>` |
+| `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Portefeuilles | identifiants de la colonne Adresse des sections ci-dessous |
+| `tab` | Mon travail, Vue d’ensemble du projet | identifiant de l’onglet de tableau de bord (8 au plus par portée) |
+| `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
+| `ticket` | listes, Board, Recherche, Backlog | clé du ticket ouvert dans le panneau de détail |
+| `q`, `atql` | Recherche, Recherche du projet | texte libre ; requête avancée |
+| `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré |
+| `tri` | listes | `champ` ou `-champ` |
+| `type`, `etat` | Boîte de réception | type d’événement ; `nonlues` |
+| `projet` | Finances | clé du projet |
+| `creer` | Paramètres du projet | `1` : ouvre le dialogue de création de la section |
+
+### Onglets de la fiche ticket
+
+Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a pas d’opération propre : il filtre les liens (`Core_listLinks`) vers les tickets d’un tracker de type test.
+
+| Onglet | Valeur de `onglet` | Condition |
+|---|---|---|
+| Liens | `liens` | — |
+| Tests | `tests` | — |
+| Code | `code` | module code |
+| Temps | `temps` | module ppm.capacity (le temps passé en dépend dans l’API) |
+| Discussion | `discussion` | — |
+| Historique | `historique` | — |
+| Approbation | `approbation` | circuit défini sur le tracker |
+| Plugins | `plugin-<id>` | plugin actif (emplacement réservé, B-02) |
+
+## Sections des écrans
+
+Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L12 pour Portefeuille).
+
+### Paramètres du projet
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Paramètres du projet | Général | `/p/:p/parametres/general` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Membres | `/p/:p/parametres/membres` | members | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm |
+| Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm |
+| Paramètres du projet | Boards | `/p/:p/parametres/boards` | — | admin, pm |
+| Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Types de lien | `/p/:p/parametres/types-de-lien` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Règles de couverture | `/p/:p/parametres/regles-de-couverture` | — | admin |
+| Paramètres du projet | Gabarit | `/p/:p/parametres/gabarit` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Approbations | `/p/:p/parametres/approbations` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Baselines | `/p/:p/parametres/baselines` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Automatisations | `/p/:p/parametres/automatisations` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Intégrations | `/p/:p/parametres/integrations` | — | admin, pmo, manager, qa, team-member |
+| Paramètres du projet | Code | `/p/:p/parametres/code` | code | admin, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Import | `/p/:p/parametres/import` | — | admin |
+
+### Paramètres du tracker
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Paramètres du tracker | Général | `/p/:p/parametres/trackers/:tracker?onglet=general` | — | admin, pm, pmo, manager, qa, team-member |
+| Paramètres du tracker | Champs | `/p/:p/parametres/trackers/:tracker?onglet=champs` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du tracker | Statuts | `/p/:p/parametres/trackers/:tracker?onglet=statuts` | — | admin, pm, pmo, manager, qa, team-member |
+| Paramètres du tracker | Workflow | `/p/:p/parametres/trackers/:tracker?onglet=workflow` | — | admin, pm, pmo, manager, qa, team-member |
+| Paramètres du tracker | Disposition de la fiche | `/p/:p/parametres/trackers/:tracker?onglet=disposition` | — | admin, pm, pmo, manager, qa, team-member |
+| Paramètres du tracker | Administrateurs | `/p/:p/parametres/trackers/:tracker?onglet=administrateurs` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du tracker | Approbation | `/p/:p/parametres/trackers/:tracker?onglet=approbation` | — | admin, pm, pmo, director, manager, qa, team-member |
+
+### Rapports
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Rapports | Avancement | `/p/:p/rapports/avancement` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Rapports | Traçabilité | `/p/:p/rapports/tracabilite` | traceability | admin, pmo, director, manager, qa, team-member |
+| Rapports | Conformité | `/p/:p/rapports/conformite` | conformity | admin, pm, pmo, director, manager, qa, team-member |
+| Rapports | Risques | `/p/:p/rapports/risques` | — | admin, pm, pmo, director, qa |
+| Rapports | Livraison | `/p/:p/rapports/livraison` | code | admin, pm, pmo, director, manager, qa, team-member |
+| Rapports | Activité | `/p/:p/rapports/activite` | activity | admin, pmo, director, manager, qa, team-member |
+| Rapports | Charge | `/p/:p/rapports/charge` | ppm.capacity | admin, pm, pmo, director, manager, qa, team-member |
+| Rapports | Finances | `/p/:p/rapports/finances` | ppm.finance | admin, pm, pmo, director, finance |
+
+### Administration
+
+Les autres rôles lisent ces données par les écrans qui les utilisent (sélecteurs, jauges), jamais par l’Administration. Équipes est la seule section ouverte en lecture à d’autres rôles que l’administrateur.
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Administration | Modules | `/admin/modules` | — | admin |
+| Administration | Calendrier | `/admin/calendrier` | — | admin |
+| Administration | Apparence | `/admin/apparence` | — | admin |
+| Administration | Équipes | `/admin/equipes` | ppm.portfolios | admin, pm, pmo, director, manager |
+| Administration | Types de tracker | `/admin/types-de-tracker` | — | admin |
+| Administration | Gabarits de tracker | `/admin/gabarits-de-tracker` | — | admin |
+| Administration | Champs partagés | `/admin/champs-partages` | — | admin |
+| Administration | Types de lien | `/admin/types-de-lien` | — | admin |
+| Administration | Règles de couverture | `/admin/regles-de-couverture` | — | admin |
+| Administration | Cycle de vie | `/admin/cycle-de-vie` | — | admin |
+| Administration | Gabarits de projet | `/admin/gabarits-de-projet` | — | admin |
+| Administration | Gabarits de tableau de bord | `/admin/gabarits-de-tableau-de-bord` | — | admin |
+| Administration | Réglages PPM | `/admin/reglages-ppm` | ppm.portfolios | admin |
+| Administration | Plugins | `/admin/plugins` | — | admin |
+| Administration | Webhooks | `/admin/webhooks` | — | admin |
+| Administration | État de la plateforme | `/admin/etat-de-la-plateforme` | — | admin |
+| Administration | RGPD | `/admin/rgpd` | — | admin |
+
+### Portefeuille
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Portefeuille | Santé | `/portefeuilles/:clé` | ppm.portfolios | admin, pm, pmo, director, finance |
+| Portefeuille | Roadmap | `/portefeuilles/:clé/roadmap` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Jalons | `/portefeuilles/:clé/jalons` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Gates | `/portefeuilles/:clé/gates` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Risques | `/portefeuilles/:clé/risques` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Actions | `/portefeuilles/:clé/actions` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Alertes | `/portefeuilles/:clé/alertes` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Décisions | `/portefeuilles/:clé/decisions` | ppm.portfolios | admin, pm, pmo, director, finance |
+| Portefeuille | Instantanés | `/portefeuilles/:clé/instantanes` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Revues | `/portefeuilles/:clé/revues` | ppm.portfolios | admin, pm, pmo, director |
+| Portefeuille | Dépendances | `/portefeuilles/:clé/dependances` | ppm.capacity | admin, pm, pmo, director |
+| Portefeuille | Objectifs | `/portefeuilles/:clé/objectifs` | ppm.demand | admin, pm, pmo, director |
+| Portefeuille | Scoring | `/portefeuilles/:clé/scoring` | ppm.demand | admin, pm, pmo, director |
+| Portefeuille | Scénarios | `/portefeuilles/:clé/scenarios` | ppm.demand | admin, pm, pmo, director |
+| Portefeuille | Valeur acquise | `/portefeuilles/:clé/valeur-acquise` | ppm.demand | admin, pmo, director, finance |
+| Portefeuille | Demandes | `/portefeuilles/:clé/demandes` | ppm.demand | admin, pmo |
+| Portefeuilles | Journal d’usage | `/portefeuilles?onglet=journal-usage` | ppm.portfolios | admin, pmo |
+
+### Profil
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Profil | Préférences | `/profil?onglet=preferences` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Profil | Notifications | `/profil?onglet=notifications` | — | admin, pmo, director, manager, qa, team-member |
+| Profil | Jetons d’accès | `/profil?onglet=jetons` | — | tous |
+| Profil | Mes données | `/profil?onglet=donnees` | — | tous |
+
+### Finances
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Finances | Catégories | `/finances?onglet=categories` | ppm.finance | admin, pmo, finance |
+| Finances | Taux | `/finances?onglet=taux` | ppm.finance | admin, pmo, finance |
+| Finances | Projet | `/finances?onglet=projet` | ppm.finance | admin, pmo, finance |
+
+### Boîte de réception
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Boîte de réception | Abonnements | `/notifications?onglet=abonnements` | — | admin, pmo, director, manager, qa, team-member |
+
+### Planning
+
+| Écran | Section | Adresse | Module | Rôles |
+|---|---|---|---|---|
+| Planning | Gantt | `/p/:p/planning?vue=gantt` | planning | admin, pm, pmo, director, manager, qa, team-member |
+| Planning | Versions | `/p/:p/planning?vue=versions` | planning | admin, pmo, director, manager, qa, team-member |
