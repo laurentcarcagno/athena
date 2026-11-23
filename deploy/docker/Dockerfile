@@ -8,8 +8,11 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json ./
 COPY apps ./apps
 COPY packages ./packages
+COPY docs/user/GUIDE.md ./docs/user/GUIDE.md
 RUN pnpm install --frozen-lockfile
-RUN pnpm --filter @athena/ui build && pnpm --filter @athena/api build && pnpm --filter @athena/web build
+# `...` construit aussi les dépendances de chaque paquet, dans l'ordre : @nuance/theming et @nuance/themes pour l'interface v1,
+# @athena/tokens-v2 et @athena/web-core pour l'interface v2 (servie sous /v2/, base par défaut de apps/web-v2/vite.config.ts).
+RUN pnpm --filter "@athena/web..." --filter "@athena/api..." --filter "@athena/web-v2..." build
 RUN pnpm --filter @athena/api deploy --prod /out/api
 
 # ---------- api et worker ----------
@@ -29,4 +32,5 @@ ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 ATHENA_API_UPSTREAM=http://athena-api:300
 COPY deploy/docker/nginx.conf /etc/nginx/templates/default.conf.template
 COPY deploy/docker/headers.inc /etc/nginx/headers.inc
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html
+COPY --from=build /repo/apps/web-v2/dist /usr/share/nginx/html/v2
 EXPOSE 8080

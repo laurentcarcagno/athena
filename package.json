@@ -12,7 +12,8 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "check": "turbo run lint typecheck test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "maquettes": "node tools/ui-v2/render-maquettes.mjs"
   },
   "devDependencies": {
     "@fontsource/inter": "5.1.0",

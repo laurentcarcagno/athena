@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { productionHeaders } from './prod-headers';
 
 /**
  * Pendant la refonte, la v2 est servie sous `/v2/` à la même origine que la v1 (plan, constat C2) : le BFF ne connaît qu'une origine.
@@ -19,5 +20,6 @@ export default defineConfig({
     cssCodeSplit: true,
   },
   server: { port: 3000, strictPort: true, proxy },
-  preview: { port: 3000, strictPort: true, proxy },
+  // `vite preview` sert `dist/` sous les en-têtes de production (CSP comprise) : le smoke e2e (e2e/playwright.v2.config.ts) s'y connecte.
+  preview: { port: 3000, strictPort: true, proxy, headers: productionHeaders() },
 });

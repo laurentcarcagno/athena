@@ -14,6 +14,29 @@ Gabarit d'entrée :
 
 ---
 
+## L09 : Déploiement, CI et e2e de la v2
+- Fait (détail et mesures : D-16 de `docs/ui-v2/decisions.md`) :
+  - **nginx et Dockerfile** : `/v2/` sert `apps/web-v2/dist` avec retour sur son `index.html`, ressources hachées immuables, redirection `/v2` vers `/v2/`. Image `web` construite et contrôlée au `curl` (301, 200, adresse profonde, 404 sans en-tête immuable, v1 inchangée, `nginx -t`). Le Dockerfile de la v1, cassé avant le lot (`@athena/ui` non construit, `docs/user/GUIDE.md` exclu du contexte), est corrigé ;
+  - **`check-external-urls`** : couvre `apps/web-v2`, `packages/ui-v2`, `packages/tokens-v2`, `packages/web-core`, `tools/ui-v2` et leurs `dist` ; une exception par fichier (polices Google de `render-maquettes.mjs`) ; 3 tests (`isolated.test.ts`, 12 verts) ; mutations contrôlées ;
+  - **e2e** : `e2e/playwright.v2.config.ts` (mode `live`) et `playwright.v2.stub.config.ts` (mode `stub`), `apps/web-v2/prod-headers.ts` (CSP de `headers.inc` sous `vite preview`), `e2e/tests-v2/` (`smoke`, `live`, `flux`, `roles`). Stub : 5 passés, 8 ignorés ; live : 12 sur 12, trois fois. Un `<script>` en ligne dans `index.html` fait échouer le smoke et `check-dist` (critère « une violation CSP volontaire le fait échouer ») ;
+  - **CI** : job `e2e-v2` (image Playwright 1.55.1, mode `stub`, `check-external-urls --dist`), YAML analysé, `docs/dev/CI.md` à jour ;
+  - **remarques de la revue L01** : `render-maquettes.mjs` (polices attendues par `document.fonts.load`, repli du navigateur limité, `decodeURIComponent` protégé), script racine `pnpm maquettes`, exception de `tools/ui-v2` ; les 10 PNG sont rendus à l'identique ;
+  - **remarques reportées traitées** : flux calme mesuré (ouverture 11 ms, premier message 27 067 ms, `resync` 25 à 28 s après reconnexion), besoin B-08 ajouté, délai jugé acceptable (D-16) ; B-04 confirmé sur `finance.dev`, B-05 sur `director.dev`, `pm.dev` porte `athena-pm` et `athena-team-member` (D-06) ; D-14 mis à jour.
+- Contrôles : `turbo run build lint typecheck test` sur `@athena/tokens-v2`, `@athena/web-core`, `@athena/web-v2` (12 tâches sur 12) ; `turbo run lint typecheck test` sur tout le dépôt sauf `@athena/e2e` et `@athena/sdk` : 31 tâches sur 31 vertes (api : 945 tests passés, 7 ignorés) ; `check-external-urls` avec et sans `--dist` verts ; fins de ligne des fichiers modifiés en LF (`git diff --check` propre).
+- Écarts au plan :
+  - **« le job e2e de la CI est vérifié » : vérifié en partie seulement.** Le job `e2e-v2` n'a jamais tourné sur GitLab (pas de runner ici), son YAML est analysé et ses trois commandes passent à la main ; il tourne en mode `stub`, le mode `live` ne tourne que sur le poste de développement ;
+  - **défaut antérieur au lot, non traité (ne pas modifier `verify`, consigné)** : le job `verify` exécute `pnpm check`, qui inclut `@athena/e2e#test` (Keycloak, MinIO et base requis) et `@athena/sdk#test` (échec antérieur au lot) ; il ne passe pas sur le seul service PostgreSQL. Décision à prendre hors lot : exclure ces deux paquets de `verify` ou leur donner l'infra ;
+  - `PLAN.md` : L09 non cochée (consigne de l'agent lanceur).
+- Décisions : D-16 (déploiement, CI, deux modes d'e2e), D-14 mis à jour.
+- Points à vérifier :
+  - premier pipeline GitLab : `e2e-v2` (image Playwright, installation des dépendances) et `verify` ;
+  - L12 : valeurs de `:vue` de la v1 et route index de `/p/:p` (D-04) à confirmer sur la v1 en marche ; une panne de `/v1/appearance` seule et un 404 sur les préférences comptent comme panne (revue L08) ; filtrage du rail pour finance (B-04) et directeur (B-05) ; B-08 à trancher côté API (battement immédiat, optionnel) ;
+  - `favicon.ico` : la requête automatique répond 404 jusqu'à L10 (ignorée dans les e2e) ; une `style={}` React ne viole pas la CSP, c'est `lint-v2` qui la garde ;
+  - `Logo-Athena.png`, `PROMPT_REFONTE_IHM_ATHENA.md`, `prompt-ppm-athena-v2.md` restent hors du dépôt (non versionnés, hors lot).
+- Pièges : `nginx.conf` et `.gitlab-ci.yml` étaient en CRLF dans la copie de travail (l'index est en LF) : convertir en LF avant un remplacement multiligne ; dans l'outil Bash, `$uri` d'un gabarit JS est développé par le shell, utiliser l'outil Write ; une route Playwright inachevée à la fin du test laisse partir la requête vers le serveur (bruit « http proxy error ») : attendre l'écran.
+- Infra de développement : Docker en marche (`athena-dev-` postgres, redis, keycloak, minio, openbao, gitlab) ; `global-setup.mjs` retire le TOTP d'`admin.dev`, `global-teardown.mjs` le rétablit ; base jetable `athena_e2e` ; `CHROMIUM_PATH` facultatif.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L08, correction : revue L08
 - Fait :
   - **bloquant** : une panne des préférences ne réécrit plus le réglage gardé. `loadAccountSettings` distingue le refus du rôle (403 : la valeur vaut `null`, le thème de l'organisation puis les valeurs par défaut s'appliquent, le résultat est gardé) de la panne (5xx, réseau coupé, réponse illisible : `outage`). En panne, `PreferencesProvider` garde le réglage de `localStorage` appliqué (comme avant la réponse) et n'appelle pas `writeStored`. Tests : refus 403 (préférences et apparence) distinct de la panne, 500, 502, 503, forme inattendue, réseau coupé ; « panne des préférences : le réglage gardé reste appliqué et n'est pas réécrit » (500, 503 de l'apparence, réseau coupé sans réglage gardé : défauts, rien d'écrit) ; le test du refus vérifie aussi l'écriture. Mutation (la panne traitée comme une réponse) : 3 échecs ;

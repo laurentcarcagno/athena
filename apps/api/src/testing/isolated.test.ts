@@ -34,6 +34,55 @@ describe('contrôle des URL externes (réseau isolé)', () => {
   });
 });
 
+describe('contrôle des URL externes : interface v2', () => {
+  it('couvre les paquets de la v2, leur dist et tools/ui-v2', async () => {
+    const { SOURCES, DISTS } = await load('check-external-urls.mjs');
+    expect(SOURCES).toEqual(expect.arrayContaining(['apps/web-v2', 'packages/ui-v2', 'packages/tokens-v2', 'packages/web-core', 'tools/ui-v2']));
+    expect(DISTS).toEqual(expect.arrayContaining(['apps/web-v2/dist', 'packages/ui-v2/dist', 'packages/tokens-v2/dist', 'packages/web-core/dist']));
+  });
+
+  it('trouve une adresse publique dans chaque paquet, dans le dist avec --dist seulement, une fois par fichier', async () => {
+    const { scan } = await load('check-external-urls.mjs');
+    const fake = join(tmp, 'repo-v2');
+    const put = (file: string, text: string) => {
+      mkdirSync(join(fake, file, '..'), { recursive: true });
+      writeFileSync(join(fake, file), text);
+    };
+    put('apps/web-v2/src/a.ts', 'export const a = "https://cdn.public-site.net/a.js";');
+    put('packages/web-core/src/b.ts', 'export const b = "https://cdn.public-site.net/b.js";');
+    put('packages/tokens-v2/tokens/c.json', '{ "$description": "https://cdn.public-site.net/c" }');
+    put('packages/tokens-v2/dist/tokens.css', '@import url("https://cdn.public-site.net/d.css");');
+    put('apps/web-v2/dist/index.html', '<link href="https://cdn.public-site.net/e.css">');
+    const files = (found: { file: string }[]) => found.map((f) => f.file).sort();
+    expect(files(scan({ root: fake }))).toEqual(['apps/web-v2/src/a.ts', 'packages/tokens-v2/tokens/c.json', 'packages/web-core/src/b.ts']);
+    expect(files(scan({ root: fake, dist: true }))).toEqual([
+      'apps/web-v2/dist/index.html',
+      'apps/web-v2/src/a.ts',
+      'packages/tokens-v2/dist/tokens.css',
+      'packages/tokens-v2/tokens/c.json',
+      'packages/web-core/src/b.ts',
+    ]);
+  });
+
+  it('tolère les polices des maquettes dans render-maquettes.mjs seulement', async () => {
+    const { scan, externalUrls, hostOf } = await load('check-external-urls.mjs');
+    const fake = join(tmp, 'repo-tools');
+    mkdirSync(join(fake, 'tools/ui-v2'), { recursive: true });
+    const fonts = 'const f = "https://fonts.gstatic.com/local/inter-400.woff2";';
+    writeFileSync(join(fake, 'tools/ui-v2/render-maquettes.mjs'), fonts);
+    writeFileSync(join(fake, 'tools/ui-v2/autre.mjs'), fonts);
+    expect(scan({ root: fake })).toEqual([{ file: 'tools/ui-v2/autre.mjs', url: 'https://fonts.gstatic.com/local/inter-400.woff2' }]);
+    writeFileSync(join(fake, 'tools/ui-v2/render-maquettes.mjs'), `${fonts} const g = "https://cdn.public-site.net/x.js";`);
+    expect(scan({ root: fake }).map((f: { file: string; url: string }) => `${f.file} ${hostOf(f.url)}`).sort()).toEqual([
+      'tools/ui-v2/autre.mjs fonts.gstatic.com',
+      'tools/ui-v2/render-maquettes.mjs cdn.public-site.net',
+    ]);
+    // une adresse de code avec un port calculé reste locale ; une adresse publique avec un port calculé ne l'est pas
+    expect(externalUrls('const o = `http://127.0.0.1:${port}`;')).toEqual([]);
+    expect(externalUrls('const o = `https://cdn.public-site.net:${port}`;')).toHaveLength(1);
+  });
+});
+
 describe('lot transférable', () => {
   it('écrit manifest et sommes, puis détecte une altération ou un fichier manquant', async () => {
     const lib = await load('bundle-lib.mjs');

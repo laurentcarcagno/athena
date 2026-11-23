@@ -1,0 +1,38 @@
+import { defineConfig } from '@playwright/test';
+import { API_ENV } from './support/api-env';
+
+/**
+ * Parcours de la v2, servie comme en production : `vite preview` sert `apps/web-v2/dist` sous `/v2/`, avec les en-têtes de
+ * `deploy/docker/headers.inc` (CSP comprise), et relaie `/auth`, `/v1` et `/healthz` vers l'API, comme nginx. Même port 3000 que la v1
+ * (le BFF ne connaît qu'une origine) : les deux suites ne tournent jamais en même temps.
+ *
+ * Deux modes, choisis par `E2E_V2_MODE` :
+ *  - `live` (défaut) : API, Keycloak, PostgreSQL et MinIO de développement (`deploy/dev`), base préparée par `global-setup.mjs` ;
+ *  - `stub` : aucun service. Le serveur de prévisualisation seul ; les réponses de l'API sont simulées dans le navigateur. Sert à la CI,
+ *    qui n'a ni Keycloak ni MinIO. Les specs `live` sont alors ignorées.
+ *
+ * `dist/` doit exister : `pnpm --filter "@athena/web-v2..." build` (le script `test:v2` s'en charge).
+ */
+const stub = process.env['E2E_V2_MODE'] === 'stub';
+
+export default defineConfig({
+  testDir: './tests-v2',
+  fullyParallel: false,
+  workers: 1,
+  timeout: 60_000,
+  ...(stub ? {} : { globalTeardown: './global-teardown.mjs' }),
+  reporter: [['list']],
+  use: {
+    baseURL: 'http://localhost:3000',
+    trace: 'retain-on-failure',
+    locale: 'fr-FR',
+    // Navigateur imposé (poste où le Chromium attendu par Playwright n'est pas installé) : CHROMIUM_PATH, comme pour les captures.
+    ...(process.env['CHROMIUM_PATH'] ? { launchOptions: { executablePath: process.env['CHROMIUM_PATH'] } } : {}),
+  },
+  webServer: [
+    ...(stub
+      ? []
+      : [{ command: 'node ../apps/api/dist/main.js', url: 'http://127.0.0.1:3001/healthz', env: API_ENV, reuseExistingServer: false, timeout: 60_000 }]),
+    { command: 'pnpm --filter @athena/web-v2 exec vite preview --port 3000 --strictPort', url: 'http://localhost:3000/v2/', reuseExistingServer: false, timeout: 60_000 },
+  ],
+});

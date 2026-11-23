@@ -8,8 +8,10 @@
  *    feuille locale, les fichiers de polices viennent de `@fontsource/inter` et `@fontsource/jetbrains-mono` ;
  *  - interrompt toute autre requête externe et la signale (code de sortie 1 : la planche n'est pas hors réseau).
  *
- * Usage : node tools/ui-v2/render-maquettes.mjs [Planche ...]   (sans argument : les 10 planches de canvas.json)
- * Variable : CHROMIUM_PATH pour imposer un navigateur ; sinon Chromium de Playwright, sinon le plus récent installé.
+ * Usage : pnpm maquettes [Planche ...]   (sans argument : les 10 planches de canvas.json)
+ *         ou node tools/ui-v2/render-maquettes.mjs [Planche ...]
+ * Variable : CHROMIUM_PATH pour imposer un navigateur ; sinon Chromium de Playwright ; sinon, seulement si ce Chromium n'est pas
+ * installé, le plus récent des Chromium déjà présents dans le dossier des navigateurs de Playwright (Windows, macOS ou Linux).
  */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -35,6 +37,9 @@ const FONTS = [
   { family: 'JetBrains Mono', pkg: '@fontsource/jetbrains-mono', stem: 'jetbrains-mono', weights: [400, 500] },
 ];
 
+/** Une spécification `document.fonts.load` par graisse et par famille. */
+const FONT_SPECS = FONTS.flatMap((f) => f.weights.map((w) => `${w} 13px "${f.family}"`));
+
 function fontFile(f, weight) {
   const dir = dirname(requireRoot.resolve(`${f.pkg}/package.json`));
   const file = join(dir, 'files', `${f.stem}-latin-${weight}-normal.woff2`);
@@ -57,7 +62,8 @@ function fontBytes(url) {
 /** Serveur statique de `design/`, limité à ce dossier. */
 function serveDesign() {
   const server = createServer((req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; } // pourcentage mal formé
     const file = normalize(join(DESIGN, path));
     if (!file.startsWith(DESIGN + sep) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
@@ -65,15 +71,30 @@ function serveDesign() {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-/** Chromium de Playwright, sinon le plus récent des navigateurs déjà installés. */
+/** Dossier où Playwright installe ses navigateurs, selon le système. */
+function browsersBase() {
+  if (process.env.PLAYWRIGHT_BROWSERS_PATH) return process.env.PLAYWRIGHT_BROWSERS_PATH;
+  if (process.platform === 'win32') return join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local'), 'ms-playwright');
+  if (process.platform === 'darwin') return join(homedir(), 'Library', 'Caches', 'ms-playwright');
+  return join(homedir(), '.cache', 'ms-playwright');
+}
+
+/** Exécutable du plus récent Chromium installé dans `base`, ou `undefined`. */
+function newestChromium(base) {
+  if (!existsSync(base)) return undefined;
+  return readdirSync(base).filter((d) => /^chromium-d+$/.test(d))
+    .sort((x, y) => Number(y.split('-')[1]) - Number(x.split('-')[1]))
+    .flatMap((d) => ['chrome-win/chrome.exe', 'chrome-win64/chrome.exe', 'chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium', 'chrome-mac-arm64/Chromium.app/Contents/MacOS/Chromium'].map((p) => join(base, d, p)))
+    .find(existsSync);
+}
+
+/** Chromium de Playwright ; à défaut (navigateur absent seulement), le plus récent des navigateurs déjà installés. */
 async function launch() {
   if (process.env.CHROMIUM_PATH) return chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try { return await chromium.launch(); } catch (err) {
-    const base = process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(homedir(), 'AppData', 'Local', 'ms-playwright');
-    const exe = existsSync(base) ? readdirSync(base).filter((d) => /^chromium-\d+$/.test(d))
-      .sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]))
-      .flatMap((d) => ['chrome-win/chrome.exe', 'chrome-win64/chrome.exe', 'chrome-linux/chrome', 'chrome-linux64/chrome', 'chrome-mac/Chromium.app/Contents/MacOS/Chromium'].map((p) => join(base, d, p)))
-      .find(existsSync) : undefined;
+    // Toute autre panne (bibliothèques système manquantes, droits) est une vraie erreur : elle n'est pas masquée par un repli.
+    if (!/Executable doesn't exist/.test(String(err?.message))) throw err;
+    const exe = newestChromium(browsersBase());
     if (!exe) throw err;
     console.warn(`Chromium de Playwright absent, repli sur ${exe}`);
     return chromium.launch({ executablePath: exe });
@@ -109,10 +130,12 @@ async function main() {
       });
       page.on('pageerror', (e) => console.warn(`${name} : erreur de page : ${e.message}`));
       await page.goto(`${origin}/${b.file}`, { waitUntil: 'load' });
-      await page.evaluate(() => document.fonts.ready);
       // Les planches sont composées par un script : on attend que le contenu soit en place.
       await page.waitForFunction(() => document.body.innerText.trim().length > 50, null, { timeout: 15000 });
-      const loaded = await page.evaluate(() => ['400 13px Inter', '600 13px Inter', '400 12px "JetBrains Mono"'].every((f) => document.fonts.check(f)));
+      // Les polices ne sont demandées qu'une fois le texte posé : `fonts.ready` seul peut répondre avant leur demande. On les charge
+      // explicitement, puis on attend la fin des chargements.
+      await page.evaluate(async (specs) => { await Promise.all(specs.map((spec) => document.fonts.load(spec))); await document.fonts.ready; }, FONT_SPECS);
+      const loaded = await page.evaluate((specs) => specs.every((spec) => document.fonts.check(spec)), FONT_SPECS);
       if (!loaded) { console.error(`${name} : polices locales non chargées`); failed = true; }
       await page.screenshot({ path: join(OUT, `${name}.png`), clip: { x: 0, y: 0, width: b.w, height: b.h } });
       console.log(`${name}.png (${b.w}x${b.h})`);

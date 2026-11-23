@@ -5,7 +5,9 @@
   "scripts": {
     "test": "pnpm --filter @athena/api build && node global-setup.mjs && playwright test",
     "visuel": "pnpm --filter @athena/api build && node global-setup.mjs && playwright test visuel",
-    "visuel:reference": "pnpm --filter @athena/api build && node global-setup.mjs && playwright test visuel --update-snapshots"
+    "visuel:reference": "pnpm --filter @athena/api build && node global-setup.mjs && playwright test visuel --update-snapshots",
+    "test:v2": "pnpm --filter \"@athena/web-v2...\" build && pnpm --filter @athena/api build && node global-setup.mjs && playwright test -c playwright.v2.config.ts",
+    "test:v2:stub": "pnpm --filter \"@athena/web-v2...\" build && playwright test -c playwright.v2.stub.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.55.1",

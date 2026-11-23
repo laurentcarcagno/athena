@@ -20,6 +20,22 @@ verify:
   script:
     - pnpm check
 
+# Interface v2 (refonte) : adresses externes dans les paquets construits, puis smoke e2e sous les en-têtes de production (CSP de
+# deploy/docker/headers.inc, servie par `vite preview` sous /v2/). Mode `stub` : l'API est simulée dans le navigateur, le job n'a besoin ni de
+# Keycloak, ni de PostgreSQL, ni de MinIO. Les parcours réels (connexion, flux, rôles) tournent sur le poste de développement : `pnpm --filter
+# @athena/e2e test:v2`. L'image est celle de Playwright, à la version exacte de @playwright/test (e2e/package.json).
+e2e-v2:
+  stage: verify
+  image: mcr.microsoft.com/playwright:v1.55.1-jammy
+  script:
+    - pnpm --filter "@athena/web-v2..." build
+    - node tools/check-external-urls.mjs --dist
+    - cd e2e && pnpm exec playwright test -c playwright.v2.stub.config.ts
+  artifacts:
+    when: on_failure
+    paths: [e2e/test-results/]
+    expire_in: 7 days
+
 commit-authors:
   stage: verify
   variables: { GIT_DEPTH: "0" }

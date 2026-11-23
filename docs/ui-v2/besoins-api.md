@@ -64,3 +64,10 @@ Gabarit :
 - Contournement dans la v2 : la v2 ne conditionne rien à `ppm.capacity` et n’affiche pas son interrupteur dans Administration, Modules. Tant que B-07 n’est pas traité, un administrateur doit activer le module à la main (`Feature_set`), faute de quoi le temps passé répond 404.
 - Lot qui le découvre : L04 (décision de l’utilisateur).
 - Statut : à traiter
+
+## B-08 : battement immédiat à l'ouverture du flux de notifications
+- Écran concerné : Barre haute (cloche, état hors ligne), Boîte de réception, Fiche ticket (changements en direct).
+- Besoin : `Notify_stream` n'envoie rien à l'ouverture : le premier battement part 25 s plus tard (`lastBeat` est initialisé à l'ouverture dans l'API). Mesuré en e2e sur un flux calme : ouverture en 11 ms, premier message à 27 067 ms. Le client ne confirme pas l'état `open` à partir d'un message mais à l'ouverture de la connexion, puis remet `resync` à chaque reconnexion : le `resync` qui rafraîchit les listes après une coupure arrive donc 25 à 28 s après la reconnexion. Un battement (commentaire SSE ou événement `ping`) envoyé tout de suite à l'ouverture le ramènerait à quelques millisecondes.
+- Contournement dans la v2 : l'état `open` est posé dès l'ouverture, les écrans se rafraîchissent à l'arrivée du `resync`. Le délai est jugé acceptable (D-16) : pendant ces 25 à 28 s, la liste peut ne pas refléter ce qui s'est passé pendant la coupure.
+- Lot qui le découvre : L09 (mesure, remarque de la revue L07).
+- Statut : à traiter (optionnel)
