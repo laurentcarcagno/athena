@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L11b, correction : revue L11b (commit à renseigner)
+## L11b, correction : revue L11b (commit 30b0771)
 - Fait (détail : D-19 mis à jour) :
   - **1 (bloquant) délais du toast** : `toast.timeout` et `toast.timeout-action` (type duration), alias de `motion.delay.notice` et `notice-action` (nouveaux jetons sémantiques, valeurs `core.duration.6000` et `10000`), sans variante `reduced` (test sur `tokens.css`). `Toast.tsx` les lit par `resolved` (`durationMs` refuse une durée nulle ou illisible). Tests : identiques dans tous les contextes, le toast se ferme à la milliseconde que dit le jeton (avec et sans action), durée nulle refusée, pas de raccourci en mouvement réduit. Mutations : 5000 en dur et 0 : détectés (2 et 3 échecs). Coût à noter : `resolved` entre dans le paquet de tout écran qui importe `Toast` (la table fait environ 270 Ko non compressés) : à mesurer et à réduire quand la coque montera le toast (L17-L18) ;
   - **2 (bloquant) jugement sans valeur** : le typage de `Gauge` interdit `showValue={false}` avec `state` (`@ts-expect-error` testé) et un garde d'exécution écrit la valeur dès qu'il y a un jugement ; la carte « Couverture de traçabilité » de la galerie est une jauge neutre (test) ;
