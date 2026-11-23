@@ -149,6 +149,9 @@ importers:
 
   apps/web-v2:
     devDependencies:
+      '@athena/tokens-v2':
+        specifier: workspace:*
+        version: link:../../packages/tokens-v2
       '@types/node':
         specifier: 22.7.5
         version: 22.7.5

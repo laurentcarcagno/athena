@@ -83,6 +83,16 @@ describe('sources réelles', () => {
           expect(measured.has(`color.hue.${h}.${role}`), `${context} ${h} ${role}`).toBe(true);
       for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 'neutral'])
         expect(measured.has(`color.data.${i}`), `${context} data ${i}`).toBe(true);
+      for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 'neutral'])
+        expect(
+          real.results.some(
+            (r) =>
+              `${r.theme}/${r.mode}` === context &&
+              r.fg === `color.data.${i}` &&
+              r.on === 'color.bg.canvas',
+          ),
+          `${context} data ${i} sur le fond de page`,
+        ).toBe(true);
       for (const s of ['validated', 'in-progress', 'at-risk', 'blocking', 'suspect'])
         expect(measured.has(`color.state.${s}.fg`), `${context} ${s}`).toBe(true);
     }
@@ -207,6 +217,16 @@ describe('mutations : le contrôle doit échouer', () => {
       ),
     ).toBe(true);
     expect(checkContrast(mid, file, paths).failures.filter((r) => r.theme === 'encre')).toEqual([]);
+  });
+
+  it('une couleur qui change avec la densité est une erreur (le contrôle ne lit qu’une densité)', () => {
+    const copy = structuredClone(table);
+    const compact = copy['encre']?.['light']?.['compact'];
+    if (compact) compact['--ath-color-text-default'] = '#FFFFFF';
+    expect(checkContrast(copy, file, paths).problems.join('\n')).toMatch(
+      /encre\/light : --ath-color-text-default change avec la densité compact/,
+    );
+    expect(checkContrast(table, file, paths).problems).toEqual([]);
   });
 
   it('un jeton de couleur sans paire ni exemption est signalé', () => {

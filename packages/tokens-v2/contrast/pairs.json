@@ -210,7 +210,7 @@
     {
       "kind": "ui",
       "fg": "color.data.{i}",
-      "on": ["color.bg.surface"],
+      "on": ["color.bg.surface", "color.bg.canvas"],
       "for": { "i": ["1", "2", "3", "4", "5", "6", "7", "8", "neutral"] }
     },
     {

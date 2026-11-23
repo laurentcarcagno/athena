@@ -80,7 +80,14 @@ Règles : un jeton de couleur (sémantique ou de composant) qui n'est dans aucun
 | `no-primitive-read`   | `--ath-core-*`, import des sources de jetons                                                                                                        |
 | `unknown-token`       | `--ath-*` que le générateur n'émet pas (faute de frappe, jeton retiré)                                                                              |
 
-Exception : `lint-v2-disable-next-line <règle> : <raison>` en commentaire sur la ligne qui précède ; sans raison, la désactivation est refusée. Limites : un nombre passé à une bibliothèque (`size={16}`) n'est pas contrôlé, pas plus que le contenu d'une feuille importée. Fichiers fautifs de démonstration : `fixtures/lint-v2/` (jamais contrôlés par `pnpm lint`).
+Exception : `lint-v2-disable-next-line <règle> : <raison>` en commentaire sur la ligne qui précède ; sans raison, la désactivation est refusée. Trous connus (le lint est un garde-fou, pas une preuve) :
+
+- **Style du DOM** : `el['style']`, `Object.assign(el.style, …)`, `el.style.cssText += …` et un style passé par une variable ou un spread ne sont pas vus ; seuls `el.style.x = …`, `el.style['x'] = …`, `setAttribute('style', …)` et `style.setProperty` le sont.
+- **Nombres sans unité** : `size={16}`, `strokeWidth: 2`, un `line-height: 1.5` ou un `z-index` littéraux ne sont pas contrôlés (aucune unité à reconnaître).
+- **HTML** : seuls `style="…"` et `<style>` sont contrôlés ; les couleurs, tailles et durées d'une page HTML ne le sont pas.
+- **Requêtes de média** : la syntaxe par intervalle (`@media (820px <= width <= 1024px)`) est lue comme `min-width` et `max-width` ; seule la valeur en px d'un jeton `breakpoint` passe, une valeur en `em` ou un `calc()` qui égale un point de rupture est refusé. `@import` et `@layer` ne sont pas lus.
+- **Chaînes de texte** : une chaîne qui ressemble à une couleur ou à une durée (`'#add'`, `'5s'`) est un faux positif ; la désactivation motivée existe pour cela. Les chaînes de test (`*.test.*`) ne sont jamais lues.
+- **Feuilles importées** : le contenu d'un fichier CSS d'une bibliothèque n'est pas lu, seulement ce qui est écrit dans les dossiers donnés.
 
 Un paquet de la v2 branche le lint dans son script `lint` : `node ../../packages/tokens-v2/scripts/lint-v2.mjs src` (fait pour `apps/web-v2` ; `packages/ui-v2` le fera à sa création).
 

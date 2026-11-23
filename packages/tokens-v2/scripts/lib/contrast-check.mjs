@@ -78,6 +78,15 @@ export function checkContrast(table, file, colorPaths) {
     }
     for (const [mode, densities] of Object.entries(modes)) {
       const values = Object.values(densities)[0] ?? {};
+      // Les couleurs appartiennent aux modes : une densité qui en change une rendrait la mesure fausse.
+      for (const [density, other] of Object.entries(densities)) {
+        for (const [name, value] of Object.entries(values)) {
+          if (/^#[0-9a-f]{6,8}$/i.test(value) && other[name] !== value)
+            problems.push(
+              `${theme}/${mode} : ${name} change avec la densité ${density} (${value} puis ${other[name]})`,
+            );
+        }
+      }
       for (const pair of pairs) {
         const min = level[pair.kind];
         if (min === undefined) {

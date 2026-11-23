@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@athena/tokens-v2": "workspace:*",
     "@types/node": "22.7.5",
     "vitest": "4.1.12"
   }

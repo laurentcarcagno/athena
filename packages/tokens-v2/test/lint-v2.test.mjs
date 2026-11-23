@@ -82,6 +82,13 @@ describe('CSS', () => {
       'no-size-literal',
     ]);
     expect(rules('a.css', '@media (min-width: 820px) { .a { margin: 0 } }')).toEqual([]);
+    expect(rules('a.css', '@media (820px <= width <= 1024px) { .a { margin: 0 } }')).toEqual([]);
+    expect(rules('a.css', '@media (width >= 800px) { .a { margin: 0 } }')).toEqual([
+      'no-size-literal',
+    ]);
+    expect(rules('a.css', '@media (min-width: 51.25em) { .a { margin: 0 } }')).toEqual([
+      'no-size-literal',
+    ]);
     expect(rules('a.css', '@container (max-width: 1024px) { .a { margin: 0 } }')).toEqual([]);
     expect(rules('a.css', '@media (prefers-reduced-motion: reduce) { .a { margin: 0 } }')).toEqual(
       [],
