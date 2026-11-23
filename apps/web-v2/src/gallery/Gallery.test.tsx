@@ -2,6 +2,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolved, THEMES } from '@athena/tokens-v2';
 import { Providers } from '../App';
@@ -84,7 +86,7 @@ describe('galerie des jetons', () => {
     });
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
     expect(screen.getByRole('status').textContent).toContain(
-      'Appliqué : Encre, contraste élevé, Sombre',
+      'Appliqué : Encre, contraste élevé, sombre',
     );
     await user.click(screen.getByRole('radio', { name: 'English' }));
     expect(root.getAttribute('lang')).toBe('en');
@@ -111,6 +113,52 @@ describe('galerie des jetons', () => {
       rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
     });
     expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
+  });
+
+  it('déclare la langue de chaque nom de langue (WCAG 3.1.2), quelle que soit la langue de la page', async () => {
+    const user = userEvent.setup();
+    mount();
+    const group = screen.getByRole('group', { name: 'Langue' });
+    const names = within(group)
+      .getAllByRole('radio')
+      .map((r) => r.closest('label')!.querySelector('span')!);
+    expect(names.map((n) => [n.textContent, n.getAttribute('lang')])).toEqual([
+      ['Français', 'fr'],
+      ['English', 'en'],
+    ]);
+    await user.click(screen.getByRole('radio', { name: 'English' }));
+    const english = within(screen.getByRole('group', { name: 'Language' }))
+      .getAllByRole('radio')
+      .map((r) => r.closest('label')!.querySelector('span')!);
+    expect(english.map((n) => n.getAttribute('lang'))).toEqual(['fr', 'en']);
+  });
+
+  it('écrit le réglage appliqué et la ligne de tableau en casse de phrase, ponctuation dans le dictionnaire', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ family: 'encre', mode: 'dark', density: 'normal', locale: 'fr' }),
+    );
+    mount();
+    expect(screen.getByRole('status').textContent).toContain(
+      'Appliqué : Encre, sombre, densité normale.',
+    );
+    const densities = screen.getByRole('region', { name: GALLERY_MESSAGES.fr.sections.densities });
+    expect(within(densities).getByText(/^Ligne de tableau : normale, /)).toBeTruthy();
+    expect(within(densities).getByText(/^Ligne de tableau : compacte, /)).toBeTruthy();
+  });
+
+  it('dessine les dimensions de la coque à l’échelle, dans une zone qui défile', () => {
+    mount();
+    const shell = screen.getByRole('region', { name: GALLERY_MESSAGES.fr.sections.shell });
+    const scroll = within(shell).getByRole('group', { name: GALLERY_MESSAGES.fr.shellScroll });
+    expect(scroll.getAttribute('tabindex')).toBe('0');
+    const bars = [...scroll.querySelectorAll<HTMLElement>('.gal__bar--shell')];
+    expect(bars.length).toBeGreaterThan(5);
+    const css = readFileSync(join(import.meta.dirname, 'gallery.css'), 'utf8');
+    expect(css).toMatch(/\.gal__scroll\s*{[^}]*overflow-x:\s*auto/);
+    // la barre prend la dimension du jeton, jamais « au plus la largeur de la colonne »
+    expect(css).toMatch(/\.gal__bar--shell\s*{[^}]*inline-size:\s*var\(--gal-size\)/);
+    expect(css).not.toMatch(/\.gal__bar--shell\s*{[^}]*min\(/);
   });
 
   it('n’écrit aucun style en ligne autre qu’une propriété personnalisée', () => {

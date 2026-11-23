@@ -52,6 +52,7 @@ describe('loadAccountSettings', () => {
     const settings = await loadAccountSettings();
     expect(settings.preferences?.theme).toBe('dark');
     expect(settings.appearance?.defaultTheme).toBe('encre');
+    expect(settings.outage).toBe(false);
   });
   it('garde l’apparence quand les préférences sont refusées (rôle finance seul)', async () => {
     vi.stubGlobal(
@@ -65,12 +66,52 @@ describe('loadAccountSettings', () => {
     const settings = await loadAccountSettings();
     expect(settings.preferences).toBeNull();
     expect(settings.appearance?.defaultTheme).toBe('encre-contraste');
+    expect(settings.outage, 'un refus du rôle n’est pas une panne').toBe(false);
   });
-  it('rend null pour les deux quand le réseau tombe', async () => {
+  it('un refus de l’apparence n’est pas une panne non plus', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('/v1/appearance') ? json(403, { error: 'forbidden' }) : json(200, {}),
+      ),
+    );
+    const settings = await loadAccountSettings();
+    expect(settings.appearance).toBeNull();
+    expect(settings.outage).toBe(false);
+  });
+  it.each([500, 502, 503])('une réponse %i est une panne', async (status) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('/v1/me/preferences')
+          ? json(status, { error: 'server' })
+          : json(200, { defaultTheme: 'encre', allowedThemes: [] }),
+      ),
+    );
+    const settings = await loadAccountSettings();
+    expect(settings.preferences).toBeNull();
+    expect(settings.outage).toBe(true);
+  });
+  it('une réponse qui n’a pas la forme attendue est une panne', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.endsWith('/v1/me/preferences')
+          ? json(200, null)
+          : json(200, { defaultTheme: 'encre', allowedThemes: [] }),
+      ),
+    );
+    expect((await loadAccountSettings()).outage).toBe(true);
+  });
+  it('rend null pour les deux et signale la panne quand le réseau tombe', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => Promise.reject(new TypeError('réseau'))),
     );
-    expect(await loadAccountSettings()).toEqual({ preferences: null, appearance: null });
+    expect(await loadAccountSettings()).toEqual({
+      preferences: null,
+      appearance: null,
+      outage: true,
+    });
   });
 });

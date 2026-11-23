@@ -72,7 +72,8 @@ function Choice<V extends string>({
   legend: string;
   name: string;
   value: V;
-  options: readonly { value: V; label: string }[];
+  /** `lang` : langue du libellé quand elle diffère de celle de la page (WCAG 3.1.2), pour les noms de langue. */
+  options: readonly { value: V; label: string; lang?: string }[];
   onChange: (next: V) => void;
 }) {
   return (
@@ -87,7 +88,7 @@ function Choice<V extends string>({
             checked={value === o.value}
             onChange={() => onChange(o.value)}
           />
-          <span>{o.label}</span>
+          <span lang={o.lang}>{o.label}</span>
         </label>
       ))}
     </fieldset>
@@ -97,7 +98,8 @@ function Choice<V extends string>({
 export default function Gallery() {
   const t = useT();
   const { setting, context, overridden, override, clearOverride } = usePreferences();
-  const g = GALLERY_MESSAGES[useLocale()];
+  const locale = useLocale();
+  const g = GALLERY_MESSAGES[locale];
   const values = resolved[context.theme][context.mode][context.density];
   const value = (name: TokenName): string => values[name];
   const themeOptions = Object.keys(t.appearance.themes).filter(isTheme);
@@ -136,15 +138,15 @@ export default function Gallery() {
             legend={t.appearance.language}
             name="gallery-language"
             value={setting.locale}
-            options={LOCALES.map((l) => ({ value: l, label: t.appearance.languages[l] }))}
+            options={LOCALES.map((l) => ({ value: l, label: t.appearance.languages[l], lang: l }))}
             onChange={(locale) => isLocale(locale) && override({ locale })}
           />
         </div>
         <p className="gal__status" role="status">
           {g.applied(
             t.appearance.themes[context.theme],
-            t.appearance.modes[context.mode],
-            t.appearance.densities[context.density],
+            t.appearance.modes[context.mode].toLocaleLowerCase(locale),
+            t.appearance.densities[context.density].toLocaleLowerCase(locale),
           )}{' '}
           {overridden ? g.overridden : null}
         </p>
@@ -381,8 +383,10 @@ export default function Gallery() {
               data-density={density}
             >
               <div className="gal__table-head">
-                {g.labels.row} : {t.appearance.densities[density]},{' '}
-                {resolved[context.theme][context.mode][density]['--ath-size-row']}
+                {g.labels.row(
+                  t.appearance.densities[density].toLocaleLowerCase(locale),
+                  resolved[context.theme][context.mode][density]['--ath-size-row'],
+                )}
               </div>
               <div className="gal__table-row">
                 <span className="gal__table-id">{SAMPLE_KEY}</span>
@@ -394,20 +398,22 @@ export default function Gallery() {
       </Section>
 
       <Section id="gal-shell" title={g.sections.shell} note={g.notes.shell}>
-        <ul className="gal__list">
-          {SHELL.map((key) => (
-            <li className="gal__bar-row" key={key}>
-              <span
-                className="gal__bar gal__bar--shell"
-                aria-hidden="true"
-                style={{ '--gal-size': cssVar(shell(key)) } as CSSProperties}
-              />
-              <span className="gal__label">{g.shell[key]}</span>
-              <code className="gal__name">{stem(shell(key))}</code>
-              <code className="gal__value">{value(shell(key))}</code>
-            </li>
-          ))}
-        </ul>
+        <div className="gal__scroll" role="group" aria-label={g.shellScroll} tabIndex={0}>
+          <ul className="gal__scale">
+            {SHELL.map((key) => (
+              <li className="gal__scale-row" key={key}>
+                <span className="gal__label">{g.shell[key]}</span>
+                <code className="gal__name">{stem(shell(key))}</code>
+                <code className="gal__value">{value(shell(key))}</code>
+                <span
+                  className="gal__bar gal__bar--shell"
+                  aria-hidden="true"
+                  style={{ '--gal-size': cssVar(shell(key)) } as CSSProperties}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
       </Section>
 
       <Section id="gal-marking" title={g.sections.marking} note={g.notes.marking}>

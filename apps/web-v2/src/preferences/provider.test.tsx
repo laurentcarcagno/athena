@@ -169,6 +169,50 @@ describe('PreferencesProvider', () => {
       mode: 'light',
       density: 'normal',
     });
+    // un refus est une réponse : le réglage qui en résulte est gardé pour le prochain démarrage
+    expect(stored()).toMatchObject({
+      family: 'encre-contraste',
+      mode: 'system',
+      density: 'normal',
+    });
+  });
+
+  describe('panne des préférences : le réglage gardé reste appliqué et n’est pas réécrit', () => {
+    const KEPT = { family: 'encre-contraste', mode: 'dark', density: 'compact', locale: 'en' };
+    const outages: [string, Account][] = [
+      ['une erreur 500', { preferences: json(500, { error: 'server' }) }],
+      ['une erreur 503 de l’apparence', { appearance: json(503, { error: 'server' }) }],
+    ];
+
+    it.each(outages)('après %s', async (_, account) => {
+      stubSystem(false);
+      stubApi(account);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(KEPT));
+      mount();
+      await waitFor(() => expect(screen.getByTestId('account').textContent).toBe('ready'));
+      expect(readContext(root)).toEqual({
+        theme: 'encre-contraste',
+        mode: 'dark',
+        density: 'compact',
+      });
+      expect(root.getAttribute('lang')).toBe('en');
+      expect(stored()).toEqual(KEPT);
+    });
+
+    it('après une coupure du réseau, sans réglage gardé : les valeurs par défaut, rien d’écrit', async () => {
+      stubSystem(false);
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string) => {
+          if (url === '/auth/session') return json(200, { authenticated: true, csrf: 'x' });
+          throw new TypeError('réseau');
+        }),
+      );
+      mount();
+      await waitFor(() => expect(screen.getByTestId('account').textContent).toBe('ready'));
+      expect(readContext(root)).toEqual({ theme: 'encre', mode: 'light', density: 'normal' });
+      expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    });
   });
 
   it('laisse un thème de la v1 de l’organisation sur encre', async () => {

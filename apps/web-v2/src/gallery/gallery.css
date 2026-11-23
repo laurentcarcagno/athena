@@ -232,10 +232,6 @@
   gap: var(--ath-gap-xl);
 }
 
-.gal__bar-row:has(.gal__label) {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
-}
-
 .gal__bar {
   display: block;
   inline-size: min(var(--gal-size), 100%);
@@ -244,7 +240,31 @@
   border-radius: var(--ath-radius-xs);
 }
 
+/* Dimensions de la coque : les barres sont à l'échelle, jamais coupées à la colonne. La zone défile quand elle dépasse la page. */
+.gal__scroll {
+  overflow-x: auto;
+}
+
+.gal__scale {
+  display: grid;
+  gap: var(--ath-gap-2xl);
+  inline-size: max-content;
+  min-inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gal__scale-row {
+  display: grid;
+  grid-template-columns: minmax(var(--gal-cell), 3fr) minmax(var(--gal-cell), 2fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--ath-gap-sm) var(--ath-gap-xl);
+}
+
 .gal__bar--shell {
+  grid-column: 1 / -1;
+  inline-size: var(--gal-size);
   background: var(--ath-color-bg-strong);
 }
 

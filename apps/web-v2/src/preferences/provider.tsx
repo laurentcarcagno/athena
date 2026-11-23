@@ -84,16 +84,18 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     };
   }, [ready]);
 
-  // Le compte a répondu : ses valeurs l'emportent, même si une des deux réponses manque. Avant, le dernier réglage connu.
+  // Le compte a répondu : ses valeurs l'emportent, même si l'une des deux réponses est un refus du rôle. En panne (5xx, réseau), il
+  // n'a rien dit : on garde le dernier réglage connu, comme avant la réponse, et on ne le réécrit pas.
+  const answered = loaded !== null && !loaded.outage;
   const personal = useMemo(
     () =>
       resolveSetting({
-        preferences: loaded?.preferences ?? null,
-        appearance: loaded?.appearance ?? null,
-        stored: loaded ? null : stored,
+        preferences: answered ? loaded.preferences : null,
+        appearance: answered ? loaded.appearance : null,
+        stored: answered ? null : stored,
         languages: browserLanguages(),
       }),
-    [loaded, stored],
+    [answered, loaded, stored],
   );
   const setting = useMemo<Setting>(() => ({ ...personal, ...patch }), [personal, patch]);
   const context = useMemo(() => contextOf(setting, systemDark), [setting, systemDark]);
@@ -106,8 +108,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   // Dernier réglage connu : seulement celui de la personne, jamais une surcharge de page.
   useEffect(() => {
-    if (loaded) writeStored(personal);
-  }, [loaded, personal]);
+    if (answered) writeStored(personal);
+  }, [answered, personal]);
 
   const override = useCallback(
     (next: Partial<Setting>) => setPatch((p) => ({ ...p, ...next })),

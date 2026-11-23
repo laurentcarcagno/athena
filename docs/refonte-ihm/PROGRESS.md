@@ -14,6 +14,20 @@ Gabarit d'entrée :
 
 ---
 
+## L08, correction : revue L08
+- Fait :
+  - **bloquant** : une panne des préférences ne réécrit plus le réglage gardé. `loadAccountSettings` distingue le refus du rôle (403 : la valeur vaut `null`, le thème de l'organisation puis les valeurs par défaut s'appliquent, le résultat est gardé) de la panne (5xx, réseau coupé, réponse illisible : `outage`). En panne, `PreferencesProvider` garde le réglage de `localStorage` appliqué (comme avant la réponse) et n'appelle pas `writeStored`. Tests : refus 403 (préférences et apparence) distinct de la panne, 500, 502, 503, forme inattendue, réseau coupé ; « panne des préférences : le réglage gardé reste appliqué et n'est pas réécrit » (500, 503 de l'apparence, réseau coupé sans réglage gardé : défauts, rien d'écrit) ; le test du refus vérifie aussi l'écriture. Mutation (la panne traitée comme une réponse) : 3 échecs ;
+  - `lang` sur chaque nom de langue (WCAG 3.1.2) : l'option de `Choice` porte un `lang` facultatif, que le Profil reprendra pour son sélecteur de langue ; test, mutation contrôlée ;
+  - galerie : le « : » du JSX passe par le dictionnaire (`labels.row(densité, hauteur)`), le réglage appliqué et la ligne de tableau écrivent mode et densité en casse de phrase (« Appliqué : Encre, sombre, densité normale. »), clés `rowNormal` et `rowCompact` supprimées ;
+  - « Dimensions de la coque » : barres à l'échelle (`inline-size` = le jeton, plus de `min(…, 100%)`), zone qui défile horizontalement (`role="group"` nommé, focalisable au clavier), note de section mise à jour ; recapturées et relues : tiroir (480), palette (640) et tiroir maximal (720) se distinguent ; test sur le CSS.
+- Écarts au plan : aucun.
+- Décisions : D-15 complétée (refus et panne, `lang`).
+- Points à vérifier :
+  - « 3 thèmes » = clair, sombre et contraste élevé, couverts par `encre` et `encre-contraste` en deux modes (réponse de l'utilisateur à Q5) : ce n'est plus un écart à confirmer ;
+  - cibles de 44 px des cases et boutons radio : reportées en L10 (composants) ;
+  - une panne de l'apparence seule (préférences lues) garde aussi le réglage gardé : tant que l'une des deux réponses manque, rien n'est réécrit.
+- Tests de l'ancienne suite e2e remplacés : aucun.
+
 ## L08 : Application `apps/web-v2`
 - Fait :
   - **application** : Vite 6.4.5, React 18.3.1, react-router-dom 7.18.5, `@athena/web-core`. `base` `/v2/` (`ATHENA_BASE`), `basename` du routeur tiré de `BASE_URL`, proxy `/auth` `/v1` `/healthz` vers `ATHENA_API`, `assetsInlineLimit: 0` (CSP), polices locales (`@athena/tokens-v2/fonts.css`), `tsconfig` qui inclut `vite.config.ts` et `vitest.config.ts`, entrées de `test` dans `turbo.json` (`docs/ui-v2/*.md`, `openapi.json`, realm Keycloak) ;
@@ -25,7 +39,7 @@ Gabarit d'entrée :
   - tests ajoutés : `guard`, `router`, `SessionGate` (7, dont anonyme, panne, 429 et galerie sans session), `base.css`, `contract` (+2), `features` (8 au lieu de 5) ; D-15 dans `decisions.md` ; `README.md` du paquet ;
   - `turbo run build lint typecheck test` sur `@athena/tokens-v2`, `@athena/web-core` et `@athena/web-v2` : 12 tâches sur 12 vertes (web-v2 : 113 tests, web-core : 129). Mutations contrôlées, chacune fait échouer un test : import `@athena/ui` dans `Start.tsx`, redirection anonyme sans l'adresse de retour, bloc `pointer: coarse` retiré, densité par défaut de `theme-boot.js`, mot interdit dans `fr.ts`, texte en dur dans `Start.tsx`, `useFeature` actif pendant le chargement, `Ctrl+K` non déclaré, touche `Échap` citée, rôle du profil Finance changé, touche du système retirée.
 - Écarts au plan :
-  - « 3 thèmes » (critère de la galerie) : C10 et Q5 n'en fixent que deux familles, `encre` et `encre-contraste`, chacune en clair et sombre. La galerie et les captures couvrent ces deux familles dans les deux modes (4 contextes) ; un troisième thème n'est prévu par aucun lot. À confirmer par l'utilisateur ;
+  - « 3 thèmes » (critère de la galerie) : clair, sombre et contraste élevé, soit `encre` et `encre-contraste` en deux modes (réponse de l'utilisateur à Q5) ; la galerie et les captures couvrent ces 4 contextes ;
   - `comfortable` lu comme `normal` (C10) ; vocabulaire et galerie : les textes de la galerie sont hors du dictionnaire de production (`gallery/messages.ts`) ;
   - Vitest ne reprend pas la `base` de Vite : `src/test-setup.ts` pose `BASE_URL` à `/v2/`.
 - Décisions : D-15.
@@ -45,6 +59,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour L10 (revue L08) : appliquer explicitement les cibles de 44 px (`pointer: coarse`) aux cases, radios et options ; la galerie sert de référence.
 - Pour L09 (revue correction L07) : mesurer en e2e le délai de `resync` après reconnexion sur flux calme (25 à 28 s) ; si gênant, confirmation côté client après un court délai sans `error`, ou battement à l'ouverture côté API (`besoins-api.md`).
 - ~~Pour L08 (revue L07)~~ traité en L08 : `apps/web-v2/turbo.json` — déclarer en entrées de `test` les fichiers lus par `contract.test.ts` et `inventory.test.ts` (`docs/ui-v2/*.md`, `docs/api/openapi.json`) ; décider si `useFeature` masque l'entrée pendant le chargement (règle 7 du plan) et le noter dans `decisions.md` ; garde d'import propre à `apps/web-v2`.
 - Pour L10 (revue L07) : garde d'import propre à `packages/ui-v2`.

@@ -11,6 +11,7 @@ export const fr = {
   intro:
     'Chaque aperçu lit des jetons sémantiques ou de composant, jamais une valeur écrite à la main. Cette page n’existe qu’en développement.',
   controls: 'Contexte affiché',
+  shellScroll: 'Dimensions de la coque à l’échelle, défilement horizontal',
   applied: (theme: string, mode: string, density: string) =>
     `Appliqué : ${theme}, ${mode}, densité ${density}.`,
   reset: 'Reprendre mes préférences',
@@ -39,7 +40,8 @@ export const fr = {
     scale: 'Grille de 4 px avec ses demi-pas, sept rayons, deux élévations, trois durées.',
     densities:
       'Deux densités sur les mêmes jetons : la hauteur de ligne et le texte de cellule changent, rien d’autre.',
-    shell: 'Les dimensions de la coque, lues dans les jetons.',
+    shell:
+      'Les dimensions de la coque, lues dans les jetons. Les barres sont à l’échelle : la liste défile horizontalement quand elle dépasse la page.',
     marking: 'Les bandeaux sont fixes, en haut et en bas, et ne se masquent pas.',
     focus:
       'L’anneau de focus a le même tracé partout. Sur écran tactile, les contrôles natifs atteignent la cible minimale.',
@@ -53,9 +55,7 @@ export const fr = {
     markingBody: 'Contenu de l’application, identique à l’instance principale.',
     focusAction: 'Action au clavier',
     touchAction: 'Cible tactile',
-    row: 'Ligne de tableau',
-    rowNormal: 'Normale',
-    rowCompact: 'Compacte',
+    row: (density: string, height: string) => `Ligne de tableau : ${density}, ${height}`,
     dataSeries: (n: number) => `Série ${n}`,
     dataNeutral: 'Neutre',
     stateSolid: 'Plein',
@@ -155,6 +155,7 @@ export const en: GalleryMessages = {
   intro:
     'Every preview reads semantic or component tokens, never a hand-written value. This page only exists in development.',
   controls: 'Displayed context',
+  shellScroll: 'Shell dimensions to scale, horizontal scroll',
   applied: (theme: string, mode: string, density: string) =>
     `Applied: ${theme}, ${mode}, ${density} density.`,
   reset: 'Use my preferences',
@@ -182,7 +183,8 @@ export const en: GalleryMessages = {
     typography: 'Inter for text, JetBrains Mono for identifiers and values.',
     scale: '4 px grid with its half steps, seven radii, two elevations, three durations.',
     densities: 'Two densities on the same tokens: row height and cell text change, nothing else.',
-    shell: 'The shell dimensions, read from the tokens.',
+    shell:
+      'The shell dimensions, read from the tokens. Bars are drawn to scale: the list scrolls horizontally when it is wider than the page.',
     marking: 'Banners are fixed, at the top and at the bottom, and cannot be hidden.',
     focus:
       'The focus ring has the same outline everywhere. On touch screens, native controls reach the minimum target size.',
@@ -196,9 +198,7 @@ export const en: GalleryMessages = {
     markingBody: 'Application content, identical to the main instance.',
     focusAction: 'Keyboard action',
     touchAction: 'Touch target',
-    row: 'Table row',
-    rowNormal: 'Normal',
-    rowCompact: 'Compact',
+    row: (density: string, height: string) => `Table row: ${density}, ${height}`,
     dataSeries: (n: number) => `Series ${n}`,
     dataNeutral: 'Neutral',
     stateSolid: 'Solid',

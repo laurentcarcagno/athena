@@ -1,4 +1,4 @@
-import { api } from '@athena/web-core';
+import { ApiError, api } from '@athena/web-core';
 import {
   isLocale,
   isModeSetting,
@@ -10,6 +10,8 @@ import {
 export interface AccountSettings {
   preferences: AccountPreferences | null;
   appearance: OrganizationAppearance | null;
+  /** Vrai si l'une des deux lectures a échoué par une panne (pas un refus du rôle) : le compte n'a pas répondu. */
+  outage: boolean;
 }
 
 const orNull = <T>(value: unknown, test: (v: unknown) => v is T): T | null =>
@@ -46,16 +48,33 @@ export function readAppearance(raw: unknown): OrganizationAppearance | null {
 }
 
 /**
- * Charge les deux réponses, chacune pour son compte : un rôle qui n'a pas le droit de lire les préférences (finance seul, B-04)
- * reçoit un 403 sans que l'apparence de l'organisation soit perdue. Une 401 a déjà été traitée par la session.
+ * Charge les deux réponses, chacune pour son compte. Deux issues sont distinguées :
+ *  - un **refus** (403 : le rôle n'a pas le droit de lire les préférences, finance seul, B-04) est une réponse : la valeur vaut `null`
+ *    et l'autre réponse reste utilisable (thème de l'organisation, puis valeurs par défaut) ;
+ *  - une **panne** (5xx, réseau coupé, réponse illisible) ne dit rien du compte : `outage` est vrai et l'appelant garde le dernier
+ *    réglage connu sans le réécrire. Une 401 a déjà été traitée par la session.
  */
 export async function loadAccountSettings(): Promise<AccountSettings> {
   const [preferences, appearance] = await Promise.allSettled([
     api<unknown>('GET', '/v1/me/preferences'),
     api<unknown>('GET', '/v1/appearance'),
   ]);
+  const read = <T>(
+    result: PromiseSettledResult<unknown>,
+    parse: (raw: unknown) => T | null,
+  ): { value: T | null; outage: boolean } => {
+    if (result.status === 'rejected') return { value: null, outage: !isRefusal(result.reason) };
+    const value = parse(result.value);
+    return { value, outage: value === null };
+  };
+  const prefs = read(preferences, readPreferences);
+  const look = read(appearance, readAppearance);
   return {
-    preferences: preferences.status === 'fulfilled' ? readPreferences(preferences.value) : null,
-    appearance: appearance.status === 'fulfilled' ? readAppearance(appearance.value) : null,
+    preferences: prefs.value,
+    appearance: look.value,
+    outage: prefs.outage || look.outage,
   };
 }
+
+/** Refus du rôle : le serveur a répondu 403, ce n'est pas une panne. */
+const isRefusal = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
