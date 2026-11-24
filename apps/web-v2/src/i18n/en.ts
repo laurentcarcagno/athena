@@ -17,7 +17,7 @@ export const en: Dictionary = {
   shell: {
     skip: 'Skip to content',
     openMenu: 'Open the menu',
-    menu: 'Main navigation',
+    menu: 'Menu',
     drawer: 'Detail',
     toasts: 'Notifications',
     closeToast: 'Close',
@@ -27,6 +27,7 @@ export const en: Dictionary = {
       collapse: 'Collapse the menu',
       expand: 'Expand the menu',
       tagline: (name: string, role: string) => `${name} · ${role}`,
+      brand: (name: string, destination: string) => `${name}: ${destination}`,
       entries: {
         work: 'My work',
         inbox: 'Inbox',
@@ -94,6 +95,11 @@ export const en: Dictionary = {
       body: 'This screen arrives in a later batch of the new interface. Your theme, density and language are already applied.',
       openCurrent: 'Open in the current interface',
       loading: 'Checking your access',
+    },
+    projectNotFound: {
+      title: 'Project not found',
+      body: (key: string) =>
+        `No project has the key ${key}, or your account cannot access it. Check the address, or open My work.`,
     },
     notFound: {
       body: 'This address does not lead to any Athena screen. Check it, or go back to your work.',

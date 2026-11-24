@@ -3,11 +3,19 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { setFeatures } from '@athena/web-core';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { App } from '../App';
 import { fr } from '../i18n/fr';
 import { COLLAPSE_KEY } from './collapse';
+import { DELIVERED_SCREENS, type ScreenId } from './routes';
 import { notify } from './toasts';
+
+/** Livre un écran le temps d'un test : `DELIVERED_SCREENS` est un `Set` ordinaire, l'API le déclare en lecture seule. */
+const deliver = (...screens: ScreenId[]) => {
+  const set = DELIVERED_SCREENS as Set<ScreenId>;
+  screens.forEach((s) => set.add(s));
+  return () => screens.forEach((s) => set.delete(s));
+};
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -162,7 +170,29 @@ describe('coque', () => {
     expect(calls).not.toContain('/v1/me/pins');
   });
 
-  it('une panne des interrupteurs est dite dans le rail, avec « Réessayer » qui relit', async () => {
+  it('sans écran livré, le rail n’attend rien : ni « Chargement du menu » ni panne, même si les interrupteurs échouent', async () => {
+    stubApi({ features: json(500, {}) });
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(within(nav).queryByText(fr.shell.rail.loading)).toBeNull();
+    expect(within(nav).queryByText(fr.shell.rail.loadError)).toBeNull();
+  });
+
+  it('le lien de la marque annonce sa destination, et la couche du rail a un autre nom que le repère', async () => {
+    stubApi();
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    expect(
+      within(nav).getByRole('link', {
+        name: fr.shell.rail.brand('Athena', fr.shell.rail.entries.work),
+      }),
+    ).toBeTruthy();
+    expect(fr.shell.menu).not.toBe(fr.shell.rail.label);
+  });
+
+  it('une panne des interrupteurs est dite dans le rail (un écran de module livré), avec « Réessayer » qui relit', async () => {
+    onTestFinished(deliver('finances'));
     const { calls } = stubApi({ features: json(500, {}) });
     const user = userEvent.setup();
     render(<App />);
@@ -257,7 +287,7 @@ describe('routes : squelettes, redirections, accès', () => {
   );
 
   it('une valeur de :vue inconnue mène au tableau, requête conservée (D-04)', async () => {
-    open('/p/SAT1/t/SRS/matrice?filtre=a');
+    open('/p/SAT1/t/SRS/zzz?filtre=a');
     stubApi();
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
@@ -265,13 +295,16 @@ describe('routes : squelettes, redirections, accès', () => {
     expect(window.location.search).toBe('?filtre=a');
   });
 
-  it('les valeurs de :vue connues restent telles quelles', async () => {
-    open('/p/SAT1/t/SRS/arbre');
-    stubApi();
-    render(<App />);
-    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
-    expect(window.location.pathname).toBe('/v2/p/SAT1/t/SRS/arbre');
-  });
+  it.each(['tableau', 'board', 'arbre', 'matrice', 'document', 'timeline', 'calendrier'])(
+    'la valeur de :vue %s reste telle quelle (la v1 acceptait aussi matrice)',
+    async (vue) => {
+      open(`/p/SAT1/t/SRS/${vue}`);
+      stubApi();
+      render(<App />);
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
+      expect(window.location.pathname).toBe(`/v2/p/SAT1/t/SRS/${vue}`);
+    },
+  );
 
   it('un rôle qui n’ouvre pas la route voit « Adresse refusée » avec qui peut agir, jamais une redirection', async () => {
     open('/admin');
@@ -329,6 +362,55 @@ describe('routes : squelettes, redirections, accès', () => {
     });
   });
 
+  it('un projet inconnu (404) est « Projet introuvable », page et rail, sans « Réessayer »', async () => {
+    onTestFinished(deliver('overview'));
+    open('/p/NOPE/backlog');
+    stubApi({ modules: json(404, { message: 'Projet introuvable' }) });
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.projectNotFound.title });
+    expect(screen.getByText(fr.shell.projectNotFound.body('NOPE'))).toBeTruthy();
+    expect(screen.queryByText(fr.shell.rail.loadError)).toBeNull();
+    expect(screen.queryByRole('button', { name: fr.shell.rail.retry })).toBeNull();
+  });
+
+  it('un rapport : le rôle et le module du rapport sont gardés, un rapport inconnu est introuvable', async () => {
+    open('/p/SAT1/rapports/risques');
+    stubApi({ roles: ['athena-team-member'] });
+    const first = render(<App />);
+    await screen.findByRole('heading', { level: 2, name: fr.shell.refused.title });
+    first.unmount();
+
+    open('/p/SAT1/rapports/finances');
+    stubApi({ features: { 'ppm.finance': false } });
+    const second = render(<App />);
+    await screen.findByRole('heading', {
+      level: 2,
+      name: fr.shell.refused.moduleTitle('Finances'),
+    });
+    second.unmount();
+
+    open('/p/SAT1/rapports/inconnu');
+    stubApi();
+    const third = render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.notFound });
+    third.unmount();
+
+    open('/p/SAT1/rapports/avancement');
+    stubApi();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.reports });
+  });
+
+  it('un rapport d’un module de projet inactif est dit avec le module du projet', async () => {
+    open('/p/SAT1/rapports/tracabilite');
+    stubApi({ modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
+    render(<App />);
+    await screen.findByRole('heading', {
+      level: 2,
+      name: fr.shell.refused.moduleTitle('Traçabilité'),
+    });
+  });
+
   it('un module de projet inactif est dit avec qui peut l’activer', async () => {
     open('/p/SAT1/documents');
     stubApi({ modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
@@ -362,12 +444,17 @@ describe('galerie de la coque (développement)', () => {
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
     const names = within(nav)
       .getAllByRole('link')
-      .map((l) => l.textContent?.replace(/\d+.*$/, '').trim());
-    expect(names).toContain('Mon travail');
-    expect(names).toContain('Logiciel de vol');
+      .map((l) => l.textContent ?? '');
+    expect(names.some((n) => n.startsWith('Mon travail'))).toBe(true);
+    // un projet favori : sa clé en police à chasse fixe, puis son nom
+    expect(names).toContain('SAT1Logiciel de vol');
+    expect(nav.querySelectorAll('.ath-rail__key').length).toBeGreaterThan(2);
     expect(names).toContain('Matrice SRS × tests');
     expect(names).toContain('Exigences logicielles');
     expect(names.at(-1)).toBe('Administration');
+    expect(
+      within(nav).getByRole('link', { name: 'Matrice SRS × tests' }).getAttribute('href'),
+    ).toMatch(/\/p\/SAT1\/t\/SRS\/tableau\?filtre=v1$/);
     const current = within(nav)
       .getAllByRole('link')
       .filter((l) => l.getAttribute('aria-current') === 'page');

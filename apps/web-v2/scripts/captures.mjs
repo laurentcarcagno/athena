@@ -9,7 +9,7 @@
  *
  * Usage : node scripts/captures.mjs [--lot L08] [--themes encre,encre-contraste] [--modes light,dark] [--widths 1440,390]
  *                                   [--density normal] [--lang fr] [--path /_galerie] [--out dossier]
- *                                   [--selector '#gal-components'] [--name composants]
+ *                                   [--selector '#gal-components'] [--name composants] [--click 'Ouvrir le menu']
  * Avec `--selector`, la capture est celle de l'élément (et non de la page entière) ; `--name` préfixe le fichier (défaut `galerie`).
  * Navigateur : Chromium de Playwright, sinon le plus récent installé ; CHROMIUM_PATH impose un exécutable.
  */
@@ -39,6 +39,7 @@ function options(argv) {
     lang: 'fr',
     path: '/_galerie',
     selector: '',
+    click: '',
     name: 'galerie',
     out: '',
   };
@@ -149,6 +150,11 @@ async function main() {
           );
           await page.goto(`${origin}${base}${o.path}`, { waitUntil: 'load' });
           await page.waitForSelector('h1');
+          // `--click` : le nom d'un bouton à presser avant la capture (le rail en superposition s'ouvre par « Ouvrir le menu »).
+          if (o.click) {
+            await page.getByRole('button', { name: o.click, exact: true }).click();
+            await page.waitForTimeout(400);
+          }
           await page.evaluate(() => document.fonts.ready);
           const applied = await page.evaluate(() => ({
             theme: document.documentElement.dataset.theme,

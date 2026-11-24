@@ -101,7 +101,9 @@ const PIN_ICON: Record<PinKind, IconName> = {
 
 /**
  * Où mène un favori, et quel écran l'ouvre. `ref` d'un projet est sa clé, celle d'un tracker sa clé, celle d'un ticket sa clé ; celle d'une vue
- * est `tracker/vue` (à défaut, le tracker). Une valeur de vue inconnue mène à `tableau` (D-04).
+ * est `TRACKER:identifiantDeVue` (l'API le stocke ainsi). Une vue s'ouvre dans le tableau de son tracker, son identifiant dans le
+ * paramètre de requête `filtre` du contrat (`urls.md`) : la v1 l'écrivait `?v=` (`regles-metier-extraites.md`). Sans `:`, la
+ * valeur est prise pour un tracker.
  */
 export function pinTarget(pin: Pin): { href: string; screen: ScreenId } {
   const base = `/p/${encodeURIComponent(pin.project)}`;
@@ -111,9 +113,10 @@ export function pinTarget(pin: Pin): { href: string; screen: ScreenId } {
     case 'tracker':
       return { href: `${base}/t/${encodeURIComponent(pin.ref)}/tableau`, screen: 'trackerViews' };
     case 'view': {
-      const [tracker = pin.ref, view = 'tableau'] = pin.ref.split('/');
+      const [tracker = '', ...rest] = pin.ref.split(':');
+      const view = rest.join(':');
       return {
-        href: `${base}/t/${encodeURIComponent(tracker)}/${encodeURIComponent(view)}`,
+        href: `${base}/t/${encodeURIComponent(tracker)}/tableau${view ? `?filtre=${encodeURIComponent(view)}` : ''}`,
         screen: 'trackerViews',
       };
     }
@@ -143,7 +146,7 @@ export const REPORTS: readonly Report[] = [
   { id: 'finances', roles: ['admin', 'pm', 'pmo', 'director', 'finance'], module: 'ppm.finance' },
 ];
 
-const isOrgModule = (module: string): module is OrgModule => module.startsWith('ppm.');
+export const isOrgModule = (module: string): module is OrgModule => module.startsWith('ppm.');
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Rail du projet
@@ -304,7 +307,14 @@ export function globalRail(input: RailInput): {
       const { href, screen } = pinTarget(pin);
       if (!input.isDelivered(screen)) continue;
       // Un favori n'est jamais « la page courante » : l'entrée du rail du projet ou du tracker l'est déjà, et une seule page porte `aria-current`.
-      entries.push(link(`${id}-${pin.id}`, pin.label, href, PIN_ICON[pin.kind], false));
+      // Un projet et un ticket sont connus par leur clé, écrite en police à chasse fixe devant leur nom (planche MonTravail).
+      const identifier =
+        pin.kind === 'project' ? pin.project : pin.kind === 'item' ? pin.ref : undefined;
+      entries.push(
+        link(`${id}-${pin.id}`, pin.label, href, PIN_ICON[pin.kind], false, {
+          ...(identifier ? { identifier } : {}),
+        }),
+      );
     }
     if (entries.length > 0) sections.push({ id, label, entries });
   }
@@ -396,6 +406,18 @@ export function projectRail(input: RailInput): RailSectionSpec[] {
   }
   return sections;
 }
+
+/**
+ * Le rail a-t-il besoin des interrupteurs de l'organisation, ou des modules du projet, pour montrer une entrée ? Tant qu'aucun écran
+ * qui en dépend n'est livré, non : la coque ne montre alors ni « Chargement du menu » ni panne de lecture pour un rail qui ne peut rien
+ * contenir de plus.
+ */
+export const railNeedsFeatures = (isDelivered: (screen: ScreenId) => boolean): boolean =>
+  GLOBAL_ENTRIES.some((e) => routeOf(e.path).module && isDelivered(e.screen)) ||
+  isDelivered('reports');
+
+export const railNeedsProject = (isDelivered: (screen: ScreenId) => boolean): boolean =>
+  PROJECT_ENTRIES.some((e) => isDelivered(e.screen)) || isDelivered('trackerViews');
 
 /** Le rail complet : groupes globaux, groupes du projet courant, puis le pied. Le projet vient après les favoris, comme dans la planche Main. */
 export function buildRail(input: RailInput): {

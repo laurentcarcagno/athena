@@ -10,6 +10,8 @@ import {
   moduleResolver,
   pinTarget,
   projectRail,
+  railNeedsFeatures,
+  railNeedsProject,
   type Pin,
   type ProjectData,
   type RailInput,
@@ -202,8 +204,13 @@ describe('favoris et récents', () => {
       href: '/p/SAT1/t/SRS/tableau',
       screen: 'trackerViews',
     });
-    expect(pinTarget(pin('view', 'SRS/arbre'))).toEqual({
-      href: '/p/SAT1/t/SRS/arbre',
+    // L'API stocke `TRACKER:identifiantDeVue` ; l'identifiant va dans `filtre` (urls.md).
+    expect(pinTarget(pin('view', 'BUG:v1'))).toEqual({
+      href: '/p/SAT1/t/BUG/tableau?filtre=v1',
+      screen: 'trackerViews',
+    });
+    expect(pinTarget(pin('view', 'BUG:a:b'))).toEqual({
+      href: '/p/SAT1/t/BUG/tableau?filtre=a%3Ab',
       screen: 'trackerViews',
     });
     expect(pinTarget(pin('view', 'SRS'))).toEqual({
@@ -227,6 +234,32 @@ describe('favoris et récents', () => {
     );
     expect(sections.map((s) => s.label ?? s.id)).toEqual(['global', 'Favoris', 'Récents']);
     expect(links([sections[1]!])).toEqual(['Logiciel de vol']);
+  });
+
+  it('un projet et un ticket portent leur clé en identifiant, un tracker et une vue non', () => {
+    const { sections } = globalRail(
+      input({
+        pins: {
+          favorites: [
+            pin('project', 'SAT1', 'Logiciel de vol'),
+            pin('view', 'BUG:v1', 'Mes ouverts'),
+          ],
+          recents: [
+            pin('item', 'SAT1-REQ-0042', 'Délai de reprise'),
+            pin('tracker', 'SRS', 'Exigences'),
+          ],
+        },
+      }),
+    );
+    expect(entryNamed(sections, 'Logiciel de vol')).toMatchObject({ identifier: 'SAT1' });
+    expect(entryNamed(sections, 'Délai de reprise')).toMatchObject({
+      identifier: 'SAT1-REQ-0042',
+    });
+    expect(entryNamed(sections, 'Mes ouverts')).not.toHaveProperty('identifier');
+    expect(entryNamed(sections, 'Exigences')).not.toHaveProperty('identifier');
+    expect(entryNamed(sections, 'Mes ouverts')).toMatchObject({
+      href: '/p/SAT1/t/BUG/tableau?filtre=v1',
+    });
   });
 
   it('un favori dont l’écran n’est pas livré n’est pas montré, un groupe vide non plus', () => {
@@ -399,6 +432,20 @@ describe('modules d’organisation', () => {
     expect(moduleResolver({ status: 'error' }, rolesOf(['athena-finance']))('ppm.finance')).toBe(
       true,
     );
+  });
+});
+
+describe('ce dont le rail dépend', () => {
+  it('sans écran livré, ni interrupteurs ni projet à attendre', () => {
+    expect(railNeedsFeatures(() => false)).toBe(false);
+    expect(railNeedsProject(() => false)).toBe(false);
+  });
+  it('un écran de module livré demande les interrupteurs, un écran de projet les modules du projet', () => {
+    expect(railNeedsFeatures((s) => s === 'finances')).toBe(true);
+    expect(railNeedsFeatures((s) => s === 'work')).toBe(false);
+    expect(railNeedsProject((s) => s === 'backlog')).toBe(true);
+    expect(railNeedsProject((s) => s === 'trackerViews')).toBe(true);
+    expect(railNeedsProject((s) => s === 'work')).toBe(false);
   });
 });
 

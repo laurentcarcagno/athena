@@ -8,7 +8,12 @@ import type { ProjectModule } from './routes';
  * (`ProjectOverview_modules`) et ses trackers (`Core_listTrackers`). Chaque lecture a trois issues, que le rail montre :
  * chargement, prêt, panne (avec « Réessayer »). Un refus du rôle (403) n'est pas une panne : la personne n'a simplement pas ces données.
  */
-export type Loaded<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T };
+export type Loaded<T> =
+  | { status: 'loading' }
+  | { status: 'error' }
+  /** Le serveur ne connaît pas ce projet (404) : ce n'est pas une panne, « Réessayer » n'y changerait rien. */
+  | { status: 'notFound' }
+  | { status: 'ready'; value: T };
 
 const PROJECT_MODULES: readonly ProjectModule[] = [
   'overview',
@@ -25,6 +30,7 @@ const isProjectModule = (value: unknown): value is ProjectModule =>
   typeof value === 'string' && (PROJECT_MODULES as readonly string[]).includes(value);
 
 const isRefusal = (error: unknown): boolean => error instanceof ApiError && error.status === 403;
+const isMissing = (error: unknown): boolean => error instanceof ApiError && error.status === 404;
 
 /** Lit `GET /v1/me/pins` ; une réponse qui n'a pas la forme attendue vaut « aucun favori ». */
 export function readPins(raw: unknown): { favorites: Pin[]; recents: Pin[] } {
@@ -94,7 +100,8 @@ export function usePins(enabled: boolean): { favorites: Pin[]; recents: Pin[] } 
 
 /**
  * Modules et trackers du projet de l'adresse. Chargés quand la clé change ; `reload` relance (bouton « Réessayer » du rail).
- * `project` absent : rien à charger. Une panne ou un refus des modules est une erreur : sans eux le rail du projet ne peut pas
+ * `project` absent : rien à charger. Un 404 des modules dit que le projet n'existe pas (ou que la personne n'y a pas accès) :
+ * « Projet introuvable », pas une panne. Toute autre panne ou un refus des modules est une erreur : sans eux le rail du projet ne peut pas
  * dire quelles entrées montrer. Les trackers sont facultatifs : sans eux, le rail montre ses entrées et pas la liste des trackers.
  */
 export function useProjectData(project: string | undefined): {
@@ -128,8 +135,8 @@ export function useProjectData(project: string | undefined): {
             : { status: 'error' },
         );
       },
-      () => {
-        if (live) setState({ status: 'error' });
+      (error: unknown) => {
+        if (live) setState({ status: isMissing(error) ? 'notFound' : 'error' });
       },
     );
     return () => {

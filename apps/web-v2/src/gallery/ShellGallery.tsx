@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@athena/ui-v2';
+import { primaryRole } from '@athena/web-core';
 import { useT } from '../i18n';
 import type { Pin, ProjectData } from '../shell/rail-model';
 import { ROLES, rolesOf, type Role } from '../shell/roles';
@@ -11,7 +12,7 @@ import { notify } from '../shell/toasts';
  * La coque avec des données d'essai, en développement seulement (`/v2/_coque`) : tout y est « livré », pour voir le rail complet
  * (global, favoris, récents, projet, trackers) comme dans les planches Main et MonTravail. Réglages dans l'adresse :
  * `?role=pm` (admin, pm, pmo, director, manager, qa, finance, team-member), `?ecran=/p/SAT1/board` (page courante du rail),
- * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`. Le thème, le mode, la densité et la langue sont ceux de la personne
+ * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`, `?favoris=0` (sans favoris ni récents : les trackers tiennent à l'écran). Le thème, le mode, la densité et la langue sont ceux de la personne
  * (ou ceux que `review-gallery.mjs` pose avant le chargement).
  */
 
@@ -47,7 +48,7 @@ const PINS: { favorites: Pin[]; recents: Pin[] } = {
       id: 'r2',
       kind: 'view',
       project: 'SAT1',
-      ref: 'SRS/arbre',
+      ref: 'SRS:v1',
       label: 'Matrice SRS × tests',
       favorite: false,
     },
@@ -90,19 +91,19 @@ export default function ShellGallery() {
       pathname: screen,
       orgModule: () => true,
       isDelivered: () => true,
-      pins: PINS,
+      pins: params.get('favoris') === '0' ? { favorites: [], recents: [] } : PINS,
       project: screen.startsWith('/p/') ? PROJECT : null,
       counts: {
         inbox: { value: 5, label: '5 non lus', tone: 'strong' as const },
         work: { value: 12, label: '12 tickets', tone: 'quiet' as const },
       },
     }),
-    [roles, screen],
+    [roles, screen, params],
   );
   return (
     <ShellFrame
       userName="Laurent"
-      roleLabel={role}
+      roleLabel={primaryRole([`athena-${role}`]).label}
       protection={params.get('marquage') ?? ''}
       rail={input}
       collapsed={collapsed}

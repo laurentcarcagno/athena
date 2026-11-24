@@ -15,6 +15,8 @@ import { usePins, useProjectData } from './data';
 import {
   buildRail,
   moduleResolver,
+  railNeedsFeatures,
+  railNeedsProject,
   type ProjectData,
   type RailInput,
   type RailLabels,
@@ -59,7 +61,12 @@ export function ShellFrame({
   const t = useT();
   const labels: RailLabels = t.shell.rail;
   const built = useMemo(() => buildRail({ ...rail, labels }), [rail, labels]);
-  const brand = { name: t.app.name, tagline: t.shell.rail.tagline(userName, roleLabel), href: '/' };
+  const brand = {
+    name: t.app.name,
+    tagline: t.shell.rail.tagline(userName, roleLabel),
+    href: '/',
+    label: t.shell.rail.brand(t.app.name, t.shell.rail.entries.work),
+  };
   return (
     <AppShell
       marking={
@@ -143,10 +150,14 @@ export function Shell() {
     [roles, pathname, orgModule, pins, ready],
   );
 
-  const failed = features.status === 'error' && readable;
-  const projectFailed = projectData.state?.status === 'error';
+  // Chargement et panne ne se montrent que si une entrée en dépend : sans écran livré, le rail n'attend rien.
+  const needsFeatures = railNeedsFeatures(isDeliveredScreen);
+  const needsProject = railNeedsProject(isDeliveredScreen);
+  const failed = needsFeatures && features.status === 'error' && readable;
+  const projectFailed = needsProject && projectData.state?.status === 'error';
   const waiting =
-    (features.status === 'loading' && readable) || projectData.state?.status === 'loading';
+    (needsFeatures && features.status === 'loading' && readable) ||
+    (needsProject && projectData.state?.status === 'loading');
   const status = (
     <>
       {waiting ? <Skeleton label={t.shell.rail.loading} lines={4} /> : null}

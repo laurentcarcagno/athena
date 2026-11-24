@@ -19,7 +19,7 @@ export const fr = {
   shell: {
     skip: 'Aller au contenu',
     openMenu: 'Ouvrir le menu',
-    menu: 'Navigation principale',
+    menu: 'Menu',
     drawer: 'Détail',
     toasts: 'Notifications',
     closeToast: 'Fermer',
@@ -29,6 +29,7 @@ export const fr = {
       collapse: 'Replier le menu',
       expand: 'Déplier le menu',
       tagline: (name: string, role: string) => `${name} · ${role}`,
+      brand: (name: string, destination: string) => `${name} : ${destination}`,
       entries: {
         work: 'Mon travail',
         inbox: 'Boîte de réception',
@@ -96,6 +97,11 @@ export const fr = {
       body: 'Cet écran arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
       openCurrent: 'Ouvrir dans l’interface actuelle',
       loading: 'Vérification des droits',
+    },
+    projectNotFound: {
+      title: 'Projet introuvable',
+      body: (key: string) =>
+        `Aucun projet ne porte la clé ${key}, ou votre compte n’y a pas accès. Vérifiez l’adresse, ou ouvrez Mon travail.`,
     },
     notFound: {
       body: 'Cette adresse ne mène à aucun écran d’Athena. Vérifiez-la, ou revenez à votre travail.',

@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode } from 'react';
 import { Navigate, Route, useLocation, useParams } from 'react-router-dom';
-import { ErrorState, ForbiddenState, Skeleton } from '@athena/ui-v2';
+import { ButtonLink, ErrorState, ForbiddenState, Skeleton } from '@athena/ui-v2';
 import { coreMessages } from '@athena/web-core';
 import { useT } from '../i18n';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
-import { moduleResolver } from './rail-model';
+import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny } from './roles';
 import {
   fill,
@@ -78,63 +78,108 @@ function Checking() {
   );
 }
 
-/** Garde d'une route : rôle, puis module d'organisation, puis module du projet. Les lectures en cours montrent un squelette. */
+function ProjectNotFound() {
+  const t = useT();
+  const { p = '' } = useParams();
+  return (
+    <div className="ath-page">
+      <h1 className="ath-page__title">{t.shell.projectNotFound.title}</h1>
+      <p className="ath-page__lead">{t.shell.projectNotFound.body(p)}</p>
+      <div className="ath-page__actions">
+        <ButtonLink href="/" variant="primary">
+          {t.shell.notFound.back}
+        </ButtonLink>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Garde d'une route : projet connu, rôle, puis module d'organisation, puis module du projet, puis le rapport pour `/p/:p/rapports/:r`
+ * (rôle et module du rapport, `REPORTS`). Les lectures en cours montrent un squelette. Les sections de Paramètres, de Portefeuille
+ * et d'Administration (`:s`) ne sont pas encore filtrées par rôle ni par module de section : leurs lots les livrent avec leur écran.
+ */
 function RouteGate({ route, children }: { route: RouteSpec; children: ReactNode }) {
   const t = useT();
   const shell = useShell();
+  const { r } = useParams();
   const moduleName = (key: OrgModule | ProjectModule) => t.shell.refused.modules[key];
+  const title = <h1 className="ath-page__title">{t.shell.screens[route.screen]}</h1>;
+  const failure = (retry: () => void) => (
+    <div className="ath-page">
+      {title}
+      <ErrorState
+        title={t.shell.rail.loadError}
+        retry={{ label: t.shell.rail.retry, onPress: retry }}
+        headingLevel={2}
+      />
+    </div>
+  );
+
+  const project = shell.project;
+  if (route.path.startsWith('/p/:p') && project?.status === 'notFound') return <ProjectNotFound />;
 
   if (!hasAny(shell.roles, route.roles))
     return (
       <Refused screen={route.screen} title={t.shell.refused.title} message={t.shell.refused.body} />
     );
 
-  if (route.module) {
+  /** Un module d'organisation : lecture en cours, panne ou inactif. `null` : il est actif. */
+  const orgBlock = (module: OrgModule): ReactNode => {
     const state = shell.features;
     if (state.status === 'loading' && shell.readableFeatures) return <Checking />;
-    if (state.status === 'error' && shell.readableFeatures)
-      return (
-        <div className="ath-page">
-          <h1 className="ath-page__title">{t.shell.screens[route.screen]}</h1>
-          <ErrorState
-            title={t.shell.rail.loadError}
-            retry={{ label: t.shell.rail.retry, onPress: shell.reloadFeatures }}
-            headingLevel={2}
-          />
-        </div>
-      );
-    if (!moduleResolver(state, shell.roles)(route.module))
+    if (state.status === 'error' && shell.readableFeatures) return failure(shell.reloadFeatures);
+    if (!moduleResolver(state, shell.roles)(module))
       return (
         <Refused
           screen={route.screen}
-          title={t.shell.refused.moduleTitle(moduleName(route.module))}
+          title={t.shell.refused.moduleTitle(moduleName(module))}
           message={t.shell.refused.moduleBody}
         />
       );
-  }
-
-  if (route.projectModule) {
-    const project = shell.project;
+    return null;
+  };
+  /** Un module du projet de l'adresse. */
+  const projectBlock = (module: ProjectModule): ReactNode => {
     if (!project || project.status === 'loading') return <Checking />;
-    if (project.status === 'error')
-      return (
-        <div className="ath-page">
-          <h1 className="ath-page__title">{t.shell.screens[route.screen]}</h1>
-          <ErrorState
-            title={t.shell.rail.loadError}
-            retry={{ label: t.shell.rail.retry, onPress: shell.reloadProject }}
-            headingLevel={2}
-          />
-        </div>
-      );
-    if (!project.value.modules.has(route.projectModule))
+    if (project.status === 'error') return failure(shell.reloadProject);
+    if (project.status === 'ready' && !project.value.modules.has(module))
       return (
         <Refused
           screen={route.screen}
-          title={t.shell.refused.moduleTitle(moduleName(route.projectModule))}
+          title={t.shell.refused.moduleTitle(moduleName(module))}
           message={t.shell.refused.projectModuleBody}
         />
       );
+    return null;
+  };
+
+  if (route.module) {
+    const blocked = orgBlock(route.module);
+    if (blocked) return <>{blocked}</>;
+  }
+  if (route.projectModule) {
+    const blocked = projectBlock(route.projectModule);
+    if (blocked) return <>{blocked}</>;
+  }
+
+  if (route.screen === 'reports') {
+    const report = REPORTS.find((candidate) => candidate.id === r);
+    if (!report) return <NotFound />;
+    if (!hasAny(shell.roles, report.roles))
+      return (
+        <Refused
+          screen={route.screen}
+          title={t.shell.refused.title}
+          message={t.shell.refused.body}
+        />
+      );
+    if (report.module) {
+      const blocked = isOrgModule(report.module)
+        ? orgBlock(report.module)
+        : projectBlock(report.module);
+      if (blocked) return <>{blocked}</>;
+    }
   }
   return <>{children}</>;
 }

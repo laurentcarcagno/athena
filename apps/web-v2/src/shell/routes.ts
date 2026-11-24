@@ -196,8 +196,20 @@ export const REDIRECTS: readonly { from: string; to: string }[] = [
   { from: '/widgets-test', to: '/' },
 ];
 
-/** Valeurs de `:vue` que la v2 connaît ; toute autre mène à `tableau`, requête conservée (D-04). */
-export const TRACKER_VIEWS = ['tableau', 'board', 'arbre'] as const;
+/**
+ * Valeurs de `:vue` que la v2 connaît : les sept sortes de vue de l'API (`VIEWS`), dont la v1 acceptait `matrice` (sonde de L17 sur la
+ * v1 réelle, D-04). Toute autre valeur mène à `tableau`, requête conservée. Quelles vues un tracker propose dépend de son type : une vue
+ * que son type n'a pas retombe sur `tableau`, ce que décide l'écran des vues du tracker (L29).
+ */
+export const TRACKER_VIEWS = [
+  'tableau',
+  'board',
+  'arbre',
+  'matrice',
+  'document',
+  'timeline',
+  'calendrier',
+] as const;
 
 /**
  * Les écrans livrés : seuls ceux-là ont une entrée visible dans le rail et dans les favoris. Un lot qui livre un écran remplace
