@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { useFocusVisible } from 'react-aria';
 import { cx } from './cx';
 import {
   filterGroups,
@@ -203,8 +204,11 @@ export function CommandPanel({
     () => new Map(filtered.groups.flatMap((group) => group.items.map((item) => [item.id, item]))),
     [filtered],
   );
-  // `Ctrl Entrée` et les flèches : l'anneau de focus suit le clavier ; au pointeur, le fond de la ligne sous le curseur suffit.
-  const [modality, setModality] = useState<Modality>('keyboard');
+  // `Ctrl Entrée` et les flèches : l'anneau de focus suit le clavier ; au pointeur, le fond de la ligne sous le curseur suffit. À
+  // l'ouverture, la modalité est celle du geste qui l'a ouverte (React Aria la suit pour toute la page) : ouverte au clic, la palette
+  // n'a pas d'anneau tant que le clavier n'a pas servi ; ouverte au clavier (`Ctrl K`), la première ligne a le sien.
+  const { isFocusVisible } = useFocusVisible();
+  const [modality, setModality] = useState<Modality>(isFocusVisible ? 'keyboard' : 'pointer');
   const chipId = useId();
   const chip = filtered.mode === 'commands' ? messages.commandsMode : scope;
   const plain = query.trimStart().startsWith('>')

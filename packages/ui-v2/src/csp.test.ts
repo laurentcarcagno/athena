@@ -122,6 +122,8 @@ describe('composants modaux sans blocage de défilement de React Aria', () => {
   });
 });
 
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 describe('cmdk (palette de commandes) et la CSP', () => {
   const require = createRequire(import.meta.url);
   const dist = dirname(require.resolve('cmdk'));
@@ -178,5 +180,28 @@ describe('cmdk (palette de commandes) et la CSP', () => {
     const stub = await import('./radix-dialog-stub');
     for (const name of ['Root', 'Portal', 'Overlay', 'Content'] as const)
       expect(() => stub[name](), name).toThrow(/CommandPalette/);
+  });
+
+  it('le remplaçant exporte exactement les noms que cmdk lit dans le Dialog de Radix (une montée de version qui en lirait un autre échoue ici)', async () => {
+    const read = new Set<string>();
+    for (const file of readdirSync(dist).filter((f) => f.endsWith('.mjs'))) {
+      const code = readFileSync(join(dist, file), 'utf8');
+      // `import * as w from "@radix-ui/react-dialog"` : chaque `w.Nom` du fichier est une pièce lue.
+      for (const m of code.matchAll(
+        /import\s*\*\s*as\s+([\w$]+)\s*from\s*["']@radix-ui\/react-dialog["']/g,
+      ))
+        for (const use of code.matchAll(
+          new RegExp(String.raw`(?<![\w$.])${escapeRegExp(m[1]!)}\.([A-Za-z_$][\w$]*)`, 'g'),
+        ))
+          read.add(use[1]!);
+      // `import { Root } from "@radix-ui/react-dialog"` : les noms importés.
+      for (const m of code.matchAll(
+        /import\s*\{([^}]*)\}\s*from\s*["']@radix-ui\/react-dialog["']/g,
+      ))
+        for (const name of m[1]!.split(',')) read.add(name.trim().split(/\s+as\s+/)[0]!);
+    }
+    expect([...read].sort()).toEqual(['Content', 'Overlay', 'Portal', 'Root']);
+    const stub = await import('./radix-dialog-stub');
+    expect(Object.keys(stub).sort()).toEqual([...read].sort());
   });
 });

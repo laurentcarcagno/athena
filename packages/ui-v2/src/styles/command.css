@@ -134,7 +134,8 @@
   color: var(--ath-command-item-fg-selected);
 }
 
-.ath-command[data-modality='keyboard'] .ath-command__item[data-selected='true'] {
+/* L'anneau suit le focus : sans focus dans la palette (cadre posé dans une page), la ligne choisie n'en a pas. */
+.ath-command:focus-within[data-modality='keyboard'] .ath-command__item[data-selected='true'] {
   outline: var(--ath-focus-width) solid var(--ath-focus-color);
   outline-offset: calc(-1 * var(--ath-focus-width));
 }
@@ -189,6 +190,11 @@
   color: var(--ath-command-key-fg-selected);
 }
 
+/* Sur la ligne choisie, la teinte grise de la puce se confond avec le fond de la ligne : un contour dans la couleur du texte donne sa forme. */
+.ath-command__item[data-selected='true'] .ath-command__type {
+  outline-color: var(--ath-command-item-fg-selected);
+}
+
 /* Le libellé passe à la ligne plutôt que d'être coupé : rien n'est caché au clavier ni au doigt. */
 .ath-command__label {
   flex: 1 1 auto;
@@ -200,6 +206,11 @@
   border-radius: var(--ath-command-mark-radius);
   background: var(--ath-command-mark-bg);
   color: var(--ath-command-mark-fg);
+}
+
+.ath-command__item[data-selected='true'] .ath-command__mark {
+  background: var(--ath-command-mark-bg-selected);
+  color: var(--ath-command-mark-fg-selected);
 }
 
 .ath-command__meta,
@@ -351,6 +362,10 @@
     forced-color-adjust: none;
   }
 
+  .ath-command__item[data-selected='true'] .ath-command__type {
+    outline-color: HighlightText;
+  }
+
   .ath-command__item[data-selected='true'] .ath-command__key,
   .ath-command__item[data-selected='true'] .ath-command__meta,
   .ath-command__item[data-selected='true'] .ath-command__chord,
@@ -359,7 +374,8 @@
     color: inherit;
   }
 
-  .ath-command__mark {
+  .ath-command__mark,
+  .ath-command__item[data-selected='true'] .ath-command__mark {
     background: transparent;
     color: inherit;
     text-decoration: underline;

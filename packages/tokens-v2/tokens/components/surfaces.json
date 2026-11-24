@@ -765,6 +765,15 @@
       "$type": "color",
       "$value": "{color.text.strong}"
     },
+    "mark-bg-selected": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Surlignage sur la ligne choisie : à l’inverse du texte (encre sur le fond de la ligne), car le fond neutre de la ligne et celui du surlignage ordinaire se confondent en clair."
+    },
+    "mark-fg-selected": {
+      "$type": "color",
+      "$value": "{color.bg.surface}"
+    },
     "mark-radius": {
       "$type": "dimension",
       "$value": "{radius.xs}"

@@ -658,6 +658,8 @@
       "for": { "p": ["command.icon-fg", "command.icon-box-fg", "command.icon-box-fg-run"] }
     },
     { "kind": "text", "fg": "command.mark-fg", "on": ["command.mark-bg"] },
+    { "kind": "text", "fg": "command.mark-fg-selected", "on": ["command.mark-bg-selected"] },
+    { "kind": "edge", "fg": "command.mark-bg-selected", "on": ["command.item-bg-selected"] },
     {
       "kind": "edge",
       "fg": "{p}",

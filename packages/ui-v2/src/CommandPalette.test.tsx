@@ -575,6 +575,22 @@ describe('CommandPalette : choix d’une ligne', () => {
   });
 });
 
+describe('CommandPalette : l’anneau à l’ouverture', () => {
+  it('ouverte au clic, la première ligne n’a pas d’anneau ; ouverte au clavier, elle a le sien', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Harness startOpen={false} />);
+    await user.click(screen.getByRole('button', { name: 'Rechercher' }));
+    let root = (await screen.findByRole('dialog')).querySelector('[cmdk-root]')!;
+    expect(root.getAttribute('data-modality')).toBe('pointer');
+    unmount();
+    render(<Harness startOpen={false} />);
+    await user.tab();
+    await user.keyboard('{Enter}');
+    root = (await screen.findByRole('dialog')).querySelector('[cmdk-root]')!;
+    expect(root.getAttribute('data-modality')).toBe('keyboard');
+  });
+});
+
 describe('CommandPanel seul', () => {
   it('se pose dans une page sans fenêtre, et ne prend pas le focus si on le lui demande', () => {
     render(

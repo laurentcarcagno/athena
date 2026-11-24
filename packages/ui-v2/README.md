@@ -34,6 +34,14 @@ import { Button, TextField } from '@athena/ui-v2';
 
 Le paquet est consommé en source (`exports` vers `src/`), sans `dist`. L'application importe la feuille une fois, dans `main.tsx`.
 
+**Palette de commandes : l'alias est à poser par chaque application qui consomme `ui-v2`.** `cmdk` importe le `Dialog` de Radix pour un composant que la palette n'emploie pas. L'application le remplace par `@athena/ui-v2/radix-dialog-stub`, dans sa config Vite (et celle de Vitest, qui hérite de la première) :
+
+```ts
+resolve: { alias: { '@radix-ui/react-dialog': createRequire(import.meta.url).resolve('@athena/ui-v2/radix-dialog-stub') } }
+```
+
+Le module est résolu par l'export du paquet, depuis l'application (une résolution depuis `cmdk` ne verrait pas `@athena/ui-v2` sous pnpm). Sans l'alias, la CSP tient quand même : le `Dialog` et la pile qui crée des balises `<style>` entrent dans le paquet (36 Ko de plus) mais ne s'exécutent que si `Command.Dialog` est monté, ce que `CommandPalette` ne fait jamais. L'alias retire ce code mort et rend l'injection impossible. `apps/web-v2/src/cmdk-bundle.test.ts` le contrôle pour `web-v2`.
+
 ## Commandes
 
 | Commande                            | Effet                                                                           |

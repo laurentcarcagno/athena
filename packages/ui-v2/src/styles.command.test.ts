@@ -47,12 +47,40 @@ describe('palette de commandes : feuille de style', () => {
       'background: var(--ath-command-item-bg-selected)',
     );
     const ring = rule(
-      ".ath-command[data-modality='keyboard'] .ath-command__item[data-selected='true']",
+      ".ath-command:focus-within[data-modality='keyboard'] .ath-command__item[data-selected='true']",
     );
     expect(ring).toMatch(/outline:\s*var\(--ath-focus-width\) solid var\(--ath-focus-color\)/);
     expect(ring).toContain('outline-offset: calc(-1 * var(--ath-focus-width))');
     // Au pointeur, aucun anneau : aucune autre règle n'en trace sur la ligne choisie.
     expect(command.match(/outline:\s*var\(--ath-focus-width\)/g)).toHaveLength(1);
+  });
+
+  it('l’anneau de la ligne choisie suit le focus : sans focus dans la palette, il n’y en a pas', () => {
+    // `data-modality` vaut `keyboard` par défaut : seule la règle conditionnée à `:focus-within` trace l'anneau (cadre de galerie sans
+    // focus, deux palettes dans la page).
+    const ringRules = [
+      ...command.matchAll(/([^{}@]+)\{([^{}]*outline:\s*var\(--ath-focus-width\)[^{}]*)\}/g),
+    ];
+    expect(ringRules).toHaveLength(1);
+    const selector = ringRules[0]![1]!.trim();
+    expect(selector).toContain('.ath-command:focus-within');
+    expect(selector).toContain("[data-modality='keyboard']");
+  });
+
+  it('le surlignage de la ligne choisie a ses propres jetons, à l’inverse du texte, mesurés contre le fond de la ligne', () => {
+    const mark = rule(".ath-command__item[data-selected='true'] .ath-command__mark");
+    expect(mark).toContain('background: var(--ath-command-mark-bg-selected)');
+    expect(mark).toContain('color: var(--ath-command-mark-fg-selected)');
+    // Sans ces jetons, le surlignage (neutral.200) se confondait avec la ligne (neutral.150) en clair.
+    const bg = (name: string) => table[`--ath-command-${name}`];
+    expect(bg('mark-bg-selected')).not.toBe(bg('item-bg-selected'));
+    expect(bg('mark-bg-selected')).not.toBe(bg('mark-bg'));
+  });
+
+  it('la puce de type grise garde sa forme sur la ligne choisie : un contour dans la couleur du texte de la ligne', () => {
+    expect(rule(".ath-command__item[data-selected='true'] .ath-command__type")).toContain(
+      'outline-color: var(--ath-command-item-fg-selected)',
+    );
   });
 
   it('le champ n’est pas encadré par l’anneau de l’application : un seul anneau, sous l’en-tête', () => {
