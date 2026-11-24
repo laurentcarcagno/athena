@@ -115,7 +115,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/p/:p/board/:board` | existante | Board | trackers |
 | `/p/:p/planning` | existante | Planning | planning |
 | `/p/:p/trackers` | existante | Trackers | trackers |
-| `/p/:p/t/:tracker/:vue` | existante | Vues du tracker (`:vue` vaut `tableau`, `board` ou `arbre`) | trackers |
+| `/p/:p/t/:tracker/:vue` | existante | Vues du tracker (`:vue` vaut `tableau`, `board`, `arbre`, `matrice`, `document`, `timeline` ou `calendrier`, les vues du type du tracker) | trackers |
 | `/p/:p/recherche` | existante | Recherche du projet | compte connecté, droits du projet |
 | `/p/:p/documents` | existante | Documents | documents |
 | `/p/:p/documents/:doc` | existante | Documents, page d’un document | documents |

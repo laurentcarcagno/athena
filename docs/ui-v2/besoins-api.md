@@ -61,9 +61,9 @@ Gabarit :
 ## B-07 : module `ppm.capacity` toujours actif
 - Écran concerné : Capacité, Rapports (Charge), Portefeuille (Dépendances), Fiche ticket (onglet Temps), chronomètre de la barre haute, feuille de temps de Mon travail.
 - Besoin : décision de l’utilisateur (D-07) : le module `ppm.capacity` est toujours actif, donc le temps passé est toujours disponible. Aujourd’hui sa valeur par défaut est `false` (`FEATURES` dans `apps/api/src/ppm/feature.service.ts`) et la ligne de l’organisation (`organization_feature`) l’emporte sur ce défaut. Les contrôleurs de `capacity.controller.ts` (capacité et allocations), `dependency.controller.ts` et `worklog.controller.ts` sont sous `@RequiresFeature('ppm.capacity')` : module inactif, leurs routes répondent 404. Il faut donc, en tâche back-end nommée, passer le défaut à `true` et retirer l’interrupteur (ou ignorer une ligne `enabled = false` existante), et le retirer de la liste de `Feature_set`.
-- Contournement dans la v2 : la v2 ne conditionne rien à `ppm.capacity` et n’affiche pas son interrupteur dans Administration, Modules. Tant que B-07 n’est pas traité, un administrateur doit activer le module à la main (`Feature_set`), faute de quoi le temps passé répond 404.
+- Contournement dans la v2 : la v2 ne conditionne rien à `ppm.capacity` et n’affiche pas son interrupteur dans Administration, Modules. Plus nécessaire depuis le commit dc9b161 : le module est toujours actif côté API, aucune activation manuelle n’est requise (une ligne `enabled = false` est ignorée).
 - Lot qui le découvre : L04 (décision de l’utilisateur).
-- Statut : traité (commit dc9b161)
+- Statut : fait
 
 ## B-08 : battement immédiat à l'ouverture du flux de notifications
 - Écran concerné : Barre haute (cloche, état hors ligne), Boîte de réception, Fiche ticket (changements en direct).

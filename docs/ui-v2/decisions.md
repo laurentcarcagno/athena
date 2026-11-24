@@ -39,7 +39,7 @@ Gabarit :
   - une section d'écran est un segment d'adresse quand c'est une destination du rail ou de la palette (Paramètres, Rapports, Administration, Portefeuille), un paramètre `onglet` sinon (Profil, Finances, Boîte de réception, Capacité, Paramètres du tracker, Fiche ticket) ;
   - toute redirection vise la destination finale, sans chaîne (`/p/:p/manage` mène à `/p/:p/parametres/general`, pas à `/p/:p/parametres`) ;
   - une adresse dont le module est inactif, ou que le rôle n'ouvre pas, affiche un écran qui dit qui peut agir, au lieu du repli silencieux vers `/` de la v1 (prompt § 5.1) ;
-  - `:vue` vaut `tableau` (liste dense, valeur de la redirection d'origine), `board` ou `arbre` ; toute autre valeur mène à `tableau` ;
+  - `:vue` vaut `tableau` (liste dense, valeur de la redirection d'origine), `board` ou `arbre` ; toute autre valeur mène à `tableau` ; **corrigé en L17 après essai sur la v1 réelle** : les sept sortes de vue de l'API sont acceptées (`tableau`, `board`, `arbre`, `matrice`, `document`, `timeline`, `calendrier`), la v1 ouvrant `matrice` ; une vue que le type du tracker n'a pas retombe sur `tableau`, comme dans la v1 ;
   - `/help` est conservée ; `/widgets-test` (page de test de la v1) redirige vers `/` ;
   - la préférence « projet comme accueil » ne s'applique qu'à l'arrivée sur `/` depuis l'extérieur ; le rail Mon travail ouvre toujours `/`.
 - Alternatives écartées : un préfixe de version dans toutes les adresses de façon permanente (casse les adresses citées) ; Mon travail à une autre adresse que `/` (casse l'accueil) ; des sections de Portefeuille en paramètre `onglet` (les adresses `roadmap` et `revues/:id` existent déjà en segments).
@@ -64,7 +64,7 @@ Gabarit :
 - Contexte : le temps passé (onglet Temps, chronomètre, feuille hebdomadaire), les allocations, la capacité et les dépendances entre projets sont sous `ppm.capacity`, dont la valeur par défaut est `false` dans `feature.service.ts`.
 - Décision (utilisateur) : le module est toujours actif. La v2 n'y conditionne ni écran, ni onglet, ni entrée du rail, et n'affiche pas son interrupteur. Activer toujours le module demande une modification d'API : B-07.
 - Alternatives écartées : garder l'interrupteur et masquer le temps quand il est inactif.
-- Conséquences : tant que B-07 n'est pas traité, un administrateur doit activer le module à la main, sinon les routes de temps répondent 404.
+- Conséquences : B-07 est fait (commit dc9b161) : le module est toujours actif côté API, aucune activation manuelle n'est plus nécessaire.
 
 ## D-08 : la touche H saisit du temps (lot L04, revue)
 - Contexte : le prompt (§ 8.2) liste N, E, C, L, T, A, M, J/K, X, G puis une lettre, /, Ctrl+K et ?, sans raccourci pour le temps, alors que la saisie de temps doit se faire sans souris.
