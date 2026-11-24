@@ -39,6 +39,7 @@ import { useLocale, useT } from '../i18n';
 import { usePreferences } from '../preferences/provider';
 import { SAMPLE_KEY, STATES } from './tokens';
 import { CardsDemo, ViewStatesDemo } from './Cards';
+import { ChartsDemo } from './Charts';
 import { CommandDemo } from './Command';
 import { DatesDemo, TimerDemo } from './DateTime';
 import { EditorDemo, GraphDemo } from './Editor';
@@ -572,6 +573,9 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-graph" title={m.sections.graph} note={m.notes.graph}>
         <GraphDemo m={m} />
+      </Section>
+      <Section id="gal-components-chart" title={m.sections.chart} note={m.notes.chart}>
+        <ChartsDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

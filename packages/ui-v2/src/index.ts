@@ -183,3 +183,25 @@ export { LinkGraph } from './LinkGraph';
 export type { GraphLink, GraphStatus, LinkGraphMessages, LinkGraphProps } from './LinkGraph';
 export { edgePaths, limitLinks } from './graph-model';
 export type { Edge, EdgeInput, LinkSide, Rect } from './graph-model';
+export { Chart } from './Chart';
+export type { ChartMessages, ChartProps } from './Chart';
+export {
+  MAX_SERIES,
+  csvCell,
+  csvFileName,
+  hasData,
+  hrefAt,
+  isPlottable,
+  numberFormatter,
+  peak,
+  plotted,
+  slotOf,
+  toCsv,
+} from './chart-model';
+export type {
+  ChartCategory,
+  ChartKind,
+  ChartSeries,
+  ChartSummaryInfo,
+  ChartView,
+} from './chart-model';

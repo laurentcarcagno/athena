@@ -82,7 +82,8 @@ describe('indépendance de @athena/ui-v2', () => {
   it('aucun fichier de production ne lit la table `resolved` : seul `@athena/tokens-v2/timing` est importé', () => {
     // La racine du paquet de jetons embarque la table des valeurs de tous les thèmes (plusieurs centaines de Ko) : les tests la
     // lisent, un composant n'en a pas besoin. Ses délais viennent de l'export ciblé.
-    const production = files.filter((file) => !/\.test\.tsx?$/.test(file));
+    // Les aides de test (`test-utils.ts`, `test-setup.ts`) lisent `resolved` pour poser les jetons : elles ne sont pas livrées.
+    const production = files.filter((file) => !/\.test\.tsx?$|test-[a-z-]+\.tsx?$/.test(file));
     const roots = production.filter((file) =>
       specifiersOf(readFileSync(file, 'utf8')).some((spec) => spec === '@athena/tokens-v2'),
     );
@@ -122,14 +123,42 @@ describe('indépendance de @athena/ui-v2', () => {
     // TanStack Table et Virtual (tableau, L13a) : versions exactes, 8.x pour la table (la 9 change d'interface, voir D-23).
     // @internationalized/date (sélecteur de dates, L14b) : version exacte, celle de React Aria Components (une seule copie).
     // cmdk (palette de commandes, L14a) : version exacte, ses deux défauts connus sont contournés (voir D-25).
+    // echarts (graphique, L15b) : version exacte, chargé à la demande par chart-engine.ts seulement (voir D-28).
     expect(manifest['dependencies']).toEqual({
       '@internationalized/date': '3.12.4',
       '@tanstack/react-table': '8.21.3',
       '@tanstack/react-virtual': '3.13.12',
       cmdk: '1.1.1',
+      echarts: '5.6.0',
       'react-aria': expect.any(String),
       'react-aria-components': expect.any(String),
     });
+  });
+
+  it('ECharts n’est importé que par `chart-engine.ts`, que seul `Chart.tsx` atteint, et seulement à la demande', () => {
+    // Le moteur pèse environ 500 Ko : un import statique le mettrait dans le paquet d'entrée (critère du lot L15b).
+    const production = files.filter((file) => !/\.test\.tsx?$/.test(file));
+    const name = (file: string) => relative(PACKAGE, file).split(sep).join('/');
+    const importers = production.filter((file) =>
+      specifiersOf(readFileSync(file, 'utf8')).some((spec) =>
+        /^(echarts|zrender)(\/|$)/.test(spec),
+      ),
+    );
+    expect(importers.map(name)).toEqual(['src/chart-engine.ts']);
+    const reachers = production.filter(
+      (file) =>
+        name(file) !== 'src/chart-engine.ts' &&
+        specifiersOf(readFileSync(file, 'utf8')).includes('./chart-engine'),
+    );
+    expect(reachers.map(name)).toEqual(['src/Chart.tsx']);
+    const lines = readFileSync(join(SRC, 'Chart.tsx'), 'utf8').split('\n');
+    const loads = lines.filter((line) => line.includes("'./chart-engine'"));
+    // Le type du moteur s'importe sans l'embarquer ; le moteur lui-même par `import()`.
+    for (const line of loads)
+      expect(/^import type\b|import\(\s*'\.\/chart-engine'\s*\)/.test(line.trim()), line).toBe(
+        true,
+      );
+    expect(loads.some((line) => line.includes("import('./chart-engine')"))).toBe(true);
   });
 
   it('le contrôle voit chaque forme d’import interdite', () => {

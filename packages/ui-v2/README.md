@@ -1,6 +1,6 @@
 # @athena/ui-v2
 
-Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L14b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir, tableau virtualisé, cartes de tableau de bord, états d'une vue, palette de commandes, sélecteur de dates et chronomètre). Décisions : `docs/ui-v2/decisions.md`, D-17 à D-26.
+Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L15b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir, tableau virtualisé, cartes de tableau de bord, états d'une vue, palette de commandes, sélecteur de dates, chronomètre, éditeur Markdown, mini-graphe de liens et graphique). Décisions : `docs/ui-v2/decisions.md`, D-17 à D-28.
 
 ## Composants
 
@@ -23,6 +23,7 @@ Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 �
 | Commandes  | `CommandPalette` (cmdk dans une `Modal` nue, `Ctrl K` écouté par l'appelant) et `CommandPanel` (champ, groupes, surlignage, accords de touches, mode `>`, `Ctrl Entrée` pour le tiroir) ; filtre pur `filterGroups`. `@radix-ui/react-dialog` est remplacé par `radix-dialog-stub` (alias Vite, D-25). |
 | Dates      | `DatePicker` (champ à segments et calendrier, langue réglée par `locale`, `AAAA-MM-JJ` en entrée et en sortie, `workingCalendar` : jours non ouvrés barrés et non choisissables, `min` et `max`, messages de validation fournis) ; modèle pur `createIsWorkingDay`, `parseIso`, `toIso`.               |
 | Temps      | `Timer` (pilule de la barre haute : pause et reprise, durée `h:mm:ss`, état tenu par l'appelant) ; modèle pur `startTimer`, `toggleTimer`, `elapsedAt`, `formatElapsed`.                                                                                                                               |
+| Graphique  | `Chart` (barres, piles, courbes, aires ; ECharts 5.6 en SVG chargé à la demande, jetons `chart.*`, motifs, vue tableau, export CSV marqué, point = lien, états chargement, vide, partiel, calculé le) ; modèle pur `toCsv`, `peak`, `slotOf`.                                                          |
 
 La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 

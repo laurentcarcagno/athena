@@ -761,7 +761,34 @@
       "on": ["color.bg.surface", "color.bg.canvas", "card.bg", "drawer.bg"],
       "for": { "p": ["graph.node-border", "graph.node-border-hover"] }
     },
-    { "kind": "edge", "fg": "graph.suspect-border", "on": ["graph.suspect-bg"] }
+    { "kind": "edge", "fg": "graph.suspect-border", "on": ["graph.suspect-bg"] },
+    {
+      "kind": "text",
+      "fg": "chart.{p}",
+      "on": ["chart.surface", "color.bg.surface", "color.bg.canvas", "drawer.bg"],
+      "for": { "p": ["label-fg", "legend-fg", "meta-fg", "link-fg", "table-fg"] }
+    },
+    { "kind": "text", "fg": "chart.table-head-fg", "on": ["chart.table-head-bg"] },
+    { "kind": "text", "fg": "chart.tip-fg", "on": ["chart.tip-bg"] },
+    {
+      "kind": "ui",
+      "fg": "chart.series-{i}",
+      "on": ["chart.surface", "color.bg.canvas"],
+      "for": { "i": ["1", "2", "3", "4", "5", "6", "7", "8", "neutral"] }
+    },
+    {
+      "kind": "ui",
+      "fg": "chart.decal-color",
+      "on": ["chart.series-{i}"],
+      "for": { "i": ["1", "2", "3", "4", "5", "6", "7", "8", "neutral"] }
+    },
+    { "kind": "ui", "fg": "chart.hover-stroke", "on": ["chart.surface", "color.bg.canvas"] },
+    {
+      "kind": "separator",
+      "fg": "chart.{p}",
+      "on": ["chart.surface", "color.bg.surface", "color.bg.canvas"],
+      "for": { "p": ["axis-line", "grid-line", "table-border"] }
+    }
   ],
   "exempt": [
     {

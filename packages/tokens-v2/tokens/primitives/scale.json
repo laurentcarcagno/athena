@@ -402,9 +402,21 @@
       }
     },
     "ratio": {
+      "0": {
+        "$value": 0,
+        "$description": "Dérivé : un réglage à deux états éteint (les motifs d'un graphique)."
+      },
+      "10": {
+        "$value": 0.1,
+        "$description": "Dérivé : opacité du lavis sous une courbe (dataviz : un lavis d'environ 10 %, jamais un aplat)."
+      },
       "60": {
         "$value": 0.6,
         "$description": "Dérivé : fraction de la largeur d'une dernière ligne de squelette (un paragraphe, pas une barre)."
+      },
+      "100": {
+        "$value": 1,
+        "$description": "Dérivé : un réglage à deux états allumé (les motifs d'un graphique en contraste élevé)."
       },
       "$type": "number"
     },

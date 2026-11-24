@@ -1,0 +1,267 @@
+/*
+ * Graphique : barre d'outils, tracé (SVG d'ECharts, dessiné d'après les jetons lus par `chart-theme.ts`), légende, infobulle, vue
+ * tableau. Aucune valeur n'est écrite : des jetons `chart.*`. Le tracé n'a besoin d'aucune balise <style> ni d'aucun attribut de
+ * style (CSP de production) ; l'infobulle est du DOM construit, ses couleurs sont des classes.
+ */
+
+.ath-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-chart-gap);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.ath-chart__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ath-chart-toolbar-gap);
+}
+
+/* Le tracé et son squelette de chargement occupent la même cellule : le squelette disparaît quand le moteur est prêt. */
+.ath-chart__stage {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.ath-chart__stage > * {
+  grid-area: 1 / 1;
+}
+
+.ath-chart__plot {
+  position: relative;
+  min-inline-size: 0;
+  block-size: var(--ath-chart-height);
+  /* Le tracé garde sa mesure : il ne défile pas la page quand on le touche pour lire une infobulle. */
+  touch-action: pan-y;
+}
+
+.ath-chart__busy {
+  block-size: var(--ath-chart-height);
+}
+
+.ath-chart__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ath-chart-meta-gap);
+  min-block-size: var(--ath-chart-height);
+  margin: 0;
+  color: var(--ath-chart-meta-fg);
+  font-family: var(--ath-chart-meta-text-family);
+  font-size: var(--ath-chart-meta-text-size);
+  font-weight: var(--ath-chart-meta-text-weight);
+  letter-spacing: var(--ath-chart-meta-text-letter-spacing);
+  line-height: var(--ath-chart-meta-text-line-height);
+}
+
+.ath-chart__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-chart-meta-gap);
+  margin: 0;
+  color: var(--ath-chart-meta-fg);
+  font-family: var(--ath-chart-meta-text-family);
+  font-size: var(--ath-chart-meta-text-size);
+  font-weight: var(--ath-chart-meta-text-weight);
+  letter-spacing: var(--ath-chart-meta-text-letter-spacing);
+  line-height: var(--ath-chart-meta-text-line-height);
+}
+
+/* Légende : le texte reste dans l'encre, la teinte est portée par la pastille à côté (trame ou forme de point si les motifs sont actifs). */
+.ath-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-chart-meta-gap) var(--ath-chart-legend-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ath-chart-legend-fg);
+  font-family: var(--ath-chart-legend-text-family);
+  font-size: var(--ath-chart-legend-text-size);
+  font-weight: var(--ath-chart-legend-text-weight);
+  letter-spacing: var(--ath-chart-legend-text-letter-spacing);
+  line-height: var(--ath-chart-legend-text-line-height);
+}
+
+.ath-chart__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-chart-meta-gap);
+}
+
+.ath-chart__swatch {
+  flex: none;
+  inline-size: var(--ath-chart-legend-swatch-width);
+  block-size: var(--ath-chart-legend-swatch-height);
+  overflow: visible;
+}
+
+.ath-chart__swatch-fill {
+  fill: var(--series);
+}
+
+.ath-chart__swatch-line {
+  stroke: var(--series);
+  stroke-width: var(--ath-chart-line-width);
+}
+
+.ath-chart__point {
+  fill: var(--series);
+}
+
+.ath-chart__ink {
+  fill: var(--ath-chart-decal-color);
+}
+
+/* Teinte d'une série : une propriété locale lue par la pastille de légende et par la pastille de l'infobulle. */
+.ath-chart [data-slot='1'] {
+  --series: var(--ath-chart-series-1);
+}
+
+.ath-chart [data-slot='2'] {
+  --series: var(--ath-chart-series-2);
+}
+
+.ath-chart [data-slot='3'] {
+  --series: var(--ath-chart-series-3);
+}
+
+.ath-chart [data-slot='4'] {
+  --series: var(--ath-chart-series-4);
+}
+
+.ath-chart [data-slot='5'] {
+  --series: var(--ath-chart-series-5);
+}
+
+.ath-chart [data-slot='6'] {
+  --series: var(--ath-chart-series-6);
+}
+
+.ath-chart [data-slot='7'] {
+  --series: var(--ath-chart-series-7);
+}
+
+.ath-chart [data-slot='8'] {
+  --series: var(--ath-chart-series-8);
+}
+
+/* Infobulle : posée par ECharts (position, fond, texte par CSSOM), le contenu est du DOM construit avec ces classes. */
+.ath-chart-tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-chart-tip-gap);
+}
+
+.ath-chart-tip__heading {
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-chart-tip__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-chart-tip-gap);
+}
+
+.ath-chart-tip__swatch {
+  flex: none;
+  inline-size: var(--ath-chart-tip-swatch);
+  block-size: var(--ath-chart-tip-swatch);
+  border-radius: var(--ath-radius-full);
+  background: var(--series);
+}
+
+.ath-chart-tip__label {
+  flex: 1;
+}
+
+.ath-chart-tip__value {
+  margin-inline-start: var(--ath-chart-tip-gap);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+/* Vue tableau. */
+.ath-chart__table-wrap {
+  overflow: auto;
+  min-inline-size: 0;
+  max-block-size: var(--ath-chart-height);
+}
+
+.ath-chart__table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  color: var(--ath-chart-table-fg);
+  font-family: var(--ath-chart-table-text-family);
+  font-size: var(--ath-chart-table-text-size);
+  font-weight: var(--ath-chart-table-text-weight);
+  letter-spacing: var(--ath-chart-table-text-letter-spacing);
+  line-height: var(--ath-chart-table-text-line-height);
+}
+
+.ath-chart__table th,
+.ath-chart__table td {
+  box-sizing: border-box;
+  block-size: var(--ath-chart-table-row-height);
+  padding: 0 var(--ath-chart-table-padding-x);
+  border-block-end: var(--ath-chart-line-thin) solid var(--ath-chart-table-border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.ath-chart__table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ath-chart-table-head-bg);
+  color: var(--ath-chart-table-head-fg);
+  font-family: var(--ath-chart-table-head-text-family);
+  font-size: var(--ath-chart-table-head-text-size);
+  font-weight: var(--ath-chart-table-head-text-weight);
+  letter-spacing: var(--ath-chart-table-head-text-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-chart__table tbody th {
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-chart__table .ath-chart__num {
+  text-align: end;
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+/* Une valeur qui mène à l'objet d'origine : soulignée, le soulignement est le signal. */
+.ath-chart__link {
+  color: var(--ath-chart-link-fg);
+  text-decoration: underline;
+}
+
+.ath-chart__link[data-focus-visible] {
+  outline: var(--ath-size-focus-ring) solid var(--ath-color-focus-ring);
+  outline-offset: var(--ath-size-focus-offset);
+}
+
+.ath-chart__table-wrap:focus-visible {
+  outline: var(--ath-size-focus-ring) solid var(--ath-color-focus-ring);
+  outline-offset: calc(-1 * var(--ath-size-focus-ring));
+}
+
+@media (forced-colors: active) {
+  /*
+   * Le tracé garde les teintes des jetons (les attributs `fill` et `stroke` d'un SVG ne sont pas remplacés) : la légende les garde
+   * aussi, pour rester d'accord avec lui. Les motifs, actifs d'office, portent l'identité des séries ; le texte prend la couleur
+   * du système.
+   */
+  .ath-chart__swatch {
+    forced-color-adjust: none;
+  }
+
+  .ath-chart__plot {
+    forced-color-adjust: none;
+  }
+
+  .ath-chart__plot text {
+    fill: CanvasText;
+  }
+}

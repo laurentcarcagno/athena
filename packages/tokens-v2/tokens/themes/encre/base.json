@@ -241,6 +241,18 @@
       "$description": "Bandeau de marquage (Fondations)."
     }
   },
+  "data": {
+    "$type": "number",
+    "$description": "Réglages des graphiques propres au thème.",
+    "decal": {
+      "$value": "{core.ratio.0}",
+      "$description": "1 : les séries portent un motif en plus de leur teinte (contraste élevé). 0 : la teinte seule, les motifs restent possibles par réglage du composant."
+    },
+    "area-opacity": {
+      "$value": "{core.ratio.10}",
+      "$description": "Opacité du lavis sous une courbe empilée."
+    }
+  },
   "gap": {
     "$type": "dimension",
     "$description": "Intervalles entre éléments d'une même rangée ou colonne.",
@@ -522,6 +534,14 @@
     "graph-node": {
       "$value": "{core.size.160}",
       "$description": "Mini-graphe de liens : largeur minimale d'un nœud. En dessous de trois nœuds de cette largeur plus deux intervalles, les groupes passent l'un sous l'autre."
+    },
+    "chart": {
+      "$value": "{core.size.280}",
+      "$description": "Hauteur de la zone de tracé d'un graphique (tracé seul : la barre d'outils, la légende et les avis sont en plus)."
+    },
+    "chart-bar-max": {
+      "$value": "{core.size.24}",
+      "$description": "Épaisseur maximale d'une barre : au-delà, la barre ne remplit pas sa bande, l'air reste de l'air (dataviz : 24 px au plus)."
     },
     "graph-gap": {
       "$value": "{core.size.48}",

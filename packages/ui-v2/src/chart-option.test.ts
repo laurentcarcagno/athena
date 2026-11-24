@@ -1,0 +1,208 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import {
+  DECALS,
+  MARKERS,
+  buildOption,
+  markerOf,
+  tooltipElement,
+  type ChartSpec,
+} from './chart-option';
+import { readChartTheme } from './chart-theme';
+import type { ChartSeries } from './chart-model';
+import { applyTokens } from './test-utils';
+
+applyTokens('encre', 'light', 'normal');
+const theme = readChartTheme(document.documentElement);
+
+const categories = [
+  { key: 'a', label: 'Exigences' },
+  { key: 'b', label: 'Tests' },
+];
+const series: ChartSeries[] = [
+  { key: 'v', label: 'Validé', values: [10, 20], hrefs: ['/a', '/b'] },
+  { key: 't', label: 'À faire', values: [5, null] },
+  { key: 'r', label: 'Revue', values: [1, 2], slot: 6 },
+];
+
+const spec = (over: Partial<ChartSpec> = {}): ChartSpec => ({
+  kind: 'bar',
+  stacked: false,
+  horizontal: false,
+  categories,
+  series,
+  format: (n) => `${n} u`,
+  decals: false,
+  ...over,
+});
+
+type Opt = Record<string, any>;
+const option = (over: Partial<ChartSpec> = {}) => buildOption(spec(over), theme) as Opt;
+
+describe('option du tracé', () => {
+  it('aucune animation (le mouvement réduit est respecté sans écouter la préférence)', () => {
+    expect(option().animation).toBe(false);
+  });
+
+  it('les teintes viennent des jetons, par rang et non par place', () => {
+    const o = option();
+    expect(o.series[0].itemStyle.color).toBe(theme.series[0]);
+    expect(o.series[1].itemStyle.color).toBe(theme.series[1]);
+    expect(o.series[2].itemStyle.color).toBe(theme.series[5]);
+  });
+
+  it('barres : 24 px au plus, intervalle de la couleur du fond, extrémité arrondie de 4 px, pied droit', () => {
+    const o = option();
+    expect(o.series[0].barMaxWidth).toBe(24);
+    expect(o.series[0].itemStyle.borderColor).toBe(theme.surface);
+    expect(o.series[0].itemStyle.borderWidth).toBe(2);
+    expect(o.series[0].data[0].itemStyle.borderRadius).toEqual([4, 4, 0, 0]);
+  });
+
+  it('barres couchées : l’extrémité arrondie est à droite, la première catégorie en haut', () => {
+    const o = option({ horizontal: true });
+    expect(o.series[0].data[0].itemStyle.borderRadius).toEqual([0, 4, 4, 0]);
+    expect(o.yAxis.type).toBe('category');
+    expect(o.yAxis.inverse).toBe(true);
+    expect(o.xAxis.type).toBe('value');
+  });
+
+  it('une valeur négative est arrondie du côté de la valeur', () => {
+    const o = buildOption(
+      spec({ series: [{ key: 'n', label: 'N', values: [-3, 4] }] }),
+      theme,
+    ) as Opt;
+    expect(o.series[0].data[0].itemStyle.borderRadius).toEqual([0, 0, 4, 4]);
+    expect(o.series[0].data[1].itemStyle.borderRadius).toEqual([4, 4, 0, 0]);
+  });
+
+  it('pile : seule la dernière part visible d’une catégorie est arrondie', () => {
+    const o = option({ stacked: true });
+    const radius = (s: number, c: number) => o.series[s].data[c].itemStyle?.borderRadius;
+    expect(o.series[0].stack).toBe('total');
+    // catégorie 0 : trois parts, la dernière (Revue) est arrondie
+    expect(radius(0, 0)).toEqual([0, 0, 0, 0]);
+    expect(radius(1, 0)).toEqual([0, 0, 0, 0]);
+    expect(radius(2, 0)).toEqual([4, 4, 0, 0]);
+    // catégorie 1 : « À faire » n'a pas de valeur, la dernière part visible reste « Revue »
+    expect(o.series[1].data[1]).toEqual({ value: null });
+  });
+
+  it('une valeur absente ne trace rien', () => {
+    const o = option();
+    expect(o.series[1].data[1]).toEqual({ value: null });
+    const line = option({ kind: 'line' });
+    expect(line.series[1].data).toEqual([5, null]);
+    expect(line.series[1].connectNulls).toBe(false);
+  });
+
+  it('courbes : trait de 2 px arrondi, points de 8 px au moins avec anneau du fond, aire à environ 10 %', () => {
+    const o = option({ kind: 'area', stacked: true });
+    const s = o.series[0];
+    expect(s.type).toBe('line');
+    expect(s.lineStyle).toMatchObject({ width: 2, cap: 'round', join: 'round' });
+    expect(s.symbolSize).toBeGreaterThanOrEqual(8);
+    expect(s.itemStyle.borderColor).toBe(theme.surface);
+    expect(s.areaStyle.opacity).toBeCloseTo(0.1);
+    expect(option({ kind: 'line' }).series[0].areaStyle).toBeUndefined();
+  });
+
+  it('un nom de catégorie reste affiché pour chaque barre, une graduation de courbe peut être omise', () => {
+    expect(option().xAxis.axisLabel.interval).toBe(0);
+    expect(option({ kind: 'line' }).xAxis.axisLabel.interval).toBeUndefined();
+  });
+
+  it('grille et axes : filets continus, texte dans l’encre', () => {
+    const o = option();
+    expect(o.yAxis.splitLine.lineStyle.type).toBe('solid');
+    expect(o.yAxis.splitLine.lineStyle.color).toBe(theme.gridLine);
+    expect(o.xAxis.axisLabel.color).toBe(theme.labelFg);
+    expect(o.yAxis.axisLabel.formatter(5)).toBe('5 u');
+    expect(o.yAxis.min).toBe(0);
+    expect(option({ kind: 'line' }).yAxis.min).toBeUndefined();
+  });
+
+  it('un point lié a le curseur d’un lien, une série sans adresse non', () => {
+    const o = option();
+    expect(o.series[0].cursor).toBe('pointer');
+    expect(o.series[1].cursor).toBe('default');
+  });
+
+  it('infobulle : aucune ombre, fond et texte des jetons, aucun HTML en chaîne', () => {
+    const tip = option().tooltip;
+    expect(tip.shadowBlur).toBe(0);
+    expect(tip.shadowOffsetX).toBe(0);
+    expect(tip.backgroundColor).toBe(theme.tipBg);
+    expect(tip.textStyle.color).toBe(theme.tipFg);
+    const out = tip.formatter([{ dataIndex: 0 }]);
+    expect(out).toBeInstanceOf(HTMLElement);
+  });
+
+  it('la description est celle de l’interface : le moteur n’écrit pas d’aria-label en anglais', () => {
+    expect(option().aria).toEqual({ enabled: true, label: { enabled: false } });
+  });
+});
+
+describe('motifs', () => {
+  it('huit motifs, deux angles de rayure à 45° et 135°, jamais à l’horizontale ni à la verticale', () => {
+    expect(DECALS).toHaveLength(8);
+    const stripes = DECALS.filter((d) => d.shape === 'stripe');
+    expect(new Set(stripes.map((d) => d.angle))).toEqual(new Set([45, 135]));
+    const keys = DECALS.map((d) => `${d.shape}/${d.angle}/${d.period}`);
+    expect(new Set(keys).size).toBe(8);
+  });
+
+  it('sans motifs, aucune trame ; avec, chaque barre a la sienne, par rang', () => {
+    expect(option().series[0].itemStyle.decal).toBeUndefined();
+    const o = option({ decals: true });
+    expect(o.series[0].itemStyle.decal.rotation).toBeCloseTo(Math.PI / 4);
+    expect(o.series[1].itemStyle.decal.rotation).toBeCloseTo((3 * Math.PI) / 4);
+    expect(o.series[0].itemStyle.decal.color).toBe(theme.decalColor);
+    // le rang 6 garde son motif quelle que soit sa place dans la liste
+    expect(o.series[2].itemStyle.decal.symbol).toBe('circle');
+  });
+
+  it('courbes : la forme du point change avec le rang quand les motifs sont actifs', () => {
+    const o = option({ kind: 'line', decals: true });
+    expect(o.series.map((s: Opt) => s.symbol)).toEqual(['circle', 'rect', 'rect']);
+    expect(option({ kind: 'line' }).series.map((s: Opt) => s.symbol)).toEqual([
+      'circle',
+      'circle',
+      'circle',
+    ]);
+    expect(MARKERS).toHaveLength(4);
+    expect(markerOf(5)).toBe(markerOf(1));
+  });
+});
+
+describe('infobulle', () => {
+  it('une ligne par série, la teinte portée par une classe et un attribut, jamais par un style', () => {
+    const el = tooltipElement('Exigences', [
+      { slot: 1, label: 'Validé', value: '10 u' },
+      { slot: 3, label: 'Revue', value: '1 u' },
+    ]);
+    expect(el.querySelector('.ath-chart-tip__heading')?.textContent).toBe('Exigences');
+    const rows = [...el.querySelectorAll('.ath-chart-tip__row')];
+    expect(rows).toHaveLength(2);
+    expect(rows[1]?.querySelector<HTMLElement>('.ath-chart-tip__swatch')?.dataset['slot']).toBe(
+      '3',
+    );
+    expect(el.outerHTML).not.toMatch(/style=/);
+  });
+
+  it('le texte d’une série ou d’une catégorie reste du texte', () => {
+    const el = tooltipElement('<img src=x onerror=alert(1)>', [
+      { slot: 1, label: '<b>x</b>', value: '1' },
+    ]);
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('b')).toBeNull();
+    expect(el.textContent).toContain('<b>x</b>');
+  });
+
+  it('le formateur ne liste que les séries qui ont une valeur', () => {
+    const tip = option().tooltip;
+    const el = tip.formatter([{ dataIndex: 1 }]) as HTMLElement;
+    expect(el.querySelectorAll('.ath-chart-tip__row')).toHaveLength(2);
+    expect(el.querySelector('.ath-chart-tip__heading')?.textContent).toBe('Tests');
+  });
+});

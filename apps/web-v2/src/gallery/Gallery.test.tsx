@@ -26,6 +26,14 @@ const mount = () =>
   );
 
 beforeEach(() => {
+  // ECharts mesure son texte sur un canevas, que jsdom n'a pas : un contexte qui mesure suffit à la galerie.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    () =>
+      ({
+        font: '',
+        measureText: (text: string) => ({ width: text.length * 6 }),
+      }) as unknown as CanvasRenderingContext2D,
+  );
   localStorage.clear();
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
   window.matchMedia = (() => ({
@@ -53,10 +61,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les vingt-sept sections des composants de L10 à L15a, chacune nommée par son titre', () => {
+  it('montre les vingt-huit sections des composants de L10 à L15b, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(27);
+    expect(titles).toHaveLength(28);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -919,6 +927,40 @@ describe('galerie des jetons', () => {
     ).toBeTruthy();
   });
 
+  it('graphique : quatre tracés dans leur carte, la vue tableau, les états chargement et vide', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const section = screen.getByRole('region', { name: g.sections.chart });
+    const titles = [
+      g.chart.progressTitle,
+      g.chart.burndownTitle,
+      g.chart.flowTitle,
+      g.chart.loadTitle,
+    ];
+    for (const title of titles)
+      await waitFor(() => expect(within(section).getByRole('img', { name: title })).toBeTruthy());
+    // Les deux états sans tracé : un squelette (carte occupée) et le vide.
+    expect(within(section).getByText(g.chart.messages.empty)).toBeTruthy();
+    expect(
+      within(section)
+        .getAllByRole('status')
+        .some((x) => x.textContent === g.chart.messages.loading),
+    ).toBe(true);
+    // La vue tableau du premier graphique : toutes les catégories, les valeurs en liens.
+    await user.click(
+      within(section).getAllByRole('button', { name: g.chart.messages.viewTable })[0]!,
+    );
+    const table = within(section).getByRole('table', { name: g.chart.progressTitle });
+    expect(within(table).getAllByRole('row')).toHaveLength(6);
+    expect(within(table).getAllByRole('link').length).toBe(20);
+    // Les motifs se règlent sur la page : l'interrupteur les impose aux trois tracés des cartes (le premier est en vue tableau).
+    const decalled = () => section.querySelectorAll('.ath-chart__plot[data-decals="on"]').length;
+    expect(decalled()).toBe(0);
+    await user.click(within(section).getByRole('switch', { name: g.chart.decalsLabel }));
+    await waitFor(() => expect(decalled()).toBe(3));
+  });
+
   it('mini-graphe : amont, centre et aval, un lien suspect, et un nœud qui résume au-delà de trois liens', async () => {
     const user = userEvent.setup();
     mount();
@@ -940,7 +982,7 @@ describe('galerie des jetons', () => {
   });
 
   it(
-    'cartes, états, palette, dates, chronomètre, éditeur et graphe : aucun défaut d’accessibilité, en français et en anglais',
+    'cartes, états, palette, dates, chronomètre, éditeur, graphe et graphique : aucun défaut d’accessibilité, en français et en anglais',
     async () => {
       const check = async (name: string) => {
         const section = screen.getByRole('region', { name });
@@ -960,6 +1002,7 @@ describe('galerie des jetons', () => {
       await check(GALLERY_MESSAGES.fr.components.sections.timer);
       await check(GALLERY_MESSAGES.fr.components.sections.editor);
       await check(GALLERY_MESSAGES.fr.components.sections.graph);
+      await check(GALLERY_MESSAGES.fr.components.sections.chart);
       unmount();
       localStorage.setItem(
         STORAGE_KEY,
@@ -973,6 +1016,7 @@ describe('galerie des jetons', () => {
       await check(GALLERY_MESSAGES.en.components.sections.timer);
       await check(GALLERY_MESSAGES.en.components.sections.editor);
       await check(GALLERY_MESSAGES.en.components.sections.graph);
+      await check(GALLERY_MESSAGES.en.components.sections.chart);
     },
     AXE_TIMEOUT,
   );

@@ -137,7 +137,7 @@ describe('sources réelles', () => {
 });
 
 describe('le thème encre-contraste', () => {
-  it('ne change que le filet et l’anneau de focus par rapport à encre (base et densités)', () => {
+  it('ne change que le filet, l’anneau de focus et les motifs des graphiques par rapport à encre (base et densités)', () => {
     const a = model.themes['encre'];
     const b = model.themes['encre-contraste'];
     expect(b).toBeDefined();
@@ -147,7 +147,8 @@ describe('le thème encre-contraste', () => {
       if (JSON.stringify(token.value) !== JSON.stringify(b?.base.get(path)?.value))
         different.push(path);
     }
-    expect(different.sort()).toEqual(['size.border', 'size.focus-ring']);
+    // `data.decal` : les graphiques portent des motifs d'office en contraste élevé (L15b).
+    expect(different.sort()).toEqual(['data.decal', 'size.border', 'size.focus-ring']);
     for (const density of ['normal', 'compact']) {
       expect([...(a?.densities[density] ?? [])].map(([p, t]) => [p, t.value])).toEqual(
         [...(b?.densities[density] ?? [])].map(([p, t]) => [p, t.value]),

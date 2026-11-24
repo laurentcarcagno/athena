@@ -178,6 +178,7 @@ export const fr = {
       timer: 'Chronomètre',
       editor: 'Éditeur Markdown',
       graph: 'Mini-graphe de liens',
+      chart: 'Graphique',
       densities: 'Composants dans les deux densités',
     },
     notes: {
@@ -231,6 +232,8 @@ export const fr = {
         'Une zone de texte native : le texte reste du Markdown en clair. La barre d’outils met la sélection en gras, en italique, en code, en lien, en liste ou en citation (Ctrl B et Ctrl I dans la zone). Tapez @ pour mentionner une personne, ou le début d’une clé (SAT1-) pour citer un ticket : les flèches parcourent, Entrée ou Tab choisissent, Échap ferme la liste sans fermer ce qui contient le champ. « Aperçu » montre le texte mis en forme ; à droite, le même texte tel que la fiche le montre.',
       graph:
         'Le ticket affiché est au centre, ce qui le précède à gauche, ce qui le suit à droite. Chaque nœud écrit sa relation et mène à la fiche du ticket. Un lien suspect a un trait interrompu, un cadre en pointillés et la pastille « Suspect ». Rétrécissez la fenêtre : quand trois nœuds ne tiennent plus côte à côte, les groupes passent l’un sous l’autre et les traits disparaissent, le texte porte seul le sens. Au-delà de trois nœuds par côté, un nœud résume les autres.',
+      chart:
+        'Le graphique est tracé par Apache ECharts, chargé au premier affichage, en SVG et d’après les jetons : changez de thème, de mode ou de densité, il se redessine. La couleur ne porte jamais seule le sens : la légende nomme les séries, l’infobulle liste les valeurs, et « Vue tableau » donne les mêmes valeurs en texte, avec des liens au clavier. « Exporter en CSV » écrit le même tableau, avec le marquage de l’instance en première et dernière ligne. Un clic sur une barre ou un point ouvre l’objet d’origine (Ctrl ou Cmd : un autre onglet). Les motifs ajoutent une trame (barres) ou une forme de point (courbes, aires) ; ils sont actifs d’office en contraste élevé et en couleurs forcées. Les derniers exemples montrent le chargement, le vide, et une courbe dont des points manquent : rien n’est tracé sans valeur.',
       densities:
         'Les contrôles gardent la même hauteur dans les deux densités : seule la ligne de tableau change.',
     },
@@ -899,6 +902,75 @@ export const fr = {
         more: (count: number) => (count === 1 ? '+ 1 autre lien' : `+ ${count} autres liens`),
       },
     },
+    chart: {
+      progressTitle: 'Avancement par tracker',
+      burndownTitle: 'Tickets restants',
+      flowTitle: 'Flux cumulé',
+      loadTitle: 'Charge par équipe',
+      statesTitle: 'États du graphique',
+      busyTitle: 'Chargement',
+      emptyTitle: 'Aucune donnée',
+      gapsTitle: 'Valeurs manquantes',
+      decalsLabel: 'Motifs sur les séries',
+      exported: (file: string) => `Exporté : ${file}`,
+      marking: 'Diffusion restreinte',
+      computedAt: 'Calculé le 24 nov. à 09:12',
+      partial: 'Périmètre : les projets que vous pouvez voir.',
+      days: 'j',
+      week: (n: number) => `S${n}`,
+      remaining: 'Restant',
+      ideal: 'Idéal',
+      planned: 'Prévu',
+      consumed: 'Consommé',
+      states: ['Validé', 'En cours', 'En revue', 'À faire'],
+      flow: ['À faire', 'En cours', 'Terminé'],
+      teams: ['Plateforme', 'Charge utile', 'Segment sol', 'Qualité'],
+      trackers: {
+        requirements: 'Exigences logicielles',
+        interfaces: 'Interfaces (ICD)',
+        tasks: 'Tâches',
+        tests: 'Cas de test',
+        anomalies: 'Anomalies (SPR)',
+      },
+      messages: {
+        viewTable: 'Vue tableau',
+        exportCsv: 'Exporter en CSV',
+        categoryHeader: 'Catégorie',
+        legend: 'Légende',
+        noValue: 'Aucune valeur',
+        summary: (info: {
+          kind: 'bar' | 'line' | 'area';
+          stacked: boolean;
+          horizontal: boolean;
+          series: number;
+          categories: number;
+        }) => {
+          const form =
+            info.kind === 'bar'
+              ? info.stacked
+                ? 'Barres empilées'
+                : 'Barres groupées'
+              : info.kind === 'line'
+                ? 'Courbes'
+                : info.stacked
+                  ? 'Aires cumulées'
+                  : 'Aires';
+          const series = info.series === 1 ? '1 série' : `${info.series} séries`;
+          const categories =
+            info.categories === 1 ? '1 catégorie' : `${info.categories} catégories`;
+          return `${form}${info.horizontal ? ' couchées' : ''} : ${series} sur ${categories}.`;
+        },
+        peak: (value: string, category: string) => `Maximum : ${value}, ${category}.`,
+        seriesCapped: (shown: number, total: number) =>
+          `${shown} séries tracées sur ${total}. Les autres sont dans la vue tableau.`,
+        loading: 'Chargement du graphique',
+        empty: 'Aucune donnée à tracer',
+        emptyHint: 'Le graphique apparaît dès qu’une valeur existe.',
+        loadError: 'Le graphique n’a pas pu être chargé',
+        loadErrorHint: 'Vérifiez votre connexion, puis relancez le chargement.',
+        retry: 'Réessayer le chargement',
+      },
+    },
     sample: { status: 'En revue', person: 'Alice Martin' },
     density: (name: string, height: string) => `Densité ${name}, ligne de ${nbspUnit(height)}`,
   },
@@ -1074,6 +1146,7 @@ export const en: GalleryMessages = {
       timer: 'Timer',
       editor: 'Markdown editor',
       graph: 'Link mini-graph',
+      chart: 'Chart',
       densities: 'Components in both densities',
     },
     notes: {
@@ -1127,6 +1200,8 @@ export const en: GalleryMessages = {
         'A native text area: the text stays plain Markdown. The toolbar turns the selection into bold, italic, code, a link, a list or a quote (Ctrl B and Ctrl I in the area). Type @ to mention a person, or the start of a key (SAT1-) to cite a ticket: the arrow keys move, Enter or Tab choose, Escape closes the list without closing whatever holds the field. “Preview” shows the formatted text; on the right, the same text as the ticket page shows it.',
       graph:
         'The ticket on display is in the middle, what precedes it on the left, what follows it on the right. Each node writes its relation and leads to the ticket page. A suspect link has a dashed line, a dotted frame and the “Suspect” pill. Narrow the window: when three nodes no longer fit side by side, the groups stack and the lines disappear, the text alone carries the meaning. Past three nodes a side, one node sums up the rest.',
+      chart:
+        'The chart is drawn by Apache ECharts, loaded on first display, as SVG and from the tokens: change the theme, mode or density and it redraws. Colour never carries meaning alone: the legend names the series, the tooltip lists the values, and “Table view” gives the same values as text, with keyboard links. “Export as CSV” writes the same table, with the instance marking on the first and last lines. Clicking a bar or a point opens the source object (Ctrl or Cmd: another tab). Patterns add a hatch (bars) or a marker shape (lines, areas); they are on by default in high contrast and forced colours. The last examples show loading, empty, and a line with missing points: nothing is drawn without a value.',
       densities: 'Controls keep the same height in both densities: only the table row changes.',
     },
     buttons: {
@@ -1784,6 +1859,74 @@ export const en: GalleryMessages = {
         suspect: 'Suspect',
         current: 'Ticket on display',
         more: (count: number) => (count === 1 ? '+ 1 more link' : `+ ${count} more links`),
+      },
+    },
+    chart: {
+      progressTitle: 'Progress by tracker',
+      burndownTitle: 'Remaining tickets',
+      flowTitle: 'Cumulative flow',
+      loadTitle: 'Load by team',
+      statesTitle: 'Chart states',
+      busyTitle: 'Loading',
+      emptyTitle: 'No data',
+      gapsTitle: 'Missing values',
+      decalsLabel: 'Patterns on series',
+      exported: (file: string) => `Exported: ${file}`,
+      marking: 'Restricted distribution',
+      computedAt: 'Calculated on 24 Nov. at 09:12',
+      partial: 'Scope: the projects you can see.',
+      days: 'd',
+      week: (n: number) => `W${n}`,
+      remaining: 'Remaining',
+      ideal: 'Ideal',
+      planned: 'Planned',
+      consumed: 'Consumed',
+      states: ['Validated', 'In progress', 'In review', 'To do'],
+      flow: ['To do', 'In progress', 'Done'],
+      teams: ['Platform', 'Payload', 'Ground segment', 'Quality'],
+      trackers: {
+        requirements: 'Software requirements',
+        interfaces: 'Interfaces (ICD)',
+        tasks: 'Tasks',
+        tests: 'Test cases',
+        anomalies: 'Anomalies (SPR)',
+      },
+      messages: {
+        viewTable: 'Table view',
+        exportCsv: 'Export as CSV',
+        categoryHeader: 'Category',
+        legend: 'Legend',
+        noValue: 'No value',
+        summary: (info: {
+          kind: 'bar' | 'line' | 'area';
+          stacked: boolean;
+          horizontal: boolean;
+          series: number;
+          categories: number;
+        }) => {
+          const form =
+            info.kind === 'bar'
+              ? info.stacked
+                ? 'Stacked bars'
+                : 'Grouped bars'
+              : info.kind === 'line'
+                ? 'Lines'
+                : info.stacked
+                  ? 'Stacked areas'
+                  : 'Areas';
+          const series = info.series === 1 ? '1 series' : `${info.series} series`;
+          const categories = info.categories === 1 ? '1 category' : `${info.categories} categories`;
+          return `${form}${info.horizontal ? ', horizontal' : ''}: ${series} over ${categories}.`;
+        },
+        peak: (value: string, category: string) => `Maximum: ${value}, ${category}.`,
+        seriesCapped: (shown: number, total: number) =>
+          `${shown} of ${total} series drawn. The others are in the table view.`,
+        loading: 'Loading the chart',
+        empty: 'No data to draw',
+        emptyHint: 'The chart appears as soon as a value exists.',
+        loadError: 'The chart could not be loaded',
+        loadErrorHint: 'Check your connection, then try loading again.',
+        retry: 'Retry loading',
       },
     },
     sample: { status: 'In review', person: 'Alice Martin' },

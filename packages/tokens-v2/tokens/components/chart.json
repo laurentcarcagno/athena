@@ -1,0 +1,228 @@
+{
+  "chart": {
+    "$description": "Graphique (`Chart`, lot L15b) : lecture des jetons par le tracé ECharts, vue tableau, barre d'outils.",
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.chart}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.xl}",
+      "$description": "Intervalle entre la barre d'outils, l'avis, le tracé et la mention de calcul."
+    },
+    "toolbar-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "{card.bg}",
+      "$description": "Fond sur lequel le tracé est posé : il sépare les marques qui se touchent (intervalle) et borde les points (anneau)."
+    },
+    "series-1": {
+      "$type": "color",
+      "$value": "{color.data.1}",
+      "$description": "Teinte de la série de ce rang. Elle suit l'entité, jamais son classement : une série filtrée ne repeint pas les autres."
+    },
+    "series-2": {
+      "$type": "color",
+      "$value": "{color.data.2}"
+    },
+    "series-3": {
+      "$type": "color",
+      "$value": "{color.data.3}"
+    },
+    "series-4": {
+      "$type": "color",
+      "$value": "{color.data.4}"
+    },
+    "series-5": {
+      "$type": "color",
+      "$value": "{color.data.5}"
+    },
+    "series-6": {
+      "$type": "color",
+      "$value": "{color.data.6}"
+    },
+    "series-7": {
+      "$type": "color",
+      "$value": "{color.data.7}"
+    },
+    "series-8": {
+      "$type": "color",
+      "$value": "{color.data.8}"
+    },
+    "series-neutral": {
+      "$type": "color",
+      "$value": "{color.data.neutral}",
+      "$description": "Série « autres » ou de référence."
+    },
+    "decal-color": {
+      "$type": "color",
+      "$value": "{chart.surface}",
+      "$description": "Trait des motifs : la couleur du fond sur la teinte de la série, au même poids pour tous les rangs."
+    },
+    "decal": {
+      "$type": "number",
+      "$value": "{data.decal}",
+      "$description": "Motifs par défaut du thème (1 : actifs)."
+    },
+    "bar-max": {
+      "$type": "dimension",
+      "$value": "{size.chart-bar-max}"
+    },
+    "bar-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}",
+      "$description": "Arrondi de l'extrémité d'une barre ; l'autre extrémité, posée sur la ligne de base, reste droite."
+    },
+    "gap-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}",
+      "$description": "Intervalle de la couleur du fond entre deux marques qui se touchent, et anneau d'un point."
+    },
+    "line-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}"
+    },
+    "symbol-size": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}",
+      "$description": "Diamètre d'un point de courbe : 8 px au moins."
+    },
+    "area-opacity": {
+      "$type": "number",
+      "$value": "{data.area-opacity}"
+    },
+    "axis-line": {
+      "$type": "color",
+      "$value": "{color.border.default}"
+    },
+    "grid-line": {
+      "$type": "color",
+      "$value": "{color.border.subtle}"
+    },
+    "line-thin": {
+      "$type": "dimension",
+      "$value": "{size.border}",
+      "$description": "Épaisseur d'une graduation, d'un axe ou d'une grille : un filet continu, jamais pointillé."
+    },
+    "label-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Graduations et noms de catégories."
+    },
+    "label-text": {
+      "$type": "typography",
+      "$value": "{text.caption}"
+    },
+    "legend-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}",
+      "$description": "Légende : le texte reste dans l'encre, la teinte est portée par la marque à côté."
+    },
+    "legend-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "legend-swatch-width": {
+      "$type": "dimension",
+      "$value": "{size.icon.sm}"
+    },
+    "legend-swatch-height": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}"
+    },
+    "legend-gap": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}"
+    },
+    "hover-stroke": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Contour d'une marque survolée : un liseré d'encre, pas un changement de teinte."
+    },
+    "tip-bg": {
+      "$type": "color",
+      "$value": "{tooltip.bg}"
+    },
+    "tip-fg": {
+      "$type": "color",
+      "$value": "{tooltip.fg}"
+    },
+    "tip-text": {
+      "$type": "typography",
+      "$value": "{tooltip.text}"
+    },
+    "tip-radius": {
+      "$type": "dimension",
+      "$value": "{tooltip.radius}"
+    },
+    "tip-padding-x": {
+      "$type": "dimension",
+      "$value": "{tooltip.padding-x}"
+    },
+    "tip-padding-y": {
+      "$type": "dimension",
+      "$value": "{tooltip.padding-y}"
+    },
+    "tip-gap": {
+      "$type": "dimension",
+      "$value": "{tooltip.gap}"
+    },
+    "tip-swatch": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}"
+    },
+    "table-head-bg": {
+      "$type": "color",
+      "$value": "{table.header-bg}"
+    },
+    "table-head-fg": {
+      "$type": "color",
+      "$value": "{table.header-fg}"
+    },
+    "table-head-text": {
+      "$type": "typography",
+      "$value": "{table.header-text}"
+    },
+    "table-border": {
+      "$type": "color",
+      "$value": "{table.row-border}"
+    },
+    "table-row-height": {
+      "$type": "dimension",
+      "$value": "{table.row-height}"
+    },
+    "table-padding-x": {
+      "$type": "dimension",
+      "$value": "{table.cell-padding-x}"
+    },
+    "table-text": {
+      "$type": "typography",
+      "$value": "{table.cell-text}"
+    },
+    "table-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "link-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Valeur d'une cellule qui mène à un ticket : soulignée, le soulignement est le signal."
+    },
+    "meta-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Mention de calcul et message d'un tracé vide."
+    },
+    "meta-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "meta-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    }
+  }
+}
