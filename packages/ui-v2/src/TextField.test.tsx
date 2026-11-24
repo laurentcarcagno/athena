@@ -241,6 +241,19 @@ describe('Select', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('le bouton d’une liste ouverte la referme au premier appui, puis un autre la rouvre (bascule)', async () => {
+    const user = userEvent.setup();
+    render(<Controlled />);
+    const button = screen.getByRole('button', { name: /Statut/ });
+    await user.click(button);
+    const list = await screen.findByRole('listbox');
+    await user.click(button);
+    await waitFor(() => expect(list.isConnected).toBe(false));
+    expect(screen.queryByRole('listbox')).toBeNull();
+    await user.click(button);
+    expect(await screen.findByRole('listbox')).toBeTruthy();
+  });
+
   it('sur iOS, ouvrir la liste n’injecte aucune balise <style> (CSP de production)', async () => {
     const user = userEvent.setup();
     const platform = vi.spyOn(window.navigator, 'platform', 'get').mockReturnValue('iPhone');

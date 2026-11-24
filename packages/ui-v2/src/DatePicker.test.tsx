@@ -181,7 +181,7 @@ describe('DatePicker : calendrier', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('un appui hors du champ et du calendrier le ferme ; un appui sur le bouton ou le champ le laisse ouvert', async () => {
+  it('un appui hors du champ et du calendrier le ferme ; le bouton le bascule ; un appui sur le champ le laisse ouvert', async () => {
     const user = userEvent.setup();
     render(
       <>
@@ -195,9 +195,11 @@ describe('DatePicker : calendrier', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await user.click(opener());
     await screen.findByRole('dialog');
-    // React Aria ne fait qu'ouvrir au bouton : un second appui ne ferme ni ne referme le calendrier (pas de clignotement).
+    // Le bouton est une bascule : un second appui ferme le calendrier (React Aria ne fait qu'ouvrir), un troisième le rouvre.
     await user.click(opener());
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(opener());
+    await screen.findByRole('dialog');
     // Un appui dans le champ (segments) n'est pas « à l'extérieur » non plus.
     await user.click(screen.getAllByRole('spinbutton')[0]!);
     expect(screen.getByRole('dialog')).toBeTruthy();

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 
 /** Classe commune des panneaux flottants (liste du sélecteur, menu, popover) : un appui dedans n'est jamais « à l'extérieur ». */
 export const OVERLAY_CLASS = 'ath-popover';
@@ -52,4 +52,54 @@ export function keepOpenForTrigger(trigger: RefObject<Element | null>): Record<s
   return {
     shouldCloseOnInteractOutside: (target: Element) => !trigger.current?.contains(target),
   };
+}
+
+/**
+ * Bascule du bouton d'un panneau flottant (menu, liste, calendrier) : un appui sur le bouton d'un panneau ouvert le referme.
+ *
+ * React Aria ouvre ces panneaux sans jamais les refermer : à l'appui (`onPressStart` de `useMenuTrigger`, menu et liste) ou au
+ * relâchement (`onPress` du bouton du calendrier). Le panneau ouvert resterait ouvert, ou serait refermé par la perte du focus
+ * puis rouvert par l'appui. On ferme donc à l'appui, avant React Aria, par un écouteur natif posé à la capture sur le bouton, et
+ * toute ouverture demandée jusqu'au relâchement du même appui est écartée (`guardOpen`). Le relâchement est suivi d'une tâche
+ * avant de lever l'écart : le `onPress` de React Aria se joue pendant le relâchement. Au clavier, il n'y a pas d'appui du pointeur :
+ * rien ne change. Le `Popover` n'en a pas besoin (`DialogTrigger` bascule seul).
+ *
+ * @returns `guardOpen`, à poser devant `onOpenChange` du déclencheur React Aria : `false` pour l'ouverture du même appui.
+ */
+export function useTriggerToggle(
+  trigger: RefObject<Element | null>,
+  isOpen: boolean,
+  setOpen: (open: boolean) => void,
+): (next: boolean) => boolean {
+  const skipOpen = useRef(false);
+  const open = useRef(isOpen);
+  open.current = isOpen;
+  const close = useRef(setOpen);
+  close.current = setOpen;
+  useEffect(() => {
+    const element = trigger.current;
+    if (!element) return undefined;
+    const release = () => {
+      document.removeEventListener('pointerup', release, true);
+      document.removeEventListener('pointercancel', release, true);
+      setTimeout(() => {
+        skipOpen.current = false;
+      }, 0);
+    };
+    const onPointerDown = () => {
+      if (!open.current) return;
+      skipOpen.current = true;
+      close.current(false);
+      document.addEventListener('pointerup', release, true);
+      document.addEventListener('pointercancel', release, true);
+    };
+    element.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      element.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('pointerup', release, true);
+      document.removeEventListener('pointercancel', release, true);
+    };
+    // Le déclencheur est une référence stable : l'écouteur ne se recrée pas avec l'état.
+  }, [trigger]);
+  return useCallback((next: boolean) => !(next && skipOpen.current), []);
 }

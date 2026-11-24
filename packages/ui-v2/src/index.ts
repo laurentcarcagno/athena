@@ -60,6 +60,10 @@ export type { ShowToastOptions, ToastData, ToastQueue, ToastRegionProps } from '
 export { MenuButton } from './Menu';
 export type {
   MenuButtonProps,
+  ChoiceEntry,
+  ChoiceItemSpec,
+  ChoiceMenuProps,
+  ActionMenuProps,
   MenuEntry,
   MenuItemSpec,
   MenuSectionSpec,

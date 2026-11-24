@@ -1,7 +1,7 @@
 import { Button as AriaButton, Link as AriaLink } from 'react-aria-components';
 import { cx } from './cx';
 import { Icon } from './icons/Icon';
-import { MenuShell, type MenuItemSpec } from './Menu';
+import { MenuShell, type ChoiceItemSpec } from './Menu';
 
 /** Un frère du segment : une autre page du même niveau (un autre projet, un autre tracker, une autre vue). */
 export interface BreadcrumbSibling {
@@ -38,7 +38,7 @@ export interface BreadcrumbsProps {
   className?: string;
 }
 
-const asMenuItems = (siblings: readonly BreadcrumbSibling[]): MenuItemSpec[] =>
+const asMenuItems = (siblings: readonly BreadcrumbSibling[]): ChoiceItemSpec[] =>
   siblings.map((s) => ({ id: s.id, label: s.label, href: s.href }));
 
 /**

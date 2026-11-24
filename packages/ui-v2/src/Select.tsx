@@ -10,7 +10,7 @@ import {
   type SelectProps as AriaSelectProps,
 } from 'react-aria-components';
 import { cx } from './cx';
-import { useDismissOnOutsidePress } from './dismiss';
+import { keepOpenForTrigger, useDismissOnOutsidePress, useTriggerToggle } from './dismiss';
 import { FieldChrome, invalidOf, type FieldTextProps } from './FieldChrome';
 import { Icon } from './icons/Icon';
 
@@ -61,6 +61,8 @@ export type SelectProps = Omit<
  *   ferme la liste pour tout appui hors du bouton et de la liste ;
  * - ce `pointerdown` est aussi celui qui commence un geste de défilement au doigt : poser le doigt sur la page pour la faire
  *   défiler ferme la liste (le défilement d'un parent la ferme aussi). C'est voulu : une liste ouverte ne suit pas la page.
+ * - le bouton est une bascule : un appui sur le bouton d'une liste ouverte la referme (`useTriggerToggle` et `keepOpenForTrigger`,
+ *   comme pour le menu : React Aria ouvre à l'appui et ne referme jamais, et la perte du focus ne doit pas fermer d'avance).
  * Les tests de `TextField.test.tsx` couvrent ces fermetures et l'absence de `<style>` sur iOS.
  */
 export function Select({
@@ -83,11 +85,14 @@ export function Select({
   const popoverRef = useRef<HTMLElement>(null);
   // Un popover non modal ne se ferme pas à l'appui sur une zone non focalisable de la page : voir `useDismissOnOutsidePress`.
   useDismissOnOutsidePress(open, () => setOpen(false), [buttonRef, popoverRef]);
+  // Un appui sur le bouton d'une liste ouverte la referme : voir `useTriggerToggle`.
+  const mayChange = useTriggerToggle(buttonRef, open, setOpen);
   return (
     <AriaSelect
       {...props}
       isOpen={open}
       onOpenChange={(next) => {
+        if (!mayChange(next)) return;
         setOpen(next);
         props.onOpenChange?.(next);
       }}
@@ -111,7 +116,12 @@ export function Select({
           <Icon name="chevron-down" className="ath-select__chevron" />
         </AriaButton>
       </FieldChrome>
-      <Popover ref={popoverRef} className="ath-popover" isNonModal>
+      <Popover
+        ref={popoverRef}
+        className="ath-popover"
+        isNonModal
+        {...keepOpenForTrigger(buttonRef)}
+      >
         <ListBox className="ath-listbox" items={options}>
           {(o) => (
             <ListBoxItem

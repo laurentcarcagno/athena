@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { MenuButton, type MenuEntry } from './Menu';
+import { MenuButton, type ChoiceEntry, type MenuEntry } from './Menu';
 import { violationsOf } from './test-utils';
 
 const ENTRIES: MenuEntry[] = [
@@ -191,6 +191,21 @@ describe('MenuButton, menu d’actions', () => {
     }
   });
 
+  it('le nom calculé du menu est `menuLabel` quand il est donné, sinon le libellé du bouton', async () => {
+    const user = userEvent.setup();
+    const named = render(
+      <MenuButton label="Actions" menuLabel="Actions du ticket" items={ENTRIES} />,
+    );
+    await user.click(trigger());
+    // `getByRole(…, { name })` calcule le nom accessible : `aria-labelledby` ne cite que le menu, le nom reste `aria-label`.
+    await screen.findByRole('menu', { name: 'Actions du ticket' });
+    expect(screen.queryByRole('menu', { name: 'Actions' })).toBeNull();
+    named.unmount();
+    render(<MenuButton label="Actions" items={ENTRIES} />);
+    await user.click(trigger());
+    await screen.findByRole('menu', { name: 'Actions' });
+  });
+
   it('n’a aucun défaut d’accessibilité détectable, fermé puis ouvert', async () => {
     const user = userEvent.setup();
     const { container } = render(
@@ -203,20 +218,33 @@ describe('MenuButton, menu d’actions', () => {
   });
 });
 
+const noop = () => undefined;
+
 describe('MenuButton, mode choix', () => {
   it('refuse une entrée dangereuse, seule ou dans une section : elle n’est jamais cochée', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
       const danger: MenuEntry = { id: 'delete', label: 'Supprimer', tone: 'danger' };
+      // Le type refuse déjà l'entrée dangereuse d'un menu à choix ; le garde d'exécution protège l'appelant en JavaScript.
       expect(() =>
-        render(<MenuButton label="Échelle" items={[danger]} selectedKey="delete" />),
+        render(
+          // @ts-expect-error `tone: 'danger'` est refusé en mode choix
+          <MenuButton
+            label="Échelle"
+            items={[danger]}
+            selectedKey="delete"
+            onSelectionChange={noop}
+          />,
+        ),
       ).toThrow(/dangereuse/);
       expect(() =>
         render(
+          // @ts-expect-error `tone: 'danger'` est refusé en mode choix, section comprise
           <MenuButton
             label="Échelle"
             items={[{ type: 'section', id: 's', label: 'S', items: [danger] }]}
             selectedKey={null}
+            onSelectionChange={noop}
           />,
         ),
       ).toThrow(/dangereuse/);
@@ -227,7 +255,7 @@ describe('MenuButton, mode choix', () => {
     }
   });
 
-  const CHOICES: MenuEntry[] = [
+  const CHOICES: ChoiceEntry[] = [
     { id: 'weeks', label: 'Semaines' },
     { id: 'months', label: 'Mois' },
     { id: 'quarters', label: 'Trimestres' },

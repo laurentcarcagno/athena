@@ -20,7 +20,7 @@ import {
 import { getLocalTimeZone, isToday, type DateValue } from '@internationalized/date';
 import { cx } from './cx';
 import { createIsWorkingDay, parseIso, toIso, type WorkingCalendar } from './date-model';
-import { useDismissOnOutsidePress, keepOpenForTrigger } from './dismiss';
+import { keepOpenForTrigger, useDismissOnOutsidePress, useTriggerToggle } from './dismiss';
 import { FieldChrome, invalidOf, type FieldTextProps } from './FieldChrome';
 import { Icon } from './icons/Icon';
 
@@ -74,7 +74,8 @@ export type DatePickerProps = FieldTextProps &
  * Jours ouvrés : `workingCalendar` marque les jours non ouvrés comme indisponibles. Ils restent affichés (le mois garde sa
  * forme) mais barrés, pas seulement atténués : la couleur ne porte jamais seule l'information. Le lecteur d'écran les reçoit en
  * `aria-disabled`. Une date non ouvrée saisie au clavier est signalée invalide, en direct, avec `messages.unavailable`.
- * Un appui sur le bouton du calendrier n'ouvre que (React Aria) : on ferme par `Échap`, par le choix d'un jour ou hors du champ.
+ * Le bouton du calendrier est une bascule : un appui sur un calendrier ouvert le referme (`useTriggerToggle`, React Aria ne fait
+ * qu'ouvrir). `Échap`, le choix d'un jour et un appui hors du champ le ferment aussi.
  *
  * Le calendrier est un popover non modal, comme la liste du `Select` : un popover modal appelle `usePreventScroll`, qui injecte sur
  * iOS une balise `<style>` refusée par la CSP de production (voir `csp.ts`). L'appui à l'extérieur est écouté par le composant
@@ -104,12 +105,15 @@ export function DatePicker({
   const [inner, setInner] = useState(defaultOpen);
   const open = isOpen ?? inner;
   const groupRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   const change = (next: boolean) => {
     setInner(next);
     onOpenChange?.(next);
   };
   useDismissOnOutsidePress(open, () => change(false), [groupRef, popoverRef]);
+  // Un appui sur le bouton d'un calendrier ouvert le referme (React Aria ne fait qu'ouvrir) : voir `useTriggerToggle`.
+  const mayChange = useTriggerToggle(buttonRef, open, change);
 
   const isUnavailable = useMemo(() => {
     if (!workingCalendar) return undefined;
@@ -122,7 +126,9 @@ export function DatePicker({
     <AriaDatePicker<DateValue>
       {...props}
       isOpen={open}
-      onOpenChange={change}
+      onOpenChange={(next) => {
+        if (mayChange(next)) change(next);
+      }}
       // La validation suit la saisie : un jour non ouvré ou hors des bornes est signalé tout de suite, pas à la perte du focus.
       validationBehavior="aria"
       {...(value !== undefined ? { value: parseIso(value) } : {})}
@@ -152,7 +158,10 @@ export function DatePicker({
             {(segment) => <DateSegment segment={segment} className="ath-datefield__segment" />}
           </DateInput>
           {/* Le nom accessible du bouton (« Calendrier ») vient de React Aria, dans la langue du champ. */}
-          <AriaButton className="ath-btn ath-btn--ghost ath-btn--icon ath-btn--sm ath-datefield__trigger">
+          <AriaButton
+            ref={buttonRef}
+            className="ath-btn ath-btn--ghost ath-btn--icon ath-btn--sm ath-datefield__trigger"
+          >
             <Icon name="calendar" />
           </AriaButton>
         </Group>

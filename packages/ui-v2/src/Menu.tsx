@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from 'react';
+import { useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import {
   Header,
   Keyboard,
@@ -14,7 +14,7 @@ import {
 } from 'react-aria-components';
 import { Button, IconButton, type ButtonSize, type ButtonVariant } from './Button';
 import { cx } from './cx';
-import { keepOpenForTrigger, useDismissOnOutsidePress } from './dismiss';
+import { keepOpenForTrigger, useDismissOnOutsidePress, useTriggerToggle } from './dismiss';
 import { Icon } from './icons/Icon';
 import type { IconName } from './icons/paths';
 
@@ -50,30 +50,56 @@ export interface MenuSectionSpec {
 
 export type MenuEntry = MenuItemSpec | MenuSeparatorSpec | MenuSectionSpec;
 
-export interface MenuButtonProps {
-  /** Libellé du bouton. Avec `iconOnly`, il devient le nom accessible et le texte de l'info-bulle. */
-  label: string;
-  /** Pictogramme avant le libellé. Obligatoire avec `iconOnly`. */
-  icon?: IconName;
-  /** Bouton carré, sans libellé visible (« Plus d'actions »). */
-  iconOnly?: boolean;
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+/**
+ * Entrées d'un menu à choix : comme `MenuItemSpec`, sans `tone`. Une entrée dangereuse n'est jamais cochée, le type le dit
+ * (`tone?: never`) et `assertNoDangerChoice` le garde pour l'appelant en JavaScript.
+ */
+export type ChoiceItemSpec = Omit<MenuItemSpec, 'tone'> & { tone?: never };
+export type ChoiceSectionSpec = Omit<MenuSectionSpec, 'items'> & {
+  items: readonly ChoiceItemSpec[];
+};
+export type ChoiceEntry = ChoiceItemSpec | MenuSeparatorSpec | ChoiceSectionSpec;
+
+/** Menu d'actions : une entrée est actionnée (pointeur, `Entrée` ou `Espace`), `onAction` reçoit son `id`. Le menu se ferme. */
+export interface ActionMenuProps {
   items: readonly MenuEntry[];
-  /** Une entrée est actionnée (pointeur, `Entrée` ou `Espace`) : reçoit son `id`. Le menu se ferme. */
   onAction?: (id: string) => void;
-  /**
-   * Mode « choix » : une entrée est cochée (`aria-checked`, coche visible), `onSelectionChange` reçoit l'`id` choisi. Le menu se
-   * ferme au choix.
-   */
-  selectedKey?: string | null;
-  onSelectionChange?: (id: string) => void;
+  selectedKey?: undefined;
+  onSelectionChange?: undefined;
+}
+
+/**
+ * Mode « choix » : une entrée est cochée (`aria-checked`, coche visible), `onSelectionChange` reçoit l'`id` choisi. Le menu se
+ * ferme au choix. Les entrées ne peuvent pas être dangereuses (voir `ChoiceItemSpec`).
+ */
+export interface ChoiceMenuProps {
+  items: readonly ChoiceEntry[];
+  onAction?: (id: string) => void;
+  selectedKey: string | null;
+  onSelectionChange: (id: string) => void;
+}
+
+export type MenuModeProps = ActionMenuProps | ChoiceMenuProps;
+
+interface MenuCommonProps {
   placement?: PopoverProps['placement'];
   /** Nom du menu quand le libellé du bouton ne suffit pas. */
   menuLabel?: string;
-  isDisabled?: boolean;
-  className?: string;
 }
+
+export type MenuButtonProps = MenuModeProps &
+  MenuCommonProps & {
+    /** Libellé du bouton. Avec `iconOnly`, il devient le nom accessible et le texte de l'info-bulle. */
+    label: string;
+    /** Pictogramme avant le libellé. Obligatoire avec `iconOnly`. */
+    icon?: IconName;
+    /** Bouton carré, sans libellé visible (« Plus d'actions »). */
+    iconOnly?: boolean;
+    variant?: ButtonVariant;
+    size?: ButtonSize;
+    isDisabled?: boolean;
+    className?: string;
+  };
 
 function ItemView({ item, choice }: { item: MenuItemSpec; choice: boolean }) {
   return (
@@ -99,7 +125,7 @@ function ItemView({ item, choice }: { item: MenuItemSpec; choice: boolean }) {
   );
 }
 
-function renderEntry(entry: MenuEntry, index: number, choice: boolean): ReactNode {
+function renderEntry(entry: MenuEntry | ChoiceEntry, index: number, choice: boolean): ReactNode {
   if (entry.type === 'separator')
     return <Separator key={`separator-${index}`} className="ath-menu__separator" />;
   if (entry.type === 'section')
@@ -118,7 +144,7 @@ function renderEntry(entry: MenuEntry, index: number, choice: boolean): ReactNod
  * Une entrée dangereuse n'est jamais cochée : `menu.item-fg-danger` n'est pas mesuré sur `menu.item-bg-selected` (6,87:1 pour 7:1
  * en encre-contraste clair, voir `exempt` de `contrast/pairs.json`). En mode choix, `tone: 'danger'` est donc refusé.
  */
-export function assertNoDangerChoice(items: readonly MenuEntry[]): void {
+export function assertNoDangerChoice(items: readonly (MenuEntry | ChoiceEntry)[]): void {
   for (const entry of items) {
     if (entry.type === 'separator') continue;
     const list = entry.type === 'section' ? entry.items : [entry];
@@ -131,14 +157,11 @@ export function assertNoDangerChoice(items: readonly MenuEntry[]): void {
 }
 
 /** Le menu sans son bouton : déclencheur fourni par l'appelant (bouton, sélecteur d'un fil d'Ariane). */
-export interface MenuShellProps
-  extends Pick<
-    MenuButtonProps,
-    'items' | 'onAction' | 'selectedKey' | 'onSelectionChange' | 'placement' | 'menuLabel'
-  > {
-  /** Rend le déclencheur : il doit poser `ref` sur le bouton (le menu y rend le focus et ignore ses appuis comme « extérieurs »). */
-  renderTrigger: (ref: RefObject<HTMLButtonElement>) => ReactNode;
-}
+export type MenuShellProps = MenuModeProps &
+  MenuCommonProps & {
+    /** Rend le déclencheur : il doit poser `ref` sur le bouton (le menu y rend le focus et ignore ses appuis comme « extérieurs »). */
+    renderTrigger: (ref: RefObject<HTMLButtonElement>) => ReactNode;
+  };
 
 /**
  * Menu d'actions ou de choix, sans bouton imposé : ouverture, fermeture à l'extérieur, bascule du déclencheur, mode choix.
@@ -160,27 +183,14 @@ export function MenuShell({
   const choice = selectedKey !== undefined;
   if (choice) assertNoDangerChoice(items);
   const menuId = useId();
-  // À la souris, React Aria ouvre le menu dès l'appui (`onPressStart`) et ne le referme jamais : un appui sur le bouton d'un menu
-  // ouvert doit pourtant le refermer. On ferme à l'appui, avant lui, et l'ouverture qui suit dans le même appui est écartée.
-  // Au doigt, la bascule se fait au relâchement : on la laisse faire.
-  const skipOpen = useRef(false);
-  const onTriggerPointerDown = (event: PointerEvent) => {
-    if (!open || event.pointerType === 'touch') return;
-    skipOpen.current = true;
-    setOpen(false);
-    setTimeout(() => {
-      skipOpen.current = false;
-    }, 0);
-  };
+  // Un appui sur le bouton d'un menu ouvert le referme (React Aria ne ferme jamais à l'appui) : voir `useTriggerToggle`.
+  const mayChange = useTriggerToggle(triggerRef, open, setOpen);
   const onOpenChange = (next: boolean) => {
-    if (next && skipOpen.current) return;
-    setOpen(next);
+    if (mayChange(next)) setOpen(next);
   };
   return (
     <MenuTrigger isOpen={open} onOpenChange={onOpenChange}>
-      <span className="ath-popover__anchor" onPointerDownCapture={onTriggerPointerDown}>
-        {renderTrigger(triggerRef)}
-      </span>
+      <span className="ath-popover__anchor">{renderTrigger(triggerRef)}</span>
       <Popover
         ref={popoverRef}
         className="ath-popover ath-popover--menu"
