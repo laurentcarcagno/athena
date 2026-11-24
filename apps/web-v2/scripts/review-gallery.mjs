@@ -48,6 +48,10 @@ function options(argv) {
       throw new Error(`Option inconnue ou sans valeur : ${argv[i]}`);
     out[key] = argv[i + 1];
   }
+  // `--lot` nomme un dossier sous `captures/` et `--sections` des identifiants de la galerie : rien d'autre n'est accepté.
+  if (!/^[A-Za-z0-9_-]+$/.test(out.lot)) throw new Error(`--lot invalide : ${out.lot}`);
+  for (const id of out.sections.split(',').filter(Boolean))
+    if (!/^gal(-[a-z0-9]+)+$/.test(id)) throw new Error(`--sections invalide : ${id}`);
   return out;
 }
 
@@ -159,14 +163,21 @@ async function main() {
               .waitForSelector('figure.ath-chart:not([aria-busy]) svg', { timeout: 15000 })
               .catch(() => problems.push(`${label} : le graphique n'est pas tracé`));
             await page.addScriptTag({ content: axeSource });
-            const result = await page.evaluate(
-              (tags) =>
-                axe.run(
-                  { exclude: [['[data-inactive-sample]']] },
-                  { runOnly: { type: 'tag', values: tags } },
-                ),
-              TAGS,
-            );
+            // La règle `color-contrast` est écartée sur le seul exemple du texte désactivé (WCAG 1.4.3 exempte un composant inactif) :
+            // les autres règles s'y appliquent, et le contraste de tout le reste.
+            const result = await page.evaluate(async (tags) => {
+              const raw = await axe.run(document, { runOnly: { type: 'tag', values: tags } });
+              const inactive = (node) =>
+                node.target.length === 1 &&
+                Boolean(document.querySelector(node.target[0])?.closest('[data-inactive-sample]'));
+              const violations = raw.violations
+                .map((v) => ({
+                  ...v,
+                  nodes: v.id === 'color-contrast' ? v.nodes.filter((n) => !inactive(n)) : v.nodes,
+                }))
+                .filter((v) => v.nodes.length > 0);
+              return { violations, passes: raw.passes };
+            }, TAGS);
             runs++;
             for (const v of result.violations) {
               problems.push(

@@ -5,19 +5,23 @@
  * Le SBOM complet (cdxgen) est produit par la CI (`sbom-licences`) ; ce script fait le même contrôle, hors ligne, sur les quatre
  * paquets de la v2 : `pnpm licenses list --prod` donne chaque dépendance et sa licence, elles sont rangées dans la forme d'un SBOM
  * CycloneDX minimal et passées à `check()` de `tools/check-licenses.mjs` (mêmes licences autorisées, mêmes exceptions).
- * Les dépendances de développement (outils de construction et de test) ne sont pas livrées : elles ne sont pas comptées.
+ * Les dépendances de développement (outils de construction et de test) ne sont pas livrées : elles ne sont pas comptées, sauf les
+ * deux polices (`SHIPPED_DEV`), copiées dans `dist` par `@athena/tokens-v2` et donc livrées.
  *
  * Usage : node tools/ui-v2/check-licenses-v2.mjs [--table]
  *   --table : écrit le tableau (paquet, version, licence) en Markdown, pour `docs/ui-v2/decisions.md`.
  * Échec (code 1) si une licence n'est pas autorisée.
  */
 import { spawnSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { check } from '../check-licenses.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const PACKAGES = ['@athena/tokens-v2', '@athena/web-core', '@athena/ui-v2', '@athena/web-v2'];
+/** Dépendances de développement dont les fichiers sont livrés (polices copiées dans `dist`). */
+export const SHIPPED_DEV = ['@fontsource/inter', '@fontsource/jetbrains-mono'];
 
 /** `pnpm licenses list --json` : `{ licence: [{ name, versions, … }] }` devient un SBOM CycloneDX minimal. */
 export function toSbom(byLicense) {
@@ -30,6 +34,21 @@ export function toSbom(byLicense) {
   return { bomFormat: 'CycloneDX', specVersion: '1.5', components };
 }
 
+/** Licence d'une dépendance livrée sans être « prod » : lue dans son `package.json`, rangée comme `pnpm licenses` la rend. */
+function shippedDev(byLicense) {
+  for (const name of SHIPPED_DEV) {
+    const manifest = JSON.parse(
+      readFileSync(join(ROOT, 'packages', 'tokens-v2', 'node_modules', name, 'package.json'), 'utf8'),
+    );
+    const list = (byLicense[manifest.license] ??= []);
+    const known = list.find((entry) => entry.name === name);
+    if (known) {
+      if (!known.versions.includes(manifest.version)) known.versions.push(manifest.version);
+    } else list.push({ name, versions: [manifest.version] });
+  }
+  return byLicense;
+}
+
 function listLicenses() {
   const filters = PACKAGES.flatMap((name) => ['--filter', name]);
   const run = spawnSync('pnpm', ['licenses', 'list', '--json', '--prod', ...filters], {
@@ -39,7 +58,7 @@ function listLicenses() {
     maxBuffer: 64 * 1024 * 1024,
   });
   if (run.status !== 0) throw new Error(`pnpm licenses a échoué : ${run.stderr || run.stdout}`);
-  return JSON.parse(run.stdout);
+  return shippedDev(JSON.parse(run.stdout));
 }
 
 if (process.argv[1] && process.argv[1].endsWith('check-licenses-v2.mjs')) {
@@ -55,7 +74,7 @@ if (process.argv[1] && process.argv[1].endsWith('check-licenses-v2.mjs')) {
       counts.set(id, (counts.get(id) ?? 0) + 1);
     }
     console.log(
-      `${sbom.components.length} dépendances de production : ${[...counts].map(([id, n]) => `${id} ${n}`).join(', ')}.`,
+      `${sbom.components.length} dépendances livrées : ${[...counts].map(([id, n]) => `${id} ${n}`).join(', ')}.`,
     );
   }
   if (problems.length) {
