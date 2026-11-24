@@ -383,3 +383,28 @@ Gabarit :
   - **Palette** : la modalité (clavier ou pointeur) suit la page en continu (écoute du document), pas le seul panneau.
 - Renvoyé à L16 : essai de `KpiCard` (nom accessible d'un lien qui contient une jauge) et des lecteurs d'écran, vérification sur de vrais thèmes de contraste Windows.
 
+
+## D-30 : revue du système de design, bibliothèques, licences, jetons et thèmes (lot L16)
+- Contexte : fin de la phase B. Le plan demande un `decisions.md` complet (bibliothèques, licences passées à `check-licenses`, jetons, thèmes), la galerie complète en 3 thèmes x 2 modes x 2 densités, axe sans violation et des captures. Les points à faire valider sont dans `docs/refonte-ihm/L16-validation.md`.
+- Décision :
+  - **bibliothèques** (versions exactes, gardées par `guard.test.ts`), toutes d'exécution sauf mention :
+
+    | Bibliothèque | Version | Licence | Rôle | Décision |
+    | --- | --- | --- | --- | --- |
+    | `react-aria-components`, `react-aria` | 1.22.1, 3.53.1 | Apache-2.0 | composants accessibles non stylés, pas de feuille livrée | D-17, D-21, D-22 |
+    | `@internationalized/date` | 3.12.4 | Apache-2.0 | dates du sélecteur (version de React Aria Components) | D-26 |
+    | `@tanstack/react-table`, `@tanstack/react-virtual` | 8.21.3, 3.13.12 | MIT | modèle et virtualisation du tableau | D-23 |
+    | `cmdk` | 1.1.1 | MIT | filtre et liste de la palette de commandes ; son `Dialog` Radix (MIT) est remplacé par un alias | D-25 |
+    | `echarts` | 5.6.0 | Apache-2.0 | graphique, chargé à la demande (paquet à part, rendu SVG, absent du paquet d'entrée) | D-28 |
+    | `react`, `react-dom`, `react-router-dom` | 18.3.1, 18.3.1, 7.18.5 | MIT | socle de l'application | D-15 |
+    | `vite`, `vitest`, `typescript`, `axe-core`, `jsdom` (développement) | 6.4.5, 4.1.12, 5.6.3, 4.10.2, 25.0.1 | MIT, Apache-2.0 (TypeScript), MPL-2.0 (axe-core) | construction et tests, rien n'est livré | D-15 |
+    | `@fontsource/inter`, `@fontsource/jetbrains-mono` (développement) | 5.1.0 | OFL-1.1 | polices locales copiées dans `dist` | D-01, D-11 |
+
+  - **licences** : `node tools/ui-v2/check-licenses-v2.mjs` (nouveau) range dans la forme d'un SBOM CycloneDX minimal les dépendances de production des quatre paquets de la v2 (`pnpm licenses list --prod`) et les passe à `check()` de `tools/check-licenses.mjs` (mêmes licences autorisées, mêmes exceptions) : **57 dépendances, MIT 45, Apache-2.0 9, 0BSD 2, BSD-3-Clause 1, toutes conformes**. `--table` écrit le tableau complet. La CI (`sbom-licences`, cdxgen) fait le même contrôle sur tout le dépôt ; ce script le fait hors ligne et sans SBOM. Les dépendances de développement ne sont pas livrées et ne sont pas comptées ;
+  - **jetons** (`@athena/tokens-v2`) : 3 niveaux, sources DTCG. Primitives : 329 (`color` 179, `color-contrast` 32, `scale` 118). Sémantiques par thème : 148 de base, 127 par mode, 4 par densité. Composants : environ 700 (surfaces 342, contrôles 226, contenu 76, graphique 54 ; fichiers `tokens/components/`). Le CSS émis compte 1 441 variables par contexte ; aucune primitive n'y figure. Règles vérifiées à la compilation et par `lint-v2` (D-11, D-13) ;
+  - **thèmes** : `encre` et `encre-contraste`, chacun en clair et sombre, en densité normale et compacte. Les « 3 thèmes » du plan sont clair, sombre et contraste élevé (réponse de l'utilisateur, Q5), soit 8 contextes par langue. Le mode système est résolu à l'exécution (D-15). Contrastes : 2 888 mesures (`check-contrast`), aucun échec ;
+  - **galerie et axe** : `apps/web-v2/scripts/review-gallery.mjs` (`pnpm --filter @athena/web-v2 review:gallery`) lance axe-core dans Chromium sur la galerie construite en développement, dans les 16 contextes (8 x français et anglais), règles WCAG 2.0 à 2.2 A et AA, contrastes compris : **aucune violation**, aucune requête externe, aucune erreur de console. Deux défauts trouvés par ce passage (et non par jsdom) et corrigés : segments du sélecteur de dates sous 24 px (WCAG 2.5.8, `date.css`) ; exemple « texte désactivé » de la galerie, exempté de contraste comme composant inactif (`data-inactive-sample`, écarté explicitement du passage axe) ;
+  - **corrections de la revue L15c** (commit 0f972b2) : anneau de cellule à 2 px du texte en contraste élevé (`table.cell-padding-x` passe de `gap.xs` à `gap.sm`), marge droite des barres couchées mesurée (`valueLabelWidth`, `horizontalRightMargin`), `useTriggerToggle` limité au bouton principal et fermeture signalée au parent par le `Select`, seule la couche du dessus reprend le focus au retour des toasts (`F6`), tests associés ;
+  - **liste de suggestions de l'éditeur** : dans un tiroir ou une modale (parent qui défile), la liste posée sous la zone était rognée (mesuré : bas à 883 px pour un tiroir qui finit à 760 px). Elle passe au-dessus de la zone quand le bas la rognerait et que la place y est (`listPlacement`, `data-placement="top"`, décalage inchangé en jeton). La liste recouvre alors la barre d'outils de l'éditeur, pas la ligne en cours de saisie.
+- Alternatives écartées : un SBOM cdxgen en local (installation hors ligne impossible) ; exempter les segments du sélecteur de dates du contrôle de taille (leur zone de saisie est petite, 24 px est une cible utilisable) ; portail à position fixe pour la liste de suggestions (plus gros, et il faudrait gérer le défilement du parent).
+- Conséquences : la phase B s'arrête sur la validation de l'utilisateur ; aucun lot de la phase C n'est ouvert avant. Reste hors de portée ici : essais au lecteur d'écran réel (NVDA, VoiceOver) et thèmes de contraste de Windows réels, consignés dans `L16-validation.md`.
