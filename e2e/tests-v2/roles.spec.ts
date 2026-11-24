@@ -106,3 +106,34 @@ test.describe('L17 : lectures du rail', () => {
       expect(await statusOf(request, director, 'GET', path), path).toBe(200);
   });
 });
+
+/**
+ * La cloche (L18) lit `GET /v1/me/notifications` et ouvre `GET /v1/me/events` : relevé, par compte réel, de qui y a droit. La coque
+ * n'affiche la cloche qu'aux rôles qui lisent les données des projets ; un refus (403) la retire, il n'est pas une panne.
+ */
+test.describe('L18 : notifications et flux en direct', () => {
+  const ACCOUNTS: [string, string][] = [
+    ['admin.dev', 'dev-only-admin'],
+    ['pm.dev', 'dev-only-pm'],
+    ['qa.dev', 'dev-only-qa'],
+    ['manager.dev', 'dev-only-manager'],
+    ['pmo.dev', 'dev-only-pmo'],
+    ['director.dev', 'dev-only-director'],
+  ];
+  test('tous les comptes de projet lisent leurs notifications : la forme est celle que lit la cloche', async ({ request }) => {
+    for (const [user, password] of ACCOUNTS) {
+      const token = await tokenOf(request, user, password);
+      const response = await request.fetch(`${API}/v1/me/notifications?limit=20`, { headers: { Authorization: `Bearer ${token}` } });
+      expect(response.status(), user).toBe(200);
+      const body = (await response.json()) as { unread: unknown; items: unknown };
+      expect(typeof body.unread, user).toBe('number');
+      expect(Array.isArray(body.items), user).toBe(true);
+    }
+  });
+
+  test('un compte finance seul est refusé (la coque ne lui montre pas de cloche) ', async ({ request }) => {
+    const token = await tokenOf(request, 'finance.dev', 'dev-only-finance');
+    expect(await statusOf(request, token, 'GET', '/v1/me/notifications?limit=20')).toBe(403);
+    expect(await statusOf(request, token, 'GET', '/v1/me/events')).toBe(403);
+  });
+});

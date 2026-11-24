@@ -98,6 +98,11 @@ export async function stubApi(page: Page, options: { authenticated: boolean } = 
   await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
   await page.route(/\/v1\/projects\/[^/]+\/modules$/, (route) => json(route, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] }));
   await page.route(/\/v1\/projects\/[^/]+\/trackers$/, (route) => json(route, []));
+  // Ce que lit la barre haute (L18) : notifications, flux en direct (un battement, puis la connexion se ferme et le gestionnaire la rouvre).
+  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) => json(route, { unread: 0, items: [] }));
+  await page.route('**/v1/me/events', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'event: heartbeat\ndata: {}\n\n' }),
+  );
   return unexpected;
 }
 

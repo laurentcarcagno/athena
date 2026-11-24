@@ -47,3 +47,24 @@ test.describe('connexion réelle', () => {
     await expect(page.locator('html')).toHaveAttribute('data-density', /^(normal|compact)$/);
   });
 });
+
+test.describe('barre haute réelle (L18)', () => {
+  test('la cloche lit les notifications, le flux en direct s’ouvre, la palette s’ouvre par Ctrl K, sans violation de CSP', async ({ page }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const events = page.waitForResponse((r) => new URL(r.url()).pathname === '/v1/me/events');
+    await login(page, BASE);
+    await expectStart(page);
+    const bar = page.locator('header.ath-shell__bar');
+    await expect(bar.getByRole('button', { name: /^Notifications/ })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Menu du profil de Admin' })).toBeVisible();
+    expect((await events).status()).toBe(200);
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('dialog', { name: 'Palette de commandes' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await bar.getByRole('button', { name: /^Notifications/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+});
