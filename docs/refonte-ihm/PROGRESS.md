@@ -14,6 +14,19 @@ Gabarit d'entrée :
 
 ---
 
+## L18, correction : revue L18 (fe4bc54..411cbdc ; commits `fix(...)` qui suivent)
+- Fait :
+  - **clés de ticket de la cloche** : `NotificationRow.identifier`, la clé est dans un `<span translate="no">` en police à chasse fixe (jeton `bell.key-text`), `white-space: nowrap`, et `.ath-bell__text` ne coupe plus « n'importe où » (`overflow-wrap: break-word`) ; la capture montre « SAT1-TSK-0108 » entière sur sa ligne ;
+  - **fil d'Ariane** : segment « Trackers » retiré de la route de vue de tracker (trois niveaux sous la clé, planche Main) ; la racine « Projets » s'efface avant qu'un segment soit raccourci (`fit.ts`) ; `size.search-min` passe à 232 px pour que « Rechercher ou agir… » reste entier. **Mesuré dans Chromium à 1440 px** sur `/p/SAT1/t/SRS/tableau` avec chronomètre : aucun segment ni l'invite coupés (script ad hoc, non versionné) ; capture `captures/L18/barre-encre-light-1440.png` et `cloche-encre-dark-1440.png` ; test des seuils (`fit.test.ts`) et de la feuille ;
+  - **à 390 px** : la barre passe sur deux rangées (contrôles, puis fil d'Ariane avec ses deux derniers segments), même avec un chronomètre : test e2e (`barre.spec.ts`, fil visible et contenant « Backlog ») et capture `telephone-encre-light-390.png` ;
+  - **portefeuille** : `roadmap` → « Feuille de route », `revues/:id` → « Revues » puis l'identifiant, `:s` → nom tiré de l'adresse ; « OBS » n'est plus jamais la page courante (tests) ;
+  - **chronomètre** : fenêtre fermée quand un autre onglet retire le chronomètre, stockage relu avant le POST (retiré : rien d'écrit ; autre ticket : refus expliqué), boutons désactivés et envoi unique pendant l'envoi, risque de doublon si la réponse se perd noté dans D-32 (tests dans `Bar.test.tsx`) ;
+  - **« Créer »** : touche `N` `aria-hidden` (nom du bouton « Créer ») ; le raccourci du champ de recherche l'est aussi ;
+  - **`Ctrl K`** : ignore `repeat`, `isComposing`, `defaultPrevented`, et n'ouvre pas la palette sur une fenêtre modale (tests) ;
+  - **cloche** : l'arrivée est annoncée quand `unread` (nombre exact) suit `notification`, dans un nœud neuf de la région `status` (même nombre réannoncé, testé) ; liste refusée (403, 404) : le flux est fermé et n'est pas rouvert (test avec temps simulé).
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` (16 sur 16) ; e2e stub 18 passés, e2e live 26 passés ; captures refaites et relues.
+- Reste, hors revue : en dessous de 1440 px (1280 px) le nom du tracker est raccourci quand tout est livré ; pictogrammes face aux planches (revue) ; `PLAN.md` laissé non coché.
+
 ## L18 : Barre haute (commits 626e103, 376cd1c, dda60c7, 10563b5 et les commits suivants de ce lot)
 - Fait :
   - **jetons** (`tokens-v2`) : `topbar.search-*`, `topbar.badge-offset`, groupe `bell.*`, `size.search-min` ; paires de contraste ajoutées (2 952 mesures, aucun échec) ;
