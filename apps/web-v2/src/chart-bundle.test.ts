@@ -21,7 +21,6 @@ const ENGINE_MARKERS = ['__ec_inner_', 'zr-element-', 'SVGPainter'];
 interface Built {
   entry: string;
   chunks: { name: string; code: string }[];
-  entryImportsEngine: boolean;
 }
 
 let built: Promise<Built> | undefined;
@@ -53,7 +52,6 @@ function bundle(): Promise<Built> {
     return {
       entry: entry.code,
       chunks: chunks.filter((c) => !c.entry).map(({ name, code }) => ({ name, code })),
-      entryImportsEngine: false,
     };
   })();
   return built;
@@ -80,8 +78,9 @@ describe('ECharts dans le paquet de production', () => {
   it('le moteur est réduit à ce que le graphique emploie : barres et courbes, grille, infobulle, SVG, aria', async () => {
     const { chunks } = await bundle();
     const engine = chunks.find((c) => ENGINE_MARKERS.some((m) => c.code.includes(m)));
-    // Un ECharts complet (tous les graphiques, tous les composants, canevas) dépasse 1 Mo une fois réduit ; celui-ci est plus léger.
-    expect(engine?.code.length).toBeLessThan(700_000);
+    // Un ECharts complet (tous les graphiques, tous les composants, canevas) dépasse 1 Mo une fois réduit ; celui-ci mesure environ
+    // 495 Ko réduit (168 Ko gzip) : le seuil laisse de la marge à une mise à jour, pas à un import de trop.
+    expect(engine?.code.length).toBeLessThan(550_000);
     expect(engine?.code).not.toContain('PieSeries');
     expect(engine?.code).not.toContain('CanvasPainter');
   }, 120_000);

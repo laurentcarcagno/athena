@@ -1,3 +1,5 @@
+import { safeHref } from './markdown-model';
+
 /**
  * Modèle d'un graphique : types, bornes, texte de la vue tableau et export CSV. Aucun rendu et aucune dépendance : ce fichier est
  * dans le paquet d'entrée (le moteur de tracé, lui, est chargé à la demande, voir `chart-engine.ts`).
@@ -59,7 +61,8 @@ export function plotted(series: readonly ChartSeries[]): readonly ChartSeries[] 
 export function hrefAt(series: ChartSeries, categoryIndex: number): string | undefined {
   if (!countable(series.values[categoryIndex])) return undefined;
   const href = series.hrefs?.[categoryIndex];
-  return typeof href === 'string' && href !== '' ? href : undefined;
+  // Une adresse d'un autre protocole que `http(s)` ou `mailto` (`javascript:`, `data:`) n'est pas un lien.
+  return typeof href === 'string' ? (safeHref(href) ?? undefined) : undefined;
 }
 
 export interface ChartSummaryInfo {
@@ -123,7 +126,9 @@ export function toCsv(
   });
   const level = (marking ?? '').replace(/[\r\n]+/g, ' ').trim();
   if (level === '') return `${BOM}${lines.join('\n')}\n`;
-  const cell = `"${level.replace(/"/g, '""')}"`;
+  // Le marquage vient de l'instance, mais il ouvre le fichier : une formule en tête est neutralisée comme une cellule.
+  const safe = /^[=+\-@\t\r]/.test(level) ? `'${level}` : level;
+  const cell = `"${safe.replace(/"/g, '""')}"`;
   return `${BOM}${cell}\n${lines.join('\n')}\n${cell}\n`;
 }
 

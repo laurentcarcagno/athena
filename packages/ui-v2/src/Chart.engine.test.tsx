@@ -3,6 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Chart, type ChartMessages } from './Chart';
 import type { ChartSeries } from './chart-model';
+import { getInstanceByDom } from 'echarts/core';
+import { fireEvent } from '@testing-library/react';
 import { resolved } from '@athena/tokens-v2';
 import { applyTokens, inheritCustomProperties } from './test-utils';
 
@@ -157,5 +159,37 @@ describe('Chart avec le moteur', () => {
     unmount();
     expect(document.querySelector('.ath-chart__plot')).toBeNull();
     expect(screen.queryByRole('img')).toBeNull();
+  });
+  it('infobulle : le contenu est du DOM construit, aucun attribut de style posé par setAttribute, Échap la ferme', async () => {
+    const written: string[] = [];
+    const original = Element.prototype.setAttribute;
+    vi.spyOn(Element.prototype, 'setAttribute').mockImplementation(function (
+      this: Element,
+      name: string,
+      value: string,
+    ) {
+      if (name.toLowerCase() === 'style') written.push(`${this.tagName}:${value}`);
+      return original.call(this, name, value);
+    });
+    const { container } = await drawn();
+    const host = container.querySelector('.ath-chart__plot') as HTMLElement;
+    const chart = getInstanceByDom(host);
+    expect(chart).toBeTruthy();
+    chart?.dispatchAction({ type: 'showTip', seriesIndex: 0, dataIndex: 1 });
+    await waitFor(() => expect(host.querySelector('.ath-chart-tip')).not.toBeNull());
+    const tip = host.querySelector('.ath-chart-tip') as HTMLElement;
+    expect(tip.querySelector('.ath-chart-tip__heading')?.textContent).toBe('Tests');
+    expect([...tip.querySelectorAll('.ath-chart-tip__value')].map((v) => v.textContent)).toEqual([
+      '20',
+      '4',
+    ]);
+    const shell = tip.closest('.ath-chart-tip-host') as HTMLElement;
+    expect(shell.style.visibility).not.toBe('hidden');
+    expect(shell.style.boxShadow).toMatch(/^0px 0px 0px/);
+    expect(shell.style.transition).toBe('');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() => expect(shell.style.visibility).toBe('hidden'));
+    expect(written).toEqual([]);
+    expect(document.querySelectorAll('style')).toHaveLength(0);
   });
 });

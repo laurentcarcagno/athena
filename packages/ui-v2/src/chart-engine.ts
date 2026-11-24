@@ -22,6 +22,8 @@ export interface ChartInstance {
   /** Remplace entièrement le tracé : les séries retirées disparaissent, rien n'est fusionné. */
   render(option: Record<string, unknown>): void;
   resize(): void;
+  /** Ferme l'infobulle ouverte. */
+  hideTip(): void;
   /** Un clic sur un point (barre ou point de courbe). */
   onPoint(handler: (event: PointEvent) => void): void;
   dispose(): void;
@@ -39,6 +41,7 @@ export function createChart(host: HTMLElement): ChartInstance {
   return {
     render: (option) => chart.setOption(option as echarts.EChartsCoreOption, { notMerge: true }),
     resize: () => chart.resize(),
+    hideTip: () => chart.dispatchAction({ type: 'hideTip' }),
     onPoint: (handler) => {
       chart.on('click', (raw: unknown) => {
         const p = raw as ClickParams;

@@ -12,6 +12,7 @@ const engine = vi.hoisted(() => ({
   instances: [] as {
     render: ReturnType<typeof vi.fn>;
     resize: ReturnType<typeof vi.fn>;
+    hideTip: ReturnType<typeof vi.fn>;
     dispose: ReturnType<typeof vi.fn>;
     emit: (event: PointEvent) => void;
   }[],
@@ -28,6 +29,7 @@ vi.mock('./chart-engine', () => ({
     const instance = {
       render: vi.fn(),
       resize: vi.fn(),
+      hideTip: vi.fn(),
       dispose: vi.fn(),
       emit: (event: PointEvent) => handler?.(event),
     };
@@ -35,6 +37,7 @@ vi.mock('./chart-engine', () => ({
     return {
       render: instance.render,
       resize: instance.resize,
+      hideTip: instance.hideTip,
       dispose: instance.dispose,
       onPoint: (h) => {
         handler = h;
@@ -240,6 +243,79 @@ describe('Chart : liens', () => {
     );
     engine.instances[0]?.emit({ seriesIndex: 0, dataIndex: 0, newTab: false });
     expect(onNavigate).toHaveBeenCalledWith('/n/a');
+  });
+});
+
+describe('Chart : adresses et infobulle', () => {
+  const unsafe: ChartSeries[] = [
+    {
+      key: 'u',
+      label: 'Piégé',
+      values: [1, 2, 3],
+      hrefs: ['javascript:alert(1)', 'data:text/html,x', 'https://exemple.test/a'],
+    },
+  ];
+  const three = [...categories, { key: 'c', label: 'Tâches' }];
+
+  it('une adresse refusée par safeHref n’est pas un lien : ni clic, ni lien dans le tableau', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const onNavigate = vi.fn();
+    setup({ series: unsafe, categories: three, onNavigate });
+    await ready();
+    for (const dataIndex of [0, 1])
+      for (const newTab of [false, true])
+        engine.instances[0]?.emit({ seriesIndex: 0, dataIndex, newTab });
+    expect(onNavigate).not.toHaveBeenCalled();
+    expect(open).not.toHaveBeenCalled();
+    engine.instances[0]?.emit({ seriesIndex: 0, dataIndex: 2, newTab: false });
+    expect(onNavigate).toHaveBeenCalledWith('https://exemple.test/a');
+    await userEvent.click(screen.getByRole('button', { name: 'Vue tableau' }));
+    const links = within(screen.getByRole('table')).getAllByRole('link');
+    expect(links.map((l) => l.getAttribute('href'))).toEqual(['https://exemple.test/a']);
+  });
+
+  it('un lien du tableau respecte onNavigate au clic simple, et laisse le navigateur faire sinon', () => {
+    const onNavigate = vi.fn();
+    setup({ onNavigate, defaultView: 'table' });
+    const link = within(screen.getByRole('table')).getAllByRole('link')[0] as HTMLElement;
+    expect(fireEvent.click(link)).toBe(false); // preventDefault : le routeur de l'application navigue
+    expect(onNavigate).toHaveBeenCalledWith('/p/a');
+    onNavigate.mockClear();
+    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
+    expect(fireEvent.click(link, { metaKey: true })).toBe(true);
+    expect(fireEvent.click(link, { button: 1 })).toBe(true);
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it('sans onNavigate, le lien du tableau est un lien ordinaire', () => {
+    setup({ defaultView: 'table' });
+    const link = within(screen.getByRole('table')).getAllByRole('link')[0] as HTMLElement;
+    expect(fireEvent.click(link)).toBe(true);
+  });
+
+  it('Échap ferme l’infobulle, où que soit le focus, et seulement quand le moteur est prêt', async () => {
+    setup();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await ready();
+    const hideTip = engine.instances[0]?.hideTip as ReturnType<typeof vi.fn>;
+    expect(hideTip).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'Enter' });
+    expect(hideTip).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(hideTip).toHaveBeenCalledTimes(1);
+  });
+
+  it('une largeur mesurée redessine : le tracé reçoit la largeur du conteneur', async () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(326);
+    const many = Array.from({ length: 6 }, (_, i) => ({ key: `c${i}`, label: `Catégorie ${i}` }));
+    setup({
+      categories: many,
+      series: [{ key: 'v', label: 'Validé', values: [1, 2, 3, 4, 5, 6] }],
+    });
+    await waitFor(() => {
+      const option = engine.instances[0]?.render.mock.calls.at(-1)?.[0] as Record<string, any>;
+      expect(option.yAxis.type).toBe('category'); // 326 px pour six catégories : barres couchées
+    });
   });
 });
 

@@ -14,6 +14,18 @@ Gabarit d'entrée :
 
 ---
 
+## L15b, correction : revue L15b (commit voir `git log`)
+- Fait (détail : D-28, note de correction) :
+  - **bloquant 1, bas des étiquettes rogné** : `grid.bottom` vaut `chart.symbol-size` (8 px, jeton) et `axisLabel.lineHeight` la hauteur de ligne du jeton `text.caption` lue en pixels (`labelLineHeight`) ; « Charge utile » et « Segment sol » sont entiers (captures `graphique-contraste-light-1440.png` et 390 px) ;
+  - **bloquant 2, étiquettes qui se chevauchent à 390 px** : `layoutOf` (`chart-option.ts`) décide de la place d'après la largeur du tracé, mesurée par `Chart` (`ResizeObserver`, la largeur est dans l'option et redessine) : chaque bande de catégorie donne sa largeur à l'étiquette (`axisLabel.width`, `overflow: 'break'`), et quand une bande fait moins de trois épaisseurs de barre les barres se couchent d'elles-mêmes (noms à gauche, entiers). 390 px : les deux graphiques en barres sont couchés, aucun nom rogné ni superposé. Tests de l'option : largeur inconnue, assez de place, seuil exact (`edge` et `edge - 1`), bascule, marge basse ;
+  - **infobulle** : `transitionDuration: 0`, `enterable: true` (le pointeur peut passer dessus), Échap la ferme (`hideTip` du moteur, écouteur du document tant que le moteur est prêt, WCAG 1.4.13) ; l'option déclare `trigger: 'axis'` et `confine: true` (testé) ; test versionné avec le vrai moteur dans `Chart.engine.test.tsx` : `dispatchAction showTip`, contenu en DOM construit, aucun `setAttribute('style')`, ombre nulle, pas de transition, `Échap` la cache ;
+  - **adresses** : `hrefAt` passe par `safeHref` (`javascript:`, `data:`, adresse à contrôle refusés), donc clic, Ctrl ou Cmd, curseur de lien et tableau suivent ; les liens du tableau sont des `<a>` qui respectent `onNavigate` au clic simple et laissent le navigateur faire au clic modifié (tests) ; `AriaLink` retiré du tableau ;
+  - **CSV** : la ligne de marquage est neutralisée comme une cellule (`=`, `+`, `-`, `@` en tête) ;
+  - **`chart-bundle.test.ts`** : seuil à 550 000 caractères (le moteur réduit pèse 495 Ko, 168 Ko gzip), champ mort `entryImportsEngine` retiré.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` ; `check-external-urls` propre ; CSP revérifiée dans Chromium (aucune violation ni erreur de console) ; captures `docs/refonte-ihm/captures/L15b/` refaites et relues.
+- Reporté à L16 (selon la revue) : palette de « Avancement par tracker » face à Main, épaisseur de grille et d'axes en contraste élevé, barre d'outils sur sa propre rangée.
+- Piège : Playwright, pour capturer un élément plus haut que la fenêtre, change la taille de la fenêtre : le graphique, qui suit sa largeur, se redessine alors à une largeur transitoire et la capture est fausse. Capturer le téléphone avec une fenêtre aussi haute que la section (390 x 4200), pas 390 x 844.
+
 ## L15b : Composant `<Chart>` (commit voir `git log`)
 - Fait (détail : D-28 de `docs/ui-v2/decisions.md`) :
   - **moteur** : Apache ECharts 5.6.0, version exacte dans `packages/ui-v2` (lockfile : 3 lignes), importé seulement par `chart-engine.ts` (barres, courbes, grille, infobulle, aria, rendu SVG) et atteint par `import('./chart-engine')` depuis `Chart.tsx` : paquet à part de 509 Ko (173 Ko gzip, construit en mode développement), absent du paquet d'entrée. Gardé par `guard.test.ts` et `apps/web-v2/src/chart-bundle.test.ts` (construction Rollup de l'entrée : aucun marqueur du moteur dans l'entrée, un seul paquet `chart-engine`, ni camembert ni canevas) ;

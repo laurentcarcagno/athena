@@ -4,6 +4,7 @@ import {
   DECALS,
   MARKERS,
   buildOption,
+  layoutOf,
   markerOf,
   tooltipElement,
   type ChartSpec,
@@ -33,6 +34,7 @@ const spec = (over: Partial<ChartSpec> = {}): ChartSpec => ({
   series,
   format: (n) => `${n} u`,
   decals: false,
+  width: 0,
   ...over,
 });
 
@@ -204,5 +206,68 @@ describe('infobulle', () => {
     const el = tip.formatter([{ dataIndex: 1 }]) as HTMLElement;
     expect(el.querySelectorAll('.ath-chart-tip__row')).toHaveLength(2);
     expect(el.querySelector('.ath-chart-tip__heading')?.textContent).toBe('Tests');
+  });
+});
+
+describe('place des étiquettes de catégorie', () => {
+  const wide = 900;
+  const phone = 326;
+
+  it('largeur inconnue ou barres demandées couchées : rien n’est contraint', () => {
+    expect(layoutOf(spec({ width: 0 }), theme)).toEqual({
+      horizontal: false,
+      labelWidth: undefined,
+    });
+    expect(layoutOf(spec({ width: phone, horizontal: true }), theme)).toEqual({
+      horizontal: true,
+      labelWidth: undefined,
+    });
+    expect(layoutOf(spec({ width: phone, kind: 'line' }), theme).horizontal).toBe(false);
+  });
+
+  it('assez de place : l’étiquette passe à la ligne dans la largeur de sa bande, moins un intervalle', () => {
+    const layout = layoutOf(spec({ width: wide }), theme);
+    expect(layout.horizontal).toBe(false);
+    const band = (wide - theme.labelSize * 4 - theme.symbolSize) / categories.length;
+    expect(layout.labelWidth).toBe(Math.floor(band - theme.symbolSize));
+    const axis = option({ width: wide }).xAxis.axisLabel;
+    expect(axis.width).toBe(layout.labelWidth);
+    expect(axis.overflow).toBe('break');
+    expect(axis.interval).toBe(0);
+  });
+
+  it('une bande de moins de trois épaisseurs de barre : les barres se couchent, les noms ne se chevauchent pas', () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ key: `c${i}`, label: `Catégorie ${i}` }));
+    const layout = layoutOf(spec({ width: phone, categories: many }), theme);
+    expect(layout).toEqual({ horizontal: true, labelWidth: undefined });
+    const o = buildOption(spec({ width: phone, categories: many }), theme) as Opt;
+    expect(o.yAxis.type).toBe('category');
+    expect(o.yAxis.inverse).toBe(true);
+    expect(o.series[0].data[0].itemStyle.borderRadius).toEqual([0, 4, 4, 0]);
+    expect(o.yAxis.axisLabel.width).toBeUndefined();
+  });
+
+  it('le seuil est une bande de trois épaisseurs de barre', () => {
+    const n = categories.length;
+    const edge = theme.barMax * 3 * n + theme.labelSize * 4 + theme.symbolSize;
+    expect(layoutOf(spec({ width: edge }), theme).horizontal).toBe(false);
+    expect(layoutOf(spec({ width: edge - 1 }), theme).horizontal).toBe(true);
+  });
+
+  it('le bas des lettres n’est pas rogné : marge basse et hauteur de ligne des jetons', () => {
+    const o = option();
+    expect(o.grid.bottom).toBe(theme.symbolSize);
+    expect(theme.labelLineHeight).toBeGreaterThan(theme.labelSize);
+    expect(o.xAxis.axisLabel.lineHeight).toBe(theme.labelLineHeight);
+  });
+});
+
+describe('infobulle : WCAG 1.4.13', () => {
+  it('se déclenche par axe, reste dans la zone, se laisse survoler, sans fondu', () => {
+    const tip = option().tooltip;
+    expect(tip.trigger).toBe('axis');
+    expect(tip.confine).toBe(true);
+    expect(tip.enterable).toBe(true);
+    expect(tip.transitionDuration).toBe(0);
   });
 });

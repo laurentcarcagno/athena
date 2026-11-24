@@ -237,7 +237,7 @@
   text-decoration: underline;
 }
 
-.ath-chart__link[data-focus-visible] {
+.ath-chart__link:focus-visible {
   outline: var(--ath-size-focus-ring) solid var(--ath-color-focus-ring);
   outline-offset: var(--ath-size-focus-offset);
 }

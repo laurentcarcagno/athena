@@ -22,6 +22,8 @@ export interface ChartTheme {
   tipFg: string;
   fontFamily: string;
   labelSize: number;
+  /** Hauteur de ligne d'une étiquette, en pixels. */
+  labelLineHeight: number;
   labelWeight: string;
   legendSize: number;
   legendWeight: string;
@@ -68,6 +70,7 @@ export const CHART_VARIABLES = [
   '--ath-chart-label-text-family',
   '--ath-chart-label-text-size',
   '--ath-chart-label-text-weight',
+  '--ath-chart-label-text-line-height',
   '--ath-chart-legend-text-size',
   '--ath-chart-legend-text-weight',
   '--ath-chart-tip-text-size',
@@ -117,6 +120,9 @@ export function readChartTheme(element: Element): ChartTheme {
     tipFg: read('--ath-chart-tip-fg'),
     fontFamily: read('--ath-chart-label-text-family'),
     labelSize: px('--ath-chart-label-text-size'),
+    // La hauteur de ligne d'un jeton est un rapport (1,45) : elle se lit en pixels sur le corps du texte.
+    labelLineHeight:
+      ratio('--ath-chart-label-text-line-height') * px('--ath-chart-label-text-size'),
     labelWeight: read('--ath-chart-label-text-weight'),
     legendSize: px('--ath-chart-legend-text-size'),
     legendWeight: read('--ath-chart-legend-text-weight'),

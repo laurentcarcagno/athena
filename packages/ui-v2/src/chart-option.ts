@@ -30,6 +30,30 @@ export interface ChartSpec {
   format: (value: number) => string;
   /** Motifs actifs : les séries portent une trame ou une forme de point en plus de leur teinte. */
   decals: boolean;
+  /** Largeur du tracé en pixels, 0 si elle n'est pas connue : elle décide de la place d'une étiquette de catégorie. */
+  width: number;
+}
+
+export interface Layout {
+  /** Barres couchées : demandées par l'appelant, ou imposées quand les catégories ne tiennent pas côte à côte. */
+  horizontal: boolean;
+  /** Largeur d'une étiquette de catégorie (elle passe à la ligne au-delà), `undefined` quand elle n'est pas contrainte. */
+  labelWidth: number | undefined;
+}
+
+/**
+ * Place des étiquettes de catégorie sous des barres debout : chaque bande reçoit sa largeur moins un intervalle, et l'étiquette
+ * passe à la ligne dans cette largeur. Quand une bande fait moins de trois fois l'épaisseur d'une barre, les noms se chevaucheraient :
+ * les barres se couchent, les noms sont alors à gauche, lisibles en entier. La largeur de l'axe des valeurs est estimée à quatre
+ * corps de texte.
+ */
+export function layoutOf(spec: ChartSpec, theme: ChartTheme): Layout {
+  const { kind, horizontal, categories, width } = spec;
+  if (kind !== 'bar' || horizontal || width <= 0 || categories.length === 0 || theme.barMax <= 0)
+    return { horizontal, labelWidth: undefined };
+  const band = (width - theme.labelSize * 4 - theme.symbolSize) / categories.length;
+  if (band < theme.barMax * 3) return { horizontal: true, labelWidth: undefined };
+  return { horizontal: false, labelWidth: Math.floor(band - theme.symbolSize) };
 }
 
 /** Motif d'une série. Les rayures sont à 45° ou 135°, jamais à l'horizontale ni à la verticale (elles se lisent comme une grille). */
@@ -143,7 +167,8 @@ interface TipParam {
 }
 
 export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
-  const { kind, stacked, horizontal, categories, series, format, decals } = spec;
+  const { kind, stacked, categories, series, format, decals } = spec;
+  const { horizontal, labelWidth } = layoutOf(spec, theme);
   const font = { fontFamily: theme.fontFamily };
   const category = {
     type: 'category',
@@ -161,8 +186,12 @@ export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
       fontSize: theme.labelSize,
       fontWeight: theme.labelWeight,
       margin: theme.symbolSize,
-      // Barres : chaque catégorie est nommée, aucune n'est omise pour gagner de la place (la vue tableau les liste toutes).
+      // La hauteur de ligne des jetons : sans elle, le bas des lettres à jambage (g, q, p) est rogné par le bord du tracé.
+      lineHeight: theme.labelLineHeight,
+      // Barres : chaque catégorie est nommée, aucune n'est omise pour gagner de la place (la vue tableau les liste toutes). Un nom
+      // trop long pour sa bande passe à la ligne, ou les barres se couchent (`layoutOf`).
       ...(kind === 'bar' ? { interval: 0 } : {}),
+      ...(labelWidth !== undefined ? { width: labelWidth, overflow: 'break' } : {}),
     },
   };
   const value = {
@@ -256,12 +285,16 @@ export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
       // La dernière graduation d'un axe horizontal déborde de moitié sur la droite : de la place pour ses chiffres.
       right: horizontal ? theme.labelSize * 2 : theme.symbolSize,
       top: theme.symbolSize,
-      bottom: 0,
+      // De la place sous la dernière ligne d'étiquettes, la même qu'au-dessus du tracé.
+      bottom: theme.symbolSize,
       containLabel: true,
     },
     tooltip: {
       trigger: 'axis',
       confine: true,
+      // WCAG 1.4.13 : l'infobulle reste quand le pointeur passe dessus (`enterable`), se ferme par Échap (`Chart`), et n'a pas de fondu.
+      enterable: true,
+      transitionDuration: 0,
       className: 'ath-chart-tip-host',
       backgroundColor: theme.tipBg,
       borderWidth: 0,

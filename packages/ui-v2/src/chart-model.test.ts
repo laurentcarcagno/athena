@@ -144,3 +144,43 @@ describe('nombres', () => {
     expect(() => numberFormatter('xx-invalid-locale-zz', undefined)(1)).not.toThrow();
   });
 });
+
+describe('adresses refusées', () => {
+  it('seuls http(s), mailto et les adresses relatives sont des liens', () => {
+    const s: ChartSeries = {
+      key: 'x',
+      label: 'X',
+      values: [1, 1, 1, 1, 1, 1, 1],
+      hrefs: [
+        'javascript:alert(1)',
+        ' JaVaScRiPt:alert(1)',
+        'data:text/html,x',
+        'java\tscript:alert(1)',
+        'https://exemple.test/a',
+        '/p/SAT1/a/SAT1-REQ-0042',
+        'mailto:a@b.test',
+      ],
+    };
+    expect([0, 1, 2, 3, 4, 5, 6].map((i) => hrefAt(s, i))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      'https://exemple.test/a',
+      '/p/SAT1/a/SAT1-REQ-0042',
+      'mailto:a@b.test',
+    ]);
+  });
+});
+
+describe('marquage d’un export', () => {
+  it('une formule en tête du marquage est neutralisée comme une cellule', () => {
+    for (const level of ['=cmd|calc', '+1', '-2', '@x'])
+      expect(toCsv('C', categories, [valid], level).replace('\uFEFF', '').split('\n')[0]).toBe(
+        `"'${level}"`,
+      );
+    expect(toCsv('C', categories, [valid], 'Diffusion restreinte').split('\n')[0]).toBe(
+      '\uFEFF"Diffusion restreinte"',
+    );
+  });
+});

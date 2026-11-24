@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link as AriaLink } from 'react-aria-components';
 import { Button } from './Button';
 import {
   csvFileName,
@@ -167,6 +166,8 @@ export function Chart({
   const [attempt, setAttempt] = useState(0);
   const [theme, setTheme] = useState<ChartTheme | null>(null);
   const [themeTick, setThemeTick] = useState(0);
+  // Largeur du tracé : elle décide de la place d'une étiquette de catégorie (`layoutOf`), et un redimensionnement redessine.
+  const [width, setWidth] = useState(0);
   const [forcedColors, setForcedColors] = useState(false);
 
   const shown = useMemo(() => plotted(series), [series]);
@@ -222,9 +223,13 @@ export function Chart({
         });
         instanceRef.current = instance;
         if (typeof ResizeObserver === 'function') {
-          observer = new ResizeObserver(() => instance?.resize());
+          observer = new ResizeObserver(() => {
+            instance?.resize();
+            setWidth(Math.round(host.clientWidth));
+          });
           observer.observe(host);
         }
+        setWidth(Math.round(host.clientWidth));
         setEngine('ready');
       })
       // Le paquet du moteur n'a pas pu être chargé (réseau coupé, version déployée entre-temps) ou n'a pas pu s'initialiser.
@@ -249,11 +254,21 @@ export function Chart({
     setTheme((previous) => (sameTheme(previous, next) ? previous : next));
     instance.render(
       buildOption(
-        { kind, stacked, horizontal, categories, series: shown, format, decals: useDecals },
+        { kind, stacked, horizontal, categories, series: shown, format, decals: useDecals, width },
         next,
       ),
     );
-  }, [engine, kind, stacked, horizontal, categories, shown, format, useDecals, themeTick]);
+  }, [engine, kind, stacked, horizontal, categories, shown, format, useDecals, width, themeTick]);
+
+  // WCAG 1.4.13 : Échap ferme l'infobulle, où que soit le focus, sans autre effet.
+  useEffect(() => {
+    if (engine !== 'ready') return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') instanceRef.current?.hideTip();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [engine]);
 
   // Les jetons sont lus une fois le graphique monté : la légende a besoin de leurs mesures.
   useEffect(() => {
@@ -337,6 +352,7 @@ export function Chart({
           series={series}
           format={format}
           messages={messages}
+          onNavigate={onNavigate}
         />
       ) : (
         <div className="ath-chart__stage">
@@ -392,13 +408,14 @@ interface TableProps {
   series: readonly ChartSeries[];
   format: (value: number) => string;
   messages: ChartMessages;
+  onNavigate: ((href: string) => void) | undefined;
 }
 
 /**
  * Vue tableau : les mêmes valeurs que le tracé, en texte (toutes les séries, y compris celles qui ne sont pas tracées). Une valeur
  * qui a une adresse est un lien, nommé par sa valeur et complété, pour un lecteur d'écran, de la série et de la catégorie.
  */
-function ChartTable({ title, categories, series, format, messages }: TableProps) {
+function ChartTable({ title, categories, series, format, messages, onNavigate }: TableProps) {
   return (
     <div className="ath-chart__table-wrap" role="region" aria-label={title} tabIndex={0}>
       <table className="ath-chart__table">
@@ -428,10 +445,27 @@ function ChartTable({ title, categories, series, format, messages }: TableProps)
                         <span className="ath-visually-hidden">{messages.noValue}</span>
                       </>
                     ) : href !== undefined ? (
-                      <AriaLink className="ath-chart__link" href={href}>
+                      <a
+                        className="ath-chart__link"
+                        href={href}
+                        onClick={(event) => {
+                          // Comme le clic sur le tracé : l'application navigue elle-même (routeur), sauf clic modifié (autre onglet).
+                          if (
+                            !onNavigate ||
+                            event.button !== 0 ||
+                            event.ctrlKey ||
+                            event.metaKey ||
+                            event.shiftKey ||
+                            event.altKey
+                          )
+                            return;
+                          event.preventDefault();
+                          onNavigate(href);
+                        }}
+                      >
                         {format(value)}
                         <span className="ath-visually-hidden">{` (${s.label}, ${category.label})`}</span>
-                      </AriaLink>
+                      </a>
                     ) : (
                       format(value)
                     )}

@@ -74,9 +74,7 @@ describe('légende et infobulle', () => {
 describe('vue tableau', () => {
   it('un lien de valeur est souligné, et son focus a l’anneau', () => {
     expect(rule('.ath-chart__link')).toContain('text-decoration: underline');
-    expect(rule('.ath-chart__link[data-focus-visible]')).toContain(
-      'outline: var(--ath-size-focus-ring)',
-    );
+    expect(rule('.ath-chart__link:focus-visible')).toContain('outline: var(--ath-size-focus-ring)');
     expect(rule('.ath-chart__table-wrap:focus-visible')).toContain('outline');
   });
 
