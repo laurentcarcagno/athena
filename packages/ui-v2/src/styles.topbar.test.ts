@@ -48,13 +48,22 @@ describe('feuille de la barre haute', () => {
     ).toMatch(/text-overflow:\s*ellipsis/);
   });
 
-  it('une clé ne se raccourcit jamais ; la racine se raccourcit la première', () => {
+  it('une clé ne se raccourcit jamais ; la mesure du fil rend aux segments leur largeur naturelle', () => {
     expect(
       rule(bar, '.ath-topbar__crumbs .ath-breadcrumbs__item:has(.ath-breadcrumbs__text--mono)'),
     ).toMatch(/flex:\s*none/);
-    expect(
-      rule(bar, '.ath-topbar__crumbs .ath-breadcrumbs__item:first-child:not(:last-child)'),
-    ).toMatch(/flex-shrink:\s*8/);
+    expect(rule(bar, '.ath-topbar__crumbs[data-measure]')).toMatch(/flex:\s*none/);
+    expect(rule(bar, '.ath-topbar__crumbs[data-measure] .ath-breadcrumbs__item')).toMatch(
+      /flex:\s*none/,
+    );
+    expect(bar).not.toMatch(/flex-shrink:\s*8/);
+  });
+
+  it('une clé de la cloche est en police à chasse fixe et ne se coupe pas', () => {
+    const key = rule(bar, '.ath-bell__key');
+    expect(key).toContain('font-family: var(--ath-bell-key-text-family)');
+    expect(key).toMatch(/white-space:\s*nowrap/);
+    expect(rule(bar, '.ath-bell__text')).not.toMatch(/anywhere/);
   });
 
   it('le champ de recherche a la largeur et la hauteur des jetons', () => {
@@ -80,6 +89,9 @@ describe('feuille de la barre haute', () => {
     expect(body).toMatch(
       /\.ath-breadcrumbs__item:not\(:nth-last-child\(-n \+ 2\)\)\s*\{[^}]*display:\s*none/,
     );
+    // le fil passe sur sa propre rangée : la page courante se lit toujours, même avec un chronomètre
+    expect(body).toMatch(/\.ath-topbar__crumbs\s*\{[^}]*flex:\s*1 0 100%/);
+    expect(body).toMatch(/\.ath-shell__bar\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 
   it('la pastille des non lus est au coin de la cloche, sans capter le pointeur', () => {

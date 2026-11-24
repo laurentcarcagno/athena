@@ -34,9 +34,18 @@
   flex: none;
 }
 
-/* Quand la place manque, la racine se raccourcit la première : elle est la moins utile pour savoir où l'on est. */
-.ath-topbar__crumbs .ath-breadcrumbs__item:first-child:not(:last-child) {
-  flex-shrink: 8;
+/* La mesure du fil (`fit.ts`) : un instant, les segments gardent leur largeur naturelle, pour savoir si la racine doit s'effacer. */
+.ath-topbar__crumbs[data-measure] {
+  flex: none;
+}
+
+.ath-topbar__crumbs[data-measure] .ath-breadcrumbs__item {
+  flex: none;
+}
+
+.ath-topbar__crumbs[data-measure] .ath-breadcrumbs__item:not(:last-child) .ath-breadcrumbs__text {
+  overflow: visible;
+  text-overflow: clip;
 }
 
 /* Un segment parent se raccourcit ; le courant s'écrit en entier (il dit où l'on est). */
@@ -216,7 +225,17 @@
 }
 
 .ath-bell__text {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Une clé de ticket : police à chasse fixe, jamais coupée (coupée, elle ne désignerait plus rien) ; la phrase passe à la ligne avant elle. */
+.ath-bell__key {
+  font-family: var(--ath-bell-key-text-family);
+  font-size: var(--ath-bell-key-text-size);
+  font-weight: var(--ath-bell-key-text-weight);
+  letter-spacing: var(--ath-bell-key-text-letter-spacing);
+  line-height: var(--ath-bell-key-text-line-height);
+  white-space: nowrap;
 }
 
 /* Une non lue se lit aussi à sa graisse : le point ne porte jamais seul l'état. */
@@ -295,8 +314,32 @@
   }
 }
 
-/* `breakpoint.narrow` : Créer n'est qu'un « + », le chronomètre perd la clé du ticket, le fil d'Ariane garde deux segments. */
+/*
+ * `breakpoint.narrow` : Créer n'est qu'un « + », le chronomètre perd la clé du ticket. Le fil d'Ariane passe sur une seconde rangée,
+ * sous les contrôles, et garde ses deux derniers segments : la page courante se lit toujours, même avec un chronomètre en cours.
+ */
 @media (max-width: 820px) {
+  .ath-shell__bar {
+    flex-wrap: wrap;
+    block-size: auto;
+    min-block-size: var(--ath-topbar-height);
+    padding-block: var(--ath-gap-sm);
+    gap: var(--ath-gap-sm) var(--ath-gap-md);
+  }
+
+  .ath-topbar__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ath-gap-sm);
+    margin-inline-start: auto;
+  }
+
+  .ath-topbar__crumbs {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
   .ath-topbar__create-label,
   .ath-topbar__create-kbd {
     position: absolute;
@@ -310,11 +353,6 @@
 
   .ath-topbar__actions .ath-timer__key {
     display: none;
-  }
-
-  /* Il reste peu de place, et le fil d'Ariane n'en réclame pas au-delà de la sienne : ce qui dépasse est coupé, pas posé sur les contrôles. */
-  .ath-topbar__crumbs {
-    overflow: hidden;
   }
 
   .ath-topbar__crumbs .ath-breadcrumbs__item:not(:nth-last-child(-n + 2)) {

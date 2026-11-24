@@ -64,7 +64,10 @@ export function SearchTrigger({
     >
       <Icon name="search" size="sm" />
       <span className="ath-search__label">{label}</span>
-      <Kbd className="ath-search__kbd">{shortcut}</Kbd>
+      {/* Le raccourci s'annonce par `aria-keyshortcuts` : le répéter dans le nom du bouton l'alourdirait. */}
+      <span className="ath-search__kbd" aria-hidden="true">
+        <Kbd>{shortcut}</Kbd>
+      </span>
     </AriaButton>
   );
 }
@@ -83,7 +86,10 @@ export function CreateButton({ label, shortcut, onPress }: CreateButtonProps) {
     <Button variant="primary" className="ath-topbar__create" onPress={onPress}>
       <Icon name="plus" size="sm" />
       <span className="ath-topbar__create-label">{label}</span>
-      <Kbd className="ath-topbar__create-kbd">{shortcut}</Kbd>
+      {/* Décoratif tant que la touche n'est pas écoutée (registre de raccourcis) : elle ne doit pas être annoncée. */}
+      <span className="ath-topbar__create-kbd" aria-hidden="true">
+        <Kbd>{shortcut}</Kbd>
+      </span>
     </Button>
   );
 }
@@ -133,6 +139,8 @@ export interface NotificationRow {
   id: string;
   /** La phrase : « Alice a commenté SAT1-REQ-0042 ». */
   text: string;
+  /** La clé de ticket (ou de projet) que la phrase contient : écrite en police à chasse fixe, d'un seul tenant. */
+  identifier?: string;
   /** Le complément, déjà écrit : « il y a 12 min », « SAT1 ». */
   meta: string;
   unread: boolean;
@@ -165,6 +173,22 @@ export interface NotificationPanelProps {
   footer?: { label: string; href: string };
 }
 
+/** La phrase d'une ligne, avec sa clé en police à chasse fixe, sans coupure possible. */
+function sentenceOf(row: NotificationRow): ReactNode {
+  const { text, identifier } = row;
+  const at = identifier ? text.lastIndexOf(identifier) : -1;
+  if (!identifier || at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="ath-bell__key" translate="no">
+        {identifier}
+      </span>
+      {text.slice(at + identifier.length)}
+    </>
+  );
+}
+
 function RowBody({
   row,
   messages,
@@ -182,7 +206,7 @@ function RowBody({
       <span className="ath-bell__body">
         <span className="ath-bell__text">
           {row.unread ? <span className="ath-visually-hidden">{messages.unread} </span> : null}
-          {row.text}
+          {sentenceOf(row)}
         </span>
         <span className="ath-bell__meta">{row.meta}</span>
         {row.unread && !row.href ? (

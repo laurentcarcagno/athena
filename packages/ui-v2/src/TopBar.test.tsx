@@ -73,7 +73,7 @@ describe('SearchTrigger', () => {
         onPress={onPress}
       />,
     );
-    const button = screen.getByRole('button', { name: /Rechercher ou agir/ });
+    const button = screen.getByRole('button', { name: 'Rechercher ou agir…' });
     expect(button.getAttribute('aria-haspopup')).toBe('dialog');
     expect(button.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K');
     expect(within(button).getByText('Ctrl K').tagName).toBe('KBD');
@@ -96,7 +96,9 @@ describe('CreateButton', () => {
     render(<CreateButton label="Créer" shortcut="N" onPress={onPress} />);
     const button = screen.getByRole('button', { name: /Créer/ });
     expect(button.className).toContain('ath-btn--primary');
-    expect(within(button).getByText('N').tagName).toBe('KBD');
+    // La touche n'est pas encore écoutée : elle se voit (planche) mais ne s'annonce pas.
+    expect(within(button).getByText('N').closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Créer' })).toBe(button);
     await userEvent.click(button);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
@@ -167,6 +169,27 @@ describe('NotificationPanel', () => {
     expect(container.querySelectorAll('.ath-bell__dot[data-unread]')).toHaveLength(2);
     for (const dot of container.querySelectorAll('.ath-bell__dot'))
       expect(dot.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('la clé de ticket de la phrase est en police à chasse fixe, sans traduction ni coupure possible', () => {
+    const { container } = panel({
+      rows: [
+        {
+          id: 'k',
+          text: 'Bruno Tessier vous a mentionné sur SAT1-TSK-0108',
+          identifier: 'SAT1-TSK-0108',
+          meta: 'il y a 2 h',
+          unread: false,
+        },
+      ],
+    });
+    const key = container.querySelector('.ath-bell__key');
+    expect(key?.textContent).toBe('SAT1-TSK-0108');
+    expect(key?.getAttribute('translate')).toBe('no');
+    // la phrase entière reste lue d'une traite
+    expect(container.querySelector('.ath-bell__text')?.textContent).toBe(
+      'Bruno Tessier vous a mentionné sur SAT1-TSK-0108',
+    );
   });
 
   it('une ligne qui a une adresse est un lien et se marque lue à l’ouverture', async () => {
