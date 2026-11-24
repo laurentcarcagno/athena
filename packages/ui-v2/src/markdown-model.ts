@@ -242,11 +242,20 @@ function parseList(lines: string[], start: number, depth: number): { block: Bloc
   };
 }
 
+/** Réglages de lecture réservés aux tests : le composant n'en passe aucun. */
+export interface ParseOptions {
+  /**
+   * Coupe la mémoire des recherches de fermeture échouées (plus lent sur un texte pathologique, même résultat : les tests comparent
+   * les deux lectures).
+   * @internal
+   */
+  memo?: boolean;
+}
+
 /**
- * Lit un texte Markdown : une liste de blocs. Un texte vide donne une liste vide. `memo: false` coupe la mémoire des recherches
- * de fermeture échouées (plus lent sur un texte pathologique, même résultat : les tests le comparent).
+ * Lit un texte Markdown : une liste de blocs. Un texte vide donne une liste vide.
  */
-export function parseMarkdown(source: string, options: { memo?: boolean } = {}): Block[] {
+export function parseMarkdown(source: string, options: ParseOptions = {}): Block[] {
   const previous = memoEnabled;
   memoEnabled = options.memo ?? true;
   try {

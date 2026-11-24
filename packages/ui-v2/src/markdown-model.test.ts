@@ -378,6 +378,14 @@ describe('fermetures de gras et d’italique : même saut que la lecture', () =>
     ]);
   });
 
+  it('écarts à CommonMark assumés (D-27) : même marque jamais emboîtée, code refusé si la fermeture est suivie d’un accent', () => {
+    expect(inlines('*a *b* c*')).toEqual([
+      { type: 'em', children: [{ type: 'text', value: 'a *b' }] },
+      { type: 'text', value: ' c*' },
+    ]);
+    expect(inlines('`a`` b')).toEqual([{ type: 'text', value: '`a`` b' }]);
+  });
+
   it('la lecture avec et sans mémoire des recherches échouées donne le même arbre, sur 40 000 textes tirés au hasard', () => {
     // Générateur congruentiel : mêmes textes à chaque essai.
     let seed = 20261124;
@@ -405,6 +413,9 @@ describe('fermetures de gras et d’italique : même saut que la lecture', () =>
       '1',
       '.',
       '~',
+      '~~~',
+      '\u2028',
+      '\u2029',
     ];
     const different: string[] = [];
     for (let n = 0; n < 40_000; n++) {

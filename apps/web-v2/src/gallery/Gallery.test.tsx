@@ -986,43 +986,37 @@ describe('galerie des jetons', () => {
     expect(within(section).getByRole('link', { name: g.graph.messages.more(1) })).toBeTruthy();
   });
 
-  it(
-    'cartes, états, palette, dates, chronomètre, éditeur, graphe et graphique : aucun défaut d’accessibilité, en français et en anglais',
-    async () => {
-      const check = async (name: string) => {
-        const section = screen.getByRole('region', { name });
-        const result = await axe.run(section, {
-          rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-        });
-        expect(
-          result.violations.map((x) => `${x.id} : ${x.nodes.length}`),
-          name,
-        ).toEqual([]);
-      };
-      const { unmount } = mount();
-      await check(GALLERY_MESSAGES.fr.components.sections.cards);
-      await check(GALLERY_MESSAGES.fr.components.sections.viewStates);
-      await check(GALLERY_MESSAGES.fr.components.sections.command);
-      await check(GALLERY_MESSAGES.fr.components.sections.dates);
-      await check(GALLERY_MESSAGES.fr.components.sections.timer);
-      await check(GALLERY_MESSAGES.fr.components.sections.editor);
-      await check(GALLERY_MESSAGES.fr.components.sections.graph);
-      await check(GALLERY_MESSAGES.fr.components.sections.chart);
-      unmount();
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ family: 'encre', mode: 'light', density: 'normal', locale: 'en' }),
-      );
+  // Une section par test, au délai par défaut de Vitest : l'analyse d'une section prend bien moins de 5 s. Les 30 s ne servent que de
+  // filet à l'analyse de la page entière (test plus haut).
+  const AXE_SECTIONS = [
+    'cards',
+    'viewStates',
+    'command',
+    'dates',
+    'timer',
+    'editor',
+    'graph',
+    'chart',
+  ] as const;
+  const AXE_LOCALES = ['fr', 'en'] as const;
+  it.each(AXE_LOCALES.flatMap((locale) => AXE_SECTIONS.map((key) => [locale, key] as const)))(
+    'aucun défaut d’accessibilité dans la section %s %s',
+    async (locale, key) => {
+      if (locale === 'en')
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ family: 'encre', mode: 'light', density: 'normal', locale: 'en' }),
+        );
       mount();
-      await check(GALLERY_MESSAGES.en.components.sections.cards);
-      await check(GALLERY_MESSAGES.en.components.sections.viewStates);
-      await check(GALLERY_MESSAGES.en.components.sections.command);
-      await check(GALLERY_MESSAGES.en.components.sections.dates);
-      await check(GALLERY_MESSAGES.en.components.sections.timer);
-      await check(GALLERY_MESSAGES.en.components.sections.editor);
-      await check(GALLERY_MESSAGES.en.components.sections.graph);
-      await check(GALLERY_MESSAGES.en.components.sections.chart);
+      const name = GALLERY_MESSAGES[locale].components.sections[key];
+      const section = screen.getByRole('region', { name });
+      const result = await axe.run(section, {
+        rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+      });
+      expect(
+        result.violations.map((x) => `${x.id} : ${x.nodes.length}`),
+        name,
+      ).toEqual([]);
     },
-    AXE_TIMEOUT,
   );
 });
