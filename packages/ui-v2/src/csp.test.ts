@@ -83,18 +83,20 @@ describe('aucune autre injection de <style> dans React Aria', () => {
   });
 });
 
+/** Fichiers de production du paquet (ni tests ni remplaçant du Dialog de Radix, qui nomme `Command.Dialog` pour le refuser). */
+function* production(dir: string): Generator<string> {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) yield* production(full);
+    else if (/\.(ts|tsx)$/.test(name) && !/\.test\./.test(name) && name !== 'radix-dialog-stub.ts')
+      yield full;
+  }
+}
+
 describe('composants modaux sans blocage de défilement de React Aria', () => {
   /** `Modal`, `ModalOverlay` et `useModalOverlay` appellent `usePreventScroll` : sur iOS, il injecte un `<style>` que la CSP refuse. */
   const FORBIDDEN = /\b(usePreventScroll|useModalOverlay|ModalOverlay)\b/;
   const FORBIDDEN_IMPORT = /import\s*\{[^}]*\bModal\b[^}]*\}\s*from\s*'react-aria-components'/;
-
-  function* production(dir: string): Generator<string> {
-    for (const name of readdirSync(dir)) {
-      const full = join(dir, name);
-      if (statSync(full).isDirectory()) yield* production(full);
-      else if (/\.(ts|tsx)$/.test(name) && !/\.test\./.test(name)) yield full;
-    }
-  }
 
   it('aucun composant du paquet n’emploie les briques modales de React Aria qui bloquent le défilement', () => {
     const offenders: string[] = [];
@@ -117,5 +119,64 @@ describe('composants modaux sans blocage de défilement de React Aria', () => {
       expect(readFileSync(join(import.meta.dirname, name), 'utf8'), name).toContain(
         "from './Layer'",
       );
+  });
+});
+
+describe('cmdk (palette de commandes) et la CSP', () => {
+  const require = createRequire(import.meta.url);
+  const dist = dirname(require.resolve('cmdk'));
+  const store = join(dist, '..', '..');
+  /** Les pièces de Radix que cmdk emploie pour la palette (hors `Dialog`, voir `radix-dialog-stub.ts`). */
+  const USED = ['react-id', 'react-primitive', 'react-compose-refs'];
+  /** `react-slot` n'est pas voisin de cmdk : c'est la dépendance de `react-primitive`, voisine de lui dans l'arbre de pnpm. */
+  const slotDir = (): string =>
+    join(dirname(realpathSync(join(store, '@radix-ui', 'react-primitive'))), 'react-slot', 'dist');
+
+  it('cmdk est à la version que le paquet fige', () => {
+    const own = JSON.parse(
+      readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'),
+    ) as {
+      dependencies: Record<string, string>;
+    };
+    const installed = JSON.parse(readFileSync(join(dist, '..', 'package.json'), 'utf8')) as {
+      version: string;
+    };
+    expect(installed.version).toBe(own.dependencies['cmdk']);
+  });
+
+  it('ni cmdk ni les pièces de Radix qu’il emploie ne créent de balise <style> ni de feuille de style', () => {
+    const found: string[] = [];
+    const roots = [dist, ...USED.map((name) => join(store, '@radix-ui', name, 'dist')), slotDir()];
+    for (const root of roots) {
+      expect(existsSync(root), root).toBe(true);
+      for (const file of modules(root))
+        if (
+          /createElement\(\s*["']style["']\s*\)|insertRule|adoptedStyleSheets|<style/.test(
+            readFileSync(file, 'utf8'),
+          )
+        )
+          found.push(relative(store, file).split('\\').join('/'));
+    }
+    expect(found).toEqual([]);
+  });
+
+  it('seule `Command.Dialog` importe le Dialog de Radix, et la production d’Athena ne l’emploie pas', () => {
+    const entry = readFileSync(join(dist, 'index.mjs'), 'utf8');
+    expect(entry).toContain('@radix-ui/react-dialog');
+    const offenders: string[] = [];
+    for (const file of production(import.meta.dirname)) {
+      const code = readFileSync(file, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*\/\/.*$/gm, '');
+      if (/CommandDialog|Command\.Dialog|@radix-ui\/react-dialog/.test(code))
+        offenders.push(relative(import.meta.dirname, file));
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('le remplaçant du Dialog refuse de se monter, pour les quatre pièces que cmdk lit', async () => {
+    const stub = await import('./radix-dialog-stub');
+    for (const name of ['Root', 'Portal', 'Overlay', 'Content'] as const)
+      expect(() => stub[name](), name).toThrow(/CommandPalette/);
   });
 });

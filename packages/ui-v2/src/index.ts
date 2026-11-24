@@ -120,3 +120,17 @@ export type {
   SkeletonProps,
   StateAction,
 } from './StateView';
+export { CommandPalette, CommandPanel } from './CommandPalette';
+export type {
+  CommandGroup,
+  CommandItem,
+  CommandItemType,
+  CommandKind,
+  CommandMode,
+  CommandOpenHow,
+  CommandPaletteMessages,
+  CommandPaletteProps,
+  CommandPanelProps,
+} from './CommandPalette';
+export { filterGroups, highlight, matches, parseQuery } from './command-model';
+export type { FilteredCommands, HighlightPart, ParsedQuery } from './command-model';

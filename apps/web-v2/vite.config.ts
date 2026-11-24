@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { productionHeaders } from './prod-headers';
 
@@ -10,9 +11,19 @@ const base = process.env['ATHENA_BASE'] ?? '/v2/';
 const api = process.env['ATHENA_API'] ?? 'http://127.0.0.1:3001';
 const proxy = { '/auth': api, '/v1': api, '/healthz': api };
 
+/**
+ * cmdk (palette de commandes) importe le `Dialog` de Radix pour un composant qu'Athena n'emploie pas. Le remplacer par un module qui
+ * refuse de se monter retire du paquet 36 Ko de code mort et la seule branche qui pourrait injecter une balise `<style>` (CSP).
+ * Voir `packages/ui-v2/src/radix-dialog-stub.ts` et D-25.
+ */
+export const RADIX_DIALOG_STUB = fileURLToPath(
+  new URL('../../packages/ui-v2/src/radix-dialog-stub.ts', import.meta.url),
+);
+
 export default defineConfig({
   base,
   plugins: [react()],
+  resolve: { alias: { '@radix-ui/react-dialog': RADIX_DIALOG_STUB } },
   build: {
     // CSP de production : `font-src 'self'` et `img-src 'self' data:`. Une police en `data:` serait refusée, donc aucun fichier n'est intégré.
     assetsInlineLimit: 0,

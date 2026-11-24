@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les vingt-deux sections des composants de L10 à L13b, chacune nommée par son titre', () => {
+  it('montre les vingt-trois sections des composants de L10 à L14a, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(22);
+    expect(titles).toHaveLength(23);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -599,10 +599,16 @@ describe('galerie des jetons', () => {
     const hiddenOnly = (style: CSSStyleDeclaration) =>
       [...Array(style.length).keys()].every((i) => HIDDEN.has(style.item(i))) &&
       style.getPropertyValue('clip-path') === 'inset(50%)';
+    // cmdk (palette de commandes) cache de même le libellé de son champ (`<label cmdk-label>`), par `clip` : posé lui aussi par le DOM
+    // (CSSOM), jamais par un attribut HTML (`csp.test.ts` d'`ui-v2` le contrôle). Seul cet élément y échappe.
+    const CMDK_LABEL = new Set([...HIDDEN, 'clip', 'border-width']);
+    const cmdkLabel = (el: Element, style: CSSStyleDeclaration) =>
+      el.hasAttribute('cmdk-label') &&
+      [...Array(style.length).keys()].every((i) => CMDK_LABEL.has(style.item(i)));
     let hidden = 0;
     for (const el of container.querySelectorAll('[style]')) {
       const style = (el as HTMLElement).style;
-      if (hiddenOnly(style)) {
+      if (hiddenOnly(style) || cmdkLabel(el, style)) {
         hidden++;
         continue;
       }
@@ -762,7 +768,38 @@ describe('galerie des jetons', () => {
     expect(within(card()).queryByRole('alert')).toBeNull();
   });
 
-  it('cartes et états : aucun défaut d’accessibilité, en français et en anglais', async () => {
+  it('palette : le cadre filtre et surligne, le bouton ouvre la modale et rend la sélection', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const c = g.command;
+    const section = screen.getByRole('region', { name: g.sections.command });
+    // Le cadre en ligne montre la recherche de la planche : trois tickets, trois actions, deux vues, « watchdog » surligné.
+    const frame = within(section).getByRole('combobox', { name: c.palette.inputLabel });
+    expect((frame as HTMLInputElement).value).toBe(c.keyword);
+    expect(within(section).getAllByRole('option')).toHaveLength(8);
+    expect(section.querySelectorAll('mark').length).toBeGreaterThan(0);
+    // Un « > » ne garde que les actions.
+    await user.clear(frame);
+    await user.type(frame, '>');
+    expect(within(section).getAllByRole('option')).toHaveLength(3);
+    // Rien ne correspond : seules restent les deux actions qui portent sur le résultat du dessus (toujours affichées).
+    await user.clear(frame);
+    await user.type(frame, 'zzzz');
+    expect(within(section).getAllByRole('option')).toHaveLength(2);
+    // Le bouton ouvre la palette : le focus entre dans le champ, Entrée choisit la ligne et ferme.
+    await user.click(within(section).getByRole('button', { name: new RegExp(c.open) }));
+    const dialog = await screen.findByRole('dialog', { name: c.palette.label });
+    const field = within(dialog).getByRole('combobox');
+    expect(document.activeElement).toBe(field);
+    await user.type(field, 'matrice');
+    // Les actions toujours affichées passent avant la vue : la première ligne est « Passer … à Validée ».
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(within(section).getByText(c.picked(c.items.transition), { exact: false })).toBeTruthy();
+  });
+
+  it('cartes, états et palette : aucun défaut d’accessibilité, en français et en anglais', async () => {
     const check = async (name: string) => {
       const section = screen.getByRole('region', { name });
       const result = await axe.run(section, {
@@ -776,6 +813,7 @@ describe('galerie des jetons', () => {
     const { unmount } = mount();
     await check(GALLERY_MESSAGES.fr.components.sections.cards);
     await check(GALLERY_MESSAGES.fr.components.sections.viewStates);
+    await check(GALLERY_MESSAGES.fr.components.sections.command);
     unmount();
     localStorage.setItem(
       STORAGE_KEY,
@@ -784,5 +822,6 @@ describe('galerie des jetons', () => {
     mount();
     await check(GALLERY_MESSAGES.en.components.sections.cards);
     await check(GALLERY_MESSAGES.en.components.sections.viewStates);
+    await check(GALLERY_MESSAGES.en.components.sections.command);
   });
 });

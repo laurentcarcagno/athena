@@ -39,6 +39,7 @@ import { useLocale, useT } from '../i18n';
 import { usePreferences } from '../preferences/provider';
 import { SAMPLE_KEY, STATES } from './tokens';
 import { CardsDemo, ViewStatesDemo } from './Cards';
+import { CommandDemo } from './Command';
 import { BreadcrumbsDemo, DrawerDemo, ModalDemo, ViewBarDemo } from './Layers';
 import { Menus, SectionNavDemo, TabsDemo, Toggles } from './Navigation';
 import { Section } from './parts';
@@ -554,6 +555,9 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
         note={m.notes.viewStates}
       >
         <ViewStatesDemo m={m} />
+      </Section>
+      <Section id="gal-components-command" title={m.sections.command} note={m.notes.command}>
+        <CommandDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

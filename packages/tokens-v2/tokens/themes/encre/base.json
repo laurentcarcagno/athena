@@ -200,6 +200,16 @@
       },
       "$description": "Initiales d’avatar de 22 px (Board : 10 px, 600)."
     },
+    "input-lg": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": "{core.font.size.16}",
+        "fontWeight": "{core.font.weight.400}",
+        "letterSpacing": "{core.font.tracking.none}",
+        "lineHeight": "{core.font.line-height.normal}"
+      },
+      "$description": "Champ de la palette de commandes (planche Palette) : 16 px, aucun zoom d'iOS à la saisie."
+    },
     "caption": {
       "$value": {
         "fontFamily": "{font.family.sans}",
@@ -466,6 +476,14 @@
     "dialog-offset": {
       "$value": "{core.size.110}",
       "$description": "Marge haute d'une modale posée en haut de l'écran (planche Palette)."
+    },
+    "command-list": {
+      "$value": "{core.size.520}",
+      "$description": "Palette de commandes : hauteur maximale de la liste de résultats (planche Palette)."
+    },
+    "command-type": {
+      "$value": "{core.size.18}",
+      "$description": "Palette de commandes : côté de la puce de type d'un ticket (planche Palette)."
     },
     "drawer": {
       "$value": "{core.size.480}",

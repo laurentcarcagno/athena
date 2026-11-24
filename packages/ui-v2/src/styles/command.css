@@ -1,0 +1,371 @@
+/*
+ * Palette de commandes (planche Palette) : un champ, des résultats par groupe, une légende des touches. Elle se pose dans la modale
+ * nue (`modal.css` : fond, bordure, rayon, élévation, largeur) ; ici seulement son intérieur. Aucune valeur écrite : des jetons
+ * `command.*` (lint-v2).
+ *
+ * Le focus reste dans le champ, la ligne choisie est annoncée par `aria-activedescendant` (cmdk). Elle prend un fond ; au clavier
+ * (`data-modality="keyboard"`) l'anneau de focus s'y ajoute, car le fond seul ne passe pas les 3:1 de WCAG 1.4.11. Le champ, lui,
+ * est souligné par l'anneau quand il a le focus.
+ */
+
+.ath-command {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-block-size: 0;
+  max-block-size: 100%;
+  outline: none;
+}
+
+/* En-tête : loupe, champ, puce de portée. */
+.ath-command__header {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ath-command-header-gap);
+  padding: var(--ath-command-header-padding-y) var(--ath-command-header-padding-x);
+  border-block-end: var(--ath-size-border) solid var(--ath-command-header-divider);
+}
+
+/* Le champ n'a ni cadre ni anneau : le filet sous l'en-tête devient l'anneau de focus (même couleur, même épaisseur). */
+.ath-command__header:focus-within::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(-1 * var(--ath-size-border));
+  block-size: var(--ath-focus-width);
+  background: var(--ath-focus-color);
+}
+
+/* Le champ n'a pas son propre anneau : sans cette règle, celui de l'application (`base.css`, même poids, chargé après) l'encadre en plus. */
+.ath-command__input:focus-visible {
+  outline: none;
+}
+
+.ath-command__search {
+  display: inline-flex;
+  flex: none;
+  color: var(--ath-command-icon-fg);
+}
+
+.ath-command__input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ath-command-input-fg);
+  font-family: var(--ath-command-input-text-family);
+  font-size: var(--ath-command-input-text-size);
+  font-weight: var(--ath-command-input-text-weight);
+  letter-spacing: var(--ath-command-input-text-letter-spacing);
+  line-height: var(--ath-command-input-text-line-height);
+}
+
+.ath-command__input::placeholder {
+  color: var(--ath-command-input-placeholder);
+  opacity: 1;
+}
+
+.ath-command__chip {
+  flex: none;
+  padding-inline: var(--ath-command-chip-padding-x);
+  border: var(--ath-size-border) solid var(--ath-command-chip-border);
+  border-radius: var(--ath-command-chip-radius);
+  color: var(--ath-command-chip-fg);
+  font-family: var(--ath-command-chip-text-family);
+  font-size: var(--ath-command-chip-text-size);
+  font-weight: var(--ath-command-chip-text-weight);
+  letter-spacing: var(--ath-command-chip-text-letter-spacing);
+  line-height: var(--ath-command-chip-text-line-height);
+  white-space: nowrap;
+}
+
+/* Résultats : la liste défile dans sa hauteur maximale, l'en-tête et la légende restent en place. */
+.ath-command__list {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-block-size: 0;
+  max-block-size: var(--ath-command-list-max-height);
+  padding-block: var(--ath-command-list-padding-y);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ath-command__group + .ath-command__group {
+  margin-block-start: var(--ath-command-group-gap);
+}
+
+/* Le titre d'un groupe est fait par cmdk (`[cmdk-group-heading]`), sans classe : on le range par son attribut. */
+.ath-command__group [cmdk-group-heading] {
+  padding: var(--ath-command-group-heading-padding-top) var(--ath-command-header-padding-x)
+    var(--ath-command-group-heading-padding-bottom);
+  color: var(--ath-command-group-heading-fg);
+  text-transform: var(--ath-font-transform-label);
+  font-family: var(--ath-command-group-heading-text-family);
+  font-size: var(--ath-command-group-heading-text-size);
+  font-weight: var(--ath-command-group-heading-text-weight);
+  letter-spacing: var(--ath-command-group-heading-text-letter-spacing);
+  line-height: var(--ath-command-group-heading-text-line-height);
+}
+
+.ath-command__item {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-command-item-gap);
+  box-sizing: border-box;
+  margin-inline: var(--ath-command-item-margin-x);
+  padding: var(--ath-command-item-padding-y) var(--ath-command-item-padding-x);
+  border-radius: var(--ath-command-item-radius);
+  color: var(--ath-command-item-fg);
+  font-family: var(--ath-command-item-text-family);
+  font-size: var(--ath-command-item-text-size);
+  font-weight: var(--ath-command-item-text-weight);
+  letter-spacing: var(--ath-command-item-text-letter-spacing);
+  line-height: var(--ath-command-item-text-line-height);
+  cursor: pointer;
+}
+
+.ath-command__item[data-selected='true'] {
+  background: var(--ath-command-item-bg-selected);
+  color: var(--ath-command-item-fg-selected);
+}
+
+.ath-command[data-modality='keyboard'] .ath-command__item[data-selected='true'] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+/* Puce de type : la lettre est décorative, le nom du type est lu. La teinte vient de `.ath-pill--<teinte>` (`status.css`). */
+.ath-command__type {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--ath-command-type-size);
+  block-size: var(--ath-command-type-size);
+  border-radius: var(--ath-command-type-radius);
+  outline: var(--ath-size-border) solid transparent;
+  outline-offset: calc(-1 * var(--ath-size-border));
+  background: var(--pill-bg);
+  color: var(--pill-fg);
+  font-family: var(--ath-command-type-text-family);
+  font-size: var(--ath-command-type-text-size);
+  font-weight: var(--ath-command-type-text-weight);
+  letter-spacing: var(--ath-command-type-text-letter-spacing);
+  line-height: var(--ath-command-type-text-line-height);
+}
+
+.ath-command__icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ath-command-icon-size);
+  block-size: var(--ath-command-icon-size);
+  color: var(--ath-command-icon-box-fg);
+}
+
+.ath-command__item[data-kind='run'] .ath-command__icon {
+  color: var(--ath-command-icon-box-fg-run);
+}
+
+.ath-command__key {
+  flex: none;
+  color: var(--ath-command-key-fg);
+  font-family: var(--ath-command-key-text-family);
+  font-size: var(--ath-command-key-text-size);
+  font-weight: var(--ath-command-key-text-weight);
+  letter-spacing: var(--ath-command-key-text-letter-spacing);
+  line-height: var(--ath-command-key-text-line-height);
+  white-space: nowrap;
+}
+
+.ath-command__item[data-selected='true'] .ath-command__key {
+  color: var(--ath-command-key-fg-selected);
+}
+
+/* Le libellé passe à la ligne plutôt que d'être coupé : rien n'est caché au clavier ni au doigt. */
+.ath-command__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ath-command__mark {
+  border-radius: var(--ath-command-mark-radius);
+  background: var(--ath-command-mark-bg);
+  color: var(--ath-command-mark-fg);
+}
+
+.ath-command__meta,
+.ath-command__chord,
+.ath-command__hint {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ath-command__meta,
+.ath-command__hint {
+  color: var(--ath-command-meta-fg);
+  font-family: var(--ath-command-meta-text-family);
+  font-size: var(--ath-command-meta-text-size);
+  font-weight: var(--ath-command-meta-text-weight);
+  letter-spacing: var(--ath-command-meta-text-letter-spacing);
+  line-height: var(--ath-command-meta-text-line-height);
+}
+
+/* Teinte d'un texte d'état (« Échec ») : le texte dit déjà l'état. Sur la ligne choisie, le texte reprend la couleur de la ligne :
+   les teintes d'état ne tiennent pas 7:1 sur son fond en contraste élevé (command.item-bg-selected n'est pas mesuré avec elles). */
+.ath-command__meta[data-state='validated'] {
+  color: var(--ath-color-state-validated-fg);
+}
+
+.ath-command__meta[data-state='in-progress'] {
+  color: var(--ath-color-state-in-progress-fg);
+}
+
+.ath-command__meta[data-state='at-risk'] {
+  color: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-command__meta[data-state='blocking'] {
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-command__meta[data-state='suspect'] {
+  color: var(--ath-color-state-suspect-fg);
+}
+
+.ath-command__item[data-selected='true'] .ath-command__meta {
+  color: var(--ath-command-item-fg-selected);
+}
+
+.ath-command__chord {
+  display: inline-flex;
+  gap: var(--ath-command-chord-gap);
+  color: var(--ath-command-chord-fg);
+  font-family: var(--ath-command-chord-text-family);
+  font-size: var(--ath-command-chord-text-size);
+  font-weight: var(--ath-command-chord-text-weight);
+  letter-spacing: var(--ath-command-chord-text-letter-spacing);
+  line-height: var(--ath-command-chord-text-line-height);
+}
+
+.ath-command__chord kbd,
+.ath-command__hint kbd {
+  font: inherit;
+}
+
+/* « Ouvrir ↵ » : seulement sur la ligne choisie. */
+.ath-command__hint {
+  display: none;
+  gap: var(--ath-command-footer-item-gap);
+  color: var(--ath-command-hint-fg);
+}
+
+.ath-command__item[data-selected='true'] .ath-command__hint {
+  display: inline-flex;
+}
+
+/* Aucun résultat : un message qui dit quoi faire, centré dans la zone des résultats. La même région annonce le nombre de résultats
+   (masquée visuellement) quand il y en a. */
+.ath-command__empty {
+  padding: var(--ath-command-empty-padding-y) var(--ath-command-header-padding-x);
+  color: var(--ath-command-empty-fg);
+  font-family: var(--ath-command-empty-text-family);
+  font-size: var(--ath-command-empty-text-size);
+  font-weight: var(--ath-command-empty-text-weight);
+  letter-spacing: var(--ath-command-empty-text-letter-spacing);
+  line-height: var(--ath-command-empty-text-line-height);
+  text-align: center;
+}
+
+/* Légende des touches. */
+.ath-command__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--ath-command-footer-gap);
+  padding: var(--ath-command-footer-padding-y) var(--ath-command-footer-padding-x);
+  border-block-start: var(--ath-size-border) solid var(--ath-command-header-divider);
+  color: var(--ath-command-footer-fg);
+  font-family: var(--ath-command-footer-text-family);
+  font-size: var(--ath-command-footer-text-size);
+  font-weight: var(--ath-command-footer-text-weight);
+  letter-spacing: var(--ath-command-footer-text-letter-spacing);
+  line-height: var(--ath-command-footer-text-line-height);
+}
+
+.ath-command__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-command-footer-item-gap);
+  white-space: nowrap;
+}
+
+.ath-command__legend--end {
+  margin-inline-start: auto;
+}
+
+.ath-command__footer kbd {
+  padding-inline: var(--ath-command-footer-kbd-padding-x);
+  border: var(--ath-size-border) solid var(--ath-command-footer-kbd-border);
+  border-radius: var(--ath-command-footer-kbd-radius);
+  font-family: var(--ath-command-footer-kbd-text-family);
+  font-size: var(--ath-command-footer-kbd-text-size);
+  font-weight: var(--ath-command-footer-kbd-text-weight);
+  letter-spacing: var(--ath-command-footer-kbd-text-letter-spacing);
+  line-height: var(--ath-command-footer-kbd-text-line-height);
+}
+
+/* Au doigt : lignes de 44 px, et ni indice de touche (`↵`) ni légende du clavier. */
+@media (pointer: coarse) {
+  .ath-command__item {
+    min-block-size: var(--ath-size-target-min);
+  }
+
+  .ath-command__hint,
+  .ath-command__footer {
+    display: none;
+  }
+}
+
+/*
+ * Couleurs forcées : les fonds sont remplacés. La ligne choisie prend les couleurs d'un élément choisi du système, le surlignage est
+ * souligné (le fond seul ne dit rien), le soulignement de focus du champ est peint avec `Highlight`.
+ */
+@media (forced-colors: active) {
+  .ath-command__header:focus-within::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .ath-command__item[data-selected='true'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ath-command__item[data-selected='true'] .ath-command__key,
+  .ath-command__item[data-selected='true'] .ath-command__meta,
+  .ath-command__item[data-selected='true'] .ath-command__chord,
+  .ath-command__item[data-selected='true'] .ath-command__hint,
+  .ath-command__item[data-selected='true'] .ath-command__icon {
+    color: inherit;
+  }
+
+  .ath-command__mark {
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .ath-command__item[data-selected='true'] .ath-command__type {
+    outline-color: HighlightText;
+  }
+}

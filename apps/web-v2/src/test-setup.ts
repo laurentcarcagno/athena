@@ -17,6 +17,8 @@ if (typeof window !== 'undefined') {
     disconnect(): void {}
   }
   globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver;
+  // `scrollIntoView` : cmdk (palette de commandes) l'appelle pour garder la ligne choisie à l'écran.
+  Element.prototype.scrollIntoView ??= () => undefined;
   if (typeof globalThis.CSS === 'undefined')
     Object.defineProperty(globalThis, 'CSS', {
       value: {

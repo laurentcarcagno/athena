@@ -59,6 +59,10 @@
           "$value": "15px",
           "$description": "Titre de section."
         },
+        "16": {
+          "$value": "16px",
+          "$description": "Champ de saisie de la palette de commandes (planche Palette) : 16 px évite le zoom d'iOS à la saisie."
+        },
         "18": {
           "$value": "18px",
           "$description": "Titre de vue dense."
@@ -254,6 +258,10 @@
       "16": {
         "$value": "16px"
       },
+      "18": {
+        "$value": "18px",
+        "$description": "Planche Palette : puce de type d'un ticket."
+      },
       "22": {
         "$value": "22px"
       },
@@ -331,6 +339,10 @@
       },
       "480": {
         "$value": "480px"
+      },
+      "520": {
+        "$value": "520px",
+        "$description": "Planche Palette : hauteur maximale de la liste de résultats."
       },
       "640": {
         "$value": "640px"

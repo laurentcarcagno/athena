@@ -620,3 +620,17 @@
   border: var(--ath-size-border) solid var(--ath-card-border);
   border-radius: var(--ath-card-radius);
 }
+
+/* La palette posée dans la page : même fond, même bordure et même rayon et même largeur que sa modale. */
+.gal__command-frame {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  inline-size: var(--ath-dialog-width);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  background: var(--ath-dialog-bg);
+  border: var(--ath-size-border) solid var(--ath-dialog-border);
+  border-radius: var(--ath-dialog-radius);
+}

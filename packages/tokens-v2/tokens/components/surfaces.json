@@ -564,6 +564,265 @@
       "$value": "{text.section-title}"
     }
   },
+  "command": {
+    "header-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.card}"
+    },
+    "header-padding-y": {
+      "$type": "dimension",
+      "$value": "{inset.card-tight}"
+    },
+    "header-gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Entre la loupe, le champ et la puce de portée."
+    },
+    "header-divider": {
+      "$type": "color",
+      "$value": "{dialog.divider}",
+      "$description": "Filet entre le champ et les résultats."
+    },
+    "icon-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Loupe du champ."
+    },
+    "input-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "input-placeholder": {
+      "$type": "color",
+      "$value": "{color.text.subtle}"
+    },
+    "input-text": {
+      "$type": "typography",
+      "$value": "{text.input-lg}"
+    },
+    "chip-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Puce de portée (« Dans SAT1 ») et de mode (« Commandes seules »)."
+    },
+    "chip-border": {
+      "$type": "color",
+      "$value": "{color.border.control}"
+    },
+    "chip-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "chip-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "chip-text": {
+      "$type": "typography",
+      "$value": "{text.caption}"
+    },
+    "list-max-height": {
+      "$type": "dimension",
+      "$value": "{size.command-list}"
+    },
+    "list-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "group-gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Entre deux groupes de résultats."
+    },
+    "group-heading-fg": {
+      "$type": "color",
+      "$value": "{color.text.subtle}"
+    },
+    "group-heading-text": {
+      "$type": "typography",
+      "$value": "{text.label}"
+    },
+    "group-heading-padding-top": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "group-heading-padding-bottom": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "item-margin-x": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Marge entre le bord de la palette et la ligne choisie."
+    },
+    "item-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "item-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "item-radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "item-gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Entre la puce de type, la clé, le libellé et le reste de la ligne."
+    },
+    "item-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    },
+    "item-fg-selected": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "item-bg-selected": {
+      "$type": "color",
+      "$value": "{color.bg.selected}",
+      "$description": "Ligne choisie : survol ou flèches. Le fond ne la distingue pas seul : l’anneau de focus s’y ajoute au clavier."
+    },
+    "item-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "key-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Clé d’un ticket sur une ligne."
+    },
+    "key-fg-selected": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "key-text": {
+      "$type": "typography",
+      "$value": "{text.mono}"
+    },
+    "icon-size": {
+      "$type": "dimension",
+      "$value": "{size.command-type}",
+      "$description": "Boîte du pictogramme d’une action ou d’une vue : celle de la puce de type, pour aligner les libellés."
+    },
+    "icon-box-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Pictogramme d’une vue ou d’un document."
+    },
+    "icon-box-fg-run": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Pictogramme d’une action."
+    },
+    "type-size": {
+      "$type": "dimension",
+      "$value": "{size.command-type}"
+    },
+    "type-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "type-text": {
+      "$type": "typography",
+      "$value": "{text.micro-strong}"
+    },
+    "meta-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Texte à droite d’une ligne (statut, projet, mode d’ouverture)."
+    },
+    "meta-text": {
+      "$type": "typography",
+      "$value": "{text.caption}"
+    },
+    "hint-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "« Ouvrir ↵ » sur la ligne choisie."
+    },
+    "chord-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "chord-text": {
+      "$type": "typography",
+      "$value": "{text.mono-sm}"
+    },
+    "chord-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Entre les touches d’un accord (« C A »)."
+    },
+    "mark-bg": {
+      "$type": "color",
+      "$value": "{color.bg.strong}",
+      "$description": "Surlignage du texte cherché : un fond et le texte le plus fort ; en couleurs forcées, un soulignement s’y ajoute."
+    },
+    "mark-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "mark-radius": {
+      "$type": "dimension",
+      "$value": "{radius.xs}"
+    },
+    "footer-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.card}"
+    },
+    "footer-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "footer-gap": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}"
+    },
+    "footer-item-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Entre une touche et son libellé."
+    },
+    "footer-fg": {
+      "$type": "color",
+      "$value": "{color.text.subtle}"
+    },
+    "footer-text": {
+      "$type": "typography",
+      "$value": "{text.caption}"
+    },
+    "footer-kbd-border": {
+      "$type": "color",
+      "$value": "{color.border.control}"
+    },
+    "footer-kbd-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "footer-kbd-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "footer-kbd-text": {
+      "$type": "typography",
+      "$value": "{text.mono-sm}"
+    },
+    "empty-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.4xl}"
+    },
+    "empty-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "empty-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    }
+  },
   "toast": {
     "timeout": {
       "$type": "duration",
