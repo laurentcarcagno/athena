@@ -5,7 +5,7 @@ model: sonnet
 effort: high
 skills:
   - frontend-design:frontend-design
-maxTurns: 80
+maxTurns: 130
 disallowedTools: Agent
 ---
 Lis uniquement la section de ton lot dans PLAN.md, puis PROGRESS.md et les maquettes concernées dans D:\ATHENA\design\.

@@ -6,7 +6,7 @@ effort: high
 tools: Read, Grep, Glob, Bash
 skills:
   - frontend-design:frontend-design
-maxTurns: 30
+maxTurns: 50
 ---
 Tu ne modifies aucun fichier. Tu lis seulement le diff du commit du lot, ses critères d'acceptation et les maquettes concernées.
 Vérifie : conformité à la maquette, usage des tokens, cohérence des composants, accessibilité (contraste, focus, navigation clavier), tests, régressions.
