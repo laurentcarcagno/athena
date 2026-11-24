@@ -65,3 +65,44 @@ test.describe('D-06 : chef de projet (pm.dev)', () => {
     for (const path of ['/v1/features', '/v1/me/preferences', '/v1/me/notifications']) expect(await statusOf(request, token, 'GET', path), path).toBe(200);
   });
 });
+
+/**
+ * Lectures du rail (L17), sur les comptes réels : la forme des réponses que la coque lit (`data.ts`) et le sort des rôles de B-04 et
+ * B-05. Le projet `ARI` et son tracker `BUG` viennent de `global-setup.mjs`.
+ */
+test.describe('L17 : lectures du rail', () => {
+  const read = async (request: APIRequestContext, token: string, path: string) =>
+    request.fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+
+  test('administrateur : modules, trackers et favoris ont la forme lue par la coque', async ({ request }) => {
+    const token = await tokenOf(request, 'admin.dev', 'dev-only-admin');
+    const modules = await read(request, token, '/v1/projects/ARI/modules');
+    expect(modules.status()).toBe(200);
+    const body = (await modules.json()) as { modules: string[] };
+    expect(body.modules).toEqual(expect.arrayContaining(['overview', 'trackers', 'planning', 'activity', 'members']));
+    const trackers = await read(request, token, '/v1/projects/ARI/trackers');
+    expect(trackers.status()).toBe(200);
+    const rows = (await trackers.json()) as { key: string; name: string; category: string | null }[];
+    expect(rows.find((r) => r.key === 'BUG')).toMatchObject({ key: 'BUG', name: 'Bugs' });
+    const pins = await read(request, token, '/v1/me/pins');
+    expect(pins.status()).toBe(200);
+    const lists = (await pins.json()) as { favorites: unknown[]; recents: unknown[] };
+    expect(Array.isArray(lists.favorites) && Array.isArray(lists.recents)).toBe(true);
+  });
+
+  test('un projet inexistant, ou dont on n’est pas membre, répond 404 : la coque dit « Projet introuvable », pas une panne', async ({ request }) => {
+    const token = await tokenOf(request, 'pm.dev', 'dev-only-pm');
+    expect((await read(request, token, '/v1/projects/NOPE/modules')).status()).toBe(404);
+    // `pm.dev` n'est pas membre de `ARI` : même réponse, l'API ne distingue pas les deux cas
+    expect((await read(request, token, '/v1/projects/ARI/modules')).status()).toBe(404);
+  });
+
+  test('finance seul n’ouvre aucun projet (B-04) ; le directeur lit modules, trackers et favoris (B-05)', async ({ request }) => {
+    const finance = await tokenOf(request, 'finance.dev', 'dev-only-finance');
+    expect((await read(request, finance, '/v1/projects/ARI/modules')).status()).toBe(403);
+    expect((await read(request, finance, '/v1/projects/ARI/trackers')).status()).toBe(403);
+    const director = await tokenOf(request, 'director.dev', 'dev-only-director');
+    for (const path of ['/v1/projects/ARI/modules', '/v1/projects/ARI/trackers', '/v1/me/pins'])
+      expect(await statusOf(request, director, 'GET', path), path).toBe(200);
+  });
+});

@@ -59,7 +59,7 @@ test.describe('coque', () => {
     await expect(page.locator('.ath-shell__rail')).toBeHidden();
     await menu.focus();
     await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Navigation principale' });
+    const dialog = page.getByRole('dialog', { name: 'Menu' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: /Replier/ })).toHaveCount(0);
     await page.keyboard.press('Escape');
