@@ -478,3 +478,15 @@
   flex-wrap: wrap;
   gap: var(--ath-gap-md);
 }
+
+/* Un formulaire de fenêtre : ses champs l'un sous l'autre, l'échec de l'envoi sous eux. */
+.ath-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-page-gap);
+}
+
+.ath-form__error {
+  margin: 0;
+  color: var(--ath-field-error-fg);
+}

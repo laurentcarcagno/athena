@@ -13,7 +13,7 @@ export interface AppShellProps {
   rail: (context: { overlay: boolean }) => ReactNode;
   /** Replié en icônes : la colonne du rail passe de `rail.width` à `rail.width-collapsed`. */
   railCollapsed?: boolean;
-  /** Contenu de la barre haute (L18) : fil d'Ariane, recherche, créer, chronomètre, cloche, profil. */
+  /** Contenu de la barre haute (`TopBar`) : fil d'Ariane, recherche, créer, chronomètre, cloche, profil. */
   bar?: ReactNode;
   /** L'emplacement du tiroir de détail (L20), à droite de la zone, fixé à côté d'elle. Vide : il n'occupe aucune place. */
   drawer?: ReactNode;
@@ -26,7 +26,7 @@ export interface AppShellProps {
     skip: string;
     /** Bouton de la barre qui ouvre le rail en superposition (« Ouvrir le menu »). */
     openMenu: string;
-    /** Nom de la couche du rail en superposition (« Navigation principale »). */
+    /** Nom de la couche du rail en superposition (« Menu » : le repère du rail lui-même s'appelle « Navigation principale »). */
     menu: string;
   };
   /** La zone de la page : le contenu de l'écran. Elle porte `id="content"`, cible du lien d'évitement. */

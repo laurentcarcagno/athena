@@ -1,0 +1,339 @@
+/*
+ * Barre haute : fil d'Ariane, champ qui ouvre la palette, chronomètre, Créer, cloche, profil. Aucune valeur écrite : des jetons
+ * (`topbar.*`, `bell.*`). La barre a une hauteur fixe : le fil d'Ariane ne passe jamais à la ligne, ses segments parents se
+ * raccourcissent (points de suspension) et le segment courant reste entier. Sous `breakpoint.rail-overlay` le champ n'est plus qu'une
+ * loupe ; sous `breakpoint.narrow` « Créer » n'est plus qu'un « + » et le fil d'Ariane ne garde que le parent et la page courante.
+ * Les noms accessibles ne changent pas : un libellé masqué à l'œil reste lu.
+ */
+
+.ath-topbar__crumbs {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.ath-topbar__crumbs .ath-breadcrumbs {
+  min-inline-size: 0;
+}
+
+.ath-topbar__crumbs .ath-breadcrumbs__list {
+  flex-wrap: nowrap;
+}
+
+.ath-topbar__crumbs .ath-breadcrumbs__item {
+  flex: 0 1 auto;
+}
+
+.ath-topbar__crumbs .ath-breadcrumbs__item:last-child {
+  flex: none;
+}
+
+/* Une clé (projet, ticket) ne se raccourcit jamais : coupée, elle ne désignerait plus rien. */
+.ath-topbar__crumbs .ath-breadcrumbs__item:has(.ath-breadcrumbs__text--mono) {
+  flex: none;
+}
+
+/* Quand la place manque, la racine se raccourcit la première : elle est la moins utile pour savoir où l'on est. */
+.ath-topbar__crumbs .ath-breadcrumbs__item:first-child:not(:last-child) {
+  flex-shrink: 8;
+}
+
+/* Un segment parent se raccourcit ; le courant s'écrit en entier (il dit où l'on est). */
+.ath-topbar__crumbs .ath-breadcrumbs__item:not(:last-child) .ath-breadcrumbs__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Les contrôles sont de plein droit des éléments de la barre (même écart que le fil d'Ariane) : le champ est le seul à se rétrécir. */
+.ath-topbar__actions {
+  display: contents;
+}
+
+.ath-topbar__actions > :not(.ath-search) {
+  flex: none;
+}
+
+/* Le champ qui ouvre la palette. */
+.ath-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-topbar-search-gap);
+  position: relative;
+  box-sizing: border-box;
+  /* Il cède sa largeur avant le fil d'Ariane : un facteur de rétrécissement très supérieur, jusqu'à sa largeur minimale. */
+  flex: 0 100 var(--ath-topbar-search-width);
+  inline-size: var(--ath-topbar-search-width);
+  min-inline-size: var(--ath-topbar-search-min-width);
+  max-inline-size: 100%;
+  block-size: var(--ath-topbar-search-height);
+  padding-inline: var(--ath-topbar-search-padding-x);
+  border: var(--ath-size-border) solid var(--ath-topbar-search-border);
+  border-radius: var(--ath-topbar-search-radius);
+  background: var(--ath-topbar-search-bg);
+  color: var(--ath-topbar-search-fg);
+  font-family: var(--ath-topbar-search-text-family);
+  font-size: var(--ath-topbar-search-text-size);
+  font-weight: var(--ath-topbar-search-text-weight);
+  letter-spacing: var(--ath-topbar-search-text-letter-spacing);
+  line-height: var(--ath-topbar-search-text-line-height);
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ath-search[data-hovered] {
+  background: var(--ath-topbar-search-bg-hover);
+}
+
+.ath-search__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ath-search__kbd {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* « Créer » : le libellé masqué à l'œil (plus bas) reste dans l'arbre d'accessibilité ; la touche prend la couleur du bouton (base.css). */
+.ath-topbar__create {
+  position: relative;
+}
+
+/* La cloche : le bouton et sa pastille de non lus au coin. */
+.ath-bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.ath-bell__count {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--ath-topbar-badge-offset));
+  inset-inline-end: calc(-1 * var(--ath-topbar-badge-offset));
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.ath-bell__popover {
+  inline-size: min(var(--ath-popover-max-width), 100vw);
+}
+
+.ath-bell__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-bell-gap);
+  min-inline-size: 0;
+}
+
+.ath-bell__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-bell-gap);
+  padding-inline: var(--ath-bell-row-padding-x);
+}
+
+.ath-bell__title {
+  margin: 0;
+  color: var(--ath-bell-title-fg);
+  font-family: var(--ath-bell-title-text-family);
+  font-size: var(--ath-bell-title-text-size);
+  font-weight: var(--ath-bell-title-text-weight);
+  letter-spacing: var(--ath-bell-title-text-letter-spacing);
+  line-height: var(--ath-bell-title-text-line-height);
+}
+
+.ath-bell__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--ath-size-border) solid var(--ath-bell-divider);
+  list-style: none;
+}
+
+.ath-bell__item + .ath-bell__item {
+  border-block-start: var(--ath-size-border) solid var(--ath-bell-divider);
+}
+
+.ath-bell__row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ath-bell-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--ath-bell-row-padding-y) var(--ath-bell-row-padding-x);
+  border: 0;
+  border-radius: var(--ath-bell-row-radius);
+  background: transparent;
+  color: var(--ath-bell-row-fg);
+  font-family: var(--ath-bell-row-text-family);
+  font-size: var(--ath-bell-row-text-size);
+  font-weight: var(--ath-bell-row-text-weight);
+  letter-spacing: var(--ath-bell-row-text-letter-spacing);
+  line-height: var(--ath-bell-row-text-line-height);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ath-bell__row--static {
+  cursor: default;
+}
+
+.ath-bell__row[data-hovered]:not(.ath-bell__row--static) {
+  background: var(--ath-bell-row-bg-hover);
+}
+
+.ath-bell__row[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+/* Le point des non lues garde sa place sur toutes les lignes : les textes restent alignés. */
+.ath-bell__dot {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ath-bell-unread-dot-size);
+  block-size: var(--ath-bell-unread-dot-size);
+  margin-block-start: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-full);
+  background: transparent;
+}
+
+.ath-bell__dot[data-unread] {
+  background: var(--ath-bell-unread-dot);
+}
+
+.ath-bell__body {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ath-bell__text {
+  overflow-wrap: anywhere;
+}
+
+/* Une non lue se lit aussi à sa graisse : le point ne porte jamais seul l'état. */
+.ath-bell__dot[data-unread] + .ath-bell__body .ath-bell__text {
+  font-weight: var(--ath-bell-row-text-unread-weight);
+}
+
+.ath-bell__meta {
+  color: var(--ath-bell-meta-fg);
+  font-family: var(--ath-bell-meta-text-family);
+  font-size: var(--ath-bell-meta-text-size);
+  font-weight: var(--ath-bell-meta-text-weight);
+  letter-spacing: var(--ath-bell-meta-text-letter-spacing);
+  line-height: var(--ath-bell-meta-text-line-height);
+}
+
+.ath-bell__empty {
+  margin: 0;
+  padding: var(--ath-bell-row-padding-y) var(--ath-bell-row-padding-x);
+  color: var(--ath-bell-meta-fg);
+}
+
+.ath-bell__footer {
+  padding: var(--ath-bell-row-padding-y) var(--ath-bell-row-padding-x);
+  border-block-start: var(--ath-size-border) solid var(--ath-bell-divider);
+  color: var(--ath-bell-row-fg);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ath-bell__footer[data-hovered] {
+  text-decoration: underline;
+}
+
+.ath-bell__footer[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+/* Le profil : l'avatar est le bouton. */
+.ath-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ath-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.ath-profile[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* `breakpoint.rail-overlay` : le champ n'est plus qu'une loupe carrée, son texte reste lu. */
+@media (max-width: 1024px) {
+  .ath-search {
+    flex: none;
+    inline-size: var(--ath-topbar-search-height);
+    min-inline-size: var(--ath-topbar-search-height);
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .ath-search__label,
+  .ath-search__kbd {
+    position: absolute;
+    inline-size: var(--ath-size-border);
+    block-size: var(--ath-size-border);
+    margin: calc(-1 * var(--ath-size-border));
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* `breakpoint.narrow` : Créer n'est qu'un « + », le chronomètre perd la clé du ticket, le fil d'Ariane garde deux segments. */
+@media (max-width: 820px) {
+  .ath-topbar__create-label,
+  .ath-topbar__create-kbd {
+    position: absolute;
+    inline-size: var(--ath-size-border);
+    block-size: var(--ath-size-border);
+    margin: calc(-1 * var(--ath-size-border));
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ath-topbar__actions .ath-timer__key {
+    display: none;
+  }
+
+  /* Il reste peu de place, et le fil d'Ariane n'en réclame pas au-delà de la sienne : ce qui dépasse est coupé, pas posé sur les contrôles. */
+  .ath-topbar__crumbs {
+    overflow: hidden;
+  }
+
+  .ath-topbar__crumbs .ath-breadcrumbs__item:not(:nth-last-child(-n + 2)) {
+    display: none;
+  }
+
+  .ath-topbar__crumbs .ath-breadcrumbs__item:nth-last-child(2) .ath-breadcrumbs__separator {
+    display: none;
+  }
+}
+
+/* Couleurs forcées : le champ garde son cadre. */
+@media (forced-colors: active) {
+  .ath-search {
+    border-color: ButtonText;
+  }
+
+  .ath-bell__dot[data-unread] {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

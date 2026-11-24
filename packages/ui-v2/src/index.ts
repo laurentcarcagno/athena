@@ -85,6 +85,23 @@ export type {
   RailProps,
   RailSectionSpec,
 } from './Rail';
+export {
+  CreateButton,
+  NotificationBell,
+  NotificationPanel,
+  ProfileMenu,
+  SearchTrigger,
+  TopBar,
+} from './TopBar';
+export type {
+  CreateButtonProps,
+  NotificationBellProps,
+  NotificationPanelProps,
+  NotificationRow,
+  ProfileMenuProps,
+  SearchTriggerProps,
+  TopBarProps,
+} from './TopBar';
 export { AppShell } from './AppShell';
 export type { AppShellProps } from './AppShell';
 export { SectionNav } from './SectionNav';
