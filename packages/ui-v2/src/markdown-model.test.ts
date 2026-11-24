@@ -333,7 +333,109 @@ describe('texte pathologique', () => {
       `-${' '.repeat(SIZE)}`,
       `${' '.repeat(SIZE)}- x`,
       `1${'.'.repeat(SIZE)}`,
+      // U+2028 et U+2029 : `.` ne les reconnaît pas, un `(.*)$` ancré reculerait sur toute la ligne.
+      `#${' '.repeat(SIZE)} `,
+      `${'`'.repeat(SIZE)} `,
+      `-${' '.repeat(SIZE)} `,
+      `#${' '.repeat(SIZE)} `,
+      `1.${' '.repeat(SIZE)} `,
+      `~~~${'a'.repeat(SIZE)} `,
     ])
       expect(timed(source).ms, source.slice(0, 12)).toBeLessThan(BUDGET_MS);
+  });
+
+  it('des suites d’accents graves de longueurs toutes différentes : environ n^1,5, sans geler', () => {
+    // 440 suites de 440 à 1 accents (environ 97 000 caractères) : une recherche échouée par longueur.
+    const runs = Array.from({ length: 440 }, (_, i) => '`'.repeat(440 - i)).join('a');
+    expect(timed(runs).ms).toBeLessThan(BUDGET_MS);
+    expect(timed(`*${runs}`).ms).toBeLessThan(BUDGET_MS);
+  });
+});
+
+describe('fermetures de gras et d’italique : même saut que la lecture', () => {
+  const kinds = (source: string) => inlines(source).map((node) => node.type);
+
+  it('un accent grave dans l’adresse d’un lien ne masque pas la fermeture', () => {
+    expect(inlines('*a [x](u`v) b* `')).toMatchObject([
+      { type: 'em', children: [text('a '), { type: 'link', href: 'u`v' }, text(' b')] },
+      text(' `'),
+    ]);
+  });
+
+  it('une fermeture de code suivie d’un autre accent n’est pas un code : elle ne masque pas la fermeture', () => {
+    expect(kinds('*a `b`` c* d')).toEqual(['em', 'text']);
+    expect(inlines('*a `b`` c* d')[0]).toMatchObject({
+      children: [text('a `b`` c')],
+    });
+  });
+
+  it('un italique entre un lien et un code garde son rendu', () => {
+    expect(inlines('[x](u`v) *b* `')).toMatchObject([
+      { type: 'link' },
+      text(' '),
+      { type: 'em', children: [text('b')] },
+      text(' `'),
+    ]);
+  });
+
+  it('la lecture avec et sans mémoire des recherches échouées donne le même arbre, sur 40 000 textes tirés au hasard', () => {
+    // Générateur congruentiel : mêmes textes à chaque essai.
+    let seed = 20261124;
+    const next = (bound: number) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed % bound;
+    };
+    const alphabet = [
+      '*',
+      '_',
+      '`',
+      '[',
+      ']',
+      '(',
+      ')',
+      '\\',
+      'a',
+      'b',
+      ' ',
+      '\n',
+      '@',
+      '#',
+      '-',
+      '>',
+      '1',
+      '.',
+      '~',
+    ];
+    const different: string[] = [];
+    for (let n = 0; n < 40_000; n++) {
+      const length = 1 + next(n < 30_000 ? 16 : 48);
+      let source = '';
+      for (let k = 0; k < length; k++) source += alphabet[next(alphabet.length)];
+      if (
+        JSON.stringify(parseMarkdown(source)) !==
+        JSON.stringify(parseMarkdown(source, { memo: false }))
+      )
+        different.push(JSON.stringify(source));
+    }
+    expect(different.slice(0, 5)).toEqual([]);
+  });
+});
+
+describe('titres vides et barrières de code', () => {
+  it('un # seul, ou suivi d’espaces, est un titre vide (CommonMark)', () => {
+    for (const source of ['#', '#  ', '#\t', '## ', '# #', '### ###'])
+      expect(first(source), JSON.stringify(source)).toMatchObject({
+        type: 'heading',
+        children: [],
+      });
+    expect(first('#  ')).toMatchObject({ level: 1 });
+    expect(first('## ')).toMatchObject({ level: 2 });
+    expect(first('#hashtag').type).toBe('paragraph');
+  });
+
+  it('une barrière ~~~ peut avoir un accent grave dans sa langue, pas une barrière ```', () => {
+    expect(first('~~~ts`x\ncode\n~~~')).toEqual({ type: 'code', lang: 'ts`x', value: 'code' });
+    // Avec des accents graves, la ligne est du code en ligne : un paragraphe, pas un bloc de code.
+    expect(first('```ts`x\ncode').type).toBe('paragraph');
   });
 });

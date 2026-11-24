@@ -14,7 +14,15 @@ Gabarit d'entrée :
 
 ---
 
-## L15a, correction : revue L15a (commit voir `git log`)
+## L15a, 2e correction : revue de la correction (commit voir `git log`)
+- Fait (détail : D-27, note de 2e correction) :
+  - **bloquant 1, mémo et saut** : `findClosing` saute exactement ce que saute `parseInline`, par les mêmes fonctions (`isEscape`, `codeCloseAt`, `linkAt`, la table de `pair`) : échappement, code en ligne (fermeture suivie d'un autre accent refusée comme dans `parseInline`), lien hors d'un texte de lien. `pair` n'échappe plus que les caractères de `ESCAPABLE`. Tests : un accent grave dans l'adresse d'un lien, une fermeture de code suivie d'un accent, un italique après un lien ; **comparaison avec et sans mémoire** (`parseMarkdown(texte, { memo: false })`) sur 40 000 textes tirés au hasard (générateur congruentiel, 1 à 48 caractères) : arbres identiques. Mutations contrôlées (saut de lien retiré, titre vide retiré) : chacune fait échouer un test ;
+  - **bloquant 2, U+2028 et U+2029** : `FENCE`, `HEADING` et `LIST` ne sont plus ancrées en fin de ligne (`FENCE_AT`, `HEADING_AT`, `LIST_AT`), le reste de la ligne se prend avec `slice` (`fenceOf`, `headingOf`, `listOf`). Six entrées ajoutées au test « longue ligne » (`#` + espaces + U+2028, accents graves + U+2028, `-` + espaces + U+2028, U+2029, `1.`, `~~~`), 100 000 caractères chacune sous 2 s ;
+  - `#`, `#  `, `## `, `# #` sont des titres vides (test) ; barrière `~~~` dont la langue contient un accent grave : bloc de code (test), avec ``` : paragraphe (test) ; `ESCAPABLE` et `ESCAPED` fusionnées (l'expression est construite depuis la liste) ; coût d'environ n^1,5 des suites d'accents graves de longueurs différentes : test (440 suites) et D-27 ; `useMemo` renommé `memoEnabled`.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` ; `check-external-urls` propre.
+- Reste : rien de bloquant ; essai d'un lecteur d'écran, axe par section (L15c) et liste rognée dans un tiroir (L16) restent reportés.
+
+## L15a, correction : revue L15a (commit ef0b96e)
 - Fait (détail : D-27, note de correction) :
   - **bloquant, pile** : `parseBlocks` et `parseList` reçoivent la profondeur ; au-delà de `MAX_BLOCK_DEPTH` (8) le reste des lignes est un paragraphe de texte ; `parseInline` plafonné à `MAX_INLINE_DEPTH` (16). 10 000 `>`, 1 000 listes imbriquées et 5 000 gras ne lèvent plus de `RangeError` (rendu `MarkdownView` compris, testé) ;
   - **bloquant, temps** : crochets et parenthèses appariés en un passage (`pair`), mémo « aucune fermeture après cette position » par marque (`*`, `_`, longueur) et par longueur de barrière de code ; titre et barrière de code lus sans expression régulière à retour arrière (`headingOf`, `fenceOf`). `*a `, `[`, `_a `, `[x](`, `**a `, `[a]`, codes sans fermeture : 100 000 caractères en moins de 2 s (bornes de test, mesures de l'ordre de la centaine de ms) ;
