@@ -4,13 +4,14 @@ Interface v2 d'Athena : application Vite et React 18, servie sous `/v2/` pendant
 
 ## Commandes
 
-| Commande                                | Effet                                                                                                                         |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm --filter @athena/web-v2 dev`      | Serveur de développement sur `http://127.0.0.1:3000/v2/` ; `/auth`, `/v1` et `/healthz` sont relayés vers `ATHENA_API`.       |
-| `pnpm --filter @athena/web-v2 build`    | Contrôle des types, `vite build`, puis `scripts/check-dist.mjs` (CSP de production, galerie absente, aucune adresse externe). |
-| `pnpm --filter @athena/web-v2 test`     | Tests (Vitest) : préférences, langues, galerie, session, contrat des documents de cadrage, garde d'indépendance.              |
-| `pnpm --filter @athena/web-v2 lint`     | Prettier puis lint-v2 (aucun littéral de couleur ou de taille hors des jetons).                                               |
-| `pnpm --filter @athena/web-v2 captures` | Captures de la galerie par thème, mode et largeur dans `docs/refonte-ihm/captures/L08/` (Playwright, résolu depuis `e2e`).    |
+| Commande                                  | Effet                                                                                                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm --filter @athena/web-v2 dev`        | Serveur de développement sur `http://127.0.0.1:3000/v2/` ; `/auth`, `/v1` et `/healthz` sont relayés vers `ATHENA_API`.       |
+| `pnpm --filter @athena/web-v2 build`      | Contrôle des types, `vite build`, puis `scripts/check-dist.mjs` (CSP de production, galerie absente, aucune adresse externe). |
+| `pnpm --filter @athena/web-v2 test`       | Tests (Vitest) : préférences, langues, galerie, session, contrat des documents de cadrage, garde d'indépendance.              |
+| `pnpm --filter @athena/web-v2 lint`       | Prettier puis lint-v2 (aucun littéral de couleur ou de taille hors des jetons).                                               |
+| `pnpm --filter @athena/web-v2 perf:table` | Mesure Chromium de 10 000 lignes du tableau virtualisé (échoue au-delà de 1 000 ms).                                          |
+| `pnpm --filter @athena/web-v2 captures`   | Captures de la galerie par thème, mode et largeur dans `docs/refonte-ihm/captures/L08/` (Playwright, résolu depuis `e2e`).    |
 
 ## Organisation
 

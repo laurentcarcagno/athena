@@ -31,6 +31,7 @@ const FILES = [
   'breadcrumbs',
   'modal',
   'drawer',
+  'table',
 ];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');

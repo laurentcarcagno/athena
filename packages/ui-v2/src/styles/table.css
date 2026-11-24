@@ -1,0 +1,364 @@
+/*
+ * Tableau virtualisé. Aucune valeur écrite : les hauteurs viennent de `size.row` (40 ou 32 selon la densité), `size.row-rich` et
+ * `size.row-head`, les largeurs de `size.col.*`, tous lus par les jetons `table.*`. Les lignes sont posées par `translateY` d'une
+ * propriété locale (`--table-y`) que le script écrit : une valeur par ligne, jamais une règle. Au doigt, une ligne mesure au moins
+ * `size.target-min`.
+ *
+ * Variables locales lues ici et écrites par le composant : `--table-cols` et `--table-min` (gabarit de colonnes), `--table-total`
+ * (hauteur de la liste entière), `--table-y` (décalage d'une ligne). `--table-row-h`, `--table-group-h` et `--table-head-h` sont
+ * définies ici : le composant en lit la valeur vraie sur les éléments sondes (`.ath-table__probe`).
+ */
+
+.ath-table-wrap {
+  --table-row-h: var(--ath-table-row-height);
+  --table-group-h: var(--ath-table-group-height);
+  --table-head-h: var(--ath-table-header-height);
+  --table-select-w: var(--ath-table-col-select);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.ath-table-wrap--rich {
+  --table-row-h: var(--ath-table-row-height-rich);
+}
+
+/* Les sondes ne se voient pas : leur hauteur seule est lue (densité, pointeur grossier, taille du texte). */
+.ath-table__probe {
+  position: absolute;
+  inline-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ath-table__probe [data-probe] {
+  display: block;
+}
+
+.ath-table__probe [data-probe='row'] {
+  block-size: var(--table-row-h);
+}
+
+.ath-table__probe [data-probe='group'] {
+  block-size: var(--table-group-h);
+}
+
+.ath-table__probe [data-probe='head'] {
+  block-size: var(--table-head-h);
+}
+
+/* Le tableau défile (en hauteur et en largeur) : son conteneur lui donne sa hauteur. */
+.ath-table {
+  position: relative;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  background: var(--ath-color-bg-surface);
+  color: var(--ath-color-text-default);
+  font-family: var(--ath-table-cell-text-family);
+  font-size: var(--ath-table-cell-text-size);
+  font-weight: var(--ath-table-cell-text-weight);
+  letter-spacing: var(--ath-table-cell-text-letter-spacing);
+  line-height: var(--ath-table-cell-text-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  outline: none;
+}
+
+/* Sans ligne, le tableau n'est que son en-tête : l'état vide s'écrit dessous. */
+.ath-table[data-empty] {
+  flex: none;
+  overflow: visible;
+}
+
+.ath-table__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--ath-table-header-layer);
+  min-inline-size: var(--table-min);
+  background: var(--ath-table-header-bg);
+}
+
+.ath-table__row {
+  display: grid;
+  grid-template-columns: var(--table-cols);
+  column-gap: var(--ath-table-cell-gap);
+  align-items: center;
+  box-sizing: border-box;
+  min-inline-size: var(--table-min);
+  padding-inline: var(--ath-table-row-padding-x);
+}
+
+.ath-table__row--head {
+  block-size: var(--table-head-h);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  color: var(--ath-table-header-fg);
+}
+
+.ath-table__body {
+  position: relative;
+  block-size: var(--table-total);
+  min-inline-size: var(--table-min);
+}
+
+.ath-table__body > .ath-table__row {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: var(--table-row-h);
+  border-block-end: var(--ath-size-border) solid var(--ath-table-row-border);
+  background: var(--ath-color-bg-surface);
+  transform: translateY(var(--table-y));
+}
+
+.ath-table__body > .ath-table__row:hover {
+  background: var(--ath-table-row-bg-hover);
+}
+
+.ath-table__body > .ath-table__row[data-selected],
+.ath-table__body > .ath-table__row[data-active] {
+  background: var(--ath-table-row-bg-selected);
+}
+
+/* La ligne ouverte dans le tiroir porte le repère du bord gauche, en plus du fond de la sélection. */
+.ath-table__row[data-active]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--ath-table-row-marker-width);
+  background: var(--ath-table-row-marker);
+}
+
+.ath-table__body > .ath-table__row--group {
+  grid-template-columns: minmax(0, 1fr);
+  block-size: var(--table-group-h);
+  background: var(--ath-table-group-bg);
+  cursor: pointer;
+}
+
+.ath-table__body > .ath-table__row--group:hover {
+  background: var(--ath-table-group-bg);
+}
+
+.ath-table__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  box-sizing: border-box;
+  block-size: 100%;
+  min-inline-size: 0;
+  outline: none;
+}
+
+/* Le focus d'une cellule se trace à l'intérieur : la ligne et le conteneur le rogneraient dehors. */
+.ath-table__cell:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-table__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Une cellule de pastille, de jauge ou d'avatar rend ce qu'on lui donne : elle ne coupe que son texte. */
+.ath-table__text > * {
+  max-inline-size: 100%;
+}
+
+/* Une jauge dans une cellule : piste courte et valeur à sa droite, sur la même rangée (la rangée de la ligne riche est assez haute). */
+/* L'enveloppe du texte se règle sur son contenu : la jauge réserve elle-même la place de sa piste, de l'écart et de sa valeur. */
+.ath-table__cell .ath-gauge--inline {
+  flex-wrap: nowrap;
+  min-inline-size: calc(
+    var(--ath-table-meter-track) + var(--ath-progress-gap) + var(--ath-progress-value-width)
+  );
+}
+
+.ath-table__cell .ath-gauge--inline .ath-gauge__track {
+  flex: 0 1 var(--ath-table-meter-track);
+}
+
+.ath-table__cell--key {
+  color: var(--ath-table-id-fg);
+  font-family: var(--ath-table-id-text-family);
+  font-size: var(--ath-table-id-text-size);
+  font-weight: var(--ath-table-id-text-weight);
+  letter-spacing: var(--ath-table-id-text-letter-spacing);
+  line-height: var(--ath-table-id-text-line-height);
+}
+
+.ath-table__row[data-active] .ath-table__cell--key,
+.ath-table__row[data-selected] .ath-table__cell--key {
+  color: var(--ath-table-id-fg-active);
+}
+
+.ath-table__cell--number {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.ath-table__cell--select {
+  justify-content: center;
+}
+
+.ath-table__cell--head {
+  position: relative;
+  color: var(--ath-table-header-fg);
+  font-family: var(--ath-table-header-text-family);
+  font-size: var(--ath-table-header-text-size);
+  font-weight: var(--ath-table-header-text-weight);
+  letter-spacing: var(--ath-table-header-text-letter-spacing);
+  line-height: var(--ath-table-header-text-line-height);
+  text-transform: var(--ath-font-transform-label);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.ath-table__cell--head[data-sortable] {
+  cursor: pointer;
+}
+
+.ath-table__cell--head[data-sortable]:hover,
+.ath-table__cell--head[data-sorted] {
+  color: var(--ath-table-header-fg-active);
+}
+
+.ath-table__head-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ath-table__cell--group {
+  gap: var(--ath-gap-md);
+  color: var(--ath-table-group-fg);
+  font-family: var(--ath-table-group-text-family);
+  font-size: var(--ath-table-group-text-size);
+  font-weight: var(--ath-table-group-text-weight);
+  letter-spacing: var(--ath-table-group-text-letter-spacing);
+  line-height: var(--ath-table-group-text-line-height);
+}
+
+.ath-table__group-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-table__group-count {
+  flex: none;
+  color: var(--ath-table-group-count-fg);
+  font-family: var(--ath-table-group-count-text-family);
+  font-size: var(--ath-table-group-count-text-size);
+  font-weight: var(--ath-table-group-count-text-weight);
+}
+
+/* Poignée de largeur : une zone d'appui à cheval sur le bord droit de l'en-tête, un trait au survol, au focus et à l'appui. */
+.ath-table__handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(-0.5 * var(--ath-table-resize-zone));
+  display: flex;
+  justify-content: center;
+  inline-size: var(--ath-table-resize-zone);
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+/* Le trait est une bordure : en couleurs forcées une bordure transparente reste visible, la poignée se devine donc au repos. */
+.ath-table__handle::after {
+  content: '';
+  block-size: 100%;
+  border-inline-start: var(--ath-table-resize-handle-width) solid transparent;
+}
+
+.ath-table__handle:hover::after,
+.ath-table__handle:active::after,
+.ath-table__handle:focus-visible::after {
+  border-inline-start-color: var(--ath-table-resize-handle);
+}
+
+/* Édition de cellule : le champ remplit la cellule, son message d'erreur se pose dessous, sur la ligne suivante. */
+.ath-table__cell--editing {
+  position: relative;
+  overflow: visible;
+}
+
+.ath-table__input {
+  min-block-size: 0;
+  block-size: 100%;
+}
+
+.ath-table__edit-error {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: var(--ath-table-header-layer);
+  padding: var(--ath-gap-xs) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-table-edit-error-border);
+  background: var(--ath-table-edit-error-bg);
+  color: var(--ath-table-edit-error-fg);
+  font-family: var(--ath-field-hint-text-family);
+  font-size: var(--ath-field-hint-text-size);
+  font-weight: var(--ath-field-label-text-weight);
+  line-height: var(--ath-field-hint-text-line-height);
+  white-space: nowrap;
+}
+
+.ath-table__empty {
+  padding: var(--ath-table-footer-padding-y) var(--ath-table-row-padding-x);
+}
+
+.ath-table__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-2xl);
+  padding: var(--ath-table-footer-padding-y) var(--ath-table-row-padding-x);
+  color: var(--ath-table-footer-fg);
+  font-family: var(--ath-table-footer-text-family);
+  font-size: var(--ath-table-footer-text-size);
+  font-weight: var(--ath-table-footer-text-weight);
+  letter-spacing: var(--ath-table-footer-text-letter-spacing);
+  line-height: var(--ath-table-footer-text-line-height);
+}
+
+@media (pointer: coarse) {
+  .ath-table-wrap {
+    --table-row-h: max(var(--ath-table-row-height), var(--ath-size-target-min));
+    --table-group-h: max(var(--ath-table-group-height), var(--ath-size-target-min));
+    --table-head-h: max(var(--ath-table-header-height), var(--ath-size-target-min));
+    --table-select-w: max(var(--ath-table-col-select), var(--ath-size-target-min));
+  }
+
+  .ath-table-wrap--rich {
+    --table-row-h: max(var(--ath-table-row-height-rich), var(--ath-size-target-min));
+  }
+
+  .ath-table__handle {
+    inline-size: var(--ath-size-target-min);
+    inset-inline-end: calc(-0.5 * var(--ath-size-target-min));
+  }
+}
+
+@media (forced-colors: active) {
+  /* Le fond des lignes sélectionnées est remplacé par celui du système : le repère de la ligne ouverte et la case portent le sens. */
+  .ath-table__row[data-active]::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .ath-table__cell:focus-visible {
+    outline-color: Highlight;
+  }
+}

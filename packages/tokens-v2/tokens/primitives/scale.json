@@ -294,6 +294,14 @@
       "60": {
         "$value": "60px"
       },
+      "64": {
+        "$value": "64px",
+        "$description": "Largeur de colonne : très étroite."
+      },
+      "96": {
+        "$value": "96px",
+        "$description": "Largeur de colonne : étroite."
+      },
       "104": {
         "$value": "104px"
       },
@@ -301,8 +309,16 @@
         "$value": "110px",
         "$description": "Planche Palette : marge haute de la modale."
       },
+      "130": {
+        "$value": "130px",
+        "$description": "Largeur de colonne : clé de ticket."
+      },
       "160": {
         "$value": "160px"
+      },
+      "220": {
+        "$value": "220px",
+        "$description": "Largeur minimale d’une colonne qui prend la place restante."
       },
       "232": {
         "$value": "232px"

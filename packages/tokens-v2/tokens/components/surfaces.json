@@ -510,6 +510,11 @@
       "$type": "dimension",
       "$value": "{gap.lg}"
     },
+    "meter-track": {
+      "$type": "dimension",
+      "$description": "Piste d'une jauge dans une cellule : une jauge courte, sa valeur à sa droite sur la même rangée (Portefeuille).",
+      "$value": "{size.col.xs}"
+    },
     "cell-text": {
       "$type": "typography",
       "$value": "{text.cell}"
@@ -525,6 +530,127 @@
     "id-fg-active": {
       "$type": "color",
       "$value": "{color.text.strong}"
+    },
+    "row-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.bar-x}",
+      "$description": "Marge de la ligne, de l’en-tête et du pied (Tracker : 20)."
+    },
+    "group-height": {
+      "$type": "dimension",
+      "$value": "{size.row-head}"
+    },
+    "group-bg": {
+      "$type": "color",
+      "$value": "{color.bg.sunken}"
+    },
+    "group-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "group-count-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    },
+    "group-text": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}"
+    },
+    "group-count-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "header-fg-active": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Colonne triée ou survolée."
+    },
+    "header-layer": {
+      "$type": "number",
+      "$value": "{layer.sticky}",
+      "$description": "L’en-tête reste en haut pendant le défilement."
+    },
+    "resize-handle": {
+      "$type": "color",
+      "$value": "{color.border.field}",
+      "$description": "Poignée de colonne, au survol, au focus et pendant le glissement."
+    },
+    "resize-handle-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}"
+    },
+    "resize-zone": {
+      "$type": "dimension",
+      "$value": "{gap.xl}",
+      "$description": "Zone d’appui de la poignée, à cheval sur le bord droit de la colonne."
+    },
+    "resize-step": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}",
+      "$description": "Pas du redimensionnement au clavier (flèches)."
+    },
+    "col-select": {
+      "$type": "dimension",
+      "$value": "{size.col.select}"
+    },
+    "col-xs": {
+      "$type": "dimension",
+      "$value": "{size.col.xs}"
+    },
+    "col-sm": {
+      "$type": "dimension",
+      "$value": "{size.col.sm}"
+    },
+    "col-md": {
+      "$type": "dimension",
+      "$value": "{size.col.md}"
+    },
+    "col-lg": {
+      "$type": "dimension",
+      "$value": "{size.col.lg}"
+    },
+    "col-xl": {
+      "$type": "dimension",
+      "$value": "{size.col.xl}"
+    },
+    "col-grow": {
+      "$type": "dimension",
+      "$value": "{size.col.grow}"
+    },
+    "col-min": {
+      "$type": "dimension",
+      "$value": "{size.col.xs}",
+      "$description": "Largeur minimale d’une colonne redimensionnée."
+    },
+    "footer-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "footer-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "footer-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.xl}"
+    },
+    "edit-error-fg": {
+      "$type": "color",
+      "$value": "{color.state.blocking.fg}",
+      "$description": "Message d’une saisie refusée, sous la cellule."
+    },
+    "edit-error-bg": {
+      "$type": "color",
+      "$value": "{color.bg.surface}"
+    },
+    "edit-error-border": {
+      "$type": "color",
+      "$value": "{color.state.blocking.border}"
+    },
+    "col-max": {
+      "$type": "dimension",
+      "$value": "{size.col.max}",
+      "$description": "Largeur maximale d’une colonne redimensionnée."
     }
   },
   "tooltip": {

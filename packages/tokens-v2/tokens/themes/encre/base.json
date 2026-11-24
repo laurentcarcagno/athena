@@ -508,6 +508,37 @@
       "thumb": {
         "$value": "{core.size.12}"
       }
+    },
+    "col": {
+      "$type": "dimension",
+      "$description": "Largeurs de colonne d’un tableau : une colonne choisit un cran, la personne peut l’élargir.",
+      "select": {
+        "$value": "{core.size.28}",
+        "$description": "Case de sélection."
+      },
+      "xs": {
+        "$value": "{core.size.64}"
+      },
+      "sm": {
+        "$value": "{core.size.96}"
+      },
+      "md": {
+        "$value": "{core.size.110}"
+      },
+      "lg": {
+        "$value": "{core.size.130}"
+      },
+      "xl": {
+        "$value": "{core.size.160}"
+      },
+      "grow": {
+        "$value": "{core.size.220}",
+        "$description": "Largeur minimale de la colonne qui prend la place restante (le titre)."
+      },
+      "max": {
+        "$value": "{core.size.640}",
+        "$description": "Largeur maximale d’une colonne redimensionnée."
+      }
     }
   },
   "breakpoint": {

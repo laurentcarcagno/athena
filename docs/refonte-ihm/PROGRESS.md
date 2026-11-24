@@ -14,6 +14,19 @@ Gabarit d'entrée :
 
 ---
 
+## L13a : Tableau virtualisé (commit voir `git log`)
+- Fait (détail : D-23 de `docs/ui-v2/decisions.md`) :
+  - **dépendances** : `@tanstack/react-table` 8.21.3 et `@tanstack/react-virtual` 3.13.12 (versions exactes, MIT, gardées par `guard.test.ts`) ;
+  - **jetons** (`tokens-v2`) : primitives de taille 64, 96, 130, 220, `size.col.*`, `table.*` complété, `table.meter-track`, 7 paires de contraste ;
+  - **`ui-v2`** : `table-model.ts`, `Table.tsx` (grille ARIA, `treegrid` si groupée, un seul arrêt de `Tab`, flèches, J K, X et plage, Ctrl+A, groupes repliables, tri, colonnes redimensionnables au pointeur, à la poignée et par Alt+flèches, édition en cellule F2, densités, ligne riche, pied, état vide), `styles/table.css` ;
+  - **galerie** : section « Tableau virtualisé » (liste d'exigences du Tracker : groupes, pastilles, titre modifiable, bouton 10 000 lignes ; tableau du Portefeuille : ligne riche, jauge), textes FR et EN, 20 sections de composants ; correctifs de la galerie (`min-inline-size: 0` : un tableau large faisait défiler toute la page à 390 px) ;
+  - **mesure des 10 000 lignes dans Chromium 140** (`apps/web-v2/scripts/perf-table.mjs`, `pnpm --filter @athena/web-v2 perf:table`, mode développement de React) : affichage **246 à 253 ms** (3 mesures, budget 1 000 ms), fin de liste 73 à 85 ms, tri 150 à 169 ms, 19 lignes montées. Processeur ralenti 6 fois : 1 179 ms (information, hors critère). Le script échoue au-delà du budget (vérifié avec un budget de 100 ms) ou au-delà de 100 lignes montées ;
+  - **vérifié dans Chromium** : lignes de 40, 32 (compact) et 44 px (doigt), pastille de 21 px dans la ligne de 32 px, un seul arrêt de `Tab`, couleurs forcées, axe sans défaut, 390 px sans défilement de page, info-bulle du libellé coupé au survol (reprend la remarque reportée « libellés tronqués » : résolue par l'info-bulle du navigateur, à confirmer à la revue). Captures relues : `docs/refonte-ihm/captures/L13a/`.
+- Contrôles : `turbo run build lint typecheck test` sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` verts (ui-v2 461 tests, web-v2 159).
+- Écarts au plan : aucun. `PLAN.md` laissé non coché (consigne de l'appelant).
+- Non fait / à confirmer : tri multiple ; essai VoiceOver iOS et NVDA (grille, `treegrid`) ; ligne sélectionnée en couleurs forcées reconnue à sa case cochée seulement ; une colonne redimensionnée devient fixe en pixels ; info-bulle du navigateur pour les libellés coupés (délai et style non réglables) ; mesure faite en mode développement seulement (la galerie n'existe pas en production).
+- Pièges : le virtualiseur ne refait ses mesures que si `getItemKey` change ; rendre aucune ligne tant que les sondes valent 0 ; un état `sorting` neuf à chaque rendu recalcule le tri de 10 000 lignes ; `aria-expanded` sur une ligne exige `treegrid` ; la largeur d'un enfant flex dépend de son contenu (une jauge dans l'enveloppe de texte réserve elle-même sa place) ; la galerie compte maintenant plusieurs `role="status"` (un par tableau) ; jsdom : mocker `offsetHeight`, `getBoundingClientRect` et `Element.scrollTo`.
+
 ## L12b, correction : revue L12b (commit voir `git log`)
 - Fait (détail : D-22 mis à jour) :
   - **1** bande découverte de la largeur de la barre au bord droit du voile et du tiroir : `scrollbar-gutter: stable` retiré de `modal.css` (page bloquée par `overflow: hidden` seul). Mesuré dans Chromium : voile de 1440 px pour une fenêtre de 1440 px ; captures claire et sombre refaites et relues (plus de bande) ; la page se décale d'une largeur de barre derrière le voile (accepté) ;

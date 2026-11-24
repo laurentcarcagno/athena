@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les dix-neuf sections des composants de L10 à L12b, chacune nommée par son titre', () => {
+  it('montre les vingt sections des composants de L10 à L13a, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(19);
+    expect(titles).toHaveLength(20);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -502,7 +502,7 @@ describe('galerie des jetons', () => {
       density: 'compact',
     });
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-    expect(screen.getByRole('status').textContent).toContain(
+    expect(document.querySelector('.gal__status')!.textContent).toContain(
       'Appliqué : Encre, contraste élevé, sombre',
     );
     await user.click(screen.getByRole('radio', { name: 'English' }));
@@ -556,7 +556,7 @@ describe('galerie des jetons', () => {
       JSON.stringify({ family: 'encre', mode: 'dark', density: 'normal', locale: 'fr' }),
     );
     mount();
-    expect(screen.getByRole('status').textContent).toContain(
+    expect(document.querySelector('.gal__status')!.textContent).toContain(
       'Appliqué : Encre, sombre, densité normale.',
     );
     const densities = screen.getByRole('region', { name: GALLERY_MESSAGES.fr.sections.densities });
@@ -609,5 +609,96 @@ describe('galerie des jetons', () => {
       for (let i = 0; i < style.length; i++) expect(style.item(i), el.outerHTML).toMatch(/^--/);
     }
     expect(hidden).toBeGreaterThan(5);
+  });
+
+  it('tableau : la liste des exigences monte sa fenêtre, une modification de titre se lit sous le tableau, 10 000 lignes ne montent que la fenêtre', async () => {
+    const user = userEvent.setup();
+    // jsdom ne calcule aucune mise en page : la fenêtre du tableau et les hauteurs des sondes sont posées ici.
+    const heights: Record<string, number> = { row: 40, group: 36, head: 36 };
+    const proto = HTMLElement.prototype;
+    const saved = {
+      offsetHeight: Object.getOwnPropertyDescriptor(proto, 'offsetHeight'),
+      clientHeight: Object.getOwnPropertyDescriptor(proto, 'clientHeight'),
+      offsetWidth: Object.getOwnPropertyDescriptor(proto, 'offsetWidth'),
+      rect: proto.getBoundingClientRect,
+      scrollTo: Element.prototype.scrollTo,
+    };
+    const inTable = (el: HTMLElement) => el.classList.contains('ath-table');
+    for (const [name, value] of [
+      ['offsetHeight', 480],
+      ['clientHeight', 480],
+      ['offsetWidth', 900],
+    ] as const)
+      Object.defineProperty(proto, name, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return inTable(this) ? value : 0;
+        },
+      });
+    proto.getBoundingClientRect = function (this: HTMLElement) {
+      const height = heights[this.dataset['probe'] ?? ''] ?? 0;
+      return {
+        x: 0,
+        y: 0,
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: height,
+        width: 0,
+        height,
+        toJSON() {},
+      };
+    };
+    Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
+      this.scrollTop = typeof options === 'object' ? (options.top ?? 0) : 0;
+      this.dispatchEvent(new Event('scroll'));
+    } as Element['scrollTo'];
+    try {
+      mount();
+      const g = GALLERY_MESSAGES.fr.components;
+      const m = g.tables;
+      const section = screen.getByRole('region', { name: g.sections.table });
+      const grid = await within(section).findByRole('treegrid', { name: m.requirements.label });
+      // Sept exigences en deux groupes : les clés de la planche Tracker y sont toutes.
+      for (const key of ['0040', '0042', '0064'])
+        expect(within(grid).getByText(`SAT1-REQ-${key}`)).toBeTruthy();
+      expect(within(grid).getByText(m.requirements.moduleRecovery)).toBeTruthy();
+      // La ligne ouverte au départ est celle du tiroir de la planche.
+      expect(within(section).getByText(m.opened('SAT1-REQ-0042'), { exact: false })).toBeTruthy();
+      // Une modification de titre : F2 ouvre le champ, Entrée valide, la note sous le tableau le dit.
+      const title = within(grid).getByText(m.requirements.t0045);
+      await user.click(title);
+      await user.keyboard('{F2}');
+      const field = within(grid).getByRole('textbox', {
+        name: m.requirements.titleOf('SAT1-REQ-0045'),
+      });
+      await user.clear(field);
+      await user.type(field, 'Nouveau titre{Enter}');
+      expect(
+        within(section).getByText(m.edited('SAT1-REQ-0045', 'Nouveau titre'), { exact: false }),
+      ).toBeTruthy();
+      // Le grand jeu : seule la fenêtre est montée.
+      await user.click(within(section).getByRole('button', { name: m.many }));
+      await waitFor(() =>
+        expect(within(section).getByText(m.manyStatus('10 000'), { exact: false })).toBeTruthy(),
+      );
+      const mounted = within(grid).queryAllByRole('row').length;
+      expect(mounted).toBeGreaterThan(5);
+      expect(mounted).toBeLessThan(60);
+      // Le tableau du portefeuille : cinq projets, un seul arrêt de Tab, la jauge nomme son projet.
+      const projects = within(section).getByRole('grid', { name: m.portfolio.label });
+      expect(within(projects).getByText('CRY1')).toBeTruthy();
+      expect(
+        within(projects).getByRole('meter', { name: m.portfolio.coverageOf('CRY1') }),
+      ).toBeTruthy();
+    } finally {
+      for (const name of ['offsetHeight', 'clientHeight', 'offsetWidth'] as const) {
+        const original = saved[name];
+        if (original) Object.defineProperty(proto, name, original);
+        else delete (proto as unknown as Record<string, unknown>)[name];
+      }
+      proto.getBoundingClientRect = saved.rect;
+      Element.prototype.scrollTo = saved.scrollTo;
+    }
   });
 });

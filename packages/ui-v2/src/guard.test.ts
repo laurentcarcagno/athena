@@ -119,7 +119,10 @@ describe('indépendance de @athena/ui-v2', () => {
     ].flatMap((k) => Object.keys(manifest[k] ?? {}));
     expect(declared.filter((name) => FORBIDDEN_PACKAGES.some((re) => re.test(name)))).toEqual([]);
     // `react-aria` : la modale et le tiroir (`Layer.tsx`) en emploient les briques, sans passer par `Modal` de React Aria Components.
+    // TanStack Table et Virtual (tableau, L13a) : versions exactes, 8.x pour la table (la 9 change d'interface, voir D-23).
     expect(manifest['dependencies']).toEqual({
+      '@tanstack/react-table': '8.21.3',
+      '@tanstack/react-virtual': '3.13.12',
       'react-aria': expect.any(String),
       'react-aria-components': expect.any(String),
     });

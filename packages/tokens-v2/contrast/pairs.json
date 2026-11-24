@@ -207,6 +207,13 @@
     { "kind": "text", "fg": "toast.action-fg", "on": ["toast.action-bg"] },
     { "kind": "text", "fg": "bulk-bar.fg", "on": ["bulk-bar.bg"] },
     { "kind": "text", "fg": "table.header-fg", "on": ["table.header-bg"] },
+    { "kind": "text", "fg": "table.header-fg-active", "on": ["table.header-bg"] },
+    { "kind": "text", "fg": "table.group-fg", "on": ["table.group-bg"] },
+    { "kind": "text", "fg": "table.group-count-fg", "on": ["table.group-bg"] },
+    { "kind": "text", "fg": "table.footer-fg", "on": ["color.bg.surface", "color.bg.canvas"] },
+    { "kind": "text", "fg": "table.edit-error-fg", "on": ["table.edit-error-bg"] },
+    { "kind": "ui", "fg": "table.resize-handle", "on": ["table.header-bg", "color.bg.surface"] },
+    { "kind": "edge", "fg": "table.edit-error-border", "on": ["table.edit-error-bg"] },
     {
       "kind": "text",
       "fg": "table.id-fg",

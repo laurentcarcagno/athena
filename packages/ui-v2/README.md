@@ -1,22 +1,23 @@
 # @athena/ui-v2
 
-Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L12b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale et tiroir) ; le tableau et la palette suivent. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-22.
+Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L13a sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir et tableau virtualisé) ; les cartes, les états et la palette suivent. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-23.
 
 ## Composants
 
-| Famille    | Composants                                                                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Actions    | `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`.                                                                                                  |
-| Aide       | `Tooltip` avec raccourci.                                                                                                                                                                             |
-| Image      | `Icon` (tracés locaux, grille de 24, trait par jeton), `Logo` (tracé de `logo-athena.svg`).                                                                                                           |
-| Saisie     | `TextField`, `TextArea`, `Select`.                                                                                                                                                                    |
-| Choix      | `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`.                                                                                                                                         |
-| Statut     | `StatusPill` (12 teintes), `StatePill` (5 états), `Counter`, `KeyChip`, `Avatar`, `FilterChip`, `AddFilterChip`.                                                                                      |
-| Mesure     | `Gauge`, `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner`.                                                               |
-| Menus      | `MenuButton` (actions ou choix ; `danger` refusé en mode choix), `Popover`.                                                                                                                           |
-| Navigation | `Tabs` et `TabPanel` (compteur, mention de plugin, panneau obligatoire), `ToggleButton` (`aria-pressed`), `SectionNav` (groupes, `aria-current`).                                                     |
-| Couches    | `Modal` (titrée, `alertdialog` ou nue), `Drawer` (480 à 720 px, poignée au pointeur et au clavier), sur `Layer` (focus piégé puis restitué, reste de la page masqué, défilement bloqué par attribut). |
-| Repères    | `Breadcrumbs` (parents en liens, page courante, sélecteur de frères), `ViewBar` (onglets + « + Vue »).                                                                                                |
+| Famille    | Composants                                                                                                                                                                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions    | `Button` (principal, secondaire, discret, danger ; `md` et `sm`), `ButtonLink`, `IconButton`, `Kbd`.                                                                                                                                                            |
+| Aide       | `Tooltip` avec raccourci.                                                                                                                                                                                                                                       |
+| Image      | `Icon` (tracés locaux, grille de 24, trait par jeton), `Logo` (tracé de `logo-athena.svg`).                                                                                                                                                                     |
+| Saisie     | `TextField`, `TextArea`, `Select`.                                                                                                                                                                                                                              |
+| Choix      | `Checkbox` (indéterminée), `RadioGroup` et `Radio`, `Switch`.                                                                                                                                                                                                   |
+| Statut     | `StatusPill` (12 teintes), `StatePill` (5 états), `Counter`, `KeyChip`, `Avatar`, `FilterChip`, `AddFilterChip`.                                                                                                                                                |
+| Mesure     | `Gauge`, `CoverageRing`, `StackedBar` et `StackedBarLegend`, `Toast` (`createToastQueue`, `showToast`, `ToastRegion`), `MarkingBanner`.                                                                                                                         |
+| Menus      | `MenuButton` (actions ou choix ; `danger` refusé en mode choix), `Popover`.                                                                                                                                                                                     |
+| Navigation | `Tabs` et `TabPanel` (compteur, mention de plugin, panneau obligatoire), `ToggleButton` (`aria-pressed`), `SectionNav` (groupes, `aria-current`).                                                                                                               |
+| Couches    | `Modal` (titrée, `alertdialog` ou nue), `Drawer` (480 à 720 px, poignée au pointeur et au clavier), sur `Layer` (focus piégé puis restitué, reste de la page masqué, défilement bloqué par attribut).                                                           |
+| Repères    | `Breadcrumbs` (parents en liens, page courante, sélecteur de frères), `ViewBar` (onglets + « + Vue »).                                                                                                                                                          |
+| Tableau    | `Table` (TanStack Table et Virtual) : grille ARIA à un seul arrêt de `Tab`, sélection par `X` et par plage, groupes repliables, tri, colonnes redimensionnables, édition en cellule (`F2`), densités, ligne riche. 10 000 lignes : seule la fenêtre est montée. |
 
 La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 

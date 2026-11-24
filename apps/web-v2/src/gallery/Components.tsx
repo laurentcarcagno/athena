@@ -41,6 +41,7 @@ import { SAMPLE_KEY, STATES } from './tokens';
 import { BreadcrumbsDemo, DrawerDemo, ModalDemo, ViewBarDemo } from './Layers';
 import { Menus, SectionNavDemo, TabsDemo, Toggles } from './Navigation';
 import { Section } from './parts';
+import { TableDemo } from './Tables';
 import type { GalleryMessages } from './messages';
 
 /**
@@ -470,7 +471,7 @@ function DensitySample({ m, row }: { m: Messages; row: string }) {
   );
 }
 
-/** Les composants de L10, L11a, L11b et L12a, une section par famille, puis les deux densités côte à côte. */
+/** Les composants de L10 à L13a, une section par famille, puis les deux densités côte à côte. */
 export function ComponentsSections({ g }: { g: GalleryMessages }) {
   const t = useT();
   const locale = useLocale();
@@ -539,6 +540,9 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-drawer" title={m.sections.drawer} note={m.notes.drawer}>
         <DrawerDemo m={m} />
+      </Section>
+      <Section id="gal-components-table" title={m.sections.table} note={m.notes.table}>
+        <TableDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

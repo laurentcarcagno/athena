@@ -69,6 +69,8 @@
 
 .gal__section {
   display: grid;
+  /* Une grille ne rétrécit pas sous le contenu de ses enfants : un tableau large ferait défiler la page entière. */
+  min-inline-size: 0;
   gap: var(--ath-card-gap);
   padding: var(--ath-card-padding);
   background: var(--ath-card-bg);
@@ -398,10 +400,12 @@
 
 .gal__group {
   display: grid;
+  min-inline-size: 0;
   gap: var(--ath-page-gap);
 }
 
 .gal__stack--fill {
+  min-inline-size: 0;
   align-self: stretch;
   align-items: stretch;
 }
@@ -516,6 +520,53 @@
   display: grid;
   gap: var(--ath-gap-md);
   padding: var(--ath-dialog-padding-x);
+}
+
+/*
+ * Le tableau prend la hauteur de son cadre : le cadre montre l'en-tête et douze lignes (huit lignes riches pour le portefeuille),
+ * le reste défile. Hauteurs lues sur les jetons de densité, jamais écrites.
+ */
+.gal__table-frame {
+  block-size: calc(var(--ath-size-row-head) + 11 * var(--ath-size-row));
+  min-inline-size: 0;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  overflow: hidden;
+}
+
+.gal__table-frame--rich {
+  block-size: calc(
+    var(--ath-size-row-head) + 5 * var(--ath-size-row-rich) + 2 * var(--ath-size-row)
+  );
+}
+
+.gal__cell-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.gal__cell-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gal__cell-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+}
+
+.gal__table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xl);
+  justify-content: space-between;
+  padding: var(--ath-gap-md) var(--ath-gap-xl);
+  color: var(--ath-color-text-muted);
 }
 
 /* Seuil du jeton `breakpoint.narrow` (une variable CSS ne s'emploie pas dans @media). */

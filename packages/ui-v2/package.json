@@ -20,6 +20,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@tanstack/react-table": "8.21.3",
+    "@tanstack/react-virtual": "3.13.12",
     "react-aria": "3.53.1",
     "react-aria-components": "1.22.1"
   },

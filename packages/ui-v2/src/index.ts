@@ -81,3 +81,17 @@ export { Drawer } from './Drawer';
 export type { DrawerProps } from './Drawer';
 export { ViewBar } from './ViewBar';
 export type { ViewBarProps, ViewItem } from './ViewBar';
+export { Table } from './Table';
+export type { CellEdit, TableColumn, TableMessages, TableProps } from './Table';
+export {
+  COLUMN_WIDTHS,
+  arrange,
+  clampWidth,
+  columnTemplate,
+  compareValues,
+  extendSelection,
+  nextSort,
+  rangeIds,
+  visibleRowIds,
+} from './table-model';
+export type { ColumnWidth, DisplayItem, SortDirection, SortState } from './table-model';
