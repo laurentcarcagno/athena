@@ -276,7 +276,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Composants** : carte de tableau de bord (titre, lien vers la recherche source, largeurs) ; famille d'états : squelette, vide avec action nommée, erreur, interdit avec « qui peut agir », hors ligne, partiel.
 - **Maquettes** : Main, MonTravail.
 
-#### L14a [ ] Composant : palette de commandes
+#### L14a [x] Composant : palette de commandes
 - **Composant** : palette de commandes (cmdk sans son `Dialog` Radix, dans une modale React Aria) : groupes, surlignage, accords de touches, mode `>`.
 - **Critères** :
   - aucun `<style>` injecté (vérifié sous CSP) ;
