@@ -1,0 +1,89 @@
+import { expect, test } from '@playwright/test';
+import { BASE, expectStart, stubApi, watchCsp, watchErrors } from './support';
+
+/**
+ * Coque de la v2 (L17), sous les en-têtes de production : l'API est simulée dans le navigateur, aucun service n'est requis.
+ * Ces parcours couvrent ce que jsdom ne montre pas : le routeur sous `/v2/`, le repli retrouvé au rechargement, la superposition du
+ * rail sous 1024 px, la CSP.
+ */
+test.describe('coque', () => {
+  test('une route du contrat sans écran livré montre son squelette sous la coque, sans violation de CSP ni appel imprévu', async ({ page }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    await page.goto(`${BASE}p/ARI/backlog?tri=-key`);
+    await expectStart(page);
+    await expect(page.locator('main#content').getByRole('heading', { level: 1, name: 'Backlog' })).toBeVisible();
+    // aucun écran livré : le rail n'a que la marque, l'emplacement des plugins est là, vide
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link')).toHaveCount(1);
+    await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+  });
+
+  test('les anciennes adresses mènent à leur destination, requête conservée', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(`${BASE}p/ARI/membres?x=1`);
+    await expect(page).toHaveURL(`${BASE}p/ARI/parametres/membres?x=1`);
+    await page.goto(`${BASE}p/ARI/t/SRS/inconnu?filtre=a`);
+    await expect(page).toHaveURL(`${BASE}p/ARI/t/SRS/tableau?filtre=a`);
+  });
+
+  test('une adresse inconnue est une page introuvable, qui ramène à Mon travail par le routeur', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(`${BASE}rien-ici`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
+    await page.getByRole('link', { name: 'Revenir à Mon travail' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
+    expect(new URL(page.url()).pathname).toMatch(/^\/v2\/?$/);
+  });
+
+  test('le repli du rail est retrouvé après un rechargement', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(BASE);
+    await page.getByRole('button', { name: 'Replier le menu' }).click();
+    await expect(page.locator('.ath-shell')).toHaveAttribute('data-rail', 'collapsed');
+    await page.reload();
+    await expect(page.locator('.ath-shell')).toHaveAttribute('data-rail', 'collapsed');
+    await expect(page.getByRole('button', { name: 'Déplier le menu' })).toBeVisible();
+  });
+
+  test('sous 1024 px, le rail passe en superposition : le menu l’ouvre, Échap le ferme et rend le focus', async ({ page }) => {
+    await stubApi(page);
+    await page.setViewportSize({ width: 800, height: 700 });
+    await page.goto(BASE);
+    const menu = page.getByRole('button', { name: 'Ouvrir le menu' });
+    await expect(menu).toBeVisible();
+    // le rail en ligne n'existe plus
+    await expect(page.locator('.ath-shell__rail')).toBeHidden();
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Navigation principale' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Replier/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(menu).toBeFocused();
+  });
+
+  test('au bureau, le bouton de menu est caché et le rail est en ligne', async ({ page }) => {
+    await stubApi(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(BASE);
+    await expect(page.locator('.ath-shell__rail')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ouvrir le menu' })).toBeHidden();
+  });
+
+  test('le lien d’évitement n’apparaît qu’au clavier et mène à la zone de la page', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(BASE);
+    await expectStart(page);
+    await page.keyboard.press('Tab');
+    const skip = page.getByRole('link', { name: 'Aller au contenu' });
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('main#content')).toBeFocused();
+  });
+});

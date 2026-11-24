@@ -69,7 +69,7 @@ const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
 /**
- * Simule l'API pour le mode `stub` (CI sans Keycloak) : la session, les préférences et l'apparence que lit l'écran de démarrage.
+ * Simule l'API pour le mode `stub` (CI sans Keycloak) : la session, les préférences, l'apparence et ce que lit la coque.
  * Toute autre requête `/v1` est refusée en 501 et consignée dans la liste rendue : le test échoue si l'écran appelle autre chose.
  */
 export async function stubApi(page: Page, options: { authenticated: boolean } = { authenticated: true }): Promise<string[]> {
@@ -93,6 +93,11 @@ export async function stubApi(page: Page, options: { authenticated: boolean } = 
   );
   await page.route('**/v1/me/preferences', (route) => json(route, {}));
   await page.route('**/v1/appearance', (route) => json(route, { defaultTheme: 'encre', allowedThemes: [] }));
+  // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
+  await page.route('**/v1/features', (route) => json(route, {}));
+  await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
+  await page.route(/\/v1\/projects\/[^/]+\/modules$/, (route) => json(route, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] }));
+  await page.route(/\/v1\/projects\/[^/]+\/trackers$/, (route) => json(route, []));
   return unexpected;
 }
 
@@ -106,8 +111,9 @@ export async function login(page: Page, path: string, username = 'admin.dev', pa
   await page.waitForURL((url) => url.origin === ORIGIN);
 }
 
-/** L'écran de démarrage de la v2 est affiché (titre de niveau 1 et thème posé sur la racine). */
+/** La coque de la v2 est affichée (rail, zone de la page, titre de niveau 1 de l'écran) et le thème posé sur la racine. */
 export async function expectStart(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: /Nouvelle interface d’Athena/ })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toBeVisible();
+  await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', /.+/);
 }

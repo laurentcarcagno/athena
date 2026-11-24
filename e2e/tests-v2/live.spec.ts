@@ -15,7 +15,7 @@ test.describe('connexion réelle', () => {
     await login(page, BASE);
     await expectStart(page);
     expect(new URL(page.url()).pathname).toBe(BASE);
-    await expect(page.getByText('Connecté en tant que')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toContainText('Admin');
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
