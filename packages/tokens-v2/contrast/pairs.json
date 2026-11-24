@@ -236,6 +236,21 @@
     },
     { "kind": "text", "fg": "topbar.crumb-fg", "on": ["topbar.bg"] },
     { "kind": "text", "fg": "topbar.crumb-fg-current", "on": ["topbar.bg"] },
+    {
+      "kind": "text",
+      "fg": "topbar.search-fg",
+      "on": ["topbar.search-bg", "topbar.search-bg-hover"]
+    },
+    {
+      "kind": "ui",
+      "fg": "topbar.search-border",
+      "on": ["topbar.bg", "topbar.search-bg", "topbar.search-bg-hover"]
+    },
+    { "kind": "text", "fg": "bell.row-fg", "on": ["popover.bg", "bell.row-bg-hover"] },
+    { "kind": "text", "fg": "bell.meta-fg", "on": ["popover.bg", "bell.row-bg-hover"] },
+    { "kind": "text", "fg": "bell.title-fg", "on": ["popover.bg"] },
+    { "kind": "ui", "fg": "bell.unread-dot", "on": ["popover.bg", "bell.row-bg-hover"] },
+    { "kind": "separator", "fg": "bell.divider", "on": ["popover.bg"] },
     { "kind": "text", "fg": "toast.fg", "on": ["toast.bg"] },
     { "kind": "text", "fg": "toast.action-fg", "on": ["toast.action-bg"] },
     { "kind": "text", "fg": "bulk-bar.fg", "on": ["bulk-bar.bg"] },

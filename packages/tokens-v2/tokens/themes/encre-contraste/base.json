@@ -486,6 +486,10 @@
       "$value": "{core.size.280}",
       "$description": "Champ de recherche de la barre haute."
     },
+    "search-min": {
+      "$value": "{core.size.160}",
+      "$description": "Le champ de la barre se rétrécit jusqu'ici avant que le fil d'Ariane ne perde de la place."
+    },
     "palette": {
       "$value": "{core.size.640}"
     },

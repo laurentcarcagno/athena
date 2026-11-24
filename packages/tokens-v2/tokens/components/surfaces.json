@@ -432,6 +432,120 @@
     "crumb-fg-current": {
       "$type": "color",
       "$value": "{color.text.default}"
+    },
+    "search-bg": {
+      "$type": "color",
+      "$value": "{color.bg.field}",
+      "$description": "Champ qui ouvre la palette (planche Main : fond un cran au-dessus de la barre)."
+    },
+    "search-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "search-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "search-border": {
+      "$type": "color",
+      "$value": "{color.border.field}"
+    },
+    "search-min-width": {
+      "$type": "dimension",
+      "$value": "{size.search-min}"
+    },
+    "search-height": {
+      "$type": "dimension",
+      "$value": "{size.control.md}"
+    },
+    "search-radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}"
+    },
+    "search-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.field-x}"
+    },
+    "search-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "search-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "badge-offset": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Décalage de la pastille de non lus au coin de la cloche."
+    }
+  },
+  "bell": {
+    "padding": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Marge du panneau des notifications."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "row-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "row-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "row-radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}"
+    },
+    "row-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "row-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "row-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "row-text-unread": {
+      "$type": "typography",
+      "$value": "{text.body-strong}",
+      "$description": "Une notification non lue se lit aussi à sa graisse : le point ne porte jamais seul l'état."
+    },
+    "meta-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "meta-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "unread-dot": {
+      "$type": "color",
+      "$value": "{color.action.bg}"
+    },
+    "unread-dot-size": {
+      "$type": "dimension",
+      "$value": "{size.dot.md}"
+    },
+    "title-text": {
+      "$type": "typography",
+      "$value": "{text.card-title}"
+    },
+    "title-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "divider": {
+      "$type": "color",
+      "$value": "{color.border.default}"
     }
   },
   "page": {
