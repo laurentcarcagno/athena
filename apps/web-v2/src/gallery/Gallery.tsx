@@ -141,6 +141,8 @@ export default function Gallery() {
               <span
                 className="gal__text-sample"
                 style={{ '--gal-sample': cssVar(text(key)) } as CSSProperties}
+                // Le texte désactivé est exempté de contraste (WCAG 1.4.3, composant inactif) : l'exemple le montre, axe l'écarte.
+                {...(key === 'disabled' ? { 'data-inactive-sample': '' } : {})}
               >
                 {g.text[key]}
               </span>

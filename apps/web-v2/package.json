@@ -11,6 +11,7 @@
     "lint": "prettier --check src scripts prod-headers.ts vite.config.ts README.md && node ../../packages/tokens-v2/scripts/lint-v2.mjs src",
     "test": "vitest run",
     "captures": "node scripts/captures.mjs",
+    "review:gallery": "node scripts/review-gallery.mjs",
     "perf:table": "node scripts/perf-table.mjs"
   },
   "dependencies": {
