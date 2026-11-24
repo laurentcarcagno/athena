@@ -153,7 +153,11 @@ async function main() {
           // `--click` : le nom d'un bouton à presser avant la capture (le rail en superposition s'ouvre par « Ouvrir le menu »).
           if (o.click) {
             await page.getByRole('button', { name: o.click, exact: true }).click();
-            await page.waitForTimeout(400);
+            // La fenêtre ouverte (rail en superposition, palette, panneau) : on l'attend visible, sans délai fixe.
+            await page
+              .locator('[role="dialog"]')
+              .first()
+              .waitFor({ state: 'visible', timeout: 5000 });
           }
           await page.evaluate(() => document.fonts.ready);
           const applied = await page.evaluate(() => ({

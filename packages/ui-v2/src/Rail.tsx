@@ -45,6 +45,8 @@ export interface RailSectionSpec {
   id: string;
   /** Titre du groupe (« Favoris », « Projet SAT1 »). Il nomme la liste ; replié, il n'est plus visible mais reste lu. */
   label?: string;
+  /** Clé écrite dans le titre (« SAT1 » de « Projet SAT1 ») : elle s'écrit en police à chasse fixe, comme devant une entrée. */
+  identifier?: string;
   entries: readonly RailEntry[];
 }
 
@@ -119,13 +121,29 @@ function Entry({ entry, collapsed }: { entry: RailEntry; collapsed: boolean }) {
   );
 }
 
+/** Le titre d'un groupe, avec sa clé en police à chasse fixe quand il en porte une. */
+function titleOf(section: RailSectionSpec): ReactNode {
+  const { label = '', identifier } = section;
+  const at = identifier ? label.lastIndexOf(identifier) : -1;
+  if (!identifier || at < 0) return label;
+  return (
+    <>
+      {label.slice(0, at)}
+      <span className="ath-rail__title-key" translate="no">
+        {identifier}
+      </span>
+      {label.slice(at + identifier.length)}
+    </>
+  );
+}
+
 function Section({ section, collapsed }: { section: RailSectionSpec; collapsed: boolean }) {
   const titleId = useId();
   return (
     <div className="ath-rail__section">
       {section.label ? (
         <p className="ath-rail__title" id={titleId}>
-          {section.label}
+          {titleOf(section)}
         </p>
       ) : null}
       <ul className="ath-rail__list" {...(section.label ? { 'aria-labelledby': titleId } : {})}>

@@ -1,0 +1,466 @@
+// @vitest-environment jsdom
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { resetSharedEventStream, setFeatures } from '@athena/web-core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../../App';
+import { fr } from '../../i18n/fr';
+import { leaveTo } from '../../session/navigate';
+import { DELIVERED_SCREENS, type ScreenId } from '../routes';
+import { startTracking, readTimer } from './timer-store';
+
+vi.mock('../../session/navigate', () => ({ leaveTo: vi.fn() }));
+
+const bar = fr.shell.bar;
+
+const deliver = (...screens: ScreenId[]) => {
+  const set = DELIVERED_SCREENS as Set<ScreenId>;
+  screens.forEach((s) => set.add(s));
+  return () => screens.forEach((s) => set.delete(s));
+};
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+/** Le flux SSE simulé : chaque `EventSource` ouvert est gardé, le test y émet ce que le serveur enverrait. */
+class FakeSource {
+  static all: FakeSource[] = [];
+  readyState = 1;
+  private listeners = new Map<string, ((event: { data?: unknown }) => void)[]>();
+  constructor(readonly url: string) {
+    FakeSource.all.push(this);
+  }
+  addEventListener(type: string, listener: (event: { data?: unknown }) => void) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+  close() {
+    this.readyState = 2;
+  }
+  emit(type: string, data: unknown) {
+    for (const listener of this.listeners.get(type) ?? []) listener({ data: JSON.stringify(data) });
+  }
+}
+
+const NOTES = {
+  unread: 2,
+  items: [
+    {
+      id: 'n1',
+      event: 'comment',
+      project: 'ARI',
+      key: 'ARI-1',
+      actor: 'bob',
+      actorName: 'Bob',
+      read: false,
+      createdAt: new Date(Date.now() - 12 * 60_000).toISOString(),
+    },
+    {
+      id: 'n2',
+      event: 'mention',
+      project: 'ARI',
+      key: 'ARI-2',
+      actor: 'cy',
+      actorName: 'Cy',
+      read: false,
+      createdAt: new Date(Date.now() - 3 * 3_600_000).toISOString(),
+    },
+    {
+      id: 'n3',
+      event: 'transition',
+      project: 'ARI',
+      key: 'ARI-3',
+      actor: 'di',
+      actorName: 'Di',
+      read: true,
+      createdAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+    },
+  ],
+};
+
+interface World {
+  roles?: string[];
+  notifications?: Response | typeof NOTES;
+  worklog?: (body: unknown) => Response;
+}
+
+function stubApi(world: World = {}) {
+  const calls: { method: string; url: string; body?: unknown }[] = [];
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const method = init?.method ?? 'GET';
+    const body = init?.body ? (JSON.parse(String(init.body)) as unknown) : undefined;
+    calls.push({ method, url, ...(body !== undefined ? { body } : {}) });
+    if (url === '/auth/session')
+      return json(200, {
+        authenticated: true,
+        csrf: 'x',
+        user: {
+          username: 'ada',
+          name: 'Ada Lovelace',
+          email: null,
+          roles: world.roles ?? ['athena-pm', 'athena-team-member'],
+          groups: [],
+        },
+      });
+    if (url === '/auth/logout') return json(200, { logoutUrl: '/bye' });
+    if (url === '/v1/features') return json(200, {});
+    if (url === '/v1/me/pins') return json(200, { favorites: [], recents: [] });
+    if (url.startsWith('/v1/me/notifications/read')) return json(200, { updated: 1 });
+    if (url.startsWith('/v1/me/notifications')) {
+      const notes = world.notifications ?? NOTES;
+      return notes instanceof Response ? notes.clone() : json(200, notes);
+    }
+    if (url === '/v1/projects')
+      return json(200, [
+        { key: 'ARI', name: 'Ariane' },
+        { key: 'SAT1', name: 'Logiciel de vol' },
+      ]);
+    if (/\/modules$/.test(url)) return json(200, { modules: ['overview', 'trackers'] });
+    if (/\/trackers$/.test(url)) return json(200, []);
+    if (/\/worklog$/.test(url)) return (world.worklog ?? (() => json(201, { id: 'w1' })))(body);
+    return json(404, {});
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return { calls };
+}
+
+const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
+const bellButton = () => screen.getByRole('button', { name: /^Notifications/ });
+
+beforeEach(() => {
+  localStorage.clear();
+  setFeatures(null);
+  FakeSource.all = [];
+  vi.stubGlobal('EventSource', FakeSource);
+  open('/profil');
+  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
+  window.matchMedia = (() => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+});
+afterEach(() => {
+  resetSharedEventStream();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('barre haute', () => {
+  it('est complète : fil d’Ariane, champ de recherche, Créer, cloche et menu du profil', async () => {
+    stubApi();
+    render(<App />);
+    expect(await screen.findByRole('navigation', { name: bar.crumbs })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Rechercher ou agir/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Créer/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: bar.bell.label(2) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: bar.profile.label('Ada Lovelace') })).toBeTruthy();
+  });
+
+  it('le champ ouvre la palette, Échap la ferme et le focus revient au champ', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    const field = await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    await user.click(field);
+    const dialog = await screen.findByRole('dialog', { name: bar.palette.label });
+    expect(within(dialog).getByRole('combobox')).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(field));
+  });
+
+  it('Ctrl K ouvre la palette depuis la page, et la referme', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    await user.keyboard('{Control>}k{/Control}');
+    expect(await screen.findByRole('dialog', { name: bar.palette.label })).toBeTruthy();
+    await user.keyboard('{Control>}k{/Control}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('Créer dit que la création arrive dans la nouvelle interface (elle est branchée plus tard)', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /Créer/ }));
+    expect(await screen.findByText(bar.create.unavailable)).toBeTruthy();
+  });
+
+  it('le menu du profil déconnecte et quitte vers l’adresse du serveur', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(
+      await screen.findByRole('button', { name: bar.profile.label('Ada Lovelace') }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: bar.profile.logout }));
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/bye'));
+  });
+
+  it('le menu du profil n’offre de lien que vers un écran livré', async () => {
+    const undo = deliver('profile');
+    try {
+      stubApi();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(
+        await screen.findByRole('button', { name: bar.profile.label('Ada Lovelace') }),
+      );
+      expect(await screen.findByRole('menuitem', { name: bar.profile.profile })).toBeTruthy();
+      expect(screen.queryByRole('menuitem', { name: bar.profile.help })).toBeNull();
+    } finally {
+      undo();
+    }
+  });
+});
+
+describe('fil d’Ariane dans la coque', () => {
+  it('rien de livré : la page du projet s’écrit en texte, sans lien ni sélecteur, et ne lit pas la liste des projets', async () => {
+    open('/p/ARI');
+    const { calls } = stubApi();
+    render(<App />);
+    const crumbs = await screen.findByRole('navigation', { name: bar.crumbs });
+    expect(crumbs.textContent).toContain('ARI');
+    expect(within(crumbs).queryAllByRole('link')).toHaveLength(0);
+    expect(within(crumbs).queryByRole('button')).toBeNull();
+    expect(calls.some((c) => c.url === '/v1/projects')).toBe(false);
+  });
+
+  it('la vue d’ensemble livrée : la clé du projet est un lien et offre les autres projets', async () => {
+    const undo = deliver('overview');
+    try {
+      open('/p/ARI/backlog');
+      stubApi();
+      const user = userEvent.setup();
+      render(<App />);
+      const crumbs = await screen.findByRole('navigation', { name: bar.crumbs });
+      await waitFor(() => expect(within(crumbs).getAllByRole('link')).toHaveLength(1));
+      await user.click(within(crumbs).getByRole('button', { name: bar.projectSiblings }));
+      const other = await screen.findByRole('menuitemradio', { name: 'SAT1 · Logiciel de vol' });
+      expect(other.getAttribute('href')).toContain('/p/SAT1');
+    } finally {
+      undo();
+    }
+  });
+});
+
+describe('cloche en direct', () => {
+  it('lit les non lues, les montre dans le nom du bouton et dans le panneau', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
+    const panel = await screen.findByRole('dialog', { name: bar.bell.panel });
+    expect(within(panel).getByText(bar.bell.events.comment('Bob', 'ARI-1'))).toBeTruthy();
+    expect(within(panel).getByText('il y a 12 min')).toBeTruthy();
+    expect(within(panel).getByText('il y a 3 h')).toBeTruthy();
+    expect(within(panel).getByText('il y a 2 jours')).toBeTruthy();
+    // Aucun écran de ticket livré : les lignes ne sont pas des liens.
+    expect(within(panel).queryAllByRole('link')).toHaveLength(0);
+  });
+
+  it('une ligne mène au ticket seulement si la fiche est livrée', async () => {
+    const undo = deliver('ticket');
+    try {
+      stubApi();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
+      const link = await screen.findByRole('link', { name: /Bob a commenté ARI-1/ });
+      expect(link.getAttribute('href')).toBe('/v2/p/ARI/a/ARI-1');
+    } finally {
+      undo();
+    }
+  });
+
+  it('suit le flux : `unread` met à jour le nombre, `notification` relit la liste et s’annonce', async () => {
+    const { calls } = stubApi();
+    render(<App />);
+    await screen.findByRole('button', { name: bar.bell.label(2) });
+    await waitFor(() => expect(FakeSource.all).toHaveLength(1));
+    expect(FakeSource.all[0]!.url).toBe('/v1/me/events');
+    const before = calls.filter((c) => c.url.startsWith('/v1/me/notifications?')).length;
+    act(() => {
+      FakeSource.all[0]!.emit('notification', { id: 'n9', event: 'comment', createdAt: '' });
+      FakeSource.all[0]!.emit('unread', { count: 3 });
+    });
+    expect(await screen.findByRole('button', { name: bar.bell.label(3) })).toBeTruthy();
+    await waitFor(() =>
+      expect(calls.filter((c) => c.url.startsWith('/v1/me/notifications?')).length).toBe(
+        before + 1,
+      ),
+    );
+    expect(screen.getByText(/^Nouvelle notification\./)).toBeTruthy();
+  });
+
+  it('le compteur de la boîte de réception suit les non lues dès que l’écran est livré', async () => {
+    const undo = deliver('inbox');
+    try {
+      stubApi();
+      render(<App />);
+      const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+      const entry = await within(nav).findByRole('link', { name: /Boîte de réception/ });
+      expect(entry.textContent).toContain(bar.bell.unreadCount(2));
+    } finally {
+      undo();
+    }
+  });
+
+  it('« Tout marquer comme lu » écrit sur l’API et vide la pastille', async () => {
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
+    await user.click(await screen.findByRole('button', { name: bar.bell.markAll }));
+    expect(await screen.findByRole('button', { name: bar.bell.label(0) })).toBeTruthy();
+    const post = calls.find((c) => c.method === 'POST' && c.url === '/v1/me/notifications/read');
+    expect(post?.body).toEqual({ all: true, read: true });
+  });
+
+  it('une non lue sans lien se marque lue d’un appui', async () => {
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
+    await user.click(await screen.findByRole('button', { name: /Bob a commenté ARI-1/ }));
+    expect(await screen.findByRole('button', { name: bar.bell.label(1) })).toBeTruthy();
+    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ ids: ['n1'], read: true });
+  });
+
+  it('un refus (404 ou 403) retire la cloche : pas de pastille ni de panneau', async () => {
+    stubApi({ notifications: json(403, { error: 'refusé' }) });
+    render(<App />);
+    await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Notifications/ })).toBeNull(),
+    );
+  });
+
+  it('une panne laisse la cloche, avec « Réessayer » dans le panneau', async () => {
+    stubApi({ notifications: json(500, { error: 'panne' }) });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /^Notifications/ }));
+    expect(await screen.findByText(bar.bell.error)).toBeTruthy();
+    expect(screen.getByRole('button', { name: bar.bell.retry })).toBeTruthy();
+  });
+
+  it('un compte finance seul (B-04) : aucune lecture, aucun flux, pas de cloche', async () => {
+    const { calls } = stubApi({ roles: ['athena-finance'] });
+    render(<App />);
+    await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    expect(calls.some((c) => c.url.startsWith('/v1/me/notifications'))).toBe(false);
+    expect(FakeSource.all).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: /^Notifications/ })).toBeNull();
+  });
+});
+
+describe('chronomètre', () => {
+  const seed = (elapsedMs = 90_000) => {
+    startTracking('ada', { project: 'ARI', ticket: 'ARI-1' }, Date.now() - elapsedMs);
+  };
+
+  it('sans chronomètre démarré, la barre n’en montre pas', async () => {
+    stubApi();
+    render(<App />);
+    await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    expect(screen.queryByRole('button', { name: /Chronomètre/ })).toBeNull();
+  });
+
+  it('montre le chronomètre de la personne, se met en pause et reprend, et l’état est gardé', async () => {
+    seed();
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    const pill = await screen.findByRole('button', { name: bar.timer.running('ARI-1') });
+    await user.click(pill);
+    expect(await screen.findByRole('button', { name: bar.timer.paused('ARI-1') })).toBeTruthy();
+    expect(readTimer('ada')?.state.startedAt).toBeNull();
+  });
+
+  it('le chronomètre d’une autre personne du même navigateur n’apparaît pas', async () => {
+    startTracking('bob', { project: 'ARI', ticket: 'ARI-1' });
+    stubApi();
+    render(<App />);
+    await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    expect(screen.queryByRole('button', { name: /Chronomètre/ })).toBeNull();
+  });
+
+  it('« Terminer » enregistre le temps (minutes entières, jour du départ), retire le chronomètre et le dit', async () => {
+    seed(90_000);
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    const duration = within(dialog).getByRole('textbox', {
+      name: bar.timer.dialog.duration,
+    }) as HTMLInputElement;
+    expect(duration.value).toBe('0 h 02');
+    await user.clear(duration);
+    await user.type(duration, '1 h 30');
+    await user.type(
+      within(dialog).getByRole('textbox', { name: bar.timer.dialog.comment }),
+      ' Relecture ',
+    );
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    await waitFor(() => expect(readTimer('ada')).toBeNull());
+    const post = calls.find(
+      (c) => c.method === 'POST' && c.url === '/v1/projects/ARI/artifacts/ARI-1/worklog',
+    );
+    expect(post?.body).toMatchObject({ minutes: 90, comment: 'Relecture' });
+    expect((post?.body as { day: string }).day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(await screen.findByText(bar.timer.saved('1 h 30', 'ARI-1'))).toBeTruthy();
+    expect(screen.queryByRole('dialog', { name: bar.timer.dialog.title })).toBeNull();
+  });
+
+  it('une durée illisible n’écrit rien et dit quoi corriger', async () => {
+    seed();
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    const duration = within(dialog).getByRole('textbox', { name: bar.timer.dialog.duration });
+    await user.clear(duration);
+    await user.type(duration, 'bientôt');
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    expect(await within(dialog).findByText(bar.timer.dialog.durationInvalid)).toBeTruthy();
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
+    expect(readTimer('ada')).not.toBeNull();
+  });
+
+  it('un échec de l’enregistrement garde le chronomètre et le dit', async () => {
+    seed();
+    stubApi({ worklog: () => json(500, { error: 'panne' }) });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    expect((await within(dialog).findByRole('alert')).textContent).toContain(bar.timer.failed);
+    expect(readTimer('ada')).not.toBeNull();
+  });
+
+  it('fermer la fenêtre garde le chronomètre ; « Abandonner » le retire sans rien enregistrer', async () => {
+    seed();
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(readTimer('ada')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: bar.timer.finish }));
+    await user.click(await screen.findByRole('button', { name: bar.timer.dialog.abandon }));
+    await waitFor(() => expect(readTimer('ada')).toBeNull());
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
+    expect(await screen.findByText(bar.timer.abandoned)).toBeTruthy();
+  });
+});

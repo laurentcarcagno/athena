@@ -282,6 +282,11 @@
   line-height: var(--ath-rail-group-label-line-height);
 }
 
+.ath-rail__title-key {
+  font-family: var(--ath-rail-key-text-family);
+  text-transform: none;
+}
+
 .ath-rail__list {
   display: flex;
   flex-direction: column;

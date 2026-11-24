@@ -367,7 +367,12 @@ export function projectRail(input: RailInput): RailSectionSpec[] {
   }
   const sections: RailSectionSpec[] = [];
   if (entries.length > 0)
-    sections.push({ id: 'project', label: labels.projectTitle(project.project), entries });
+    sections.push({
+      id: 'project',
+      label: labels.projectTitle(project.project),
+      identifier: project.project,
+      entries,
+    });
 
   // Les trackers : ceux d'un projet dont le module `trackers` est actif, sous leurs groupes, dans l'ordre des catégories.
   if (project.modules.has('trackers') && input.isDelivered('trackerViews')) {

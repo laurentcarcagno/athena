@@ -142,7 +142,9 @@ export function useNotifications(enabled: boolean): NotificationsState & {
   markRead: (id: string) => void;
   markAllRead: () => void;
 } {
-  const [state, setState] = useState<NotificationsState>(FIRST);
+  const [state, setState] = useState<NotificationsState>(() =>
+    enabled ? FIRST : { ...FIRST, status: 'unavailable' },
+  );
   // Une lecture plus ancienne ne remplace pas une plus récente (deux rechargements qui se croisent).
   const generation = useRef(0);
 

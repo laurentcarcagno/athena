@@ -79,6 +79,26 @@ describe('Rail', () => {
     ]);
   });
 
+  it('écrit la clé du titre d’un groupe en police à chasse fixe, sans changer son nom', () => {
+    const { container } = render(
+      rail({
+        sections: [
+          {
+            id: 'project',
+            label: 'Projet SAT1',
+            identifier: 'SAT1',
+            entries: [{ kind: 'link', id: 'o', label: 'Vue', href: '/p/SAT1', icon: 'user' }],
+          },
+        ],
+      }),
+    );
+    const key = container.querySelector('.ath-rail__title-key');
+    expect(key?.textContent).toBe('SAT1');
+    expect(key?.getAttribute('translate')).toBe('no');
+    expect(container.querySelector('.ath-rail__title')?.textContent).toBe('Projet SAT1');
+    expect(screen.getByRole('list', { name: 'Projet SAT1' })).toBeTruthy();
+  });
+
   it('marque la page courante par aria-current, et elle seule', () => {
     render(rail());
     const current = screen.getAllByRole('link').filter((l) => l.getAttribute('aria-current'));
