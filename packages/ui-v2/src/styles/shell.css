@@ -1,0 +1,461 @@
+/*
+ * Coque de l'application : mise en page (bandeau de marquage, rail, barre haute, zone de la page, emplacement du tiroir) et rail.
+ * Aucune valeur écrite : des jetons (`rail.*`, `topbar.*`, `page.*`, `drawer.*`, `marking-banner.*`).
+ *
+ * Deux états du rail : déplié (`rail.width`) et replié en icônes (`rail.width-collapsed`). Sous `breakpoint.rail-overlay`, le rail en
+ * ligne disparaît : la barre montre un bouton de menu et le rail s'ouvre en superposition (`Layer`, variante `rail`).
+ */
+
+/* Lien d'évitement : hors de l'écran, il apparaît au focus clavier, au-dessus de tout. */
+.ath-skip-link:not(:focus) {
+  position: absolute;
+  inline-size: var(--ath-size-border);
+  block-size: var(--ath-size-border);
+  margin: calc(-1 * var(--ath-size-border));
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ath-skip-link {
+  position: fixed;
+  inset-block-start: var(--ath-gap-md);
+  inset-inline-start: var(--ath-gap-md);
+  z-index: var(--ath-tooltip-layer);
+  padding: var(--ath-gap-sm) var(--ath-gap-xl);
+  border-radius: var(--ath-button-radius);
+  background: var(--ath-button-primary-bg);
+  color: var(--ath-button-primary-fg);
+  font-family: var(--ath-button-primary-text-family);
+  font-size: var(--ath-button-primary-text-size);
+  font-weight: var(--ath-button-primary-text-weight);
+  line-height: var(--ath-button-primary-text-line-height);
+  text-decoration: none;
+}
+
+.ath-skip-link:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* La grille : le bandeau sur toute la largeur, puis le rail et la colonne de la page. Seule la zone de la page défile. */
+.ath-shell {
+  --shell-rail: var(--ath-rail-width);
+  display: grid;
+  grid-template-columns: var(--shell-rail) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100dvh;
+  background: var(--ath-page-bg);
+  color: var(--ath-color-text-default);
+  font-family: var(--ath-text-body-family);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-weight);
+  letter-spacing: var(--ath-text-body-letter-spacing);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-shell[data-rail='collapsed'] {
+  --shell-rail: var(--ath-rail-width-collapsed);
+}
+
+.ath-shell__marking {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.ath-shell__rail {
+  grid-column: 1;
+  grid-row: 2;
+  min-block-size: 0;
+  z-index: var(--ath-rail-layer);
+}
+
+.ath-shell__column {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 2;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.ath-shell__bar {
+  position: relative;
+  z-index: var(--ath-topbar-layer);
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ath-topbar-gap);
+  box-sizing: border-box;
+  block-size: var(--ath-topbar-height);
+  padding-inline: var(--ath-topbar-padding-x);
+  border-block-end: var(--ath-size-border) solid var(--ath-topbar-border);
+  background: var(--ath-topbar-bg);
+}
+
+/* Le bouton de menu n'existe qu'avec le rail en superposition. */
+.ath-shell__menu {
+  display: none;
+}
+
+.ath-shell__body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.ath-shell__main {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: auto;
+  background: var(--ath-page-bg);
+  outline: none;
+}
+
+/* L'emplacement du tiroir : fixé à côté de la zone, à la largeur du tiroir. Absent, il n'est pas rendu et ne prend aucune place. */
+.ath-shell__drawer {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ath-drawer-width);
+  max-inline-size: 100%;
+  overflow: auto;
+  border-inline-start: var(--ath-size-border) solid var(--ath-drawer-border);
+  background: var(--ath-drawer-bg);
+}
+
+/* Rail en superposition : un voile, et le rail au bord gauche. */
+@keyframes ath-rail-in {
+  from {
+    translate: -100% 0;
+  }
+}
+
+.ath-layer--rail {
+  z-index: var(--ath-rail-overlay-layer);
+  justify-content: flex-start;
+  background: var(--ath-rail-scrim);
+  animation: ath-layer-in var(--ath-drawer-duration) var(--ath-drawer-easing);
+}
+
+.ath-shell__overlay {
+  display: flex;
+  box-sizing: border-box;
+  inline-size: var(--ath-rail-width);
+  max-inline-size: 100%;
+  block-size: 100%;
+  outline: none;
+  animation: ath-rail-in var(--ath-drawer-duration) var(--ath-drawer-easing);
+}
+
+.ath-shell__overlay-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* Point de rupture `breakpoint.rail-overlay` (une variable CSS ne s'emploie pas dans @media) : le rail passe en superposition. */
+@media (max-width: 1024px) {
+  .ath-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ath-shell__rail {
+    display: none;
+  }
+
+  .ath-shell__column {
+    grid-column: 1;
+  }
+
+  .ath-shell__menu {
+    display: inline-flex;
+  }
+
+  /* Le tiroir recouvre la zone au lieu de la comprimer. */
+  .ath-shell__drawer {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: var(--ath-drawer-layer);
+  }
+}
+
+/* Rail. */
+.ath-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-rail-section-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ath-rail-padding-y) var(--ath-rail-padding-x);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-inline-end: var(--ath-size-border) solid var(--ath-rail-border);
+  background: var(--ath-rail-bg);
+  color: var(--ath-rail-item-fg);
+}
+
+.ath-rail__brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ath-rail-brand-gap);
+  min-inline-size: 0;
+  padding-inline: var(--ath-rail-item-padding-x);
+  border-radius: var(--ath-rail-item-radius);
+  color: var(--ath-rail-item-fg-active);
+  text-decoration: none;
+  outline: none;
+}
+
+.ath-rail__brand-text {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.ath-rail__brand-name {
+  color: var(--ath-rail-item-fg-active);
+  font-family: var(--ath-rail-brand-name-text-family);
+  font-size: var(--ath-rail-brand-name-text-size);
+  font-weight: var(--ath-rail-brand-name-text-weight);
+  letter-spacing: var(--ath-rail-brand-name-text-letter-spacing);
+  line-height: var(--ath-rail-brand-name-text-line-height);
+}
+
+.ath-rail__brand-tagline {
+  overflow: hidden;
+  color: var(--ath-rail-muted-fg);
+  font-family: var(--ath-rail-brand-sub-text-family);
+  font-size: var(--ath-rail-brand-sub-text-size);
+  font-weight: var(--ath-rail-brand-sub-text-weight);
+  letter-spacing: var(--ath-rail-brand-sub-text-letter-spacing);
+  line-height: var(--ath-rail-brand-sub-text-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-rail__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ath-rail-section-gap);
+}
+
+/* Les groupes du bas sont collés au bas du rail, sous un filet. */
+.ath-rail__foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--ath-rail-section-gap);
+  padding-block-start: var(--ath-rail-padding-y);
+  border-block-start: var(--ath-size-border) solid var(--ath-rail-border);
+}
+
+/* L'emplacement des plugins (`menuItem`) : toujours dans le document, sans taille tant qu'il est vide. */
+.ath-rail__slot:empty {
+  display: none;
+}
+
+.ath-rail__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-rail-list-gap);
+}
+
+.ath-rail__title {
+  margin: 0;
+  padding-inline: var(--ath-rail-item-padding-x);
+  color: var(--ath-rail-group-label-fg);
+  text-transform: var(--ath-font-transform-label);
+  font-family: var(--ath-rail-group-label-family);
+  font-size: var(--ath-rail-group-label-size);
+  font-weight: var(--ath-rail-group-label-weight);
+  letter-spacing: var(--ath-rail-group-label-letter-spacing);
+  line-height: var(--ath-rail-group-label-line-height);
+}
+
+.ath-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-rail-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-rail__link {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-rail-item-gap);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--ath-rail-item-padding-y) var(--ath-rail-item-padding-x);
+  border-radius: var(--ath-rail-item-radius);
+  color: var(--ath-rail-item-fg);
+  font-family: var(--ath-rail-item-text-family);
+  font-size: var(--ath-rail-item-text-size);
+  font-weight: var(--ath-rail-item-text-weight);
+  letter-spacing: var(--ath-rail-item-text-letter-spacing);
+  line-height: var(--ath-rail-item-text-line-height);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-rail__link .ath-icon {
+  inline-size: var(--ath-rail-icon);
+  block-size: var(--ath-rail-icon);
+}
+
+.ath-rail__link[data-hovered] {
+  background: var(--ath-rail-item-bg-hover);
+}
+
+.ath-rail__link[data-current] {
+  background: var(--ath-rail-item-bg-active);
+  color: var(--ath-rail-item-fg-active);
+  font-weight: var(--ath-rail-item-text-active-weight);
+}
+
+.ath-rail__link--nested {
+  padding-inline-start: calc(var(--ath-rail-item-padding-x) + var(--ath-rail-indent));
+}
+
+.ath-rail__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-rail__count {
+  flex: none;
+}
+
+/* Titre d'un groupe de trackers : du texte dans la liste, plus discret que les entrées. */
+.ath-rail__subhead {
+  padding: var(--ath-rail-item-padding-y) var(--ath-rail-item-padding-x) 0;
+  color: var(--ath-rail-muted-fg);
+  font-family: var(--ath-rail-subhead-text-family);
+  font-size: var(--ath-rail-subhead-text-size);
+  font-weight: var(--ath-rail-subhead-text-weight);
+  letter-spacing: var(--ath-rail-subhead-text-letter-spacing);
+  line-height: var(--ath-rail-subhead-text-line-height);
+}
+
+.ath-rail__toggle {
+  align-self: flex-start;
+}
+
+/* Rail replié : les pictogrammes seuls, au centre de la colonne de `rail.width-collapsed`. Les noms restent lus. */
+.ath-rail--collapsed .ath-rail__brand {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.ath-rail--collapsed .ath-rail__brand-text,
+.ath-rail--collapsed .ath-rail__title,
+.ath-rail--collapsed .ath-rail__label,
+.ath-rail--collapsed .ath-rail__count,
+.ath-rail--collapsed .ath-rail__subhead > span {
+  position: absolute;
+  inline-size: var(--ath-size-border);
+  block-size: var(--ath-size-border);
+  margin: calc(-1 * var(--ath-size-border));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ath-rail--collapsed .ath-rail__link {
+  justify-content: center;
+  inline-size: var(--ath-rail-icon-button);
+  block-size: var(--ath-rail-icon-button);
+  padding: 0;
+}
+
+.ath-rail--collapsed .ath-rail__link--nested {
+  padding-inline-start: 0;
+}
+
+/* Une section sépare de la précédente par un filet, faute de titre visible. */
+.ath-rail--collapsed .ath-rail__section + .ath-rail__section {
+  padding-block-start: var(--ath-rail-item-padding-y);
+  border-block-start: var(--ath-size-border) solid var(--ath-rail-border);
+}
+
+.ath-rail--collapsed .ath-rail__subhead {
+  padding: 0;
+  border-block-start: var(--ath-size-border) solid var(--ath-rail-border);
+}
+
+.ath-rail--collapsed .ath-rail__toggle {
+  align-self: center;
+}
+
+@media (pointer: coarse) {
+  .ath-rail__link,
+  .ath-rail__toggle {
+    min-block-size: var(--ath-size-target-min);
+  }
+
+  .ath-rail--collapsed .ath-rail__link {
+    inline-size: var(--ath-size-target-min);
+    block-size: var(--ath-size-target-min);
+  }
+}
+
+/* Couleurs forcées : la page courante prend le fond de sélection du système, comme la navigation de section. */
+@media (forced-colors: active) {
+  .ath-rail {
+    border-inline-end-color: CanvasText;
+  }
+
+  .ath-rail__link[data-current] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ath-rail__link[data-current][data-focus-visible] {
+    outline-color: CanvasText;
+    outline-offset: 0;
+  }
+}
+
+/* Une page : la zone de l'écran, sa marge, l'écart entre ses blocs, son titre. */
+.ath-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-page-gap);
+  box-sizing: border-box;
+  padding: var(--ath-page-padding-y) var(--ath-page-padding-x);
+}
+
+.ath-page__title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-page-title-family);
+  font-size: var(--ath-page-title-size);
+  font-weight: var(--ath-page-title-weight);
+  letter-spacing: var(--ath-page-title-letter-spacing);
+  line-height: var(--ath-page-title-line-height);
+}
+
+.ath-page__lead {
+  margin: 0;
+  max-inline-size: var(--ath-state-view-message-max-width);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-md);
+}

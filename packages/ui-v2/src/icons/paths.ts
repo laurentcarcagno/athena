@@ -59,6 +59,15 @@ export const ICON_PATHS = {
   italic: 'M10 5h7 M7 19h7 M14 5l-4 14',
   code: 'M8 7l-5 5 5 5 M16 7l5 5-5 5',
   quote: 'M5 5v14 M10 8h10 M10 12h10 M10 16h6',
+  users:
+    'M9 11a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7z M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5 M16 4.5a3.5 3.5 0 0 1 0 6.5 M18 14.8c2.2.6 3.5 2.3 3.5 5.2',
+  briefcase: 'M3 8h18v12H3z M9 8V5h6v3 M3 13h18',
+  wallet: 'M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l2-3h11 M16 14h.01',
+  shield: 'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z',
+  gauge: 'M4 17a8 8 0 1 1 16 0 M12 17l4-5',
+  puzzle: 'M5 9h4V6a2 2 0 1 1 4 0v3h4v4h-3a2 2 0 1 0 0 4h3v3H5z',
+  'panel-left-close': 'M4 5h16v14H4z M9 5v14 M16 9l-3 3 3 3',
+  'panel-left-open': 'M4 5h16v14H4z M9 5v14 M13 9l3 3-3 3',
   'list-ordered':
     'M10 6h10 M10 12h10 M10 18h10 M4 6l2-1.5V9 M4 14.5c0.3-1 2.5-1 2.5 0.3 0 1.3-2.5 2-2.5 3.2h2.7',
 } as const;

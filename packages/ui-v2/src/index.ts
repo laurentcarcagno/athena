@@ -75,6 +75,18 @@ export { TabPanel, Tabs, orderTabs } from './Tabs';
 export type { TabItem, TabPanelProps, TabsProps } from './Tabs';
 export { ToggleButton } from './ToggleButton';
 export type { ToggleButtonProps } from './ToggleButton';
+export { RouterProvider as LinkRouter } from 'react-aria-components';
+export { Rail } from './Rail';
+export type {
+  RailBrand,
+  RailEntry,
+  RailHeadingEntry,
+  RailLinkEntry,
+  RailProps,
+  RailSectionSpec,
+} from './Rail';
+export { AppShell } from './AppShell';
+export type { AppShellProps } from './AppShell';
 export { SectionNav } from './SectionNav';
 export type { SectionNavGroup, SectionNavItem, SectionNavProps } from './SectionNav';
 export { Breadcrumbs } from './Breadcrumbs';

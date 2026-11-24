@@ -40,6 +40,7 @@ const FILES = [
   'editor',
   'graph',
   'chart',
+  'shell',
 ];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');

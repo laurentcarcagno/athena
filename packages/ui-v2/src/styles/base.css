@@ -79,6 +79,8 @@
     .ath-timer,
     .ath-breadcrumbs__link,
     .ath-breadcrumbs__trigger,
+    .ath-rail__brand,
+    .ath-rail__link,
     .ath-card__link,
     .ath-card--link
   )[data-focus-visible] {
@@ -92,7 +94,8 @@
 .ath-chip__remove[data-focus-visible],
 .ath-menu__item[data-focus-visible],
 .ath-tab[data-focus-visible],
-.ath-section-nav__link[data-focus-visible] {
+.ath-section-nav__link[data-focus-visible],
+.ath-rail__link[data-focus-visible] {
   outline-offset: calc(-1 * var(--ath-focus-width));
 }
 

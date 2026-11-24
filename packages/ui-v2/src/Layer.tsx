@@ -48,7 +48,8 @@ export interface LayerParts {
 }
 
 export interface LayerProps {
-  variant: 'modal' | 'drawer';
+  /** `rail` : le rail de navigation en superposition, au bord gauche (sous `breakpoint.rail-overlay`). */
+  variant: 'modal' | 'drawer' | 'rail';
   isOpen: boolean;
   onClose: () => void;
   /** L'appui sur le voile ferme. */
