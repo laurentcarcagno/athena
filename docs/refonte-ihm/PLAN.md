@@ -266,7 +266,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Critères** : le focus est piégé puis restitué ; `Échap` ferme ; aucune injection de `<style>`.
 - **Maquettes** : Tracker, Ticket, Palette.
 
-#### L13a [ ] Composant : tableau virtualisé
+#### L13a [x] Composant : tableau virtualisé
 - **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Composant** : tableau (TanStack Table et TanStack Virtual) : sélection par `X` et par plage, groupes repliables, tri, colonnes redimensionnables, édition en cellule, densités, chiffres tabulaires.
 - **Critères** : 10 000 lignes affichées en moins d'1 s, mesuré par un test de performance en navigateur.

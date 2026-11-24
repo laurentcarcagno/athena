@@ -286,6 +286,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue correction 2 L13a) : `Échap` du tableau (bulle et sélection) doit appeler `stopPropagation` pour ne pas fermer la modale ou le tiroir qui le contient (`useOverlay` ignore `defaultPrevented`) ; test avec un tableau dans une `Modal` ; regarder à l'écran les champs en encre sombre avec la bordure #7C859A.
 - Pour la reprise avant L16 (revue L13a) : anneau de focus de la cellule qui touche le texte en couleurs forcées ; à faire valider en L16 : tendance du Portefeuille en ▼/▲ teintés et « = stable » (planche), alignement à droite de « Liens », pied du tableau absent de la planche Portefeuille.
 - Pour la reprise avant L16 (revue correction L12b) : `F6` vers les toasts à essayer dans Chromium (superposition avec le gestionnaire de repères de React Aria, retour au panneau par `F6`/`Maj F6`, viser la région des toasts nommément) ; remettre au moins une capture relue en couleurs forcées de la modale et du tiroir.
 - Pour la reprise avant L16 (revue L12b) : bouton « + Vue » au même ton discret que les onglets inactifs (planche Tracker) ; taille de cible du chevron du fil d'Ariane au pointeur fin (WCAG 2.5.8, 24 px).
