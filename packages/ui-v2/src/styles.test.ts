@@ -35,6 +35,8 @@ const FILES = [
   'card',
   'state',
   'command',
+  'date',
+  'timer',
 ];
 const css = Object.fromEntries(FILES.map((f) => [f, read(`styles/${f}.css`)]));
 const allCss = Object.values(css).join('\n');

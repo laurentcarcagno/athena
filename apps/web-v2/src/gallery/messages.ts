@@ -174,6 +174,8 @@ export const fr = {
       cards: 'Cartes de tableau de bord',
       viewStates: 'États d’une vue',
       command: 'Palette de commandes',
+      dates: 'Sélecteur de dates',
+      timer: 'Chronomètre',
       densities: 'Composants dans les deux densités',
     },
     notes: {
@@ -219,6 +221,10 @@ export const fr = {
         'Chaque état a un pictogramme de forme propre et un texte : la couleur ne le porte jamais seule. Le vide propose l’action qui le remplit, l’interdit nomme qui peut agir, l’avis partiel recharge ce qui manque. Changez l’état de la carte avec les boutons radio.',
       command:
         'Le champ prend le focus à l’ouverture. Les flèches parcourent les résultats, Entrée ouvre la ligne ou lance l’action, Ctrl Entrée ouvre dans le tiroir, un « > » en tête ne garde que les actions, Échap ferme et rend le focus. Les mots cherchés sont surlignés.',
+      dates:
+        'On saisit la date au clavier, segment par segment, ou on la choisit dans le calendrier. Les flèches parcourent les jours, Page haut et Page bas les mois (avec Maj, les années), Échap ferme. Les jours non ouvrés du calendrier de l’organisation sont barrés et ne se choisissent pas ; une date non ouvrée saisie au clavier est signalée tout de suite. La troisième date montre le champ dans l’autre langue.',
+      timer:
+        'Un appui sur la pilule met le chronomètre en pause ou le reprend. En cours elle est verte, avec un point plein et le pictogramme de pause ; en pause elle est neutre, avec un point creux et le pictogramme de reprise. La durée s’affiche chaque seconde sans être annoncée : le lecteur d’écran la lit quand on place le focus sur la pilule.',
       densities:
         'Les contrôles gardent la même hauteur dans les deux densités : seule la ligne de tableau change.',
     },
@@ -756,6 +762,36 @@ export const fr = {
         keys: { ctrl: 'Ctrl', escape: 'Échap' },
       },
     },
+    dates: {
+      start: 'Début',
+      end: 'Fin',
+      otherLabel: 'Livraison prévue (en anglais)',
+      hint: 'Jours ouvrés du calendrier de l’organisation · absences déduites',
+      messages: {
+        unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
+        beforeMin: 'Cette date précède le début. Choisissez une date plus tardive.',
+        afterMax: 'Cette date dépasse la limite. Choisissez une date plus proche.',
+      },
+      status: 'Dates choisies',
+      value: (start: string, end: string) => `début ${start}, fin ${end}`,
+      empty: 'aucune',
+    },
+    timer: {
+      ticketKey: 'SAT1-TSK-0108',
+      otherKey: 'SAT1-REQ-0042',
+      start: 'Démarrer le chronomètre',
+      stop: 'Retirer le chronomètre',
+      status: 'Dernière action',
+      none: 'Aucune pour l’instant.',
+      pausedAt: (time: string) => `Mis en pause à ${time}`,
+      resumedAt: (time: string) => `Repris à ${time}`,
+      messages: {
+        running: (key: string) => `Chronomètre en cours sur ${key}, mettre en pause`,
+        paused: (key: string) => `Chronomètre en pause sur ${key}, reprendre`,
+        spoken: (parts: { hours: number; minutes: number; seconds: number }) =>
+          `${parts.hours} h ${parts.minutes} min ${parts.seconds} s`,
+      },
+    },
     sample: { status: 'En revue', person: 'Alice Martin' },
     density: (name: string, height: string) => `Densité ${name}, ligne de ${nbspUnit(height)}`,
   },
@@ -927,6 +963,8 @@ export const en: GalleryMessages = {
       cards: 'Dashboard cards',
       viewStates: 'View states',
       command: 'Command palette',
+      dates: 'Date picker',
+      timer: 'Timer',
       densities: 'Components in both densities',
     },
     notes: {
@@ -972,6 +1010,10 @@ export const en: GalleryMessages = {
         'Each state has its own pictogram shape and a text: colour never carries it alone. The empty state offers the action that fills it, the forbidden state names who can act, the partial notice reloads what is missing. Switch the card state with the radio buttons.',
       command:
         'The field takes focus on opening. The arrow keys move through the results, Enter opens the row or runs the action, Ctrl Enter opens it in the drawer, a leading “>” keeps actions only, Escape closes and returns focus. The searched words are highlighted.',
+      dates:
+        'Type the date segment by segment, or pick it in the calendar. The arrow keys move through days, Page up and Page down through months (with Shift, years), Escape closes. Non-working days of the organisation calendar are struck through and cannot be picked; a non-working date typed in is flagged at once. The third date shows the field in the other language.',
+      timer:
+        'Pressing the pill pauses or resumes the timer. Running, it is green with a filled dot and the pause pictogram; paused, it is neutral with a hollow dot and the resume pictogram. The duration updates every second without being announced: a screen reader reads it when focus lands on the pill.',
       densities: 'Controls keep the same height in both densities: only the table row changes.',
     },
     buttons: {
@@ -1503,6 +1545,36 @@ export const en: GalleryMessages = {
           close: 'close',
         },
         keys: { ctrl: 'Ctrl', escape: 'Esc' },
+      },
+    },
+    dates: {
+      start: 'Start',
+      end: 'End',
+      otherLabel: 'Planned delivery (in French)',
+      hint: 'Working days of the organisation calendar · absences deducted',
+      messages: {
+        unavailable: 'This is not a working day. Pick a working day.',
+        beforeMin: 'This date is before the start. Pick a later date.',
+        afterMax: 'This date is past the limit. Pick an earlier date.',
+      },
+      status: 'Chosen dates',
+      value: (start: string, end: string) => `start ${start}, end ${end}`,
+      empty: 'none',
+    },
+    timer: {
+      ticketKey: 'SAT1-TSK-0108',
+      otherKey: 'SAT1-REQ-0042',
+      start: 'Start the timer',
+      stop: 'Remove the timer',
+      status: 'Last action',
+      none: 'None yet.',
+      pausedAt: (time: string) => `Paused at ${time}`,
+      resumedAt: (time: string) => `Resumed at ${time}`,
+      messages: {
+        running: (key: string) => `Timer running on ${key}, pause it`,
+        paused: (key: string) => `Timer paused on ${key}, resume it`,
+        spoken: (parts: { hours: number; minutes: number; seconds: number }) =>
+          `${parts.hours} h ${parts.minutes} min ${parts.seconds} s`,
       },
     },
     sample: { status: 'In review', person: 'Alice Martin' },

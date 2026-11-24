@@ -612,6 +612,162 @@
     "text": {
       "$type": "typography",
       "$value": "{text.secondary-strong}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.field-x}"
+    },
+    "dot-size": {
+      "$type": "dimension",
+      "$value": "{size.dot.sm}",
+      "$description": "Main : point de 7 px."
+    },
+    "key-text": {
+      "$type": "typography",
+      "$value": "{text.mono}",
+      "$description": "Clé du ticket et durée : chasse fixe, chiffres tabulaires."
+    },
+    "time-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Main : la durée est en texte fort, la clé en vert."
+    },
+    "border-hover": {
+      "$type": "color",
+      "$value": "{color.state.validated.fg}",
+      "$description": "Survol du chronomètre en cours : le contour prend la couleur du texte."
+    },
+    "paused-bg": {
+      "$type": "color",
+      "$value": "{color.bg.surface}",
+      "$description": "En pause : surface neutre. L’état se lit aussi à l’icône (reprise), au point creux et au nom accessible. Dérivé : la planche ne montre que le chronomètre en cours."
+    },
+    "paused-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    },
+    "paused-border": {
+      "$type": "color",
+      "$value": "{color.border.strong}"
+    },
+    "paused-border-hover": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "paused-dot": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Point creux : seul le contour est tracé, le fond reste celui de la pilule."
+    }
+  },
+  "calendar": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.hair}",
+      "$description": "Entre les cases du mois."
+    },
+    "header-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Entre les flèches et le titre du mois."
+    },
+    "header-margin": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Sous l’en-tête, avant la grille."
+    },
+    "title-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "title-text": {
+      "$type": "typography",
+      "$value": "{text.body-strong}"
+    },
+    "weekday-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "weekday-text": {
+      "$type": "typography",
+      "$value": "{text.caption-strong}"
+    },
+    "cell-size": {
+      "$type": "dimension",
+      "$value": "{size.control.md}"
+    },
+    "cell-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "cell-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "cell-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "cell-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "cell-bg-selected": {
+      "$type": "color",
+      "$value": "{color.action.bg}",
+      "$description": "Jour choisi : aplat d’encre, comme le bouton principal."
+    },
+    "cell-fg-selected": {
+      "$type": "color",
+      "$value": "{color.action.fg}"
+    },
+    "cell-fg-unavailable": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Jour non ouvré : texte atténué et barré. Il est mesuré (le barré ne suffit pas à le rendre illisible) car il porte une information."
+    },
+    "cell-fg-disabled": {
+      "$type": "color",
+      "$value": "{color.text.disabled}",
+      "$description": "Jour hors des bornes : exempté, comme tout contrôle inactif."
+    },
+    "today-border": {
+      "$type": "color",
+      "$value": "{color.border.field}",
+      "$description": "Aujourd’hui : contour de 1 px ; le chiffre reste celui d’un jour ordinaire."
+    }
+  },
+  "datefield": {
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Entre les segments de la date et le bouton du calendrier."
+    },
+    "segment-radius": {
+      "$type": "dimension",
+      "$value": "{radius.xs}"
+    },
+    "segment-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.hair}"
+    },
+    "segment-bg-focus": {
+      "$type": "color",
+      "$value": "{color.action.bg}",
+      "$description": "Segment en cours de saisie : aplat d’encre."
+    },
+    "segment-fg-focus": {
+      "$type": "color",
+      "$value": "{color.action.fg}"
+    },
+    "segment-fg-placeholder": {
+      "$type": "color",
+      "$value": "{field.placeholder}",
+      "$description": "Segment vide (« jj », « mm », « aaaa »)."
     }
   },
   "marking-banner": {

@@ -40,6 +40,7 @@ import { usePreferences } from '../preferences/provider';
 import { SAMPLE_KEY, STATES } from './tokens';
 import { CardsDemo, ViewStatesDemo } from './Cards';
 import { CommandDemo } from './Command';
+import { DatesDemo, TimerDemo } from './DateTime';
 import { BreadcrumbsDemo, DrawerDemo, ModalDemo, ViewBarDemo } from './Layers';
 import { Menus, SectionNavDemo, TabsDemo, Toggles } from './Navigation';
 import { Section } from './parts';
@@ -558,6 +559,12 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-command" title={m.sections.command} note={m.notes.command}>
         <CommandDemo m={m} />
+      </Section>
+      <Section id="gal-components-dates" title={m.sections.dates} note={m.notes.dates}>
+        <DatesDemo m={m} />
+      </Section>
+      <Section id="gal-components-timer" title={m.sections.timer} note={m.notes.timer}>
+        <TimerDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

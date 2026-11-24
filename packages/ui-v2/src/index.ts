@@ -134,3 +134,28 @@ export type {
 } from './CommandPalette';
 export { filterGroups, highlight, matches, parseQuery } from './command-model';
 export type { FilteredCommands, HighlightPart, ParsedQuery } from './command-model';
+export { DatePicker } from './DatePicker';
+export type { DatePickerMessages, DatePickerProps } from './DatePicker';
+export {
+  DEFAULT_WORKING_WEEKDAYS,
+  createIsWorkingDay,
+  isoWeekday,
+  parseIso,
+  toIso,
+} from './date-model';
+export type { IsoWeekday, WorkingCalendar } from './date-model';
+export { Timer } from './Timer';
+export type { TimerMessages, TimerProps } from './Timer';
+export {
+  MS_PER_SECOND,
+  elapsedAt,
+  formatElapsed,
+  isRunning,
+  msToNextSecond,
+  pauseTimer,
+  resumeTimer,
+  splitElapsed,
+  startTimer,
+  toggleTimer,
+} from './timer-model';
+export type { ElapsedParts, TimerState } from './timer-model';

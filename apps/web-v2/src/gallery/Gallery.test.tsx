@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les vingt-trois sections des composants de L10 à L14a, chacune nommée par son titre', () => {
+  it('montre les vingt-cinq sections des composants de L10 à L14b, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(23);
+    expect(titles).toHaveLength(25);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -605,9 +605,16 @@ describe('galerie des jetons', () => {
     const cmdkLabel = (el: Element, style: CSSStyleDeclaration) =>
       el.hasAttribute('cmdk-label') &&
       [...Array(style.length).keys()].every((i) => CMDK_LABEL.has(style.item(i)));
+    // Le champ de date de React Aria pose `unicode-bidi: isolate` sur son conteneur de segments et `caret-color: transparent` sur
+    // chaque segment, de même par le DOM (CSSOM) : jamais un attribut HTML. Seuls ces deux éléments y échappent.
+    const dateField = (el: Element, style: CSSStyleDeclaration) =>
+      style.length === 1 &&
+      ((el.classList.contains('ath-datefield__input') && style.item(0) === 'unicode-bidi') ||
+        (el.classList.contains('ath-datefield__segment') && style.item(0) === 'caret-color'));
     let hidden = 0;
     for (const el of container.querySelectorAll('[style]')) {
       const style = (el as HTMLElement).style;
+      if (dateField(el, style)) continue;
       if (hiddenOnly(style) || cmdkLabel(el, style)) {
         hidden++;
         continue;
@@ -799,7 +806,74 @@ describe('galerie des jetons', () => {
     expect(within(section).getByText(c.picked(c.items.transition), { exact: false })).toBeTruthy();
   });
 
-  it('cartes, états et palette : aucun défaut d’accessibilité, en français et en anglais', async () => {
+  it('dates : le calendrier ouvré barre les jours non ouvrés, la borne suit le début, la troisième date est dans l’autre langue', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const section = screen.getByRole('region', { name: g.sections.dates });
+    const groups = within(section).getAllByRole('group');
+    expect(groups).toHaveLength(3);
+    // Début : 24 novembre 2026 en français ; Fin vide ; livraison au 18 décembre, mois en premier ou non selon la langue anglaise.
+    expect(
+      within(groups[0]!)
+        .getAllByRole('spinbutton')
+        .map((x) => x.textContent),
+    ).toEqual(['24', '11', '2026']);
+    expect(
+      within(groups[2]!)
+        .getAllByRole('spinbutton')
+        .map((x) => x.textContent),
+    ).toEqual(['18', '12', '2026']);
+    expect(
+      within(section).getByText(g.dates.value('2026-11-24', g.dates.empty), { exact: false }),
+    ).toBeTruthy();
+    // Le calendrier de « Fin » : le jeudi 26 (absence) et le week-end sont barrés, le jour du début est la borne.
+    await user.click(within(groups[1]!).getByRole('button', { name: /calendrier/i }));
+    const dialog = await screen.findByRole('dialog');
+    const cell = (label: RegExp) => within(dialog).getByRole('button', { name: label });
+    expect(cell(/ 26 novembre 2026/).hasAttribute('data-unavailable')).toBe(true);
+    expect(cell(/ 28 novembre 2026/).hasAttribute('data-unavailable')).toBe(true);
+    expect(cell(/ 25 novembre 2026/).hasAttribute('data-unavailable')).toBe(false);
+    expect(cell(/ 23 novembre 2026/).hasAttribute('data-disabled')).toBe(true);
+    await user.click(cell(/ 27 novembre 2026/));
+    expect(
+      await within(section).findByText(g.dates.value('2026-11-24', '2026-11-27'), { exact: false }),
+    ).toBeTruthy();
+  });
+
+  it('chronomètre : l’appui met en pause puis reprend, la durée se fige et l’action est annoncée', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const section = screen.getByRole('region', { name: g.sections.timer });
+    const running = within(section).getByRole('button', {
+      name: g.timer.messages.running(g.timer.ticketKey),
+    });
+    expect(running.textContent).toContain(g.timer.ticketKey);
+    expect(running.textContent).toMatch(/1:24:\d\d/);
+    await user.click(running);
+    const resume = within(section).getByRole('button', {
+      name: g.timer.messages.paused(g.timer.ticketKey),
+    });
+    const frozen = resume.textContent;
+    expect(within(section).getByText(/Mis en pause à 1:24:\d\d/)).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    expect(resume.textContent).toBe(frozen);
+    await user.click(resume);
+    expect(within(section).getByText(/Repris à 1:24:\d\d/)).toBeTruthy();
+    // Le chronomètre déjà en pause montre sa durée et se reprend ; un chronomètre se démarre puis se retire.
+    expect(
+      within(section).getByRole('button', {
+        name: g.timer.messages.paused(g.timer.otherKey),
+      }).textContent,
+    ).toContain('0:42:18');
+    await user.click(within(section).getByRole('button', { name: g.timer.start }));
+    expect(within(section).getAllByRole('button', { name: /en cours/ })).toHaveLength(2);
+    await user.click(within(section).getByRole('button', { name: g.timer.stop }));
+    expect(within(section).getByRole('button', { name: g.timer.start })).toBeTruthy();
+  });
+
+  it('cartes, états, palette, dates et chronomètre : aucun défaut d’accessibilité, en français et en anglais', async () => {
     const check = async (name: string) => {
       const section = screen.getByRole('region', { name });
       const result = await axe.run(section, {
@@ -814,6 +888,8 @@ describe('galerie des jetons', () => {
     await check(GALLERY_MESSAGES.fr.components.sections.cards);
     await check(GALLERY_MESSAGES.fr.components.sections.viewStates);
     await check(GALLERY_MESSAGES.fr.components.sections.command);
+    await check(GALLERY_MESSAGES.fr.components.sections.dates);
+    await check(GALLERY_MESSAGES.fr.components.sections.timer);
     unmount();
     localStorage.setItem(
       STORAGE_KEY,
@@ -823,5 +899,7 @@ describe('galerie des jetons', () => {
     await check(GALLERY_MESSAGES.en.components.sections.cards);
     await check(GALLERY_MESSAGES.en.components.sections.viewStates);
     await check(GALLERY_MESSAGES.en.components.sections.command);
+    await check(GALLERY_MESSAGES.en.components.sections.dates);
+    await check(GALLERY_MESSAGES.en.components.sections.timer);
   });
 });

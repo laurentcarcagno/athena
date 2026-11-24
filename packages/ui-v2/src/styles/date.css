@@ -1,0 +1,210 @@
+/*
+ * Sélecteur de dates : un champ à segments (le cadre est celui de `.ath-input`) et un calendrier dans un popover.
+ * Aucune planche ne montre le sélecteur : le champ reprend les jetons de `field.*`, le panneau ceux de `popover.*`, le jour choisi
+ * l'aplat d'encre du bouton principal. Cibles de 44 px au doigt (pointeur grossier).
+ */
+
+.ath-datefield {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-datefield-gap);
+  /* Le bouton du calendrier est plus bas que le champ : une marge égale en haut, en bas et à droite le centre. */
+  padding-inline-end: calc((var(--ath-field-height) - var(--ath-button-height-sm)) / 2);
+  cursor: text;
+}
+
+.ath-datefield__input {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.ath-datefield__trigger {
+  flex: none;
+}
+
+.ath-datefield__segment {
+  padding-inline: var(--ath-datefield-segment-padding-x);
+  border-radius: var(--ath-datefield-segment-radius);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  /* Le segment actif est tracé en aplat : le curseur de texte n'apporte rien. */
+  caret-color: transparent;
+  outline: none;
+}
+
+.ath-datefield__segment[data-type='literal'] {
+  padding-inline: 0;
+}
+
+.ath-datefield__segment[data-placeholder] {
+  color: var(--ath-datefield-segment-fg-placeholder);
+}
+
+.ath-datefield__segment[data-focused] {
+  background: var(--ath-datefield-segment-bg-focus);
+  color: var(--ath-datefield-segment-fg-focus);
+}
+
+.ath-datefield[data-focus-within] {
+  border-color: var(--ath-field-border-focus);
+}
+
+.ath-datefield[data-invalid] {
+  border-color: var(--ath-field-border-invalid);
+}
+
+.ath-datefield[data-disabled] {
+  border-color: var(--ath-field-border-disabled);
+  background: var(--ath-field-bg-disabled);
+  color: var(--ath-field-fg-disabled);
+  cursor: not-allowed;
+}
+
+/* Le calendrier est aussi large que ses sept colonnes, pas que le champ qui l'ouvre. */
+.ath-popover--calendar {
+  min-inline-size: 0;
+}
+
+.ath-calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-calendar-header-margin);
+}
+
+.ath-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-calendar-header-gap);
+}
+
+/* Le nom du mois est écrit dans la langue du champ : on ne touche pas à sa casse. */
+.ath-calendar__title {
+  margin: 0;
+  color: var(--ath-calendar-title-fg);
+  font-family: var(--ath-calendar-title-text-family);
+  font-size: var(--ath-calendar-title-text-size);
+  font-weight: var(--ath-calendar-title-text-weight);
+  letter-spacing: var(--ath-calendar-title-text-letter-spacing);
+  line-height: var(--ath-calendar-title-text-line-height);
+  text-align: center;
+}
+
+.ath-calendar__grid {
+  border-collapse: separate;
+  border-spacing: var(--ath-calendar-gap);
+}
+
+.ath-calendar__weekday {
+  padding: 0;
+  color: var(--ath-calendar-weekday-fg);
+  font-family: var(--ath-calendar-weekday-text-family);
+  font-size: var(--ath-calendar-weekday-text-size);
+  font-weight: var(--ath-calendar-weekday-text-weight);
+  letter-spacing: var(--ath-calendar-weekday-text-letter-spacing);
+  line-height: var(--ath-calendar-weekday-text-line-height);
+  text-align: center;
+}
+
+.ath-calendar__grid td {
+  padding: 0;
+}
+
+.ath-calendar__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: var(--ath-calendar-cell-size);
+  block-size: var(--ath-calendar-cell-size);
+  border: var(--ath-size-border) solid transparent;
+  border-radius: var(--ath-calendar-cell-radius);
+  color: var(--ath-calendar-cell-fg);
+  font-family: var(--ath-calendar-cell-text-family);
+  font-size: var(--ath-calendar-cell-text-size);
+  font-weight: var(--ath-calendar-cell-text-weight);
+  letter-spacing: var(--ath-calendar-cell-text-letter-spacing);
+  line-height: var(--ath-calendar-cell-text-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  cursor: pointer;
+  outline: none;
+}
+
+/* Les jours du mois voisin ne sont pas des choix : la case reste (la grille garde sa forme) mais ne montre rien. */
+.ath-calendar__cell[data-outside-month] {
+  visibility: hidden;
+}
+
+.ath-calendar__cell--today {
+  border-color: var(--ath-calendar-today-border);
+}
+
+.ath-calendar__cell[data-hovered]:not([data-selected], [data-unavailable], [data-disabled]) {
+  background: var(--ath-calendar-cell-bg-hover);
+}
+
+.ath-calendar__cell[data-selected] {
+  border-color: var(--ath-calendar-cell-bg-selected);
+  background: var(--ath-calendar-cell-bg-selected);
+  color: var(--ath-calendar-cell-fg-selected);
+}
+
+/* Non ouvré : atténué ET barré (la couleur ne porte jamais seule l'information), sans survol, sans curseur de bouton. */
+.ath-calendar__cell[data-unavailable] {
+  color: var(--ath-calendar-cell-fg-unavailable);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.ath-calendar__cell[data-selected][data-unavailable] {
+  color: var(--ath-calendar-cell-fg-selected);
+}
+
+/* Hors des bornes : grisé comme tout contrôle inactif, sans barre (ce n'est pas un jour non ouvré). */
+.ath-calendar__cell[data-disabled] {
+  color: var(--ath-calendar-cell-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ath-calendar__cell[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* Couleurs forcées : les aplats disparaissent, le jour choisi prend le fond de sélection du système. */
+@media (forced-colors: active) {
+  .ath-calendar__cell[data-selected] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ath-calendar__cell[data-selected][data-focus-visible] {
+    outline-color: HighlightText;
+  }
+
+  /* Un jour hors des bornes reste reconnaissable : le système grise le texte inactif. */
+  .ath-calendar__cell[data-disabled] {
+    color: GrayText;
+  }
+
+  .ath-datefield__segment[data-focused] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .ath-datefield {
+    min-block-size: var(--ath-size-target-min);
+  }
+
+  .ath-calendar__cell {
+    inline-size: var(--ath-size-target-min);
+    block-size: var(--ath-size-target-min);
+  }
+}

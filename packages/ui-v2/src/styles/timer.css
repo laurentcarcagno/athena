@@ -1,0 +1,103 @@
+/*
+ * Chronomètre : une pilule de la hauteur d'un contrôle, bouton unique (pause et reprise). En cours : vert, point plein, pictogramme
+ * de pause (planche Main). En pause : neutre, point creux, pictogramme de reprise. La couleur ne porte jamais seule l'état : le
+ * point, le pictogramme et le nom accessible changent aussi. Cible de 44 px au doigt (pointeur grossier).
+ */
+
+.ath-timer {
+  --timer-bg: var(--ath-timer-bg);
+  --timer-fg: var(--ath-timer-fg);
+  --timer-border: var(--ath-timer-border);
+  --timer-border-hover: var(--ath-timer-border-hover);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-timer-gap);
+  box-sizing: border-box;
+  block-size: var(--ath-timer-height);
+  max-inline-size: 100%;
+  padding-inline: var(--ath-timer-padding-x);
+  border: var(--ath-size-border) solid var(--timer-border);
+  border-radius: var(--ath-timer-radius);
+  background: var(--timer-bg);
+  color: var(--timer-fg);
+  font-family: var(--ath-timer-text-family);
+  font-size: var(--ath-timer-text-size);
+  font-weight: var(--ath-timer-text-weight);
+  letter-spacing: var(--ath-timer-text-letter-spacing);
+  line-height: var(--ath-timer-text-line-height);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ath-timer--paused {
+  --timer-bg: var(--ath-timer-paused-bg);
+  --timer-fg: var(--ath-timer-paused-fg);
+  --timer-border: var(--ath-timer-paused-border);
+  --timer-border-hover: var(--ath-timer-paused-border-hover);
+}
+
+.ath-timer[data-hovered],
+.ath-timer[data-pressed] {
+  border-color: var(--timer-border-hover);
+}
+
+.ath-timer__dot {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ath-timer-dot-size);
+  block-size: var(--ath-timer-dot-size);
+  border: var(--ath-size-border) solid var(--ath-timer-dot);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-timer-dot);
+}
+
+/* En pause, le point est creux : le fond de la pilule le traverse. */
+.ath-timer--paused .ath-timer__dot {
+  border-color: var(--ath-timer-paused-dot);
+  background: transparent;
+}
+
+.ath-timer__key,
+.ath-timer__time {
+  font-family: var(--ath-timer-key-text-family);
+  font-size: var(--ath-timer-key-text-size);
+  font-weight: var(--ath-timer-key-text-weight);
+  letter-spacing: var(--ath-timer-key-text-letter-spacing);
+  line-height: var(--ath-timer-key-text-line-height);
+}
+
+/* Une clé longue se coupe, la durée et l'icône restent entières. */
+.ath-timer__key {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ath-timer__time {
+  flex: none;
+  color: var(--ath-timer-time-fg);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-timer__icon {
+  flex: none;
+}
+
+/* Couleurs forcées : les aplats disparaissent, le point plein ou creux dit encore l'état. */
+@media (forced-colors: active) {
+  .ath-timer__dot {
+    border-color: CanvasText;
+    background: CanvasText;
+  }
+
+  .ath-timer--paused .ath-timer__dot {
+    background: transparent;
+  }
+}
+
+@media (pointer: coarse) {
+  .ath-timer {
+    min-block-size: var(--ath-size-target-min);
+  }
+}

@@ -173,6 +173,23 @@
       "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
     },
     { "kind": "text", "fg": "timer.fg", "on": ["timer.bg"] },
+    { "kind": "text", "fg": "timer.time-fg", "on": ["timer.bg", "timer.paused-bg"] },
+    { "kind": "text", "fg": "timer.paused-fg", "on": ["timer.paused-bg"] },
+    {
+      "kind": "text",
+      "fg": "calendar.title-fg",
+      "on": ["popover.bg"]
+    },
+    { "kind": "text", "fg": "calendar.weekday-fg", "on": ["popover.bg"] },
+    { "kind": "text", "fg": "calendar.cell-fg", "on": ["popover.bg", "calendar.cell-bg-hover"] },
+    { "kind": "text", "fg": "calendar.cell-fg-selected", "on": ["calendar.cell-bg-selected"] },
+    { "kind": "text", "fg": "calendar.cell-fg-unavailable", "on": ["popover.bg"] },
+    { "kind": "text", "fg": "datefield.segment-fg-focus", "on": ["datefield.segment-bg-focus"] },
+    {
+      "kind": "text",
+      "fg": "datefield.segment-fg-placeholder",
+      "on": ["field.bg", "field.bg-readonly"]
+    },
     { "kind": "text", "fg": "marking-banner.fg", "on": ["marking-banner.bg"] },
     {
       "kind": "text",
@@ -309,6 +326,9 @@
       }
     },
     { "kind": "ui", "fg": "timer.dot", "on": ["timer.bg"] },
+    { "kind": "ui", "fg": "timer.paused-dot", "on": ["timer.paused-bg"] },
+    { "kind": "ui", "fg": "calendar.today-border", "on": ["popover.bg", "calendar.cell-bg-hover"] },
+    { "kind": "ui", "fg": "calendar.cell-bg-selected", "on": ["popover.bg"] },
     {
       "kind": "ui",
       "fg": "color.data.{i}",
@@ -383,6 +403,9 @@
       }
     },
     { "kind": "edge", "fg": "timer.border", "on": ["color.bg.surface"] },
+    { "kind": "edge", "fg": "timer.border-hover", "on": ["color.bg.surface"] },
+    { "kind": "edge", "fg": "timer.paused-border", "on": ["timer.paused-bg"] },
+    { "kind": "edge", "fg": "timer.paused-border-hover", "on": ["timer.paused-bg"] },
     {
       "kind": "separator",
       "fg": "color.border.subtle",
@@ -679,7 +702,12 @@
       "reason": "Une entrée dangereuse n'est jamais cochée : `MenuButton` refuse `tone: 'danger'` en mode choix (6,87:1 pour 7:1 en encre-contraste clair, D-21)."
     },
     {
-      "tokens": ["color.text.disabled", "button.disabled.fg", "menu.item-fg-disabled"],
+      "tokens": [
+        "color.text.disabled",
+        "button.disabled.fg",
+        "menu.item-fg-disabled",
+        "calendar.cell-fg-disabled"
+      ],
       "reason": "Texte d'un contrôle inactif : exempté par WCAG 1.4.3 et 1.4.6."
     },
     {

@@ -21,6 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@internationalized/date": "3.12.4",
     "@tanstack/react-table": "8.21.3",
     "@tanstack/react-virtual": "3.13.12",
     "cmdk": "1.1.1",

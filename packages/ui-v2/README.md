@@ -1,6 +1,6 @@
 # @athena/ui-v2
 
-Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L13b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir, tableau virtualisé, cartes de tableau de bord et états d'une vue) ; la palette suit. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-24.
+Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L14b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir, tableau virtualisé, cartes de tableau de bord, états d'une vue, palette de commandes, sélecteur de dates et chronomètre). Décisions : `docs/ui-v2/decisions.md`, D-17 à D-26.
 
 ## Composants
 
@@ -21,6 +21,8 @@ Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 �
 | Cartes     | `DashboardGrid` (12 colonnes, une par rangée sous 820 px) et `DashboardCard` (`role="group"` nommé par son titre, largeurs 3, 4, 6, 8 ou 12, lien vers la recherche source, `busy`), `KpiCard` (carte de chiffre clé, lien entier).                                                                    |
 | États      | `Skeleton`, `EmptyState` (action nommée obligatoire), `ErrorState`, `ForbiddenState` (« qui peut agir » obligatoire), `OfflineState`, `PartialNotice` : un pictogramme de forme propre et un texte, jamais la couleur seule.                                                                           |
 | Commandes  | `CommandPalette` (cmdk dans une `Modal` nue, `Ctrl K` écouté par l'appelant) et `CommandPanel` (champ, groupes, surlignage, accords de touches, mode `>`, `Ctrl Entrée` pour le tiroir) ; filtre pur `filterGroups`. `@radix-ui/react-dialog` est remplacé par `radix-dialog-stub` (alias Vite, D-25). |
+| Dates      | `DatePicker` (champ à segments et calendrier, langue réglée par `locale`, `AAAA-MM-JJ` en entrée et en sortie, `workingCalendar` : jours non ouvrés barrés et non choisissables, `min` et `max`, messages de validation fournis) ; modèle pur `createIsWorkingDay`, `parseIso`, `toIso`.               |
+| Temps      | `Timer` (pilule de la barre haute : pause et reprise, durée `h:mm:ss`, état tenu par l'appelant) ; modèle pur `startTimer`, `toggleTimer`, `elapsedAt`, `formatElapsed`.                                                                                                                               |
 
 La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 

@@ -120,8 +120,10 @@ describe('indépendance de @athena/ui-v2', () => {
     expect(declared.filter((name) => FORBIDDEN_PACKAGES.some((re) => re.test(name)))).toEqual([]);
     // `react-aria` : la modale et le tiroir (`Layer.tsx`) en emploient les briques, sans passer par `Modal` de React Aria Components.
     // TanStack Table et Virtual (tableau, L13a) : versions exactes, 8.x pour la table (la 9 change d'interface, voir D-23).
+    // @internationalized/date (sélecteur de dates, L14b) : version exacte, celle de React Aria Components (une seule copie).
     // cmdk (palette de commandes, L14a) : version exacte, ses deux défauts connus sont contournés (voir D-25).
     expect(manifest['dependencies']).toEqual({
+      '@internationalized/date': '3.12.4',
       '@tanstack/react-table': '8.21.3',
       '@tanstack/react-virtual': '3.13.12',
       cmdk: '1.1.1',

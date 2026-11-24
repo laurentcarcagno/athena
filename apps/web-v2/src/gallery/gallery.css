@@ -352,6 +352,16 @@
   gap: var(--ath-gap-xl);
 }
 
+.gal__row--top {
+  align-items: flex-start;
+}
+
+/* Un champ de date : la largeur d'un champ du formulaire, sans s'étirer en pleine ligne. */
+.gal__date {
+  inline-size: var(--ath-size-search);
+  max-inline-size: 100%;
+}
+
 .gal__row--tight {
   gap: var(--ath-gap-md);
 }

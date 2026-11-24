@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { FieldError, Label, Text } from 'react-aria-components';
+import { FieldError, Label, Text, type ValidationResult } from 'react-aria-components';
 
 export interface FieldTextProps {
   /** Libellé du champ. Toujours fourni : `hideLabel` le garde pour les lecteurs d'écran seulement. */
@@ -18,7 +18,15 @@ export function FieldChrome({
   hint,
   errorMessage,
   children,
-}: FieldTextProps & { children: ReactNode }) {
+  errorContent,
+}: FieldTextProps & {
+  children: ReactNode;
+  /**
+   * Message d'erreur calculé depuis la validation de React Aria (`DatePicker`) : il prime sur `errorMessage` quand le champ est
+   * invalide par ses propres règles. React Aria écrit ses messages en anglais, le composant fournit ceux de la langue.
+   */
+  errorContent?: (validation: ValidationResult) => ReactNode;
+}) {
   const labelNode = <Label className="ath-field__label">{label}</Label>;
   return (
     <>
@@ -29,7 +37,9 @@ export function FieldChrome({
           {hint}
         </Text>
       ) : null}
-      <FieldError className="ath-field__error">{errorMessage}</FieldError>
+      <FieldError className="ath-field__error">
+        {errorContent ? (validation) => errorMessage ?? errorContent(validation) : errorMessage}
+      </FieldError>
     </>
   );
 }
