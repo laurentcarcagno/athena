@@ -292,7 +292,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Composants** : éditeur Markdown (mentions `@`, clés de ticket) ; mini-graphe de liens (SVG).
 - **Maquettes** : Ticket, Tracker.
 
-#### L15b [ ] Composant : `<Chart>`
+#### L15b [x] Composant : `<Chart>`
 - **Composant** : `<Chart>`, qui suit les règles du § 3.3 du prompt : ECharts 5.6 chargé à la demande, rendu SVG ; lecture des jetons ; `aria`, motifs `decal` ; vue tableau équivalente et export CSV marqué ; chaque point est un lien.
 - **Critères** : le chunk ECharts est absent du bundle initial ; le graphe se rend sous CSP.
 - **Maquettes** : Main, Traçabilité.

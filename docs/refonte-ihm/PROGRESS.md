@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L15b, correction : revue L15b (commit voir `git log`)
+## L15b, correction : revue L15b (commit 62a0a6b)
 - Fait (détail : D-28, note de correction) :
   - **bloquant 1, bas des étiquettes rogné** : `grid.bottom` vaut `chart.symbol-size` (8 px, jeton) et `axisLabel.lineHeight` la hauteur de ligne du jeton `text.caption` lue en pixels (`labelLineHeight`) ; « Charge utile » et « Segment sol » sont entiers (captures `graphique-contraste-light-1440.png` et 390 px) ;
   - **bloquant 2, étiquettes qui se chevauchent à 390 px** : `layoutOf` (`chart-option.ts`) décide de la place d'après la largeur du tracé, mesurée par `Chart` (`ResizeObserver`, la largeur est dans l'option et redessine) : chaque bande de catégorie donne sa largeur à l'étiquette (`axisLabel.width`, `overflow: 'break'`), et quand une bande fait moins de trois épaisseurs de barre les barres se couchent d'elles-mêmes (noms à gauche, entiers). 390 px : les deux graphiques en barres sont couchés, aucun nom rogné ni superposé. Tests de l'option : largeur inconnue, assez de place, seuil exact (`edge` et `edge - 1`), bascule, marge basse ;
@@ -401,6 +401,8 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revues L15b) : résumé lu par le lecteur d'écran calculé sur la prop `horizontal` et non sur `layoutOf` (barres couchées à 390 px annoncées debout) ; jeton dédié (`chart.plot-inset` vers un `gap.*`) au lieu de `chart.symbol-size` pour les marges, l'écart des étiquettes et le seuil de `layoutOf` ; test du redimensionnement en cours de vie (`ResizeObserver` inerte dans `test-setup.ts`) et capture à environ 768 px (étiquettes à la ligne) ; largeur de l'axe des valeurs estimée à `labelSize * 4` (valeurs longues) ; bruit « Not implemented: navigation » de jsdom dans `Chart.test.tsx`.
+- Pour L16 (revues L15b) : faire valider le graphique (aucune planche ECharts) : palette de « Avancement par tracker » face à Main (Validé en bleu, contre vert, piste grise et totaux à droite), grille et axes épais en contraste élevé, barre d'outils sur sa propre rangée ; lignes et texte du SVG en couleurs forcées sur fond sombre à vérifier.
 - Pour la reprise avant L16 (revues L15a) : tests axe de la galerie par section (`it.each`, délai par défaut ; garder 30 s seulement comme filet) ; alphabet du test « avec et sans mémoire » de `markdown-model` étendu à U+2028, U+2029 et `~~~` ; option `memo` marquée interne ; noter dans D-27 les deux écarts à CommonMark (emphase fermée avec l'ouverture la plus lointaine, code en ligne abandonné quand la fermeture est suivie d'un accent grave).
 - Pour L16 (revue L15a) : vérifier dans un tiroir que la liste de suggestions de l'éditeur n'est pas rognée par un parent en `overflow` (la capture actuelle coupe la 2e option et recouvre l'aide du champ) ; faire valider l'éditeur et le mini-graphe (aucune planche), le sens de lecture des flèches et la liste sous la zone de texte plutôt que sous le curseur.
 - Pour la reprise avant L16 (revue L14b) : bouton du calendrier en bascule comme `Select`, `MenuButton` et `Popover` (ou corriger la phrase de `keepOpenForTrigger` dans `dismiss.ts` ; test `DatePicker.test.tsx` l. 184) ; `errorContent` ne renvoie `messages.unavailable` que pour une date refusée, sinon `validation.validationErrors` ; option `firstDayOfWeek` reliée à `WorkingCalendar` ; paire `ui` de `datefield.segment-bg-focus` contre `field.bg` ; en-têtes de jours en `weekdayStyle="short"` (mardi et mercredi distincts).
