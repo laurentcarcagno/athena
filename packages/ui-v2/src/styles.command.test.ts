@@ -83,6 +83,28 @@ describe('palette de commandes : feuille de style', () => {
     );
   });
 
+  it('en couleurs forcées, la règle de la puce de type sur la ligne choisie n’est écrite qu’une fois', () => {
+    const forced = media(command, '(forced-colors: active)');
+    const selector = ".ath-command__item[data-selected='true'] .ath-command__type";
+    expect(forced.split(selector).length - 1).toBe(1);
+    expect(forced).toMatch(/\.ath-command__type\s*\{[^}]*outline-color:\s*HighlightText/);
+  });
+
+  it('le surlignage de la ligne choisie lit la surface inversée, pas un jeton de texte', () => {
+    const tokens = readFileSync(
+      join(import.meta.dirname, '..', '..', 'tokens-v2', 'tokens', 'components', 'surfaces.json'),
+      'utf8',
+    );
+    const group = JSON.parse(tokens).command as Record<
+      string,
+      { $value: string; $description?: string }
+    >;
+    expect(group['mark-bg-selected']?.$value).toBe('{color.inverse.bg}');
+    expect(group['mark-fg-selected']?.$value).toBe('{color.inverse.fg}');
+    expect(group['mark-bg-selected']?.$description).toBeTruthy();
+    expect(group['mark-fg-selected']?.$description).toBeTruthy();
+  });
+
   it('le champ n’est pas encadré par l’anneau de l’application : un seul anneau, sous l’en-tête', () => {
     // `:where(input):focus-visible` d'`apps/web-v2/src/base.css` pèse comme `.ath-command__input` et passe après : la règle le coupe.
     expect(rule('.ath-command__input:focus-visible')).toMatch(/outline:\s*none/);

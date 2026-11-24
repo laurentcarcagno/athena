@@ -609,6 +609,41 @@ describe('CommandPanel seul', () => {
     expect(within(screen.getByRole('listbox')).getAllByRole('option').length).toBeGreaterThan(0);
   });
 
+  it('posée dans une page, la modalité suit le clavier et le pointeur en continu : survol, puis Tab depuis l’extérieur', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <button type="button">Avant</button>
+        <CommandPanel
+          query=""
+          onQueryChange={() => undefined}
+          groups={GROUPS}
+          messages={MESSAGES}
+          onSelect={() => undefined}
+          autoFocus={false}
+        />
+      </>,
+    );
+    const root = document.querySelector('[cmdk-root]')!;
+    // Un appui à la souris hors de la palette : modalité du pointeur.
+    await user.click(screen.getByRole('button', { name: 'Avant' }));
+    expect(root.getAttribute('data-modality')).toBe('pointer');
+    fireEvent.pointerMove(within(screen.getByRole('listbox')).getAllByRole('option')[0]!);
+    expect(root.getAttribute('data-modality')).toBe('pointer');
+    // Tab depuis le bouton : la touche part de l'extérieur de la palette, qui doit pourtant passer au clavier.
+    await user.keyboard('{Tab}');
+    expect(root.getAttribute('data-modality')).toBe('keyboard');
+    // Le pointeur reprend la main au premier mouvement dans la palette, puis au prochain appui n'importe où.
+    fireEvent.pointerMove(within(screen.getByRole('listbox')).getAllByRole('option')[0]!);
+    expect(root.getAttribute('data-modality')).toBe('pointer');
+    await user.keyboard('{Shift}');
+    expect(root.getAttribute('data-modality')).toBe('pointer');
+    await user.keyboard('{Tab}');
+    expect(root.getAttribute('data-modality')).toBe('keyboard');
+    await user.click(screen.getByRole('button', { name: 'Avant' }));
+    expect(root.getAttribute('data-modality')).toBe('pointer');
+  });
+
   it('le texte saisi est celui de l’appelant : le champ ne garde aucune copie', async () => {
     const user = userEvent.setup();
     const onQueryChange = vi.fn();

@@ -18,6 +18,17 @@ function checkGeometry(width: number, rows: number): void {
   if (rows !== 1 && rows !== 2) throw new RangeError(`Hauteur de carte invalide : ${rows}`);
 }
 
+/**
+ * Le lien vers la recherche source est obligatoire (prompt § 3.3 et § 11) : le typage le dit, ce garde le dit à l'appelant en
+ * JavaScript, où `source` absent donnerait un « Cannot read properties of undefined » sans nom de carte.
+ */
+function checkSource(card: string, title: string, href: string | undefined): void {
+  if (!href)
+    throw new Error(
+      `${card} « ${title} » : le lien vers la recherche source est obligatoire (prompt § 3.3 et § 11).`,
+    );
+}
+
 export interface DashboardGridProps {
   children: ReactNode;
   className?: string;
@@ -82,6 +93,7 @@ export function DashboardCard({
   const textId = `${ids}-text`;
   const linkId = `${ids}-link`;
   const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+  checkSource('DashboardCard', title, (source as CardSource | undefined)?.href);
   checkGeometry(width, rows ?? 1);
   return (
     <div
@@ -155,6 +167,7 @@ export function KpiCard({
     tone && `ath-card--tone-${tone}`,
     className,
   );
+  checkSource('KpiCard', label, href as string | undefined);
   checkGeometry(width, 1);
   const content = (
     <>

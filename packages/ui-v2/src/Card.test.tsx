@@ -67,6 +67,25 @@ describe('DashboardCard', () => {
     expect(typeof withoutSource).toBe('function');
   });
 
+  it('depuis du JavaScript, une carte sans source échoue par une erreur qui nomme la carte', () => {
+    const quiet = console.error;
+    const swallow = (event: ErrorEvent) => event.preventDefault();
+    window.addEventListener('error', swallow);
+    console.error = () => undefined;
+    try {
+      const props = { title: 'Jalons à venir' } as unknown as Parameters<typeof DashboardCard>[0];
+      expect(() => render(<DashboardCard {...props} />)).toThrow(
+        /DashboardCard « Jalons à venir » : le lien vers la recherche source est obligatoire/,
+      );
+      expect(() =>
+        render(<DashboardCard title="Carte" source={{ label: 'Tout voir' } as never} />),
+      ).toThrow(/obligatoire/);
+    } finally {
+      window.removeEventListener('error', swallow);
+      console.error = quiet;
+    }
+  });
+
   it('occupe la rangée entière par défaut et une rangée de hauteur', () => {
     render(<DashboardCard source={SRC} title="Carte" />);
     const region = screen.getByRole('group');
@@ -186,6 +205,24 @@ describe('KpiCard', () => {
     expect(screen.getByText('Tickets bloqués')).toBeTruthy();
     expect(screen.getByText('6')).toBeTruthy();
     expect(screen.getByText('Dont 2 anomalies critiques')).toBeTruthy();
+  });
+
+  it('depuis du JavaScript, une carte de chiffre sans adresse échoue par une erreur qui nomme la carte', () => {
+    const quiet = console.error;
+    const swallow = (event: ErrorEvent) => event.preventDefault();
+    window.addEventListener('error', swallow);
+    console.error = () => undefined;
+    try {
+      const props = { label: 'Prochaine revue', value: 'CDR' } as unknown as Parameters<
+        typeof KpiCard
+      >[0];
+      expect(() => render(<KpiCard {...props} />)).toThrow(
+        /KpiCard « Prochaine revue » : le lien vers la recherche source est obligatoire/,
+      );
+    } finally {
+      window.removeEventListener('error', swallow);
+      console.error = quiet;
+    }
   });
 
   it('exige une adresse : le typage refuse une carte de chiffre sans lien', () => {

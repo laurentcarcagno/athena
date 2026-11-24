@@ -330,7 +330,10 @@ function CellEditor<T>({ row, value, edit, onDone }: EditorProps<T>) {
             event.preventDefault();
             if (commit()) finish(true);
           } else if (event.key === 'Escape') {
+            // Le champ garde son `Échap` : une modale ou un tiroir qui contient le tableau ne le reçoit pas (`useOverlay` ignore
+            // `defaultPrevented`).
             event.preventDefault();
+            event.stopPropagation();
             finish(false);
           }
         }}
@@ -585,14 +588,17 @@ export function Table<T>({
     );
   };
   const hideTip = () => setTip(null);
-  // `Échap` ferme la bulle où que soit le focus : une bulle ouverte au survol se ferme sans bouger le pointeur (WCAG 1.4.13).
+  // `Échap` ferme la bulle où que soit le focus : une bulle ouverte au survol se ferme sans bouger le pointeur (WCAG 1.4.13). L'écoute
+  // est en capture et arrête l'événement : ce premier `Échap` ne ferme que la bulle, pas la modale ou le tiroir qui contient le tableau.
   useEffect(() => {
     if (!tip) return undefined;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape') setTip(null);
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      setTip(null);
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
   }, [tip]);
   // Une colonne élargie (ou une valeur changée) qui ne coupe plus le texte retire la bulle.
   useLayoutEffect(() => {
@@ -662,8 +668,12 @@ export function Table<T>({
       case 'End':
         return act(() => (mod ? go(lastRow, colCount - 1) : go(row, colCount - 1)));
       case 'Escape':
-        if (tip) return act(hideTip);
-        if (selected.size > 0) return act(() => setAll(false));
+        // Ce que le tableau tient (la bulle, la sélection) se rend d'abord, sans que la modale ou le tiroir qui le contient s'en
+        // ferme ; sans rien à rendre, l'événement remonte et ferme la couche.
+        if (tip || selected.size > 0) {
+          event.stopPropagation();
+          return act(() => (tip ? hideTip() : setAll(false)));
+        }
         return;
       case 'F2':
         if (item) return act(() => startEdit(item, col));

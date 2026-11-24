@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Modal } from './Modal';
 import { Table, type TableColumn, type TableMessages, type TableProps } from './Table';
 import { violationsOf } from './test-utils';
 
@@ -911,6 +912,17 @@ describe('Table : texte entier d’une cellule coupée', () => {
     expect(tip()).toBeNull();
   });
 
+  it('Échap ferme la bulle sans fermer la modale qui contient le tableau', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<InModal onOpenChange={onOpenChange} columns={composed} />);
+    await user.hover(cellAt('SAT1-REQ-0001', 'Titre'));
+    expect(grid().querySelector('.ath-table__tip')).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(grid().querySelector('.ath-table__tip')).toBeNull();
+    expect(closed(onOpenChange)).toBe(0);
+  });
+
   it('la bulle se place sous la cellule, ou au-dessus quand la place manque en bas, jamais sur elle', () => {
     render(<Example columns={composed} />);
     act(() => cellAt('SAT1-REQ-0001', 'Titre').focus());
@@ -923,5 +935,51 @@ describe('Table : texte entier d’une cellule coupée', () => {
     act(() => cellAt('SAT1-REQ-0001', 'Titre').focus());
     expect(tip()).not.toBeNull();
     expect(await violationsOf(container)).toEqual([]);
+  });
+});
+
+/** Un tableau dans une modale ouverte : `Échap` y est à la fois celui du tableau et celui de la couche. */
+function InModal({ onOpenChange, ...rest }: Props & { onOpenChange: (open: boolean) => void }) {
+  return (
+    <Modal title="Choisir des exigences" closeLabel="Fermer" isOpen onOpenChange={onOpenChange}>
+      <Example count={4} selectable {...rest} />
+    </Modal>
+  );
+}
+const closed = (fn: ReturnType<typeof vi.fn>) =>
+  fn.mock.calls.filter(([open]) => open === false).length;
+
+describe('Table dans une modale : Échap ne ferme que ce que le tableau tient', () => {
+  const edited: TableColumn<Req>[] = columns.map((c) =>
+    c.id === 'title' && c.edit ? { ...c, edit: { ...c.edit, onCommit: () => undefined } } : c,
+  );
+  const selectedKeys = () =>
+    bodyRows()
+      .filter((r) => r.getAttribute('aria-selected') === 'true')
+      .map((r) => /SAT1-REQ-\d{4}/.exec(r.textContent ?? '')![0]);
+
+  it('Échap relâche la sélection sans fermer la modale ; un second Échap la ferme', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<InModal onOpenChange={onOpenChange} columns={edited} />);
+    await user.click(within(rowOf('SAT1-REQ-0001')).getAllByRole('gridcell')[1]!);
+    await user.keyboard('x');
+    expect(selectedKeys()).toEqual(['SAT1-REQ-0001']);
+    await user.keyboard('{Escape}');
+    expect(selectedKeys()).toEqual([]);
+    expect(closed(onOpenChange)).toBe(0);
+    await user.keyboard('{Escape}');
+    expect(closed(onOpenChange)).toBe(1);
+  });
+
+  it('Échap annule l’édition en cellule sans fermer la modale', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<InModal onOpenChange={onOpenChange} columns={edited} />);
+    await user.dblClick(within(rowOf('SAT1-REQ-0002')).getAllByRole('gridcell')[2]!);
+    const input = screen.getByRole('textbox', { name: 'Titre de SAT1-REQ-0002' });
+    await user.type(input, 'abc{Escape}');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(closed(onOpenChange)).toBe(0);
   });
 });

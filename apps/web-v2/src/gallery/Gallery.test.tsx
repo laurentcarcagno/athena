@@ -744,7 +744,7 @@ describe('galerie des jetons', () => {
     expect(coverage.getAttribute('href')).toBe('#gal-components-cards');
     // Le chiffre clé de la revue est un lien lui aussi (prompt § 3.3 et § 11).
     expect(within(section).getByRole('link', { name: new RegExp(c.kpiReview) })).toBeTruthy();
-    // Aucune carte sans lien vers sa recherche source : quatre chiffres clés, trois cartes, six cartes de largeur.
+    // Aucune carte sans lien vers sa recherche source : quatre chiffres clés (4), deux cartes de contenu (2), six cartes de largeur (6).
     expect(within(section).getAllByRole('link')).toHaveLength(4 + 2 + 6);
     for (const group of within(section).getAllByRole('group'))
       expect(within(group).getByRole('link')).toBeTruthy();

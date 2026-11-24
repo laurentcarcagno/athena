@@ -4,8 +4,11 @@
  * `command.*` (lint-v2).
  *
  * Le focus reste dans le champ, la ligne choisie est annoncée par `aria-activedescendant` (cmdk). Elle prend un fond ; au clavier
- * (`data-modality="keyboard"`) l'anneau de focus s'y ajoute, car le fond seul ne passe pas les 3:1 de WCAG 1.4.11. Le champ, lui,
- * est souligné par l'anneau quand il a le focus.
+ * (`data-modality="keyboard"`) l'anneau de focus s'y ajoute, car le fond seul ne passe pas les 3:1 de WCAG 1.4.11. L'anneau est
+ * conditionné à `:focus-within` : sans focus dans la palette (cadre de galerie, palette posée dans une page), aucune ligne n'en trace.
+ * La modalité est celle de la page, suivie en continu par `CommandPanel` : ouverte au clic, aucun anneau ; ouverte au clavier, la
+ * première ligne a le sien ; un `Tab` venu de l'extérieur ou une flèche passent au clavier, un appui ou un mouvement au pointeur.
+ * Le champ, lui, est souligné par l'anneau quand il a le focus.
  */
 
 .ath-command {
@@ -379,9 +382,5 @@
     background: transparent;
     color: inherit;
     text-decoration: underline;
-  }
-
-  .ath-command__item[data-selected='true'] .ath-command__type {
-    outline-color: HighlightText;
   }
 }

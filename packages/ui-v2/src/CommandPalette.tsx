@@ -1,5 +1,6 @@
 import { Command, useCommandState } from 'cmdk';
 import {
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -209,6 +210,21 @@ export function CommandPanel({
   // n'a pas d'anneau tant que le clavier n'a pas servi ; ouverte au clavier (`Ctrl K`), la première ligne a le sien.
   const { isFocusVisible } = useFocusVisible();
   const [modality, setModality] = useState<Modality>(isFocusVisible ? 'keyboard' : 'pointer');
+  // La modalité suit la page en continu, pas seulement le panneau : une palette posée dans une page reçoit le focus d'un `Tab` parti de
+  // l'extérieur (survol, puis `Tab` : l'anneau doit venir). Un appui du pointeur n'importe où la repasse au pointeur.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) return;
+      setModality('keyboard');
+    };
+    const onPointer = () => setModality('pointer');
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onPointer, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onPointer, true);
+    };
+  }, []);
   const chipId = useId();
   const chip = filtered.mode === 'commands' ? messages.commandsMode : scope;
   const plain = query.trimStart().startsWith('>')
@@ -219,7 +235,6 @@ export function CommandPanel({
     onSelect(item, item.kind === 'run' ? 'default' : how);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    setModality('keyboard');
     if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
     if (event.nativeEvent.isComposing) return;
     // `cmdk` ignore une touche déjà traitée : il n'ouvre donc pas la ligne dans la page en plus du tiroir.
