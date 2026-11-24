@@ -10,8 +10,14 @@ import {
 export interface AccountSettings {
   preferences: AccountPreferences | null;
   appearance: OrganizationAppearance | null;
-  /** Vrai si l'une des deux lectures a échoué par une panne (pas un refus du rôle) : le compte n'a pas répondu. */
+  /** Vrai si l'une des deux lectures a échoué par une panne (pas un refus du rôle) : le compte n'a pas répondu en entier. */
   outage: boolean;
+  /**
+   * La panne, lecture par lecture : une panne de l'apparence de l'organisation ne fait pas ignorer des préférences bien lues, ni
+   * l'inverse (revue de L08).
+   */
+  preferencesOutage: boolean;
+  appearanceOutage: boolean;
 }
 
 const orNull = <T>(value: unknown, test: (v: unknown) => v is T): T | null =>
@@ -73,6 +79,8 @@ export async function loadAccountSettings(): Promise<AccountSettings> {
     preferences: prefs.value,
     appearance: look.value,
     outage: prefs.outage || look.outage,
+    preferencesOutage: prefs.outage,
+    appearanceOutage: look.outage,
   };
 }
 

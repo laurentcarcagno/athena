@@ -331,7 +331,7 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `DashboardTemplate_setDefault` | `PUT /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : définir le gabarit par défaut d’un type et d’un rôle | admin | — | non |
 | `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : Retirer le gabarit par défaut d’un type et d’un rôle | admin | — | non |
 | `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : fil d’activité ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet ; Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
@@ -454,7 +454,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 | `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -498,7 +498,7 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules : activer ou désactiver un module (masque rail et routes) | admin | — | non |
 | `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier ; Planning : calendrier ouvré, jours fériés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier : modifier le calendrier ouvré | admin | — | non |

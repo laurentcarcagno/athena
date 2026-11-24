@@ -112,6 +112,8 @@ describe('loadAccountSettings', () => {
       preferences: null,
       appearance: null,
       outage: true,
+      preferencesOutage: true,
+      appearanceOutage: true,
     });
   });
 });

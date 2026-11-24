@@ -178,10 +178,10 @@ describe('PreferencesProvider', () => {
   });
 
   describe('panne des préférences : le réglage gardé reste appliqué et n’est pas réécrit', () => {
+    const KEPT_OTHER = { family: 'encre', mode: 'light', density: 'normal', locale: 'fr' };
     const KEPT = { family: 'encre-contraste', mode: 'dark', density: 'compact', locale: 'en' };
     const outages: [string, Account][] = [
       ['une erreur 500', { preferences: json(500, { error: 'server' }) }],
-      ['une erreur 503 de l’apparence', { appearance: json(503, { error: 'server' }) }],
     ];
 
     it.each(outages)('après %s', async (_, account) => {
@@ -197,6 +197,29 @@ describe('PreferencesProvider', () => {
       });
       expect(root.getAttribute('lang')).toBe('en');
       expect(stored()).toEqual(KEPT);
+    });
+
+    it('une panne de l’apparence seule ne fait pas ignorer des préférences bien lues', async () => {
+      stubSystem(false);
+      stubApi({
+        preferences: json(200, {
+          family: 'encre-contraste',
+          theme: 'dark',
+          density: 'compact',
+          locale: 'en',
+          home: null,
+        }),
+        appearance: json(503, { error: 'server' }),
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(KEPT_OTHER));
+      mount();
+      await waitFor(() => expect(screen.getByTestId('account').textContent).toBe('ready'));
+      expect(readContext(root)).toEqual({
+        theme: 'encre-contraste',
+        mode: 'dark',
+        density: 'compact',
+      });
+      expect(stored()).toMatchObject({ family: 'encre-contraste', mode: 'dark', locale: 'en' });
     });
 
     it('après une coupure du réseau, sans réglage gardé : les valeurs par défaut, rien d’écrit', async () => {

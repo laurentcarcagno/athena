@@ -86,16 +86,17 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
 
   // Le compte a répondu : ses valeurs l'emportent, même si l'une des deux réponses est un refus du rôle. En panne (5xx, réseau), il
   // n'a rien dit : on garde le dernier réglage connu, comme avant la réponse, et on ne le réécrit pas.
-  const answered = loaded !== null && !loaded.outage;
+  const answered = loaded !== null && !loaded.preferencesOutage;
+  const lookKnown = loaded !== null && !loaded.appearanceOutage;
   const personal = useMemo(
     () =>
       resolveSetting({
         preferences: answered ? loaded.preferences : null,
-        appearance: answered ? loaded.appearance : null,
+        appearance: lookKnown ? loaded.appearance : null,
         stored: answered ? null : stored,
         languages: browserLanguages(),
       }),
-    [answered, loaded, stored],
+    [answered, lookKnown, loaded, stored],
   );
   const setting = useMemo<Setting>(() => ({ ...personal, ...patch }), [personal, patch]);
   const context = useMemo(() => contextOf(setting, systemDark), [setting, systemDark]);

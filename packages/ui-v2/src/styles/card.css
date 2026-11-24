@@ -80,6 +80,41 @@
   text-decoration: underline;
 }
 
+.ath-card__pill {
+  margin-inline-start: var(--ath-gap-xs);
+}
+
+/* Précision sous le titre : sur sa propre ligne, au ton de la précision d'une carte de chiffre clé. */
+.ath-card__subtitle {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--ath-card-kpi-hint-fg);
+  font-family: var(--ath-card-kpi-hint-text-family);
+  font-size: var(--ath-card-kpi-hint-text-size);
+  font-weight: var(--ath-card-kpi-hint-text-weight);
+  letter-spacing: var(--ath-card-kpi-hint-text-letter-spacing);
+  line-height: var(--ath-card-kpi-hint-text-line-height);
+}
+
+/* Une action de la carte pousse à droite ; le lien source qui suit garde son écart. */
+.ath-card__action {
+  margin-inline-start: auto;
+}
+
+.ath-card__action + .ath-card__link {
+  margin-inline-start: 0;
+}
+
+/* Lien en pied de carte : collé en bas, à gauche, quelle que soit la hauteur du contenu. */
+.ath-card__footer {
+  display: flex;
+  margin-block-start: auto;
+}
+
+.ath-card__footer .ath-card__link {
+  margin-inline-start: 0;
+}
+
 .ath-card__body {
   display: flex;
   flex: 1 1 auto;

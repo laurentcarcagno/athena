@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { Link as AriaLink } from 'react-aria-components';
+import { Counter } from './Counter';
 import { cx } from './cx';
 import { Icon } from './icons/Icon';
 import type { SemanticState } from './Pill';
@@ -47,6 +48,8 @@ export interface CardSource {
   href: string;
   /** Texte visible : « Tout voir ». Le nom accessible y ajoute le titre de la carte, pour distinguer les liens d'une même page. */
   label: string;
+  /** `header` (défaut) : à droite du titre. `footer` : en pied de carte (« Tout le flux d'activité », planche Main). */
+  placement?: 'header' | 'footer';
 }
 
 export interface DashboardCardProps {
@@ -56,6 +59,15 @@ export interface DashboardCardProps {
   headingLevel?: 2 | 3 | 4;
   /** Nombre d'éléments, écrit à la suite du titre (« Mes tickets 9 ») et lu avec lui. */
   count?: number | string;
+  /**
+   * `text` (défaut) : le nombre à la suite du titre. `pill` : une pastille (`Counter`), pour un nombre qui demande une action (« À
+   * approuver 3 », planche MonTravail) ; le nombre doit alors être un entier.
+   */
+  countStyle?: 'text' | 'pill';
+  /** Précision sous le titre (« Semaine du 16 nov. · journée de 7 h 48 »), lue avec lui. */
+  subtitle?: string;
+  /** Une action de la carte, à droite de l'en-tête, avant le lien source (« Soumettre », « Tout voir »). */
+  action?: ReactNode;
   /**
    * Lien vers la recherche source, obligatoire (prompt § 3.3 et § 11) : le contenu de la carte est un extrait, la liste complète
    * est là. Il reste rendu pendant le chargement et dans tous les états de la carte.
@@ -81,6 +93,9 @@ export function DashboardCard({
   title,
   headingLevel = 2,
   count,
+  countStyle = 'text',
+  subtitle,
+  action,
   source,
   width = 12,
   rows,
@@ -92,15 +107,29 @@ export function DashboardCard({
   const titleId = `${ids}-title`;
   const textId = `${ids}-text`;
   const linkId = `${ids}-link`;
+  const subtitleId = `${ids}-subtitle`;
+  const footer = (source as CardSource | undefined)?.placement === 'footer';
   const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
   checkSource('DashboardCard', title, (source as CardSource | undefined)?.href);
   checkGeometry(width, rows ?? 1);
+  const sourceLink = (
+    <AriaLink
+      className="ath-card__link"
+      href={source.href}
+      id={linkId}
+      aria-labelledby={`${linkId} ${textId}`}
+    >
+      {source.label}
+      <Icon name="arrow-right" size="sm" />
+    </AriaLink>
+  );
   return (
     <div
       role="group"
       className={cx('ath-card', className)}
       style={{ '--card-span': width, '--card-rows': rows ?? 1 } as CSSProperties}
       aria-labelledby={titleId}
+      {...(subtitle ? { 'aria-describedby': subtitleId } : {})}
       aria-busy={busy ? true : undefined}
     >
       <div className="ath-card__header">
@@ -109,21 +138,24 @@ export function DashboardCard({
           {count !== undefined ? (
             <>
               {' '}
-              <span className="ath-card__count">{count}</span>
+              {countStyle === 'pill' && typeof count === 'number' ? (
+                <Counter className="ath-card__pill" value={count} tone="strong" />
+              ) : (
+                <span className="ath-card__count">{count}</span>
+              )}
             </>
           ) : null}
         </Heading>
-        <AriaLink
-          className="ath-card__link"
-          href={source.href}
-          id={linkId}
-          aria-labelledby={`${linkId} ${textId}`}
-        >
-          {source.label}
-          <Icon name="arrow-right" size="sm" />
-        </AriaLink>
+        {action ? <div className="ath-card__action">{action}</div> : null}
+        {footer ? null : sourceLink}
+        {subtitle ? (
+          <p className="ath-card__subtitle" id={subtitleId}>
+            {subtitle}
+          </p>
+        ) : null}
       </div>
       <div className="ath-card__body">{children}</div>
+      {footer ? <div className="ath-card__footer">{sourceLink}</div> : null}
     </div>
   );
 }

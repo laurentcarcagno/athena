@@ -48,6 +48,11 @@ export type GaugeProps = GaugeBase &
         stateLabel: string;
         /** Un jugement s'affiche avec la valeur (pictogramme et texte) : la valeur ne peut pas être masquée, la teinte porterait seule l'état. */
         showValue?: true;
+        /**
+         * `state` : le pictogramme et le jugement en toutes lettres remplacent la valeur écrite, quand un grand nombre la porte juste à
+         * côté (« 87 % » d'une carte de couverture) : le jugement reste écrit et la valeur reste lue par les lecteurs d'écran.
+         */
+        valueDisplay?: 'value' | 'state';
       }
   );
 
@@ -68,7 +73,9 @@ export function Gauge({
   state = 'neutral',
   stateLabel,
   className,
+  ...rest
 }: GaugeProps) {
+  const valueDisplay = 'valueDisplay' in rest ? rest.valueDisplay : undefined;
   const percent = percentOf(value, max);
   const icon = state === 'neutral' ? null : TONE_ICON[state];
   // Garde d'exécution du typage : un jugement s'écrit toujours avec la valeur.
@@ -100,7 +107,9 @@ export function Gauge({
           {writeValue ? (
             <span className="ath-gauge__value" aria-hidden="true">
               {icon ? <Icon name={icon} size="sm" /> : null}
-              {valueText}
+              {state !== 'neutral' && valueDisplay === 'state' && stateLabel
+                ? stateLabel
+                : valueText}
             </span>
           ) : null}
         </>

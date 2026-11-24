@@ -390,3 +390,46 @@ describe('StackedBarLegend', () => {
       expect(swatch.getAttribute('aria-hidden')).toBe('true');
   });
 });
+
+describe('Gauge : le jugement sans la valeur écrite (reprise L13b)', () => {
+  it('valueDisplay="state" écrit le pictogramme et le jugement à la place de la valeur, qui reste lue', () => {
+    const { container } = render(
+      <Gauge
+        label="Couverture de traçabilité"
+        showLabel={false}
+        value={87}
+        valueText="87 %"
+        state="at-risk"
+        stateLabel="à risque"
+        valueDisplay="state"
+      />,
+    );
+    const meter = screen.getByRole('meter', { name: 'Couverture de traçabilité' });
+    expect(meter.getAttribute('aria-valuetext')).toBe('87 %, à risque');
+    const written = container.querySelector('.ath-gauge__value');
+    expect(written?.textContent).toBe('à risque');
+    expect(written?.querySelector('svg')).not.toBeNull();
+    expect(container.textContent).not.toContain('87 %');
+  });
+
+  it('par défaut le jugement s’écrit avec la valeur', () => {
+    const { container } = render(
+      <Gauge label="x" value={87} valueText="87 %" state="at-risk" stateLabel="à risque" />,
+    );
+    expect(container.querySelector('.ath-gauge__value')?.textContent).toBe('87 %');
+  });
+
+  it('axe : aucun défaut', async () => {
+    const { container } = render(
+      <Gauge
+        label="Couverture"
+        value={87}
+        valueText="87 %"
+        state="validated"
+        stateLabel="objectif atteint"
+        valueDisplay="state"
+      />,
+    );
+    expect(await violationsOf(container)).toEqual([]);
+  });
+});

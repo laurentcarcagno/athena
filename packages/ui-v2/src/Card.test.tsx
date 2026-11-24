@@ -318,3 +318,79 @@ describe('KpiCard', () => {
     expect(await violationsOf(container)).toEqual([]);
   });
 });
+
+describe('DashboardCard : en-tête et pied (reprise L13b)', () => {
+  it('le lien source peut être en pied de carte, après le contenu, avec le même nom accessible', () => {
+    const { container } = render(
+      <DashboardCard
+        title="Activité récente"
+        source={{ href: '/activite', label: 'Tout le flux d’activité', placement: 'footer' }}
+      >
+        <p>contenu</p>
+      </DashboardCard>,
+    );
+    const link = screen.getByRole('link', { name: 'Tout le flux d’activité Activité récente' });
+    expect(link.closest('.ath-card__footer')).not.toBeNull();
+    expect(container.querySelector('.ath-card__header .ath-card__link')).toBeNull();
+    const body = container.querySelector('.ath-card__body')!;
+    expect(body.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('le sous-titre est lu avec le titre (description du groupe), sur sa propre ligne', () => {
+    render(
+      <DashboardCard
+        title="Ma feuille de temps"
+        subtitle="Semaine du 16 nov. · journée de 7 h 48"
+        source={SRC}
+      />,
+    );
+    const group = screen.getByRole('group', { name: 'Ma feuille de temps' });
+    expect(group.getAttribute('aria-describedby')).toBeTruthy();
+    expect(group.querySelector('.ath-card__subtitle')?.textContent).toBe(
+      'Semaine du 16 nov. · journée de 7 h 48',
+    );
+  });
+
+  it('une action se pose dans l’en-tête, avant le lien source', () => {
+    const { container } = render(
+      <DashboardCard
+        title="Ma feuille de temps"
+        action={<button type="button">Soumettre</button>}
+        source={SRC}
+      />,
+    );
+    const header = container.querySelector('.ath-card__header')!;
+    const action = screen.getByRole('button', { name: 'Soumettre' });
+    expect(action.closest('.ath-card__action')?.parentElement).toBe(header);
+    expect(action.compareDocumentPosition(header.querySelector('.ath-card__link')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('un nombre peut être une pastille, toujours lue avec le titre', () => {
+    render(<DashboardCard title="À approuver" count={3} countStyle="pill" source={SRC} />);
+    const group = screen.getByRole('group', { name: 'À approuver 3' });
+    expect(group.querySelector('.ath-counter--strong')?.textContent).toBe('3');
+    expect(group.querySelector('.ath-card__count')).toBeNull();
+  });
+
+  it('une pastille n’est faite que d’un nombre : une chaîne reste du texte', () => {
+    render(<DashboardCard title="Mes tickets" count="9+" countStyle="pill" source={SRC} />);
+    expect(document.querySelector('.ath-counter')).toBeNull();
+    expect(document.querySelector('.ath-card__count')?.textContent).toBe('9+');
+  });
+
+  it('axe : aucun défaut avec sous-titre, action, pastille et lien en pied', async () => {
+    const { container } = render(
+      <DashboardCard
+        title="À approuver"
+        count={3}
+        countStyle="pill"
+        subtitle="Demandes de la semaine"
+        action={<button type="button">Tout valider</button>}
+        source={{ ...SRC, placement: 'footer' }}
+      />,
+    );
+    expect(await violationsOf(container)).toEqual([]);
+  });
+});
