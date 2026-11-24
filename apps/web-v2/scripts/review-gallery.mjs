@@ -48,8 +48,22 @@ function options(argv) {
       throw new Error(`Option inconnue ou sans valeur : ${argv[i]}`);
     out[key] = argv[i + 1];
   }
-  // `--lot` nomme un dossier sous `captures/` et `--sections` des identifiants de la galerie : rien d'autre n'est accepté.
+  // Chaque option est contrôlée ici, avant tout démarrage de serveur ou écriture de capture : `--lot` nomme un dossier sous
+  // `captures/`, `--sections` des identifiants de la galerie, les autres des valeurs d'une liste fermée ou des entiers.
   if (!/^[A-Za-z0-9_-]+$/.test(out.lot)) throw new Error(`--lot invalide : ${out.lot}`);
+  const lists = {
+    lang: ['fr', 'en'],
+    themes: ['encre', 'encre-contraste'],
+    modes: ['light', 'dark'],
+    densities: ['normal', 'compact'],
+  };
+  for (const [key, allowed] of Object.entries(lists))
+    for (const value of out[key].split(','))
+      if (!allowed.includes(value))
+        throw new Error(`--${key} invalide : ${value} (attendu : ${allowed.join(', ')})`);
+  if (!['non', 'bandes'].includes(out.shots)) throw new Error(`--shots invalide : ${out.shots}`);
+  for (const key of ['width', 'band', 'bands'])
+    if (!/^\d{1,5}$/.test(out[key])) throw new Error(`--${key} invalide : ${out[key]}`);
   for (const id of out.sections.split(',').filter(Boolean))
     if (!/^gal(-[a-z0-9]+)+$/.test(id)) throw new Error(`--sections invalide : ${id}`);
   return out;

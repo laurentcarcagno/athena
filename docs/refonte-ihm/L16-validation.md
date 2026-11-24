@@ -8,7 +8,11 @@ Déjà acquis : l'outil d'audit d'accessibilité (axe) ne signale aucune violati
 
 1. Lancer `pnpm --filter @athena/web-v2 dev`, puis ouvrir `http://localhost:5173/v2/_galerie` (le port est celui que la commande affiche). La galerie n'existe qu'en développement.
 2. En haut de la page, quatre groupes de boutons : Thème (Encre, Encre contraste élevé), Mode (Système, Clair, Sombre), Densité (Normale, Compacte), Langue (Français, English). Le choix s'applique tout de suite, sans recharger.
-3. Pour refaire les captures et l'audit dans les 8 contextes, depuis `apps/web-v2` : `node scripts/review-gallery.mjs --lang fr --shots bandes --bands 1 --sections gal-components-table`. Sans `--shots bandes`, le script ne fait que l'audit. Les images vont dans `captures/L16/`. Options : `--themes`, `--modes`, `--densities`, `--lang`, `--lot`.
+3. Pour refaire les captures et l'audit, depuis `apps/web-v2` (la galerie est lancée par le script lui-même, rien d'autre à démarrer) :
+   - jetons, échelle d'espacements et deux densités, dans les 4 contextes en densité normale : `node scripts/review-gallery.mjs --lang fr --densities normal --shots bandes --bands 1 --sections gal-scale,gal-components-densities` ;
+   - densité compacte en clair, avec le tableau : `node scripts/review-gallery.mjs --lang fr --themes encre --modes light --densities compact --shots bandes --bands 1 --sections gal-components-table`.
+   Sans `--shots bandes`, le script ne fait que l'audit, dans les 8 contextes et les deux langues. Les images vont dans `captures/L16/` (le script n'efface rien : il écrase les fichiers du même nom).
+4. Options : `--lang` (`fr`, `en`), `--themes` (`encre`, `encre-contraste`), `--modes` (`light`, `dark`), `--densities` (`normal`, `compact`), `--shots` (`non`, `bandes`), `--bands` (nombre de bandes de haut de page), `--band` (hauteur d'une bande, 2400 px par défaut), `--width` (largeur de fenêtre, 1440 par défaut), `--sections` (identifiants de sections de la galerie, séparés par des virgules), `--lot` (nom du dossier sous `captures/`). Les captures des autres lots se refont par `pnpm --filter @athena/web-v2 captures` (voir ce lot). Une seule capture ne vient pas de ce script : `editeur-tiroir-encre-light-1440.png`, prise avec une page jetable non versionnée (la liste de suggestions dans un tiroir).
 
 Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, palette de données) :
 - clair : `captures/L16/galerie-encre-light-normal-fr-01.png` ;
@@ -68,30 +72,30 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 - Capture : `captures/L15c/champs-encre-dark-1440.png`.
 
 **9. Ombre des couches flottantes**
-- Question : la modale, les popovers (panneaux de choix), les menus, les listes de choix et de suggestions, la palette de commandes et la barre de masse portent une ombre douce. Garde-t-on l'ombre ou la remplace-t-on par un simple filet ?
-- Retenu : une même ombre, relevée des planches pour la palette et la barre de masse, reprise pour les autres couches flottantes ; aucune ombre ailleurs.
-- Alternative : filet seul, pas d'ombre du tout.
-- Capture : `captures/L16/gal-scale-encre-light-normal-fr.png` (section « Élévations »), `captures/L12b/modale-liste-encre-light-1440.png`.
+- Question : les couches flottantes livrées portent une ombre douce : la modale, la palette de commandes (qui est une modale), les popovers (menus, panneaux, calendrier, liste du sélecteur) et la liste de suggestions de l'éditeur. Le tiroir et les toasts n'en ont pas. Garde-t-on l'ombre ou la remplace-t-on par un simple filet ?
+- Retenu : une même ombre pour toutes les couches flottantes livrées (celle de la palette, relevée des planches). Une seconde, plus courte, est prévue pour la barre de masse du board, qui n'existe pas encore : seul son réglage existe, aucun composant.
+- Alternative : filet seul, pas d'ombre du tout (le tiroir et les toasts sont déjà dans ce cas).
+- Capture : `captures/L16/gal-scale-encre-light-normal-fr.png` (section « Élévations » : les deux ombres, celle de la barre de masse à gauche, celle de la palette à droite), `captures/L12b/modale-liste-encre-light-1440.png`.
+
+**10. Valeurs dérivées à relire**
+- Question : des valeurs n'ont pas de modèle dans les planches et ont été dérivées par règle. Les relisez-vous ? Pour la base : les durées de mouvement (100, 160 et 240 ms), l'anneau de focus, la surface inversée en sombre (toasts, barre de masse), le voile clair derrière les couches, les lignes ajoutée et retirée en clair, les fonds discrets des états en sombre. Pour le contraste élevé : toutes ses couleurs (surfaces, neutres, 11 teintes, noir `#000000` et `#0B0E14`) et les deux corrections de l'encre (ambre du trait « à risque », valeur « à faire »).
+- Retenu : valeurs dérivées, chacune mesurée au contraste exigé.
+- Alternative : faire dessiner ces états par planches avant la phase C.
+- Capture : `captures/L16/galerie-encre-dark-normal-fr-01.png`, `captures/L16/galerie-encre-contraste-light-normal-fr-01.png`, `captures/L16/galerie-encre-contraste-dark-normal-fr-01.png`.
 
 ## Contraste élevé et couleurs forcées
 
-**10. Seuils des éléments graphiques en contraste élevé**
+**11. Seuils des éléments graphiques en contraste élevé**
 - Question : la norme n'a pas de niveau « renforcé » pour les bordures et pictogrammes. Le projet exige 4,5:1 pour les repères et les bordures, 3:1 pour les filets. Ces seuils conviennent-ils ?
 - Retenu : 4,5:1 et 3:1 (choix du projet).
 - Alternative : 3:1 partout, ou 7:1 comme pour le texte.
 - Capture : `captures/L16/galerie-encre-contraste-light-normal-fr-01.png`, `captures/L16/galerie-encre-contraste-dark-normal-fr-01.png`.
 
-**11. Fond de page gris et surface blanche en contraste élevé clair**
+**12. Fond de page gris et surface blanche en contraste élevé clair**
 - Question : en contraste élevé clair, le fond de page reste gris (`#F5F6F8`) et la surface blanche : leur écart n'est que de 1,1:1, c'est la bordure (4,5:1) qui sépare. Est-ce voulu ?
 - Retenu : oui, comme en thème normal.
 - Alternative : fond de page blanc, surfaces séparées par la seule bordure.
 - Capture : `captures/L16/galerie-encre-contraste-light-normal-fr-01.png`.
-
-**12. Couleurs forcées de Windows**
-- Question : le mode de contraste de Windows impose ses propres couleurs. La palette retenue (quatre couleurs système pour les parts de la barre empilée, contours conservés partout) n'a été mesurée que sur l'émulation de Chromium. Pouvez-vous la regarder sur un vrai thème de contraste Windows, clair et sombre ?
-- Retenu : quatre couleurs système pour les parts, contours partout.
-- Alternative : ajouter un motif aux parts dans ce mode.
-- Capture : `captures/L11b/mesures-couleurs-forcees-1440.png`, `captures/L11c/sept-etats-couleurs-forcees-encre-dark.png`.
 
 **13. Voile translucide derrière la modale et le tiroir, en couleurs forcées**
 - Question : dans ce mode, le voile translucide se distingue mal de la page ; c'est la bordure du panneau qui le sépare. Suffit-elle ?
@@ -105,13 +109,21 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 - Alternative : repère plein sur le bord de la ligne.
 - Capture : `captures/L13a/tableau-couleurs-forcees-1440.png`.
 
-**15. Graphique en couleurs forcées sur fond sombre**
+## Essais demandés
+
+**15. Couleurs forcées de Windows**
+- Question : le mode de contraste de Windows impose ses propres couleurs. La palette retenue (quatre couleurs système pour les parts de la barre empilée, contours conservés partout) n'a été mesurée que sur l'émulation de Chromium. Pouvez-vous la regarder sur un vrai thème de contraste Windows, clair et sombre ?
+- Retenu : quatre couleurs système pour les parts, contours partout.
+- Alternative : ajouter un motif aux parts dans ce mode.
+- Capture : `captures/L11b/mesures-couleurs-forcees-1440.png`, `captures/L11c/sept-etats-couleurs-forcees-encre-dark.png`.
+
+**16. Graphique en couleurs forcées sur fond sombre**
 - Question : les lignes et le texte du graphique sont-ils lisibles sur un fond sombre forcé ? Seul le fond clair a été vu.
 - Retenu : motifs actifs d'office dans ce mode.
 - Alternative : à corriger si la vérification échoue.
 - Capture : `captures/L15b/graphique-encre-light-1440-forces.png` (clair seulement).
 
-**16. Essais avec un lecteur d'écran (impossibles ici)**
+**17. Essais avec un lecteur d'écran (impossibles ici)**
 - Question : pouvez-vous essayer NVDA et VoiceOver sur la carte de chiffre clé (« 87 % » lu une seule fois), le toast annulable (`F6` pour l'atteindre), le tableau et l'arbre, les listes, le tiroir et la modale ?
 - Retenu : vérification automatique et dans Chromium ; aucun essai réel.
 - Alternative : aucune, c'est un essai manuel.
@@ -119,7 +131,7 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Densités
 
-**17. Les contrôles ne changent pas de hauteur selon la densité**
+**18. Les contrôles ne changent pas de hauteur selon la densité**
 - Question : en densité compacte, seule la ligne de tableau passe de 40 à 32 px ; les boutons et champs gardent leur hauteur (la planche Fondations ne fait varier que la ligne). C'est un écart au plan, qui prévoyait des contrôles plus bas. Le garde-t-on ?
 - Retenu : contrôles inchangés.
 - Alternative : contrôles plus bas en compact (cibles plus petites au pointeur fin).
@@ -127,31 +139,31 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Mesures et barre empilée
 
-**18. Teinte de la jauge et de l'anneau**
+**19. Teinte de la jauge et de l'anneau**
 - Question : un jugement « à risque » colore la jauge en orange (87 % pour 95 % visé), alors que les planches la montrent en vert. Garde-t-on la teinte du jugement ?
 - Retenu : teinte du jugement, avec libellé.
 - Alternative : vert fixe comme les planches, le jugement portant seulement le libellé.
 - Capture : `captures/L11b/mesures-encre-light-1440.png`.
 
-**19. Pictogrammes de jugement**
+**20. Pictogrammes de jugement**
 - Question : en plus de la teinte et du libellé, chaque jugement porte un pictogramme (validé, en cours, à risque, bloquant, suspect). Ces pictogrammes conviennent-ils ?
 - Retenu : un pictogramme par jugement, pour que la couleur ne soit jamais seule.
 - Alternative : libellé seul.
 - Capture : `captures/L11b/mesures-encre-light-1440.png`, `captures/L16/galerie-encre-light-normal-fr-01.png` (section « États sémantiques »).
 
-**20. Légende et intervalle de la barre empilée**
+**21. Légende et intervalle de la barre empilée**
 - Question : la légende est sous les barres (la planche Main la met en haut à droite) ; les parts sont séparées par un intervalle de la couleur du fond.
 - Retenu : légende dessous.
 - Alternative : en haut à droite de la carte, comme la planche.
 - Capture : `captures/L11b/mesures-encre-light-1440.png`.
 
-**21. Détails sans planche pour le toast et la jauge**
+**22. Détails sans planche pour le toast et la jauge**
 - Question : validez-vous la région des toasts en bas et centrée (480 px), la croix visible seulement pour un toast persistant, le soulignement de l'action au survol, une seule taille d'anneau, la part « à faire » en gris, les trois épaisseurs de jauge neutre ?
 - Retenu : tous ces choix.
 - Alternative : toasts en haut à droite ; croix toujours visible.
 - Capture : `captures/L11b/toast-encre-light-1440.png`, `captures/L11b/mesures-encre-light-1440.png`.
 
-**22. Bandeaux de marquage**
+**23. Bandeaux de marquage**
 - Question : leur position fixe en haut et en bas de la fenêtre est laissée à la coque (L17). La composition (5 niveaux, haut et bas, imprimable) convient-elle ?
 - Retenu : oui.
 - Alternative : bandeau du haut seulement.
@@ -159,19 +171,19 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Navigation et couches
 
-**23. Regroupement des sections longues**
+**24. Regroupement des sections longues**
 - Question : Paramètres du projet (15 sections), Administration (17) et Portefeuille (16) dépassent six entrées. Comment les regrouper ? Les groupes de la galerie sont de démonstration.
 - Retenu : navigation verticale groupée ; groupes à fixer écran par écran.
 - Alternative : fixer les groupes maintenant, d'après `docs/ui-v2/urls.md`.
 - Capture : `captures/L12a/section-nav-encre-light-1440.png`.
 
-**24. Tiroir, fil d'Ariane, barre de vues**
+**25. Tiroir, fil d'Ariane, barre de vues**
 - Question : le tiroir bloque la page derrière lui (le tiroir fixe de la planche Tracker est une composition d'écran) ; le fil d'Ariane ne replie pas ses segments ; la barre de vues se limite aux onglets et à « + Vue ».
 - Retenu : ces trois choix.
 - Alternative : tiroir qui laisse la page utilisable ; repli des segments du fil d'Ariane.
 - Capture : `captures/L12b/tiroir-encre-dark-1440.png`, `captures/L12b/fil-ariane-menu-encre-light-1440.png`, `captures/L12b/barre-de-vues-encre-light-1440.png`.
 
-**25. Avatar sans photo**
+**26. Avatar sans photo**
 - Question : l'avatar affiche des initiales (l'API ne fournit pas de photo). Convient-il avec de vrais noms, composés ou courts ?
 - Retenu : initiales, trois tailles.
 - Alternative : pictogramme générique quand les initiales sont illisibles.
@@ -179,25 +191,25 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Tableau, cartes et états
 
-**26. Tableau du Portefeuille**
+**27. Tableau du Portefeuille**
 - Question : la tendance est-elle en ▼ et ▲ teintés avec « = stable » comme la planche, « Liens » alignée à droite, et le pied du tableau (absent de la planche Portefeuille) est-il voulu ?
 - Retenu : tendance teintée, « Liens » à droite, pied présent.
 - Alternative : tendance en texte neutre ; pas de pied.
 - Capture : `captures/L13a/tableau-encre-light-1440.png`.
 
-**27. Libellés coupés dans le tableau**
+**28. Libellés coupés dans le tableau**
 - Question : quand un libellé est coupé, le texte entier apparaît dans une bulle sous la cellule, au survol et au focus (`Échap` la ferme). Le premier essai utilisait l'info-bulle du navigateur, dont le délai et le style ne se règlent pas. Convient-il ? Une colonne redimensionnée devient aussi fixe en pixels.
 - Retenu : bulle propre à l'interface.
 - Alternative : info-bulle du navigateur, plus simple mais non réglable.
 - Capture : `captures/L13a/tableau-bulle-focus-encre-light-390.png`.
 
-**28. États d'une vue**
+**29. États d'une vue**
 - Question : aucune planche ne montre l'état vide, d'erreur, interdit, hors ligne ou partiel. La mise en forme (centrée en page, alignée à gauche en carte, avis partiel encadré) convient-elle ?
 - Retenu : mise en forme dérivée des cartes.
 - Alternative : avis partiel sur une ligne avec pictogramme devant le texte (renvoyé à L17).
 - Capture : `captures/L13b/etats-encre-light-1440.png`.
 
-**29. Respiration du squelette de chargement**
+**30. Respiration du squelette de chargement**
 - Question : le squelette change lentement de fond (cycle de 1,2 s), sauf si la personne demande moins de mouvement. Cette respiration est vue seulement en image fixe ici. Convient-elle ?
 - Retenu : respiration lente, sans dégradé.
 - Alternative : squelette immobile.
@@ -205,13 +217,13 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Palette de commandes
 
-**30. Ligne choisie et surlignage**
+**31. Ligne choisie et surlignage**
 - Question : la ligne choisie a un surlignage inversé (boîte claire en sombre) et un anneau de focus en plus du fond ; les libellés passent à la ligne au lieu d'être coupés ; l'action « Créer une anomalie… » a son mot surligné (la planche ne le fait pas).
 - Retenu : surlignage inversé, anneau en plus du fond, retour à la ligne.
 - Alternative : surlignage ordinaire en sombre si sa paire tient ; libellés coupés.
 - Capture : `captures/L14a/palette-ouverte-encre-dark-1440.png`, `captures/L14a/palette-ouverte-encre-light-1440.png`.
 
-**31. Champ de saisie et aides au doigt**
+**32. Champ de saisie et aides au doigt**
 - Question : le champ de la palette est souligné par l'anneau de focus (le filet de l'en-tête) ; la légende des touches et l'indice « ↵ » sont cachés sur écran tactile. Convient-il ?
 - Retenu : champ souligné, aides cachées au doigt.
 - Alternative : champ encadré ; aides toujours visibles.
@@ -219,13 +231,13 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Dates et chronomètre
 
-**32. Sélecteur de dates**
+**33. Sélecteur de dates**
 - Question : aucune planche. Validez-vous le champ à segments, le calendrier ouvert sous le champ, les jours non ouvrés barrés et non choisissables, le jour d'un mois voisin masqué, la plage faite de deux sélecteurs ?
 - Retenu : ces choix, dérivés des motifs de champ et de panneau.
 - Alternative : jours voisins visibles en gris et choisissables ; plage dans un seul calendrier.
 - Capture : `captures/L14b/dates-ouvert-encre-light-1440.png`.
 
-**33. Chronomètre en pause**
+**34. Chronomètre en pause**
 - Question : l'état en pause (neutre, point creux, pictogramme de reprise) est dérivé. Convient-il ?
 - Retenu : pilule neutre avec reprise.
 - Alternative : pilule « à risque » pendant la pause.
@@ -233,13 +245,13 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Éditeur Markdown et mini-graphe
 
-**34. Éditeur**
+**35. Éditeur**
 - Question : aucune planche. Validez-vous la liste de suggestions sous la zone de texte plutôt que sous le curseur, et les titres de groupe en capitales ? À savoir : dans un tiroir, la liste était rognée en bas ; elle passe maintenant au-dessus de la zone, mais elle masque alors la barre d'outils de l'éditeur, et sa place n'est pas recalculée quand le tiroir défile (elle l'est à chaque frappe).
 - Retenu : liste sous la zone, au-dessus si la place manque.
 - Alternative : liste suivant le curseur, ou liste affichée par-dessus la page quel que soit le parent.
 - Capture : `captures/L15a/editeur-liste-encre-light-1440.png`, `captures/L16/editeur-tiroir-encre-light-1440.png`.
 
-**35. Mini-graphe de liens**
+**36. Mini-graphe de liens**
 - Question : le sens des flèches suit le sens de lecture (amont vers aval), pas le verbe de la relation. Est-ce le bon choix ?
 - Retenu : amont vers aval.
 - Alternative : flèche portée par le verbe de la relation.
@@ -247,13 +259,13 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Graphique
 
-**36. Palette et mise en page**
+**37. Palette et mise en page**
 - Question : aucune planche de graphique. Dans « Avancement par tracker », Validé est bleu (la planche Main le met en vert, avec piste grise et totaux à droite) ; la barre d'outils (Vue tableau, Exporter en CSV) est sur sa propre rangée sous le titre.
 - Retenu : palette de données à ordre fixe (bleu, orange, vert, ocre), barre d'outils sous le titre.
 - Alternative : états de workflow en teintes de statut, comme la barre empilée ; barre d'outils dans l'en-tête de carte.
 - Capture : `captures/L15b/graphique-encre-dark-1440.png`, `captures/L15b/section-encre-dark.png`.
 
-**37. Grille et axes en contraste élevé**
+**38. Grille et axes en contraste élevé**
 - Question : la grille et les axes sont plus épais en contraste élevé. Est-ce assez, ou trop ?
 - Retenu : filets du thème.
 - Alternative : grille masquée en contraste élevé.
@@ -261,19 +273,19 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 ## Divers
 
-**38. Glisser-déposer**
+**39. Glisser-déposer**
 - Question : le prompt prévoit la bibliothèque dnd-kit. Elle n'est pas adoptée en phase B : aucun composant livré n'en a besoin. Accepte-t-on de la renvoyer au lot du board ?
 - Retenu : renvoi au lot du board, avec sa décision et son contrôle de licence à ce moment.
 - Alternative : l'adopter maintenant (réordonner les colonnes du tableau).
 - Capture : aucune.
 
-**39. Favicon**
+**40. Favicon**
 - Question : `favicon.ico` répond 404 ; le logo existe maintenant. Quel favicon ?
 - Retenu : aucun pour l'instant.
 - Alternative : le logo Athena en SVG.
 - Capture : aucune.
 
-**40. Raccourcis à une touche (L20)**
+**41. Raccourcis à une touche (L20)**
 - Question : 13 raccourcis d'une seule touche doivent pouvoir être désactivés ou remappés (norme d'accessibilité, critère 2.1.4). Le prévoit-on dans les préférences dès L20 ?
 - Retenu : oui, renvoyé à L20.
 - Alternative : désactivation globale seulement.
