@@ -298,7 +298,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Main, Traçabilité.
 - **Skills** : DV.
 
-#### L15c [ ] Reprise des composants avant la revue du système de design
+#### L15c [x] Reprise des composants avant la revue du système de design
 - **Objectif** : solder les remarques non bloquantes « Pour la reprise avant L16 » de PROGRESS.md (revues L11c à L15b), dans `tokens-v2` et `ui-v2`.
 - **Critères** : chaque remarque listée est traitée ou explicitement renvoyée à L16 avec sa raison.
 
