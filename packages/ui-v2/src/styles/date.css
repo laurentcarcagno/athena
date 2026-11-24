@@ -38,6 +38,16 @@
   padding-inline: 0;
 }
 
+/* Chaque segment est une cible au pointeur fin : 24 px au moins (WCAG 2.5.8), mesuré par axe dans Chromium. Les séparateurs n'en sont pas. */
+.ath-datefield__segment:not([data-type='literal']) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--ath-size-target-fine);
+  min-block-size: var(--ath-size-target-fine);
+}
+
 .ath-datefield__segment[data-placeholder] {
   color: var(--ath-datefield-segment-fg-placeholder);
 }

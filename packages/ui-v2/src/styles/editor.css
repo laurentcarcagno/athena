@@ -230,6 +230,12 @@
   z-index: var(--ath-listbox-layer);
 }
 
+/* Posée au-dessus de la zone quand un tiroir, une modale ou la fenêtre la rognerait en bas (`MarkdownEditor`, `listPlacement`). */
+.ath-editor__list[data-placement='top'] {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + var(--ath-editor-list-offset));
+}
+
 .ath-editor__options {
   display: flex;
   flex-direction: column;

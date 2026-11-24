@@ -91,6 +91,12 @@ describe('éditeur', () => {
     expect(focus).toContain('outline-offset: calc(-1 * var(--ath-focus-width))');
   });
 
+  it('la liste de suggestions passe au-dessus de la zone par `data-placement="top"`, avec le même décalage en jeton', () => {
+    const top = rule(editor, ".ath-editor__list[data-placement='top']");
+    expect(top).toContain('inset-block-start: auto');
+    expect(top).toContain('inset-block-end: calc(100% + var(--ath-editor-list-offset))');
+  });
+
   it('une zone masquée par `hidden` ne reprend pas un `display` qui annulerait l’attribut', () => {
     expect(rule(editor, '.ath-editor__input[hidden]')).toContain('display: none');
   });

@@ -255,3 +255,30 @@ export function completionEdit(trigger: Trigger, insertion: string): TextEdit {
   const caret = trigger.from + insert.length;
   return { from: trigger.from, to: trigger.to, insert, selectStart: caret, selectEnd: caret };
 }
+
+/** Mesures (en pixels, dans la fenêtre) qui décident de la place de la liste de suggestions. */
+export interface ListRoom {
+  /** Hauteur de la liste. */
+  listHeight: number;
+  /** Haut de la liste, posée sous la zone. */
+  listTop: number;
+  /** Haut et bas de la zone de texte. */
+  fieldTop: number;
+  fieldBottom: number;
+  /** Limites de ce qui rogne la liste : le parent qui défile le plus proche, borné par la fenêtre. */
+  boundTop: number;
+  boundBottom: number;
+}
+
+/**
+ * La liste est posée sous la zone ; elle passe au-dessus quand le parent qui défile (un tiroir, une modale) ou la fenêtre la
+ * rognerait en bas et qu'il y a plus de place en haut. Sans place des deux côtés, celle qui en a le plus.
+ */
+export function listPlacement(room: ListRoom): 'bottom' | 'top' {
+  const gap = Math.max(room.listTop - room.fieldBottom, 0);
+  const below = room.boundBottom - room.listTop;
+  const above = room.fieldTop - gap - room.boundTop;
+  if (below >= room.listHeight) return 'bottom';
+  if (above >= room.listHeight) return 'top';
+  return above > below ? 'top' : 'bottom';
+}

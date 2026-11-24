@@ -21,6 +21,7 @@ import {
   filterMentionables,
   filterTickets,
   formatEdit,
+  listPlacement,
   type FormatCommand,
   type TextEdit,
   type TriggerKind,
@@ -188,6 +189,8 @@ export function MarkdownEditor({
 }: MarkdownEditorProps) {
   const listId = useId();
   const input = useRef<HTMLTextAreaElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const [text, setText] = useText(value, defaultValue, onChange);
   const [caret, setCaret] = useState(-1);
   const [focused, setFocused] = useState(false);
@@ -240,6 +243,36 @@ export function MarkdownEditor({
   const activeId = open && options.length > 0 ? `${listId}-${options[current]?.id}` : undefined;
 
   useLayoutEffect(() => setActive(0), [trigger?.kind, trigger?.query, trigger?.from]);
+
+  // La liste passe au-dessus de la zone quand un parent qui défile (tiroir, modale) ou la fenêtre la rognerait en bas.
+  useLayoutEffect(() => {
+    const box = body.current;
+    const panel = list.current;
+    if (!box || !panel) return;
+    panel.removeAttribute('data-placement');
+    const field = box.getBoundingClientRect();
+    const own = panel.getBoundingClientRect();
+    let bound = { top: 0, bottom: window.innerHeight };
+    // La page elle-même (`body`) défile dans la fenêtre, dont la hauteur borne déjà.
+    for (
+      let parent = box.parentElement;
+      parent && parent !== document.body;
+      parent = parent.parentElement
+    ) {
+      if (getComputedStyle(parent).overflowY === 'visible') continue;
+      const rect = parent.getBoundingClientRect();
+      bound = { top: Math.max(bound.top, rect.top), bottom: Math.min(bound.bottom, rect.bottom) };
+    }
+    const place = listPlacement({
+      listHeight: own.height,
+      listTop: own.top,
+      fieldTop: field.top,
+      fieldBottom: field.bottom,
+      boundTop: bound.top,
+      boundBottom: bound.bottom,
+    });
+    if (place === 'top') panel.setAttribute('data-placement', 'top');
+  }, [open, options.length, text]);
 
   // Une sélection demandée par une mise en forme ou une complétion s'applique une fois le nouveau texte dans la zone.
   useLayoutEffect(() => {
@@ -372,7 +405,7 @@ export function MarkdownEditor({
               {messages.preview}
             </ToggleButton>
           </Toolbar>
-          <div className="ath-editor__body">
+          <div ref={body} className="ath-editor__body">
             <AriaTextArea
               ref={input}
               className="ath-editor__input"
@@ -416,7 +449,7 @@ export function MarkdownEditor({
               </div>
             ) : null}
             {open ? (
-              <div className="ath-editor__list">
+              <div ref={list} className="ath-editor__list">
                 {options.length > 0 ? (
                   <ul
                     role="listbox"

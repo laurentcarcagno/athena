@@ -6,6 +6,7 @@ import {
   filterMentionables,
   filterTickets,
   formatEdit,
+  listPlacement,
   type FormatCommand,
 } from './editor-model';
 
@@ -185,5 +186,32 @@ describe('complétion', () => {
     expect(applyEdit(text, edit)).toBe('merci @chloe.r  et voilà');
     expect(edit.selectStart).toBe(edit.selectEnd);
     expect(edit.selectStart).toBe(6 + '@chloe.r '.length);
+  });
+});
+
+describe('listPlacement', () => {
+  const room = {
+    listHeight: 200,
+    listTop: 504,
+    fieldTop: 300,
+    fieldBottom: 500,
+    boundTop: 0,
+    boundBottom: 900,
+  };
+  it('sous la zone quand elle tient', () => {
+    expect(listPlacement(room)).toBe('bottom');
+  });
+  it('au-dessus quand le parent qui défile la rognerait en bas et que la place y est', () => {
+    expect(listPlacement({ ...room, boundBottom: 600 })).toBe('top');
+  });
+  it('sous la zone quand elle ne tient ni dessous ni dessus mais que le dessous a plus de place', () => {
+    expect(listPlacement({ ...room, fieldTop: 100, boundTop: 0, boundBottom: 650 })).toBe('bottom');
+  });
+  it('au-dessus quand elle ne tient ni dessous ni dessus mais que le dessus a plus de place', () => {
+    expect(listPlacement({ ...room, fieldTop: 190, boundBottom: 560 })).toBe('top');
+  });
+  it('limite exacte : elle tient dessous', () => {
+    expect(listPlacement({ ...room, boundBottom: 704 })).toBe('bottom');
+    expect(listPlacement({ ...room, boundBottom: 703 })).toBe('top');
   });
 });

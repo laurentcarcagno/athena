@@ -405,6 +405,49 @@ describe('MarkdownEditor : suggestions', () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it('dans un parent qui défile, la liste passe au-dessus de la zone quand le bas la rognerait, et revient dessous quand la place y est', async () => {
+    const user = userEvent.setup();
+    // jsdom ne fait aucune mise en page : les rectangles sont posés ici (zone de 300 à 500, liste de 200 de haut sous elle).
+    let scrollerBottom = 600;
+    const rects = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const box = (top: number, bottom: number) =>
+        ({
+          top,
+          bottom,
+          height: bottom - top,
+          left: 0,
+          right: 0,
+          width: 0,
+          x: 0,
+          y: top,
+        }) as DOMRect;
+      if (this.classList.contains('ath-editor__body')) return box(300, 500);
+      if (this.classList.contains('ath-editor__list')) return box(504, 704);
+      if (this.getAttribute('data-scroller') !== null) return box(0, scrollerBottom);
+      // Les autres parents (jsdom ne sait pas qu'ils ne défilent pas) ne rognent rien.
+      return box(0, 2000);
+    });
+    try {
+      render(
+        <div data-scroller="" style={{ overflowY: 'auto' }}>
+          <Harness />
+        </div>,
+      );
+      await user.click(area());
+      await user.keyboard('@ch');
+      const list = () => document.querySelector('.ath-editor__list') as HTMLElement;
+      expect(list().getAttribute('data-placement')).toBe('top');
+      // Plus de place sous la zone : la liste y reste, sans attribut.
+      scrollerBottom = 900;
+      await user.keyboard('l');
+      expect(list().getAttribute('data-placement')).toBeNull();
+    } finally {
+      rects.mockRestore();
+    }
+  });
+
   it('la liste se ferme quand la zone perd le focus', async () => {
     const user = userEvent.setup();
     render(
