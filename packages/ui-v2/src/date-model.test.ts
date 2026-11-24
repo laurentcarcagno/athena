@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_WORKING_WEEKDAYS,
   createIsWorkingDay,
+  dateErrorMessage,
+  firstDayOf,
   isoWeekday,
   parseIso,
   toIso,
@@ -98,5 +100,27 @@ describe('createIsWorkingDay', () => {
   it('une date chômée un jour non travaillé reste non ouvrée', () => {
     const working = createIsWorkingDay({ nonWorkingDates: ['2026-11-28'] });
     expect(working(day('2026-11-28'))).toBe(false);
+  });
+});
+
+describe('dateErrorMessage', () => {
+  const messages = { unavailable: 'Jour non ouvré', beforeMin: 'Trop tôt', afterMax: 'Trop tard' };
+  it('une borne, un jour refusé, ou le texte de React Aria pour toute autre erreur', () => {
+    expect(dateErrorMessage({ rangeUnderflow: true }, ['x'], messages)).toBe('Trop tôt');
+    expect(dateErrorMessage({ rangeOverflow: true }, ['x'], messages)).toBe('Trop tard');
+    expect(dateErrorMessage({ badInput: true }, ['x'], messages)).toBe('Jour non ouvré');
+    // Une erreur qui n'est ni une borne ni un jour refusé ne se fait pas passer pour un jour non ouvré.
+    expect(dateErrorMessage({}, ['Value is required.', 'Autre'], messages)).toBe(
+      'Value is required. Autre',
+    );
+  });
+});
+
+describe('firstDayOf', () => {
+  it('traduit le jour ISO en nom de React Aria, et laisse la langue décider sans réglage', () => {
+    expect(firstDayOf({ firstDayOfWeek: 1 })).toBe('mon');
+    expect(firstDayOf({ firstDayOfWeek: 7 })).toBe('sun');
+    expect(firstDayOf({})).toBeUndefined();
+    expect(firstDayOf(undefined)).toBeUndefined();
   });
 });

@@ -19,7 +19,14 @@ import {
 } from 'react-aria-components';
 import { getLocalTimeZone, isToday, type DateValue } from '@internationalized/date';
 import { cx } from './cx';
-import { createIsWorkingDay, parseIso, toIso, type WorkingCalendar } from './date-model';
+import {
+  createIsWorkingDay,
+  dateErrorMessage,
+  firstDayOf,
+  parseIso,
+  toIso,
+  type WorkingCalendar,
+} from './date-model';
 import { keepOpenForTrigger, useDismissOnOutsidePress, useTriggerToggle } from './dismiss';
 import { FieldChrome, invalidOf, type FieldTextProps } from './FieldChrome';
 import { Icon } from './icons/Icon';
@@ -146,11 +153,7 @@ export function DatePicker({
         {...(hint ? { hint } : {})}
         {...(errorMessage ? { errorMessage } : {})}
         errorContent={(validation) =>
-          validation.validationDetails.rangeUnderflow
-            ? messages.beforeMin
-            : validation.validationDetails.rangeOverflow
-              ? messages.afterMax
-              : messages.unavailable
+          dateErrorMessage(validation.validationDetails, validation.validationErrors, messages)
         }
       >
         <Group ref={groupRef} className="ath-input ath-datefield">
@@ -174,7 +177,12 @@ export function DatePicker({
         {...keepOpenForTrigger(groupRef)}
       >
         <Dialog className="ath-popover__panel">
-          <Calendar className="ath-calendar">
+          <Calendar
+            className="ath-calendar"
+            {...(firstDayOf(workingCalendar)
+              ? { firstDayOfWeek: firstDayOf(workingCalendar)! }
+              : {})}
+          >
             <div className="ath-calendar__header">
               <AriaButton
                 slot="previous"
@@ -187,7 +195,7 @@ export function DatePicker({
                 <Icon name="chevron-right" />
               </AriaButton>
             </div>
-            <CalendarGrid className="ath-calendar__grid">
+            <CalendarGrid className="ath-calendar__grid" weekdayStyle="short">
               <CalendarGridHeader>
                 {(day) => (
                   <CalendarHeaderCell className="ath-calendar__weekday">{day}</CalendarHeaderCell>

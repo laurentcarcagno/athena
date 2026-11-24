@@ -23,6 +23,17 @@ export interface WorkingCalendar {
   workingWeekdays?: readonly IsoWeekday[];
   /** Dates chômées (`AAAA-MM-JJ`) : jours fériés, fermetures, absences déduites. */
   nonWorkingDates?: readonly string[];
+  /** Premier jour de la semaine au calendrier. Sans lui, celui de la langue (React Aria). */
+  firstDayOfWeek?: IsoWeekday;
+}
+
+/** Noms que React Aria donne au premier jour de la semaine, par jour ISO (1 lundi, 7 dimanche). */
+const WEEKDAY_NAMES = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+export type AriaWeekday = (typeof WEEKDAY_NAMES)[number];
+
+/** Le premier jour de la semaine du calendrier ouvré, dans la forme de React Aria ; `undefined` : celui de la langue. */
+export function firstDayOf(calendar?: WorkingCalendar): AriaWeekday | undefined {
+  return calendar?.firstDayOfWeek ? WEEKDAY_NAMES[calendar.firstDayOfWeek - 1] : undefined;
 }
 
 export const DEFAULT_WORKING_WEEKDAYS: readonly IsoWeekday[] = [1, 2, 3, 4, 5];
@@ -62,4 +73,27 @@ export function createIsWorkingDay(calendar?: WorkingCalendar): (date: DateValue
   const weekdays = new Set<number>(calendar.workingWeekdays ?? DEFAULT_WORKING_WEEKDAYS);
   const off = new Set((calendar.nonWorkingDates ?? []).filter((d) => parseIso(d) !== null));
   return (date) => weekdays.has(isoWeekday(date)) && !off.has(toIso(date) ?? '');
+}
+
+/** Messages de validation du sélecteur, dans la langue du champ. */
+export interface DateErrorMessages {
+  unavailable: string;
+  beforeMin: string;
+  afterMax: string;
+}
+
+/**
+ * Message d'erreur d'une date invalide, d'après le détail de validation de React Aria : une borne dépassée a son message, une date
+ * refusée par le calendrier ouvré (`badInput`, que React Aria pose pour `isDateUnavailable`) a le sien. Toute autre erreur (champ
+ * requis…) garde le texte de React Aria plutôt que de se faire passer pour un jour non ouvré.
+ */
+export function dateErrorMessage(
+  details: { rangeUnderflow?: boolean; rangeOverflow?: boolean; badInput?: boolean },
+  errors: readonly string[],
+  messages: DateErrorMessages,
+): string {
+  if (details.rangeUnderflow) return messages.beforeMin;
+  if (details.rangeOverflow) return messages.afterMax;
+  if (details.badInput) return messages.unavailable;
+  return errors.join(' ');
 }

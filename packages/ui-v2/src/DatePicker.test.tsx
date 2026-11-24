@@ -27,6 +27,8 @@ function setup(props: Partial<DatePickerProps> = {}) {
 }
 
 const opener = () => screen.getByRole('button', { name: /calendrier/i });
+const heads = () =>
+  [...document.querySelectorAll('.ath-calendar__weekday')].map((h) => h.textContent ?? '');
 const dayCell = (name: RegExp) => screen.getByRole('button', { name });
 /** `25 novembre 2026` : le nom d'une case commence par le jour de la semaine ; le numéro est précédé d’une espace pour ne pas confondre 9 et 19. */
 const nov = (day: number) => new RegExp(` ${day} novembre 2026`);
@@ -294,6 +296,28 @@ describe('DatePicker : jours ouvrés', () => {
     const group = screen.getByRole('group', { name: /Début/ });
     await waitFor(() => expect(group.getAttribute('data-invalid')).toBe('true'));
     expect(screen.getByText(MESSAGES.unavailable)).toBeTruthy();
+  });
+
+  it('les en-têtes de jours sont abrégés sans ambiguïté (mardi et mercredi distincts), dans l’ordre de la langue', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(opener());
+    await screen.findByRole('dialog');
+    const names = heads();
+    expect(new Set(names).size).toBe(7);
+    expect(names[0]).toMatch(/^lun/i);
+    expect(names[1]).toMatch(/^mar/i);
+    expect(names[2]).toMatch(/^mer/i);
+  });
+
+  it('le premier jour de la semaine du calendrier ouvré passe avant celui de la langue', async () => {
+    const user = userEvent.setup();
+    setup({ workingCalendar: { firstDayOfWeek: 7 } });
+    await user.click(opener());
+    await screen.findByRole('dialog');
+    const names = heads();
+    expect(names[0]).toMatch(/^dim/i);
+    expect(names[1]).toMatch(/^lun/i);
   });
 
   it('les jours travaillés sont ceux de l’organisation (semaine du dimanche au jeudi)', async () => {

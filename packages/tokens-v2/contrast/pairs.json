@@ -195,6 +195,7 @@
     { "kind": "text", "fg": "calendar.cell-fg-selected", "on": ["calendar.cell-bg-selected"] },
     { "kind": "text", "fg": "calendar.cell-fg-unavailable", "on": ["popover.bg"] },
     { "kind": "text", "fg": "datefield.segment-fg-focus", "on": ["datefield.segment-bg-focus"] },
+    { "kind": "ui", "fg": "datefield.segment-bg-focus", "on": ["field.bg"] },
     {
       "kind": "text",
       "fg": "datefield.segment-fg-placeholder",
