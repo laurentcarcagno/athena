@@ -314,7 +314,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 
 ### Phase C : coque (R3)
 
-#### L17 [ ] Coque et rail
+#### L17 [x] Coque et rail
 - **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Livrables** :
   - mise en page (rail, barre, zone, emplacement du tiroir, bandeaux de marquage haut et bas) ;
