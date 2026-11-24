@@ -347,8 +347,8 @@ export function timingTable(model) {
 export function emitTiming(model) {
   const timing = timingTable(model);
   const js = `// Généré par scripts/build.mjs depuis tokens/ (motion.delay.* et ses alias) : ne pas modifier.
-/** Temps de lecture en millisecondes, par chemin de jeton. Identiques dans tous les thèmes, modes et densités. */
-export const TIMING = ${JSON.stringify(timing)};
+/** Temps de lecture en millisecondes, par chemin de jeton. Identiques dans tous les thèmes, modes et densités. Table gelée. */
+export const TIMING = Object.freeze(${JSON.stringify(timing)});
 `;
   const dts = `// Généré par scripts/build.mjs depuis tokens/ (motion.delay.* et ses alias) : ne pas modifier.
 export type TimingName =

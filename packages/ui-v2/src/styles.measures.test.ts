@@ -149,6 +149,20 @@ describe('couleurs forcées des mesures', () => {
 describe('rangs de la barre empilée en couleurs forcées', () => {
   const forced = block(gauge, '@media (forced-colors: active)');
 
+  it('l’intervalle entre les parts subsiste : la barre ne reçoit ni fond ni autre intervalle, et il mesure plus de 0 dans chaque contexte', () => {
+    // Les parts ne se distinguent de leurs voisines que par leur couleur du système et cet intervalle, où l'on voit la page (Canvas).
+    expect(rule(gauge, '.ath-stack__bar')).not.toMatch(/background/);
+    expect(rule(gauge, '.ath-stack__bar')).toContain('gap: var(--ath-progress-segment-gap)');
+    expect(forced).not.toMatch(/\.ath-stack__bar[^{]*\{/);
+    expect(forced).not.toMatch(/(?:^|[\s;{])gap\s*:/);
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const)
+        for (const density of ['normal', 'compact'] as const) {
+          const gap = resolved[theme][mode][density]['--ath-progress-segment-gap'];
+          expect(parseFloat(gap), `${theme} ${mode} ${density}`).toBeGreaterThan(0);
+        }
+  });
+
   it('la feuille écrit autant de rangs que `FORCED_SLOTS`, ni plus ni moins', () => {
     const slots = new Set(
       [...forced.matchAll(/\.ath-stack__part\[data-slot='(\d+)'\]/g)].map((m) => Number(m[1])),

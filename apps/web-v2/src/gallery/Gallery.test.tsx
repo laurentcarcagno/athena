@@ -12,6 +12,9 @@ import { STORAGE_KEY } from '../preferences/storage';
 import Gallery from './Gallery';
 import { GALLERY_MESSAGES } from './messages';
 
+/** Le texte tel que Testing Library le compare : toute espace, insécable comprise, devient une espace ordinaire. */
+const plain = (text: string): string => text.replace(/\s+/g, ' ');
+
 const root = document.documentElement;
 const anonymous = () =>
   vi.stubGlobal(
@@ -183,10 +186,10 @@ describe('galerie des jetons', () => {
     const section = screen.getByRole('region', { name: g.sections.toasts });
     await user.click(within(section).getByRole('button', { name: m.trigger }));
     const region = screen.getByRole('region', { name: m.region });
-    expect(within(region).getByText(m.message)).toBeTruthy();
+    expect(within(region).getByText(plain(m.message))).toBeTruthy();
     expect(within(region).queryByRole('button', { name: m.close })).toBeNull();
     await user.click(within(region).getByRole('button', { name: m.action }));
-    await waitFor(() => expect(screen.queryByText(m.message)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(plain(m.message))).toBeNull());
     expect(await screen.findByText(m.undone)).toBeTruthy();
   });
 
@@ -820,7 +823,9 @@ describe('galerie des jetons', () => {
     // Les actions toujours affichées passent avant la vue : la première ligne est « Passer … à Validée ».
     await user.keyboard('{Enter}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(within(section).getByText(c.picked(c.items.transition), { exact: false })).toBeTruthy();
+    expect(
+      within(section).getByText(plain(c.picked(c.items.transition)), { exact: false }),
+    ).toBeTruthy();
   });
 
   it('dates : le calendrier ouvré barre les jours non ouvrés, la borne suit le début, la troisième date est dans l’autre langue', async () => {

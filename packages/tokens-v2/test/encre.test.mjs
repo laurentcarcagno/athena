@@ -328,6 +328,18 @@ describe('module timing des sources réelles', () => {
     }
   });
 
+  it('est une table gelée : un appelant ne peut pas raccourcir un délai', () => {
+    const js = emitTiming(model).js;
+    expect(js).toContain('Object.freeze(');
+    const frozen = new Function(`${js.replace('export const', 'const')}; return TIMING;`)();
+    expect(Object.isFrozen(frozen)).toBe(true);
+    expect(() => {
+      'use strict';
+      frozen['toast.timeout'] = 0;
+    }).toThrow(TypeError);
+    expect(frozen['toast.timeout']).toBe(6000);
+  });
+
   it('est exporté par le paquet sous `./timing`', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.exports['./timing']).toEqual({

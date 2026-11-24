@@ -192,15 +192,15 @@ export const fr = {
         'Toute la ligne est cliquable. Un interrupteur applique le réglage tout de suite, une case attend la validation.',
       tooltip: 'Elle s’ouvre au survol et au focus clavier, Échap la ferme.',
       pills:
-        'Le libellé est toujours écrit : la teinte seule ne dit rien, et deux statuts peuvent partager une teinte. « À risque » est un état, pas une teinte de statut.',
+        'Le libellé est toujours écrit : la teinte seule ne dit rien, et deux statuts peuvent partager une teinte. « À risque » est un état, pas une teinte de statut.',
       counters:
         'Les nombres sont en chiffres tabulaires, les clés en police à chasse fixe. L’avatar porte le nom de la personne ; avec son nom écrit à côté, il est décoratif.',
       chips:
-        'Le libellé modifie le filtre, la croix le retire : deux boutons, deux noms. « + Filtre » ouvre le choix du champ. Essayez de retirer un filtre.',
+        'Le libellé modifie le filtre, la croix le retire : deux boutons, deux noms. « + Filtre » ouvre le choix du champ. Essayez de retirer un filtre.',
       measures:
         'La valeur est toujours écrite : la teinte ne la remplace pas. Un jugement s’ajoute en pictogramme et en texte lu à voix haute. La légende nomme les parts de la barre.',
       toasts:
-        'Le message est annoncé à son apparition. L’action reste atteignable au clavier et le délai s’arrête au survol et au focus. Essayez « Annuler ».',
+        'Le message est annoncé à son apparition. L’action reste atteignable au clavier et le délai s’arrête au survol et au focus. Essayez « Annuler ».',
       menus:
         'Le menu s’ouvre au clic, à Entrée, à Espace et à la flèche du bas ; Échap le ferme et rend le focus au bouton. Une entrée qui supprime est en rouge et garde son libellé. Le popover accueille un contenu libre, il se ferme de même.',
       tabs: 'Les flèches passent d’un onglet à l’autre, Tab rejoint le panneau. Le trait souligne l’onglet actif et le nombre suit le libellé. Un onglet de plugin vient toujours après les autres, avec sa mention.',
@@ -211,7 +211,7 @@ export const fr = {
       breadcrumbs:
         'Les parents sont des liens, le dernier segment est la page courante. Un chevron, ou le libellé de la page courante, ouvre les pages voisines. Les segments passent à la ligne au lieu d’être tronqués.',
       viewBar:
-        'Une vue par onglet, « + Vue » au bout de la rangée. Une vue qui change d’adresse reste un lien, une vue de plugin vient après les autres.',
+        'Une vue par onglet, « + Vue » au bout de la rangée. Une vue qui change d’adresse reste un lien, une vue de plugin vient après les autres.',
       modal:
         'Le focus entre dans la modale et y reste. Échap, le bouton Fermer ou un appui sur le voile la ferment, et le focus revient au bouton. Une confirmation attend une réponse : le voile ne la ferme pas.',
       drawer:
@@ -223,17 +223,17 @@ export const fr = {
       viewStates:
         'Chaque état a un pictogramme de forme propre et un texte : la couleur ne le porte jamais seule. Le vide propose l’action qui le remplit, l’interdit nomme qui peut agir, l’avis partiel recharge ce qui manque. Changez l’état de la carte avec les boutons radio.',
       command:
-        'Le champ prend le focus à l’ouverture. Les flèches parcourent les résultats, Entrée ouvre la ligne ou lance l’action, Ctrl Entrée ouvre dans le tiroir, un « > » en tête ne garde que les actions, Échap ferme et rend le focus. Les mots cherchés sont surlignés.',
+        'Le champ prend le focus à l’ouverture. Les flèches parcourent les résultats, Entrée ouvre la ligne ou lance l’action, Ctrl Entrée ouvre dans le tiroir, un « > » en tête ne garde que les actions, Échap ferme et rend le focus. Les mots cherchés sont surlignés.',
       dates:
         'On saisit la date au clavier, segment par segment, ou on la choisit dans le calendrier. Les flèches parcourent les jours, Page haut et Page bas les mois (avec Maj, les années), Échap ferme. Les jours non ouvrés du calendrier de l’organisation sont barrés et ne se choisissent pas ; une date non ouvrée saisie au clavier est signalée tout de suite. La troisième date montre le champ dans l’autre langue.',
       timer:
         'Un appui sur la pilule met le chronomètre en pause ou le reprend. En cours elle est verte, avec un point plein et le pictogramme de pause ; en pause elle est neutre, avec un point creux et le pictogramme de reprise. La durée s’affiche chaque seconde sans être annoncée : le lecteur d’écran la lit quand on place le focus sur la pilule.',
       editor:
-        'Une zone de texte native : le texte reste du Markdown en clair. La barre d’outils met la sélection en gras, en italique, en code, en lien, en liste ou en citation (Ctrl B et Ctrl I dans la zone). Tapez @ pour mentionner une personne, ou le début d’une clé (SAT1-) pour citer un ticket : les flèches parcourent, Entrée ou Tab choisissent, Échap ferme la liste sans fermer ce qui contient le champ. « Aperçu » montre le texte mis en forme ; à droite, le même texte tel que la fiche le montre.',
+        'Une zone de texte native : le texte reste du Markdown en clair. La barre d’outils met la sélection en gras, en italique, en code, en lien, en liste ou en citation (Ctrl B et Ctrl I dans la zone). Tapez @ pour mentionner une personne, ou le début d’une clé (SAT1-) pour citer un ticket : les flèches parcourent, Entrée ou Tab choisissent, Échap ferme la liste sans fermer ce qui contient le champ. « Aperçu » montre le texte mis en forme ; à droite, le même texte tel que la fiche le montre.',
       graph:
-        'Le ticket affiché est au centre, ce qui le précède à gauche, ce qui le suit à droite. Chaque nœud écrit sa relation et mène à la fiche du ticket. Un lien suspect a un trait interrompu, un cadre en pointillés et la pastille « Suspect ». Rétrécissez la fenêtre : quand trois nœuds ne tiennent plus côte à côte, les groupes passent l’un sous l’autre et les traits disparaissent, le texte porte seul le sens. Au-delà de trois nœuds par côté, un nœud résume les autres.',
+        'Le ticket affiché est au centre, ce qui le précède à gauche, ce qui le suit à droite. Chaque nœud écrit sa relation et mène à la fiche du ticket. Un lien suspect a un trait interrompu, un cadre en pointillés et la pastille « Suspect ». Rétrécissez la fenêtre : quand trois nœuds ne tiennent plus côte à côte, les groupes passent l’un sous l’autre et les traits disparaissent, le texte porte seul le sens. Au-delà de trois nœuds par côté, un nœud résume les autres.',
       chart:
-        'Le graphique est tracé par Apache ECharts, chargé au premier affichage, en SVG et d’après les jetons : changez de thème, de mode ou de densité, il se redessine. La couleur ne porte jamais seule le sens : la légende nomme les séries, l’infobulle liste les valeurs, et « Vue tableau » donne les mêmes valeurs en texte, avec des liens au clavier. « Exporter en CSV » écrit le même tableau, avec le marquage de l’instance en première et dernière ligne. Un clic sur une barre ou un point ouvre l’objet d’origine (Ctrl ou Cmd : un autre onglet). Les motifs ajoutent une trame (barres) ou une forme de point (courbes, aires) ; ils sont actifs d’office en contraste élevé et en couleurs forcées. Les derniers exemples montrent le chargement, le vide, et une courbe dont des points manquent : rien n’est tracé sans valeur.',
+        'Le graphique est tracé par Apache ECharts, chargé au premier affichage, en SVG et d’après les jetons : changez de thème, de mode ou de densité, il se redessine. La couleur ne porte jamais seule le sens : la légende nomme les séries, l’infobulle liste les valeurs, et « Vue tableau » donne les mêmes valeurs en texte, avec des liens au clavier. « Exporter en CSV » écrit le même tableau, avec le marquage de l’instance en première et dernière ligne. Un clic sur une barre ou un point ouvre l’objet d’origine (Ctrl ou Cmd : un autre onglet). Les motifs ajoutent une trame (barres) ou une forme de point (courbes, aires) ; ils sont actifs d’office en contraste élevé et en couleurs forcées. Les derniers exemples montrent le chargement, le vide, et une courbe dont des points manquent : rien n’est tracé sans valeur.',
       densities:
         'Les contrôles gardent la même hauteur dans les deux densités : seule la ligne de tableau change.',
     },
@@ -393,8 +393,8 @@ export const fr = {
     toast: {
       region: 'Notifications',
       close: 'Fermer',
-      trigger: 'Passer 3 tickets à « Validé »',
-      message: '3 tickets passés à « Validé »',
+      trigger: 'Passer 3 tickets à « Validé »',
+      message: '3 tickets passés à « Validé »',
       action: 'Annuler',
       undone: 'Changement annulé',
       persistentTrigger: 'Afficher un message qui reste',
@@ -742,8 +742,8 @@ export const fr = {
         test: 'Reset watchdog à froid',
         anomaly: 'Watchdog non réarmé en mode survie',
         failed: 'Échec',
-        createAnomaly: 'Créer une anomalie dans SAT1 liée à « watchdog »',
-        transition: 'Passer SAT1-REQ-0042 à « Validée »',
+        createAnomaly: 'Créer une anomalie dans SAT1 liée à « watchdog »',
+        transition: 'Passer SAT1-REQ-0042 à « Validée »',
         impact: 'Analyser l’impact d’une modification de SAT1-REQ-0042',
         matrix: 'Matrice Exigences × Cas de test',
         matrixMeta: 'SAT1 · Traçabilité',
@@ -757,7 +757,7 @@ export const fr = {
         listLabel: 'Résultats',
         commandsMode: 'Commandes seules',
         empty: (query: string) =>
-          `Aucun résultat pour « ${query} ». Essayez une clé de ticket ou retirez un mot.`,
+          `Aucun résultat pour « ${query} ». Essayez une clé de ticket ou retirez un mot.`,
         results: (count: number) => (count === 1 ? '1 résultat' : `${count} résultats`),
         open: 'Ouvrir',
         run: 'Exécuter',
@@ -844,7 +844,7 @@ export const fr = {
         mentionList: 'Personnes à mentionner',
         ticketList: 'Tickets à citer',
         noMention: (query: string) =>
-          `Aucune personne ne correspond à « ${query} ». Essayez le début d’un nom.`,
+          `Aucune personne ne correspond à « ${query} ». Essayez le début d’un nom.`,
         suggestions: (count: number, kind: 'mention' | 'ticket') =>
           kind === 'mention'
             ? count === 1
