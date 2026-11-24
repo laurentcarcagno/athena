@@ -146,6 +146,7 @@
 }
 
 .ath-table__cell {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--ath-gap-sm);
@@ -159,6 +160,31 @@
 .ath-table__cell:focus-visible {
   outline: var(--ath-focus-width) solid var(--ath-focus-color);
   outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+/*
+ * Texte entier d'une cellule coupée : une bulle dans la cellule, sur sa ligne, qui la recouvre depuis son bord de début (le pointeur
+ * peut s'y poser sans la fermer, `Échap` la ferme). Mêmes jetons que l'info-bulle ; le texte de la cellule le dit déjà aux
+ * lecteurs d'écran, la bulle est masquée pour eux.
+ */
+.ath-table__tip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: var(--ath-tooltip-layer);
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-inline: var(--ath-tooltip-padding-x);
+  background: var(--ath-tooltip-bg);
+  color: var(--ath-tooltip-fg);
+  font-family: var(--ath-tooltip-text-family);
+  font-size: var(--ath-tooltip-text-size);
+  font-weight: var(--ath-tooltip-text-weight);
+  letter-spacing: var(--ath-tooltip-text-letter-spacing);
+  line-height: var(--ath-tooltip-text-line-height);
+  white-space: nowrap;
+  forced-color-adjust: none;
 }
 
 .ath-table__text {
@@ -352,6 +378,12 @@
 }
 
 @media (forced-colors: active) {
+  /* Une ligne cochée : repère système sur son contour (le fond de sélection est remplacé), comme la bascule enfoncée et les onglets. */
+  .ath-table__body > .ath-table__row[data-selected] {
+    outline: var(--ath-table-row-marker-width) solid Highlight;
+    outline-offset: calc(-1 * var(--ath-table-row-marker-width));
+  }
+
   /* Le fond des lignes sélectionnées est remplacé par celui du système : le repère de la ligne ouverte et la case portent le sens. */
   .ath-table__row[data-active]::before {
     background: Highlight;

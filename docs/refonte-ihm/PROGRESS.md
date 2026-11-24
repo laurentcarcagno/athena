@@ -14,6 +14,17 @@ Gabarit d'entrée :
 
 ---
 
+## L13a, correction : revue L13a (commit voir `git log`)
+- Fait (détail : D-23 mis à jour) :
+  - **1** la poignée de largeur ne trie plus (le clic venait de l'en-tête) ; test au pointeur (clic, glisser, puis en-tête déjà trié), mutation vérifiée ;
+  - **2** libellés coupés : prop de colonne `fullText` pour les cellules composées, bulle dans la cellule au survol et au focus (`Échap` la ferme, retirée quand la colonne s'élargit), l'attribut `title` disparaît ; Portefeuille : nom du projet ; 4 tests dont axe avec la bulle ouverte ;
+  - **3** paires `choice.border` et `choice.bg-checked` sur les quatre fonds de tableau ; `color.border.field` sombre `neutral.375` vers `neutral.350` (2,97:1 vers plus de 3:1) : la bordure des champs sombres s'éclaircit aussi ; contrastes : 1 848 mesures, aucun échec ;
+  - **4** couleurs forcées : contour `Highlight` d'une ligne cochée (test de feuille) ; capture relue ;
+  - **5** cadre de la galerie : hauteur de son contenu avec limite en jetons, plus de bande vide ni de ligne rognée ; captures refaites et relues.
+- Contrôles : `turbo run build lint typecheck test` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` ; `check-external-urls` propre ; mesure Chromium refaite : affichage 10 000 lignes, pire de 3 mesures 320 ms (budget 1 000 ms), 21 lignes montées.
+- Reporté à L15c (non traité, selon la revue) : écarts à la maquette Portefeuille (tendance teintée, alignement « Liens », pied), anneau de focus contre le texte en couleurs forcées.
+- Non fait : essai de la bulle avec un lecteur d'écran (elle est masquée pour eux, le texte de la cellule est entier dans le DOM).
+
 ## L13a : Tableau virtualisé (commit voir `git log`)
 - Fait (détail : D-23 de `docs/ui-v2/decisions.md`) :
   - **dépendances** : `@tanstack/react-table` 8.21.3 et `@tanstack/react-virtual` 3.13.12 (versions exactes, MIT, gardées par `guard.test.ts`) ;
@@ -266,6 +277,7 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue L13a) : anneau de focus de la cellule qui touche le texte en couleurs forcées ; à faire valider en L16 : tendance du Portefeuille en ▼/▲ teintés et « = stable » (planche), alignement à droite de « Liens », pied du tableau absent de la planche Portefeuille.
 - Pour la reprise avant L16 (revue correction L12b) : `F6` vers les toasts à essayer dans Chromium (superposition avec le gestionnaire de repères de React Aria, retour au panneau par `F6`/`Maj F6`, viser la région des toasts nommément) ; remettre au moins une capture relue en couleurs forcées de la modale et du tiroir.
 - Pour la reprise avant L16 (revue L12b) : bouton « + Vue » au même ton discret que les onglets inactifs (planche Tracker) ; taille de cible du chevron du fil d'Ariane au pointeur fin (WCAG 2.5.8, 24 px).
 - Règle des captures (orchestrateur, 2026-11-24) : ne versionner que les captures relues par l'agent ; les autres se produisent à la demande.

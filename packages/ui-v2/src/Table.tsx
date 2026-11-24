@@ -66,6 +66,11 @@ export interface TableColumn<T> {
   sortable?: boolean;
   /** Faux : la largeur est fixe. Vrai par défaut. */
   resizable?: boolean;
+  /**
+   * Texte entier d'une cellule composée (`cell`) : quand elle est coupée, il s'affiche au survol et au focus de la cellule. Sans lui,
+   * une cellule composée coupée n'a pas de texte entier à montrer ; une cellule de texte simple montre sa valeur.
+   */
+  fullText?: (row: T) => string;
   edit?: CellEdit<T>;
 }
 
@@ -526,6 +531,33 @@ export function Table<T>({
       ?.focus({ preventScroll: true });
   });
 
+  // Texte entier d'une cellule coupée, au survol et au focus : une seule bulle à la fois, dans la cellule (le pointeur peut s'y poser).
+  const [tip, setTip] = useState<{ id: string; column: string; text: string } | null>(null);
+  const isCut = (el: Element | null) =>
+    el !== null && [el, ...el.querySelectorAll('*')].some((n) => n.scrollWidth > n.clientWidth);
+  const showTip = (
+    cell: HTMLElement,
+    id: string,
+    column: TableColumn<T>,
+    rowValue: T,
+    text: string,
+  ) => {
+    const full = column.fullText ? column.fullText(rowValue) : column.cell ? null : text;
+    if (!full || !isCut(cell.querySelector('.ath-table__text'))) return;
+    setTip((prev) =>
+      prev?.id === id && prev.column === column.id && prev.text === full
+        ? prev
+        : { id, column: column.id, text: full },
+    );
+  };
+  const hideTip = () => setTip(null);
+  // Une colonne élargie (ou une valeur changée) qui ne coupe plus le texte retire la bulle.
+  useLayoutEffect(() => {
+    if (!tip || !grid) return;
+    const host = grid.querySelector('[data-ath-tip-host] .ath-table__text');
+    if (!host || !isCut(host)) setTip(null);
+  }, [tip, grid, columnSizing, metrics]);
+
   const [editing, setEditing] = useState<{ id: string; column: string } | null>(null);
   const startEdit = (item: DisplayItem<T>, columnIndex: number) => {
     const column = columns[columnIndex - (selectable ? 1 : 0)];
@@ -587,6 +619,7 @@ export function Table<T>({
       case 'End':
         return act(() => (mod ? go(lastRow, colCount - 1) : go(row, colCount - 1)));
       case 'Escape':
+        if (tip) return act(hideTip);
         if (selected.size > 0) return act(() => setAll(false));
         return;
       case 'F2':
@@ -732,7 +765,11 @@ export function Table<T>({
                     'ath-table__cell ath-table__cell--head',
                     column.kind === 'number' && 'ath-table__cell--number',
                   )}
-                  onClick={() => sortable && changeSort(column.id)}
+                  onClick={(event) => {
+                    // La poignée de largeur est dans l'en-tête : son clic (fin d'un glisser compris) ne trie pas.
+                    if ((event.target as HTMLElement).closest('[role="separator"]')) return;
+                    if (sortable) changeSort(column.id);
+                  }}
                 >
                   <span className="ath-table__head-label">{column.header}</span>
                   {direction ? (
@@ -849,7 +886,22 @@ export function Table<T>({
                       onMouseDown={(event) => {
                         if (event.shiftKey) event.preventDefault();
                       }}
+                      data-ath-tip-host={
+                        tip?.id === item.id && tip.column === column.id ? '' : undefined
+                      }
                       onDoubleClick={() => startEdit(item, c)}
+                      onMouseEnter={(event) =>
+                        showTip(event.currentTarget, item.id, column, item.row, text)
+                      }
+                      onMouseLeave={hideTip}
+                      onFocus={(event) => {
+                        if (event.target === event.currentTarget)
+                          showTip(event.currentTarget, item.id, column, item.row, text);
+                      }}
+                      onBlur={(event) => {
+                        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                          hideTip();
+                      }}
                     >
                       {isEditing && column.edit ? (
                         <CellEditor
@@ -862,15 +914,15 @@ export function Table<T>({
                         <span
                           className="ath-table__text"
                           {...(column.kind === 'key' ? { translate: 'no' as const } : {})}
-                          onMouseEnter={(event) => {
-                            // Texte coupé : le texte entier s'affiche en info-bulle du navigateur (la colonne peut aussi s'élargir).
-                            const el = event.currentTarget;
-                            if (!column.cell && el.scrollWidth > el.clientWidth) el.title = text;
-                          }}
                         >
                           {column.cell ? column.cell(item.row) : text}
                         </span>
                       )}
+                      {tip?.id === item.id && tip.column === column.id ? (
+                        <span className="ath-table__tip" aria-hidden="true">
+                          {tip.text}
+                        </span>
+                      ) : null}
                     </div>
                   );
                 })}

@@ -60,6 +60,7 @@ describe('feuille du tableau', () => {
       /\.ath-table__row\[data-active\]::before\s*\{[^}]*background:\s*Highlight/,
     );
     expect(forced).toMatch(/\.ath-table__cell:focus-visible\s*\{[^}]*outline-color:\s*Highlight/);
+    expect(forced).toMatch(/\.ath-table__row\[data-selected\]\s*\{[^}]*outline:[^;]*Highlight/);
   });
 
   it('la poignée est un trait de bordure (transparent au repos : en couleurs forcées il reste visible), jamais un aplat', () => {

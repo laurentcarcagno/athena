@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -745,5 +745,127 @@ describe('Table : largeur des colonnes', () => {
     expect(template()).toContain('280px');
     expect(screen.queryByRole('separator', { name: 'Largeur de la colonne État' })).toBeNull();
     expect(screen.getAllByRole('separator').length).toBe(3);
+  });
+});
+
+describe('Table : la poignée de largeur ne trie pas', () => {
+  const handle = (name: string) =>
+    within(headerOf(name)).getByRole('separator', { name: `Largeur de la colonne ${name}` });
+
+  it('un clic sur l’en-tête trie, un clic puis un glisser sur la poignée laissent aria-sort inchangé', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    expect(headerOf('Titre').getAttribute('aria-sort')).toBeNull();
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: handle('Titre') },
+      { coords: { x: 30, y: 0 } },
+      { keys: '[/MouseLeft]' },
+    ]);
+    await user.click(handle('Titre'));
+    expect(headerOf('Titre').getAttribute('aria-sort')).toBeNull();
+    await user.click(within(headerOf('Titre')).getByText('Titre'));
+    expect(headerOf('Titre').getAttribute('aria-sort')).toBe('ascending');
+    // Même état trié : la poignée ne le change pas non plus.
+    await user.click(handle('Titre'));
+    expect(headerOf('Titre').getAttribute('aria-sort')).toBe('ascending');
+  });
+});
+
+describe('Table : texte entier d’une cellule coupée', () => {
+  let cut = true;
+  beforeEach(() => {
+    cut = true;
+    Object.defineProperty(HTMLElement.prototype, 'scrollWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains('ath-table__text') && cut ? 300 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        if (this.classList.contains('ath-table')) return 800;
+        return this.classList.contains('ath-table__text') ? 100 : 0;
+      },
+    });
+  });
+  afterEach(() => {
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)['scrollWidth'];
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)['clientWidth'];
+  });
+
+  const composed: TableColumn<Req>[] = [
+    ...columns.slice(0, 1),
+    {
+      id: 'title',
+      header: 'Titre',
+      accessor: (r) => r.title,
+      width: 'grow',
+      cell: (r) => <b>{r.title.toUpperCase()}</b>,
+      fullText: (r) => `${r.key} ${r.title}`,
+    },
+    {
+      id: 'state',
+      header: 'État',
+      accessor: (r) => r.state,
+      width: 'sm',
+      cell: (r) => <i>{r.state}</i>,
+    },
+  ];
+  const cellAt = (key: string, header: string) =>
+    within(rowOf(key)).getAllByRole('gridcell')[header === 'Titre' ? 1 : 2]!;
+  const tip = () => grid().querySelector('.ath-table__tip');
+
+  it('une cellule composée coupée montre son texte entier au focus, au survol, et Échap le ferme', async () => {
+    const user = userEvent.setup();
+    render(<Example columns={composed} />);
+    expect(tip()).toBeNull();
+    act(() => cellAt('SAT1-REQ-0001', 'Titre').focus());
+    expect(tip()?.textContent).toBe('SAT1-REQ-0001 Exigence numéro 11');
+    expect(tip()?.closest('[role="gridcell"]')).toBe(cellAt('SAT1-REQ-0001', 'Titre'));
+    await user.keyboard('{Escape}');
+    expect(tip()).toBeNull();
+    // Le pointeur le montre aussi, et sa sortie le retire.
+    await user.hover(cellAt('SAT1-REQ-0002', 'Titre'));
+    expect(tip()?.textContent).toBe('SAT1-REQ-0002 Exigence numéro 10');
+    await user.unhover(cellAt('SAT1-REQ-0002', 'Titre'));
+    expect(tip()).toBeNull();
+  });
+
+  it('une cellule composée sans texte entier, ou une cellule non coupée, n’a pas de bulle ; une cellule simple montre sa valeur', async () => {
+    const user = userEvent.setup();
+    render(<Example columns={composed} />);
+    await user.hover(cellAt('SAT1-REQ-0001', 'État'));
+    expect(tip()).toBeNull();
+    await user.unhover(cellAt('SAT1-REQ-0001', 'État'));
+    cut = false;
+    await user.hover(cellAt('SAT1-REQ-0001', 'Titre'));
+    expect(tip()).toBeNull();
+    await user.unhover(cellAt('SAT1-REQ-0001', 'Titre'));
+    cut = true;
+    cleanup();
+    render(<Example />);
+    await user.hover(cellAt('SAT1-REQ-0001', 'Titre'));
+    expect(tip()?.textContent).toBe('Exigence numéro 11');
+    expect(grid().querySelector('[title]')).toBeNull();
+  });
+
+  it('une colonne élargie qui ne coupe plus le texte retire la bulle', async () => {
+    const user = userEvent.setup();
+    render(<Example columns={composed} />);
+    await user.hover(cellAt('SAT1-REQ-0001', 'Titre'));
+    expect(tip()).not.toBeNull();
+    cut = false;
+    const separator = within(headerOf('Titre')).getByRole('separator');
+    separator.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(tip()).toBeNull();
+  });
+
+  it('n’a aucune violation d’accessibilité avec la bulle ouverte', async () => {
+    const { container } = render(<Example columns={composed} />);
+    act(() => cellAt('SAT1-REQ-0001', 'Titre').focus());
+    expect(tip()).not.toBeNull();
+    expect(await violationsOf(container)).toEqual([]);
   });
 });

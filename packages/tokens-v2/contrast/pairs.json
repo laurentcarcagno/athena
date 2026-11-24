@@ -425,12 +425,29 @@
     {
       "kind": "ui",
       "fg": "choice.border",
-      "on": ["choice.bg", "color.bg.surface", "color.bg.canvas", "dialog.bg"]
+      "on": [
+        "choice.bg",
+        "color.bg.surface",
+        "color.bg.canvas",
+        "dialog.bg",
+        "table.row-bg-selected",
+        "table.row-bg-hover",
+        "table.group-bg",
+        "table.header-bg"
+      ]
     },
     {
       "kind": "ui",
       "fg": "choice.bg-checked",
-      "on": ["color.bg.surface", "color.bg.canvas", "dialog.bg"]
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "dialog.bg",
+        "table.row-bg-selected",
+        "table.row-bg-hover",
+        "table.group-bg",
+        "table.header-bg"
+      ]
     },
     { "kind": "ui", "fg": "choice.fg-checked", "on": ["choice.bg-checked"] },
     {

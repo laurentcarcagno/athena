@@ -363,6 +363,7 @@ function PortfolioTable({ m }: { m: Messages }) {
         id: 'project',
         header: p.project,
         accessor: (row) => p[row.name],
+        fullText: (row) => `${row.key} ${p[row.name]}`,
         width: 'grow',
         cell: (row) => (
           <span className="gal__cell-inline">

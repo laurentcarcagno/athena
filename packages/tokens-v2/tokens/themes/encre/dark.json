@@ -61,8 +61,8 @@
         "$description": "Bordure de carte, de panneau, de rail."
       },
       "field": {
-        "$value": "{core.color.neutral.375}",
-        "$description": "Bordure de champ. Écart aux planches (clair #D3D8E1, sombre #262D3D, 1,3 à 1,4:1) : portée à 3:1 au moins sur le champ et la surface (WCAG 1.4.11), la bordure étant la seule limite du champ."
+        "$value": "{core.color.neutral.350}",
+        "$description": "Bordure de champ et de case. Écart aux planches (clair #D3D8E1, sombre #262D3D, 1,3 à 1,4:1) : portée à 3:1 au moins sur le champ et la surface (WCAG 1.4.11), la bordure étant la seule limite du champ ; éclaircie (#7C859A) pour tenir 3:1 aussi sur la ligne de tableau ouverte (#1C2232, 2,97:1 auparavant)."
       },
       "control": {
         "$value": "{core.color.neutral.450}",
