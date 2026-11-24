@@ -167,9 +167,11 @@ suite('API REST du noyau', () => {
   it('interrupteurs de fonctionnalité : lus par tous, réglés par l’administration ; une route désactivée est introuvable', async () => {
     expect((await call('GET', '/v1/features')).statusCode).toBe(401);
     const initial = (await call('GET', '/v1/features', await token(['athena-team-member']))).json();
-    expect(initial).toMatchObject({ 'ppm.portfolios': true, 'ppm.roadmap': true, 'ppm.capacity': false, 'ppm.finance': false });
+    expect(initial).toMatchObject({ 'ppm.portfolios': true, 'ppm.roadmap': true, 'ppm.finance': false });
+    expect(initial).not.toHaveProperty('ppm.capacity'); // module toujours actif : absent de la liste des interrupteurs (B-07)
     expect((await call('PUT', '/v1/admin/features/ppm.portfolios', await token(['athena-pmo']), { enabled: false })).statusCode).toBe(403);
     expect((await call('PUT', '/v1/admin/features/inconnue.cle', await token(['athena-admin']), { enabled: true })).statusCode).toBe(422);
+    expect((await call('PUT', '/v1/admin/features/ppm.capacity', await token(['athena-admin']), { enabled: false })).statusCode).toBe(422);
     const off = await call('PUT', '/v1/admin/features/ppm.portfolios', await token(['athena-admin']), { enabled: false });
     expect(off.statusCode).toBe(200);
     expect(off.json()['ppm.portfolios']).toBe(false);
@@ -178,6 +180,21 @@ suite('API REST du noyau', () => {
     expect((await call('GET', '/v1/portfolios', await token(['athena-pmo'], ['/org-autre']))).statusCode).toBe(200); // l'autre organisation garde sa valeur par défaut
     await call('PUT', '/v1/admin/features/ppm.portfolios', await token(['athena-admin']), { enabled: true });
     expect((await call('GET', '/v1/portfolios', await token(['athena-pmo']))).statusCode).toBe(200);
+  });
+
+  it('ppm.capacity est toujours actif : routes servies sans condition, même avec une ancienne ligne à enabled = false (B-07)', async () => {
+    const adminPool = new Pool({ connectionString: withDb(DB) });
+    try {
+      await adminPool.query("insert into organization_feature (organization_id, key, enabled, updated_by) select id, 'ppm.capacity', false, 'ancien-reglage' from organization where key = 'demo' on conflict (organization_id, key) do update set enabled = false");
+      const admin = await token(['athena-admin']);
+      expect((await call('GET', '/v1/capacity/availability', admin)).statusCode).toBe(200);
+      expect((await call('GET', '/v1/capacity/absences', admin)).statusCode).toBe(200);
+      expect((await call('GET', '/v1/features', admin)).json()).not.toHaveProperty('ppm.capacity');
+      expect((await call('PUT', '/v1/admin/features/ppm.capacity', admin, { enabled: false })).statusCode).toBe(422);
+    } finally {
+      await adminPool.query("delete from organization_feature where key = 'ppm.capacity'");
+      await adminPool.end();
+    }
   });
 
   it('réglages PPM : lus par tous, modifiés par l’administration ; valeur hors bornes refusée', async () => {

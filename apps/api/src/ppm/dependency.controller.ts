@@ -1,16 +1,13 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Req } from '@nestjs/common';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import { OrgResolver, parseBody } from '../core/http';
 import { BodySchema } from '../openapi/body-schema';
 import { DependencyInput, DependencyService, PropagateInput } from './dependency.service';
-import { FeatureGuard, RequiresFeature } from './feature.service';
 
 const READERS = ['athena-admin', 'athena-pmo', 'athena-pm', 'athena-director'] as const;
 
-/** Dépendances entre projets (lot 22) : le PMO et l'administrateur les créent ; la propagation d'un retard est en lecture seule. Interrupteur `ppm.capacity`. */
+/** Dépendances entre projets (lot 22) : le PMO et l'administrateur les créent ; la propagation d'un retard est en lecture seule. Module toujours actif. */
 @Controller('v1')
-@UseGuards(FeatureGuard)
-@RequiresFeature('ppm.capacity')
 export class DependencyController {
   constructor(@Inject(DependencyService) private readonly deps: DependencyService, @Inject(OrgResolver) private readonly orgs: OrgResolver) {}
 

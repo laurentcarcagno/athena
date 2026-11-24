@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import { OrgResolver, parseBody } from '../core/http';
 import { MemberService } from '../core/member.service';
@@ -6,14 +6,11 @@ import { validation } from '../core/errors';
 import { BodySchema } from '../openapi/body-schema';
 import { AbsenceInput, AllocationInput, AvailabilityInput, CapacityDataService } from './capacity-data.service';
 import { CapacityService } from './capacity.service';
-import { FeatureGuard, RequiresFeature } from './feature.service';
 
 const READERS = ['athena-team-member', 'athena-admin', 'athena-pmo', 'athena-pm', 'athena-qa', 'athena-manager', 'athena-director'] as const;
 
-/** Capacité (lot 21) : vue par personne et par équipe, disponibilité, absences. Interrupteur `ppm.capacity` ; les droits fins sont dans les services. */
+/** Capacité (lot 21) : vue par personne et par équipe, disponibilité, absences. Module toujours actif ; les droits fins sont dans les services. */
 @Controller('v1/capacity')
-@UseGuards(FeatureGuard)
-@RequiresFeature('ppm.capacity')
 export class CapacityController {
   constructor(
     @Inject(CapacityService) private readonly capacity: CapacityService, @Inject(CapacityDataService) private readonly data: CapacityDataService,
@@ -80,8 +77,6 @@ export class CapacityController {
 
 /** Allocations d'un projet : lues par ceux qui voient le projet, saisies par son chef (ou l'administrateur). */
 @Controller('v1/projects/:p/allocations')
-@UseGuards(FeatureGuard)
-@RequiresFeature('ppm.capacity')
 export class AllocationController {
   constructor(@Inject(CapacityDataService) private readonly data: CapacityDataService, @Inject(MemberService) private readonly members: MemberService, @Inject(OrgResolver) private readonly orgs: OrgResolver) {}
 

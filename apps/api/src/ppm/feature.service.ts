@@ -8,17 +8,20 @@ import { audit } from '../core/tracker.service';
 
 /**
  * Fonctionnalités PPM activables par organisation, avec leur valeur par défaut. Le socle livré (portefeuilles, équipes) est actif ;
- * ce qui n'est pas encore construit (capacité, finances, demandes) est inactif. Ajouter une clé ici suffit à la rendre pilotable.
+ * ce qui n'est pas encore construit (finances, demandes) est inactif. Ajouter une clé ici suffit à la rendre pilotable.
+ * `ppm.capacity` (capacité, allocations, dépendances, temps passé) n'est pas dans cette liste : le module est toujours actif, il
+ * n'a pas d'interrupteur et une ligne `organization_feature` à son nom est ignorée (B-07).
  */
 export const FEATURES = {
   'ppm.portfolios': true,
   'ppm.roadmap': true,
-  'ppm.capacity': false,
   'ppm.finance': false,
   'ppm.demand': false,
 } as const;
 export type FeatureKey = keyof typeof FEATURES;
 export const isFeatureKey = (key: string): key is FeatureKey => Object.prototype.hasOwnProperty.call(FEATURES, key);
+/** Modules sans interrupteur : toujours actifs, hors de la liste exposée, et refusés par `set`. */
+export const ALWAYS_ON = ['ppm.capacity'] as const;
 
 /** Interrupteurs de l'organisation : la ligne de l'organisation l'emporte, sinon la valeur par défaut. */
 @Injectable()
@@ -37,6 +40,7 @@ export class FeatureService {
   }
 
   async set(organizationId: string, key: string, enabled: boolean, actor: Actor): Promise<Record<FeatureKey, boolean>> {
+    if ((ALWAYS_ON as readonly string[]).includes(key)) throw validation([`module toujours actif, sans interrupteur : ${key}`]);
     if (!isFeatureKey(key)) throw validation([`fonctionnalité inconnue : ${key}`]);
     await this.db.tx(organizationId, async (c) => {
       await c.query(

@@ -1,17 +1,14 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import { validation } from '../core/errors';
 import { OrgResolver, parseBody } from '../core/http';
 import { BodySchema } from '../openapi/body-schema';
-import { FeatureGuard, RequiresFeature } from './feature.service';
 import { WorklogInput, WorklogService } from './worklog.service';
 
 const READERS = ['athena-team-member', 'athena-admin', 'athena-pmo', 'athena-pm', 'athena-qa', 'athena-manager', 'athena-director'] as const;
 
-/** Temps passé (lot 22) : saisi par ticket, par la personne qui a travaillé ; lu par ceux qui voient le ticket. Interrupteur `ppm.capacity`. */
+/** Temps passé (lot 22) : saisi par ticket, par la personne qui a travaillé ; lu par ceux qui voient le ticket. Module toujours actif. */
 @Controller('v1/projects/:p')
-@UseGuards(FeatureGuard)
-@RequiresFeature('ppm.capacity')
 export class WorklogController {
   constructor(@Inject(WorklogService) private readonly worklog: WorklogService, @Inject(OrgResolver) private readonly orgs: OrgResolver) {}
 

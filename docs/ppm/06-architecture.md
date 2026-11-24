@@ -113,7 +113,7 @@ Les instantanés sont immuables ; seule la purge de rétention les supprime, et 
 - **Numérotation** : la prochaine migration réelle est la 065.
 - **Additives** : colonnes nullables et tables nouvelles ; les données existantes restent valides (par exemple `lifecycle_state` par défaut `in_progress`).
 - **Destructrices** : rare ; par exemple, la conversion de `remaining` en minutes. Chacune a une migration compensatoire écrite, testée sur une copie, et une sauvegarde préalable documentée dans `docs/admin`.
-- **Activation** : table `organization_feature(organization_id, key, enabled)`, avec les clés `ppm.roadmap`, `ppm.capacity`, `ppm.finance` et `ppm.demand`. Le rail et les routes respectent l'interrupteur, comme les modules de projet (`project-overview.service.ts:17-29`).
+- **Activation** : table `organization_feature(organization_id, key, enabled)`, avec les clés `ppm.roadmap`, `ppm.finance` et `ppm.demand`. Le module `ppm.capacity` (capacité, allocations, dépendances, temps passé) est toujours actif : il n'a pas d'interrupteur et une ligne à son nom est ignorée. Le rail et les routes respectent l'interrupteur, comme les modules de projet (`project-overview.service.ts:17-29`).
 
 ## 8. Stratégie de test
 
