@@ -288,7 +288,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Critères** : aucun `<style>` injecté (vérifié sous CSP).
 - **Maquettes** : Main, MonTravail, Planning.
 
-#### L15a [ ] Composants : éditeur et mini-graphe
+#### L15a [x] Composants : éditeur et mini-graphe
 - **Composants** : éditeur Markdown (mentions `@`, clés de ticket) ; mini-graphe de liens (SVG).
 - **Maquettes** : Ticket, Tracker.
 

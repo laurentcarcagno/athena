@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L15a, 2e correction : revue de la correction (commit voir `git log`)
+## L15a, 2e correction : revue de la correction (commit 606839f)
 - Fait (détail : D-27, note de 2e correction) :
   - **bloquant 1, mémo et saut** : `findClosing` saute exactement ce que saute `parseInline`, par les mêmes fonctions (`isEscape`, `codeCloseAt`, `linkAt`, la table de `pair`) : échappement, code en ligne (fermeture suivie d'un autre accent refusée comme dans `parseInline`), lien hors d'un texte de lien. `pair` n'échappe plus que les caractères de `ESCAPABLE`. Tests : un accent grave dans l'adresse d'un lien, une fermeture de code suivie d'un accent, un italique après un lien ; **comparaison avec et sans mémoire** (`parseMarkdown(texte, { memo: false })`) sur 40 000 textes tirés au hasard (générateur congruentiel, 1 à 48 caractères) : arbres identiques. Mutations contrôlées (saut de lien retiré, titre vide retiré) : chacune fait échouer un test ;
   - **bloquant 2, U+2028 et U+2029** : `FENCE`, `HEADING` et `LIST` ne sont plus ancrées en fin de ligne (`FENCE_AT`, `HEADING_AT`, `LIST_AT`), le reste de la ligne se prend avec `slice` (`fenceOf`, `headingOf`, `listOf`). Six entrées ajoutées au test « longue ligne » (`#` + espaces + U+2028, accents graves + U+2028, `-` + espaces + U+2028, U+2029, `1.`, `~~~`), 100 000 caractères chacune sous 2 s ;
@@ -375,6 +375,8 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revues L15a) : tests axe de la galerie par section (`it.each`, délai par défaut ; garder 30 s seulement comme filet) ; alphabet du test « avec et sans mémoire » de `markdown-model` étendu à U+2028, U+2029 et `~~~` ; option `memo` marquée interne ; noter dans D-27 les deux écarts à CommonMark (emphase fermée avec l'ouverture la plus lointaine, code en ligne abandonné quand la fermeture est suivie d'un accent grave).
+- Pour L16 (revue L15a) : vérifier dans un tiroir que la liste de suggestions de l'éditeur n'est pas rognée par un parent en `overflow` (la capture actuelle coupe la 2e option et recouvre l'aide du champ) ; faire valider l'éditeur et le mini-graphe (aucune planche), le sens de lecture des flèches et la liste sous la zone de texte plutôt que sous le curseur.
 - Pour la reprise avant L16 (revue L14b) : bouton du calendrier en bascule comme `Select`, `MenuButton` et `Popover` (ou corriger la phrase de `keepOpenForTrigger` dans `dismiss.ts` ; test `DatePicker.test.tsx` l. 184) ; `errorContent` ne renvoie `messages.unavailable` que pour une date refusée, sinon `validation.validationErrors` ; option `firstDayOfWeek` reliée à `WorkingCalendar` ; paire `ui` de `datefield.segment-bg-focus` contre `field.bg` ; en-têtes de jours en `weekdayStyle="short"` (mardi et mercredi distincts).
 - Pour L16 (revue L14b) : faire valider le sélecteur de dates et l'état en pause du chronomètre (aucune planche, dérivés des motifs).
 - Pour la reprise avant L16 (revue correction L14a) : règle `forced-colors` de `.ath-command__type` en double dans `command.css` ; commentaire d'en-tête de `command.css` à mettre à jour (`:focus-within`, modalité lue à l'ouverture) ; `CommandPanel` posé dans une page ne lit la modalité qu'au montage (survol puis Tab : pas d'anneau) : suivre `isFocusVisible` en continu ; `command.mark-bg-selected` pointe vers un jeton de texte, et `mark-fg-selected` sans `$description`.
