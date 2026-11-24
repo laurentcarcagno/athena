@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Breadcrumbs,
   elapsedAt,
@@ -19,6 +19,7 @@ import type { ProjectData } from '../rail-model';
 import type { ScreenId } from '../routes';
 import { notify } from '../toasts';
 import { crumbsOf } from './crumbs';
+import { useHiddenRoot } from './fit';
 import { rowsOf, type useNotifications } from './notifications';
 import { StopTimerDialog } from './StopTimerDialog';
 import { changeTimer, useStoredTimer } from './timer-store';
@@ -71,8 +72,20 @@ export function ShellBar({
     [pathname, isDelivered, bar, t.shell.screens, t.shell.rail.entries, projects, project],
   );
 
+  // La racine s'efface avant qu'un segment soit raccourci (`fit.ts`) ; elle est remise à chaque changement de fil.
+  const fit = useRef<HTMLDivElement>(null);
+  const hasRoot = crumbs.length > 2 && crumbs[0]?.id === 'projects';
+  const hiddenRoot = useHiddenRoot(fit, crumbs.map((c) => c.id).join('/'), hasRoot);
+  const shown = hiddenRoot ? crumbs.slice(1) : crumbs;
+
   const timer = useStoredTimer(username);
   const [finishing, setFinishing] = useState(false);
+  // Un autre onglet termine ou abandonne le chronomètre pendant que la fenêtre est ouverte : elle se ferme, et ne se rouvre pas toute
+  // seule au prochain chronomètre.
+  const hasTimer = timer !== null;
+  useEffect(() => {
+    if (!hasTimer) setFinishing(false);
+  }, [hasTimer]);
   const [elapsedAtOpen, setElapsedAtOpen] = useState(0);
 
   const bell = notifications;
@@ -95,7 +108,13 @@ export function ShellBar({
   ];
 
   return (
-    <TopBar crumbs={<Breadcrumbs label={bar.crumbs} items={crumbs} />}>
+    <TopBar
+      crumbs={
+        <div ref={fit} className="ath-topbar__fit">
+          <Breadcrumbs label={bar.crumbs} items={shown} />
+        </div>
+      }
+    >
       <SearchTrigger
         label={bar.search.label}
         shortcut={bar.search.shortcut}
@@ -169,7 +188,10 @@ export function ShellBar({
       />
       {/* Annonce, poliment, une notification reçue en direct : le nombre de la cloche seul ne serait lu qu'à son focus. */}
       <span role="status" className="ath-visually-hidden">
-        {bell.arrivals > 0 ? bar.bell.arrived(bell.unread) : ''}
+        {/* Un nouveau nœud à chaque arrivée : le même texte (même nombre) est réannoncé. */}
+        {bell.announced ? (
+          <span key={bell.announced.id}>{bar.bell.arrived(bell.announced.count)}</span>
+        ) : null}
       </span>
     </TopBar>
   );

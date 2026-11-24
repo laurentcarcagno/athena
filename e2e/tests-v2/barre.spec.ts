@@ -118,12 +118,24 @@ test.describe('barre haute', () => {
   test('sous 820 px, la barre tient dans la fenêtre : la loupe et « + » gardent leur nom, aucun défilement horizontal', async ({ page }) => {
     await stubApi(page);
     await stubNotes(page);
+    // avec un chronomètre en cours : c'est le cas où la barre manque le plus de place
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'athena.v2.timer.admin.dev',
+        JSON.stringify({ project: 'ARI', ticket: 'ARI-1', day: '2026-11-24', elapsedMs: 0, startedAt: Date.now() - 60_000 }),
+      );
+    });
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(`${BASE}p/ARI/backlog`);
     // sous 1024 px le rail est en superposition : `expectStart` (qui attend le rail) ne s'applique pas
     await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('button', { name: /Rechercher ou agir/ })).toBeVisible();
     await expect(page.getByRole('button', { name: /Créer/ })).toBeVisible();
+    // la page courante se lit toujours : le fil d'Ariane a sa rangée sous les contrôles
+    const crumbs = page.getByRole('navigation', { name: 'Fil d’Ariane' });
+    await expect(crumbs).toBeVisible();
+    await expect(crumbs).toContainText('Backlog');
+    await expect(page.getByRole('button', { name: /Chronomètre en cours/ })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     const bar = await page.locator('header.ath-shell__bar').evaluate((el) => el.scrollWidth - el.clientWidth);

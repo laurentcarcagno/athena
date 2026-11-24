@@ -167,7 +167,7 @@ export default function ShellGallery() {
     status: 'ready' as const,
     unread: items.filter((n) => !n.read).length,
     items: dated,
-    arrivals: 0,
+    announced: null,
     reload: () => undefined,
     markRead: (id: string) =>
       setItems((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n))),

@@ -67,6 +67,8 @@ export const en: Dictionary = {
       projectSiblings: 'Switch project',
       trackerSiblings: 'Switch tracker',
       projectOption: (key: string, name: string) => `${key} · ${name}`,
+      roadmap: 'Roadmap',
+      reviews: 'Reviews',
       sprint: 'Sprint',
       reports: {
         avancement: 'Progress',
@@ -122,6 +124,7 @@ export const en: Dictionary = {
         },
         saved: (duration: string, key: string) => `${duration} recorded on ${key}`,
         failed: 'The time was not recorded. Your timer is kept: try again.',
+        changed: 'The timer changed in another tab. Close this window and open it again.',
         abandoned: 'Timer abandoned. No time was recorded.',
       },
       bell: {

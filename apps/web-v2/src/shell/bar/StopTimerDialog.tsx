@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Button, DatePicker, Modal, TextField } from '@athena/ui-v2';
 import {
   api,
@@ -9,7 +9,7 @@ import {
 } from '@athena/web-core';
 import { useLocale, useT } from '../../i18n';
 import { notify } from '../toasts';
-import { clearTimer, localDay, type StoredTimer } from './timer-store';
+import { clearTimer, localDay, readTimer, type StoredTimer } from './timer-store';
 
 /**
  * « Terminer le chronomètre » : la durée écoulée, le jour et un commentaire, puis `Worklog_add` (temps passé, en minutes entières, un
@@ -103,8 +103,12 @@ function StopForm({
   const [invalid, setInvalid] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
+  // Un envoi à la fois : pendant qu'il court, ni un second appui ni `Entrée` dans un champ n'en lancent un autre.
+  const sending = useRef(false);
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (sending.current) return;
     const minutes = parseDuration(duration);
     if (minutes === null || minutes < 1 || minutes > MAX_DAY_MINUTES || !day) {
       setInvalid(minutes === null || minutes < 1 || minutes > MAX_DAY_MINUTES);
@@ -112,6 +116,17 @@ function StopForm({
     }
     setInvalid(false);
     setFailure(null);
+    // Le chronomètre a pu être terminé ou remplacé dans un autre onglet depuis l'ouverture de la fenêtre : on le relit avant d'écrire.
+    const current = readTimer(user);
+    if (!current) {
+      onDone();
+      return;
+    }
+    if (current.project !== timer.project || current.ticket !== timer.ticket) {
+      setFailure(t.changed);
+      return;
+    }
+    sending.current = true;
     onPending(true);
     try {
       await api(
@@ -126,6 +141,7 @@ function StopForm({
       // L'API dit pourquoi (ticket fermé, jour refusé) ; sinon le message général. Le chronomètre reste.
       setFailure(`${t.failed} ${errorMessage(error)}`);
     } finally {
+      sending.current = false;
       onPending(false);
     }
   };

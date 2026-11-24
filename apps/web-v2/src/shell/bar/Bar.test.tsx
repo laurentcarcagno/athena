@@ -256,7 +256,15 @@ describe('cloche en direct', () => {
     render(<App />);
     await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
     const panel = await screen.findByRole('dialog', { name: bar.bell.panel });
-    expect(within(panel).getByText(bar.bell.events.comment('Bob', 'ARI-1'))).toBeTruthy();
+    // la clé est dans son propre élément (police à chasse fixe) : la phrase se lit sur la ligne entière
+    const sentence = bar.bell.events.comment('Bob', 'ARI-1');
+    expect(
+      within(panel).getByText(
+        (_, element) =>
+          element?.classList.contains('ath-bell__text') === true &&
+          element.textContent?.includes(sentence) === true,
+      ),
+    ).toBeTruthy();
     expect(within(panel).getByText('il y a 12 min')).toBeTruthy();
     expect(within(panel).getByText('il y a 3 h')).toBeTruthy();
     expect(within(panel).getByText('il y a 2 jours')).toBeTruthy();
@@ -462,5 +470,176 @@ describe('chronomètre', () => {
     await waitFor(() => expect(readTimer('ada')).toBeNull());
     expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
     expect(await screen.findByText(bar.timer.abandoned)).toBeTruthy();
+  });
+});
+
+describe('corrections de revue (L18)', () => {
+  const seed = () =>
+    void startTracking('ada', { project: 'ARI', ticket: 'ARI-1' }, Date.now() - 90_000);
+  const otherTab = (value: string | null) => {
+    const key = 'athena.v2.timer.ada';
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+    });
+  };
+
+  it('Créer : le nom du bouton est « Créer », la touche N est décorative', async () => {
+    stubApi();
+    render(<App />);
+    expect(await screen.findByRole('button', { name: 'Créer' })).toBeTruthy();
+  });
+
+  it('un même nombre de non lues est réannoncé à chaque arrivée, avec le nombre exact envoyé par le serveur', async () => {
+    stubApi();
+    render(<App />);
+    await screen.findByRole('button', { name: bar.bell.label(2) });
+    await waitFor(() => expect(FakeSource.all).toHaveLength(1));
+    const source = FakeSource.all[0]!;
+    // `notification` seul n'annonce rien : le nombre exact n'est pas encore connu
+    act(() => source.emit('notification', { id: 'a', event: 'comment', createdAt: '' }));
+    expect(screen.queryByText(/^Nouvelle notification\./)).toBeNull();
+    act(() => source.emit('unread', { count: 3 }));
+    const first = await screen.findByText(bar.bell.arrived(3));
+    act(() => source.emit('notification', { id: 'b', event: 'comment', createdAt: '' }));
+    act(() => source.emit('unread', { count: 3 }));
+    const second = await screen.findByText(bar.bell.arrived(3));
+    // un nouveau nœud dans la région : le lecteur d'écran le lit de nouveau
+    expect(second).not.toBe(first);
+    // un `unread` qui n'est pas une arrivée (lecture ailleurs) n'annonce rien
+    act(() => source.emit('unread', { count: 1 }));
+    expect(screen.getByText(bar.bell.arrived(3))).toBe(second);
+  });
+
+  it('une liste refusée (403) ferme le flux et ne le rouvre pas', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    try {
+      stubApi({ notifications: json(403, { error: 'refusé' }) });
+      render(<App />);
+      await waitFor(() =>
+        expect(screen.queryByRole('button', { name: /^Notifications/ })).toBeNull(),
+      );
+      await waitFor(() => expect(FakeSource.all.every((s) => s.readyState === 2)).toBe(true));
+      const opened = FakeSource.all.length;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120_000);
+      });
+      expect(FakeSource.all).toHaveLength(opened);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Ctrl K n’ouvre pas la palette par-dessus la fenêtre « Terminer le chronomètre »', async () => {
+    seed();
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    await user.keyboard('{Control>}k{/Control}');
+    expect(screen.queryByRole('dialog', { name: bar.palette.label })).toBeNull();
+    expect(screen.getByRole('dialog', { name: bar.timer.dialog.title })).toBeTruthy();
+  });
+
+  it('Ctrl K maintenu n’ouvre puis ne referme pas la palette en boucle', async () => {
+    stubApi();
+    render(<App />);
+    await screen.findByRole('button', { name: /Rechercher ou agir/ });
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }),
+      );
+    });
+    await screen.findByRole('dialog', { name: bar.palette.label });
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, repeat: true, bubbles: true }),
+      );
+    });
+    expect(screen.getByRole('dialog', { name: bar.palette.label })).toBeTruthy();
+  });
+
+  it('un autre onglet retire le chronomètre pendant que la fenêtre est ouverte : elle se ferme et ne se rouvre pas au suivant', async () => {
+    seed();
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    otherTab(null);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.queryByRole('button', { name: bar.timer.finish })).toBeNull();
+    act(() => void startTracking('ada', { project: 'ARI', ticket: 'ARI-2' }));
+    expect(await screen.findByRole('button', { name: bar.timer.running('ARI-2') })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('le chronomètre retiré ailleurs avant l’envoi : rien n’est écrit', async () => {
+    seed();
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    const save = within(dialog).getByRole('button', { name: bar.timer.dialog.save });
+    // le stockage change sans événement : l'onglet voisin écrit à l'instant de l'appui
+    localStorage.removeItem('athena.v2.timer.ada');
+    await user.click(save);
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
+  });
+
+  it('un chronomètre remplacé ailleurs par un autre ticket : l’envoi est refusé avec une explication', async () => {
+    seed();
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    localStorage.setItem(
+      'athena.v2.timer.ada',
+      JSON.stringify({
+        project: 'ARI',
+        ticket: 'ARI-9',
+        day: '2026-11-24',
+        elapsedMs: 0,
+        startedAt: null,
+      }),
+    );
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    expect(await within(dialog).findByText(bar.timer.changed)).toBeTruthy();
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
+  });
+
+  it('pendant l’envoi, Enregistrer et Abandonner sont désactivés et un second envoi n’est pas lancé', async () => {
+    seed();
+    let release: (response: Response) => void = () => undefined;
+    let posts = 0;
+    const { calls } = stubApi({
+      worklog: () => {
+        posts += 1;
+        return new Promise<Response>((resolve) => (release = resolve)) as unknown as Response;
+      },
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    await waitFor(() => expect(posts).toBe(1));
+    const disabled = (name: string) =>
+      (within(dialog).getByRole('button', { name }) as HTMLButtonElement).disabled;
+    expect(disabled(bar.timer.dialog.save)).toBe(true);
+    expect(disabled(bar.timer.dialog.abandon)).toBe(true);
+    // `Entrée` dans un champ ne relance pas l'envoi
+    await user.type(
+      within(dialog).getByRole('textbox', { name: bar.timer.dialog.comment }),
+      '{Enter}',
+    );
+    expect(posts).toBe(1);
+    expect(calls.filter((c) => c.url.endsWith('/worklog'))).toHaveLength(1);
+    release(json(201, { id: 'w1' }));
+    await waitFor(() => expect(readTimer('ada')).toBeNull());
   });
 });

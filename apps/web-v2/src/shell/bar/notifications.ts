@@ -111,6 +111,7 @@ export function rowsOf(
     return {
       id: item.id,
       text: phrase(actor, subject),
+      identifier: subject,
       meta: ago(item.createdAt, now, labels),
       unread: !item.read,
       ...(href ? { href } : {}),
@@ -124,11 +125,14 @@ export interface NotificationsState {
   status: NotificationsStatus;
   unread: number;
   items: readonly NotificationItem[];
-  /** Augmente à chaque notification reçue en direct : la barre annonce l'arrivée aux lecteurs d'écran. */
-  arrivals: number;
+  /**
+   * Une notification vient d'arriver en direct : `id` change à chaque arrivée (la barre réannonce même si le nombre est le même) et
+   * `count` est le nombre de non lues **après** l'arrivée, celui que le serveur envoie juste derrière (`unread`).
+   */
+  announced: { id: number; count: number } | null;
 }
 
-const FIRST: NotificationsState = { status: 'loading', unread: 0, items: [], arrivals: 0 };
+const FIRST: NotificationsState = { status: 'loading', unread: 0, items: [], announced: null };
 const PAGE = 20;
 const isRefused = (error: unknown): boolean =>
   error instanceof ApiError && (error.status === 403 || error.status === 404);
@@ -167,6 +171,7 @@ export function useNotifications(enabled: boolean): NotificationsState & {
     );
   }, []);
 
+  // Le chargement : à l'ouverture, ou quand `enabled` change.
   useEffect(() => {
     if (!enabled) {
       setState({ ...FIRST, status: 'unavailable' });
@@ -174,23 +179,41 @@ export function useNotifications(enabled: boolean): NotificationsState & {
     }
     setState(FIRST);
     load();
+    return () => {
+      generation.current += 1;
+    };
+  }, [enabled, load]);
+
+  // Le flux : ouvert tant que l'API répond. Un refus de la liste (403, 404) le ferme : il ne servirait qu'à rouvrir en boucle une
+  // connexion que le serveur refuse aussi.
+  const refused = state.status === 'unavailable';
+  useEffect(() => {
+    if (!enabled || refused) return undefined;
     const stream = sharedEventStream();
+    // `notification` précède `unread` : l'arrivée est annoncée quand le nombre exact est connu, pas avant.
+    let arrival = false;
     const offs = [
       stream.on('unread', ({ count }) => {
-        if (typeof count === 'number' && Number.isFinite(count))
-          setState((s) => ({ ...s, unread: Math.max(0, Math.floor(count)) }));
+        if (typeof count !== 'number' || !Number.isFinite(count)) return;
+        const exact = Math.max(0, Math.floor(count));
+        const announce = arrival;
+        arrival = false;
+        setState((s) => ({
+          ...s,
+          unread: exact,
+          announced: announce ? { id: (s.announced?.id ?? 0) + 1, count: exact } : s.announced,
+        }));
       }),
       stream.on('notification', () => {
-        setState((s) => ({ ...s, arrivals: s.arrivals + 1 }));
+        arrival = true;
         load();
       }),
       stream.on('resync', load),
     ];
     return () => {
-      generation.current += 1;
       for (const off of offs) off();
     };
-  }, [enabled, load]);
+  }, [enabled, refused, load]);
 
   const markRead = useCallback(
     (id: string) => {

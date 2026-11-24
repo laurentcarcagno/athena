@@ -53,11 +53,19 @@ describe('fil d’Ariane : pages globales', () => {
     expect(items[0]).toMatchObject({ href: '/portefeuilles' });
     expect(items[1]).toMatchObject({ mono: true });
     expect(crumbs('/portefeuilles/OBS', nothing)[0]).not.toHaveProperty('href');
-    expect(texts(crumbs('/portefeuilles/OBS/roadmap'))).toEqual([
-      'Portefeuilles',
-      'OBS',
-      'Portefeuille',
-    ]);
+  });
+
+  it('une feuille de route, une revue ou une section : « OBS » n’est jamais la page courante', () => {
+    const roadmap = crumbs('/portefeuilles/OBS/roadmap');
+    expect(texts(roadmap)).toEqual(['Portefeuilles', 'OBS', 'Feuille de route']);
+    expect(roadmap[1]).toMatchObject({ href: '/portefeuilles/OBS' });
+    const review = crumbs('/portefeuilles/OBS/revues/R-12');
+    expect(texts(review)).toEqual(['Portefeuilles', 'OBS', 'Revues', 'R-12']);
+    expect(review[3]).toMatchObject({ mono: true });
+    expect(review[1]).toHaveProperty('href');
+    const section = crumbs('/portefeuilles/OBS/budget-annuel');
+    expect(texts(section)).toEqual(['Portefeuilles', 'OBS', 'Budget annuel']);
+    expect(section[1]).toHaveProperty('href');
   });
 });
 
@@ -118,11 +126,11 @@ describe('fil d’Ariane : pages de projet', () => {
     expect(items[2]).toMatchObject({ mono: true });
   });
 
-  it('une vue de tracker : les Trackers, le tracker (avec ses voisins), puis la vue', () => {
+  it('une vue de tracker : le tracker (avec ses voisins) puis la vue, sans segment intermédiaire (planche Main)', () => {
     const items = crumbs('/p/SAT1/t/SRS/board');
-    expect(texts(items)).toEqual(['Projets', 'SAT1', 'Trackers', 'Exigences logicielles', 'Board']);
-    expect(items[3]!.siblingsLabel).toBe('Changer de tracker');
-    expect(items[3]!.siblings).toEqual([
+    expect(texts(items)).toEqual(['Projets', 'SAT1', 'Exigences logicielles', 'Board']);
+    expect(items[2]!.siblingsLabel).toBe('Changer de tracker');
+    expect(items[2]!.siblings).toEqual([
       { id: 'SRS', label: 'Exigences logicielles', href: '/p/SAT1/t/SRS/board' },
       { id: 'BUG', label: 'Bugs', href: '/p/SAT1/t/BUG/board' },
     ]);
@@ -130,7 +138,7 @@ describe('fil d’Ariane : pages de projet', () => {
 
   it('un tracker inconnu s’écrit par sa clé, une vue inconnue est le tableau', () => {
     const items = crumbs('/p/SAT1/t/XYZ/nimporte');
-    expect(texts(items).slice(3)).toEqual(['XYZ', 'Tableau']);
+    expect(texts(items).slice(2)).toEqual(['XYZ', 'Tableau']);
   });
 
   it('une adresse de projet inconnue est une page introuvable sous le projet', () => {
@@ -182,7 +190,7 @@ describe('fil d’Ariane : aucun lien ni sélecteur vers un écran qui n’est p
 
   it('un seul tracker : pas de sélecteur', () => {
     const items = crumbs('/p/SAT1/t/SRS/tableau', everything, { trackers: [TRACKERS[0]!] });
-    expect(items[3]).not.toHaveProperty('siblings');
+    expect(items[2]).not.toHaveProperty('siblings');
   });
 
   it('le dernier segment n’est jamais un lien', () => {

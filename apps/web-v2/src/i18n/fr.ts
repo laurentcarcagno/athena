@@ -69,6 +69,8 @@ export const fr = {
       projectSiblings: 'Changer de projet',
       trackerSiblings: 'Changer de tracker',
       projectOption: (key: string, name: string) => `${key} · ${name}`,
+      roadmap: 'Feuille de route',
+      reviews: 'Revues',
       sprint: 'Sprint',
       reports: {
         avancement: 'Avancement',
@@ -124,6 +126,8 @@ export const fr = {
         },
         saved: (duration: string, key: string) => `${duration} enregistré sur ${key}`,
         failed: 'Le temps n’a pas été enregistré. Votre chronomètre est conservé : réessayez.',
+        changed:
+          'Le chronomètre a changé dans un autre onglet. Fermez cette fenêtre et rouvrez-la.',
         abandoned: 'Chronomètre abandonné. Aucun temps n’a été enregistré.',
       },
       bell: {

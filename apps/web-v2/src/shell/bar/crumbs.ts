@@ -32,6 +32,12 @@ export interface CrumbInput {
   trackers: readonly TrackerRow[] | null;
 }
 
+/** Le nom d'une section dont l'adresse est le seul nom connu : `budget-annuel` s'écrit « Budget annuel ». */
+const humanize = (slug: string): string => {
+  const text = slug.replace(/[-_]+/g, ' ').trim();
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+};
+
 const isView = (value: string): value is (typeof TRACKER_VIEWS)[number] =>
   (TRACKER_VIEWS as readonly string[]).includes(value);
 
@@ -110,8 +116,15 @@ export function crumbsOf(input: CrumbInput): BreadcrumbItem[] {
       href: fill('/portefeuilles/:clé', { clé: a }),
       screen: 'portfolio',
     };
+    // Le portefeuille n'est la page courante que seul : une section ou une revue prend la dernière place.
     const extra: Segment[] = [];
-    if (b === 'roadmap') extra.push({ id: 'roadmap', label: s.portfolio });
+    if (b === 'roadmap') extra.push({ id: 'roadmap', label: labels.roadmap });
+    else if (b === 'revues' && c)
+      extra.push(
+        { id: 'reviews', label: labels.reviews },
+        { id: `review:${c}`, label: c, mono: true },
+      );
+    else if (b) extra.push({ id: `section:${b}`, label: humanize(b) });
     return finish([list, portfolio, ...extra], isDelivered);
   }
 
@@ -199,10 +212,8 @@ export function crumbsOf(input: CrumbInput): BreadcrumbItem[] {
         })),
         siblingsLabel: labels.trackerSiblings,
       };
-      return tail(section('trackers', s.trackers, '/trackers', 'trackers'), trackerSegment, {
-        id: `view:${viewId}`,
-        label: labels.views[viewId],
-      });
+      // Trois niveaux sous la clé du projet au plus (planche Main) : le segment intermédiaire « Trackers » n'y est pas ; il reste dans le rail.
+      return tail(trackerSegment, { id: `view:${viewId}`, label: labels.views[viewId] });
     }
     case 'a':
       return tail({ id: `ticket:${c ?? ''}`, label: c ?? '', mono: true });

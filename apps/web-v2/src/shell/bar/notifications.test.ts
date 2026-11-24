@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { fr } from '../../i18n/fr';
-import { isPaletteKey } from './palette';
 import { ago, readNotifications, rowsOf } from './notifications';
 
 const labels = fr.shell.bar.bell;
@@ -118,27 +117,14 @@ describe('rowsOf', () => {
     );
   });
 
+  it('porte la clé du ticket (ou du projet) à part : la barre l’écrit en police à chasse fixe', () => {
+    expect(rowsOf([item('comment')], labels, NOW, none)[0]?.identifier).toBe('P-1');
+    expect(rowsOf([item('weather', '')], labels, NOW, none)[0]?.identifier).toBe('P');
+  });
+
   it('reprend l’état lu et le complément de temps', () => {
     const row = rowsOf([{ ...item('comment'), read: true }], labels, NOW, none)[0]!;
     expect(row.unread).toBe(false);
     expect(row.meta).toBe('il y a 1 min');
-  });
-});
-
-describe('isPaletteKey', () => {
-  const key = (init: Partial<KeyboardEvent> & { key: string }) => ({
-    ctrlKey: false,
-    metaKey: false,
-    altKey: false,
-    shiftKey: false,
-    ...init,
-  });
-  it('Ctrl K et ⌘ K, pas la lettre seule ni une autre combinaison', () => {
-    expect(isPaletteKey(key({ key: 'k', ctrlKey: true }))).toBe(true);
-    expect(isPaletteKey(key({ key: 'K', metaKey: true }))).toBe(true);
-    expect(isPaletteKey(key({ key: 'k' }))).toBe(false);
-    expect(isPaletteKey(key({ key: 'k', ctrlKey: true, shiftKey: true }))).toBe(false);
-    expect(isPaletteKey(key({ key: 'k', ctrlKey: true, altKey: true }))).toBe(false);
-    expect(isPaletteKey(key({ key: 'j', ctrlKey: true }))).toBe(false);
   });
 });
