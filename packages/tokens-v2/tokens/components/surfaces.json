@@ -322,6 +322,68 @@
     "item-text": {
       "$type": "typography",
       "$value": "{text.body}"
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Marge latérale du rail."
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.xl}",
+      "$description": "Marge haute et basse du rail."
+    },
+    "section-gap": {
+      "$type": "dimension",
+      "$value": "{gap.3xl}",
+      "$description": "Écart entre deux groupes d’entrées."
+    },
+    "list-gap": {
+      "$type": "dimension",
+      "$value": "{gap.hair}",
+      "$description": "Écart entre deux entrées."
+    },
+    "indent": {
+      "$type": "dimension",
+      "$value": "{gap.xl}",
+      "$description": "Retrait d’un tracker sous le titre de son groupe."
+    },
+    "brand-gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Écart entre le logo et le nom de l’instance."
+    },
+    "brand-name-text": {
+      "$type": "typography",
+      "$value": "{text.body-strong}"
+    },
+    "brand-sub-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "muted-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Précision sous le nom de l’instance et titre d’un groupe de trackers."
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "{color.scrim}",
+      "$description": "Voile derrière le rail en superposition (sous 1024 px)."
+    },
+    "item-text-active": {
+      "$type": "typography",
+      "$value": "{text.control}",
+      "$description": "Page courante : graisse 500 en plus du fond, la teinte ne la porte pas seule."
+    },
+    "subhead-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "overlay-layer": {
+      "$type": "number",
+      "$value": "{layer.drawer}",
+      "$description": "Le rail en superposition passe au-dessus de la barre haute."
     }
   },
   "topbar": {
@@ -990,7 +1052,8 @@
     },
     "cell-padding-x": {
       "$type": "dimension",
-      "$value": "{inset.cell-x}"
+      "$value": "{gap.sm}",
+      "$description": "Marge intérieure d'une cellule, de chaque côté : le texte ne touche pas l'anneau de focus, tracé à l'intérieur de la cellule, et en reste à 2 px au moins même quand l'anneau est épais (encre-contraste : 3 px). La marge de la ligne la déduit, le texte de la première colonne ne bouge pas."
     },
     "cell-gap": {
       "$type": "dimension",
@@ -1021,11 +1084,6 @@
       "$type": "dimension",
       "$value": "{inset.bar-x}",
       "$description": "Marge de la ligne, de l’en-tête et du pied (Tracker : 20)."
-    },
-    "cell-padding-x": {
-      "$type": "dimension",
-      "$value": "{gap.sm}",
-      "$description": "Marge intérieure d'une cellule, de chaque côté : le texte ne touche pas l'anneau de focus, tracé à l'intérieur de la cellule, et en reste à 2 px au moins même quand l'anneau est épais (encre-contraste : 3 px). La marge de la ligne la déduit, le texte de la première colonne ne bouge pas."
     },
     "group-height": {
       "$type": "dimension",

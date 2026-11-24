@@ -229,6 +229,11 @@
       "on": ["rail.bg", "rail.item-bg-hover", "rail.item-bg-active"]
     },
     { "kind": "text", "fg": "rail.group-label-fg", "on": ["rail.bg"] },
+    {
+      "kind": "text",
+      "fg": "rail.muted-fg",
+      "on": ["rail.bg", "rail.item-bg-hover", "rail.item-bg-active"]
+    },
     { "kind": "text", "fg": "topbar.crumb-fg", "on": ["topbar.bg"] },
     { "kind": "text", "fg": "topbar.crumb-fg-current", "on": ["topbar.bg"] },
     { "kind": "text", "fg": "toast.fg", "on": ["toast.bg"] },
@@ -829,7 +834,7 @@
       "reason": "Transparent : le fond est celui de la surface dessous, contrôlée par les paires du bouton discret."
     },
     {
-      "tokens": ["color.scrim", "dialog.scrim", "drawer.scrim"],
+      "tokens": ["color.scrim", "dialog.scrim", "drawer.scrim", "rail.scrim"],
       "reason": "Voile derrière une modale ou un tiroir : le panneau se détache par sa bordure, le voile ne porte aucun sens."
     },
     {
