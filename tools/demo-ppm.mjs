@@ -47,7 +47,7 @@ const A = 'admin';
 
 // ------------------------------------------------------------------ interrupteurs et réglages
 section('fonctions PPM et réglages');
-for (const f of ['ppm.portfolios', 'ppm.roadmap', 'ppm.capacity', 'ppm.finance', 'ppm.demand']) await call(A, 'PUT', `/v1/admin/features/${f}`, { enabled: true });
+for (const f of ['ppm.portfolios', 'ppm.roadmap', 'ppm.finance', 'ppm.demand']) await call(A, 'PUT', `/v1/admin/features/${f}`, { enabled: true });
 await call(A, 'PUT', '/v1/admin/ppm-settings', { snapshotFrequency: 'weekly', overloadPercent: 100, statusNoteStaleDays: 14 });
 
 // ------------------------------------------------------------------ projets de défense

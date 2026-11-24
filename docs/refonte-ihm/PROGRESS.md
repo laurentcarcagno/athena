@@ -14,6 +14,12 @@ Gabarit d'entrée :
 
 ---
 
+## B-07 : ppm.capacity toujours actif (tâche hors lot, commit dc9b161)
+- Fait : `ppm.capacity` n'est plus un interrupteur. Il quitte `FEATURES`, la réponse de `GET /v1/features` et `PUT /v1/admin/features/:key` (422, « module toujours actif »). Les contrôleurs de capacité, d'allocations, de dépendances et de temps passé n'ont plus ni `@UseGuards(FeatureGuard)` ni `@RequiresFeature`. Une ligne `organization_feature` à `enabled = false` est ignorée (`isFeatureKey` la rejette à la lecture) : aucune migration, la clé reste valide pour la contrainte de table. Test d'intégration ajouté dans `core-http.test.ts` (ligne obsolète insérée, routes en 200). Build, typecheck et 950 tests de `@athena/api` verts ; le lint de l'API est un simple message (eslint non configuré).
+- Côté v1 (non modifiée) : `apps/web/src/components/PpmSettings.tsx` liste encore `ppm.capacity` dans `FEATURE_KEYS`. La case apparaît cochée (clé absente = active) mais la décocher renvoie maintenant un 422 affiché comme erreur. À retirer de la liste lors d'une reprise de la v1 ; `/capacite`, le rail et `useFeature` continuent de fonctionner.
+- Documentation mise à jour : `docs/ppm/06-architecture.md`, `docs/admin/INSTALLATION.md`. Le contournement de B-07 dans la v2 (activation manuelle) n'est plus nécessaire.
+- `tools/demo-ppm.mjs` : `ppm.capacity` retiré de la liste des interrupteurs activés (le PUT serait refusé en 422). Non touchés : `PLAN.md`, `apps/web-v2`.
+
 ## L16, 2e correction : revue de la correction L16 (b8b848e, 89515c6 ; commit `docs:` qui suit)
 - Fait :
   - **point 9 du dossier corrigé** : pas de composant de barre de masse dans `ui-v2` (seul son réglage existe) ; la modale, la palette (une modale), les popovers (menus, panneaux, calendrier, liste du sélecteur) et la liste de l'éditeur portent la même ombre ; le tiroir et les toasts n'en ont pas ; une seconde ombre, plus courte, est prévue pour la barre de masse du board ; la capture montre les deux (barre de masse à gauche, palette à droite) ;
