@@ -125,7 +125,7 @@
   border: var(--ath-size-border) solid var(--ath-listbox-border);
   border-radius: var(--ath-listbox-radius);
   background: var(--ath-listbox-bg);
-  box-shadow: var(--ath-listbox-elevation);
+  box-shadow: var(--ath-popover-elevation);
   z-index: var(--ath-listbox-layer);
 }
 

@@ -183,30 +183,14 @@ describe('MarkingBanner', () => {
     expect(note.querySelector('.ath-marking__text')?.textContent).toBe('Diffusion restreinte');
   });
 
-  it('le bandeau du bas est une copie visuelle : il est masqué aux technologies d’assistance et sans détail', () => {
-    const { container } = render(
-      <MarkingBanner edge="bottom" detail="ignoré">
-        DIFFUSION RESTREINTE
-      </MarkingBanner>,
-    );
-    const banner = container.querySelector('.ath-marking--bottom');
-    expect(banner?.getAttribute('aria-hidden')).toBe('true');
-    expect(banner?.getAttribute('role')).toBeNull();
-    expect(banner?.querySelector('.ath-marking__detail')).toBeNull();
-    expect(screen.queryByRole('note')).toBeNull();
-  });
-
   it('n’a ni bouton ni contrôle : il n’est pas masquable', () => {
     const { container } = render(<MarkingBanner>DIFFUSION RESTREINTE</MarkingBanner>);
     expect(container.querySelectorAll('button, a, [tabindex], input')).toHaveLength(0);
   });
 
-  it('axe : aucun défaut, bandeaux du haut et du bas', async () => {
+  it('axe : aucun défaut', async () => {
     const { container } = render(
-      <>
-        <MarkingBanner detail="contrôle export : non">DIFFUSION RESTREINTE</MarkingBanner>
-        <MarkingBanner edge="bottom">DIFFUSION RESTREINTE</MarkingBanner>
-      </>,
+      <MarkingBanner detail="contrôle export : non">DIFFUSION RESTREINTE</MarkingBanner>,
     );
     expect(await violationsOf(container)).toEqual([]);
   });

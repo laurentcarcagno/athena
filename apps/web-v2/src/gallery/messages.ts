@@ -45,7 +45,7 @@ export const fr = {
       'Deux densités sur les mêmes jetons : la hauteur de ligne et le texte de cellule changent, rien d’autre.',
     shell:
       'Les dimensions de la coque, lues dans les jetons. Les barres sont à l’échelle : la liste défile horizontalement quand elle dépasse la page.',
-    marking: 'Les bandeaux sont fixes, en haut et en bas, et ne se masquent pas.',
+    marking: 'Le bandeau est fixe, en haut de la fenêtre, et ne se masque pas.',
     focus:
       'L’anneau de focus a le même tracé partout. Sur écran tactile, les contrôles natifs atteignent la cible minimale.',
   },
@@ -1013,7 +1013,7 @@ export const en: GalleryMessages = {
     densities: 'Two densities on the same tokens: row height and cell text change, nothing else.',
     shell:
       'The shell dimensions, read from the tokens. Bars are drawn to scale: the list scrolls horizontally when it is wider than the page.',
-    marking: 'Banners are fixed, at the top and at the bottom, and cannot be hidden.',
+    marking: 'The banner is fixed, at the top of the window, and cannot be hidden.',
     focus:
       'The focus ring has the same outline everywhere. On touch screens, native controls reach the minimum target size.',
   },

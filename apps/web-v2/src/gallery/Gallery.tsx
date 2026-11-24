@@ -370,7 +370,6 @@ export default function Gallery() {
         <div className="gal__marking">
           <MarkingBanner detail={g.labels.markingDetail}>{g.labels.markingText}</MarkingBanner>
           <p className="gal__marking-body">{g.labels.markingBody}</p>
-          <MarkingBanner edge="bottom">{g.labels.markingText}</MarkingBanner>
         </div>
       </Section>
 

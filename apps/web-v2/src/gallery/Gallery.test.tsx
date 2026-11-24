@@ -458,17 +458,15 @@ describe('galerie des jetons', () => {
     expect(written).toContain(table['--ath-breakpoint-narrow']);
   });
 
-  it('marquage : le bandeau du haut est une note avec son détail, celui du bas est une copie masquée', () => {
+  it('marquage : le bandeau est une note avec son détail, en haut seulement', () => {
     mount();
     const g = GALLERY_MESSAGES.fr;
     const section = screen.getByRole('region', { name: g.sections.marking });
     const top = within(section).getByRole('note');
     expect(top.textContent).toContain(g.labels.markingText);
     expect(top.textContent).toContain(g.labels.markingDetail);
-    const bottom = section.querySelector('.ath-marking--bottom');
-    expect(bottom?.getAttribute('aria-hidden')).toBe('true');
-    expect(bottom?.textContent).toBe(g.labels.markingText);
-    expect(section.querySelector('.gal__marking-band')).toBeNull();
+    expect(section.querySelectorAll('.ath-marking')).toHaveLength(1);
+    expect(section.querySelector('.ath-marking--bottom')).toBeNull();
   });
 
   it('densités des composants : le nombre et l’unité sont séparés par une espace insécable', () => {

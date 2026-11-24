@@ -13,7 +13,7 @@ Déjà acquis : l'outil d'audit d'accessibilité (axe) ne signale aucune violati
 3. Pour refaire les captures et l'audit, depuis `apps/web-v2` (la galerie est lancée par le script lui-même, rien d'autre à démarrer) :
    - jetons, échelle d'espacements et deux densités, dans les 4 contextes en densité normale : `node scripts/review-gallery.mjs --lang fr --densities normal --shots bandes --bands 1 --sections gal-scale,gal-components-densities` ;
    - densité compacte en clair, avec le tableau : `node scripts/review-gallery.mjs --lang fr --themes encre --modes light --densities compact --shots bandes --bands 1 --sections gal-components-table`.
-   Sans `--shots bandes`, le script ne fait que l'audit, dans les 8 contextes et les deux langues. Les images vont dans `captures/L16/` (le script n'efface rien : il écrase les fichiers du même nom).
+   La première commande écrit aussi six images que le dossier ne cite pas (`gal-scale-*` et `gal-components-densities-*` des trois autres contextes, `--sections` valant pour tous) : ne pas les versionner (seules les captures relues le sont). Sans `--shots bandes`, le script ne fait que l'audit : 8 contextes (thème, mode, densité) dans chacune des deux langues, soit 16 passages. Les images vont dans `captures/L16/` (le script n'efface rien : il écrase les fichiers du même nom).
 4. Options : `--lang` (`fr`, `en`), `--themes` (`encre`, `encre-contraste`), `--modes` (`light`, `dark`), `--densities` (`normal`, `compact`), `--shots` (`non`, `bandes`), `--bands` (nombre de bandes de haut de page), `--band` (hauteur d'une bande, 2400 px par défaut), `--width` (largeur de fenêtre, 1440 par défaut), `--sections` (identifiants de sections de la galerie, séparés par des virgules), `--lot` (nom du dossier sous `captures/`). Les captures des autres lots se refont par `pnpm --filter @athena/web-v2 captures` (voir ce lot). Une seule capture ne vient pas de ce script : `editeur-tiroir-encre-light-1440.png`, prise avec une page jetable non versionnée (la liste de suggestions dans un tiroir).
 
 Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, palette de données) :
@@ -74,9 +74,9 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 - Capture : `captures/L15c/champs-encre-dark-1440.png`.
 
 **9. Ombre des couches flottantes**
-- Question : les couches flottantes livrées portent une ombre douce : la modale, la palette de commandes (qui est une modale), les popovers (menus, panneaux, calendrier, liste du sélecteur) et la liste de suggestions de l'éditeur. Le tiroir et les toasts n'en ont pas. Garde-t-on l'ombre ou la remplace-t-on par un simple filet ?
+- Question : les couches flottantes livrées portent une ombre douce : la modale, la palette de commandes (qui est une modale), les popovers (menus, panneaux, calendrier, liste du sélecteur) et la liste de suggestions de l'éditeur. Le tiroir, les toasts, l'info-bulle et la bulle du tableau n'en ont pas. Garde-t-on l'ombre ou la remplace-t-on par un simple filet ?
 - Retenu : une même ombre pour toutes les couches flottantes livrées (celle de la palette, relevée des planches). Une seconde, plus courte, est prévue pour la barre de masse du board, qui n'existe pas encore : seul son réglage existe, aucun composant.
-- Alternative : filet seul, pas d'ombre du tout (le tiroir et les toasts sont déjà dans ce cas).
+- Alternative : filet seul, pas d'ombre du tout (le tiroir, les toasts, l'info-bulle et la bulle du tableau sont déjà dans ce cas).
 - Capture : `captures/L16/gal-scale-encre-light-normal-fr.png` (section « Élévations » : les deux ombres, celle de la barre de masse à gauche, celle de la palette à droite), `captures/L12b/modale-liste-encre-light-1440.png`.
 
 **10. Valeurs dérivées à relire**
@@ -167,9 +167,9 @@ Captures d'ensemble (haut de la galerie : surfaces, textes, états, teintes, pal
 
 **23. Bandeaux de marquage**
 - Question : leur position fixe en haut et en bas de la fenêtre est laissée à la coque (L17). La composition (5 niveaux, haut et bas, imprimable) convient-elle ?
-- Retenu : oui.
+- Retenu : oui. **Réponse de l'utilisateur : bandeau du haut seulement** (celui du bas est retiré du composant et de la galerie, L17).
 - Alternative : bandeau du haut seulement.
-- Capture : `captures/L11b/marquage-encre-light-1440.png`.
+- Capture : `captures/L11b/marquage-encre-light-1440.png` (montre encore les deux bandeaux, état d'avant la réponse).
 
 ## Navigation et couches
 

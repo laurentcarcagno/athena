@@ -10,7 +10,7 @@
  * Usage : node scripts/review-gallery.mjs [--lot L16] [--lang fr,en] [--themes encre,encre-contraste] [--modes light,dark]
  *                                         [--densities normal,compact] [--width 1440] [--shots non|bandes] [--band 2400] [--bands 1]
  *                                         [--sections gal-components-table,gal-components-chart]
- * Avec `--shots bandes`, la page est coupée en bandes de `--band` pixels de haut (`galerie-<thème>-<mode>-<densité>-<n>.png`) :
+ * Avec `--shots bandes`, la page est coupée en bandes de `--band` pixels de haut (`galerie-<thème>-<mode>-<densité>-<langue>-<n>.png`) :
  * une page entière dépasse la hauteur qu'une capture admet. Sortie 1 s'il reste une violation, une requête externe ou une erreur.
  */
 import { createRequire } from 'node:module';
@@ -44,7 +44,7 @@ function options(argv) {
   };
   for (let i = 0; i < argv.length; i += 2) {
     const key = argv[i]?.replace(/^--/, '');
-    if (!key || !(key in out) || argv[i + 1] === undefined)
+    if (!key || !Object.hasOwn(out, key) || argv[i + 1] === undefined)
       throw new Error(`Option inconnue ou sans valeur : ${argv[i]}`);
     out[key] = argv[i + 1];
   }
@@ -62,8 +62,9 @@ function options(argv) {
       if (!allowed.includes(value))
         throw new Error(`--${key} invalide : ${value} (attendu : ${allowed.join(', ')})`);
   if (!['non', 'bandes'].includes(out.shots)) throw new Error(`--shots invalide : ${out.shots}`);
+  // Un entier de 1 à 99 999 : `0` ne donnerait ni fenêtre ni bande.
   for (const key of ['width', 'band', 'bands'])
-    if (!/^\d{1,5}$/.test(out[key])) throw new Error(`--${key} invalide : ${out[key]}`);
+    if (!/^[1-9]\d{0,4}$/.test(out[key])) throw new Error(`--${key} invalide : ${out[key]}`);
   for (const id of out.sections.split(',').filter(Boolean))
     if (!/^gal(-[a-z0-9]+)+$/.test(id)) throw new Error(`--sections invalide : ${id}`);
   return out;
