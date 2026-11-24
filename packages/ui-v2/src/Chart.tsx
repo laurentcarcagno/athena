@@ -17,7 +17,7 @@ import {
   type ChartSummaryInfo,
   type ChartView,
 } from './chart-model';
-import { buildOption, DECALS, markerOf, type DecalSpec } from './chart-option';
+import { buildOption, DECALS, layoutOf, markerOf, type DecalSpec } from './chart-option';
 import { readChartTheme, type ChartTheme } from './chart-theme';
 import type { ChartInstance } from './chart-engine';
 import { cx } from './cx';
@@ -292,11 +292,32 @@ export function Chart({
     onExport?.(fileName);
   };
 
+  // Le résumé lu par le lecteur d'écran dit la mise en page réellement tracée : sur un petit écran, des barres debout se couchent
+  // d'elles-mêmes (`layoutOf`), et « barres debout » serait faux. Avant la lecture des jetons, la mise en page demandée.
+  const laidOutHorizontal = useMemo(
+    () =>
+      theme
+        ? layoutOf(
+            {
+              kind,
+              stacked,
+              horizontal,
+              categories,
+              series: shown,
+              format,
+              decals: useDecals,
+              width,
+            },
+            theme,
+          ).horizontal
+        : horizontal,
+    [theme, kind, stacked, horizontal, categories, shown, format, useDecals, width],
+  );
   const summary = useMemo(() => {
     const info: ChartSummaryInfo = {
       kind,
       stacked,
-      horizontal,
+      horizontal: laidOutHorizontal,
       series: shown.length,
       categories: categories.length,
     };
@@ -304,7 +325,7 @@ export function Chart({
     return [messages.summary(info), top ? messages.peak(format(top.value), top.category.label) : '']
       .filter(Boolean)
       .join(' ');
-  }, [kind, stacked, horizontal, shown, categories, messages, format]);
+  }, [kind, stacked, laidOutHorizontal, shown, categories, messages, format]);
 
   return (
     <figure className={cx('ath-chart', className)} aria-label={title} aria-busy={busy || undefined}>

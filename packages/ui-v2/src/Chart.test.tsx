@@ -96,6 +96,23 @@ const textOf = (blob: Blob | undefined) =>
     reader.readAsArrayBuffer(blob);
   });
 
+/**
+ * Clique un lien et dit si l'application a empêché la navigation. Le clic est arrêté ensuite, à la fin de sa propagation : un lien
+ * ordinaire que rien n'intercepte ferait naviguer jsdom, qui ne sait pas le faire et le dit sur sa console (« Not implemented:
+ * navigation »), après le test.
+ */
+function isPrevented(link: HTMLElement, init: MouseEventInit = {}): boolean {
+  let prevented = false;
+  const stop = (event: Event) => {
+    prevented = event.defaultPrevented;
+    event.preventDefault();
+  };
+  document.addEventListener('click', stop);
+  fireEvent.click(link, init);
+  document.removeEventListener('click', stop);
+  return prevented;
+}
+
 /** Attend que le moteur soit chargé et ait tracé. */
 async function ready() {
   await waitFor(() => expect(engine.instances.at(-1)?.render).toHaveBeenCalled());
@@ -112,6 +129,70 @@ afterEach(() => {
   vi.restoreAllMocks();
   document.documentElement.removeAttribute('style');
   document.documentElement.removeAttribute('data-mode');
+});
+
+/** Un `ResizeObserver` que le test commande : jsdom n'a ni mise en page ni redimensionnement. */
+const resizing = vi.hoisted(() => ({ callbacks: [] as (() => void)[], width: 0 }));
+
+describe('Chart : redimensionnement et mise en page décrite', () => {
+  beforeEach(() => {
+    resizing.callbacks.length = 0;
+    resizing.width = 0;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resizing.callbacks.push(callback);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get: () => resizing.width,
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete (HTMLElement.prototype as unknown as Record<string, unknown>)['clientWidth'];
+  });
+  const resize = (width: number) =>
+    act(() => {
+      resizing.width = width;
+      for (const callback of resizing.callbacks) callback();
+    });
+
+  it('un redimensionnement redessine avec la nouvelle largeur : des barres debout se couchent à 390 px', async () => {
+    resizing.width = 1200;
+    setup({ horizontal: false });
+    await ready();
+    const instance = engine.instances.at(-1)!;
+    const first = instance.render.mock.calls.at(-1)![0];
+    expect(first.xAxis.type).toBe('category');
+    const before = instance.render.mock.calls.length;
+    resize(120);
+    await waitFor(() => expect(instance.render.mock.calls.length).toBeGreaterThan(before));
+    expect(instance.resize).toHaveBeenCalled();
+    const narrow = instance.render.mock.calls.at(-1)![0];
+    expect(narrow.yAxis.type).toBe('category');
+    resize(1200);
+    await waitFor(() => expect(instance.render.mock.calls.at(-1)![0].xAxis.type).toBe('category'));
+  });
+
+  it('le résumé du lecteur d’écran suit la mise en page tracée, pas la demande', async () => {
+    const summary = vi.fn(messages.summary);
+    resizing.width = 1200;
+    setup({ horizontal: false, messages: { ...messages, summary } });
+    await ready();
+    await waitFor(() => expect(summary).toHaveBeenCalled());
+    expect(summary.mock.calls.at(-1)![0].horizontal).toBe(false);
+    resize(120);
+    await waitFor(() => expect(summary.mock.calls.at(-1)![0].horizontal).toBe(true));
+    resize(1200);
+    await waitFor(() => expect(summary.mock.calls.at(-1)![0].horizontal).toBe(false));
+  });
 });
 
 describe('Chart : tracé', () => {
@@ -278,19 +359,19 @@ describe('Chart : adresses et infobulle', () => {
     const onNavigate = vi.fn();
     setup({ onNavigate, defaultView: 'table' });
     const link = within(screen.getByRole('table')).getAllByRole('link')[0] as HTMLElement;
-    expect(fireEvent.click(link)).toBe(false); // preventDefault : le routeur de l'application navigue
+    expect(isPrevented(link)).toBe(true); // preventDefault : le routeur de l'application navigue
     expect(onNavigate).toHaveBeenCalledWith('/p/a');
     onNavigate.mockClear();
-    expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
-    expect(fireEvent.click(link, { metaKey: true })).toBe(true);
-    expect(fireEvent.click(link, { button: 1 })).toBe(true);
+    expect(isPrevented(link, { ctrlKey: true })).toBe(false);
+    expect(isPrevented(link, { metaKey: true })).toBe(false);
+    expect(isPrevented(link, { button: 1 })).toBe(false);
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
   it('sans onNavigate, le lien du tableau est un lien ordinaire', () => {
     setup({ defaultView: 'table' });
     const link = within(screen.getByRole('table')).getAllByRole('link')[0] as HTMLElement;
-    expect(fireEvent.click(link)).toBe(true);
+    expect(isPrevented(link)).toBe(false);
   });
 
   it('Échap ferme l’infobulle, où que soit le focus, et seulement quand le moteur est prêt', async () => {

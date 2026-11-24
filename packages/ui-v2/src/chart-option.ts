@@ -42,18 +42,39 @@ export interface Layout {
 }
 
 /**
+ * Largeur réservée à l'axe des valeurs sous des barres debout : le plus long des nombres écrits (le plus grand total, le plus petit
+ * nombre, zéro, tels que `format` les écrit) à la largeur moyenne d'un caractère (`glyphRatio`, un jeton), plus la marge de l'axe.
+ * Une valeur longue (« 12 500 tickets ») prend donc sa place, au lieu de quatre corps de texte fixes.
+ */
+export function valueAxisWidth(spec: ChartSpec, theme: ChartTheme): number {
+  const totals: number[] = [0];
+  spec.categories.forEach((_, index) => {
+    const values = spec.series
+      .map((s) => s.values[index])
+      .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+    if (values.length === 0) return;
+    totals.push(spec.stacked ? values.reduce((sum, v) => sum + v, 0) : Math.max(...values));
+    totals.push(Math.min(...values));
+  });
+  const chars = Math.max(
+    ...[Math.max(...totals), Math.min(...totals)].map((v) => spec.format(v).length),
+  );
+  return chars * theme.labelSize * theme.glyphRatio + theme.plotInset;
+}
+
+/**
  * Place des étiquettes de catégorie sous des barres debout : chaque bande reçoit sa largeur moins un intervalle, et l'étiquette
  * passe à la ligne dans cette largeur. Quand une bande fait moins de trois fois l'épaisseur d'une barre, les noms se chevaucheraient :
- * les barres se couchent, les noms sont alors à gauche, lisibles en entier. La largeur de l'axe des valeurs est estimée à quatre
- * corps de texte.
+ * les barres se couchent, les noms sont alors à gauche, lisibles en entier. La largeur de l'axe des valeurs vient des nombres écrits
+ * (`valueAxisWidth`).
  */
 export function layoutOf(spec: ChartSpec, theme: ChartTheme): Layout {
   const { kind, horizontal, categories, width } = spec;
   if (kind !== 'bar' || horizontal || width <= 0 || categories.length === 0 || theme.barMax <= 0)
     return { horizontal, labelWidth: undefined };
-  const band = (width - theme.labelSize * 4 - theme.symbolSize) / categories.length;
+  const band = (width - valueAxisWidth(spec, theme) - theme.plotInset) / categories.length;
   if (band < theme.barMax * 3) return { horizontal: true, labelWidth: undefined };
-  return { horizontal: false, labelWidth: Math.floor(band - theme.symbolSize) };
+  return { horizontal: false, labelWidth: Math.floor(band - theme.plotInset) };
 }
 
 /** Motif d'une série. Les rayures sont à 45° ou 135°, jamais à l'horizontale ni à la verticale (elles se lisent comme une grille). */
@@ -185,7 +206,7 @@ export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
       color: theme.labelFg,
       fontSize: theme.labelSize,
       fontWeight: theme.labelWeight,
-      margin: theme.symbolSize,
+      margin: theme.plotInset,
       // La hauteur de ligne des jetons : sans elle, le bas des lettres à jambage (g, q, p) est rogné par le bord du tracé.
       lineHeight: theme.labelLineHeight,
       // Barres : chaque catégorie est nommée, aucune n'est omise pour gagner de la place (la vue tableau les liste toutes). Un nom
@@ -203,7 +224,7 @@ export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
       color: theme.labelFg,
       fontSize: theme.labelSize,
       fontWeight: theme.labelWeight,
-      margin: theme.symbolSize,
+      margin: theme.plotInset,
       formatter: (n: number) => format(n),
     },
     splitLine: {
@@ -283,10 +304,10 @@ export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
     grid: {
       left: 0,
       // La dernière graduation d'un axe horizontal déborde de moitié sur la droite : de la place pour ses chiffres.
-      right: horizontal ? theme.labelSize * 2 : theme.symbolSize,
-      top: theme.symbolSize,
+      right: horizontal ? theme.labelSize * 2 : theme.plotInset,
+      top: theme.plotInset,
       // De la place sous la dernière ligne d'étiquettes, la même qu'au-dessus du tracé.
-      bottom: theme.symbolSize,
+      bottom: theme.plotInset,
       containLabel: true,
     },
     tooltip: {

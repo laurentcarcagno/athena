@@ -56,6 +56,8 @@ describe('readChartTheme', () => {
     expect(theme.gap).toBe(2);
     expect(theme.lineWidth).toBe(2);
     expect(theme.symbolSize).toBeGreaterThanOrEqual(8);
+    expect(theme.plotInset).toBe(8);
+    expect(theme.glyphRatio).toBe(0.6);
     expect(theme.labelSize).toBe(11);
     expect(theme.areaOpacity).toBeCloseTo(0.1);
     expect(theme.decal).toBe(0);
@@ -85,6 +87,7 @@ describe('readChartTheme', () => {
     const compact = readChartTheme(document.documentElement);
     expect(compact.barMax).toBe(normal.barMax);
     expect(compact.symbolSize).toBe(normal.symbolSize);
+    expect(compact.plotInset).toBe(normal.plotInset);
   });
 
   it('sans jetons, rien ne casse : chaînes vides et zéros', () => {

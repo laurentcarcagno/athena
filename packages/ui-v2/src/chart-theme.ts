@@ -35,6 +35,10 @@ export interface ChartTheme {
   lineWidth: number;
   lineThin: number;
   symbolSize: number;
+  /** Marge du tracé (jeton `chart.plot-inset`) : au bord de la grille, entre une étiquette et son axe, entre deux étiquettes. */
+  plotInset: number;
+  /** Largeur moyenne d'un caractère d'étiquette, en fraction du corps du texte : elle réserve la place de l'axe des valeurs. */
+  glyphRatio: number;
   areaOpacity: number;
   legendSwatchWidth: number;
   legendSwatchHeight: number;
@@ -81,6 +85,8 @@ export const CHART_VARIABLES = [
   '--ath-chart-line-width',
   '--ath-chart-line-thin',
   '--ath-chart-symbol-size',
+  '--ath-chart-plot-inset',
+  '--ath-chart-label-glyph-ratio',
   '--ath-chart-area-opacity',
   '--ath-chart-legend-swatch-width',
   '--ath-chart-legend-swatch-height',
@@ -134,6 +140,8 @@ export function readChartTheme(element: Element): ChartTheme {
     lineWidth: px('--ath-chart-line-width'),
     lineThin: px('--ath-chart-line-thin'),
     symbolSize: px('--ath-chart-symbol-size'),
+    plotInset: px('--ath-chart-plot-inset'),
+    glyphRatio: ratio('--ath-chart-label-glyph-ratio'),
     areaOpacity: ratio('--ath-chart-area-opacity'),
     legendSwatchWidth: px('--ath-chart-legend-swatch-width'),
     legendSwatchHeight: px('--ath-chart-legend-swatch-height'),

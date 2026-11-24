@@ -94,6 +94,15 @@
       "$type": "number",
       "$value": "{data.area-opacity}"
     },
+    "plot-inset": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Marge du tracé : au-dessus, au-dessous et à droite de la grille, entre une étiquette d'axe et son axe, et intervalle réservé entre deux étiquettes de catégorie."
+    },
+    "label-glyph-ratio": {
+      "$type": "number",
+      "$value": "{data.label-glyph}"
+    },
     "axis-line": {
       "$type": "color",
       "$value": "{color.border.default}"

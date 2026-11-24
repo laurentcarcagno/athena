@@ -7,6 +7,7 @@ import {
   layoutOf,
   markerOf,
   tooltipElement,
+  valueAxisWidth,
   type ChartSpec,
 } from './chart-option';
 import { readChartTheme } from './chart-theme';
@@ -228,8 +229,8 @@ describe('place des étiquettes de catégorie', () => {
   it('assez de place : l’étiquette passe à la ligne dans la largeur de sa bande, moins un intervalle', () => {
     const layout = layoutOf(spec({ width: wide }), theme);
     expect(layout.horizontal).toBe(false);
-    const band = (wide - theme.labelSize * 4 - theme.symbolSize) / categories.length;
-    expect(layout.labelWidth).toBe(Math.floor(band - theme.symbolSize));
+    const band = (wide - valueAxisWidth(spec(), theme) - theme.plotInset) / categories.length;
+    expect(layout.labelWidth).toBe(Math.floor(band - theme.plotInset));
     const axis = option({ width: wide }).xAxis.axisLabel;
     expect(axis.width).toBe(layout.labelWidth);
     expect(axis.overflow).toBe('break');
@@ -247,16 +248,32 @@ describe('place des étiquettes de catégorie', () => {
     expect(o.yAxis.axisLabel.width).toBeUndefined();
   });
 
+  it('l’axe des valeurs réserve la place des nombres écrits : une valeur longue élargit l’axe et réduit les bandes', () => {
+    const short = valueAxisWidth(spec(), theme);
+    const long = valueAxisWidth(spec({ format: (n) => `${n * 1000} tickets bloqués` }), theme);
+    expect(long).toBeGreaterThan(short);
+    // Un caractère de plus coûte la largeur moyenne d'un caractère, un jeton.
+    const one = valueAxisWidth(spec({ format: (n) => `${n}` }), theme);
+    const two = valueAxisWidth(spec({ format: (n) => `${n}.` }), theme);
+    expect(two - one).toBeCloseTo(theme.labelSize * theme.glyphRatio, 5);
+    const narrow = layoutOf(
+      spec({ width: wide, format: (n) => `${n * 1000} tickets bloqués` }),
+      theme,
+    );
+    const roomy = layoutOf(spec({ width: wide }), theme);
+    expect(narrow.horizontal || (narrow.labelWidth ?? 0) < (roomy.labelWidth ?? 0)).toBe(true);
+  });
+
   it('le seuil est une bande de trois épaisseurs de barre', () => {
     const n = categories.length;
-    const edge = theme.barMax * 3 * n + theme.labelSize * 4 + theme.symbolSize;
+    const edge = theme.barMax * 3 * n + valueAxisWidth(spec(), theme) + theme.plotInset;
     expect(layoutOf(spec({ width: edge }), theme).horizontal).toBe(false);
     expect(layoutOf(spec({ width: edge - 1 }), theme).horizontal).toBe(true);
   });
 
   it('le bas des lettres n’est pas rogné : marge basse et hauteur de ligne des jetons', () => {
     const o = option();
-    expect(o.grid.bottom).toBe(theme.symbolSize);
+    expect(o.grid.bottom).toBe(theme.plotInset);
     expect(theme.labelLineHeight).toBeGreaterThan(theme.labelSize);
     expect(o.xAxis.axisLabel.lineHeight).toBe(theme.labelLineHeight);
   });

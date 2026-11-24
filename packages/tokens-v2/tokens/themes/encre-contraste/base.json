@@ -251,6 +251,10 @@
     "area-opacity": {
       "$value": "{core.ratio.10}",
       "$description": "Opacité du lavis sous une courbe empilée."
+    },
+    "label-glyph": {
+      "$value": "{core.ratio.60}",
+      "$description": "Largeur moyenne d'un caractère d'une étiquette d'axe, en fraction du corps du texte : elle sert à réserver la place de l'axe des valeurs."
     }
   },
   "gap": {

@@ -412,7 +412,7 @@
       },
       "60": {
         "$value": 0.6,
-        "$description": "Dérivé : fraction de la largeur d'une dernière ligne de squelette (un paragraphe, pas une barre)."
+        "$description": "Dérivé : fraction de la largeur d'une dernière ligne de squelette (un paragraphe, pas une barre) ; largeur moyenne d'un caractère d'étiquette d'axe, en fraction du corps."
       },
       "100": {
         "$value": 1,
