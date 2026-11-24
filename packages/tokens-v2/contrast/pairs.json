@@ -579,9 +579,46 @@
     { "kind": "text", "fg": "dialog.title-fg", "on": ["dialog.bg"] },
     { "kind": "separator", "fg": "dialog.divider", "on": ["dialog.bg"] },
     { "kind": "separator", "fg": "drawer.divider", "on": ["drawer.bg"] },
-    { "kind": "ui", "fg": "drawer.handle-grip-fg", "on": ["drawer.bg", "drawer.handle-bg-hover"] }
+    { "kind": "ui", "fg": "drawer.handle-grip-fg", "on": ["drawer.bg", "drawer.handle-bg-hover"] },
+    {
+      "kind": "text",
+      "fg": "{p}",
+      "on": ["card.bg"],
+      "for": {
+        "p": ["card.fg", "card.count-fg", "card.link-fg", "card.kpi-label-fg", "card.kpi-hint-fg"]
+      }
+    },
+    {
+      "kind": "text",
+      "fg": "color.state.{s}.fg",
+      "on": ["card.bg"],
+      "for": { "s": ["validated", "in-progress", "at-risk", "blocking", "suspect"] }
+    },
+    { "kind": "edge", "fg": "card.border-hover", "on": ["card.bg", "color.bg.canvas"] },
+    {
+      "kind": "text",
+      "fg": "state-view.{p}",
+      "on": ["card.bg", "color.bg.canvas", "color.bg.surface", "drawer.bg", "dialog.bg"],
+      "for": { "p": ["title-fg", "message-fg"] }
+    },
+    {
+      "kind": "ui",
+      "fg": "state-view.{p}",
+      "on": ["card.bg", "color.bg.canvas", "color.bg.surface", "drawer.bg", "dialog.bg"],
+      "for": { "p": ["icon-fg", "icon-fg-error", "icon-fg-notice"] }
+    },
+    { "kind": "text", "fg": "state-view.notice-fg", "on": ["state-view.notice-bg"] },
+    {
+      "kind": "edge",
+      "fg": "state-view.notice-border",
+      "on": ["state-view.notice-bg", "card.bg", "color.bg.canvas"]
+    }
   ],
   "exempt": [
+    {
+      "tokens": ["skeleton.bg", "skeleton.bg-pulse"],
+      "reason": "Forme d'attente décorative : masquée aux technologies d'assistance, le texte « Chargement » porte le sens ; elle disparaît en couleurs forcées au profit d'un contour."
+    },
     {
       "tokens": [],
       "pairs": [{ "fg": "menu.item-fg-danger", "on": "menu.item-bg-selected" }],
@@ -605,7 +642,7 @@
     },
     {
       "tokens": ["color.bg.strong"],
-      "reason": "Repère plein neutre : seul l'avatar l'emploie, et ses paires (avatar.fg sur avatar.bg) sont contrôlées."
+      "reason": "Repère plein neutre : l'avatar (paire avatar.fg sur avatar.bg contrôlée) et la respiration du squelette (skeleton.bg-pulse, exempté de même) l'emploient ; aucun texte n'est posé dessus."
     },
     {
       "tokens": ["field.bg-disabled", "field.fg-disabled", "field.border-disabled"],

@@ -260,7 +260,8 @@ describe('mouvement réduit et polices', () => {
     const block = /@media \(prefers-reduced-motion: reduce\) \{[^}]*\}/.exec(css)?.[0] ?? '';
     expect(block).toMatch(/--ath-motion-duration-fast: 1ms;/);
     expect(block).not.toMatch(/: 0ms;/);
-    expect((block.match(/1ms/g) ?? []).length).toBe(3);
+    expect(block).toMatch(/--ath-motion-duration-pulse: 1ms;/);
+    expect((block.match(/1ms/g) ?? []).length).toBe(4);
   });
 });
 

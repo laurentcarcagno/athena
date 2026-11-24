@@ -478,6 +478,20 @@
       "$value": "{core.size.340}",
       "$description": "Volet latéral de la fiche pleine page."
     },
+    "skeleton": {
+      "line": {
+        "$value": "{core.size.12}",
+        "$description": "Hauteur d'une ligne de squelette : celle d'une ligne de texte courant."
+      },
+      "block": {
+        "$value": "{core.size.96}",
+        "$description": "Hauteur minimale d'un bloc de squelette (graphique, image)."
+      }
+    },
+    "state-message": {
+      "$value": "{core.size.340}",
+      "$description": "Largeur de lecture du message d'un état (vide, erreur, interdit, hors ligne) : au-delà, le texte passe à la ligne."
+    },
     "popover-max": {
       "$value": "{core.size.340}",
       "$description": "Largeur maximale d’un panneau flottant (popover) : au-delà, le contenu passe à la ligne."
@@ -582,6 +596,15 @@
             "reduced": "{core.duration.reduced}"
           }
         }
+      },
+      "pulse": {
+        "$value": "{core.duration.1200}",
+        "$description": "Respiration du squelette de chargement. Jamais jouée sous mouvement réduit (la feuille la coupe : une durée de 1 ms en boucle clignoterait).",
+        "$extensions": {
+          "athena": {
+            "reduced": "{core.duration.reduced}"
+          }
+        }
       }
     },
     "delay": {
@@ -607,6 +630,13 @@
       "exit": {
         "$value": "{core.easing.exit}"
       }
+    }
+  },
+  "grid": {
+    "$type": "number",
+    "columns": {
+      "$value": "{core.grid.12}",
+      "$description": "Colonnes de la grille d'un tableau de bord (Main : cartes de 3, 4, 6, 8 ou 12 colonnes)."
     }
   },
   "layer": {

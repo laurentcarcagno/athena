@@ -52,6 +52,8 @@ export const ICON_PATHS = {
   play: 'M7 4l13 8-13 8z',
   pause: 'M8 5v14 M16 5v14',
   lock: 'M6 11h12v9H6z M8 11V8a4 4 0 0 1 8 0v3',
+  'wifi-off':
+    'M4 4l16 16 M12 19h.01 M8.5 15.5a5 5 0 0 1 7 0 M5 12a10 10 0 0 1 3.5-2.3 M19 12a10 10 0 0 0-3-2.2',
   refresh: 'M20 11a8 8 0 0 0-14-4L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4l2-2 M20 20v-5h-5',
 } as const;
 

@@ -38,6 +38,7 @@ import { resolved } from '@athena/tokens-v2';
 import { useLocale, useT } from '../i18n';
 import { usePreferences } from '../preferences/provider';
 import { SAMPLE_KEY, STATES } from './tokens';
+import { CardsDemo, ViewStatesDemo } from './Cards';
 import { BreadcrumbsDemo, DrawerDemo, ModalDemo, ViewBarDemo } from './Layers';
 import { Menus, SectionNavDemo, TabsDemo, Toggles } from './Navigation';
 import { Section } from './parts';
@@ -471,7 +472,7 @@ function DensitySample({ m, row }: { m: Messages; row: string }) {
   );
 }
 
-/** Les composants de L10 à L13a, une section par famille, puis les deux densités côte à côte. */
+/** Les composants de L10 à L13b, une section par famille, puis les deux densités côte à côte. */
 export function ComponentsSections({ g }: { g: GalleryMessages }) {
   const t = useT();
   const locale = useLocale();
@@ -543,6 +544,16 @@ export function ComponentsSections({ g }: { g: GalleryMessages }) {
       </Section>
       <Section id="gal-components-table" title={m.sections.table} note={m.notes.table}>
         <TableDemo m={m} />
+      </Section>
+      <Section id="gal-components-cards" title={m.sections.cards} note={m.notes.cards}>
+        <CardsDemo m={m} />
+      </Section>
+      <Section
+        id="gal-components-view-states"
+        title={m.sections.viewStates}
+        note={m.notes.viewStates}
+      >
+        <ViewStatesDemo m={m} />
       </Section>
       <Section id="gal-components-densities" title={m.sections.densities} note={m.notes.densities}>
         <div className="gal__samples">

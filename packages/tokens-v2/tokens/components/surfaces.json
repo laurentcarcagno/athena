@@ -31,6 +31,219 @@
     "kpi": {
       "$type": "typography",
       "$value": "{text.kpi}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.default}",
+      "$description": "Titre et texte courant d'une carte."
+    },
+    "border-hover": {
+      "$type": "color",
+      "$value": "{color.border.strong}",
+      "$description": "Carte entière cliquable (chiffre clé) : le survol renforce la bordure."
+    },
+    "header-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "count-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Nombre à côté du titre (« Mes tickets 9 »)."
+    },
+    "count-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "link-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Lien vers la recherche qui produit le contenu de la carte (« Tout voir »)."
+    },
+    "link-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "link-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "kpi-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Intervalle entre libellé, valeur, jauge et précision d'une carte de chiffre clé."
+    },
+    "kpi-label-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "kpi-label-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "kpi-hint-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "kpi-hint-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    }
+  },
+  "dashboard": {
+    "columns": {
+      "$type": "number",
+      "$value": "{grid.columns}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{page.grid-gap}",
+      "$description": "Intervalle entre cartes, en ligne et en colonne."
+    }
+  },
+  "state-view": {
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.card}"
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.4xl}"
+    },
+    "padding-y-compact": {
+      "$type": "dimension",
+      "$value": "{gap.xl}",
+      "$description": "Version dans une carte : moins de marge verticale."
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Intervalle entre le pictogramme, le titre, le message et les actions."
+    },
+    "actions-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "icon-size": {
+      "$type": "dimension",
+      "$value": "{size.icon.lg}"
+    },
+    "icon-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Vide, interdit, hors ligne : l'état n'est pas un jugement, le pictogramme reste neutre."
+    },
+    "icon-fg-error": {
+      "$type": "color",
+      "$value": "{color.state.blocking.fg}",
+      "$description": "Erreur : les données sont inaccessibles, donc bloquantes."
+    },
+    "icon-fg-notice": {
+      "$type": "color",
+      "$value": "{color.state.at-risk.fg}",
+      "$description": "Partiel : une partie manque, le reste est lisible."
+    },
+    "title-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "title-text": {
+      "$type": "typography",
+      "$value": "{text.body-strong}"
+    },
+    "message-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "message-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "message-max-width": {
+      "$type": "dimension",
+      "$value": "{size.state-message}"
+    },
+    "who-label-text": {
+      "$type": "typography",
+      "$value": "{text.caption-strong}"
+    },
+    "who-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Intervalle entre les lignes de « Qui peut agir »."
+    },
+    "reference-text": {
+      "$type": "typography",
+      "$value": "{text.mono-sm}"
+    },
+    "notice-bg": {
+      "$type": "color",
+      "$value": "{color.state.at-risk.subtle}"
+    },
+    "notice-fg": {
+      "$type": "color",
+      "$value": "{color.state.at-risk.fg}"
+    },
+    "notice-border": {
+      "$type": "color",
+      "$value": "{color.state.at-risk.border}"
+    },
+    "notice-radius": {
+      "$type": "dimension",
+      "$value": "{radius.md}"
+    },
+    "notice-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.field-x}"
+    },
+    "notice-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "notice-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "notice-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    }
+  },
+  "skeleton": {
+    "bg": {
+      "$type": "color",
+      "$value": "{color.bg.track}",
+      "$description": "Forme d'attente : décorative, le texte « Chargement » porte le sens."
+    },
+    "bg-pulse": {
+      "$type": "color",
+      "$value": "{color.bg.strong}",
+      "$description": "Teinte vers laquelle respire la forme d'attente."
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "line-height": {
+      "$type": "dimension",
+      "$value": "{size.skeleton.line}"
+    },
+    "block-height": {
+      "$type": "dimension",
+      "$value": "{size.skeleton.block}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Intervalle entre deux lignes de squelette."
+    },
+    "circle-size": {
+      "$type": "dimension",
+      "$value": "{size.avatar.md}"
+    },
+    "pulse-duration": {
+      "$type": "duration",
+      "$value": "{motion.duration.pulse}"
     }
   },
   "rail": {

@@ -357,6 +357,10 @@
       "240": {
         "$value": "240ms"
       },
+      "1200": {
+        "$value": "1200ms",
+        "$description": "Dérivé : une respiration lente, pour le squelette de chargement."
+      },
       "6000": {
         "$value": "6000ms",
         "$description": "Délai d'un message passager (toast) : un temps de lecture, pas un mouvement."
@@ -384,6 +388,13 @@
       "exit": {
         "$value": [0.3, 0, 1, 1]
       }
+    },
+    "grid": {
+      "12": {
+        "$value": 12
+      },
+      "$type": "number",
+      "$description": "Planche Main : grille de tableau de bord à 12 colonnes."
     },
     "layer": {
       "0": {

@@ -1,6 +1,6 @@
 # @athena/ui-v2
 
-Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L13a sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir et tableau virtualisé) ; les cartes, les états et la palette suivent. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-23.
+Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 à L13b sont livrés (actions, saisie, pastilles, puces, jauges, toast, marquage, menus, onglets, fil d'Ariane, barre de vues, modale, tiroir, tableau virtualisé, cartes de tableau de bord et états d'une vue) ; la palette suit. Décisions : `docs/ui-v2/decisions.md`, D-17 à D-24.
 
 ## Composants
 
@@ -18,6 +18,8 @@ Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 �
 | Couches    | `Modal` (titrée, `alertdialog` ou nue), `Drawer` (480 à 720 px, poignée au pointeur et au clavier), sur `Layer` (focus piégé puis restitué, reste de la page masqué, défilement bloqué par attribut).                                                           |
 | Repères    | `Breadcrumbs` (parents en liens, page courante, sélecteur de frères), `ViewBar` (onglets + « + Vue »).                                                                                                                                                          |
 | Tableau    | `Table` (TanStack Table et Virtual) : grille ARIA à un seul arrêt de `Tab`, sélection par `X` et par plage, groupes repliables, tri, colonnes redimensionnables, édition en cellule (`F2`), densités, ligne riche. 10 000 lignes : seule la fenêtre est montée. |
+| Cartes     | `DashboardGrid` (12 colonnes, une par rangée sous 820 px) et `DashboardCard` (`role="group"` nommé par son titre, largeurs 3, 4, 6, 8 ou 12, lien vers la recherche source, `busy`), `KpiCard` (carte de chiffre clé, lien entier).                             |
+| États      | `Skeleton`, `EmptyState` (action nommée obligatoire), `ErrorState`, `ForbiddenState` (« qui peut agir » obligatoire), `OfflineState`, `PartialNotice` : un pictogramme de forme propre et un texte, jamais la couleur seule.                                    |
 
 La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 

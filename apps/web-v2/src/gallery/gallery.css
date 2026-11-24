@@ -588,3 +588,35 @@
     grid-row: 2;
   }
 }
+
+/* Cartes de tableau de bord et états (L13b). */
+.gal__tickets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gal__ticket {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.gal__ticket-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Un état pleine largeur se montre dans un cadre de la taille d'une carte. */
+.gal__frame {
+  background: var(--ath-card-bg);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+}

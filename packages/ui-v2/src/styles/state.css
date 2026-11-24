@@ -1,0 +1,210 @@
+/*
+ * Famille d'états d'une vue : squelette de chargement, vide, erreur, interdit, hors ligne, et avis « partiel ». Chaque état a un
+ * pictogramme de forme propre et un texte : la couleur ne porte jamais seule le sens. Aucune valeur n'est écrite : des jetons.
+ */
+
+/* Un état seul : centré, dans une page ou une liste. */
+.ath-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ath-state-view-gap);
+  box-sizing: border-box;
+  padding: var(--ath-state-view-padding-y) var(--ath-state-view-padding-x);
+  color: var(--ath-state-view-title-fg);
+  text-align: center;
+}
+
+.ath-state__icon {
+  inline-size: var(--ath-state-view-icon-size);
+  block-size: var(--ath-state-view-icon-size);
+  color: var(--ath-state-view-icon-fg);
+}
+
+.ath-state--error .ath-state__icon {
+  color: var(--ath-state-view-icon-fg-error);
+}
+
+.ath-state__body {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--ath-state-view-gap);
+  min-inline-size: 0;
+  max-inline-size: var(--ath-state-view-message-max-width);
+}
+
+.ath-state__title {
+  margin: 0;
+  color: var(--ath-state-view-title-fg);
+  font-family: var(--ath-state-view-title-text-family);
+  font-size: var(--ath-state-view-title-text-size);
+  font-weight: var(--ath-state-view-title-text-weight);
+  letter-spacing: var(--ath-state-view-title-text-letter-spacing);
+  line-height: var(--ath-state-view-title-text-line-height);
+}
+
+.ath-state__message {
+  margin: 0;
+  color: var(--ath-state-view-message-fg);
+  font-family: var(--ath-state-view-message-text-family);
+  font-size: var(--ath-state-view-message-text-size);
+  font-weight: var(--ath-state-view-message-text-weight);
+  letter-spacing: var(--ath-state-view-message-text-letter-spacing);
+  line-height: var(--ath-state-view-message-text-line-height);
+}
+
+.ath-state__reference {
+  margin: 0;
+  color: var(--ath-state-view-message-fg);
+  font-family: var(--ath-state-view-reference-text-family);
+  font-size: var(--ath-state-view-reference-text-size);
+  font-weight: var(--ath-state-view-reference-text-weight);
+  letter-spacing: var(--ath-state-view-reference-text-letter-spacing);
+  line-height: var(--ath-state-view-reference-text-line-height);
+}
+
+.ath-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ath-state-view-actions-gap);
+}
+
+/* « Qui peut agir » : un libellé puis la liste des rôles ou des personnes. */
+.ath-state__who {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--ath-state-view-who-gap);
+}
+
+.ath-state__who-label {
+  margin: 0;
+  color: var(--ath-state-view-title-fg);
+  font-family: var(--ath-state-view-who-label-text-family);
+  font-size: var(--ath-state-view-who-label-text-size);
+  font-weight: var(--ath-state-view-who-label-text-weight);
+  letter-spacing: var(--ath-state-view-who-label-text-letter-spacing);
+  line-height: var(--ath-state-view-who-label-text-line-height);
+}
+
+.ath-state__who-list {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: var(--ath-state-view-who-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ath-state-view-message-fg);
+  font-family: var(--ath-state-view-message-text-family);
+  font-size: var(--ath-state-view-message-text-size);
+  font-weight: var(--ath-state-view-message-text-weight);
+  letter-spacing: var(--ath-state-view-message-text-letter-spacing);
+  line-height: var(--ath-state-view-message-text-line-height);
+}
+
+/* Dans une carte ou un panneau : aligné à gauche, pictogramme devant le texte, marge verticale réduite. */
+.ath-state--compact {
+  flex-direction: row;
+  align-items: flex-start;
+  padding-block: var(--ath-state-view-padding-y-compact);
+  padding-inline: 0;
+  text-align: start;
+}
+
+.ath-state--compact .ath-state__body,
+.ath-state--compact .ath-state__who,
+.ath-state--compact .ath-state__who-list {
+  align-items: flex-start;
+}
+
+.ath-state--compact .ath-state__actions {
+  justify-content: flex-start;
+}
+
+/* Avis « partiel » : une ligne au-dessus du contenu qui s'est chargé, avec l'action qui recharge le reste. */
+.ath-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-state-view-notice-gap);
+  box-sizing: border-box;
+  padding: var(--ath-state-view-notice-padding-y) var(--ath-state-view-notice-padding-x);
+  border: var(--ath-size-border) solid var(--ath-state-view-notice-border);
+  border-radius: var(--ath-state-view-notice-radius);
+  background: var(--ath-state-view-notice-bg);
+  color: var(--ath-state-view-notice-fg);
+  font-family: var(--ath-state-view-notice-text-family);
+  font-size: var(--ath-state-view-notice-text-size);
+  font-weight: var(--ath-state-view-notice-text-weight);
+  letter-spacing: var(--ath-state-view-notice-text-letter-spacing);
+  line-height: var(--ath-state-view-notice-text-line-height);
+}
+
+.ath-notice__text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* Squelette : formes grises de la taille de ce qui va s'afficher, une respiration lente quand le mouvement est permis. */
+.ath-skeleton {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-skeleton-gap);
+  min-inline-size: 0;
+}
+
+.ath-skeleton__shape {
+  display: block;
+  background: var(--ath-skeleton-bg);
+  border-radius: var(--ath-skeleton-radius);
+}
+
+.ath-skeleton__shape--line {
+  block-size: var(--ath-skeleton-line-height);
+}
+
+/* La dernière ligne est plus courte : un paragraphe, pas une barre. */
+.ath-skeleton__shape--line:nth-child(n + 3):last-child {
+  inline-size: 60%;
+}
+
+.ath-skeleton__shape--block {
+  min-block-size: var(--ath-skeleton-block-height);
+  flex: 1 1 auto;
+}
+
+.ath-skeleton__shape--circle {
+  flex: none;
+  inline-size: var(--ath-skeleton-circle-size);
+  block-size: var(--ath-skeleton-circle-size);
+  border-radius: var(--ath-radius-full);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ath-skeleton__shape {
+    animation: ath-skeleton-pulse var(--ath-skeleton-pulse-duration)
+      var(--ath-motion-easing-standard) infinite alternate;
+  }
+}
+
+@keyframes ath-skeleton-pulse {
+  from {
+    background-color: var(--ath-skeleton-bg);
+  }
+
+  to {
+    background-color: var(--ath-skeleton-bg-pulse);
+  }
+}
+
+/* Couleurs forcées : les fonds disparaissent, le squelette garde un contour. */
+@media (forced-colors: active) {
+  .ath-skeleton__shape {
+    outline: var(--ath-size-border) solid GrayText;
+    outline-offset: calc(-1 * var(--ath-size-border));
+  }
+}

@@ -1,0 +1,171 @@
+/*
+ * Carte de tableau de bord et grille de cartes. La grille a `grid.columns` colonnes (12) ; une carte en occupe 3, 4, 6, 8 ou 12
+ * (propriété locale `--card-span`, posée par le composant) et une ou deux rangées (`--card-rows`). Sous le point de rupture
+ * `breakpoint.narrow`, chaque carte prend toute la largeur. Aucune valeur n'est écrite : des jetons (lint-v2).
+ */
+
+.ath-dashboard {
+  display: grid;
+  grid-template-columns: repeat(var(--ath-dashboard-columns), minmax(0, 1fr));
+  gap: var(--ath-dashboard-gap);
+  min-inline-size: 0;
+}
+
+.ath-card {
+  grid-column: span var(--card-span, var(--ath-dashboard-columns));
+  grid-row: span var(--card-rows, 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-card-gap);
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--ath-card-padding);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-card-bg);
+  color: var(--ath-card-fg);
+  font-family: var(--ath-text-body-family);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-weight);
+  letter-spacing: var(--ath-text-body-letter-spacing);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-card-header-gap);
+}
+
+/* Le nombre est dans le titre : le nom de la région est « Mes tickets 9 ». */
+.ath-card__title {
+  margin: 0;
+  color: var(--ath-card-fg);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-card__count {
+  margin-inline-start: var(--ath-gap-xs);
+  color: var(--ath-card-count-fg);
+  font-family: var(--ath-card-count-text-family);
+  font-size: var(--ath-card-count-text-size);
+  font-weight: var(--ath-card-count-text-weight);
+  letter-spacing: var(--ath-card-count-text-letter-spacing);
+  line-height: var(--ath-card-count-text-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+/* Lien vers la recherche qui produit le contenu : à droite du titre, souligné au survol et au focus. */
+.ath-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-card-link-gap);
+  margin-inline-start: auto;
+  color: var(--ath-card-link-fg);
+  font-family: var(--ath-card-link-text-family);
+  font-size: var(--ath-card-link-text-size);
+  font-weight: var(--ath-card-link-text-weight);
+  letter-spacing: var(--ath-card-link-text-letter-spacing);
+  line-height: var(--ath-card-link-text-line-height);
+  text-decoration: none;
+}
+
+.ath-card__link[data-hovered],
+.ath-card__link[data-focus-visible] {
+  text-decoration: underline;
+}
+
+.ath-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--ath-card-gap);
+  min-inline-size: 0;
+}
+
+/* Carte de chiffre clé : libellé, valeur, mesure éventuelle, précision. Entièrement cliquable quand elle a une adresse. */
+.ath-card--kpi {
+  gap: var(--ath-card-kpi-gap);
+  padding: var(--ath-card-padding-tight);
+  text-decoration: none;
+}
+
+.ath-card--link[data-hovered] {
+  border-color: var(--ath-card-border-hover);
+}
+
+.ath-card__kpi-label {
+  color: var(--ath-card-kpi-label-fg);
+  font-family: var(--ath-card-kpi-label-text-family);
+  font-size: var(--ath-card-kpi-label-text-size);
+  font-weight: var(--ath-card-kpi-label-text-weight);
+  letter-spacing: var(--ath-card-kpi-label-text-letter-spacing);
+  line-height: var(--ath-card-kpi-label-text-line-height);
+}
+
+.ath-card__kpi-value {
+  color: var(--kpi-tone, var(--ath-card-fg));
+  font-family: var(--ath-card-kpi-family);
+  font-size: var(--ath-card-kpi-size);
+  font-weight: var(--ath-card-kpi-weight);
+  letter-spacing: var(--ath-card-kpi-letter-spacing);
+  line-height: var(--ath-card-kpi-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-card__kpi-hint {
+  color: var(--ath-card-kpi-hint-fg);
+  font-family: var(--ath-card-kpi-hint-text-family);
+  font-size: var(--ath-card-kpi-hint-text-size);
+  font-weight: var(--ath-card-kpi-hint-text-weight);
+  letter-spacing: var(--ath-card-kpi-hint-text-letter-spacing);
+  line-height: var(--ath-card-kpi-hint-text-line-height);
+}
+
+/* La teinte renforce la valeur ; le libellé et la précision disent déjà de quoi il s'agit (la couleur ne porte jamais seule le sens). */
+.ath-card--tone-validated {
+  --kpi-tone: var(--ath-color-state-validated-fg);
+}
+
+.ath-card--tone-in-progress {
+  --kpi-tone: var(--ath-color-state-in-progress-fg);
+}
+
+.ath-card--tone-at-risk {
+  --kpi-tone: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-card--tone-blocking {
+  --kpi-tone: var(--ath-color-state-blocking-fg);
+}
+
+.ath-card--tone-suspect {
+  --kpi-tone: var(--ath-color-state-suspect-fg);
+}
+
+/* Point de rupture `breakpoint.narrow` (une variable CSS ne s'emploie pas dans @media) : une carte par rangée. */
+@media (max-width: 820px) {
+  .ath-card {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* Sur écran tactile, le lien atteint la cible minimale. */
+@media (pointer: coarse) {
+  .ath-card__link {
+    min-block-size: var(--ath-size-target-min);
+  }
+}
+
+/* Couleurs forcées : le fond de la carte disparaît, la bordure reste (le système la colore) ; au survol elle prend la couleur de sélection. */
+@media (forced-colors: active) {
+  .ath-card--link[data-hovered] {
+    border-color: Highlight;
+  }
+}

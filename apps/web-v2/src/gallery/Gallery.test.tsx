@@ -50,10 +50,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les vingt sections des composants de L10 à L13a, chacune nommée par son titre', () => {
+  it('montre les vingt-deux sections des composants de L10 à L13b, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(20);
+    expect(titles).toHaveLength(22);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -700,5 +700,83 @@ describe('galerie des jetons', () => {
       proto.getBoundingClientRect = saved.rect;
       Element.prototype.scrollTo = saved.scrollTo;
     }
+  });
+
+  it('cartes : trois chiffres clés sont des liens, la carte « À traiter » a son lien source nommé par son titre', () => {
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const c = g.cards;
+    const section = screen.getByRole('region', { name: g.sections.cards });
+    const coverage = within(section).getByRole('link', { name: new RegExp(`^${c.kpiCoverage} `) });
+    expect(coverage.getAttribute('href')).toBe('#gal-components-cards');
+    // Le chiffre clé sans adresse n'est pas un lien.
+    expect(within(section).queryByRole('link', { name: new RegExp(c.kpiReview) })).toBeNull();
+    const mine = within(section).getByRole('group', { name: `${c.mine} 3` });
+    expect(within(mine).getByRole('link', { name: `${c.seeAll} ${c.mine}` })).toBeTruthy();
+    // Les largeurs de la planche : 3, 3, 6, 4, 8 et 12 colonnes.
+    const spans = within(section)
+      .getAllByRole('group')
+      .map((r) => (r as HTMLElement).style.getPropertyValue('--card-span'));
+    expect(spans).toEqual(['8', '4', '3', '3', '6', '4', '8', '12']);
+  });
+
+  it('états : la carte passe par les sept états, avec l’action nommée de chacun', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const v = g.viewStates;
+    const section = screen.getByRole('region', { name: g.sections.viewStates });
+    const card = () => within(section).getAllByRole('group', { name: v.card })[0]!;
+    const pick = (label: string) => user.click(within(section).getByRole('radio', { name: label }));
+    // Au départ : chargement, la carte est occupée et le squelette est annoncé.
+    expect(card().getAttribute('aria-busy')).toBe('true');
+    expect(within(card()).getByRole('status').textContent).toBe(v.loadingLabel);
+    await pick(v.empty);
+    expect(card().hasAttribute('aria-busy')).toBe(false);
+    expect(within(card()).getByRole('button', { name: v.emptyAction })).toBeTruthy();
+    await pick(v.error);
+    expect(within(card()).getByRole('alert').textContent).toContain(v.errorTitle);
+    expect(within(card()).getByText(v.errorReferenceValue).tagName).toBe('CODE');
+    await pick(v.forbidden);
+    const who = within(card()).getByRole('list', { name: v.who });
+    expect(
+      within(who)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual([v.whoRole, v.whoPerson]);
+    await pick(v.offline);
+    expect(within(card()).getByRole('status').textContent).toContain(v.offlineSync);
+    await pick(v.partial);
+    expect(within(card()).getByRole('status').textContent).toContain(v.partialMessage);
+    expect(within(card()).getByText(v.ticketReview)).toBeTruthy();
+    // « Réessayer le chargement » ramène à l'état prêt.
+    await pick(v.error);
+    await user.click(within(card()).getByRole('button', { name: v.errorRetry }));
+    expect(within(card()).getByText(v.ticketReview)).toBeTruthy();
+    expect(within(card()).queryByRole('alert')).toBeNull();
+  });
+
+  it('cartes et états : aucun défaut d’accessibilité, en français et en anglais', async () => {
+    const check = async (name: string) => {
+      const section = screen.getByRole('region', { name });
+      const result = await axe.run(section, {
+        rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+      });
+      expect(
+        result.violations.map((x) => `${x.id} : ${x.nodes.length}`),
+        name,
+      ).toEqual([]);
+    };
+    const { unmount } = mount();
+    await check(GALLERY_MESSAGES.fr.components.sections.cards);
+    await check(GALLERY_MESSAGES.fr.components.sections.viewStates);
+    unmount();
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ family: 'encre', mode: 'light', density: 'normal', locale: 'en' }),
+    );
+    mount();
+    await check(GALLERY_MESSAGES.en.components.sections.cards);
+    await check(GALLERY_MESSAGES.en.components.sections.viewStates);
   });
 });
