@@ -45,8 +45,11 @@ export interface DashboardCardProps {
   headingLevel?: 2 | 3 | 4;
   /** Nombre d'éléments, écrit à la suite du titre (« Mes tickets 9 ») et lu avec lui. */
   count?: number | string;
-  /** Lien vers la recherche source : le contenu de la carte est un extrait, la liste complète est là. */
-  source?: CardSource;
+  /**
+   * Lien vers la recherche source, obligatoire (prompt § 3.3 et § 11) : le contenu de la carte est un extrait, la liste complète
+   * est là. Il reste rendu pendant le chargement et dans tous les états de la carte.
+   */
+  source: CardSource;
   /** Colonnes occupées sur 12. 12 par défaut (la rangée entière). */
   width?: CardWidth;
   /** Rangées occupées : 2 pour une carte haute à côté de deux cartes basses (Activité récente). */
@@ -98,17 +101,15 @@ export function DashboardCard({
             </>
           ) : null}
         </Heading>
-        {source ? (
-          <AriaLink
-            className="ath-card__link"
-            href={source.href}
-            id={linkId}
-            aria-labelledby={`${linkId} ${textId}`}
-          >
-            {source.label}
-            <Icon name="arrow-right" size="sm" />
-          </AriaLink>
-        ) : null}
+        <AriaLink
+          className="ath-card__link"
+          href={source.href}
+          id={linkId}
+          aria-labelledby={`${linkId} ${textId}`}
+        >
+          {source.label}
+          <Icon name="arrow-right" size="sm" />
+        </AriaLink>
       </div>
       <div className="ath-card__body">{children}</div>
     </div>
@@ -124,8 +125,8 @@ export interface KpiCardProps {
   hint?: string;
   /** Teinte de la valeur. Elle renforce le libellé et ne le remplace pas : « Tickets bloqués » reste écrit. */
   tone?: SemanticState;
-  /** Adresse de la recherche source. Avec elle, la carte entière est un lien. */
-  href?: string;
+  /** Adresse de la recherche source, obligatoire (prompt § 3.3 et § 11) : la carte entière est ce lien. */
+  href: string;
   /** Colonnes occupées sur 12. 3 par défaut (quatre cartes par rangée). */
   width?: CardWidth;
   /** Une mesure sous la valeur (`Gauge`). */
@@ -134,8 +135,8 @@ export interface KpiCardProps {
 }
 
 /**
- * Carte de chiffre clé : un libellé, une grande valeur, une mesure éventuelle et une précision. Avec `href`, toute la carte est le
- * lien vers la recherche source ; son nom accessible est son contenu (libellé, valeur, précision).
+ * Carte de chiffre clé : un libellé, une grande valeur, une mesure éventuelle et une précision. Toute la carte est le
+ * lien vers la recherche source (`href` est obligatoire) ; son nom accessible est son contenu (libellé, valeur, précision).
  */
 export function KpiCard({
   label,
@@ -150,7 +151,7 @@ export function KpiCard({
   const classes = cx(
     'ath-card',
     'ath-card--kpi',
-    href && 'ath-card--link',
+    'ath-card--link',
     tone && `ath-card--tone-${tone}`,
     className,
   );
@@ -163,13 +164,9 @@ export function KpiCard({
       {hint ? <span className="ath-card__kpi-hint">{hint}</span> : null}
     </>
   );
-  return href ? (
+  return (
     <AriaLink className={classes} style={{ '--card-span': width } as CSSProperties} href={href}>
       {content}
     </AriaLink>
-  ) : (
-    <div className={classes} style={{ '--card-span': width } as CSSProperties}>
-      {content}
-    </div>
   );
 }

@@ -389,6 +389,13 @@
         "$value": [0.3, 0, 1, 1]
       }
     },
+    "ratio": {
+      "60": {
+        "$value": 0.6,
+        "$description": "Dérivé : fraction de la largeur d'une dernière ligne de squelette (un paragraphe, pas une barre)."
+      },
+      "$type": "number"
+    },
     "grid": {
       "12": {
         "$value": 12

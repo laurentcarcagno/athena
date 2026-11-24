@@ -143,6 +143,11 @@
   line-height: var(--ath-state-view-notice-text-line-height);
 }
 
+.ath-notice > .ath-icon {
+  flex: none;
+  color: var(--ath-state-view-icon-fg-notice);
+}
+
 .ath-notice__text {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -169,7 +174,7 @@
 
 /* La dernière ligne est plus courte : un paragraphe, pas une barre. */
 .ath-skeleton__shape--line:nth-child(n + 3):last-child {
-  inline-size: 60%;
+  inline-size: calc(100% * var(--ath-skeleton-last-line-ratio));
 }
 
 .ath-skeleton__shape--block {

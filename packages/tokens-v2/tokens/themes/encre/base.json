@@ -486,6 +486,11 @@
       "block": {
         "$value": "{core.size.96}",
         "$description": "Hauteur minimale d'un bloc de squelette (graphique, image)."
+      },
+      "last-line": {
+        "$type": "number",
+        "$value": "{core.ratio.60}",
+        "$description": "Fraction de la largeur de la dernière ligne d'un squelette de texte."
       }
     },
     "state-message": {

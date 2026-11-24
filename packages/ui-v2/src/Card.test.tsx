@@ -7,12 +7,13 @@ import { SEMANTIC_STATES } from './Pill';
 import { violationsOf } from './test-utils';
 
 const spanOf = (el: Element) => (el as HTMLElement).style.getPropertyValue('--card-span');
+const SRC = { href: '/search', label: 'Tout voir' };
 const rowsOf = (el: Element) => (el as HTMLElement).style.getPropertyValue('--card-rows');
 
 describe('DashboardCard', () => {
   it('est un groupe nommé par son titre, qui est un intertitre de niveau 2', () => {
     render(
-      <DashboardCard title="Avancement par tracker">
+      <DashboardCard source={SRC} title="Avancement par tracker">
         <p>contenu</p>
       </DashboardCard>,
     );
@@ -24,12 +25,12 @@ describe('DashboardCard', () => {
   });
 
   it('le niveau d’intertitre se choisit', () => {
-    render(<DashboardCard title="Jalons à venir" headingLevel={3} />);
+    render(<DashboardCard source={SRC} title="Jalons à venir" headingLevel={3} />);
     expect(screen.getByRole('heading', { level: 3, name: 'Jalons à venir' })).toBeTruthy();
   });
 
   it('le nombre suit le titre et fait partie du nom du groupe', () => {
-    render(<DashboardCard title="Mes tickets" count={9} />);
+    render(<DashboardCard source={SRC} title="Mes tickets" count={9} />);
     expect(screen.getByRole('group', { name: 'Mes tickets 9' })).toBeTruthy();
   });
 
@@ -57,13 +58,17 @@ describe('DashboardCard', () => {
     expect(screen.getByRole('link', { name: 'Tout voir À approuver' })).toBeTruthy();
   });
 
-  it('sans lien source, aucun lien', () => {
-    render(<DashboardCard title="Jalons à venir" />);
-    expect(screen.queryByRole('link')).toBeNull();
+  it('exige un lien vers la recherche source : le typage refuse une carte sans source', () => {
+    // Jamais rendue : la garde est le typage (prompt § 3.3 et § 11), vérifiée par `typecheck`.
+    const withoutSource = () => (
+      // @ts-expect-error `source` est obligatoire
+      <DashboardCard title="Jalons à venir" />
+    );
+    expect(typeof withoutSource).toBe('function');
   });
 
   it('occupe la rangée entière par défaut et une rangée de hauteur', () => {
-    render(<DashboardCard title="Carte" />);
+    render(<DashboardCard source={SRC} title="Carte" />);
     const region = screen.getByRole('group');
     expect(spanOf(region)).toBe('12');
     expect(rowsOf(region)).toBe('1');
@@ -71,7 +76,9 @@ describe('DashboardCard', () => {
 
   it('chaque largeur de la grille est acceptée, et deux rangées aussi', () => {
     for (const width of CARD_WIDTHS) {
-      const { unmount } = render(<DashboardCard title="Carte" width={width} rows={2} />);
+      const { unmount } = render(
+        <DashboardCard source={SRC} title="Carte" width={width} rows={2} />,
+      );
       const region = screen.getByRole('group');
       expect(spanOf(region)).toBe(String(width));
       expect(rowsOf(region)).toBe('2');
@@ -87,9 +94,13 @@ describe('DashboardCard', () => {
     console.error = () => undefined;
     try {
       // @ts-expect-error 5 n’est pas une largeur de la grille
-      expect(() => render(<DashboardCard title="Carte" width={5} />)).toThrow(RangeError);
+      expect(() => render(<DashboardCard source={SRC} title="Carte" width={5} />)).toThrow(
+        RangeError,
+      );
       // @ts-expect-error 3 rangées n’existent pas
-      expect(() => render(<DashboardCard title="Carte" rows={3} />)).toThrow(RangeError);
+      expect(() => render(<DashboardCard source={SRC} title="Carte" rows={3} />)).toThrow(
+        RangeError,
+      );
     } finally {
       window.removeEventListener('error', swallow);
       console.error = quiet;
@@ -98,12 +109,18 @@ describe('DashboardCard', () => {
 
   it('se marque occupée pendant le chargement et le redevient prête ensuite', () => {
     const { rerender } = render(
-      <DashboardCard title="Mes tickets" busy>
+      <DashboardCard source={SRC} title="Mes tickets" busy>
         <Skeleton label="Chargement des tickets" />
       </DashboardCard>,
     );
     expect(screen.getByRole('group').getAttribute('aria-busy')).toBe('true');
-    rerender(<DashboardCard title="Mes tickets">contenu</DashboardCard>);
+    // Le lien vers la recherche source reste rendu pendant le chargement.
+    expect(screen.getByRole('link', { name: 'Tout voir Mes tickets' })).toBeTruthy();
+    rerender(
+      <DashboardCard source={SRC} title="Mes tickets">
+        contenu
+      </DashboardCard>,
+    );
     expect(screen.getByRole('group').hasAttribute('aria-busy')).toBe(false);
   });
 
@@ -134,7 +151,7 @@ describe('DashboardCard', () => {
         >
           <p>5 trackers</p>
         </DashboardCard>
-        <DashboardCard title="Activité récente" headingLevel={2} width={4} rows={2}>
+        <DashboardCard source={SRC} title="Activité récente" headingLevel={2} width={4} rows={2}>
           <p>flux</p>
         </DashboardCard>
       </DashboardGrid>,
@@ -147,8 +164,8 @@ describe('DashboardGrid', () => {
   it('range ses cartes dans l’ordre du document', () => {
     render(
       <DashboardGrid>
-        <DashboardCard title="Première" width={4} />
-        <DashboardCard title="Deuxième" width={8} />
+        <DashboardCard source={SRC} title="Première" width={4} />
+        <DashboardCard source={SRC} title="Deuxième" width={8} />
       </DashboardGrid>,
     );
     expect(screen.getAllByRole('group').map((r) => r.getAttribute('aria-labelledby'))).toHaveLength(
@@ -163,18 +180,24 @@ describe('DashboardGrid', () => {
 
 describe('KpiCard', () => {
   it('écrit le libellé, la valeur et la précision', () => {
-    render(<KpiCard label="Tickets bloqués" value="6" hint="Dont 2 anomalies critiques" />);
+    render(
+      <KpiCard label="Tickets bloqués" value="6" hint="Dont 2 anomalies critiques" href="/b" />,
+    );
     expect(screen.getByText('Tickets bloqués')).toBeTruthy();
     expect(screen.getByText('6')).toBeTruthy();
     expect(screen.getByText('Dont 2 anomalies critiques')).toBeTruthy();
   });
 
-  it('sans adresse, ce n’est pas un lien', () => {
-    render(<KpiCard label="Prochaine revue" value="CDR · J-18" />);
-    expect(screen.queryByRole('link')).toBeNull();
+  it('exige une adresse : le typage refuse une carte de chiffre sans lien', () => {
+    // Jamais rendue : la garde est le typage (prompt § 3.3 et § 11), vérifiée par `typecheck`.
+    const withoutHref = () => (
+      // @ts-expect-error `href` est obligatoire
+      <KpiCard label="Prochaine revue" value="CDR · J-18" />
+    );
+    expect(typeof withoutHref).toBe('function');
   });
 
-  it('avec une adresse, la carte entière est le lien, nommé par son contenu', () => {
+  it('la carte entière est le lien, nommé par son contenu', () => {
     render(
       <KpiCard
         label="Liens suspects"
@@ -191,16 +214,16 @@ describe('KpiCard', () => {
   });
 
   it('prend trois colonnes par défaut et accepte les autres largeurs', () => {
-    const { container, rerender } = render(<KpiCard label="a" value="1" />);
+    const { container, rerender } = render(<KpiCard label="a" value="1" href="/a" />);
     expect(spanOf(container.firstElementChild!)).toBe('3');
-    rerender(<KpiCard label="a" value="1" width={6} />);
+    rerender(<KpiCard label="a" value="1" width={6} href="/a" />);
     expect(spanOf(container.firstElementChild!)).toBe('6');
   });
 
   it('la teinte est une classe par état, et le libellé reste écrit', () => {
     for (const state of SEMANTIC_STATES) {
       const { container, unmount } = render(
-        <KpiCard label="Tickets bloqués" value="6" tone={state} />,
+        <KpiCard label="Tickets bloqués" value="6" tone={state} href="/b" />,
       );
       expect(container.firstElementChild?.className).toContain(`ath-card--tone-${state}`);
       expect(screen.getByText('Tickets bloqués')).toBeTruthy();
@@ -210,20 +233,25 @@ describe('KpiCard', () => {
 
   it('accueille une mesure sous la valeur', () => {
     render(
-      <KpiCard label="Couverture de traçabilité" value="87 %">
+      <KpiCard label="Couverture de traçabilité" value="87 %" href="/c">
         <Gauge label="Couverture" value={87} valueText="87 %" />
       </KpiCard>,
     );
     expect(screen.getByRole('meter', { name: 'Couverture' })).toBeTruthy();
   });
 
-  it('n’a aucun défaut d’accessibilité, avec ou sans lien', async () => {
+  it('n’a aucun défaut d’accessibilité', async () => {
     const { container } = render(
       <DashboardGrid>
         <KpiCard label="Couverture de traçabilité" value="87 %" href="/x" tone="validated">
           <Gauge label="Couverture" value={87} valueText="87 %" />
         </KpiCard>
-        <KpiCard label="Prochaine revue" value="CDR · J-18" hint="23 RID ouverts sur 41" />
+        <KpiCard
+          label="Prochaine revue"
+          value="CDR · J-18"
+          hint="23 RID ouverts sur 41"
+          href="/r"
+        />
       </DashboardGrid>,
     );
     expect(await violationsOf(container)).toEqual([]);

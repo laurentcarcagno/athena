@@ -702,15 +702,19 @@ describe('galerie des jetons', () => {
     }
   });
 
-  it('cartes : trois chiffres clés sont des liens, la carte « À traiter » a son lien source nommé par son titre', () => {
+  it('cartes : chaque carte a son lien vers la recherche source, nommé par son titre', () => {
     mount();
     const g = GALLERY_MESSAGES.fr.components;
     const c = g.cards;
     const section = screen.getByRole('region', { name: g.sections.cards });
     const coverage = within(section).getByRole('link', { name: new RegExp(`^${c.kpiCoverage} `) });
     expect(coverage.getAttribute('href')).toBe('#gal-components-cards');
-    // Le chiffre clé sans adresse n'est pas un lien.
-    expect(within(section).queryByRole('link', { name: new RegExp(c.kpiReview) })).toBeNull();
+    // Le chiffre clé de la revue est un lien lui aussi (prompt § 3.3 et § 11).
+    expect(within(section).getByRole('link', { name: new RegExp(c.kpiReview) })).toBeTruthy();
+    // Aucune carte sans lien vers sa recherche source : quatre chiffres clés, trois cartes, six cartes de largeur.
+    expect(within(section).getAllByRole('link')).toHaveLength(4 + 2 + 6);
+    for (const group of within(section).getAllByRole('group'))
+      expect(within(group).getByRole('link')).toBeTruthy();
     const mine = within(section).getByRole('group', { name: `${c.mine} 3` });
     expect(within(mine).getByRole('link', { name: `${c.seeAll} ${c.mine}` })).toBeTruthy();
     // Les largeurs de la planche : 3, 3, 6, 4, 8 et 12 colonnes.
@@ -730,6 +734,8 @@ describe('galerie des jetons', () => {
     const pick = (label: string) => user.click(within(section).getByRole('radio', { name: label }));
     // Au départ : chargement, la carte est occupée et le squelette est annoncé.
     expect(card().getAttribute('aria-busy')).toBe('true');
+    // Le lien vers la recherche source reste rendu pendant le chargement.
+    expect(within(card()).getByRole('link', { name: `${g.cards.seeAll} ${v.card}` })).toBeTruthy();
     expect(within(card()).getByRole('status').textContent).toBe(v.loadingLabel);
     await pick(v.empty);
     expect(card().hasAttribute('aria-busy')).toBe(false);

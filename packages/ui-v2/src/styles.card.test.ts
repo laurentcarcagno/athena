@@ -118,6 +118,14 @@ describe('états d’une vue', () => {
       expect(state).toContain(`var(--ath-state-view-notice-${name})`);
   });
 
+  it('le pictogramme de l’avis partiel lit son jeton, la dernière ligne du squelette sa fraction', () => {
+    expect(state).toMatch(
+      /\.ath-notice > \.ath-icon\s*\{[^}]*color:\s*var\(--ath-state-view-icon-fg-notice\)/,
+    );
+    expect(state).toContain('calc(100% * var(--ath-skeleton-last-line-ratio))');
+    expect(state).not.toMatch(/inline-size:\s*\d+%/);
+  });
+
   it('le message est borné par le jeton de largeur de lecture', () => {
     expect(state).toContain('max-inline-size: var(--ath-state-view-message-max-width)');
   });

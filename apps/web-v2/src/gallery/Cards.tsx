@@ -82,7 +82,8 @@ export function CardsDemo({ m }: { m: Messages }) {
             size="sm"
             label={c.kpiCoverage}
             showLabel={false}
-            showValue={false}
+            state="validated"
+            stateLabel={c.kpiCoverageState}
             value={87}
             valueText={percent(87)}
           />
@@ -101,8 +102,13 @@ export function CardsDemo({ m }: { m: Messages }) {
           tone="blocking"
           href={HERE}
         />
-        <KpiCard label={c.kpiReview} value={c.kpiReviewValue} hint={c.kpiReviewHint} />
-        <DashboardCard title={c.progress} headingLevel={3} width={8}>
+        <KpiCard label={c.kpiReview} value={c.kpiReviewValue} hint={c.kpiReviewHint} href={HERE} />
+        <DashboardCard
+          title={c.progress}
+          headingLevel={3}
+          source={{ href: HERE, label: c.seeAll }}
+          width={8}
+        >
           <ul className="gal__trackers">
             {TRACKERS.map(([key, values]) => {
               const label = m.measures[key];
@@ -138,7 +144,13 @@ export function CardsDemo({ m }: { m: Messages }) {
       <h3 className="gal__card-title">{c.widthsTitle}</h3>
       <DashboardGrid>
         {WIDTHS.flat().map((width, index) => (
-          <DashboardCard key={index} title={c.widthCard(width)} headingLevel={4} width={width}>
+          <DashboardCard
+            key={index}
+            title={c.widthCard(width)}
+            headingLevel={4}
+            source={{ href: HERE, label: c.seeAll }}
+            width={width}
+          >
             <span className="gal__value">{c.widthBody(width)}</span>
           </DashboardCard>
         ))}
@@ -261,7 +273,13 @@ export function ViewStatesDemo({ m }: { m: Messages }) {
             {viewOf(value, v, true, () => undefined)}
           </DashboardCard>
         ))}
-        <DashboardCard title={v.loading} headingLevel={4} width={4} busy>
+        <DashboardCard
+          title={v.loading}
+          headingLevel={4}
+          source={{ href: HERE, label: m.cards.seeAll }}
+          width={4}
+          busy
+        >
           {viewOf('loading', v, true, () => undefined)}
         </DashboardCard>
       </DashboardGrid>

@@ -608,6 +608,7 @@
       "for": { "p": ["icon-fg", "icon-fg-error", "icon-fg-notice"] }
     },
     { "kind": "text", "fg": "state-view.notice-fg", "on": ["state-view.notice-bg"] },
+    { "kind": "ui", "fg": "state-view.icon-fg-notice", "on": ["state-view.notice-bg"] },
     {
       "kind": "edge",
       "fg": "state-view.notice-border",

@@ -14,15 +14,25 @@ Gabarit d'entrée :
 
 ---
 
-## L13b : Cartes de tableau de bord et états d'une vue (commit voir `git log`)
-- Fait (détail : D-24 de `docs/ui-v2/decisions.md`) :
+## L13b, correction : revue L13b (commit voir `git log`)
+- Fait (détail : D-24 mis à jour) :
+  - **1** lien vers la recherche source obligatoire (prompt § 3.3 et § 11) : `source` (`DashboardCard`) et `href` (`KpiCard`) deviennent obligatoires ; le test « sans lien source, aucun lien » est remplacé par un `@ts-expect-error` sur une carte sans source (et sans adresse) ; le lien reste rendu pendant `busy` (testé en `ui-v2` et dans la galerie) ; toutes les cartes de la galerie en ont un (12 liens dans la section des cartes, un par groupe) ;
+  - **2** trace corrigée : D-24 (le lien obligatoire n'est plus une alternative écartée) et l'entrée L13b ci-dessous ;
+  - **3** jauge « Couverture de traçabilité » en `state="validated"`, libellé « En bonne voie » (le typage de `Gauge` impose d'écrire la valeur : elle figure deux fois dans la carte) ;
+  - **4** `state-view.icon-fg-notice` : lu par l'icône de l'avis partiel (`.ath-notice > .ath-icon`, ambre mesuré en capture), paire de contraste ajoutée sur `state-view.notice-bg` ;
+  - **5** `inline-size: 60%` de la dernière ligne du squelette : jeton `skeleton.last-line-ratio` (nombre 0,6, alias de `size.skeleton.last-line` sur la primitive `core.ratio.60`, la feuille écrit `calc(100% * var(…))` car le générateur refuse une dimension en pourcentage) ; test de feuille.
+- Contrôles : `turbo run build lint typecheck test` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` ; captures `docs/refonte-ihm/captures/L13b/` refaites et relues.
+- Reportés, non touchés : lien en pied de carte, sous-titre, action et pastille d'en-tête (L17) ; nom accessible de `KpiCard` (essai au lecteur d'écran).
+
+## L13b : Cartes de tableau de bord et états d'une vue (commit 8a533e9)
+- Fait (détail : D-24 de `docs/ui-v2/decisions.md`) ; lien source rendu obligatoire par la correction ci-dessous :
   - **jetons** (`tokens-v2`) : primitives `core.grid.12` et `core.duration.1200`, sémantiques `grid.columns`, `size.skeleton.*`, `size.state-message`, `motion.duration.pulse` (réduit à 1 ms), composants `card.*`, `dashboard.*`, `state-view.*`, `skeleton.*` ; paires de contraste ajoutées, exemption de `skeleton.bg` et `skeleton.bg-pulse` ; 2 012 mesures, aucun échec ;
   - **`ui-v2`** : `DashboardGrid`, `DashboardCard` (titre, nombre, lien vers la recherche source, largeurs 3/4/6/8/12, 2 rangées, `busy`), `KpiCard` ; `Skeleton`, `EmptyState` (action obligatoire), `ErrorState`, `ForbiddenState` (« qui peut agir » obligatoire), `OfflineState`, `PartialNotice` ; icône `wifi-off` ; feuilles `card.css` et `state.css` ; README mis à jour ;
   - **galerie** (`web-v2`) : sections « Cartes de tableau de bord » et « États d'une vue » (22 sections), FR et EN, 3 tests de galerie ajoutés (liens et largeurs, sept états, axe FR et EN) ;
   - **vérifié dans Chromium** : captures `docs/refonte-ihm/captures/L13b/` relues (encre clair et sombre, 1440 et 390 px ; couleurs forcées 1440 px) : pas de défilement horizontal à 390 px, pictogrammes lisibles, contours conservés en couleurs forcées, aucune requête externe ni erreur de console. Comparaison à Main : rayon, marges, chiffre de 28 px, jauge, lien d'une carte entière conformes.
 - Contrôles : `turbo run build lint typecheck test` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` (ui-v2 : 530 tests). Le test de mouvement réduit de `tokens-v2` comptait trois durées à 1 ms, il en compte quatre (la respiration du squelette).
 - Écarts au plan : aucun. `PLAN.md` laissé non coché (consigne de l'appelant).
-- Décisions (D-24) : carte en `role="group"` nommé et non en région (axe `landmark-unique`) ; squelette sans dégradé, respiration par `background-color`, seulement sous `no-preference` ; erreur en `state.blocking`, partiel en `state.at-risk`, vide, interdit et hors ligne en neutre ; lien source facultatif (la planche Main ne le met que sur 2 cartes sur 5) mais nommé par le titre quand il existe.
+- Décisions (D-24) : carte en `role="group"` nommé et non en région (axe `landmark-unique`) ; squelette sans dégradé, respiration par `background-color`, seulement sous `no-preference` ; erreur en `state.blocking`, partiel en `state.at-risk`, vide, interdit et hors ligne en neutre ; lien source obligatoire (corrigé à la revue, voir ci-dessus), nommé par le titre de la carte.
 - Non fait / à confirmer : aucune planche ne montre d'état, la mise en forme (centré en page, aligné à gauche en carte) est dérivée ; pas de détection réseau (`navigator.onLine`) ni de gabarit de page d'états : relevé pour L17 ; `OfflineState` reçoit sa date déjà formatée ; respiration du squelette vue seulement en capture fixe ; écart léger de la galerie à la planche : légende de la barre empilée sous les barres ; essai d'un lecteur d'écran non fait ; dans la carte « Partiel », l'avis est encadré et centré avec une marge haute marquée (à revoir en L15c si la planche finale l'exige).
 - Pièges : un `heredoc` Bash avec apostrophes casse des commandes (écrire avec l'outil Write ou Python) ; lint-v2 exige `style={{ '--x': … } as CSSProperties}` littéral à l'endroit de l'attribut ; `exactOptionalPropertyTypes` impose `compact?: boolean | undefined` ; `resolved` contient des valeurs déjà résolues ; les erreurs de rendu attendues dans un test jsdom se taisent par un écouteur `error` de la fenêtre ; l'identifiant de section de la galerie est sur le `h2` : capturer `section[aria-labelledby="…"]` ; `turbo` en parallèle fait échouer `ui-v2#test` sous Windows (`kill EPERM`), relancer le paquet seul.
 

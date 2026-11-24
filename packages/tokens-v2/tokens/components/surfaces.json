@@ -232,6 +232,10 @@
       "$type": "dimension",
       "$value": "{size.skeleton.block}"
     },
+    "last-line-ratio": {
+      "$type": "number",
+      "$value": "{size.skeleton.last-line}"
+    },
     "gap": {
       "$type": "dimension",
       "$value": "{gap.lg}",
