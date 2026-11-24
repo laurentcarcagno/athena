@@ -283,7 +283,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - si cmdk injecte des styles, repli sur React Aria Autocomplete, noté dans `decisions.md`.
 - **Maquettes** : Palette.
 
-#### L14b [ ] Composants : dates et chronomètre
+#### L14b [x] Composants : dates et chronomètre
 - **Composants** : sélecteur de dates (jours ouvrés, localisé) ; chronomètre (pilule, pause et reprise).
 - **Critères** : aucun `<style>` injecté (vérifié sous CSP).
 - **Maquettes** : Main, MonTravail, Planning.
