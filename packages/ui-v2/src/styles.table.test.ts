@@ -63,6 +63,32 @@ describe('feuille du tableau', () => {
     expect(forced).toMatch(/\.ath-table__row\[data-selected\]\s*\{[^}]*outline:[^;]*Highlight/);
   });
 
+  it('la bulle de texte entier ne recouvre pas la cellule (l’anneau de focus reste vu), passe au-dessus des lignes voisines et suit les teintes du système en couleurs forcées', () => {
+    /** Corps de la première règle qui porte exactement ce sélecteur (sans expression régulière : les sélecteurs ont des crochets). */
+    const rule = (selector: string, text = css) => {
+      const start = text.indexOf(`${selector} {`);
+      if (start < 0) return '';
+      const open = text.indexOf('{', start);
+      return text.slice(open + 1, text.indexOf('}', open));
+    };
+    const tip = rule('.ath-table__tip');
+    expect(tip).toContain('position: absolute');
+    // Aucun placement qui occupe la hauteur de la cellule : elle est sous elle ou au-dessus, jamais dessus.
+    expect(tip).not.toContain('inset-block:');
+    expect(tip).not.toContain('inset-block-start');
+    expect(tip).not.toContain('inset-block-end');
+    expect(rule(".ath-table__tip[data-placement='below']")).toContain('inset-block-start: 100%');
+    expect(rule(".ath-table__tip[data-placement='above']")).toContain('inset-block-end: 100%');
+    expect(rule('.ath-table__body > .ath-table__row[data-tip]')).toContain(
+      'z-index: var(--ath-tooltip-layer)',
+    );
+    expect(tip).not.toContain('forced-color-adjust: none');
+    const forced = rule('.ath-table__tip', block(css, '@media (forced-colors: active)'));
+    expect(forced).toContain('background: Canvas');
+    expect(forced).toContain('color: CanvasText');
+    expect(forced).toContain('border-color: CanvasText');
+  });
+
   it('la poignée est un trait de bordure (transparent au repos : en couleurs forcées il reste visible), jamais un aplat', () => {
     expect(css).toMatch(
       /\.ath-table__handle::after\s*\{[^}]*border-inline-start:[^;}]*transparent/,

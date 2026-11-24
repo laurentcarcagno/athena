@@ -163,19 +163,24 @@
 }
 
 /*
- * Texte entier d'une cellule coupée : une bulle dans la cellule, sur sa ligne, qui la recouvre depuis son bord de début (le pointeur
- * peut s'y poser sans la fermer, `Échap` la ferme). Mêmes jetons que l'info-bulle ; le texte de la cellule le dit déjà aux
- * lecteurs d'écran, la bulle est masquée pour eux.
+ * Texte entier d'une cellule coupée : une bulle, sous la cellule (au-dessus quand la place manque), alignée sur son bord de début.
+ * Elle ne recouvre jamais la cellule : l'anneau de focus, tracé dans la cellule, reste visible (WCAG 2.4.7). Elle touche la cellule,
+ * le pointeur peut passer de l'une à l'autre sans la fermer ; `Échap` la ferme. Mêmes jetons que l'info-bulle ; le texte de la
+ * cellule le dit déjà aux lecteurs d'écran, la bulle est masquée pour eux. La ligne qui la porte passe au-dessus de ses voisines.
  */
+.ath-table__body > .ath-table__row[data-tip] {
+  z-index: var(--ath-tooltip-layer);
+}
+
 .ath-table__tip {
   position: absolute;
-  inset-block: 0;
   inset-inline-start: 0;
   z-index: var(--ath-tooltip-layer);
-  display: flex;
-  align-items: center;
   box-sizing: border-box;
-  padding-inline: var(--ath-tooltip-padding-x);
+  inline-size: max-content;
+  max-inline-size: var(--ath-size-popover-max);
+  padding: var(--ath-tooltip-padding-y) var(--ath-tooltip-padding-x);
+  border: var(--ath-size-border) solid transparent;
   background: var(--ath-tooltip-bg);
   color: var(--ath-tooltip-fg);
   font-family: var(--ath-tooltip-text-family);
@@ -183,8 +188,14 @@
   font-weight: var(--ath-tooltip-text-weight);
   letter-spacing: var(--ath-tooltip-text-letter-spacing);
   line-height: var(--ath-tooltip-text-line-height);
-  white-space: nowrap;
-  forced-color-adjust: none;
+}
+
+.ath-table__tip[data-placement='below'] {
+  inset-block-start: 100%;
+}
+
+.ath-table__tip[data-placement='above'] {
+  inset-block-end: 100%;
 }
 
 .ath-table__text {
@@ -378,6 +389,14 @@
 }
 
 @media (forced-colors: active) {
+  /* La bulle prend les teintes du système (fond de page, texte, bordure) : aucune teinte du thème n'est conservée. */
+  .ath-table__tip {
+    forced-color-adjust: auto;
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+
   /* Une ligne cochée : repère système sur son contour (le fond de sélection est remplacé), comme la bascule enfoncée et les onglets. */
   .ath-table__body > .ath-table__row[data-selected] {
     outline: var(--ath-table-row-marker-width) solid Highlight;

@@ -14,6 +14,15 @@ Gabarit d'entrée :
 
 ---
 
+## L13a, 2e correction : revue de la correction (commit voir `git log`)
+- Fait (détail : D-23 mis à jour) :
+  - **1** la bulle de texte entier ne couvre plus la cellule : sous elle, au-dessus si la place manque, jamais dessus ; l'anneau de focus (2 px) reste vu, mesuré dans Chromium (bulle sans recouvrement) ; la ligne qui porte la bulle passe au-dessus des voisines ; test de feuille ;
+  - **2** détection du texte coupé : en plus du défilement (arrondi), largeur non arrondie du texte (`Range`) contre la boîte. Chromium à 390 px, nom de projet du Portefeuille : défilement 168 contre 168, texte 167,78 contre 167,59, la bulle s'ouvre ; à 1440 px le texte tient, pas de bulle. Test jsdom (168,4 contre 168 : bulle ; 168 contre 168 : aucune) ;
+  - **3** couleurs forcées : fond `Canvas`, texte `CanvasText`, bordure `CanvasText` (mesuré), plus de `forced-color-adjust: none` ; test de feuille ;
+  - **4** `Échap` ferme la bulle où que soit le focus (écouteur du document tant qu'elle est ouverte) ; test (survol, focus hors du tableau) et mesure Chromium.
+- Contrôles : `turbo run build lint typecheck test` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` ; `check-external-urls` propre.
+- Non fait : essai de la bulle avec un lecteur d'écran ; l'écouteur d'`Échap` du document ne bloque pas les autres (une modale qui contient le tableau se ferme aussi, la bulle étant ouverte).
+
 ## L13a, correction : revue L13a (commit voir `git log`)
 - Fait (détail : D-23 mis à jour) :
   - **1** la poignée de largeur ne trie plus (le clic venait de l'en-tête) ; test au pointeur (clic, glisser, puis en-tête déjà trié), mutation vérifiée ;

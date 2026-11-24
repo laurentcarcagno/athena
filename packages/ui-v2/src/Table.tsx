@@ -176,6 +176,34 @@ const tokenPx = (el: Element, name: string) =>
 
 const pointOf = (row: number, col: number) => `${row}:${col}`;
 
+/** Une longueur de style (`12.5px`) en nombre ; vide ou absente : 0. */
+const px = (value: string) => Number.parseFloat(value) || 0;
+
+/**
+ * Le texte est-il coupé ? Deux mesures : le défilement (entier, arrondi) et, pour un texte qui dépasse de moins d'un pixel (le
+ * défilement arrondit : 168 contre 168), la largeur non arrondie du texte (`Range`) contre celle du contenu de l'élément. Un nœud
+ * qui porte du texte et dont le texte est plus large que sa boîte est coupé.
+ */
+function isCut(root: Element | null): boolean {
+  if (!root) return false;
+  return [root, ...root.querySelectorAll('*')].some((node) => {
+    if (node.scrollWidth > node.clientWidth) return true;
+    if (![...node.childNodes].some((c) => c.nodeType === Node.TEXT_NODE && c.textContent?.trim()))
+      return false;
+    const range = document.createRange();
+    if (typeof range.getBoundingClientRect !== 'function') return false;
+    range.selectNodeContents(node);
+    const style = getComputedStyle(node);
+    const box =
+      node.getBoundingClientRect().width -
+      px(style.paddingLeft) -
+      px(style.paddingRight) -
+      px(style.borderLeftWidth) -
+      px(style.borderRightWidth);
+    return range.getBoundingClientRect().width > box + 0.01;
+  });
+}
+
 interface Bounds {
   min: number;
   max: number;
@@ -532,9 +560,12 @@ export function Table<T>({
   });
 
   // Texte entier d'une cellule coupée, au survol et au focus : une seule bulle à la fois, dans la cellule (le pointeur peut s'y poser).
-  const [tip, setTip] = useState<{ id: string; column: string; text: string } | null>(null);
-  const isCut = (el: Element | null) =>
-    el !== null && [el, ...el.querySelectorAll('*')].some((n) => n.scrollWidth > n.clientWidth);
+  const [tip, setTip] = useState<{
+    id: string;
+    column: string;
+    text: string;
+    placement: 'below' | 'above';
+  } | null>(null);
   const showTip = (
     cell: HTMLElement,
     id: string,
@@ -544,13 +575,25 @@ export function Table<T>({
   ) => {
     const full = column.fullText ? column.fullText(rowValue) : column.cell ? null : text;
     if (!full || !isCut(cell.querySelector('.ath-table__text'))) return;
+    // Sous la cellule, au-dessus quand la place manque en bas : la bulle ne recouvre jamais la cellule, dont l'anneau de focus reste vu.
+    const room = (grid?.getBoundingClientRect().bottom ?? 0) - cell.getBoundingClientRect().bottom;
+    const placement = room >= metrics.row ? 'below' : 'above';
     setTip((prev) =>
       prev?.id === id && prev.column === column.id && prev.text === full
         ? prev
-        : { id, column: column.id, text: full },
+        : { id, column: column.id, text: full, placement },
     );
   };
   const hideTip = () => setTip(null);
+  // `Échap` ferme la bulle où que soit le focus : une bulle ouverte au survol se ferme sans bouger le pointeur (WCAG 1.4.13).
+  useEffect(() => {
+    if (!tip) return undefined;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setTip(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [tip]);
   // Une colonne élargie (ou une valeur changée) qui ne coupe plus le texte retire la bulle.
   useLayoutEffect(() => {
     if (!tip || !grid) return;
@@ -838,6 +881,7 @@ export function Table<T>({
                 aria-current={isActive ? 'true' : undefined}
                 data-selected={isSelected ? '' : undefined}
                 data-active={isActive ? '' : undefined}
+                data-tip={tip?.id === item.id ? '' : undefined}
                 className="ath-table__row"
                 style={{ '--table-y': `${virtual.start}px` } as CSSProperties}
                 onClick={(event) => onRowClick(event, item)}
@@ -919,7 +963,11 @@ export function Table<T>({
                         </span>
                       )}
                       {tip?.id === item.id && tip.column === column.id ? (
-                        <span className="ath-table__tip" aria-hidden="true">
+                        <span
+                          className="ath-table__tip"
+                          data-placement={tip.placement}
+                          aria-hidden="true"
+                        >
                           {tip.text}
                         </span>
                       ) : null}

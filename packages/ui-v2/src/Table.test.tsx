@@ -15,6 +15,7 @@ const ROW = 40;
 const GROUP = 36;
 const HEAD = 36;
 let cellWidth = 100;
+let textBox = 0;
 let tokens: HTMLStyleElement;
 const scrolled = vi.fn();
 
@@ -44,7 +45,11 @@ beforeEach(() => {
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const probe = this.dataset['probe'];
     const height = probe === 'row' ? ROW : probe === 'group' ? GROUP : probe === 'head' ? HEAD : 0;
-    const width = this.classList.contains('ath-table__cell--head') ? cellWidth : 0;
+    const width = this.classList.contains('ath-table__cell--head')
+      ? cellWidth
+      : this.classList.contains('ath-table__text')
+        ? textBox
+        : 0;
     return {
       x: 0,
       y: 0,
@@ -66,6 +71,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cellWidth = 100;
+  textBox = 0;
   tokens.remove();
   scrolled.mockReset();
 });
@@ -860,6 +866,56 @@ describe('Table : texte entier d’une cellule coupée', () => {
     separator.focus();
     await user.keyboard('{ArrowRight}');
     expect(tip()).toBeNull();
+  });
+
+  it('un texte coupé de moins d’un pixel (168,4 contre 168, que le défilement arrondit) montre la bulle ; à largeur égale, non', async () => {
+    const user = userEvent.setup();
+    cut = false;
+    let textWidth = 168.4;
+    textBox = 168;
+    Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => ({
+        width: textWidth,
+        height: 0,
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        x: 0,
+        y: 0,
+        toJSON() {},
+      }),
+    });
+    try {
+      render(<Example />);
+      const cell = within(rowOf('SAT1-REQ-0001')).getAllByRole('gridcell')[1]!;
+      await user.hover(cell);
+      expect(tip()?.textContent).toBe('Exigence numéro 11');
+      await user.unhover(cell);
+      textWidth = 168;
+      await user.hover(cell);
+      expect(tip()).toBeNull();
+    } finally {
+      delete (Range.prototype as unknown as Record<string, unknown>)['getBoundingClientRect'];
+    }
+  });
+
+  it('Échap ferme une bulle ouverte au survol, même quand le focus est ailleurs', async () => {
+    const user = userEvent.setup();
+    render(<Example columns={composed} />);
+    await user.hover(cellAt('SAT1-REQ-0001', 'Titre'));
+    expect(tip()).not.toBeNull();
+    expect(grid().contains(document.activeElement)).toBe(false);
+    await user.keyboard('{Escape}');
+    expect(tip()).toBeNull();
+  });
+
+  it('la bulle se place sous la cellule, ou au-dessus quand la place manque en bas, jamais sur elle', () => {
+    render(<Example columns={composed} />);
+    act(() => cellAt('SAT1-REQ-0001', 'Titre').focus());
+    expect(tip()?.getAttribute('data-placement')).toMatch(/^(below|above)$/);
+    expect(rowOf('SAT1-REQ-0001').hasAttribute('data-tip')).toBe(true);
   });
 
   it('n’a aucune violation d’accessibilité avec la bulle ouverte', async () => {
