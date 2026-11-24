@@ -6,7 +6,7 @@ Déjà acquis : l'outil d'audit d'accessibilité (axe) ne signale aucune violati
 
 ## Voir la galerie soi-même
 
-1. Lancer `pnpm --filter @athena/web-v2 dev`, puis ouvrir `http://localhost:5173/v2/_galerie` (le port est celui que la commande affiche). La galerie n'existe qu'en développement.
+1. Lancer `pnpm --filter @athena/web-v2 dev`, puis ouvrir `http://localhost:3000/v2/_galerie` (port 3000 fixe). La galerie n'existe qu'en développement et n'a pas besoin de l'API. L'adresse `/v2/` seule mène à l'accueil, qui demande l'API (port 3001) et affiche « Impossible de joindre Athena » si elle n'est pas lancée ; la ligne `http proxy error: /auth/session` du terminal est alors normale.
 2. En haut de la page, quatre groupes de boutons : Thème (Encre, Encre contraste élevé), Mode (Système, Clair, Sombre), Densité (Normale, Compacte), Langue (Français, English). Le choix s'applique tout de suite, sans recharger.
 3. Pour refaire les captures et l'audit, depuis `apps/web-v2` (la galerie est lancée par le script lui-même, rien d'autre à démarrer) :
    - jetons, échelle d'espacements et deux densités, dans les 4 contextes en densité normale : `node scripts/review-gallery.mjs --lang fr --densities normal --shots bandes --bands 1 --sections gal-scale,gal-components-densities` ;
