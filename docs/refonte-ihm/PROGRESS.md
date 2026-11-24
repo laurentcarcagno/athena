@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L13b, correction : revue L13b (commit voir `git log`)
+## L13b, correction : revue L13b (commit 07854ce)
 - Fait (détail : D-24 mis à jour) :
   - **1** lien vers la recherche source obligatoire (prompt § 3.3 et § 11) : `source` (`DashboardCard`) et `href` (`KpiCard`) deviennent obligatoires ; le test « sans lien source, aucun lien » est remplacé par un `@ts-expect-error` sur une carte sans source (et sans adresse) ; le lien reste rendu pendant `busy` (testé en `ui-v2` et dans la galerie) ; toutes les cartes de la galerie en ont un (12 liens dans la section des cartes, un par groupe) ;
   - **2** trace corrigée : D-24 (le lien obligatoire n'est plus une alternative écartée) et l'entrée L13b ci-dessous ;
@@ -308,6 +308,8 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés : aucun.
 
 ## Remarques reportées
+- Pour la reprise avant L16 (revue correction L13b) : dans PROGRESS, « correction ci-dessous » de l'entrée L13b devient « ci-dessus » et « 12 liens… un par groupe » devient 8 groupes ; commentaire « trois cartes » de `Gallery.test.tsx` à aligner sur `4 + 2 + 6` ; erreur explicite (et non `TypeError`) quand `DashboardCard` reçoit une carte sans `source` depuis du JS ; nom accessible de `KpiCard` quand elle est un lien (jauge comprise, « 87 % » lu deux fois) à essayer au lecteur d'écran.
+- Pour L17 (revues L13b) : lien en pied de carte (« Tout le flux d'activité », planche Main) ; sous-titre, action et pastille de nombre dans l'en-tête de carte (planche MonTravail) ; variante de `Gauge` avec état sans valeur écrite (« 87 % » affiché deux fois dans la carte de couverture) ; avis partiel sur une ligne, pictogramme devant le texte, avec la mise en page des états et la détection réseau.
 - Pour la reprise avant L16 (revue correction 2 L13a) : `Échap` du tableau (bulle et sélection) doit appeler `stopPropagation` pour ne pas fermer la modale ou le tiroir qui le contient (`useOverlay` ignore `defaultPrevented`) ; test avec un tableau dans une `Modal` ; regarder à l'écran les champs en encre sombre avec la bordure #7C859A.
 - Pour la reprise avant L16 (revue L13a) : anneau de focus de la cellule qui touche le texte en couleurs forcées ; à faire valider en L16 : tendance du Portefeuille en ▼/▲ teintés et « = stable » (planche), alignement à droite de « Liens », pied du tableau absent de la planche Portefeuille.
 - Pour la reprise avant L16 (revue correction L12b) : `F6` vers les toasts à essayer dans Chromium (superposition avec le gestionnaire de repères de React Aria, retour au panneau par `F6`/`Maj F6`, viser la région des toasts nommément) ; remettre au moins une capture relue en couleurs forcées de la modale et du tiroir.

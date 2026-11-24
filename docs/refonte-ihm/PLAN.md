@@ -272,7 +272,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Critères** : 10 000 lignes affichées en moins d'1 s, mesuré par un test de performance en navigateur.
 - **Maquettes** : Tracker, Portefeuille.
 
-#### L13b [ ] Composants : carte et états
+#### L13b [x] Composants : carte et états
 - **Composants** : carte de tableau de bord (titre, lien vers la recherche source, largeurs) ; famille d'états : squelette, vide avec action nommée, erreur, interdit avec « qui peut agir », hors ligne, partiel.
 - **Maquettes** : Main, MonTravail.
 
