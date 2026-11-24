@@ -380,6 +380,10 @@
       "$value": "{core.size.44}",
       "$description": "Cible tactile minimale."
     },
+    "target-fine": {
+      "$value": "{core.size.24}",
+      "$description": "Cible minimale au pointeur fin (WCAG 2.5.8, niveau AA : 24 px de côté)."
+    },
     "control": {
       "sm": {
         "$value": "{core.size.24}"

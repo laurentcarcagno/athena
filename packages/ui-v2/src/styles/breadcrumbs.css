@@ -68,6 +68,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--ath-breadcrumb-trigger-gap);
+  /* Au pointeur fin aussi, le chevron fait au moins 24 px de côté (WCAG 2.5.8) ; au doigt, 44 px (plus bas). */
+  min-block-size: var(--ath-breadcrumb-trigger-min-size);
+  min-inline-size: var(--ath-breadcrumb-trigger-min-size);
+  justify-content: center;
   padding-block: 0;
   padding-inline: var(--ath-breadcrumb-trigger-padding-x);
   border: 0;
@@ -105,7 +109,6 @@
 
   .ath-breadcrumbs__trigger {
     min-inline-size: var(--ath-size-target-min);
-    justify-content: center;
   }
 }
 

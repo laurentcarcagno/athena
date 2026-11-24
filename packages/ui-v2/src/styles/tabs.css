@@ -31,6 +31,21 @@
   align-items: center;
 }
 
+/* « + Vue » : le ton des onglets au repos (planche Tracker), le survol seul le renforce. Le fond de survol reste celui du bouton fantôme. */
+.ath-tabs__trailing .ath-viewbar__add {
+  color: var(--ath-viewbar-add-fg);
+  font-family: var(--ath-viewbar-add-text-family);
+  font-size: var(--ath-viewbar-add-text-size);
+  font-weight: var(--ath-viewbar-add-text-weight);
+  letter-spacing: var(--ath-viewbar-add-text-letter-spacing);
+  line-height: var(--ath-viewbar-add-text-line-height);
+}
+
+.ath-tabs__trailing .ath-viewbar__add[data-hovered],
+.ath-tabs__trailing .ath-viewbar__add[data-pressed] {
+  color: var(--ath-viewbar-add-fg-hover);
+}
+
 .ath-tab {
   display: inline-flex;
   align-items: center;
@@ -67,6 +82,23 @@
   line-height: var(--ath-tabs-text-sm-line-height);
 }
 
+/* Le compteur est du texte du libellé (planche Ticket : « Liens 4 ») : même police, même poids, seule la teinte l'atténue. */
+.ath-tab .ath-counter {
+  font-family: var(--ath-tabs-count-text-family);
+  font-size: var(--ath-tabs-count-text-size);
+  font-weight: var(--ath-tabs-count-text-weight);
+  letter-spacing: var(--ath-tabs-count-text-letter-spacing);
+  line-height: var(--ath-tabs-count-text-line-height);
+}
+
+.ath-tabs--sm .ath-tab .ath-counter {
+  font-family: var(--ath-tabs-count-text-sm-family);
+  font-size: var(--ath-tabs-count-text-sm-size);
+  font-weight: var(--ath-tabs-count-text-sm-weight);
+  letter-spacing: var(--ath-tabs-count-text-sm-letter-spacing);
+  line-height: var(--ath-tabs-count-text-sm-line-height);
+}
+
 .ath-tab[data-hovered] {
   background: var(--ath-tabs-bg-hover);
   color: var(--ath-tabs-fg-active);
@@ -91,6 +123,14 @@
   font-weight: var(--ath-tabs-plugin-text-weight);
   letter-spacing: var(--ath-tabs-plugin-text-letter-spacing);
   line-height: var(--ath-tabs-plugin-text-line-height);
+}
+
+.ath-tabs--sm .ath-tab__plugin {
+  font-family: var(--ath-tabs-plugin-text-sm-family);
+  font-size: var(--ath-tabs-plugin-text-sm-size);
+  font-weight: var(--ath-tabs-plugin-text-sm-weight);
+  letter-spacing: var(--ath-tabs-plugin-text-sm-letter-spacing);
+  line-height: var(--ath-tabs-plugin-text-sm-line-height);
 }
 
 .ath-tabpanel {

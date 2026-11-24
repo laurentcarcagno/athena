@@ -36,6 +36,15 @@ describe('Popover', () => {
     expect(trigger().getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('le bouton annonce une boîte de dialogue (aria-haspopup), avant comme pendant l’ouverture', async () => {
+    const user = userEvent.setup();
+    render(<Example />);
+    expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
+    await user.click(trigger());
+    await screen.findByRole('dialog');
+    expect(trigger().getAttribute('aria-haspopup')).toBe('dialog');
+  });
+
   it('s’ouvre au clic et au clavier ; la boîte porte le nom donné', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

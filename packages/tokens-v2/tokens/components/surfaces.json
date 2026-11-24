@@ -1459,6 +1459,11 @@
       "$type": "dimension",
       "$value": "{gap.xs}"
     },
+    "trigger-min-size": {
+      "$type": "dimension",
+      "$value": "{size.target-fine}",
+      "$description": "Côté minimal du sélecteur de frères au pointeur fin (WCAG 2.5.8) ; au doigt, `size.target-min`."
+    },
     "trigger-radius": {
       "$type": "dimension",
       "$value": "{radius.sm}"

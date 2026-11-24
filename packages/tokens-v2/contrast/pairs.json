@@ -172,6 +172,16 @@
       "fg": "tabs.fg-active",
       "on": ["color.bg.surface", "color.bg.canvas", "color.bg.hover"]
     },
+    {
+      "kind": "text",
+      "fg": "viewbar.add-fg",
+      "on": ["color.bg.surface", "color.bg.canvas", "button.ghost.bg-hover"]
+    },
+    {
+      "kind": "text",
+      "fg": "viewbar.add-fg-hover",
+      "on": ["color.bg.surface", "color.bg.canvas", "button.ghost.bg-hover"]
+    },
     { "kind": "text", "fg": "timer.fg", "on": ["timer.bg"] },
     { "kind": "text", "fg": "timer.time-fg", "on": ["timer.bg", "timer.paused-bg"] },
     { "kind": "text", "fg": "timer.paused-fg", "on": ["timer.paused-bg"] },

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { resolved, THEMES } from '@athena/tokens-v2';
+import { resolved, THEMES, type TokenName } from '@athena/tokens-v2';
 import { SEMANTIC_STATES, STATUS_TONES } from './Pill';
 
 /**
@@ -295,6 +295,10 @@ describe('couleurs forcées (forced-colors: active)', () => {
     expect(forced(css['section-nav']!)).toMatch(
       /\.ath-section-nav__link\[data-current\]\s*\{[^}]*background:\s*Highlight[^}]*color:\s*HighlightText/,
     );
+    // L'anneau de la page courante est tracé sur son fond `Highlight` : il prend la couleur du texte posé dessus (`HighlightText`).
+    expect(forced(css['section-nav']!)).toMatch(
+      /\.ath-section-nav__link\[data-current\]\[data-focus-visible\]\s*\{[^}]*outline-color:\s*HighlightText/,
+    );
     // `forced-color-adjust: none` laisse le fond de survol et l'anneau de focus aux couleurs du thème : le système les reprend.
     expect(tabs).toMatch(/\.ath-tab\[data-hovered\]\s*\{[^}]*background:\s*Canvas/);
     expect(tabs).toMatch(/\.ath-tab\[data-focus-visible\]\s*\{[^}]*outline-color:\s*Highlight/);
@@ -304,6 +308,58 @@ describe('couleurs forcées (forced-colors: active)', () => {
     const menu = forced(css['menu']!);
     expect(menu).toMatch(/\.ath-menu__separator\s*\{[^}]*background:\s*CanvasText/);
     expect(menu).toMatch(/\.ath-menu__item\[data-focused\][^{]*\{[^}]*background:\s*Highlight/);
+  });
+});
+
+describe('onglets : compteur et mention de plugin', () => {
+  const rule = (selector: string): string => {
+    const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return css['tabs']!.match(new RegExp(`(?:^|\\})\\s*${escaped}\\s*\\{([^}]*)\\}`))?.[1] ?? '';
+  };
+
+  it('le compteur et la mention « plugin » lisent la police du libellé (planche Ticket), le compteur au poids du libellé', () => {
+    for (const [selector, group] of [
+      ['.ath-tab .ath-counter', 'count-text'],
+      ['.ath-tabs--sm .ath-tab .ath-counter', 'count-text-sm'],
+      ['.ath-tab__plugin', 'plugin-text'],
+      ['.ath-tabs--sm .ath-tab__plugin', 'plugin-text-sm'],
+    ] as const)
+      for (const part of ['family', 'size', 'weight', 'letter-spacing', 'line-height'])
+        expect(rule(selector), `${selector} ${part}`).toContain(`var(--ath-tabs-${group}-${part})`);
+  });
+
+  it('« + Vue » prend le ton et la police des onglets au repos, et se renforce au survol (planche Tracker)', () => {
+    const add = rule('.ath-tabs__trailing .ath-viewbar__add');
+    expect(add).toContain('color: var(--ath-viewbar-add-fg)');
+    for (const part of ['family', 'size', 'weight', 'letter-spacing', 'line-height'])
+      expect(add, part).toContain(`var(--ath-viewbar-add-text-${part})`);
+    expect(css['tabs']).toMatch(
+      /\.ath-viewbar__add\[data-pressed\]\s*\{[^}]*color:\s*var\(--ath-viewbar-add-fg-hover\)/,
+    );
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const) {
+        const t = resolved[theme][mode].normal;
+        expect(t['--ath-viewbar-add-fg']).toBe(t['--ath-tabs-fg']);
+        expect(t['--ath-viewbar-add-text-weight']).toBe(t['--ath-tabs-text-weight']);
+      }
+  });
+
+  it('ces jetons valent ceux du libellé dans chaque thème, mode et densité', () => {
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const)
+        for (const density of ['normal', 'compact'] as const) {
+          const t = resolved[theme][mode][density];
+          for (const part of ['family', 'size', 'weight', 'letter-spacing', 'line-height']) {
+            for (const group of ['count-text', 'plugin-text'])
+              expect(t[`--ath-tabs-${group}-${part}` as TokenName]).toBe(
+                t[`--ath-tabs-text-${part}` as TokenName],
+              );
+            for (const group of ['count-text-sm', 'plugin-text-sm'])
+              expect(t[`--ath-tabs-${group}-${part}` as TokenName]).toBe(
+                t[`--ath-tabs-text-sm-${part}` as TokenName],
+              );
+          }
+        }
   });
 });
 
@@ -373,6 +429,22 @@ describe('modale, tiroir et fil d’Ariane', () => {
     const targets = focus.slice(0, focus.indexOf('outline:'));
     expect(targets).toContain('.ath-breadcrumbs__link');
     expect(targets).toContain('.ath-breadcrumbs__trigger');
+  });
+
+  it('le sélecteur de frères du fil d’Ariane fait au moins 24 px au pointeur fin (WCAG 2.5.8) et 44 px au doigt', () => {
+    const trigger =
+      css['breadcrumbs']!.match(/\n\.ath-breadcrumbs__trigger\s*\{([^}]*)\}/)?.[1] ?? '';
+    expect(trigger).toContain('min-block-size: var(--ath-breadcrumb-trigger-min-size)');
+    expect(trigger).toContain('min-inline-size: var(--ath-breadcrumb-trigger-min-size)');
+    expect(css['breadcrumbs']).toMatch(
+      /@media \(pointer: coarse\)[\s\S]*min-block-size:\s*var\(--ath-size-target-min\)/,
+    );
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const) {
+        const t = resolved[theme][mode].normal;
+        expect(t['--ath-breadcrumb-trigger-min-size']).toBe('24px');
+        expect(t['--ath-size-target-fine']).toBe('24px');
+      }
   });
 
   it('la rangée des onglets porte le filet, et en couleurs forcées seul le trait de l’onglet actif reste', () => {

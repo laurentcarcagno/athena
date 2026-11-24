@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import {
   Dialog,
   DialogTrigger,
@@ -11,7 +11,7 @@ import { keepOpenForTrigger, useDismissOnOutsidePress } from './dismiss';
 export interface PopoverProps {
   /**
    * Le contrôle qui ouvre le panneau : un bouton de React Aria (`Button`, `IconButton`, `AddFilterChip`…). Il reçoit
-   * `aria-expanded` et `aria-controls`.
+   * `aria-expanded`, `aria-controls` (React Aria) et `aria-haspopup="dialog"` (posé ici).
    */
   trigger: ReactElement;
   /** Nom du panneau, lu à l'ouverture (« Filtrer par état »). Obligatoire : un panneau sans nom ne dit pas où l'on est. */
@@ -57,7 +57,8 @@ export function Popover({
   return (
     <DialogTrigger isOpen={open} onOpenChange={change}>
       <span className="ath-popover__anchor" ref={anchorRef}>
-        {trigger}
+        {/* React Aria ne pose pas `aria-haspopup` : le panneau est une boîte de dialogue, le bouton l'annonce. */}
+        {cloneElement(trigger, { 'aria-haspopup': 'dialog' })}
       </span>
       <AriaPopover
         ref={popoverRef}

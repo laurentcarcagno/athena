@@ -576,12 +576,41 @@
     },
     "plugin-text": {
       "$type": "typography",
-      "$value": "{text.caption}"
+      "$value": "{tabs.text}",
+      "$description": "Mention de plugin : à la taille et au poids du libellé (planche Ticket), seule la teinte la distingue."
+    },
+    "plugin-text-sm": {
+      "$type": "typography",
+      "$value": "{tabs.text-sm}"
+    },
+    "count-text": {
+      "$type": "typography",
+      "$value": "{tabs.text}",
+      "$description": "Compteur d’onglet : au poids du libellé (planche Ticket : « Liens 4 »)."
+    },
+    "count-text-sm": {
+      "$type": "typography",
+      "$value": "{tabs.text-sm}"
     },
     "radius": {
       "$type": "dimension",
       "$value": "{radius.sm}",
       "$description": "Angles supérieurs du fond de survol d’un onglet."
+    }
+  },
+  "viewbar": {
+    "add-fg": {
+      "$type": "color",
+      "$value": "{tabs.fg}",
+      "$description": "« + Vue » : au ton des onglets au repos (planche Tracker), pas plus fort qu’eux."
+    },
+    "add-fg-hover": {
+      "$type": "color",
+      "$value": "{tabs.fg-active}"
+    },
+    "add-text": {
+      "$type": "typography",
+      "$value": "{tabs.text}"
     }
   },
   "timer": {

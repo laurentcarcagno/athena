@@ -30,7 +30,8 @@ export interface ViewBarProps {
 /**
  * Barre de vues d'un tracker : des onglets soulignés (un par vue) suivis d'un bouton « + Vue » dans la même rangée. La vue
  * courante est la seule à se lire comme onglet actif ; le bouton d'ajout n'est pas un onglet, il vient après la liste des vues
- * dans l'ordre de `Tab`. Les filtres et le bouton « Enregistrer la vue » vivent sous la barre, dans l'écran.
+ * dans l'ordre de `Tab`, et il garde le ton des onglets au repos (planche Tracker : gris atténué, même police) pour ne pas passer
+ * devant eux (`viewbar.add-*`). Les filtres et le bouton « Enregistrer la vue » vivent sous la barre, dans l'écran.
  */
 export function ViewBar({
   label,
@@ -51,6 +52,7 @@ export function ViewBar({
           <Button
             variant="ghost"
             size="sm"
+            className="ath-viewbar__add"
             aria-label={addName ?? addLabel}
             onPress={() => onAdd?.()}
           >

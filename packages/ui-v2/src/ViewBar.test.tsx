@@ -68,6 +68,7 @@ describe('ViewBar', () => {
     expect(add.textContent).toContain('Vue');
     expect(add.closest('.ath-tabs__bar')).not.toBeNull();
     expect(add.closest('.ath-tabs__trailing')).not.toBeNull();
+    expect(add.classList.contains('ath-viewbar__add')).toBe(true);
     expect(screen.getAllByRole('tab')).not.toContain(add);
     await user.click(add);
     expect(onAdd).toHaveBeenCalledTimes(1);
