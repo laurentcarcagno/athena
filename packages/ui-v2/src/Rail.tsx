@@ -15,6 +15,11 @@ export interface RailLinkEntry {
   href: string;
   /** Chaque entrée a son pictogramme : le rail replié ne montre que lui. */
   icon: IconName;
+  /**
+   * Clé d'un projet ou d'un ticket (`SAT1`, `SAT1-REQ-0042`), écrite en police à chasse fixe devant le libellé (planche MonTravail).
+   * Si elle est le libellé même, elle l'est seule. Replié, elle se masque avec le libellé et reste lue.
+   */
+  identifier?: string;
   /** Nombre à droite du libellé (non lus). Texte, jamais la seule marque de l'entrée. */
   count?: number;
   /** `strong` : pastille pleine (non lus) ; `quiet` : nombre seul. */
@@ -45,10 +50,12 @@ export interface RailSectionSpec {
 
 export interface RailBrand {
   name: string;
-  /** Précision sous le nom : l'instance et le rôle (« Hemeria · Spatial »). */
+  /** Précision sous le nom : la personne connectée et son rôle (« Laurent · Chef de projet », planche MonTravail). */
   tagline?: string;
   /** Adresse de l'accueil : le logo et le nom y mènent. */
   href?: string;
+  /** Nom accessible du lien, qui annonce sa destination (« Athena : Mon travail ») ; sans lui, le contenu du lien. */
+  label?: string;
 }
 
 export interface RailProps {
@@ -85,7 +92,10 @@ function Entry({ entry, collapsed }: { entry: RailEntry; collapsed: boolean }) {
       {...(entry.current ? { 'aria-current': 'page' as const } : {})}
     >
       <Icon name={entry.icon} />
-      <span className="ath-rail__label">{entry.label}</span>
+      {entry.identifier ? <span className="ath-rail__key">{entry.identifier}</span> : null}
+      {entry.identifier !== entry.label ? (
+        <span className="ath-rail__label">{entry.label}</span>
+      ) : null}
       {entry.count !== undefined ? (
         <Counter
           className="ath-rail__count"
@@ -165,7 +175,11 @@ export function Rail({
       data-collapsed={collapsed ? '' : undefined}
     >
       {brand.href ? (
-        <Link href={brand.href} className="ath-rail__brand">
+        <Link
+          href={brand.href}
+          className="ath-rail__brand"
+          {...(brand.label ? { 'aria-label': brand.label } : {})}
+        >
           {brandContent}
         </Link>
       ) : (

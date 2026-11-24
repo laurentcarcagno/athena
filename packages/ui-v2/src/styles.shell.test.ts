@@ -115,6 +115,14 @@ describe('feuille de la coque', () => {
     expect(forced).toMatch(/data-focus-visible\]\s*\{[^}]*outline-color:\s*CanvasText/);
   });
 
+  it('la clé d’une entrée est en police à chasse fixe, lue sur les jetons de clé du rail', () => {
+    const key = rule(shell, '.ath-rail__key');
+    for (const part of ['family', 'size', 'weight', 'letter-spacing', 'line-height'])
+      expect(key).toContain(`var(--ath-rail-key-text-${part})`);
+    expect(table['--ath-rail-key-text-family']).toBe(table['--ath-text-mono-family']);
+    expect(shell).toContain('var(--ath-rail-key-gap)');
+  });
+
   it('le lien d’évitement n’est visible qu’au focus clavier', () => {
     expect(shell).toContain('.ath-skip-link:not(:focus)');
     expect(shell).toContain('.ath-skip-link:focus-visible');

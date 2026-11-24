@@ -93,6 +93,48 @@ describe('Rail', () => {
     expect(link.querySelector('.ath-visually-hidden')?.textContent).toBe('5 non lus');
   });
 
+  it('écrit la clé d’un projet ou d’un ticket en police à chasse fixe devant le libellé, ou seule si elle est le libellé', () => {
+    const { container } = render(
+      rail({
+        sections: [
+          {
+            id: 'pins',
+            entries: [
+              {
+                kind: 'link',
+                id: 'p',
+                label: 'Logiciel de vol',
+                href: '/p/SAT1',
+                icon: 'folder',
+                identifier: 'SAT1',
+              },
+              {
+                kind: 'link',
+                id: 'i',
+                label: 'SAT1-REQ-0042',
+                href: '/p/SAT1/a/SAT1-REQ-0042',
+                icon: 'file',
+                identifier: 'SAT1-REQ-0042',
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const keys = [...container.querySelectorAll('.ath-rail__key')].map((k) => k.textContent);
+    expect(keys).toEqual(['SAT1', 'SAT1-REQ-0042']);
+    expect(screen.getByRole('link', { name: 'SAT1 Logiciel de vol' })).toBeTruthy();
+    const ticket = screen.getByRole('link', { name: 'SAT1-REQ-0042' });
+    expect(ticket.querySelector('.ath-rail__label')).toBeNull();
+  });
+
+  it('le lien de la marque annonce sa destination quand on lui donne un nom', () => {
+    render(rail({ brand: { name: 'Athena', href: '/', label: 'Athena : Mon travail' } }));
+    expect(screen.getByRole('link', { name: 'Athena : Mon travail' }).getAttribute('href')).toBe(
+      '/',
+    );
+  });
+
   it('range les trackers sous le titre de leur groupe, retrait compris', () => {
     render(rail());
     const link = screen.getByRole('link', { name: 'Exigences logicielles' });

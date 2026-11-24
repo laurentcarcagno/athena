@@ -310,6 +310,10 @@
   outline: none;
 }
 
+.ath-rail__link:has(.ath-rail__key) {
+  gap: var(--ath-rail-key-gap);
+}
+
 .ath-rail__link .ath-icon {
   inline-size: var(--ath-rail-icon);
   block-size: var(--ath-rail-icon);
@@ -341,6 +345,16 @@
   flex: none;
 }
 
+/* Clé d'un projet ou d'un ticket : police à chasse fixe, à la couleur de l'entrée, jamais coupée. */
+.ath-rail__key {
+  flex: none;
+  font-family: var(--ath-rail-key-text-family);
+  font-size: var(--ath-rail-key-text-size);
+  font-weight: var(--ath-rail-key-text-weight);
+  letter-spacing: var(--ath-rail-key-text-letter-spacing);
+  line-height: var(--ath-rail-key-text-line-height);
+}
+
 /* Titre d'un groupe de trackers : du texte dans la liste, plus discret que les entrées. */
 .ath-rail__subhead {
   padding: var(--ath-rail-item-padding-y) var(--ath-rail-item-padding-x) 0;
@@ -365,6 +379,7 @@
 .ath-rail--collapsed .ath-rail__brand-text,
 .ath-rail--collapsed .ath-rail__title,
 .ath-rail--collapsed .ath-rail__label,
+.ath-rail--collapsed .ath-rail__key,
 .ath-rail--collapsed .ath-rail__count,
 .ath-rail--collapsed .ath-rail__subhead > span {
   position: absolute;
