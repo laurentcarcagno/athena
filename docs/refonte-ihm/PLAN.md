@@ -302,7 +302,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Objectif** : solder les remarques non bloquantes « Pour la reprise avant L16 » de PROGRESS.md (revues L11c à L15b), dans `tokens-v2` et `ui-v2`.
 - **Critères** : chaque remarque listée est traitée ou explicitement renvoyée à L16 avec sa raison.
 
-#### L16 [ ] Revue du système de design
+#### L16 [x] Revue du système de design
 - **Objectif** : présenter le système de design complet pour validation.
 - **Livrables** :
   - galerie complète (3 thèmes × 2 modes × 2 densités) ;

@@ -1,5 +1,7 @@
 # Revue du système de design : points à valider
 
+> **Validé par l'utilisateur le 2026-11-24** : les 41 points sont acceptés tels que retenus, sauf le point 23 (bandeau de marquage en haut seulement) et le point 40 (favicon : le logo Athena en SVG). Les essais 15 à 17 seront faits par l'utilisateur plus tard.
+
 Ce dossier réunit ce qui attend votre décision à la fin de la phase B (les composants). Chaque point a quatre lignes : la question, l'option retenue aujourd'hui, l'alternative, la capture. Les chemins sont relatifs à ce dossier (`docs/refonte-ihm/`). Sans réponse, l'option retenue reste en place.
 
 Déjà acquis : l'outil d'audit d'accessibilité (axe) ne signale aucune violation sur la galerie dans Chromium, pour 2 thèmes x 2 modes x 2 densités x 2 langues, contrastes compris ; 2 888 mesures de contraste sans échec ; 59 dépendances livrées, toutes sous licence autorisée. Détail : décision D-30 de `docs/ui-v2/decisions.md`.
