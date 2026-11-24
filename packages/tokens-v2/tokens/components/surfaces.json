@@ -1024,8 +1024,8 @@
     },
     "cell-padding-x": {
       "$type": "dimension",
-      "$value": "{gap.xs}",
-      "$description": "Marge intérieure d'une cellule, de chaque côté : le texte ne touche pas l'anneau de focus, tracé à l'intérieur de la cellule. La marge de la ligne la déduit, le texte de la première colonne ne bouge pas."
+      "$value": "{gap.sm}",
+      "$description": "Marge intérieure d'une cellule, de chaque côté : le texte ne touche pas l'anneau de focus, tracé à l'intérieur de la cellule, et en reste à 2 px au moins même quand l'anneau est épais (encre-contraste : 3 px). La marge de la ligne la déduit, le texte de la première colonne ne bouge pas."
     },
     "group-height": {
       "$type": "dimension",

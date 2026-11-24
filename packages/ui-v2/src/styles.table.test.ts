@@ -23,6 +23,9 @@ function block(text: string, query: string): string {
   return '';
 }
 
+/** Écart minimal, en pixels, entre l'anneau de focus d'une cellule et son texte (le texte ne doit pas toucher l'anneau). */
+const MIN_RING_GAP = 2;
+
 describe('marge des cellules et anneau de focus', () => {
   it('une cellule a une marge intérieure, la ligne la déduit : le texte ne touche pas l’anneau, la première colonne ne bouge pas', () => {
     expect(css).toMatch(
@@ -34,10 +37,12 @@ describe('marge des cellules et anneau de focus', () => {
     for (const theme of THEMES)
       for (const mode of ['light', 'dark'] as const) {
         const t = resolved[theme][mode].normal;
-        // L'anneau est tracé dans la cellule, sur `focus.width` : la marge le dépasse.
-        expect(parseFloat(t['--ath-table-cell-padding-x'])).toBeGreaterThan(
-          parseFloat(t['--ath-focus-width']),
-        );
+        // L'anneau est tracé dans la cellule, sur `focus.width` : la marge le dépasse d'au moins 2 px, même quand l'anneau est épais
+        // (encre-contraste : 3 px), pour que le texte ne le touche pas.
+        expect(
+          parseFloat(t['--ath-table-cell-padding-x']) - parseFloat(t['--ath-focus-width']),
+          `${theme} ${mode}`,
+        ).toBeGreaterThanOrEqual(MIN_RING_GAP);
         expect(parseFloat(t['--ath-table-row-padding-x'])).toBeGreaterThan(
           parseFloat(t['--ath-table-cell-padding-x']),
         );

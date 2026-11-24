@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button';
+import { Drawer } from './Drawer';
 import { MenuButton } from './Menu';
 import { Modal, type ModalProps } from './Modal';
 import { Select } from './Select';
@@ -483,6 +484,81 @@ describe('Modal, toasts', () => {
     await waitFor(() => expect(region.contains(document.activeElement)).toBe(true));
     await user.keyboard('{Shift>}{F6}{/Shift}');
     await waitFor(() => expect(document.activeElement).toBe(save));
+  });
+});
+
+describe('Layer, F6 avec un tiroir et une modale empilés', () => {
+  it('seule la couche du dessus reprend le focus : F6 depuis les toasts rend le focus à la modale, pas au tiroir', async () => {
+    const user = userEvent.setup();
+    const queue = createToastQueue();
+    // jsdom ne lit pas la feuille de style du paquet : les bornes que le tiroir mesure sont posées ici.
+    const tokens = document.createElement('style');
+    tokens.textContent =
+      '*{--ath-drawer-width:480px;--ath-drawer-width-max:720px;--ath-drawer-resize-step:16px}';
+    document.head.append(tokens);
+    function Stacked() {
+      const [confirm, setConfirm] = useState(false);
+      return (
+        <>
+          <ToastRegion queue={queue} label="Notifications" closeLabel="Fermer le message" />
+          <Drawer
+            label="Détail"
+            closeLabel="Fermer"
+            resizeLabel="Largeur du tiroir"
+            isOpen
+            onOpenChange={() => undefined}
+          >
+            <Button onPress={() => setConfirm(true)}>Supprimer</Button>
+            <Modal
+              role="alertdialog"
+              title="Supprimer ce ticket ?"
+              closeLabel="Fermer la confirmation"
+              size="sm"
+              isOpen={confirm}
+              onOpenChange={setConfirm}
+              footer={() => <Button>Garder</Button>}
+            >
+              <Button>Confirmer</Button>
+            </Modal>
+          </Drawer>
+        </>
+      );
+    }
+    const { unmount } = render(<Stacked />);
+    try {
+      await user.click(await screen.findByRole('button', { name: 'Supprimer' }));
+      await screen.findByRole('alertdialog', { name: 'Supprimer ce ticket ?' });
+      act(() => {
+        showToast(queue, {
+          message: 'Ticket créé',
+          actionLabel: 'Annuler',
+          onAction: () => undefined,
+        });
+      });
+      const region = await screen.findByRole('region', { name: 'Notifications' });
+      const confirm = screen.getByRole('button', { name: 'Confirmer' });
+      confirm.focus();
+      await user.keyboard('{F6}');
+      await waitFor(() => expect(region.contains(document.activeElement)).toBe(true));
+      // Aucune couche ne tire le focus à elle pendant que la région le garde.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(region.contains(document.activeElement)).toBe(true);
+      await user.keyboard('{F6}');
+      await waitFor(() => expect(document.activeElement).toBe(confirm));
+      // Le focus n'a jamais été donné au tiroir : son bouton reste hors de la couche active.
+      expect(
+        screen
+          .getByRole('alertdialog', { name: 'Supprimer ce ticket ?' })
+          .contains(document.activeElement),
+      ).toBe(true);
+      await user.keyboard('{Shift>}{F6}{/Shift}');
+      await waitFor(() => expect(region.contains(document.activeElement)).toBe(true));
+      await user.keyboard('{Shift>}{F6}{/Shift}');
+      await waitFor(() => expect(document.activeElement).toBe(confirm));
+    } finally {
+      unmount();
+      tokens.remove();
+    }
   });
 });
 

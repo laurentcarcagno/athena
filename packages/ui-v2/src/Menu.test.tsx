@@ -222,6 +222,9 @@ const noop = () => undefined;
 
 describe('MenuButton, mode choix', () => {
   it('refuse une entrée dangereuse, seule ou dans une section : elle n’est jamais cochée', () => {
+    // Les erreurs de rendu attendues se taisent : React les relaie à la console et jsdom les remonte à la fenêtre (pile « Uncaught »).
+    const swallow = (event: ErrorEvent) => event.preventDefault();
+    window.addEventListener('error', swallow);
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
       const danger: MenuEntry = { id: 'delete', label: 'Supprimer', tone: 'danger' };
@@ -251,6 +254,7 @@ describe('MenuButton, mode choix', () => {
       // En mode actions, l'entrée dangereuse reste permise.
       expect(() => render(<MenuButton label="Actions" items={[danger]} />)).not.toThrow();
     } finally {
+      window.removeEventListener('error', swallow);
       quiet.mockRestore();
     }
   });

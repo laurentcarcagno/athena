@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CARD_WIDTHS, DashboardCard, DashboardGrid, KpiCard } from './Card';
 import { Gauge } from './Gauge';
@@ -275,6 +275,30 @@ describe('KpiCard', () => {
       </KpiCard>,
     );
     expect(screen.getByRole('meter', { name: 'Couverture' })).toBeTruthy();
+  });
+
+  it('nom calculé du lien : le libellé, la valeur et la précision, la valeur une seule fois même avec une jauge', () => {
+    render(
+      <KpiCard label="Tickets bloqués" value="6" hint="Dont 2 anomalies critiques" href="/b" />,
+    );
+    expect(
+      screen.getByRole('link', { name: 'Tickets bloqués 6 Dont 2 anomalies critiques' }),
+    ).toBeTruthy();
+    cleanup();
+    render(
+      <KpiCard label="Couverture de traçabilité" value="87 %" hint="Sur 41 exigences" href="/c">
+        <Gauge label="Couverture" value={87} valueText="87 %" />
+      </KpiCard>,
+    );
+    let name = '';
+    screen.getByRole('link', {
+      name: (computed) => {
+        name = computed;
+        return true;
+      },
+    });
+    expect(name).toBe('Couverture de traçabilité 87 % Couverture Sur 41 exigences');
+    expect(name.split('87 %')).toHaveLength(2);
   });
 
   it('n’a aucun défaut d’accessibilité', async () => {

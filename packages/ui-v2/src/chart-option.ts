@@ -42,11 +42,10 @@ export interface Layout {
 }
 
 /**
- * Largeur réservée à l'axe des valeurs sous des barres debout : le plus long des nombres écrits (le plus grand total, le plus petit
- * nombre, zéro, tels que `format` les écrit) à la largeur moyenne d'un caractère (`glyphRatio`, un jeton), plus la marge de l'axe.
- * Une valeur longue (« 12 500 tickets ») prend donc sa place, au lieu de quatre corps de texte fixes.
+ * Largeur du plus long des nombres écrits sur l'axe des valeurs (le plus grand total, le plus petit nombre, zéro, tels que `format`
+ * les écrit), à la largeur moyenne d'un caractère (`glyphRatio`, un jeton).
  */
-export function valueAxisWidth(spec: ChartSpec, theme: ChartTheme): number {
+export function valueLabelWidth(spec: ChartSpec, theme: ChartTheme): number {
   const totals: number[] = [0];
   spec.categories.forEach((_, index) => {
     const values = spec.series
@@ -59,7 +58,23 @@ export function valueAxisWidth(spec: ChartSpec, theme: ChartTheme): number {
   const chars = Math.max(
     ...[Math.max(...totals), Math.min(...totals)].map((v) => spec.format(v).length),
   );
-  return chars * theme.labelSize * theme.glyphRatio + theme.plotInset;
+  return chars * theme.labelSize * theme.glyphRatio;
+}
+
+/**
+ * Largeur réservée à l'axe des valeurs sous des barres debout : le plus long des nombres écrits (`valueLabelWidth`) plus la marge
+ * de l'axe. Une valeur longue (« 12 500 tickets ») prend donc sa place, au lieu de quatre corps de texte fixes.
+ */
+export function valueAxisWidth(spec: ChartSpec, theme: ChartTheme): number {
+  return valueLabelWidth(spec, theme) + theme.plotInset;
+}
+
+/**
+ * Marge droite sous des barres couchées : la dernière graduation de l'axe des valeurs déborde de moitié sur la droite, d'une demi-
+ * largeur du plus long des nombres écrits (`valueLabelWidth`), jamais moins que la marge du tracé.
+ */
+export function horizontalRightMargin(spec: ChartSpec, theme: ChartTheme): number {
+  return Math.max(theme.plotInset, Math.ceil(valueLabelWidth(spec, theme) / 2));
 }
 
 /**
@@ -303,8 +318,8 @@ export function buildOption(spec: ChartSpec, theme: ChartTheme): Option {
     aria: { enabled: true, label: { enabled: false } },
     grid: {
       left: 0,
-      // La dernière graduation d'un axe horizontal déborde de moitié sur la droite : de la place pour ses chiffres.
-      right: horizontal ? theme.labelSize * 2 : theme.plotInset,
+      // La dernière graduation d'un axe horizontal déborde de moitié sur la droite : de la place pour ses chiffres, mesurée sur les nombres écrits.
+      right: horizontal ? horizontalRightMargin(spec, theme) : theme.plotInset,
       top: theme.plotInset,
       // De la place sous la dernière ligne d'étiquettes, la même qu'au-dessus du tracé.
       bottom: theme.plotInset,

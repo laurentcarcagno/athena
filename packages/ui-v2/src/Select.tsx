@@ -83,18 +83,21 @@ export function Select({
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
+  // Toute ouverture ou fermeture, d'où qu'elle vienne (React Aria, appui à l'extérieur, bascule du bouton), prévient le parent.
+  const change = (next: boolean) => {
+    setOpen(next);
+    props.onOpenChange?.(next);
+  };
   // Un popover non modal ne se ferme pas à l'appui sur une zone non focalisable de la page : voir `useDismissOnOutsidePress`.
-  useDismissOnOutsidePress(open, () => setOpen(false), [buttonRef, popoverRef]);
+  useDismissOnOutsidePress(open, () => change(false), [buttonRef, popoverRef]);
   // Un appui sur le bouton d'une liste ouverte la referme : voir `useTriggerToggle`.
-  const mayChange = useTriggerToggle(buttonRef, open, setOpen);
+  const mayChange = useTriggerToggle(buttonRef, open, change);
   return (
     <AriaSelect
       {...props}
       isOpen={open}
       onOpenChange={(next) => {
-        if (!mayChange(next)) return;
-        setOpen(next);
-        props.onOpenChange?.(next);
+        if (mayChange(next)) change(next);
       }}
       {...(placeholder ? { placeholder } : {})}
       {...(value !== undefined ? { selectedKey: value } : {})}

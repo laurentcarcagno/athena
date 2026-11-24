@@ -83,6 +83,9 @@ function useScrollLock(): void {
 
 const TOAST_REGION = '[data-react-aria-top-layer]';
 
+/** Les couches ouvertes, la plus récente en dernier : celle du dessus seule reprend le focus au retour des toasts. */
+const stack: object[] = [];
+
 /**
  * `F6` mène du panneau à la région des toasts (`data-react-aria-top-layer`, qui reste visible aux lecteurs d'écran) : le piège de
  * focus ne laisse pas `Tab` l'atteindre, et un message avec une action (« Annuler ») doit rester utilisable. L'élément qui avait le
@@ -112,9 +115,13 @@ function useReturnFromToasts(
   panel: { current: HTMLElement | null },
 ): void {
   useEffect(() => {
+    const me = {};
+    stack.push(me);
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key !== 'F6') return;
       if (!(event.target as Element | null)?.closest?.(TOAST_REGION)) return;
+      // Un tiroir et une modale empilés écoutent tous deux : seule la couche du dessus rend le focus.
+      if (stack[stack.length - 1] !== me) return;
       const back = from.current?.isConnected ? from.current : panel.current;
       if (!back) return;
       event.preventDefault();
@@ -122,7 +129,10 @@ function useReturnFromToasts(
       back.focus();
     };
     document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      stack.splice(stack.indexOf(me), 1);
+    };
   }, [from, panel]);
 }
 

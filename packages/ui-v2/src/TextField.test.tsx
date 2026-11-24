@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import userEvent from '@testing-library/user-event';
@@ -252,6 +252,57 @@ describe('Select', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     await user.click(button);
     expect(await screen.findByRole('listbox')).toBeTruthy();
+  });
+
+  it('toute fermeture prévient le parent : appui à l’extérieur, bascule du bouton, choix d’une option', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <>
+        <Select label="Statut" options={OPTIONS} defaultValue="todo" onOpenChange={onOpenChange} />
+        <p>Ailleurs</p>
+      </>,
+    );
+    const button = screen.getByRole('button', { name: /Statut/ });
+    await user.click(button);
+    await screen.findByRole('listbox');
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    await user.click(button);
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false]);
+    await user.click(button);
+    await screen.findByRole('listbox');
+    await user.click(screen.getByText('Ailleurs'));
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    expect(onOpenChange.mock.calls.map(([open]) => open)).toEqual([true, false, true, false]);
+  });
+
+  it('au doigt, le bouton d’une liste ouverte la referme (un seul appui, sans réouverture)', async () => {
+    const user = userEvent.setup();
+    render(<Controlled />);
+    const button = screen.getByRole('button', { name: /Statut/ });
+    await user.pointer([{ keys: '[TouchA>]', target: button }, { keys: '[/TouchA]' }]);
+    await screen.findByRole('listbox');
+    await user.pointer([{ keys: '[TouchA>]', target: button }, { keys: '[/TouchA]' }]);
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    // Une tâche plus tard, rien ne l'a rouverte.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('un appui secondaire (clic droit) sur le bouton d’une liste ouverte ne la ferme pas', async () => {
+    const user = userEvent.setup();
+    render(<Controlled />);
+    const button = screen.getByRole('button', { name: /Statut/ });
+    await user.click(button);
+    await screen.findByRole('listbox');
+    // `user-event` ne pose pas `button` sur les événements `pointer*` : l'appui secondaire est envoyé tel quel.
+    fireEvent.pointerDown(button, { button: 2, pointerType: 'mouse' });
+    fireEvent.pointerUp(button, { button: 2, pointerType: 'mouse' });
+    expect(screen.getByRole('listbox')).toBeTruthy();
+    // L'appui principal, lui, la ferme.
+    await user.click(button);
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
   });
 
   it('sur iOS, ouvrir la liste n’injecte aucune balise <style> (CSP de production)', async () => {

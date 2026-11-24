@@ -4,10 +4,12 @@ import {
   DECALS,
   MARKERS,
   buildOption,
+  horizontalRightMargin,
   layoutOf,
   markerOf,
   tooltipElement,
   valueAxisWidth,
+  valueLabelWidth,
   type ChartSpec,
 } from './chart-option';
 import { readChartTheme } from './chart-theme';
@@ -262,6 +264,20 @@ describe('place des étiquettes de catégorie', () => {
     );
     const roomy = layoutOf(spec({ width: wide }), theme);
     expect(narrow.horizontal || (narrow.labelWidth ?? 0) < (roomy.labelWidth ?? 0)).toBe(true);
+  });
+
+  it('barres couchées : la marge droite est la demi-largeur du plus long nombre écrit, pas un multiple du corps de texte', () => {
+    const horizontal = (over: Partial<ChartSpec> = {}) => spec({ horizontal: true, ...over });
+    const longFormat = (n: number) => `${n * 1000} tickets bloqués`;
+    const short = option({ horizontal: true }).grid.right;
+    const long = option({ horizontal: true, format: longFormat }).grid.right;
+    expect(short).toBe(horizontalRightMargin(horizontal(), theme));
+    expect(long).toBe(Math.ceil(valueLabelWidth(horizontal({ format: longFormat }), theme) / 2));
+    // Un nombre long déborde plus : la marge suit les nombres écrits.
+    expect(long).toBeGreaterThan(short);
+    // Jamais moins que la marge du tracé ; des barres debout gardent cette marge.
+    expect(short).toBeGreaterThanOrEqual(theme.plotInset);
+    expect(option().grid.right).toBe(theme.plotInset);
   });
 
   it('le seuil est une bande de trois épaisseurs de barre', () => {

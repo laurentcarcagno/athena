@@ -61,8 +61,9 @@ export function keepOpenForTrigger(trigger: RefObject<Element | null>): Record<s
  * relâchement (`onPress` du bouton du calendrier). Le panneau ouvert resterait ouvert, ou serait refermé par la perte du focus
  * puis rouvert par l'appui. On ferme donc à l'appui, avant React Aria, par un écouteur natif posé à la capture sur le bouton, et
  * toute ouverture demandée jusqu'au relâchement du même appui est écartée (`guardOpen`). Le relâchement est suivi d'une tâche
- * avant de lever l'écart : le `onPress` de React Aria se joue pendant le relâchement. Au clavier, il n'y a pas d'appui du pointeur :
- * rien ne change. Le `Popover` n'en a pas besoin (`DialogTrigger` bascule seul).
+ * avant de lever l'écart : le `onPress` de React Aria se joue pendant le relâchement (au doigt, c'est lui qui ouvre). Seul l'appui
+ * principal bascule (`button === 0`, ce que fait aussi le doigt). Au clavier, il n'y a pas d'appui du pointeur : rien ne change.
+ * `setOpen` doit aussi prévenir le parent (`onOpenChange(false)`), comme toute autre fermeture. Le `Popover` n'en a pas besoin (`DialogTrigger` bascule seul).
  *
  * @returns `guardOpen`, à poser devant `onOpenChange` du déclencheur React Aria : `false` pour l'ouverture du même appui.
  */
@@ -86,8 +87,10 @@ export function useTriggerToggle(
         skipOpen.current = false;
       }, 0);
     };
-    const onPointerDown = () => {
-      if (!open.current) return;
+    const onPointerDown = (event: Event) => {
+      // Seul l'appui principal (bouton principal de la souris, doigt, stylet) bascule : un clic droit ou du milieu n'ouvre pas ce que
+      // React Aria ouvre au bouton principal seulement, il ne doit donc pas non plus fermer.
+      if ((event as PointerEvent).button !== 0 || !open.current) return;
       skipOpen.current = true;
       close.current(false);
       document.addEventListener('pointerup', release, true);
