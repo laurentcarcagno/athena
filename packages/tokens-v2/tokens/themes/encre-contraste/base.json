@@ -515,6 +515,18 @@
       "$value": "{core.size.340}",
       "$description": "Largeur de lecture du message d'un état (vide, erreur, interdit, hors ligne) : au-delà, le texte passe à la ligne."
     },
+    "editor-list": {
+      "$value": "{core.size.220}",
+      "$description": "Éditeur Markdown : hauteur maximale de la liste de suggestions (mentions, clés de ticket)."
+    },
+    "graph-node": {
+      "$value": "{core.size.160}",
+      "$description": "Mini-graphe de liens : largeur minimale d'un nœud. En dessous de trois nœuds de cette largeur plus deux intervalles, les groupes passent l'un sous l'autre."
+    },
+    "graph-gap": {
+      "$value": "{core.size.48}",
+      "$description": "Mini-graphe de liens : intervalle entre les colonnes, où passent les liaisons."
+    },
     "popover-max": {
       "$value": "{core.size.340}",
       "$description": "Largeur maximale d’un panneau flottant (popover) : au-delà, le contenu passe à la ligne."

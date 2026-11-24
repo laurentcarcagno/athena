@@ -63,3 +63,10 @@ Le module est résolu par l'export du paquet, depuis l'application (une résolut
 - Couleurs forcées : un aplat dessiné en pseudo-élément, en pastille ou en piste a sa règle `@media (forced-colors: active)` (mots-clés de couleur du système, seule exception aux jetons). Un composant qui pose `forced-color-adjust: none` reprend aussi au système le fond de survol et l'anneau de focus (`Canvas`, `Highlight`).
 - Un état actif (lecture seule, survol, erreur, focus) n'emploie jamais un jeton exempté du contrôle de contraste parce que « inactif » : `styles.test.ts` le refuse.
 - La couleur ne porte jamais seule l'information : une pastille a toujours son libellé (`label` obligatoire), un compteur son nombre, une puce son texte. Un fond peint a un `outline` transparent pour les couleurs forcées.
+
+## Contenu Markdown, éditeur et graphe de liens (L15a)
+
+- `MarkdownView` met un texte Markdown en forme sans jamais écrire de HTML brut (`markdown-model.ts` lit, `safeHref` filtre les adresses). Les mentions et les clés de ticket (`SAT1-REQ-0042`) sont reconnues ; les liens vers les fiches viennent de `ticketHref` et `mentionHref`.
+- `MarkdownEditor` est un `<textarea>` natif avec barre d'outils, suggestions de mention (`@`) et de clé de ticket, et un bouton « Aperçu ». Tous les textes viennent de `messages`. `Échap` ferme la liste sans fermer la modale qui contient l'éditeur. Décisions et limites : D-27.
+- `LinkGraph` montre les liens d'un ticket (amont, centre, aval) : nœuds en HTML, liaisons en SVG tracées d'après la mesure. Chaque nœud écrit sa relation et mène à la fiche ; un lien suspect a un trait en tirets et une pastille.
+- Pour tester un composant qui mesure la page (`LinkGraph`), simuler `Element.prototype.getBoundingClientRect` : jsdom ne calcule pas la mise en page.

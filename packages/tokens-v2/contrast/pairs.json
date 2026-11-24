@@ -689,7 +689,79 @@
       "on": ["dialog.bg"],
       "for": { "p": ["command.chip-border", "command.footer-kbd-border"] }
     },
-    { "kind": "separator", "fg": "command.header-divider", "on": ["dialog.bg"] }
+    { "kind": "separator", "fg": "command.header-divider", "on": ["dialog.bg"] },
+    {
+      "kind": "text",
+      "fg": "prose.{p}",
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "card.bg",
+        "drawer.bg",
+        "dialog.bg",
+        "editor.bg"
+      ],
+      "for": { "p": ["fg", "fg-strong", "fg-quiet", "link-fg", "empty-fg"] }
+    },
+    { "kind": "text", "fg": "prose.code-fg", "on": ["prose.code-bg"] },
+    { "kind": "text", "fg": "prose.mention-fg", "on": ["prose.mention-bg"] },
+    {
+      "kind": "ui",
+      "fg": "prose.quote-border",
+      "on": [
+        "color.bg.surface",
+        "color.bg.canvas",
+        "card.bg",
+        "drawer.bg",
+        "dialog.bg",
+        "editor.bg"
+      ]
+    },
+    { "kind": "text", "fg": "editor.fg", "on": ["editor.bg", "editor.bg-readonly"] },
+    { "kind": "text", "fg": "editor.placeholder", "on": ["editor.bg", "editor.bg-readonly"] },
+    {
+      "kind": "text",
+      "fg": "editor.option-meta-fg",
+      "on": ["listbox.bg", "listbox.option-bg-hover", "listbox.option-bg-selected"]
+    },
+    { "kind": "text", "fg": "editor.empty-fg", "on": ["listbox.bg"] },
+    {
+      "kind": "ui",
+      "fg": "editor.{p}",
+      "on": ["editor.bg", "color.bg.surface", "color.bg.canvas", "editor.bg-readonly"],
+      "for": { "p": ["border", "border-focus", "border-invalid"] }
+    },
+    { "kind": "separator", "fg": "editor.toolbar-divider", "on": ["editor.toolbar-bg"] },
+    {
+      "kind": "text",
+      "fg": "{p}",
+      "on": ["graph.node-bg", "graph.node-bg-hover", "graph.center-bg", "graph.suspect-bg"],
+      "for": { "p": ["graph.node-fg", "graph.relation-fg"] }
+    },
+    {
+      "kind": "text",
+      "fg": "{p}",
+      "on": ["color.bg.surface", "color.bg.canvas", "card.bg", "drawer.bg"],
+      "for": { "p": ["graph.group-heading-fg", "graph.more-fg"] }
+    },
+    {
+      "kind": "ui",
+      "fg": "{p}",
+      "on": ["color.bg.surface", "color.bg.canvas", "card.bg", "drawer.bg"],
+      "for": { "p": ["graph.edge-stroke", "graph.edge-suspect-stroke"] }
+    },
+    {
+      "kind": "ui",
+      "fg": "graph.center-border",
+      "on": ["graph.center-bg", "color.bg.surface", "color.bg.canvas", "drawer.bg"]
+    },
+    {
+      "kind": "edge",
+      "fg": "{p}",
+      "on": ["color.bg.surface", "color.bg.canvas", "card.bg", "drawer.bg"],
+      "for": { "p": ["graph.node-border", "graph.node-border-hover"] }
+    },
+    { "kind": "edge", "fg": "graph.suspect-border", "on": ["graph.suspect-bg"] }
   ],
   "exempt": [
     {
@@ -727,7 +799,13 @@
       "reason": "Repère plein neutre : l'avatar (paire avatar.fg sur avatar.bg contrôlée), la respiration du squelette (skeleton.bg-pulse, exempté de même) et le surlignage de la palette de commandes (command.mark-bg, mesuré sous son nom de composant) l'emploient ; aucun texte n'est posé dessus sous son nom sémantique."
     },
     {
-      "tokens": ["field.bg-disabled", "field.fg-disabled", "field.border-disabled"],
+      "tokens": [
+        "field.bg-disabled",
+        "field.fg-disabled",
+        "field.border-disabled",
+        "editor.bg-disabled",
+        "editor.border-disabled"
+      ],
       "reason": "Champ inactif : exempté par WCAG 1.4.3, 1.4.6 et 1.4.11."
     },
     {

@@ -1,0 +1,181 @@
+/*
+ * Mini-graphe de liens : trois colonnes (en amont, ticket central, en aval) quand elles tiennent, sinon les groupes passent l'un sous
+ * l'autre. Les nœuds sont du HTML (texte qui passe à la ligne, lien, anneau de focus) ; les liaisons sont un SVG posé dessous, tracé
+ * d'après la mesure des nœuds. Le sens se lit aussi dans le texte : la relation est écrite sur chaque nœud.
+ */
+
+.ath-graph {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: var(--ath-graph-gap-x);
+  row-gap: var(--ath-graph-gap-y);
+  min-inline-size: 0;
+}
+
+/* Les liaisons passent derrière les nœuds : le SVG vient en premier dans le document, les groupes sont positionnés après lui. */
+.ath-graph__edges {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ath-graph__edge {
+  fill: none;
+  stroke: var(--ath-graph-edge-stroke);
+  stroke-width: var(--ath-graph-edge-width);
+}
+
+.ath-graph__edge--suspect {
+  stroke: var(--ath-graph-edge-suspect-stroke);
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-graph__arrow {
+  fill: var(--ath-graph-edge-stroke);
+  stroke: none;
+}
+
+.ath-graph__arrow--suspect {
+  fill: var(--ath-graph-edge-suspect-stroke);
+}
+
+.ath-graph__side,
+.ath-graph__core {
+  position: relative;
+  display: flex;
+  flex: 1 1 var(--ath-graph-node-min-width);
+  flex-direction: column;
+  gap: var(--ath-graph-group-gap);
+  min-inline-size: 0;
+}
+
+.ath-graph__heading {
+  margin: 0;
+  color: var(--ath-graph-group-heading-fg);
+  font-family: var(--ath-graph-group-heading-text-family);
+  font-size: var(--ath-graph-group-heading-text-size);
+  font-weight: var(--ath-graph-group-heading-text-weight);
+  letter-spacing: var(--ath-graph-group-heading-text-letter-spacing);
+  line-height: var(--ath-graph-group-heading-text-line-height);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-graph__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-graph-group-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-graph__node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-graph-node-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ath-graph-node-padding-y) var(--ath-graph-node-padding-x);
+  border: var(--ath-size-border) solid var(--ath-graph-node-border);
+  border-radius: var(--ath-graph-node-radius);
+  background: var(--ath-graph-node-bg);
+  color: var(--ath-graph-node-fg);
+  font-family: var(--ath-graph-node-text-family);
+  font-size: var(--ath-graph-node-text-size);
+  font-weight: var(--ath-graph-node-text-weight);
+  letter-spacing: var(--ath-graph-node-text-letter-spacing);
+  line-height: var(--ath-graph-node-text-line-height);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+a.ath-graph__node {
+  cursor: pointer;
+}
+
+a.ath-graph__node[data-hovered] {
+  border-color: var(--ath-graph-node-border-hover);
+  background: var(--ath-graph-node-bg-hover);
+}
+
+a.ath-graph__node[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* Le ticket central : un cadre d'encre plus épais, sans autre signal de couleur. */
+.ath-graph__node--center {
+  border: var(--ath-size-marker) solid var(--ath-graph-center-border);
+  background: var(--ath-graph-center-bg);
+}
+
+/* Lien suspect : cadre en pointillés, fond et pastille de la teinte « suspect ». */
+.ath-graph__node--suspect {
+  border-style: dashed;
+  border-color: var(--ath-graph-suspect-border);
+  background: var(--ath-graph-suspect-bg);
+}
+
+.ath-graph__relation {
+  color: var(--ath-graph-relation-fg);
+  font-family: var(--ath-graph-relation-text-family);
+  font-size: var(--ath-graph-relation-text-size);
+  font-weight: var(--ath-graph-relation-text-weight);
+  letter-spacing: var(--ath-graph-relation-text-letter-spacing);
+  line-height: var(--ath-graph-relation-text-line-height);
+}
+
+.ath-graph__title {
+  min-inline-size: 0;
+}
+
+.ath-graph__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-graph-node-gap);
+}
+
+.ath-graph__more {
+  padding-inline: var(--ath-graph-node-padding-x);
+  color: var(--ath-graph-more-fg);
+  font-family: var(--ath-graph-more-text-family);
+  font-size: var(--ath-graph-more-text-size);
+  font-weight: var(--ath-graph-more-text-weight);
+  letter-spacing: var(--ath-graph-more-text-letter-spacing);
+  line-height: var(--ath-graph-more-text-line-height);
+}
+
+.ath-graph__more-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--ath-gap-hair);
+  cursor: pointer;
+}
+
+.ath-graph__more-link[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+@media (forced-colors: active) {
+  .ath-graph__edge {
+    stroke: CanvasText;
+  }
+
+  .ath-graph__arrow {
+    fill: CanvasText;
+  }
+
+  a.ath-graph__node[data-hovered] {
+    border-color: Highlight;
+  }
+}

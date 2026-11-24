@@ -55,6 +55,12 @@ export const ICON_PATHS = {
   'wifi-off':
     'M4 4l16 16 M12 19h.01 M8.5 15.5a5 5 0 0 1 7 0 M5 12a10 10 0 0 1 3.5-2.3 M19 12a10 10 0 0 0-3-2.2',
   refresh: 'M20 11a8 8 0 0 0-14-4L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4l2-2 M20 20v-5h-5',
+  bold: 'M7 5h6a3.5 3.5 0 0 1 0 7H7z M7 12h7a3.5 3.5 0 0 1 0 7H7z',
+  italic: 'M10 5h7 M7 19h7 M14 5l-4 14',
+  code: 'M8 7l-5 5 5 5 M16 7l5 5-5 5',
+  quote: 'M5 5v14 M10 8h10 M10 12h10 M10 16h6',
+  'list-ordered':
+    'M10 6h10 M10 12h10 M10 18h10 M4 6l2-1.5V9 M4 14.5c0.3-1 2.5-1 2.5 0.3 0 1.3-2.5 2-2.5 3.2h2.7',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

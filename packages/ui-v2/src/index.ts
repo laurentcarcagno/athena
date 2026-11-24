@@ -159,3 +159,27 @@ export {
   toggleTimer,
 } from './timer-model';
 export type { ElapsedParts, TimerState } from './timer-model';
+export { MarkdownView } from './MarkdownView';
+export type { MarkdownViewProps, Mentionable } from './MarkdownView';
+export { parseMarkdown, safeHref, MENTION_HANDLE, TICKET_KEY } from './markdown-model';
+export type { Block, Inline } from './markdown-model';
+export { MarkdownEditor } from './MarkdownEditor';
+export type {
+  MarkdownEditorMessages,
+  MarkdownEditorProps,
+  TicketSuggestion,
+} from './MarkdownEditor';
+export {
+  applyEdit,
+  completionEdit,
+  detectTrigger,
+  filterMentionables,
+  filterTickets,
+  formatEdit,
+  LINK_URL_PLACEHOLDER,
+} from './editor-model';
+export type { FormatCommand, Selection, TextEdit, Trigger, TriggerKind } from './editor-model';
+export { LinkGraph } from './LinkGraph';
+export type { GraphLink, GraphStatus, LinkGraphMessages, LinkGraphProps } from './LinkGraph';
+export { edgePaths, limitLinks } from './graph-model';
+export type { Edge, EdgeInput, LinkSide, Rect } from './graph-model';

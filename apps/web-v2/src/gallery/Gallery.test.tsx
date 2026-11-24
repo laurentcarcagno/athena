@@ -40,6 +40,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Délai d'un test qui lance axe sur la galerie : l'analyse seule prend plus de 5 s (le délai par défaut de Vitest). */
+const AXE_TIMEOUT = 30_000;
+
 describe('galerie des jetons', () => {
   it('montre ses onze sections, chacune nommée par son titre', () => {
     mount();
@@ -50,10 +53,10 @@ describe('galerie des jetons', () => {
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
   });
 
-  it('montre les vingt-cinq sections des composants de L10 à L14b, chacune nommée par son titre', () => {
+  it('montre les vingt-sept sections des composants de L10 à L15a, chacune nommée par son titre', () => {
     mount();
     const titles = Object.values(GALLERY_MESSAGES.fr.components.sections);
-    expect(titles).toHaveLength(25);
+    expect(titles).toHaveLength(27);
     for (const title of titles)
       expect(screen.getByRole('region', { name: title }), title).toBeTruthy();
     expect(GALLERY_MESSAGES.en.components.sections).not.toEqual(
@@ -524,13 +527,19 @@ describe('galerie des jetons', () => {
     }
   });
 
-  it('n’a aucun défaut d’accessibilité détectable hors contraste (le contraste est mesuré par le script de contrôle)', async () => {
-    const { container } = mount();
-    const result = await axe.run(container, {
-      rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-    });
-    expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
-  });
+  it(
+    'n’a aucun défaut d’accessibilité détectable hors contraste (le contraste est mesuré par le script de contrôle)',
+    async () => {
+      const { container } = mount();
+      const result = await axe.run(container, {
+        rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+      });
+      expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
+      // La galerie compte 27 sections de composants : axe sur la page entière dépasse les 5 s de Vitest (5,1 s mesurées avec
+      // l'éditeur et le graphe), d'où ce délai.
+    },
+    AXE_TIMEOUT,
+  );
 
   it('déclare la langue de chaque nom de langue (WCAG 3.1.2), quelle que soit la langue de la page', async () => {
     const user = userEvent.setup();
@@ -873,33 +882,98 @@ describe('galerie des jetons', () => {
     expect(within(section).getByRole('button', { name: g.timer.start })).toBeTruthy();
   });
 
-  it('cartes, états, palette, dates et chronomètre : aucun défaut d’accessibilité, en français et en anglais', async () => {
-    const check = async (name: string) => {
-      const section = screen.getByRole('region', { name });
-      const result = await axe.run(section, {
-        rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
-      });
-      expect(
-        result.violations.map((x) => `${x.id} : ${x.nodes.length}`),
-        name,
-      ).toEqual([]);
-    };
-    const { unmount } = mount();
-    await check(GALLERY_MESSAGES.fr.components.sections.cards);
-    await check(GALLERY_MESSAGES.fr.components.sections.viewStates);
-    await check(GALLERY_MESSAGES.fr.components.sections.command);
-    await check(GALLERY_MESSAGES.fr.components.sections.dates);
-    await check(GALLERY_MESSAGES.fr.components.sections.timer);
-    unmount();
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ family: 'encre', mode: 'light', density: 'normal', locale: 'en' }),
-    );
+  it('éditeur : la mise en forme, la mention choisie dans la liste et le rendu de la fiche suivent le texte', async () => {
+    const user = userEvent.setup();
     mount();
-    await check(GALLERY_MESSAGES.en.components.sections.cards);
-    await check(GALLERY_MESSAGES.en.components.sections.viewStates);
-    await check(GALLERY_MESSAGES.en.components.sections.command);
-    await check(GALLERY_MESSAGES.en.components.sections.dates);
-    await check(GALLERY_MESSAGES.en.components.sections.timer);
+    const g = GALLERY_MESSAGES.fr.components;
+    const section = screen.getByRole('region', { name: g.sections.editor });
+    const area = within(section).getByRole('textbox', {
+      name: g.editor.label,
+    }) as HTMLTextAreaElement;
+    expect(area.value).toBe(g.editor.initial);
+    // Le rendu de la fiche : « doit » et « 2 s » en gras, la clé en lien, la mention au nom de la personne.
+    const rendered = section.querySelector('.ath-prose')!;
+    expect([...rendered.querySelectorAll('strong')].map((x) => x.textContent)).toEqual([
+      'doit',
+      '2 s',
+    ]);
+    expect(
+      within(rendered as HTMLElement).getByRole('link', { name: 'SAT1-SYS-0012' }),
+    ).toBeTruthy();
+    expect(rendered.querySelector('.ath-prose__mention')?.textContent).toBe('@Chloé Rivière');
+    expect(
+      within(section).getByText(g.editor.length(g.editor.initial.length), { exact: false }),
+    ).toBeTruthy();
+    // Une mention : @ propose les trois personnes, un choix au clavier écrit l'identifiant.
+    await user.click(area);
+    await user.keyboard('{Control>}{End}{/Control} @');
+    const options = within(section).getAllByRole('option');
+    expect(options).toHaveLength(3);
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(area.value.endsWith(' @laurent.c ')).toBe(true);
+    expect(rendered.querySelectorAll('.ath-prose__mention')).toHaveLength(2);
+    // Aperçu : le texte mis en forme remplace la zone.
+    await user.click(within(section).getByRole('button', { name: g.editor.messages.preview }));
+    expect(
+      within(section).getByRole('group', { name: g.editor.messages.previewOf(g.editor.label) }),
+    ).toBeTruthy();
   });
+
+  it('mini-graphe : amont, centre et aval, un lien suspect, et un nœud qui résume au-delà de trois liens', async () => {
+    const user = userEvent.setup();
+    mount();
+    const g = GALLERY_MESSAGES.fr.components;
+    const section = screen.getByRole('region', { name: g.sections.graph });
+    const graph = within(section).getByRole('group', { name: g.graph.messages.label });
+    const sides = within(graph).getAllByRole('group');
+    expect(sides).toHaveLength(2);
+    expect(within(sides[0]!).getByText(g.graph.messages.upstream)).toBeTruthy();
+    expect(within(sides[1]!).getAllByRole('link')).toHaveLength(3);
+    const suspect = within(sides[0]!).getByRole('link', { name: /SAT1-SYS-0012/ });
+    expect(suspect.textContent).toContain(g.graph.messages.suspect);
+    expect(suspect.className).toContain('ath-graph__node--suspect');
+    expect(graph.querySelector('[data-graph-center]')?.textContent).toContain(g.graph.center.title);
+    // Un quatrième test en aval : au-delà de trois nœuds par côté, « + 1 autre lien » les résume.
+    await user.click(within(section).getByRole('button', { name: g.graph.add }));
+    expect(within(sides[1]!).getAllByRole('link')).toHaveLength(4);
+    expect(within(section).getByRole('link', { name: g.graph.messages.more(1) })).toBeTruthy();
+  });
+
+  it(
+    'cartes, états, palette, dates, chronomètre, éditeur et graphe : aucun défaut d’accessibilité, en français et en anglais',
+    async () => {
+      const check = async (name: string) => {
+        const section = screen.getByRole('region', { name });
+        const result = await axe.run(section, {
+          rules: { 'color-contrast': { enabled: false }, region: { enabled: false } },
+        });
+        expect(
+          result.violations.map((x) => `${x.id} : ${x.nodes.length}`),
+          name,
+        ).toEqual([]);
+      };
+      const { unmount } = mount();
+      await check(GALLERY_MESSAGES.fr.components.sections.cards);
+      await check(GALLERY_MESSAGES.fr.components.sections.viewStates);
+      await check(GALLERY_MESSAGES.fr.components.sections.command);
+      await check(GALLERY_MESSAGES.fr.components.sections.dates);
+      await check(GALLERY_MESSAGES.fr.components.sections.timer);
+      await check(GALLERY_MESSAGES.fr.components.sections.editor);
+      await check(GALLERY_MESSAGES.fr.components.sections.graph);
+      unmount();
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ family: 'encre', mode: 'light', density: 'normal', locale: 'en' }),
+      );
+      mount();
+      await check(GALLERY_MESSAGES.en.components.sections.cards);
+      await check(GALLERY_MESSAGES.en.components.sections.viewStates);
+      await check(GALLERY_MESSAGES.en.components.sections.command);
+      await check(GALLERY_MESSAGES.en.components.sections.dates);
+      await check(GALLERY_MESSAGES.en.components.sections.timer);
+      await check(GALLERY_MESSAGES.en.components.sections.editor);
+      await check(GALLERY_MESSAGES.en.components.sections.graph);
+    },
+    AXE_TIMEOUT,
+  );
 });

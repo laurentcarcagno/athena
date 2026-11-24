@@ -1,0 +1,332 @@
+{
+  "prose": {
+    "fg": {
+      "$type": "color",
+      "$value": "{color.text.prose}",
+      "$description": "Texte courant d'un contenu Markdown (planche Ticket : la description)."
+    },
+    "fg-strong": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Gras et titres : un cran plus fort que le texte courant, comme « doit » et « 2 s » de la planche Ticket."
+    },
+    "fg-quiet": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Citation."
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "heading-text": {
+      "$type": "typography",
+      "$value": "{text.card-title}"
+    },
+    "gap": {
+      "$type": "dimension",
+      "$value": "{gap.lg}",
+      "$description": "Intervalle entre deux blocs (paragraphes, listes, citations, code)."
+    },
+    "list-indent": {
+      "$type": "dimension",
+      "$value": "{gap.3xl}",
+      "$description": "Retrait d'une liste."
+    },
+    "list-gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "code-bg": {
+      "$type": "color",
+      "$value": "{color.bg.muted}"
+    },
+    "code-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "code-text": {
+      "$type": "typography",
+      "$value": "{text.mono}"
+    },
+    "code-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "code-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Code dans une ligne de texte."
+    },
+    "code-block-padding": {
+      "$type": "dimension",
+      "$value": "{inset.card-tight}",
+      "$description": "Bloc de code."
+    },
+    "quote-border": {
+      "$type": "color",
+      "$value": "{color.border.field}",
+      "$description": "Barre de la citation : un repère, mesuré à 3:1 comme la bordure d'un champ."
+    },
+    "quote-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}"
+    },
+    "quote-padding": {
+      "$type": "dimension",
+      "$value": "{gap.xl}"
+    },
+    "link-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Lien : texte fort et souligné. Le soulignement porte l'information, la teinte seule ne le ferait pas (WCAG 1.4.1)."
+    },
+    "mention-bg": {
+      "$type": "color",
+      "$value": "{color.bg.muted}"
+    },
+    "mention-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "mention-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "mention-padding-x": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "empty-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Aperçu d'un contenu vide."
+    }
+  },
+  "editor": {
+    "bg": {
+      "$type": "color",
+      "$value": "{field.bg}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{field.border}"
+    },
+    "border-focus": {
+      "$type": "color",
+      "$value": "{field.border-focus}"
+    },
+    "border-invalid": {
+      "$type": "color",
+      "$value": "{field.border-invalid}"
+    },
+    "border-disabled": {
+      "$type": "color",
+      "$value": "{field.border-disabled}"
+    },
+    "bg-disabled": {
+      "$type": "color",
+      "$value": "{field.bg-disabled}"
+    },
+    "bg-readonly": {
+      "$type": "color",
+      "$value": "{field.bg-readonly}"
+    },
+    "radius": {
+      "$type": "dimension",
+      "$value": "{field.radius}"
+    },
+    "fg": {
+      "$type": "color",
+      "$value": "{field.fg}"
+    },
+    "placeholder": {
+      "$type": "color",
+      "$value": "{field.placeholder}"
+    },
+    "text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.field-x}"
+    },
+    "padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "toolbar-bg": {
+      "$type": "color",
+      "$value": "{color.bg.sunken}"
+    },
+    "toolbar-divider": {
+      "$type": "color",
+      "$value": "{color.border.default}",
+      "$description": "Filet entre la barre d'outils et la zone de saisie."
+    },
+    "toolbar-padding": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "toolbar-gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "option-meta-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Identifiant ou clé à droite du nom dans une suggestion."
+    },
+    "option-meta-text": {
+      "$type": "typography",
+      "$value": "{text.mono}"
+    },
+    "option-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "list-max-height": {
+      "$type": "dimension",
+      "$value": "{size.editor-list}"
+    },
+    "list-max-width": {
+      "$type": "dimension",
+      "$value": "{size.popover-max}"
+    },
+    "list-offset": {
+      "$type": "dimension",
+      "$value": "{gap.xs}",
+      "$description": "Espace entre le bas de la zone de saisie et la liste de suggestions."
+    },
+    "empty-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Suggestion sans résultat."
+    }
+  },
+  "graph": {
+    "node-bg": {
+      "$type": "color",
+      "$value": "{card.bg}"
+    },
+    "node-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "node-border": {
+      "$type": "color",
+      "$value": "{card.border}"
+    },
+    "node-border-hover": {
+      "$type": "color",
+      "$value": "{card.border-hover}"
+    },
+    "node-radius": {
+      "$type": "dimension",
+      "$value": "{radius.lg}"
+    },
+    "node-padding-x": {
+      "$type": "dimension",
+      "$value": "{inset.card-tight}"
+    },
+    "node-padding-y": {
+      "$type": "dimension",
+      "$value": "{gap.lg}"
+    },
+    "node-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}",
+      "$description": "Intervalle entre la relation, la clé, le titre et les pastilles d'un nœud."
+    },
+    "node-min-width": {
+      "$type": "dimension",
+      "$value": "{size.graph-node}"
+    },
+    "node-fg": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "node-text": {
+      "$type": "typography",
+      "$value": "{text.body}"
+    },
+    "relation-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}",
+      "$description": "Nom de la relation, écrit sur le nœud : la direction et le type ne reposent pas sur la liaison dessinée."
+    },
+    "relation-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "center-border": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Le ticket au centre : un cadre d'encre, plus épais que les autres."
+    },
+    "center-bg": {
+      "$type": "color",
+      "$value": "{color.bg.selected}"
+    },
+    "suspect-bg": {
+      "$type": "color",
+      "$value": "{color.state.suspect.bg}"
+    },
+    "suspect-border": {
+      "$type": "color",
+      "$value": "{color.state.suspect.border}"
+    },
+    "group-gap": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Intervalle entre les nœuds d'un groupe."
+    },
+    "group-heading-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "group-heading-text": {
+      "$type": "typography",
+      "$value": "{text.label}"
+    },
+    "gap-x": {
+      "$type": "dimension",
+      "$value": "{size.graph-gap}"
+    },
+    "gap-y": {
+      "$type": "dimension",
+      "$value": "{gap.2xl}"
+    },
+    "edge-stroke": {
+      "$type": "color",
+      "$value": "{color.border.field}",
+      "$description": "Liaison : un repère mesuré à 3:1 comme la bordure d'un champ. Le sens se lit aussi sur les nœuds (relation écrite)."
+    },
+    "edge-suspect-stroke": {
+      "$type": "color",
+      "$value": "{color.state.suspect.solid}"
+    },
+    "edge-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}"
+    },
+    "edge-dash": {
+      "$type": "dimension",
+      "$value": "{gap.md}",
+      "$description": "Liaison suspecte : trait interrompu, pour que la teinte ne soit pas seule à la distinguer."
+    },
+    "edge-dash-gap": {
+      "$type": "dimension",
+      "$value": "{gap.sm}"
+    },
+    "more-fg": {
+      "$type": "color",
+      "$value": "{color.text.muted}"
+    },
+    "more-text": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}"
+    }
+  }
+}

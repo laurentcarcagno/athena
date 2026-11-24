@@ -644,3 +644,17 @@
   border: var(--ath-size-border) solid var(--ath-dialog-border);
   border-radius: var(--ath-dialog-radius);
 }
+
+/* Éditeur Markdown (L15a) : la zone et son rendu côte à côte, l'un sous l'autre quand la place manque. */
+.gal__editor-row {
+  align-self: stretch;
+}
+
+.gal__editor {
+  display: flex;
+  flex: 1 1 var(--ath-size-dialog-sm);
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}

@@ -24,3 +24,5 @@
 @import './styles/command.css';
 @import './styles/date.css';
 @import './styles/timer.css';
+@import './styles/editor.css';
+@import './styles/graph.css';

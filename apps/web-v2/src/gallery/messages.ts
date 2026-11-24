@@ -176,6 +176,8 @@ export const fr = {
       command: 'Palette de commandes',
       dates: 'Sélecteur de dates',
       timer: 'Chronomètre',
+      editor: 'Éditeur Markdown',
+      graph: 'Mini-graphe de liens',
       densities: 'Composants dans les deux densités',
     },
     notes: {
@@ -225,6 +227,10 @@ export const fr = {
         'On saisit la date au clavier, segment par segment, ou on la choisit dans le calendrier. Les flèches parcourent les jours, Page haut et Page bas les mois (avec Maj, les années), Échap ferme. Les jours non ouvrés du calendrier de l’organisation sont barrés et ne se choisissent pas ; une date non ouvrée saisie au clavier est signalée tout de suite. La troisième date montre le champ dans l’autre langue.',
       timer:
         'Un appui sur la pilule met le chronomètre en pause ou le reprend. En cours elle est verte, avec un point plein et le pictogramme de pause ; en pause elle est neutre, avec un point creux et le pictogramme de reprise. La durée s’affiche chaque seconde sans être annoncée : le lecteur d’écran la lit quand on place le focus sur la pilule.',
+      editor:
+        'Une zone de texte native : le texte reste du Markdown en clair. La barre d’outils met la sélection en gras, en italique, en code, en lien, en liste ou en citation (Ctrl B et Ctrl I dans la zone). Tapez @ pour mentionner une personne, ou le début d’une clé (SAT1-) pour citer un ticket : les flèches parcourent, Entrée ou Tab choisissent, Échap ferme la liste sans fermer ce qui contient le champ. « Aperçu » montre le texte mis en forme ; à droite, le même texte tel que la fiche le montre.',
+      graph:
+        'Le ticket affiché est au centre, ce qui le précède à gauche, ce qui le suit à droite. Chaque nœud écrit sa relation et mène à la fiche du ticket. Un lien suspect a un trait interrompu, un cadre en pointillés et la pastille « Suspect ». Rétrécissez la fenêtre : quand trois nœuds ne tiennent plus côte à côte, les groupes passent l’un sous l’autre et les traits disparaissent, le texte porte seul le sens. Au-delà de trois nœuds par côté, un nœud résume les autres.',
       densities:
         'Les contrôles gardent la même hauteur dans les deux densités : seule la ligne de tableau change.',
     },
@@ -254,7 +260,8 @@ export const fr = {
       keyError: 'Utilisez le format SAT1-REQ-0042 : projet, tracker, numéro.',
       keyValue: 'SAT1-REQ-04',
       description: 'Description',
-      descriptionHint: 'Le texte brut est accepté, la mise en forme arrive avec l’éditeur.',
+      descriptionHint:
+        'Texte brut seulement : l’éditeur Markdown, plus bas, ajoute la mise en forme.',
       locked: 'Champ verrouillé',
       lockedValue: 'Valeur fixée par le projet',
       search: 'Rechercher dans le projet',
@@ -792,6 +799,106 @@ export const fr = {
           `${parts.hours} h ${parts.minutes} min ${parts.seconds} s`,
       },
     },
+    editor: {
+      label: 'Description',
+      hint: 'Markdown accepté. @ propose une personne, une clé comme SAT1- propose un ticket.',
+      placeholder: 'Décrivez ce que le ticket doit faire.',
+      initial:
+        'Après un reset déclenché par le watchdog matériel, le logiciel de vol **doit** reprendre l’émission de télémesure de servitude en moins de **2 s**, contexte de mission restauré depuis la mémoire non volatile.\n\nRaffine SAT1-SYS-0012. Relecture demandée à @chloe.r.',
+      rendered: 'Rendu dans la fiche',
+      status: 'Texte saisi',
+      length: (count: number) => (count === 1 ? '1 caractère' : `${count} caractères`),
+      people: [
+        { handle: 'chloe.r', name: 'Chloé Rivière' },
+        { handle: 'laurent.c', name: 'Laurent Carcagno' },
+        { handle: 'alice.m', name: 'Alice Martin' },
+      ],
+      tickets: [
+        { key: 'SAT1-REQ-0040', title: 'Passage en mode survie sur perte de pointage' },
+        { key: 'SAT1-REQ-0042', title: 'Délai de reprise après reset watchdog' },
+        {
+          key: 'SAT1-REQ-0045',
+          title: 'Conservation du contexte de mission en mémoire non volatile',
+        },
+        { key: 'SAT1-SYS-0012', title: 'Disponibilité du service de télémesure' },
+        { key: 'SAT1-TC-0118', title: 'Reset watchdog à chaud' },
+        { key: 'SAT1-TC-0119', title: 'Reset watchdog à froid' },
+        { key: 'SAT1-TSK-0131', title: 'Restauration du contexte de mission' },
+      ],
+      messages: {
+        toolbar: 'Mise en forme',
+        bold: 'Gras',
+        italic: 'Italique',
+        code: 'Code',
+        link: 'Lien',
+        bulletList: 'Liste à puces',
+        numberedList: 'Liste numérotée',
+        quote: 'Citation',
+        preview: 'Aperçu',
+        previewOf: (label: string) => `Aperçu de ${label}`,
+        previewEmpty: 'Rien à afficher : écrivez dans le champ pour voir le texte mis en forme.',
+        linkText: 'texte du lien',
+        mentionList: 'Personnes à mentionner',
+        ticketList: 'Tickets à citer',
+        noMention: (query: string) =>
+          `Aucune personne ne correspond à « ${query} ». Essayez le début d’un nom.`,
+        suggestions: (count: number, kind: 'mention' | 'ticket') =>
+          kind === 'mention'
+            ? count === 1
+              ? '1 personne proposée'
+              : `${count} personnes proposées`
+            : count === 1
+              ? '1 ticket proposé'
+              : `${count} tickets proposés`,
+      },
+    },
+    graph: {
+      add: 'Ajouter un test en aval',
+      added: (key: string) => `Test ${key}`,
+      center: {
+        key: 'SAT1-REQ-0042',
+        title: 'Délai de reprise après reset watchdog',
+        status: 'En revue',
+      },
+      links: [
+        {
+          id: 'sys',
+          key: 'SAT1-SYS-0012',
+          title: 'Disponibilité du service de télémesure',
+          relation: 'raffine',
+          status: 'Validée',
+        },
+        {
+          id: 'tc18',
+          key: 'SAT1-TC-0118',
+          title: 'Reset watchdog à chaud',
+          relation: 'vérifiée par',
+          status: 'Réussi',
+        },
+        {
+          id: 'tc19',
+          key: 'SAT1-TC-0119',
+          title: 'Reset watchdog à froid',
+          relation: 'vérifiée par',
+          status: 'Échec',
+        },
+        {
+          id: 'tsk',
+          key: 'SAT1-TSK-0131',
+          title: 'Restauration du contexte de mission',
+          relation: 'implémentée par',
+          status: 'En cours',
+        },
+      ],
+      messages: {
+        label: 'Liens de SAT1-REQ-0042',
+        upstream: 'En amont',
+        downstream: 'En aval',
+        suspect: 'Suspect',
+        current: 'Ticket affiché',
+        more: (count: number) => (count === 1 ? '+ 1 autre lien' : `+ ${count} autres liens`),
+      },
+    },
     sample: { status: 'En revue', person: 'Alice Martin' },
     density: (name: string, height: string) => `Densité ${name}, ligne de ${nbspUnit(height)}`,
   },
@@ -965,6 +1072,8 @@ export const en: GalleryMessages = {
       command: 'Command palette',
       dates: 'Date picker',
       timer: 'Timer',
+      editor: 'Markdown editor',
+      graph: 'Link mini-graph',
       densities: 'Components in both densities',
     },
     notes: {
@@ -1014,6 +1123,10 @@ export const en: GalleryMessages = {
         'Type the date segment by segment, or pick it in the calendar. The arrow keys move through days, Page up and Page down through months (with Shift, years), Escape closes. Non-working days of the organisation calendar are struck through and cannot be picked; a non-working date typed in is flagged at once. The third date shows the field in the other language.',
       timer:
         'Pressing the pill pauses or resumes the timer. Running, it is green with a filled dot and the pause pictogram; paused, it is neutral with a hollow dot and the resume pictogram. The duration updates every second without being announced: a screen reader reads it when focus lands on the pill.',
+      editor:
+        'A native text area: the text stays plain Markdown. The toolbar turns the selection into bold, italic, code, a link, a list or a quote (Ctrl B and Ctrl I in the area). Type @ to mention a person, or the start of a key (SAT1-) to cite a ticket: the arrow keys move, Enter or Tab choose, Escape closes the list without closing whatever holds the field. “Preview” shows the formatted text; on the right, the same text as the ticket page shows it.',
+      graph:
+        'The ticket on display is in the middle, what precedes it on the left, what follows it on the right. Each node writes its relation and leads to the ticket page. A suspect link has a dashed line, a dotted frame and the “Suspect” pill. Narrow the window: when three nodes no longer fit side by side, the groups stack and the lines disappear, the text alone carries the meaning. Past three nodes a side, one node sums up the rest.',
       densities: 'Controls keep the same height in both densities: only the table row changes.',
     },
     buttons: {
@@ -1042,7 +1155,7 @@ export const en: GalleryMessages = {
       keyError: 'Use the format SAT1-REQ-0042: project, tracker, number.',
       keyValue: 'SAT1-REQ-04',
       description: 'Description',
-      descriptionHint: 'Plain text is accepted, formatting comes with the editor.',
+      descriptionHint: 'Plain text only: the Markdown editor, further down, adds formatting.',
       locked: 'Locked field',
       lockedValue: 'Value set by the project',
       search: 'Search the project',
@@ -1575,6 +1688,102 @@ export const en: GalleryMessages = {
         paused: (key: string) => `Timer paused on ${key}, resume it`,
         spoken: (parts: { hours: number; minutes: number; seconds: number }) =>
           `${parts.hours} h ${parts.minutes} min ${parts.seconds} s`,
+      },
+    },
+    editor: {
+      label: 'Description',
+      hint: 'Markdown accepted. @ suggests a person, a key such as SAT1- suggests a ticket.',
+      placeholder: 'Describe what the ticket must do.',
+      initial:
+        'After a reset triggered by the hardware watchdog, the flight software **must** resume service telemetry in under **2 s**, mission context restored from non-volatile memory.\n\nRefines SAT1-SYS-0012. Review requested from @chloe.r.',
+      rendered: 'As shown on the ticket page',
+      status: 'Text entered',
+      length: (count: number) => (count === 1 ? '1 character' : `${count} characters`),
+      people: [
+        { handle: 'chloe.r', name: 'Chloé Rivière' },
+        { handle: 'laurent.c', name: 'Laurent Carcagno' },
+        { handle: 'alice.m', name: 'Alice Martin' },
+      ],
+      tickets: [
+        { key: 'SAT1-REQ-0040', title: 'Switch to survival mode on pointing loss' },
+        { key: 'SAT1-REQ-0042', title: 'Recovery delay after a watchdog reset' },
+        { key: 'SAT1-REQ-0045', title: 'Mission context kept in non-volatile memory' },
+        { key: 'SAT1-SYS-0012', title: 'Telemetry service availability' },
+        { key: 'SAT1-TC-0118', title: 'Hot watchdog reset' },
+        { key: 'SAT1-TC-0119', title: 'Cold watchdog reset' },
+        { key: 'SAT1-TSK-0131', title: 'Mission context restoration' },
+      ],
+      messages: {
+        toolbar: 'Formatting',
+        bold: 'Bold',
+        italic: 'Italic',
+        code: 'Code',
+        link: 'Link',
+        bulletList: 'Bulleted list',
+        numberedList: 'Numbered list',
+        quote: 'Quote',
+        preview: 'Preview',
+        previewOf: (label: string) => `Preview of ${label}`,
+        previewEmpty: 'Nothing to show: write in the field to see the formatted text.',
+        linkText: 'link text',
+        mentionList: 'People to mention',
+        ticketList: 'Tickets to cite',
+        noMention: (query: string) => `No one matches “${query}”. Try the start of a name.`,
+        suggestions: (count: number, kind: 'mention' | 'ticket') =>
+          kind === 'mention'
+            ? count === 1
+              ? '1 person suggested'
+              : `${count} people suggested`
+            : count === 1
+              ? '1 ticket suggested'
+              : `${count} tickets suggested`,
+      },
+    },
+    graph: {
+      add: 'Add a downstream test',
+      added: (key: string) => `Test ${key}`,
+      center: {
+        key: 'SAT1-REQ-0042',
+        title: 'Recovery delay after a watchdog reset',
+        status: 'In review',
+      },
+      links: [
+        {
+          id: 'sys',
+          key: 'SAT1-SYS-0012',
+          title: 'Telemetry service availability',
+          relation: 'refines',
+          status: 'Validated',
+        },
+        {
+          id: 'tc18',
+          key: 'SAT1-TC-0118',
+          title: 'Hot watchdog reset',
+          relation: 'verified by',
+          status: 'Passed',
+        },
+        {
+          id: 'tc19',
+          key: 'SAT1-TC-0119',
+          title: 'Cold watchdog reset',
+          relation: 'verified by',
+          status: 'Failed',
+        },
+        {
+          id: 'tsk',
+          key: 'SAT1-TSK-0131',
+          title: 'Mission context restoration',
+          relation: 'implemented by',
+          status: 'In progress',
+        },
+      ],
+      messages: {
+        label: 'Links of SAT1-REQ-0042',
+        upstream: 'Upstream',
+        downstream: 'Downstream',
+        suspect: 'Suspect',
+        current: 'Ticket on display',
+        more: (count: number) => (count === 1 ? '+ 1 more link' : `+ ${count} more links`),
       },
     },
     sample: { status: 'In review', person: 'Alice Martin' },

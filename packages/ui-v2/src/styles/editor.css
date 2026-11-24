@@ -1,0 +1,310 @@
+/*
+ * Contenu Markdown (`.ath-prose`) et éditeur Markdown (`.ath-editor`). Le texte mis en forme prend le texte courant, le gras et les
+ * titres le texte fort ; un lien est souligné, une clé de ticket garde la chasse fixe. L'éditeur est un cadre : une barre d'outils,
+ * une zone de texte native et, au besoin, une liste de suggestions posée sous la zone. Cibles de 44 px au doigt.
+ */
+
+.ath-prose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-prose-gap);
+  min-inline-size: 0;
+  color: var(--ath-prose-fg);
+  font-family: var(--ath-prose-text-family);
+  font-size: var(--ath-prose-text-size);
+  font-weight: var(--ath-prose-text-weight);
+  letter-spacing: var(--ath-prose-text-letter-spacing);
+  line-height: var(--ath-prose-text-line-height);
+  overflow-wrap: anywhere;
+}
+
+.ath-prose :is(p, ul, ol, blockquote, pre, h2, h3, h4, h5, h6) {
+  margin: 0;
+}
+
+.ath-prose strong {
+  color: var(--ath-prose-fg-strong);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-prose__heading {
+  color: var(--ath-prose-fg-strong);
+  font-family: var(--ath-prose-heading-text-family);
+  font-size: var(--ath-prose-heading-text-size);
+  font-weight: var(--ath-prose-heading-text-weight);
+  letter-spacing: var(--ath-prose-heading-text-letter-spacing);
+  line-height: var(--ath-prose-heading-text-line-height);
+}
+
+/* Le soulignement est le signal du lien : la teinte du texte fort ne le dirait pas seule (WCAG 1.4.1). */
+.ath-prose__link {
+  color: var(--ath-prose-link-fg);
+  text-decoration: underline;
+  text-underline-offset: var(--ath-gap-hair);
+  cursor: pointer;
+}
+
+.ath-prose__link[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-prose__mention {
+  padding-inline: var(--ath-prose-mention-padding-x);
+  border-radius: var(--ath-prose-mention-radius);
+  background: var(--ath-prose-mention-bg);
+  color: var(--ath-prose-mention-fg);
+  font-weight: var(--ath-text-body-strong-weight);
+  text-decoration: none;
+}
+
+.ath-prose__mention[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-prose__code {
+  padding-inline: var(--ath-prose-code-padding-x);
+  border-radius: var(--ath-prose-code-radius);
+  background: var(--ath-prose-code-bg);
+  color: var(--ath-prose-code-fg);
+  font-family: var(--ath-prose-code-text-family);
+  font-size: var(--ath-prose-code-text-size);
+  font-weight: var(--ath-prose-code-text-weight);
+  letter-spacing: var(--ath-prose-code-text-letter-spacing);
+}
+
+.ath-prose__pre {
+  padding: var(--ath-prose-code-block-padding);
+  border-radius: var(--ath-prose-code-radius);
+  background: var(--ath-prose-code-bg);
+  color: var(--ath-prose-code-fg);
+  font-family: var(--ath-prose-code-text-family);
+  font-size: var(--ath-prose-code-text-size);
+  font-weight: var(--ath-prose-code-text-weight);
+  letter-spacing: var(--ath-prose-code-text-letter-spacing);
+  line-height: var(--ath-prose-code-text-line-height);
+  /* Les lignes longues passent à la ligne : un bloc qui défile demanderait un arrêt de Tab de plus. */
+  white-space: pre-wrap;
+}
+
+.ath-prose__pre > code {
+  padding: 0;
+  background: transparent;
+  font: inherit;
+}
+
+.ath-prose__quote {
+  padding-inline-start: var(--ath-prose-quote-padding);
+  border-inline-start: var(--ath-prose-quote-width) solid var(--ath-prose-quote-border);
+  color: var(--ath-prose-fg-quiet);
+}
+
+.ath-prose__quote strong {
+  color: inherit;
+}
+
+.ath-prose__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-prose-list-gap);
+  padding-inline-start: var(--ath-prose-list-indent);
+}
+
+.ath-prose__list > li > .ath-prose__list {
+  margin-block-start: var(--ath-prose-list-gap);
+}
+
+.ath-prose__empty {
+  margin: 0;
+  color: var(--ath-prose-empty-fg);
+}
+
+/* ---- Éditeur ---- */
+
+.ath-editor {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  border: var(--ath-size-border) solid var(--ath-editor-border);
+  border-radius: var(--ath-editor-radius);
+  background: var(--ath-editor-bg);
+}
+
+.ath-editor:has(.ath-editor__input[data-focus-visible]) {
+  border-color: var(--ath-editor-border-focus);
+}
+
+.ath-field[data-invalid] .ath-editor {
+  border-color: var(--ath-editor-border-invalid);
+}
+
+.ath-field[data-disabled] .ath-editor {
+  border-color: var(--ath-editor-border-disabled);
+  background: var(--ath-editor-bg-disabled);
+}
+
+.ath-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-editor-toolbar-gap);
+  padding: var(--ath-editor-toolbar-padding);
+  border-block-end: var(--ath-size-border) solid var(--ath-editor-toolbar-divider);
+  border-start-start-radius: var(--ath-editor-radius);
+  border-start-end-radius: var(--ath-editor-radius);
+  background: var(--ath-editor-toolbar-bg);
+}
+
+.ath-editor__preview-toggle {
+  margin-inline-start: auto;
+  gap: var(--ath-editor-toolbar-gap);
+}
+
+.ath-editor__body {
+  position: relative;
+}
+
+.ath-editor__input {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  margin: 0;
+  padding: var(--ath-editor-padding-y) var(--ath-editor-padding-x);
+  border: 0;
+  border-end-start-radius: var(--ath-editor-radius);
+  border-end-end-radius: var(--ath-editor-radius);
+  background: transparent;
+  color: var(--ath-editor-fg);
+  font-family: var(--ath-editor-text-family);
+  font-size: var(--ath-editor-text-size);
+  font-weight: var(--ath-editor-text-weight);
+  letter-spacing: var(--ath-editor-text-letter-spacing);
+  line-height: var(--ath-editor-text-line-height);
+  resize: vertical;
+  outline: none;
+}
+
+.ath-editor__input[hidden] {
+  display: none;
+}
+
+.ath-editor__input::placeholder {
+  color: var(--ath-editor-placeholder);
+}
+
+/* L'anneau est tracé dans la zone : le cadre le rognerait ou le ferait déborder sur la barre d'outils. */
+.ath-editor__input[data-focus-visible] {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-editor__input[readonly] {
+  background: var(--ath-editor-bg-readonly);
+}
+
+.ath-editor__input[data-disabled] {
+  color: var(--ath-field-fg-disabled);
+  cursor: not-allowed;
+}
+
+.ath-editor__preview {
+  padding: var(--ath-editor-padding-y) var(--ath-editor-padding-x);
+}
+
+/* Liste de suggestions : posée sous la zone de texte, au-dessus de ce qui suit. */
+.ath-editor__list {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(100% + var(--ath-editor-list-offset));
+  box-sizing: border-box;
+  inline-size: min(100%, var(--ath-editor-list-max-width));
+  max-block-size: var(--ath-editor-list-max-height);
+  padding: var(--ath-listbox-padding);
+  overflow: auto;
+  border: var(--ath-size-border) solid var(--ath-listbox-border);
+  border-radius: var(--ath-listbox-radius);
+  background: var(--ath-listbox-bg);
+  box-shadow: var(--ath-listbox-elevation);
+  z-index: var(--ath-listbox-layer);
+}
+
+.ath-editor__options {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-editor__option {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-editor-option-gap);
+  box-sizing: border-box;
+  min-block-size: var(--ath-field-height);
+  padding: var(--ath-listbox-option-padding-y) var(--ath-listbox-option-padding-x);
+  border-radius: var(--ath-listbox-option-radius);
+  color: var(--ath-listbox-option-fg);
+  font-family: var(--ath-listbox-option-text-family);
+  font-size: var(--ath-listbox-option-text-size);
+  font-weight: var(--ath-listbox-option-text-weight);
+  letter-spacing: var(--ath-listbox-option-text-letter-spacing);
+  line-height: var(--ath-listbox-option-text-line-height);
+  cursor: pointer;
+}
+
+/* L'option active porte le fond ET l'anneau : le fond seul ne passe pas 3:1 (WCAG 1.4.11). Le focus reste dans la zone de texte. */
+.ath-editor__option[aria-selected='true'] {
+  background: var(--ath-listbox-option-bg-selected);
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-editor__primary {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ath-editor__meta {
+  flex: none;
+  color: var(--ath-editor-option-meta-fg);
+  font-family: var(--ath-editor-option-meta-text-family);
+  font-size: var(--ath-editor-option-meta-text-size);
+  font-weight: var(--ath-editor-option-meta-text-weight);
+  letter-spacing: var(--ath-editor-option-meta-text-letter-spacing);
+  white-space: nowrap;
+}
+
+.ath-editor__empty {
+  margin: 0;
+  padding: var(--ath-listbox-option-padding-y) var(--ath-listbox-option-padding-x);
+  color: var(--ath-editor-empty-fg);
+  font-family: var(--ath-listbox-option-text-family);
+  font-size: var(--ath-listbox-option-text-size);
+  line-height: var(--ath-listbox-option-text-line-height);
+}
+
+@media (pointer: coarse) {
+  .ath-editor__option {
+    min-block-size: var(--ath-size-target-min);
+  }
+}
+
+@media (forced-colors: active) {
+  .ath-editor__option[aria-selected='true'] {
+    outline-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .ath-editor__option[aria-selected='true'] .ath-editor__meta {
+    color: inherit;
+  }
+
+  .ath-prose__mention {
+    outline: var(--ath-size-border) solid CanvasText;
+  }
+}

@@ -14,6 +14,18 @@ Gabarit d'entrée :
 
 ---
 
+## L15a : Éditeur Markdown et mini-graphe de liens (commit voir `git log`)
+- Fait (détail : D-27 de `docs/ui-v2/decisions.md`) :
+  - **jetons** (`tokens-v2`) : `tokens/components/content.json` (`prose.*`, `editor.*`, `graph.*`), tailles `size.editor-list`, `size.graph-node`, `size.graph-gap` (les deux thèmes), paires de contraste (2 620 mesures, aucun échec) ;
+  - **`ui-v2`** : `markdown-model.ts` et `MarkdownView` (sous-ensemble de Markdown, aucun HTML brut, `safeHref`), `editor-model.ts` et `MarkdownEditor` (zone native, barre d'outils, `Ctrl B` et `Ctrl I`, mentions `@`, clés de ticket, aperçu, `aria-activedescendant`, `Échap` qui ne ferme que la liste), `graph-model.ts` et `LinkGraph` (nœuds HTML, liaisons SVG mesurées, amont et aval, lien suspect en tirets, nœud « + n autres liens »), 5 icônes, `editor.css`, `graph.css`, README ; tests : 827 dans le paquet (modèles, composants, feuilles, axe) ;
+  - **galerie** (`web-v2`) : sections « Éditeur Markdown » et « Mini-graphe de liens » (27 sections de composants), FR et EN, 2 tests de galerie, axe FR et EN ; délai de 30 s pour les deux tests axe de la galerie (5,1 s mesurées, au-delà des 5 s de Vitest) ;
+  - **vérifié dans Chromium** sous les en-têtes de `headers.inc` (script ad hoc non versionné) : aucune balise `<style>` ajoutée, aucune violation de CSP ni erreur de console, `Ctrl Z` défait un gras (`insertText`), `aria-activedescendant` valide, `Échap` ferme la liste, extrémités des liaisons sur les nœuds (4 à 1440 px, 0 à 390 px), cibles de 44 px au doigt, couleurs forcées lisibles, 390 px sans défilement horizontal. Captures relues : `docs/refonte-ihm/captures/L15a/` (9).
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2`, `ui-v2` (827), `web-v2` (169), `web-core` ; `check-external-urls` propre. 4 mutations contrôlées (`safeHref` ouvert, `stopPropagation` retiré, liaison tracée en colonnes superposées, anneau de l'option active retiré) : chacune fait échouer un test.
+- Écarts au plan : aucun. `PLAN.md` laissé non coché (consigne de l'appelant).
+- Écarts à valider : ni l'éditeur ni le graphe n'ont de planche (dérivés de Ticket et Tracker) ; sens des flèches = sens de lecture (amont vers aval), pas le verbe de la relation ; titres de groupe en capitales (jeton du thème) ; liste de suggestions sous la zone.
+- Reportés : position de la liste sous le curseur et retournement en bas de fenêtre ; essai d'un lecteur d'écran ; graphe à plusieurs sauts ; envoi par `Ctrl Entrée`, pièces jointes, branchement à la fiche (L29 et suivants) ; `descriptionHint` de la galerie reformulé.
+- Pièges : `Markdown.tsx` et `markdown.ts` se confondent sous Windows (insensible à la casse) : fichiers nommés `MarkdownView.tsx` et `markdown-model.ts` ; un script Python qui écrit un fichier de jetons convertit les fins de ligne en CRLF (Prettier refuse) : utiliser `newline=''` ou l'outil Edit ; `box-shadow:\s*(?!var)` s'apparie à l'espace (écrire `(?!var\()\S`) ; la galerie en mode développement se construit avec `NODE_ENV=development`.
+
 ## L14b : Sélecteur de dates et chronomètre (commit voir `git log`)
 - Fait (détail : D-26 de `docs/ui-v2/decisions.md`) :
   - **dépendance** : `@internationalized/date` 3.12.4 exacte (celle de React Aria Components), gardée par `guard.test.ts` ; `pnpm-lock.yaml` : 3 lignes ;
