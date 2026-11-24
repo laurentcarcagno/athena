@@ -519,6 +519,11 @@
       "$value": "{text.body-strong}",
       "$description": "Une notification non lue se lit aussi à sa graisse : le point ne porte jamais seul l'état."
     },
+    "key-text": {
+      "$type": "typography",
+      "$value": "{text.mono}",
+      "$description": "Clé de ticket dans une phrase : police à chasse fixe (planche MonTravail)."
+    },
     "meta-fg": {
       "$type": "color",
       "$value": "{color.text.muted}"
