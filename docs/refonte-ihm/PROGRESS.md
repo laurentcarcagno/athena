@@ -14,7 +14,16 @@ Gabarit d'entrée :
 
 ---
 
-## L15a : Éditeur Markdown et mini-graphe de liens (commit voir `git log`)
+## L15a, correction : revue L15a (commit voir `git log`)
+- Fait (détail : D-27, note de correction) :
+  - **bloquant, pile** : `parseBlocks` et `parseList` reçoivent la profondeur ; au-delà de `MAX_BLOCK_DEPTH` (8) le reste des lignes est un paragraphe de texte ; `parseInline` plafonné à `MAX_INLINE_DEPTH` (16). 10 000 `>`, 1 000 listes imbriquées et 5 000 gras ne lèvent plus de `RangeError` (rendu `MarkdownView` compris, testé) ;
+  - **bloquant, temps** : crochets et parenthèses appariés en un passage (`pair`), mémo « aucune fermeture après cette position » par marque (`*`, `_`, longueur) et par longueur de barrière de code ; titre et barrière de code lus sans expression régulière à retour arrière (`headingOf`, `fenceOf`). `*a `, `[`, `_a `, `[x](`, `**a `, `[a]`, codes sans fermeture : 100 000 caractères en moins de 2 s (bornes de test, mesures de l'ordre de la centaine de ms) ;
+  - tests : l'ancien test « texte pathologique » est remplacé par 9 tests de 100 000 caractères, les `>` (10 000), les listes (1 000 niveaux), les gras imbriqués et les longues lignes (titre, barrière, liste) ;
+  - `[x](a\)b)` donne l'adresse `a)b` (test) ; en-tête de `markdown-model.ts` : `MarkdownView.tsx` ; D-27 : table « relation → amont ou aval » à poser côté domaine au branchement de la fiche ticket.
+- Reportés, non touchés (selon la revue) : axe par section (L15c), liste rognée dans un tiroir (L16).
+- Piège : un heredoc ou un script Python qui écrit une barre oblique inversée peut la perdre : relire le fichier, préférer l'outil Edit.
+
+## L15a : Éditeur Markdown et mini-graphe de liens (commit 087d414)
 - Fait (détail : D-27 de `docs/ui-v2/decisions.md`) :
   - **jetons** (`tokens-v2`) : `tokens/components/content.json` (`prose.*`, `editor.*`, `graph.*`), tailles `size.editor-list`, `size.graph-node`, `size.graph-gap` (les deux thèmes), paires de contraste (2 620 mesures, aucun échec) ;
   - **`ui-v2`** : `markdown-model.ts` et `MarkdownView` (sous-ensemble de Markdown, aucun HTML brut, `safeHref`), `editor-model.ts` et `MarkdownEditor` (zone native, barre d'outils, `Ctrl B` et `Ctrl I`, mentions `@`, clés de ticket, aperçu, `aria-activedescendant`, `Échap` qui ne ferme que la liste), `graph-model.ts` et `LinkGraph` (nœuds HTML, liaisons SVG mesurées, amont et aval, lien suspect en tirets, nœud « + n autres liens »), 5 icônes, `editor.css`, `graph.css`, README ; tests : 827 dans le paquet (modèles, composants, feuilles, axe) ;

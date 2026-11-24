@@ -107,6 +107,19 @@ describe('MarkdownView', () => {
     expect(container.querySelector('a')?.getAttribute('href')).toBe('/personnes/alice');
   });
 
+  it('un texte saisi ne plante pas le rendu : 5 000 citations, 1 000 listes imbriquées, 5 000 gras', () => {
+    const sources = [
+      '>'.repeat(5000),
+      Array.from({ length: 1000 }, (_, i) => `${'  '.repeat(i)}- n${i}`).join('\n'),
+      `${'**a '.repeat(2500)}${'** '.repeat(2500)}`,
+    ];
+    for (const source of sources) {
+      const { container, unmount } = render(<MarkdownView source={source} />);
+      expect(container.querySelector('.ath-prose')).not.toBeNull();
+      unmount();
+    }
+  });
+
   it('un retour à la ligne devient un saut de ligne', () => {
     const { container } = render(<MarkdownView source={'a\nb'} />);
     expect(container.querySelector('p br')).not.toBeNull();

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseMarkdown, safeHref, type Block, type Inline } from './markdown-model';
+import {
+  MAX_BLOCK_DEPTH,
+  parseMarkdown,
+  safeHref,
+  type Block,
+  type Inline,
+} from './markdown-model';
 
 const first = (source: string): Block => parseMarkdown(source)[0] as Block;
 const inlines = (source: string): Inline[] => {
@@ -240,10 +246,94 @@ describe('texte en ligne', () => {
     expect(JSON.stringify(list.items)).toContain('"mention"');
   });
 
-  it('ne se bloque pas sur un texte pathologique', () => {
-    const long = `${'*a '.repeat(2000)}${'[x'.repeat(2000)}${'`'.repeat(500)}`;
+  it('retire les barres obliques inversées de l’adresse d’un lien', () => {
+    expect(inlines('[x](a\\)b)')).toEqual([{ type: 'link', href: 'a)b', children: [text('x')] }]);
+    expect(inlines('[x](https://x.example/a\\_b)')).toMatchObject([
+      { href: 'https://x.example/a_b' },
+    ]);
+  });
+});
+
+/**
+ * Un texte saisi ne doit ni planter ni geler la page : profondeur plafonnée, temps linéaire. Les bornes sont larges (machine
+ * chargée) mais très en dessous de ce que donnait une lecture quadratique (plus de 10 s à 100 000 caractères).
+ */
+describe('texte pathologique', () => {
+  const BUDGET_MS = 2000;
+  const SIZE = 100_000;
+  const timed = (source: string) => {
     const start = performance.now();
-    parseMarkdown(long);
-    expect(performance.now() - start).toBeLessThan(1000);
+    const blocks = parseMarkdown(source);
+    return { blocks, ms: performance.now() - start };
+  };
+  const depthOf = (blocks: Block[]): number =>
+    Math.max(
+      0,
+      ...blocks.map((b) => {
+        if (b.type === 'quote') return 1 + depthOf(b.children);
+        if (b.type === 'list') return 1 + Math.max(0, ...b.items.map(depthOf));
+        return 0;
+      }),
+    );
+
+  for (const [name, unit] of [
+    ['`*a ` sans fermeture', '*a '],
+    ['`[` sans fermeture', '['],
+    ['`_a ` sans fermeture', '_a '],
+    ['`[x](` sans fermeture', '[x]('],
+    ['`**a ` sans fermeture', '**a '],
+    ['`[a]` sans adresse', '[a]'],
+    ['codes en ligne sans fermeture', '`a``b'],
+    ['mentions et clés', '@a SAT1-REQ-1 '],
+    ['échappements', '\\*'],
+  ] as const)
+    it(`${name}, ${SIZE.toLocaleString('fr')} caractères`, () => {
+      const { ms } = timed(unit.repeat(Math.ceil(SIZE / unit.length)));
+      expect(ms).toBeLessThan(BUDGET_MS);
+    });
+
+  it('10 000 `>` : pas de dépassement de pile, les citations sont plafonnées, le reste est du texte', () => {
+    for (const source of ['>'.repeat(10_000), '> '.repeat(10_000), `${'>'.repeat(10_000)} fin`]) {
+      const { blocks, ms } = timed(source);
+      expect(depthOf(blocks)).toBeLessThanOrEqual(MAX_BLOCK_DEPTH);
+      expect(depthOf(blocks)).toBe(MAX_BLOCK_DEPTH);
+      expect(ms).toBeLessThan(BUDGET_MS);
+    }
+    expect(JSON.stringify(timed(`${'>'.repeat(10_000)} fin`).blocks)).toContain('fin');
+  });
+
+  it('une citation par ligne de 100 000 lignes reste lue', () => {
+    const { blocks, ms } = timed(Array.from({ length: SIZE }, () => '> a').join('\n'));
+    expect(blocks).toHaveLength(1);
+    expect(ms).toBeLessThan(BUDGET_MS);
+  });
+
+  it('1 000 listes imbriquées : plafonnées, sans dépassement de pile', () => {
+    const source = Array.from({ length: 1000 }, (_, i) => `${'  '.repeat(i)}- niveau ${i}`).join(
+      '\n',
+    );
+    const { blocks, ms } = timed(source);
+    expect(depthOf(blocks)).toBe(MAX_BLOCK_DEPTH);
+    expect(JSON.stringify(blocks)).toContain('niveau 999');
+    expect(ms).toBeLessThan(BUDGET_MS);
+  });
+
+  it('des gras imbriqués sur 5 000 niveaux ne dépassent pas la pile', () => {
+    const { ms } = timed(`${'**a *b '.repeat(2500)}${'* b**'.repeat(2500)}`);
+    expect(ms).toBeLessThan(BUDGET_MS);
+    expect(() => parseMarkdown(`${'*'.repeat(5000)}a${'*'.repeat(5000)}`)).not.toThrow();
+    expect(() => parseMarkdown(`${'*a'.repeat(5000)}${'*'.repeat(5000)}`)).not.toThrow();
+  });
+
+  it('une longue ligne ne fait pas reculer les expressions régulières (titre, barrière, liste)', () => {
+    for (const source of [
+      `#${' '.repeat(SIZE)}x`,
+      `# a${' #'.repeat(SIZE / 2)} x`,
+      `\`\`\`${'a'.repeat(SIZE)}\``,
+      `-${' '.repeat(SIZE)}`,
+      `${' '.repeat(SIZE)}- x`,
+      `1${'.'.repeat(SIZE)}`,
+    ])
+      expect(timed(source).ms, source.slice(0, 12)).toBeLessThan(BUDGET_MS);
   });
 });
