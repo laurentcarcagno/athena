@@ -80,8 +80,13 @@
     forced-color-adjust: none;
   }
 
-  /* L'anneau est tracé à l'intérieur, sur le fond `Highlight` : il prend la couleur du texte posé dessus. */
+  /*
+   * Sur la page courante, `HighlightText` posé à l'intérieur se confondrait avec le fond de la page (en sombre, texte noir contre
+   * fond noir : mesuré dans Chromium, aucun anneau ne se voit). L'anneau se trace donc à l'extérieur, dans la couleur du texte de la
+   * page, qui se lit sur le fond de la page ; le fond `Highlight` de l'entrée se lit à l'intérieur.
+   */
   .ath-section-nav__link[data-current][data-focus-visible] {
-    outline-color: HighlightText;
+    outline-color: CanvasText;
+    outline-offset: 0;
   }
 }

@@ -295,9 +295,9 @@ describe('couleurs forcées (forced-colors: active)', () => {
     expect(forced(css['section-nav']!)).toMatch(
       /\.ath-section-nav__link\[data-current\]\s*\{[^}]*background:\s*Highlight[^}]*color:\s*HighlightText/,
     );
-    // L'anneau de la page courante est tracé sur son fond `Highlight` : il prend la couleur du texte posé dessus (`HighlightText`).
+    // L'anneau de la page courante est tracé à l'extérieur, en `CanvasText` : `HighlightText` à l'intérieur se confond avec le fond.
     expect(forced(css['section-nav']!)).toMatch(
-      /\.ath-section-nav__link\[data-current\]\[data-focus-visible\]\s*\{[^}]*outline-color:\s*HighlightText/,
+      /\.ath-section-nav__link\[data-current\]\[data-focus-visible\]\s*\{[^}]*outline-color:\s*CanvasText[^}]*outline-offset:\s*0/,
     );
     // `forced-color-adjust: none` laisse le fond de survol et l'anneau de focus aux couleurs du thème : le système les reprend.
     expect(tabs).toMatch(/\.ath-tab\[data-hovered\]\s*\{[^}]*background:\s*Canvas/);

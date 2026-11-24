@@ -81,18 +81,49 @@ function useScrollLock(): void {
   }, []);
 }
 
+const TOAST_REGION = '[data-react-aria-top-layer]';
+
 /**
  * `F6` mène du panneau à la région des toasts (`data-react-aria-top-layer`, qui reste visible aux lecteurs d'écran) : le piège de
- * focus ne laisse pas `Tab` l'atteindre, et un message avec une action (« Annuler ») doit rester utilisable.
+ * focus ne laisse pas `Tab` l'atteindre, et un message avec une action (« Annuler ») doit rester utilisable. L'élément qui avait le
+ * focus est retenu (`from`) : `F6` ou `Maj F6` depuis la région le lui rend (`useReturnFromToasts`).
  */
-function goToToasts(event: KeyboardEvent<HTMLElement>): void {
+function goToToasts(
+  event: KeyboardEvent<HTMLElement>,
+  from: { current: HTMLElement | null },
+): void {
   if (event.key !== 'F6') return;
   const target = document.querySelector<HTMLElement>(
-    '[data-react-aria-top-layer] [tabindex], [data-react-aria-top-layer] button',
+    `${TOAST_REGION} [tabindex], ${TOAST_REGION} button`,
   );
   if (!target) return;
   event.preventDefault();
+  from.current = event.target as HTMLElement;
   target.focus();
+}
+
+/**
+ * Le retour de la région des toasts au panneau : `F6` et `Maj F6` y rendent le focus à ce qui l'avait (sinon au panneau). Sans lui,
+ * le focus restait dans la région, que le gestionnaire de repères de React Aria ne quittait pas (un seul repère visible). L'écoute
+ * est en capture et arrête l'événement, pour passer avant ce gestionnaire.
+ */
+function useReturnFromToasts(
+  from: { current: HTMLElement | null },
+  panel: { current: HTMLElement | null },
+): void {
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== 'F6') return;
+      if (!(event.target as Element | null)?.closest?.(TOAST_REGION)) return;
+      const back = from.current?.isConnected ? from.current : panel.current;
+      if (!back) return;
+      event.preventDefault();
+      event.stopPropagation();
+      back.focus();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [from, panel]);
 }
 
 function LayerBody({
@@ -113,6 +144,8 @@ function LayerBody({
     setPanel(node);
   }, []);
   const layerRef = useRef<HTMLDivElement>(null);
+  const beforeToasts = useRef<HTMLElement | null>(null);
+  useReturnFromToasts(beforeToasts, panelRef);
   const { overlayProps, underlayProps } = useOverlay(
     { isOpen: true, onClose, isDismissable },
     panelRef,
@@ -142,7 +175,9 @@ function LayerBody({
           visibles aux lecteurs d'écran et leur appui n'est pas pris pour un appui à l'extérieur. */}
       <UNSAFE_PortalProvider getContainer={() => layerRef.current}>
         <div
-          {...mergeProps(overlayProps, dialogProps, panelProps ?? {}, { onKeyDown: goToToasts })}
+          {...mergeProps(overlayProps, dialogProps, panelProps ?? {}, {
+            onKeyDown: (event: KeyboardEvent<HTMLElement>) => goToToasts(event, beforeToasts),
+          })}
           ref={attachPanel}
           aria-modal="true"
           className={panelClassName}

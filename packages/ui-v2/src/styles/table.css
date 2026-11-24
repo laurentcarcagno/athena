@@ -90,7 +90,8 @@
   align-items: center;
   box-sizing: border-box;
   min-inline-size: var(--table-min);
-  padding-inline: var(--ath-table-row-padding-x);
+  /* La marge de la ligne déduit celle des cellules : le texte de la première colonne reste à la marge de la planche. */
+  padding-inline: calc(var(--ath-table-row-padding-x) - var(--ath-table-cell-padding-x));
 }
 
 .ath-table__row--head {
@@ -153,6 +154,8 @@
   box-sizing: border-box;
   block-size: 100%;
   min-inline-size: 0;
+  /* De l'air autour du texte : l'anneau de focus est tracé dans la cellule et ne doit pas le toucher (couleurs forcées comprises). */
+  padding-inline: var(--ath-table-cell-padding-x);
   outline: none;
 }
 

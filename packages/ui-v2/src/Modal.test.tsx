@@ -451,6 +451,39 @@ describe('Modal, toasts', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(region.contains(document.activeElement)).toBe(true);
   });
+
+  it('F6 ou Maj F6 depuis la région des toasts rend le focus à ce qui l’avait dans le panneau', async () => {
+    const user = userEvent.setup();
+    const queue = createToastQueue();
+    render(
+      <>
+        <ToastRegion queue={queue} label="Notifications" closeLabel="Fermer le message" />
+        <Modal label="Réglages" isOpen onOpenChange={() => undefined}>
+          <Button>Premier</Button>
+          <Button>Enregistrer</Button>
+        </Modal>
+      </>,
+    );
+    await screen.findByRole('dialog');
+    act(() => {
+      showToast(queue, {
+        message: 'Ticket créé',
+        actionLabel: 'Annuler',
+        onAction: () => undefined,
+      });
+    });
+    const region = await screen.findByRole('region', { name: 'Notifications' });
+    const save = screen.getByRole('button', { name: 'Enregistrer' });
+    save.focus();
+    await user.keyboard('{F6}');
+    await waitFor(() => expect(region.contains(document.activeElement)).toBe(true));
+    await user.keyboard('{F6}');
+    await waitFor(() => expect(document.activeElement).toBe(save));
+    await user.keyboard('{F6}');
+    await waitFor(() => expect(region.contains(document.activeElement)).toBe(true));
+    await user.keyboard('{Shift>}{F6}{/Shift}');
+    await waitFor(() => expect(document.activeElement).toBe(save));
+  });
 });
 
 describe('Modal, accessibilité', () => {

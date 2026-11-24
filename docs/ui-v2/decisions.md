@@ -370,3 +370,16 @@ Gabarit :
 - Alternatives écartées : légende d'ECharts (hauteur inconnue quand elle passe à la ligne, texte en anglais) ; description `aria` générée par ECharts (anglais) ; infobulle en HTML d'ECharts (attributs `style` dans la chaîne, refusés par la CSP) ; rendu canevas (flou à l'impression, pas de motifs vectoriels) ; états de workflow dans `Chart` (la planche Main les montre en teintes de statut : `StackedBar`).
 - Limites connues : texte du tracé et grille en couleurs forcées non essayés sur un thème sombre Windows ; infobulle non atteignable au clavier (la vue tableau la remplace) ; essai d'un lecteur d'écran à faire.
 - Note de correction (revue L15b) : la place d'une étiquette de catégorie est décidée par `layoutOf` d'après la largeur mesurée du tracé (largeur de bande, passage à la ligne, ou barres couchées sous trois épaisseurs de barre par bande) ; l'infobulle respecte WCAG 1.4.13 (sans fondu, survolable, fermée par Échap) ; les adresses des points passent par `safeHref` et les liens du tableau par `onNavigate` ; la ligne de marquage du CSV est neutralisée contre les formules ; le moteur réduit pèse 495 Ko (168 Ko gzip), seuil de test 550 Ko.
+
+## D-29 : reprise des composants avant la revue du système de design (lot L15c)
+
+- Contexte : les remarques non bloquantes « Pour la reprise avant L16 » des revues L11c à L15b (voir PROGRESS.md).
+- Décisions :
+  - **Bascule des panneaux** : `useTriggerToggle` (`dismiss.ts`) ferme à l'appui sur le bouton d'un panneau ouvert (`Select`, `MenuButton`, `DatePicker`) et écarte l'ouverture du même appui, jusqu'au relâchement ; le `Popover` n'en a pas besoin. Le menu à choix refuse `tone: 'danger'` par le type (`ChoiceEntry`), le garde d'exécution reste pour le JavaScript.
+  - **Jetons ajoutés** : `size.target-fine` (24 px, WCAG 2.5.8) et `breadcrumb.trigger-min-size` ; `viewbar.add-*` (« + Vue » au ton des onglets) ; `tabs.count-text*` et `tabs.plugin-text*` (police du libellé) ; `chart.plot-inset` (alias de `gap.md`) et `chart.label-glyph-ratio` (alias de `data.label-glyph`, 0,6) ; `table.cell-padding-x` (marge de cellule, la marge de ligne la déduit). `command.mark-*-selected` lit `color.inverse.*`. Contrastes : 2 888 mesures, aucun échec.
+  - **Graphique** : la largeur de l'axe des valeurs vient des nombres écrits (`valueAxisWidth`) et non de quatre corps de texte ; le résumé lu par le lecteur d'écran suit la mise en page tracée (`layoutOf`) ; le redimensionnement est testé avec un `ResizeObserver` commandé.
+  - **Échap et couches** : le tableau (bulle, sélection, édition) arrête l'événement quand il a quelque chose à rendre, une modale ou un tiroir qui le contient ne se ferme pas d'abord. `F6` et `Maj F6` depuis la région des toasts rendent le focus au panneau (`Layer.tsx`), vérifié dans Chromium.
+  - **Couleurs forcées** : l'anneau de la page courante de `SectionNav` est tracé à l'extérieur en `CanvasText` : `HighlightText` à l'intérieur se confondait avec le fond de la page en sombre (mesuré). Captures relues dans `docs/refonte-ihm/captures/L15c/`.
+  - **Palette** : la modalité (clavier ou pointeur) suit la page en continu (écoute du document), pas le seul panneau.
+- Renvoyé à L16 : essai de `KpiCard` (nom accessible d'un lien qui contient une jauge) et des lecteurs d'écran, vérification sur de vrais thèmes de contraste Windows.
+

@@ -23,6 +23,28 @@ function block(text: string, query: string): string {
   return '';
 }
 
+describe('marge des cellules et anneau de focus', () => {
+  it('une cellule a une marge intérieure, la ligne la déduit : le texte ne touche pas l’anneau, la première colonne ne bouge pas', () => {
+    expect(css).toMatch(
+      /\.ath-table__cell\s*\{[^}]*padding-inline:\s*var\(--ath-table-cell-padding-x\)/,
+    );
+    expect(css).toMatch(
+      /\.ath-table__row\s*\{[^}]*padding-inline:\s*calc\(var\(--ath-table-row-padding-x\) - var\(--ath-table-cell-padding-x\)\)/,
+    );
+    for (const theme of THEMES)
+      for (const mode of ['light', 'dark'] as const) {
+        const t = resolved[theme][mode].normal;
+        // L'anneau est tracé dans la cellule, sur `focus.width` : la marge le dépasse.
+        expect(parseFloat(t['--ath-table-cell-padding-x'])).toBeGreaterThan(
+          parseFloat(t['--ath-focus-width']),
+        );
+        expect(parseFloat(t['--ath-table-row-padding-x'])).toBeGreaterThan(
+          parseFloat(t['--ath-table-cell-padding-x']),
+        );
+      }
+  });
+});
+
 describe('feuille du tableau', () => {
   it('les lignes sont posées par une propriété personnalisée, jamais par une valeur écrite', () => {
     expect(css).toMatch(
