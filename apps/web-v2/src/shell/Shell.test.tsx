@@ -1,0 +1,412 @@
+// @vitest-environment jsdom
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
+import { setFeatures } from '@athena/web-core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../App';
+import { fr } from '../i18n/fr';
+import { COLLAPSE_KEY } from './collapse';
+import { notify } from './toasts';
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+interface World {
+  roles?: string[];
+  protectionLevel?: string;
+  features?: Response | Record<string, boolean>;
+  modules?: string[] | Response;
+  trackers?: unknown;
+  pins?: unknown;
+}
+
+/** L'API de développement, simulée : session, préférences, interrupteurs, favoris, modules et trackers du projet. */
+function stubApi(world: World = {}) {
+  const calls: string[] = [];
+  const fetchMock = vi.fn(async (url: string) => {
+    calls.push(url);
+    if (url === '/auth/session')
+      return json(200, {
+        authenticated: true,
+        csrf: 'x',
+        user: {
+          username: 'ada',
+          name: 'Ada',
+          email: null,
+          roles: world.roles ?? ['athena-pm', 'athena-team-member'],
+          groups: [],
+        },
+        ...(world.protectionLevel ? { protectionLevel: world.protectionLevel } : {}),
+      });
+    if (url === '/v1/features') {
+      const features = world.features ?? {};
+      return features instanceof Response ? features.clone() : json(200, features);
+    }
+    if (url === '/v1/me/pins') return json(200, world.pins ?? { favorites: [], recents: [] });
+    if (/^\/v1\/projects\/[^/]+\/modules$/.test(url)) {
+      const modules = world.modules ?? ['overview', 'trackers', 'planning', 'activity', 'members'];
+      return modules instanceof Response ? modules.clone() : json(200, { modules });
+    }
+    if (/^\/v1\/projects\/[^/]+\/trackers$/.test(url)) return json(200, world.trackers ?? []);
+    return json(404, {});
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return { fetchMock, calls };
+}
+
+const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
+
+beforeEach(() => {
+  localStorage.clear();
+  setFeatures(null);
+  open('/profil');
+  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
+  window.matchMedia = (() => ({
+    matches: false,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('coque', () => {
+  it('encadre l’écran demandé : repère de navigation, zone de la page, lien d’évitement, emplacement des plugins', async () => {
+    stubApi();
+    const { container } = render(<App />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.profile }),
+    ).toBeTruthy();
+    const nav = screen.getByRole('navigation', { name: fr.shell.rail.label });
+    expect(nav).toBeTruthy();
+    expect(screen.getByRole('main').id).toBe('content');
+    expect(screen.getByRole('link', { name: fr.shell.skip }).getAttribute('href')).toBe('#content');
+    expect(container.querySelector('[data-slot="menuItem"]')).not.toBeNull();
+  });
+
+  it('aucun écran de contenu n’est livré : le rail n’a aucune entrée, mais le nom et le rôle de la personne', async () => {
+    stubApi();
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    // Le seul lien du rail est celui de l’instance (logo et nom) ; aucune entrée du contrat n’est visible.
+    expect(within(nav).getAllByRole('link')).toHaveLength(1);
+    expect(nav.textContent).toContain(fr.shell.rail.tagline('Ada', 'Chef de projet'));
+    expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.work })).toBeNull();
+  });
+
+  it('le bandeau de marquage vient de la session, en haut seulement, avec son détail', async () => {
+    stubApi({ protectionLevel: 'Diffusion restreinte' });
+    const { container } = render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    const note = screen.getByRole('note');
+    expect(note.textContent).toBe(`Diffusion restreinte${fr.shell.markingDetail}`);
+    expect(container.querySelectorAll('.ath-marking')).toHaveLength(1);
+    expect(container.querySelector('.ath-shell__marking + .ath-shell__rail')).not.toBeNull();
+  });
+
+  it('sans niveau de protection, aucun bandeau', async () => {
+    stubApi();
+    const { container } = render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    expect(container.querySelector('.ath-marking')).toBeNull();
+  });
+
+  it('le repli du rail se garde dans le navigateur et se retrouve au prochain chargement', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    const first = render(<App />);
+    await user.click(await screen.findByRole('button', { name: fr.shell.rail.collapse }));
+    expect(first.container.querySelector('.ath-shell')?.getAttribute('data-rail')).toBe(
+      'collapsed',
+    );
+    expect(localStorage.getItem(COLLAPSE_KEY)).toBe('collapsed');
+    first.unmount();
+    const second = render(<App />);
+    await screen.findByRole('button', { name: fr.shell.rail.expand });
+    expect(second.container.querySelector('.ath-shell')?.getAttribute('data-rail')).toBe(
+      'collapsed',
+    );
+  });
+
+  it('une région des toasts est montée : un message annoncé y apparaît', async () => {
+    stubApi();
+    render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    act(() => {
+      notify({ message: '3 tickets passés à « Validé »' });
+    });
+    expect(await screen.findByText('3 tickets passés à « Validé »')).toBeTruthy();
+    expect(screen.getByRole('region', { name: fr.shell.toasts })).toBeTruthy();
+  });
+
+  it('lit les interrupteurs, les favoris, et pas les modules d’un projet hors projet', async () => {
+    const { calls } = stubApi();
+    render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    await waitFor(() => expect(calls).toContain('/v1/me/pins'));
+    expect(calls).toContain('/v1/features');
+    expect(calls.filter((u) => u.includes('/modules'))).toEqual([]);
+  });
+
+  it('un compte finance seul ne lit ni les interrupteurs ni les favoris (B-04)', async () => {
+    const { calls } = stubApi({ roles: ['athena-finance'] });
+    render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    expect(calls).not.toContain('/v1/features');
+    expect(calls).not.toContain('/v1/me/pins');
+  });
+
+  it('une panne des interrupteurs est dite dans le rail, avec « Réessayer » qui relit', async () => {
+    const { calls } = stubApi({ features: json(500, {}) });
+    const user = userEvent.setup();
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    await within(nav).findByText(fr.shell.rail.loadError);
+    const before = calls.filter((u) => u === '/v1/features').length;
+    await user.click(within(nav).getByRole('button', { name: fr.shell.rail.retry }));
+    await waitFor(() =>
+      expect(calls.filter((u) => u === '/v1/features').length).toBeGreaterThan(before),
+    );
+  });
+
+  it('dans un projet, lit ses modules et ses trackers', async () => {
+    open('/p/SAT1/documents');
+    const { calls } = stubApi({ modules: ['overview', 'trackers', 'planning', 'documents'] });
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.documents });
+    expect(calls).toContain('/v1/projects/SAT1/modules');
+    expect(calls).toContain('/v1/projects/SAT1/trackers');
+  });
+
+  it('axe : aucun défaut sur la coque et son squelette', async () => {
+    stubApi({ protectionLevel: 'Diffusion restreinte' });
+    const { container } = render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    const result = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
+  });
+});
+
+describe('routes : squelettes, redirections, accès', () => {
+  it('une route du contrat sans écran livré affiche son squelette et le lien vers l’interface actuelle', async () => {
+    open('/p/SAT1/backlog?tri=-key');
+    stubApi();
+    render(<App />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.backlog }),
+    ).toBeTruthy();
+    expect(screen.getByText(fr.shell.skeleton.body)).toBeTruthy();
+    const link = screen.getByRole('link', { name: fr.shell.skeleton.openCurrent });
+    expect(link.getAttribute('href')).toBe(`${window.location.origin}/p/SAT1/backlog?tri=-key`);
+    expect(link.getAttribute('target')).toBe('_top');
+  });
+
+  it('une adresse inconnue affiche « Page introuvable » et le retour à Mon travail, par le routeur', async () => {
+    open('/n-importe-quoi');
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.notFound });
+    const back = screen.getByRole('link', { name: fr.shell.notFound.back });
+    expect(back.getAttribute('href')).toMatch(/^\/v2\/?$/);
+    await user.click(back);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.work });
+    expect(window.location.pathname).toMatch(/^\/v2\/?$/);
+  });
+
+  it('une adresse inconnue d’un projet est aussi introuvable', async () => {
+    open('/p/SAT1/zzz');
+    stubApi();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.notFound });
+  });
+
+  it.each([
+    ['/me', '/', fr.shell.screens.work],
+    ['/org', '/admin', fr.shell.screens.admin],
+    ['/p/SAT1/dashboard', '/p/SAT1', fr.shell.screens.overview],
+    ['/p/SAT1/membres?x=1', '/p/SAT1/parametres/membres?x=1', fr.shell.screens.projectSettings],
+    ['/p/SAT1/roadmap?z=2', '/p/SAT1/planning?vue=versions&z=2', fr.shell.screens.planning],
+    [
+      '/p/SAT1/trackers/SRS/config',
+      '/p/SAT1/parametres/trackers/SRS',
+      fr.shell.screens.trackerSettings,
+    ],
+    ['/p/SAT1/t/SRS?filtre=a', '/p/SAT1/t/SRS/tableau?filtre=a', fr.shell.screens.trackerViews],
+  ])(
+    '%s mène à %s, requête conservée, sans empiler d’entrée d’historique',
+    async (from, to, title) => {
+      open(from);
+      stubApi({ roles: ['athena-admin', 'athena-team-member'] });
+      const before = window.history.length;
+      render(<App />);
+      await screen.findByRole('heading', { level: 1, name: title });
+      expect(
+        `${window.location.pathname}${window.location.search}`.replace(/^\/v2\/(?=$|\?)/, '/v2'),
+      ).toBe(to === '/' ? '/v2' : `/v2${to}`);
+      expect(window.history.length).toBe(before);
+    },
+  );
+
+  it('une valeur de :vue inconnue mène au tableau, requête conservée (D-04)', async () => {
+    open('/p/SAT1/t/SRS/matrice?filtre=a');
+    stubApi();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
+    expect(window.location.pathname).toBe('/v2/p/SAT1/t/SRS/tableau');
+    expect(window.location.search).toBe('?filtre=a');
+  });
+
+  it('les valeurs de :vue connues restent telles quelles', async () => {
+    open('/p/SAT1/t/SRS/arbre');
+    stubApi();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
+    expect(window.location.pathname).toBe('/v2/p/SAT1/t/SRS/arbre');
+  });
+
+  it('un rôle qui n’ouvre pas la route voit « Adresse refusée » avec qui peut agir, jamais une redirection', async () => {
+    open('/admin');
+    stubApi({ roles: ['athena-team-member'] });
+    render(<App />);
+    await screen.findByRole('heading', { level: 2, name: fr.shell.refused.title });
+    expect(window.location.pathname).toBe('/v2/admin');
+    expect(screen.getByText('Administrateur')).toBeTruthy();
+    expect(screen.getByRole('link', { name: fr.shell.refused.back }).getAttribute('href')).toMatch(
+      /^\/v2\/?$/,
+    );
+  });
+
+  it('un module d’organisation inactif est dit, et nomme où le réactiver', async () => {
+    open('/finances');
+    stubApi({ features: { 'ppm.finance': false } });
+    render(<App />);
+    await screen.findByRole('heading', {
+      level: 2,
+      name: fr.shell.refused.moduleTitle('Finances'),
+    });
+    expect(screen.getByText(fr.shell.refused.moduleBody)).toBeTruthy();
+  });
+
+  it('un module d’organisation actif ouvre la route', async () => {
+    open('/finances');
+    stubApi({ features: { 'ppm.finance': true } });
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.finances });
+    expect(screen.getByText(fr.shell.skeleton.body)).toBeTruthy();
+  });
+
+  it('attend la fin de la lecture des modules avant de refuser : un squelette, pas un refus', async () => {
+    open('/finances');
+    let release: (response: Response) => void = () => undefined;
+    const gate = new Promise<Response>((resolve) => (release = resolve));
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/auth/session')
+        return json(200, {
+          authenticated: true,
+          csrf: 'x',
+          user: { username: 'ada', name: 'Ada', email: null, roles: ['athena-pm'], groups: [] },
+        });
+      if (url === '/v1/features') return gate;
+      return json(404, {});
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<App />);
+    await screen.findByText(fr.shell.skeleton.loading);
+    expect(screen.queryByText(fr.shell.refused.moduleBody)).toBeNull();
+    release(json(200, { 'ppm.finance': false }));
+    await screen.findByRole('heading', {
+      level: 2,
+      name: fr.shell.refused.moduleTitle('Finances'),
+    });
+  });
+
+  it('un module de projet inactif est dit avec qui peut l’activer', async () => {
+    open('/p/SAT1/documents');
+    stubApi({ modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
+    render(<App />);
+    await screen.findByRole('heading', {
+      level: 2,
+      name: fr.shell.refused.moduleTitle('Documents'),
+    });
+    expect(screen.getByText(fr.shell.refused.projectModuleBody)).toBeTruthy();
+  });
+
+  it('une panne de lecture du projet est une erreur avec « Réessayer », qui relit', async () => {
+    open('/p/SAT1/backlog');
+    const { calls } = stubApi({ modules: json(500, {}) });
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.backlog });
+    const alert = within(screen.getByRole('main')).getByRole('alert');
+    const before = calls.filter((u) => u.endsWith('/modules')).length;
+    await user.click(within(alert).getByRole('button', { name: fr.shell.rail.retry }));
+    await waitFor(() =>
+      expect(calls.filter((u) => u.endsWith('/modules')).length).toBeGreaterThan(before),
+    );
+  });
+});
+
+describe('galerie de la coque (développement)', () => {
+  it('montre le rail complet quand tout est livré : global, favoris, récents, projet, trackers, Administration', async () => {
+    open('/_coque?role=admin&ecran=/p/SAT1/board');
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    const names = within(nav)
+      .getAllByRole('link')
+      .map((l) => l.textContent?.replace(/\d+.*$/, '').trim());
+    expect(names).toContain('Mon travail');
+    expect(names).toContain('Logiciel de vol');
+    expect(names).toContain('Matrice SRS × tests');
+    expect(names).toContain('Exigences logicielles');
+    expect(names.at(-1)).toBe('Administration');
+    const current = within(nav)
+      .getAllByRole('link')
+      .filter((l) => l.getAttribute('aria-current') === 'page');
+    expect(current.map((l) => l.textContent)).toEqual(['Board']);
+  });
+
+  it('un rôle sans accès ne voit pas les entrées qui lui sont fermées', async () => {
+    open('/_coque?role=team-member');
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.finances })).toBeNull();
+    expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.admin })).toBeNull();
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.capacity })).toBeTruthy();
+  });
+
+  it('replié par l’adresse : le rail ne montre que les pictogrammes, et la bascule le déplie', async () => {
+    open('/_coque?replie=1');
+    const user = userEvent.setup();
+    const { container } = render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    expect(container.querySelector('.ath-shell')?.getAttribute('data-rail')).toBe('collapsed');
+    await user.click(screen.getByRole('button', { name: fr.shell.rail.expand }));
+    expect(container.querySelector('.ath-shell')?.getAttribute('data-rail')).toBe('expanded');
+  });
+
+  it('l’emplacement du tiroir est à droite de la zone, nommé', async () => {
+    open('/_coque?tiroir=1');
+    render(<App />);
+    const aside = await screen.findByRole('complementary', { name: fr.shell.drawer });
+    expect(aside.closest('.ath-shell__body')?.querySelector('main')).not.toBeNull();
+  });
+
+  it('axe : aucun défaut sur la coque complète', async () => {
+    open('/_coque?role=admin&ecran=/p/SAT1&marquage=Diffusion%20restreinte&tiroir=1');
+    const { container } = render(<App />);
+    await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    const result = await axe.run(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
+  });
+});

@@ -677,11 +677,11 @@ describe('besoins-api.md : rôles et modules', () => {
         expect(row.roles, `${row.id} : pm hérite de team-member`).toContain('pm');
   });
 
-  it('B-07 décrit le module ppm.capacity toujours actif comme une tâche back-end à traiter', () => {
+  it('B-07 décrit le module ppm.capacity toujours actif comme une tâche back-end, traitée au commit dc9b161', () => {
     const text = needSection('B-07');
     expect(text).toContain('ppm.capacity');
     expect(text).toContain('feature.service.ts');
-    expect(text).toMatch(/^- Statut : à traiter$/m);
+    expect(text).toMatch(/^- Statut : traité \(commit dc9b161\)$/m);
   });
 
   it('B-04 ne cite que des opérations que le rôle finance ne peut pas appeler', () => {
@@ -712,7 +712,7 @@ describe('besoins-api.md : rôles et modules', () => {
     expect(new Set(titles).size).toBe(titles.length);
     for (const id of titles)
       expect(needSection(id), `${id} : statut`).toMatch(
-        /^- Statut : (à traiter|en cours|fait|hypothèse retenue)$/m,
+        /^- Statut : (à traiter|en cours|fait|hypothèse retenue|traité \(commit [0-9a-f]{7}\))$/m,
       );
   });
 });

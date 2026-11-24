@@ -33,7 +33,7 @@ const stubSession = (...replies: (Response | Error)[]) => {
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(leaveTo).mockClear();
-  window.history.pushState({}, '', '/v2/p/SAT1?tri=-key#haut');
+  window.history.pushState({}, '', '/v2/profil?tri=-key#haut');
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
   window.matchMedia = (() => ({
     matches: false,
@@ -51,14 +51,13 @@ describe('accès à l’application', () => {
     stubSession(json(200, ADA));
     render(<App />);
     expect(screen.getByRole('status').textContent).toBe(fr.session.loading);
-    await screen.findByRole('heading', { name: fr.start.title });
+    await screen.findByRole('heading', { name: fr.shell.screens.profile });
   });
 
-  it('montre l’écran de démarrage à une personne connectée, sans la renvoyer à l’identification', async () => {
+  it('montre la coque et l’écran demandé à une personne connectée, sans la renvoyer à l’identification', async () => {
     stubSession(json(200, ADA));
     render(<App />);
-    await screen.findByRole('heading', { name: fr.start.title });
-    expect(screen.getByText(fr.start.signedInAs('Ada'))).toBeTruthy();
+    await screen.findByRole('heading', { name: fr.shell.screens.profile });
     expect(leaveTo).not.toHaveBeenCalled();
   });
 
@@ -66,11 +65,9 @@ describe('accès à l’application', () => {
     stubSession(json(200, { authenticated: false }));
     render(<App />);
     await waitFor(() => expect(leaveTo).toHaveBeenCalledTimes(1));
-    expect(leaveTo).toHaveBeenCalledWith(
-      '/auth/login?returnTo=%2Fv2%2Fp%2FSAT1%3Ftri%3D-key%23haut',
-    );
+    expect(leaveTo).toHaveBeenCalledWith('/auth/login?returnTo=%2Fv2%2Fprofil%3Ftri%3D-key%23haut');
     expect(screen.getByRole('status').textContent).toBe(fr.session.redirecting);
-    expect(screen.queryByRole('heading', { name: fr.start.title })).toBeNull();
+    expect(screen.queryByRole('heading', { name: fr.shell.screens.profile })).toBeNull();
   });
 
   it('signale une panne du serveur et propose de réessayer, sans renvoyer à l’identification', async () => {
@@ -81,7 +78,7 @@ describe('accès à l’application', () => {
     expect(leaveTo).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: fr.session.retry }));
-    await screen.findByRole('heading', { name: fr.start.title });
+    await screen.findByRole('heading', { name: fr.shell.screens.profile });
     expect(fetchMock.mock.calls.filter(([url]) => url === '/auth/session')).toHaveLength(2);
   });
 
