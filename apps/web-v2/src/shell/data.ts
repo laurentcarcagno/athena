@@ -146,3 +146,41 @@ export function useProjectData(project: string | undefined): {
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   return { state, reload };
 }
+
+/** Lit `GET /v1/projects` : clé et nom ; une ligne sans clé est écartée. */
+export function readProjects(raw: unknown): { key: string; name: string }[] | null {
+  if (!Array.isArray(raw)) return null;
+  const rows: { key: string; name: string }[] = [];
+  for (const row of raw as Record<string, unknown>[]) {
+    if (row && typeof row['key'] === 'string' && row['key'] !== '')
+      rows.push({
+        key: row['key'],
+        name: typeof row['name'] === 'string' && row['name'] !== '' ? row['name'] : row['key'],
+      });
+  }
+  return rows;
+}
+
+/**
+ * Les projets visibles, pour le sélecteur du fil d'Ariane. Lus une fois, quand le sélecteur peut servir (`enabled`) ; une panne ou un
+ * refus vaut « pas de sélecteur » : le fil reste lisible sans lui, aucun avis de panne pour une aide à la navigation.
+ */
+export function useProjectList(enabled: boolean): { key: string; name: string }[] | null {
+  const [projects, setProjects] = useState<{ key: string; name: string }[] | null>(null);
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let live = true;
+    api<unknown>('GET', '/v1/projects').then(
+      (raw) => {
+        if (live) setProjects(readProjects(raw));
+      },
+      () => {
+        if (live) setProjects(null);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return enabled ? projects : null;
+}

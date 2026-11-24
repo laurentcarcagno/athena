@@ -1,0 +1,176 @@
+import { useMemo, useState } from 'react';
+import {
+  Breadcrumbs,
+  elapsedAt,
+  CreateButton,
+  IconButton,
+  NotificationBell,
+  NotificationPanel,
+  ProfileMenu,
+  SearchTrigger,
+  Timer,
+  TopBar,
+  type MenuEntry,
+} from '@athena/ui-v2';
+import { logout } from '@athena/web-core';
+import { useT } from '../../i18n';
+import { leaveTo } from '../../session/navigate';
+import type { ProjectData } from '../rail-model';
+import type { ScreenId } from '../routes';
+import { notify } from '../toasts';
+import { crumbsOf } from './crumbs';
+import { rowsOf, type useNotifications } from './notifications';
+import { StopTimerDialog } from './StopTimerDialog';
+import { changeTimer, useStoredTimer } from './timer-store';
+
+/**
+ * La barre haute : le fil d'Ariane, le champ qui ouvre la palette, le chronomètre (s'il y en a un), Créer, la cloche et le menu du
+ * profil. Présentation seule : `Shell` lui donne les données, la galerie de la coque lui en donne d'essai.
+ *
+ * La barre est toujours complète. Ce qui n'a pas encore de destination ne devient pas un lien : « Créer » annonce que la création
+ * arrive (elle est branchée avec la création contextuelle) et le champ ouvre une palette qui n'a pas encore de résultats.
+ */
+export interface ShellBarProps {
+  /** Adresse courante, sans préfixe de l'application ni requête. */
+  pathname: string;
+  isDelivered: (screen: ScreenId) => boolean;
+  /** Nom de connexion de la personne : le chronomètre est gardé sous ce nom. */
+  username: string;
+  /** Nom affiché et rôle principal : l'avatar et le menu du profil. */
+  userName: string;
+  roleLabel: string;
+  projects: readonly { key: string; name: string }[] | null;
+  /** Les trackers du projet de l'adresse. */
+  project: ProjectData | null;
+  notifications: ReturnType<typeof useNotifications>;
+  onOpenPalette: () => void;
+}
+
+export function ShellBar({
+  pathname,
+  isDelivered,
+  username,
+  userName,
+  roleLabel,
+  projects,
+  project,
+  notifications,
+  onOpenPalette,
+}: ShellBarProps) {
+  const t = useT();
+  const bar = t.shell.bar;
+  const crumbs = useMemo(
+    () =>
+      crumbsOf({
+        pathname,
+        isDelivered,
+        labels: { ...bar, screens: t.shell.screens, entries: t.shell.rail.entries },
+        projects,
+        trackers: project?.trackers ?? null,
+      }),
+    [pathname, isDelivered, bar, t.shell.screens, t.shell.rail.entries, projects, project],
+  );
+
+  const timer = useStoredTimer(username);
+  const [finishing, setFinishing] = useState(false);
+  const [elapsedAtOpen, setElapsedAtOpen] = useState(0);
+
+  const bell = notifications;
+
+  const profileItems: MenuEntry[] = [
+    {
+      type: 'section',
+      id: 'who',
+      label: bar.profile.signedIn(userName, roleLabel),
+      items: [
+        ...(isDelivered('profile')
+          ? [{ id: 'profile', label: bar.profile.profile, icon: 'user' as const, href: '/profil' }]
+          : []),
+        ...(isDelivered('help')
+          ? [{ id: 'help', label: bar.profile.help, icon: 'info' as const, href: '/help' }]
+          : []),
+        { id: 'logout', label: bar.profile.logout, icon: 'log-out' as const },
+      ],
+    },
+  ];
+
+  return (
+    <TopBar crumbs={<Breadcrumbs label={bar.crumbs} items={crumbs} />}>
+      <SearchTrigger
+        label={bar.search.label}
+        shortcut={bar.search.shortcut}
+        keyShortcuts="Control+K Meta+K"
+        onPress={onOpenPalette}
+      />
+      {timer ? (
+        <>
+          <Timer
+            ticketKey={timer.ticket}
+            state={timer.state}
+            onChange={(next) => changeTimer(username, next)}
+            messages={{
+              running: bar.timer.running,
+              paused: bar.timer.paused,
+              spoken: ({ hours, minutes, seconds }) => bar.timer.spoken(hours, minutes, seconds),
+            }}
+          />
+          <IconButton
+            icon="stop"
+            label={bar.timer.finish}
+            onPress={() => {
+              setElapsedAtOpen(elapsedAt(timer.state, Date.now()));
+              setFinishing(true);
+            }}
+          />
+          <StopTimerDialog
+            user={username}
+            timer={timer}
+            elapsedMs={elapsedAtOpen}
+            isOpen={finishing}
+            onOpenChange={setFinishing}
+          />
+        </>
+      ) : null}
+      <CreateButton
+        label={bar.create.label}
+        shortcut={bar.create.shortcut}
+        onPress={() => notify({ message: bar.create.unavailable })}
+      />
+      {bell.status !== 'unavailable' ? (
+        <NotificationBell
+          label={bar.bell.label(bell.unread)}
+          count={bell.unread}
+          panelLabel={bar.bell.panel}
+        >
+          {/* Les lignes se calculent à chaque ouverture du panneau : « il y a 12 min » est celui d'à l'instant. */}
+          <NotificationPanel
+            title={bar.bell.panel}
+            status={
+              bell.status === 'loading' ? 'loading' : bell.status === 'error' ? 'error' : 'ready'
+            }
+            rows={rowsOf(bell.items, bar.bell, Date.now(), isDelivered)}
+            messages={bar.bell}
+            onRead={bell.markRead}
+            onMarkAll={bell.markAllRead}
+            onRetry={bell.reload}
+            {...(isDelivered('inbox')
+              ? { footer: { label: bar.bell.inbox, href: '/notifications' } }
+              : {})}
+          />
+        </NotificationBell>
+      ) : null}
+      <ProfileMenu
+        name={userName}
+        label={bar.profile.label(userName)}
+        items={profileItems}
+        onAction={(id) => {
+          if (id === 'logout') void logout().then(leaveTo);
+        }}
+      />
+      {/* Annonce, poliment, une notification reçue en direct : le nombre de la cloche seul ne serait lu qu'à son focus. */}
+      <span role="status" className="ath-visually-hidden">
+        {bell.arrivals > 0 ? bar.bell.arrived(bell.unread) : ''}
+      </span>
+    </TopBar>
+  );
+}

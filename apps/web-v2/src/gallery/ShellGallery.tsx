@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from '@athena/ui-v2';
 import { primaryRole } from '@athena/web-core';
@@ -6,13 +6,18 @@ import { useT } from '../i18n';
 import type { Pin, ProjectData } from '../shell/rail-model';
 import { ROLES, rolesOf, type Role } from '../shell/roles';
 import { ShellFrame } from '../shell/Shell';
+import { ShellBar } from '../shell/bar/ShellBar';
+import { ShellPalette } from '../shell/bar/ShellPalette';
+import type { NotificationItem } from '../shell/bar/notifications';
+import { usePaletteOpen } from '../shell/bar/palette';
+import { clearTimer, startTracking } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
 
 /**
  * La coque avec des données d'essai, en développement seulement (`/v2/_coque`) : tout y est « livré », pour voir le rail complet
  * (global, favoris, récents, projet, trackers) comme dans les planches Main et MonTravail. Réglages dans l'adresse :
  * `?role=pm` (admin, pm, pmo, director, manager, qa, finance, team-member), `?ecran=/p/SAT1/board` (page courante du rail),
- * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`, `?favoris=0` (sans favoris ni récents : les trackers tiennent à l'écran). Le thème, le mode, la densité et la langue sont ceux de la personne
+ * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`, `?chrono=1` (un chronomètre en cours sur SAT1-TSK-0108), `?cloche=0` (aucune non lue), `?favoris=0` (sans favoris ni récents : les trackers tiennent à l'écran). Le thème, le mode, la densité et la langue sont ceux de la personne
  * (ou ceux que `review-gallery.mjs` pose avant le chargement).
  */
 
@@ -55,6 +60,12 @@ const PINS: { favorites: Pin[]; recents: Pin[] } = {
   ],
 };
 
+const PROJECTS = [
+  { key: 'SAT1', name: 'Logiciel de vol' },
+  { key: 'CRY1', name: 'Boîtier SDLS' },
+  { key: 'ARI', name: 'Ariane' },
+];
+
 const PROJECT: ProjectData = {
   project: 'SAT1',
   modules: new Set([
@@ -77,6 +88,59 @@ const PROJECT: ProjectData = {
   ],
 };
 
+const GALLERY_USER = 'galerie';
+const MINUTE = 60_000;
+
+/** Les notifications d'essai : trois non lues, deux lues, dans l'ordre d'arrivée (la plus récente en haut). */
+const SAMPLE_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'n1',
+    event: 'comment',
+    project: 'SAT1',
+    key: 'SAT1-REQ-0042',
+    actorName: 'Alice Martin',
+    read: false,
+    createdAt: '',
+  },
+  {
+    id: 'n2',
+    event: 'suspect',
+    project: 'SAT1',
+    key: 'SAT1-SYS-0012',
+    actorName: '',
+    read: false,
+    createdAt: '',
+  },
+  {
+    id: 'n3',
+    event: 'mention',
+    project: 'SAT1',
+    key: 'SAT1-TSK-0108',
+    actorName: 'Bruno Tessier',
+    read: false,
+    createdAt: '',
+  },
+  {
+    id: 'n4',
+    event: 'transition',
+    project: 'SAT1',
+    key: 'SAT1-SPR-0057',
+    actorName: 'Chloé Roux',
+    read: true,
+    createdAt: '',
+  },
+  {
+    id: 'n5',
+    event: 'approval',
+    project: 'SAT1',
+    key: 'SAT1-RID-0031',
+    actorName: 'Chloé Roux',
+    read: true,
+    createdAt: '',
+  },
+];
+const AGES = [12 * MINUTE, 40 * MINUTE, 2 * 60 * MINUTE, 26 * 60 * MINUTE, 3 * 24 * 60 * MINUTE];
+
 export default function ShellGallery() {
   const t = useT();
   const [params] = useSearchParams();
@@ -85,6 +149,30 @@ export default function ShellGallery() {
   const [collapsed, setCollapsed] = useState(params.get('replie') === '1');
   const [drawer, setDrawer] = useState(params.get('tiroir') === '1');
   const roles = useMemo(() => rolesOf([`athena-${role}`, 'athena-team-member']), [role]);
+  // Les notifications d'essai : marquer lu change l'état de la page, comme avec l'API.
+  const [items, setItems] = useState<NotificationItem[]>(() =>
+    params.get('cloche') === '0'
+      ? SAMPLE_NOTIFICATIONS.map((n) => ({ ...n, read: true }))
+      : SAMPLE_NOTIFICATIONS,
+  );
+  const dated = useMemo(
+    () =>
+      items.map((item, index) => ({
+        ...item,
+        createdAt: new Date(Date.now() - (AGES[index] ?? 0)).toISOString(),
+      })),
+    [items],
+  );
+  const notifications = {
+    status: 'ready' as const,
+    unread: items.filter((n) => !n.read).length,
+    items: dated,
+    arrivals: 0,
+    reload: () => undefined,
+    markRead: (id: string) =>
+      setItems((list) => list.map((n) => (n.id === id ? { ...n, read: true } : n))),
+    markAllRead: () => setItems((list) => list.map((n) => ({ ...n, read: true }))),
+  };
   const input = useMemo(
     () => ({
       roles,
@@ -94,16 +182,51 @@ export default function ShellGallery() {
       pins: params.get('favoris') === '0' ? { favorites: [], recents: [] } : PINS,
       project: screen.startsWith('/p/') ? PROJECT : null,
       counts: {
-        inbox: { value: 5, label: '5 non lus', tone: 'strong' as const },
+        ...(notifications.unread > 0
+          ? {
+              inbox: {
+                value: notifications.unread,
+                label: t.shell.bar.bell.unreadCount(notifications.unread),
+                tone: 'strong' as const,
+              },
+            }
+          : {}),
         work: { value: 12, label: '12 tickets', tone: 'quiet' as const },
       },
     }),
-    [roles, screen, params],
+    [roles, screen, params, notifications.unread, t],
   );
+  const chrono = params.get('chrono') === '1';
+  useEffect(() => {
+    clearTimer(GALLERY_USER);
+    if (chrono)
+      startTracking(
+        GALLERY_USER,
+        { project: 'SAT1', ticket: 'SAT1-TSK-0108' },
+        Date.now() - (84 * MINUTE + 10_000),
+      );
+    return () => clearTimer(GALLERY_USER);
+  }, [chrono]);
+  const [paletteOpen, setPaletteOpen] = usePaletteOpen();
+  const roleLabel = primaryRole([`athena-${role}`]).label;
   return (
     <ShellFrame
       userName="Laurent"
-      roleLabel={primaryRole([`athena-${role}`]).label}
+      roleLabel={roleLabel}
+      bar={
+        <ShellBar
+          pathname={screen}
+          isDelivered={() => true}
+          username={GALLERY_USER}
+          userName="Laurent Carcagno"
+          roleLabel={roleLabel}
+          projects={PROJECTS}
+          project={screen.startsWith('/p/') ? PROJECT : null}
+          notifications={notifications}
+          onOpenPalette={() => setPaletteOpen(true)}
+        />
+      }
+      overlays={<ShellPalette isOpen={paletteOpen} onOpenChange={setPaletteOpen} />}
       protection={params.get('marquage') ?? ''}
       rail={input}
       collapsed={collapsed}

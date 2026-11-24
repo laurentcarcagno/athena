@@ -11,7 +11,11 @@ import {
 import { useT } from '../i18n';
 import { useSession } from '../session/session';
 import { useRailCollapsed } from './collapse';
-import { usePins, useProjectData } from './data';
+import { usePins, useProjectData, useProjectList } from './data';
+import { ShellBar } from './bar/ShellBar';
+import { ShellPalette } from './bar/ShellPalette';
+import { useNotifications } from './bar/notifications';
+import { usePaletteOpen } from './bar/palette';
 import {
   buildRail,
   moduleResolver,
@@ -29,7 +33,7 @@ import { toastQueue } from './toasts';
 /**
  * La coque, présentation seule : bandeau de marquage, rail, barre haute, zone de la page, emplacement du tiroir et région des toasts.
  * Elle ne lit ni l'API ni la session : `Shell` la nourrit, et la galerie de la coque (développement) la montre avec des données
- * d'essai. La barre haute (fil d'Ariane, palette, Créer, chronomètre, cloche, profil) est le travail de L18 : `bar` est vide ici.
+ * d'essai. La barre haute (`ShellBar` : fil d'Ariane, palette, Créer, chronomètre, cloche, profil) arrive par `bar`.
  */
 export interface ShellFrameProps {
   userName: string;
@@ -43,6 +47,8 @@ export interface ShellFrameProps {
   onCollapsedChange: (collapsed: boolean) => void;
   bar?: ReactNode;
   drawer?: ReactNode;
+  /** Fenêtres et régions sans place dans la grille (la palette de commandes), posées avec les toasts. */
+  overlays?: ReactNode;
   children: ReactNode;
 }
 
@@ -56,6 +62,7 @@ export function ShellFrame({
   onCollapsedChange,
   bar,
   drawer,
+  overlays,
   children,
 }: ShellFrameProps) {
   const t = useT();
@@ -96,7 +103,10 @@ export function ShellFrame({
       drawer={drawer}
       drawerLabel={t.shell.drawer}
       overlays={
-        <ToastRegion queue={toastQueue} label={t.shell.toasts} closeLabel={t.shell.closeToast} />
+        <>
+          <ToastRegion queue={toastQueue} label={t.shell.toasts} closeLabel={t.shell.closeToast} />
+          {overlays}
+        </>
       }
       labels={{ skip: t.shell.skip, openMenu: t.shell.openMenu, menu: t.shell.menu }}
     >
@@ -137,7 +147,16 @@ export function Shell() {
   const projectData = useProjectData(hasAny(roles, PROJECT_ROLES) ? project : undefined);
   const ready = projectData.state?.status === 'ready' ? projectData.state.value : null;
 
+  // La cloche et le flux en direct : les rôles qui lisent les données des projets (un compte `finance` seul est refusé, B-04).
+  const notifications = useNotifications(session !== undefined && hasAny(roles, PROJECT_ROLES));
+  // Les autres projets, pour le sélecteur du fil d'Ariane : lus seulement si le sélecteur peut mener quelque part.
+  const projects = useProjectList(
+    hasAny(roles, PROJECT_ROLES) && project !== undefined && isDeliveredScreen('overview'),
+  );
+  const [paletteOpen, setPaletteOpen] = usePaletteOpen();
+
   const orgModule = useMemo(() => moduleResolver(features, roles), [features, roles]);
+  const unread = notifications.status === 'unavailable' ? 0 : notifications.unread;
   const railInput = useMemo(
     () => ({
       roles,
@@ -146,8 +165,19 @@ export function Shell() {
       isDelivered: isDeliveredScreen,
       pins,
       project: ready as ProjectData | null,
+      ...(unread > 0
+        ? {
+            counts: {
+              inbox: {
+                value: unread,
+                label: t.shell.bar.bell.unreadCount(unread),
+                tone: 'strong' as const,
+              },
+            },
+          }
+        : {}),
     }),
-    [roles, pathname, orgModule, pins, ready],
+    [roles, pathname, orgModule, pins, ready, unread, t],
   );
 
   // Chargement et panne ne se montrent que si une entrée en dépend : sans écran livré, le rail n'attend rien.
@@ -199,6 +229,20 @@ export function Shell() {
         status={status}
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        bar={
+          <ShellBar
+            pathname={pathname}
+            isDelivered={isDeliveredScreen}
+            username={session?.user?.username ?? ''}
+            userName={session?.user?.name ?? ''}
+            roleLabel={primaryRole(session?.user?.roles ?? []).label}
+            projects={projects}
+            project={ready as ProjectData | null}
+            notifications={notifications}
+            onOpenPalette={() => setPaletteOpen(true)}
+          />
+        }
+        overlays={<ShellPalette isOpen={paletteOpen} onOpenChange={setPaletteOpen} />}
       >
         <Outlet />
       </ShellFrame>
