@@ -239,14 +239,14 @@ describe('favoris et récents', () => {
     expect(sections.map((s) => s.id)).toEqual(['global']);
   });
 
-  it('un favori est la page courante quand l’adresse est la sienne', () => {
+  it('un favori n’est jamais la page courante : une seule page porte aria-current', () => {
     const { sections } = globalRail(
       input({
         pathname: '/p/SAT1',
         pins: { favorites: [pin('project', 'SAT1', 'Logiciel')], recents: [] },
       }),
     );
-    expect(entryNamed(sections, 'Logiciel')).toMatchObject({ current: true });
+    expect(entryNamed(sections, 'Logiciel')).toMatchObject({ current: false });
   });
 });
 

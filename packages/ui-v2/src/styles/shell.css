@@ -191,8 +191,9 @@
   block-size: 100%;
   min-inline-size: 0;
   padding: var(--ath-rail-padding-y) var(--ath-rail-padding-x);
-  overflow-x: hidden;
-  overflow-y: auto;
+  /* Positionné : les libellés masqués (position absolue) restent dans le rail et n'allongent pas la page. */
+  position: relative;
+  overflow: hidden;
   border-inline-end: var(--ath-size-border) solid var(--ath-rail-border);
   background: var(--ath-rail-bg);
   color: var(--ath-rail-item-fg);
@@ -243,6 +244,9 @@
   flex: 1 1 auto;
   flex-direction: column;
   gap: var(--ath-rail-section-gap);
+  min-block-size: 0;
+  /* Seul le corps défile : la marque en haut et le pied (Administration, repli) restent visibles. */
+  overflow-y: auto;
 }
 
 /* Les groupes du bas sont collés au bas du rail, sous un filet. */

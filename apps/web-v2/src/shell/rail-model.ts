@@ -303,7 +303,8 @@ export function globalRail(input: RailInput): {
     for (const pin of pins) {
       const { href, screen } = pinTarget(pin);
       if (!input.isDelivered(screen)) continue;
-      entries.push(link(`${id}-${pin.id}`, pin.label, href, PIN_ICON[pin.kind], pathname === href));
+      // Un favori n'est jamais « la page courante » : l'entrée du rail du projet ou du tracker l'est déjà, et une seule page porte `aria-current`.
+      entries.push(link(`${id}-${pin.id}`, pin.label, href, PIN_ICON[pin.kind], false));
     }
     if (entries.length > 0) sections.push({ id, label, entries });
   }
