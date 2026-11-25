@@ -14,7 +14,8 @@ Gabarit d'entrée :
 
 ---
 
-## L22 : état intermédiaire (limite d'actions atteinte ; détail des choix : D-36)
+## L22 : Bascule v1/v2 (B-01, back-end) (commits 9fd919d, f68ffb0, 1f274fb, 014ab6c, f2f5428 et les commits `docs` ; détail des choix : D-36)
+- État final : tout ce qui suit est fait ; les lignes « Reste » ci-dessous sont soldées par la section « Fin de lot » de cette entrée. `PLAN.md` laissé non coché.
 - Fait (tests verts localement, voir les commits `feat(api)`, `feat(web)`, `fix(web-core)`, `feat(web-v2)`, `docs`) :
   - **API (B-01)** : `FEATURES['ui.v2'] = false` (`feature.service.ts`), test `core-http.test.ts` ; aucune autre ligne de l'API ; `besoins-api.md` B-01 traité ;
   - **v1** : `useRedirectToV2` (`lib/features.ts`, `lib/ui-switch.ts`) renvoie vers `/v2` + adresse sur `ui.v2 === true` ; case « Nouvelle interface » dans Administration, PPM (`PpmSettings.tsx`, `i18n.ts`) ; tests `ui-switch.test.tsx`, `ppm-settings.test.tsx` ;
@@ -24,6 +25,13 @@ Gabarit d'entrée :
 - Reste : suite live `tests-v2` complète (dont `reseau.spec.ts` et « Menu / Chercher » de `urls.spec.ts`) ; sonde de la préférence d'accueil « projects » sur la v1 réelle (`tests-bascule/probe-accueil.spec.ts`, jetable, à supprimer après lecture) ; relance des contrôles complets en série (api, web, web-core, ui-v2, web-v2) ; régénération d'OpenAPI (attendue sans différence) ; cocher la fin de lot.
 - Démarré par moi : conteneurs `athena-dev-postgres-1`, `-redis-1`, `-minio-1`, `-openbao-1`, `-openbao-init-1`, `-keycloak-1` (GitLab non démarré) ; Keycloak recréé avec `docker cp` du realm et du thème (le partage de D: de Docker montrait des dossiers vides) ; l'API et le serveur de bascule sont lancés par Playwright et s'arrêtent avec lui. À arrêter en fin de lot : ces six conteneurs seulement.
 - Points à valider : qui peut revenir à l'ancienne interface (administration seule quand la clé est active, tout le monde sinon : D-36) ; pas de sortie de secours dans la v1 si `/v2/` ne répond pas.
+- **Fin de lot** :
+  - suite live `tests-v2` (API, Keycloak, base de développement) : 51 passés dont « Menu / Chercher » de `urls.spec.ts` (puce traitée) ; `reseau.spec.ts` repassé seul : 1 passé (coupure de 17 s, « hors ligne » seul pendant, toast au retour, jamais « perdue »). **Limite** : le `setOffline` de Chromium laisse ouvert le flux déjà établi, la réouverture immédiate (`retryNow`) n'est donc couverte qu'en jsdom et par les tests de web-core ;
+  - **préférence d'accueil « projects » sur la v1 réelle (puce renvoyée de L21, traitée)** : sonde jetable (supprimée) : `projects` ouvre `/projets` (liste des projets), `work` et aucune préférence ouvrent Mon travail. `urls.md` disait « désigne un projet » (`/p/:p`) : corrigé, la v2 devra ouvrir `/projets` (à implémenter avec Mon travail et Projets ; la v2 ne lit pas encore la préférence) ;
+  - OpenAPI régénéré (`tools/dump-openapi.mjs`) : aucune différence (les clés ne sont pas dans le contrat) ;
+  - contrôles en série : api (typecheck, test), web (lint, typecheck, tests ciblés), web-core (lint, typecheck, 137 tests), ui-v2 (lint, typecheck, 1 121 tests), web-v2 (lint, typecheck, build, `check-dist`, tests) verts ; bascule live 9 passés ;
+  - a l'arrêt, j'ai stoppé les six conteneurs `athena-dev-*` que j'avais démarrés (postgres, redis, minio, openbao, openbao-init déjà sorti, keycloak) et rien d'autre ; ports 3000 et 3001 libres.
+- Écart à signaler : j'ai démarré les services nécessaires plutôt que `docker compose up -d` entier (GitLab, lourd et inutile ici). J'ai écrit une fois un ajout de `decisions.md` par un heredoc, contre la consigne ; le contenu est identique à ce qu'aurait donné Edit.
 
 ## L21, correction : revue L21 (5676388..2a2ae5f ; commits `fix(...)` qui suivent)
 - Fait :
@@ -648,6 +656,7 @@ Gabarit d'entrée :
 
 ## Remarques reportées
 - Écart accepté par l'utilisateur (L21, 2026-11-25) : la barre basse réelle n'affiche que Chercher et Menu tant que Mon travail et Projets ne sont pas livrés ; les deux entrées apparaissent avec leurs écrans.
+- **Traité en L22 (voir l'entrée L22, D-36)** : toutes les puces ci-dessous, y compris la préférence d'accueil « projects » (v1 réelle : `/projets`), sauf la réouverture immédiate du flux, observée seulement en jsdom (la coupure émulée de Chromium garde le flux ouvert).
 - Pour L22 (revue correction L21) : test ui-v2 direct de `OfflineBanner announce={false}` sans `role` ; onglet dont le flux a déjà parlé puis se reconnecte et se fait refuser (quota de 3 flux) : « perdue » à tort au bout de 15 s ; au retour en ligne après une coupure de plus de 15 s, vérifier que le flux se reconnecte tout de suite (bandeau « perdue » qui traîne, toast de retour) ; instance de flux stable exigée par `network.tsx` (documenter) ; constante pour la valeur de rendu serveur ; exécuter en live le test « Menu / Chercher » de `urls.spec.ts`.
 - ~~Pour L21 (revue 2e correction L20) : `useNarrow` lit `overlayQuery()` (`getComputedStyle`) à chaque rendu d'`AppShell` (l. 67) : lire le jeton une seule fois ; déplacement du focus au rétrécissement en `useLayoutEffect` (Firefox et WebKit non couverts) ; `.ath-shell__drawer { outline: none }` contredit dans les faits : retirer ou documenter ; `ariaKeyOf` ne traite que `?` (noter la limite dans D-34) ; `Shell.test.tsx` restaure `window.matchMedia` dans son `afterEach`.~~ Traité en L21 (D-34, D-35).
 - Pour L20 (revue correction L19) : `titlesRefused` ne passe à vrai que si `error.details` mentionne `title` (un 422 « requête trop longue », `LIMITS.maxLength` 2000, coupe aujourd'hui la recherche par titre pour la session) ; test « 422 puis 422 sur la clé seule = panne » ; remettre `titlesRefused` à zéro au changement de rôle ou d'organisation si la coque le permet sans recharger ; texte de l'avis de panne « Modifiez la saisie pour réessayer » (ou relance) ; un seul filtre des tickets sans projet (`palette-data.ts` ou `buildGroups`).

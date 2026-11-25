@@ -126,7 +126,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 
 Toute autre adresse affiche l’écran « Page introuvable » avec un lien de retour (existant : `*` et `/p/:p/*`).
 
-**Accueil** : `/` affiche Mon travail. Si la préférence « accueil » désigne un projet, l’arrivée sur `/` depuis l’extérieur (connexion, adresse sans chemin) ouvre `/p/:p` en remplaçant l’entrée de l’historique ; un clic sur Mon travail dans le rail ouvre toujours `/` (D-04).
+**Accueil** : `/` affiche Mon travail. Si la préférence « accueil » vaut `projects` (valeurs de l’API : `work`, `projects`, aucune), l’arrivée sur `/` depuis l’extérieur (connexion, adresse sans chemin) ouvre `/projets`, la liste des projets, en remplaçant l’entrée de l’historique (relevé sur l’ancienne interface réelle en L22 : `projects` ouvre `/projets`, `work` et aucune préférence ouvrent Mon travail ; la préférence ne désigne pas un projet) ; un clic sur Mon travail dans le rail ouvre toujours `/` (D-04).
 
 ## Redirections
 
