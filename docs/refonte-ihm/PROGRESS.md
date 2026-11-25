@@ -14,6 +14,19 @@ Gabarit d'entrée :
 
 ---
 
+## L21 : état intermédiaire (Mobile, contrat d'URL, états globaux ; commits e35ee32, e0bc8fa, 16bacba)
+- Fait :
+  - **barre basse** (`BottomBar`, ui-v2) : Mon travail, Projets, Chercher, puis « Menu » ajouté par `AppShell` (il ouvre le rail en superposition). Sous `breakpoint.narrow` (820 px) seulement ; le bouton de menu et le champ de la barre haute disparaissent alors (doublon), le fil d'Ariane reprend leur place (retour sur sa rangée avec un chronomètre) ; les toasts se posent au-dessus. Règle 7 : Mon travail et Projets viennent du rail construit, donc absents tant que leurs écrans ne sont pas livrés (la barre réelle n'a aujourd'hui que Chercher et Menu ; la galerie `/v2/_coque` montre les quatre) ;
+  - **sélecteur de section du projet** : `MenuButton` en choix, rangée sous la barre haute sous 820 px, entrées du rail du projet (liens) ; rangée absente quand le rail du projet est vide (pas de bordure orpheline) ;
+  - **bandeau hors ligne** (`OfflineBanner`, `shell/network.tsx`) : `navigator.onLine` (immédiat, avec l'heure de la coupure) ; flux en direct ouvert puis coupé plus de 15 s (« connexion perdue ») ; un flux jamais ouvert ne dit rien ; toast « Connexion rétablie. » au retour ;
+  - **écran interdit** : `Refused` nomme les rôles qui ouvrent l'écran (ou « réservé aux administrateurs ») et « Qui peut agir » : Administrateur (rôle, module d'organisation), Chef de projet et Administrateur (module de projet : l'ancien texte promettait le chef de projet sans le lister) ; rapports : rôles du rapport ;
+  - **test exhaustif de `urls.md`** (`shell/urls.test.tsx`, jsdom, un seul rendu) : toutes les adresses des tableaux Routes, Sections, Écrans et rails (101) répondent par l'écran du document ; chaque redirection (18) aboutit sans chaîne, entrée d'historique remplacée, requête gardée (celle de la cible l'emporte) ; les 7 valeurs de `:vue` et l'inconnue ; `docs.ts` lit sans `new URL` (jsdom) ; `test-world.ts` extrait de `Shell.test.tsx` ;
+  - jetons `size.bottom-bar`, `bottom-bar.*`, `state-view.banner-*` (3 004 mesures de contraste, aucun échec).
+- Puces « Pour L21 » (revue 2e correction L20) : `useNarrow` lit le jeton **une fois** (traitée) ; focus au rétrécissement en `useLayoutEffect` (traitée, avec lecture de la zone dans le rendu et seulement au passage à `narrow`, sinon le parent devançait l'élément d'origine retenu par le tiroir ; Firefox et WebKit non essayés, noté) ; `.ath-shell__drawer { outline: none }` retiré, anneau `:focus-visible` sur l'emplacement (cible du lien « Aller au détail ») (traitée) ; `Shell.test.tsx` restaure `matchMedia` (traitée) ; **reste** : noter la limite d'`ariaKeyOf` (seul `?` a `Shift+`) dans D-34.
+- Puce L13b (avis partiel sur une ligne, pictogramme devant le texte) : traitée (pictogramme et texte dans une même rangée, seule l'action passe dessous) ; détection réseau livrée.
+- Reste du lot : e2e stub (`urls.spec.ts`, mobile 390 px), e2e live si le port 3000 est libre, captures relues (`captures/L21/`), D-35 et parcours/urls, puce « préférence d'accueil projects dans la v1 » (essai sur la v1 réelle), build/lint/test finaux, retour de la puce `ariaKeyOf`.
+- Contrôles passés : tokens-v2 (lint, test), ui-v2 (lint, typecheck, test 1 120), web-v2 (lint, typecheck, test 597, build). `PLAN.md` laissé non coché.
+
 ## L20, 2e correction : revue de la correction L20 (0996b9b ; commit `fix(...)` qui suit)
 - Fait (détail : D-34, « 2e correction de revue ») :
   - **régression du focus sous 1024 px** : `inert` de `main` écrit dans le rendu (`narrow` et tiroir présent), plus par un effet : le focus revient au lien d'origine à 1440 comme à 390 px (mesuré par l'e2e, `toBeFocused()`) ;
