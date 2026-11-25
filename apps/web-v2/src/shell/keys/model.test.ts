@@ -110,6 +110,16 @@ describe('quelle frappe est un raccourci', () => {
     expect(shortcutOf(press('n'), moved)).toBeNull();
   });
 
+  it('Maj + lettre n’est pas la lettre ; les signes qui s’écrivent avec Maj (? et /) passent, Maj ou non', () => {
+    expect(shortcutOf(press('N', { shiftKey: true }), DEFAULT_SETTINGS)).toBeNull();
+    expect(shortcutOf(press('n', { shiftKey: true }), DEFAULT_SETTINGS)).toBeNull();
+    expect(shortcutOf(press('é', { shiftKey: true }), DEFAULT_SETTINGS)).toBeNull();
+    expect(shortcutOf(press('?', { shiftKey: true }), DEFAULT_SETTINGS)).toBe('help');
+    expect(shortcutOf(press('/', { shiftKey: true }), DEFAULT_SETTINGS)).toBe('filter');
+    // Sans Maj : la lettre tapée sans Maj est la lettre, même en capitale
+    expect(shortcutOf(press('N', { shiftKey: false }), DEFAULT_SETTINGS)).toBe('create');
+  });
+
   it('éteints, aucune frappe n’en est un', () => {
     expect(shortcutOf(press('n'), { ...DEFAULT_SETTINGS, enabled: false })).toBeNull();
   });

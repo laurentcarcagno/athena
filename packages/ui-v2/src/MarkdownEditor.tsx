@@ -99,9 +99,22 @@ const COMMANDS: readonly {
   icon: IconName;
   label: keyof MarkdownEditorMessages;
   shortcut?: string;
+  keyShortcuts?: string;
 }[] = [
-  { command: 'bold', icon: 'bold', label: 'bold', shortcut: 'Ctrl B' },
-  { command: 'italic', icon: 'italic', label: 'italic', shortcut: 'Ctrl I' },
+  {
+    command: 'bold',
+    icon: 'bold',
+    label: 'bold',
+    shortcut: 'Ctrl B',
+    keyShortcuts: 'Control+B Meta+B',
+  },
+  {
+    command: 'italic',
+    icon: 'italic',
+    label: 'italic',
+    shortcut: 'Ctrl I',
+    keyShortcuts: 'Control+I Meta+I',
+  },
   { command: 'code', icon: 'code', label: 'code' },
   { command: 'link', icon: 'link', label: 'link' },
   { command: 'bullet-list', icon: 'list', label: 'bulletList' },
@@ -384,7 +397,7 @@ export function MarkdownEditor({
       >
         <div className="ath-editor">
           <Toolbar className="ath-editor__toolbar" aria-label={messages.toolbar}>
-            {COMMANDS.map(({ command, icon, label: key, shortcut }) => (
+            {COMMANDS.map(({ command, icon, label: key, shortcut, keyShortcuts }) => (
               <IconButton
                 key={command}
                 icon={icon}
@@ -392,6 +405,7 @@ export function MarkdownEditor({
                 size="sm"
                 isDisabled={!editable || previewing}
                 {...(shortcut ? { shortcut } : {})}
+                {...(keyShortcuts ? { keyShortcuts } : {})}
                 onPress={() => format(command)}
               />
             ))}

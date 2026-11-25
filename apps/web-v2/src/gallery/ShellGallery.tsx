@@ -14,6 +14,9 @@ import { usePaletteOpen } from '../shell/bar/palette';
 import { clearTimer, startTracking } from '../shell/bar/timer-store';
 import { TicketDrawerView } from '../shell/drawer/TicketDrawer';
 import type { TicketState } from '../shell/drawer/ticket-data';
+import type { FixedKeyId, ShortcutId } from '../shell/keys/model';
+import { CheatSheet } from '../shell/keys/CheatSheet';
+import { saveSettings, useShortcutSettings } from '../shell/keys/settings';
 import { notify } from '../shell/toasts';
 
 /**
@@ -191,6 +194,22 @@ const SAMPLE_STATE: TicketState = {
   },
 };
 
+/** L'aide-mémoire avec ce qu'un écran à tiroir ouvert sait faire, et quelques destinations de « G puis une lettre ». */
+const SAMPLE_AVAILABLE: ReadonlySet<ShortcutId | FixedKeyId> = new Set([
+  'create',
+  'help',
+  'go',
+  'next',
+  'previous',
+  'open',
+  'close',
+]);
+const SAMPLE_GO = [
+  { letter: 'm', label: 'Mon travail', href: '/' },
+  { letter: 'p', label: 'Projets', href: '/projets' },
+  { letter: 'v', label: 'Vue d’ensemble', href: '/p/SAT1' },
+];
+
 export default function ShellGallery() {
   const t = useT();
   const [params] = useSearchParams();
@@ -198,6 +217,8 @@ export default function ShellGallery() {
   const screen = params.get('ecran') ?? '/';
   const [collapsed, setCollapsed] = useState(params.get('replie') === '1');
   const [drawer, setDrawer] = useState(params.get('tiroir') === '1');
+  const [help, setHelp] = useState(params.get('aide') === '1');
+  const shortcuts = useShortcutSettings();
   const roles = useMemo(() => rolesOf([`athena-${role}`, 'athena-team-member']), [role]);
   // Les notifications d'essai : marquer lu change l'état de la page, comme avec l'API.
   const [items, setItems] = useState<NotificationItem[]>(() =>
@@ -291,14 +312,24 @@ export default function ShellGallery() {
         />
       }
       overlays={
-        <ShellPalette
-          isOpen={paletteOpen}
-          onOpenChange={setPaletteOpen}
-          query={paletteQuery}
-          onQueryChange={setPaletteQuery}
-          groups={paletteGroups}
-          protection={params.get('marquage') ?? ''}
-        />
+        <>
+          <ShellPalette
+            isOpen={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            query={paletteQuery}
+            onQueryChange={setPaletteQuery}
+            groups={paletteGroups}
+            protection={params.get('marquage') ?? ''}
+          />
+          <CheatSheet
+            isOpen={help}
+            onOpenChange={setHelp}
+            settings={shortcuts}
+            onChange={saveSettings}
+            available={SAMPLE_AVAILABLE}
+            goTargets={SAMPLE_GO}
+          />
+        </>
       }
       protection={params.get('marquage') ?? ''}
       rail={input}
@@ -324,6 +355,7 @@ export default function ShellGallery() {
         <h1 className="ath-page__title">{screen}</h1>
         <div className="ath-page__actions">
           <Button onPress={() => setDrawer(true)}>{t.shell.drawer}</Button>
+          <Button onPress={() => setHelp(true)}>{t.shell.keys.title}</Button>
           <Button onPress={() => notify({ message: t.shell.skeleton.loading })}>
             {t.shell.toasts}
           </Button>

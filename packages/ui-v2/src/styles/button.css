@@ -104,6 +104,11 @@
   cursor: not-allowed;
 }
 
+/* Un bouton discret désactivé reste sans fond : un aplat gris le ferait lire comme « sélectionné » (précédent, au bord d'une liste). */
+.ath-btn--ghost[data-disabled] {
+  background: var(--ath-button-ghost-bg);
+}
+
 @media (pointer: coarse) {
   .ath-btn {
     min-block-size: var(--ath-size-target-min);

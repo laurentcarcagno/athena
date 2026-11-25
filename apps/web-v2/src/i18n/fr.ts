@@ -83,6 +83,7 @@ export const fr = {
       unavailable: 'Indisponible ici',
       edit: 'Modifier',
       pressShort: 'Appuyez sur une touche',
+      pressing: (name: string) => `Appuyez sur une touche : ${name}`,
       change: (name: string) => `Modifier la touche : ${name}`,
       press: (name: string) => `Appuyez sur la nouvelle touche de « ${name} ». Échap annule.`,
       cancelled: 'Changement annulé.',

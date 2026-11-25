@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, expectStart, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
 
 /**
  * Tiroir de détail et clavier (L20), sous les en-têtes de production : l'API est simulée dans le navigateur. Le tiroir vit dans l'adresse
@@ -59,6 +59,8 @@ test.describe('tiroir de détail', () => {
     await page.goto(`${BASE}projets?tri=-key&ticket=${KEY}`);
     await expectStart(page);
     await expect(drawer(page)).toBeVisible();
+    // au bureau, la page reste utilisable à côté du tiroir
+    expect(await page.locator('main#content').getAttribute('inert')).toBeNull();
     await expect(drawer(page).getByRole('heading', { level: 2, name: 'Délai de reprise après reset watchdog' })).toBeVisible();
     await expect(drawer(page).getByText('En revue')).toBeVisible();
     // la page reste là et utilisable : le tiroir est à côté, il ne la recouvre pas
@@ -119,10 +121,18 @@ test.describe('tiroir de détail', () => {
     await expect(drawer(page)).toBeVisible();
     const box = await drawer(page).boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= 390 + 1).toBe(true);
+    // le tiroir recouvre la page : elle est inerte, le focus ne passe pas dessous ; elle se libère avec le tiroir
+    await expect(page.locator('main#content')).toHaveAttribute('inert', '');
+    await drawer(page).getByRole('button', { name: 'Fermer' }).focus();
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => document.activeElement?.closest('main#content') !== null)).toBe(false);
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBe(0);
     await drawer(page).getByRole('button', { name: 'Fermer' }).click();
     await expect(drawer(page)).toHaveCount(0);
+    expect(await page.locator('main#content').getAttribute('inert')).toBeNull();
   });
 });
 
@@ -172,5 +182,58 @@ test.describe('raccourcis clavier', () => {
     await expect(button).not.toHaveAttribute('aria-keyshortcuts', /.+/);
     await page.keyboard.press('?');
     await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+});
+
+/**
+ * Le tiroir contre la vraie pile (API, Keycloak, base de développement) : c'est le premier écran qui affiche un vrai ticket. Le ticket
+ * `ARI-BUG-0001` est celui de `global-setup.mjs` (titre « Crash au démarrage », statut « Ouvert » de teinte `blue`).
+ */
+test.describe('tiroir de détail : API réelle', () => {
+  test.skip(STUB, 'Mode stub : le ticket réel demande l’API, la base et Keycloak.');
+  const REAL = 'ARI-BUG-0001';
+  const realDrawer = (page: Page, key = REAL) => page.getByRole('complementary', { name: `Détail de ${key}` });
+
+  test('un ticket lisible : titre (values.title), version, statut nommé par le tracker et sa teinte, sans violation de CSP', async ({ page }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await login(page, `${BASE}projets?ticket=${REAL}`);
+    await expectStart(page);
+    const aside = realDrawer(page);
+    await expect(aside).toBeVisible();
+    await expect(aside.getByRole('heading', { level: 2, name: 'Crash au démarrage' })).toBeVisible();
+    await expect(aside.getByText('v1', { exact: true })).toBeVisible();
+    // la définition du tracker nomme le statut et sa teinte (`statuses[].color` ∈ STATUS_TONES) ; le tracker porte son nom
+    const pill = aside.locator('.ath-pill', { hasText: 'Ouvert' });
+    await expect(pill).toBeVisible();
+    await expect(pill).toHaveClass(/ath-pill--blue/);
+    await expect(aside.getByText('Bugs', { exact: true })).toBeVisible();
+    // la même lecture, faite par l'API : le titre vient bien de `values.title`
+    const artifact = await page.evaluate(async (key) => (await fetch(`/v1/projects/ARI/artifacts/${key}`, { credentials: 'include' })).json(), REAL) as {
+      values: { title: string };
+    };
+    expect(artifact.values.title).toBe('Crash au démarrage');
+    await page.keyboard.press('Escape');
+    await expect(aside).toHaveCount(0);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('un ticket qui n’existe pas : « Ticket introuvable » (404), distinct de la lecture interdite', async ({ page }) => {
+    await login(page, `${BASE}projets?ticket=ARI-BUG-9999`);
+    const aside = realDrawer(page, 'ARI-BUG-9999');
+    await expect(aside.getByText('Ticket introuvable')).toBeVisible();
+    await expect(aside.getByText('Lecture interdite')).toHaveCount(0);
+    await aside.getByRole('button', { name: 'Fermer le tiroir' }).click();
+    await expect(aside).toHaveCount(0);
+  });
+
+  test('un ticket refusé (compte `finance` seul) : « Lecture interdite » (403), avec qui peut donner l’accès', async ({ page }) => {
+    await login(page, `${BASE}finances?ticket=${REAL}`, 'finance.dev', 'dev-only-finance');
+    const aside = realDrawer(page);
+    await expect(aside.getByText('Lecture interdite')).toBeVisible();
+    await expect(aside.getByText('Ticket introuvable')).toHaveCount(0);
+    await expect(aside.getByText('Chef de projet')).toBeVisible();
+    await expect(aside.getByText('Administrateur')).toBeVisible();
   });
 });

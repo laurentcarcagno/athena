@@ -121,7 +121,31 @@ describe('aide-mémoire des raccourcis', () => {
     expect(seen).toEqual([]);
     await user.keyboard('q');
     expect(seen.at(-1)?.keys).toEqual({ create: 'q' });
-    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('alert').textContent).toBe('');
+  });
+
+  it('en capture, le nom accessible du bouton contient son texte visible (WCAG 2.5.3) ; deux zones, status et alert, gardent leur rôle', async () => {
+    render(<Harness />);
+    const user = userEvent.setup();
+    const status = screen.getByRole('status');
+    const alert = screen.getByRole('alert');
+    const button = screen.getByRole('button', { name: t.change(t.names.create) });
+    expect(button.textContent).toBe(t.edit);
+    expect(button.getAttribute('aria-label')).toContain(t.edit);
+    await user.click(button);
+    expect(button.textContent).toBe(t.pressShort);
+    expect(button.getAttribute('aria-label')).toBe(t.pressing(t.names.create));
+    expect(button.getAttribute('aria-label')).toContain(t.pressShort);
+    expect(status.textContent).toBe(t.press(t.names.create));
+    await user.keyboard('e');
+    // le refus passe par l'alerte, l'instruction se retire de la zone polie ; les deux éléments sont les mêmes
+    expect(screen.getByRole('alert')).toBe(alert);
+    expect(screen.getByRole('status')).toBe(status);
+    expect(alert.textContent).toBe(t.taken('E', t.names.edit));
+    expect(status.textContent).toBe('');
+    await user.keyboard('q');
+    expect(alert.textContent).toBe('');
+    expect(status.textContent).toBe(t.changed(t.names.create, 'Q'));
   });
 
   it('Échap annule la capture sans fermer la fenêtre, et Tab n’est pas une touche', async () => {

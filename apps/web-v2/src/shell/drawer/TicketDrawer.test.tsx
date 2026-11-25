@@ -162,6 +162,10 @@ describe('tiroir de détail d’un ticket', () => {
     expect(await screen.findByText(t.forbidden.title)).toBeTruthy();
     expect(screen.getByText(t.forbidden.message('SAT1-REQ-0002'))).toBeTruthy();
     expect(screen.getByText(fr.shell.refused.who)).toBeTruthy();
+    // le chef de projet est de ceux qui peuvent donner l'accès, avec l'administrateur
+    const who = screen.getByText(fr.shell.refused.who).parentElement!;
+    expect(who.textContent).toContain('Chef de projet');
+    expect(who.textContent).toContain('Administrateur');
   });
 
   it('panne : « Réessayer » relit le ticket', async () => {
@@ -195,6 +199,10 @@ describe('tiroir : boutons et touches', () => {
     const previous = screen.getByRole('button', { name: t.previous });
     const next = screen.getByRole('button', { name: t.next });
     expect(previous.getAttribute('aria-keyshortcuts')).toBe('K');
+    // la valeur de l'attribut est un nom standard, jamais le texte traduit de l'info-bulle (« Entrée »)
+    expect(screen.getByRole('button', { name: t.openPage }).getAttribute('aria-keyshortcuts')).toBe(
+      'Enter',
+    );
     expect(next.getAttribute('aria-keyshortcuts')).toBe('J');
     await user.click(next);
     expect(onShow).toHaveBeenLastCalledWith('SAT1-REQ-0003');
@@ -268,7 +276,7 @@ describe('tiroir : boutons et touches', () => {
     await ready();
     const user = userEvent.setup();
     const close = screen.getByRole('button', { name: t.close });
-    expect(close.getAttribute('aria-keyshortcuts')).toBe('Échap');
+    expect(close.getAttribute('aria-keyshortcuts')).toBe('Escape');
     await user.click(close);
     expect(onClose).toHaveBeenCalledTimes(1);
   });

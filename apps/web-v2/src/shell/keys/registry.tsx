@@ -16,7 +16,7 @@ import {
   GO_TIMEOUT_MS,
   isActionable,
   keyOf,
-  normalizeKey,
+  typedKey,
   ownsKeystrokes,
   shortcutOf,
   type FixedKeyId,
@@ -150,7 +150,7 @@ export function ShortcutsProvider({ goTargets, onGo, children }: ShortcutsProvid
       // La lettre qui suit `G`.
       if (pending.current !== null) {
         stopPending();
-        const letter = normalizeKey(event.key);
+        const letter = typedKey(event);
         const target = letter === null ? undefined : targets.find((x) => x.letter === letter);
         if (
           target &&

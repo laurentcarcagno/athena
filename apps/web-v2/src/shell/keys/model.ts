@@ -155,6 +155,7 @@ export function readSettings(raw: unknown): ShortcutSettings {
 
 export interface KeyLike {
   key: string;
+  shiftKey?: boolean;
   ctrlKey: boolean;
   metaKey: boolean;
   altKey: boolean;
@@ -162,12 +163,22 @@ export interface KeyLike {
   defaultPrevented: boolean;
 }
 
+/**
+ * La touche d'une frappe, pour un raccourci à une touche : `Maj` + lettre n'est pas la lettre (`Maj N` n'est pas `N` : le navigateur et
+ * les lecteurs d'écran lui donnent d'autres sens). Les signes (`?`, `/`) s'écrivent avec `Maj` sur beaucoup de claviers, ils passent.
+ */
+export function typedKey(event: Pick<KeyLike, 'key' | 'shiftKey'>): string | null {
+  const key = normalizeKey(event.key);
+  if (key === null) return null;
+  return event.shiftKey && /^\p{L}$/u.test(key) ? null : key;
+}
+
 /** Le raccourci que cette frappe désigne, ou `null` : éteints, avec une commande, en composition ou déjà traitée, aucun. */
 export function shortcutOf(event: KeyLike, settings: ShortcutSettings): ShortcutId | null {
   if (!settings.enabled) return null;
   if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.defaultPrevented)
     return null;
-  const key = normalizeKey(event.key);
+  const key = typedKey(event);
   if (key === null) return null;
   return SHORTCUT_IDS.find((id) => keyOf(settings, id) === key) ?? null;
 }

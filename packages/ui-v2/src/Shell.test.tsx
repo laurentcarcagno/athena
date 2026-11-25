@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from './AppShell';
@@ -334,6 +334,34 @@ describe('AppShell', () => {
     media.matches = false;
     onChange?.();
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('sous le seuil, le tiroir recouvre la page : la zone est inerte tant qu’il est là ; au-dessus, elle reste utilisable', () => {
+    let onChange: (() => void) | undefined;
+    const media = {
+      matches: true,
+      addEventListener: (_: string, handler: () => void) => {
+        onChange = handler;
+      },
+      removeEventListener: () => undefined,
+    };
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => media as unknown as MediaQueryList);
+    const { container, rerender } = render(shell());
+    const main = () => container.querySelector('main')!;
+    // sans tiroir, rien n'est inerte
+    expect(main().hasAttribute('inert')).toBe(false);
+    rerender(shell({ drawer: <p>Détail</p>, drawerLabel: 'Détail du ticket' }));
+    expect(main().hasAttribute('inert')).toBe(true);
+    // la fenêtre s'élargit : le tiroir est à côté de la page, elle redevient utilisable
+    media.matches = false;
+    act(() => onChange?.());
+    expect(main().hasAttribute('inert')).toBe(false);
+    media.matches = true;
+    act(() => onChange?.());
+    expect(main().hasAttribute('inert')).toBe(true);
+    // le tiroir se ferme : la page aussi redevient utilisable
+    rerender(shell());
+    expect(main().hasAttribute('inert')).toBe(false);
   });
 
   it('axe : aucun défaut, fermé et avec la superposition ouverte', async () => {

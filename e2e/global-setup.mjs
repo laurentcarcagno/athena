@@ -87,7 +87,7 @@ async function globalSetup() {
       { key: 'title', label: 'Titre', type: 'text', required: true, semanticRole: 'title' },
       { key: 'severity', label: 'Sévérité', type: 'select', config: { options: ['mineure', 'majeure', 'bloquante'] } },
     ],
-    statuses: [{ key: 'open', name: 'Ouvert', category: 'todo' }, { key: 'done', name: 'Fini', category: 'done' }],
+    statuses: [{ key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' }, { key: 'done', name: 'Fini', category: 'done' }],
     transitions: [{ name: 'Terminer', from: 'open', to: 'done' }],
   }, actor);
   await artifacts.create(org, 'ARI', 'BUG', { title: 'Crash au démarrage', severity: 'bloquante' }, actor);

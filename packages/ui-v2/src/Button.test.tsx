@@ -57,6 +57,15 @@ describe('Button', () => {
     expect(document.activeElement).not.toBe(button);
   });
 
+  it('IconButton : le texte de l’info-bulle n’est pas la valeur de aria-keyshortcuts', () => {
+    render(<IconButton icon="close" label="Fermer" shortcut="Échap" keyShortcuts="Escape" />);
+    expect(screen.getByRole('button').getAttribute('aria-keyshortcuts')).toBe('Escape');
+    render(<IconButton icon="plus" label="Créer" shortcut="Ctrl K" />);
+    expect(screen.getByRole('button', { name: 'Créer' }).hasAttribute('aria-keyshortcuts')).toBe(
+      false,
+    );
+  });
+
   it('montre un raccourci avec Kbd dans son libellé', () => {
     render(
       <Button variant="primary" keyShortcuts="N">
@@ -105,7 +114,7 @@ describe('IconButton', () => {
   });
 
   it('est discret par défaut, carré, et déclare son raccourci', () => {
-    render(<IconButton icon="plus" label="Créer" shortcut="N" />);
+    render(<IconButton icon="plus" label="Créer" shortcut="N" keyShortcuts="N" />);
     const button = screen.getByRole('button', { name: 'Créer' });
     expect(button.className).toContain('ath-btn--ghost');
     expect(button.getAttribute('aria-keyshortcuts')).toBe('N');

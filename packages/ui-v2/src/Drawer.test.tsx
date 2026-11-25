@@ -359,6 +359,7 @@ describe('DockedDrawer, fixé à côté de la page', () => {
           <DockedDrawer
             closeLabel="Fermer"
             closeShortcut="Échap"
+            closeKeyShortcuts="Escape"
             resizeLabel="Largeur du tiroir"
             header={<span>SAT1-REQ-0042</span>}
             actions={<IconButton icon="maximize" label="Ouvrir en pleine page" />}
@@ -391,7 +392,8 @@ describe('DockedDrawer, fixé à côté de la page', () => {
     const user = userEvent.setup();
     render(<Docked onClose={onClose} />);
     const close = screen.getByRole('button', { name: 'Fermer' });
-    expect(close.getAttribute('aria-keyshortcuts')).toBe('Échap');
+    // Le texte de l'info-bulle est traduit, l'attribut garde le nom standard.
+    expect(close.getAttribute('aria-keyshortcuts')).toBe('Escape');
     await user.click(close);
     expect(onClose).toHaveBeenCalledTimes(1);
     onClose.mockClear();

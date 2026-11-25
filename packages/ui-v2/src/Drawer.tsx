@@ -22,6 +22,8 @@ export interface DrawerProps {
   resizeLabel: string;
   /** Touche qui ferme, écrite dans l'info-bulle du bouton Fermer (« Échap »). */
   closeShortcut?: string;
+  /** Valeur de `aria-keyshortcuts` du bouton Fermer, au format standard (`Escape`) : elle ne se traduit pas, le texte de `closeShortcut` si. */
+  closeKeyShortcuts?: string;
   /** À gauche de l'en-tête : la clé et la version du ticket. */
   header?: ReactNode;
   /** À droite de l'en-tête, avant le bouton Fermer : précédent, suivant, ouvrir en pleine page. */
@@ -80,7 +82,10 @@ function useBounds(panel: HTMLElement | null): Bounds | null {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 interface ContentProps
-  extends Pick<DrawerProps, 'header' | 'actions' | 'closeLabel' | 'resizeLabel' | 'closeShortcut'> {
+  extends Pick<
+    DrawerProps,
+    'header' | 'actions' | 'closeLabel' | 'resizeLabel' | 'closeShortcut' | 'closeKeyShortcuts'
+  > {
   panel: HTMLDivElement | null;
   width: number | undefined;
   onWidth: (width: number) => void;
@@ -94,6 +99,7 @@ function DrawerContent({
   actions,
   closeLabel,
   closeShortcut,
+  closeKeyShortcuts,
   resizeLabel,
   width,
   onWidth,
@@ -148,6 +154,7 @@ function DrawerContent({
             label={closeLabel}
             onPress={close}
             {...(closeShortcut ? { shortcut: closeShortcut } : {})}
+            {...(closeKeyShortcuts ? { keyShortcuts: closeKeyShortcuts } : {})}
           />
         </div>
       </div>
@@ -190,6 +197,7 @@ export function Drawer({
   header,
   actions,
   closeShortcut,
+  closeKeyShortcuts,
   width: controlled,
   defaultWidth,
   onWidthChange,
@@ -215,6 +223,8 @@ export function Drawer({
           actions={actions}
           closeLabel={closeLabel}
           {...(closeShortcut ? { closeShortcut } : {})}
+          {...(closeKeyShortcuts ? { closeKeyShortcuts } : {})}
+          {...(closeKeyShortcuts ? { closeKeyShortcuts } : {})}
           resizeLabel={resizeLabel}
           width={width}
           onWidth={(next) => {
@@ -235,6 +245,7 @@ export interface DockedDrawerProps
     DrawerProps,
     | 'closeLabel'
     | 'closeShortcut'
+    | 'closeKeyShortcuts'
     | 'resizeLabel'
     | 'header'
     | 'actions'
@@ -259,6 +270,7 @@ export const DockedDrawer = forwardRef<HTMLDivElement, DockedDrawerProps>(functi
     actions,
     closeLabel,
     closeShortcut,
+    closeKeyShortcuts,
     resizeLabel,
     width: controlled,
     defaultWidth,
@@ -287,6 +299,7 @@ export const DockedDrawer = forwardRef<HTMLDivElement, DockedDrawerProps>(functi
         actions={actions}
         closeLabel={closeLabel}
         {...(closeShortcut ? { closeShortcut } : {})}
+        {...(closeKeyShortcuts ? { closeKeyShortcuts } : {})}
         resizeLabel={resizeLabel}
         width={width}
         onWidth={(next) => {

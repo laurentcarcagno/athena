@@ -81,6 +81,7 @@ export const en: Dictionary = {
       unavailable: 'Not available here',
       edit: 'Change',
       pressShort: 'Press a key',
+      pressing: (name: string) => `Press a key: ${name}`,
       change: (name: string) => `Change the key: ${name}`,
       press: (name: string) => `Press the new key for “${name}”. Esc cancels.`,
       cancelled: 'Change cancelled.',

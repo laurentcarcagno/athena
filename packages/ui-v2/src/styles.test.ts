@@ -423,6 +423,16 @@ describe('modale, tiroir et fil d’Ariane', () => {
     expect(slot).not.toMatch(/overflow:\s*(auto|hidden)/);
   });
 
+  it('un bouton discret désactivé reste sans fond (un aplat le ferait lire comme sélectionné)', () => {
+    const button = css['button']!;
+    const generic = button.indexOf('.ath-btn[data-disabled] {');
+    const ghost = button.indexOf('.ath-btn--ghost[data-disabled] {');
+    expect(ghost).toBeGreaterThan(generic);
+    expect(/\.ath-btn--ghost\[data-disabled\]\s*\{([^}]*)\}/.exec(button)?.[1]).toContain(
+      'background: var(--ath-button-ghost-bg)',
+    );
+  });
+
   it('la largeur du tiroir est bornée par les jetons : `clamp` entre drawer.width et drawer.width-max', () => {
     expect(css['drawer']).toMatch(
       /inline-size:\s*clamp\(\s*var\(--ath-drawer-width\),\s*var\(--drawer-live-width, var\(--ath-drawer-width\)\),\s*var\(--ath-drawer-width-max\)\s*\)/,

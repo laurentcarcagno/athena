@@ -64,6 +64,18 @@ describe('registre des raccourcis', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 
+  it('Maj + lettre ne déclenche rien, ni N ni la lettre qui suit G', () => {
+    const run = vi.fn();
+    const { onGo } = setup(<Probe run={run} />);
+    fireEvent.keyDown(document.body, { key: 'N', shiftKey: true });
+    expect(run).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'g' });
+    fireEvent.keyDown(document.body, { key: 'P', shiftKey: true });
+    expect(onGo).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'n' });
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
   it('une touche que personne n’a déclarée n’est pas prise', () => {
     setup(null);
     const event = new KeyboardEvent('keydown', { key: 'n', bubbles: true, cancelable: true });

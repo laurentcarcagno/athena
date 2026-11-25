@@ -14,6 +14,16 @@ Gabarit d'entrée :
 
 ---
 
+## L20, correction : revue L20 (911aad3..0c86a06 ; commits `fix(...)` qui suivent)
+- Fait (détail : D-34, « Correction de revue ») :
+  - **1, `aria-keyshortcuts`** : texte d'info-bulle (traduit) et valeur de l'attribut (`Enter`, `Escape`, `Control+K`) séparés ; `IconButton` ne recopie plus `shortcut` ; `closeKeyShortcuts` sur `Drawer` et `DockedDrawer` ; autres usages revus (galerie, éditeur de texte : `Ctrl B` devenait `Control+B Meta+B`) ; tests `TicketDrawer`, `Drawer`, `Button`, `MarkdownEditor` ;
+  - **2, e2e réel** : port 3000 libre, `global-setup.mjs` pose la teinte `blue` au statut « Ouvert » ; `clavier.spec.ts` : ticket lisible (`values.title`, teinte, version, tracker, sans violation de CSP), clé inconnue (404) et `finance.dev` (403) distincts ; 9 tests verts sur la vraie pile ;
+  - **page inerte** sous 1024 px quand le tiroir la recouvre (`AppShell`, test jsdom, e2e à 390 px : le focus ne passe pas sous le tiroir) ;
+  - **Maj + lettre** ignorée (`typedKey`), testée (modèle, registre, `G` puis lettre) ;
+  - **aide-mémoire** : nom accessible contenant le texte visible en capture, zones `status` et `alert` séparées, capture relue ;
+  - « Lecture interdite » cite le chef de projet ; bouton discret désactivé sans fond.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `ui-v2` et `web-v2`, e2e `clavier.spec.ts` en réel (9) ; `PLAN.md` laissé non coché.
+
 ## L20 : Panneau de détail et clavier (commits `fix(web-v2)`, `feat(web-v2)` et `docs` de L20)
 - Fait (détail : D-34 de `docs/ui-v2/decisions.md`) :
   - **reprises de la palette (« Pour L20, revue correction L19 »)** : `titlesRefused` seulement pour un 422 qui nomme `title` (`refusesTitles`), remis à zéro au changement de rôles (l'organisation ne change pas sans rechargement), test « 422 puis 422 sur la clé seule = panne », avis « Modifiez la saisie pour la relancer », un seul filtre des tickets sans projet (`rankHits`) ;

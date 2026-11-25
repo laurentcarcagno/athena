@@ -62,7 +62,7 @@ export interface IconButtonProps extends Omit<ButtonProps, 'children' | 'aria-la
   icon: IconName;
   /** Nom accessible et texte de l'info-bulle (obligatoire : il n'y a pas d'autre libellé). */
   label: string;
-  /** Raccourci écrit dans l'info-bulle (`N`, `Ctrl K`). */
+  /** Raccourci écrit dans l'info-bulle (`N`, `Ctrl K`, `Échap`) : un texte pour les yeux, dans la langue de l'interface. L'attribut `aria-keyshortcuts` vient de `keyShortcuts`. */
   shortcut?: string;
   iconSize?: IconSize;
   /** `false` : pas d'info-bulle (le contrôle est déjà expliqué à côté). */
@@ -86,7 +86,8 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   forwardedRef,
 ) {
   const ref = useForwardedRef(forwardedRef);
-  useKeyShortcuts(ref, keyShortcuts ?? shortcut);
+  // Le texte de l'info-bulle (`shortcut`, traduit : « Échap ») n'est pas la valeur de l'attribut (noms standards : `Escape`).
+  useKeyShortcuts(ref, keyShortcuts);
   const button = (
     <AriaButton
       {...props}

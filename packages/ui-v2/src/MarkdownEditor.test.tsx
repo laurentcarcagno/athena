@@ -105,10 +105,10 @@ describe('MarkdownEditor : zone et barre d’outils', () => {
   it('annonce Ctrl B et Ctrl I sur les boutons concernés', () => {
     render(<Harness />);
     expect(screen.getByRole('button', { name: 'Gras' }).getAttribute('aria-keyshortcuts')).toBe(
-      'Ctrl B',
+      'Control+B Meta+B',
     );
     expect(screen.getByRole('button', { name: 'Italique' }).getAttribute('aria-keyshortcuts')).toBe(
-      'Ctrl I',
+      'Control+I Meta+I',
     );
   });
 

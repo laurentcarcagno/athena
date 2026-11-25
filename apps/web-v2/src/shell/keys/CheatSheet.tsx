@@ -118,8 +118,12 @@ export function CheatSheet({
           {t.enable}
         </Switch>
         {settings.enabled ? null : <p className="ath-keys__note">{t.off}</p>}
-        <p role={problem ? 'alert' : 'status'} className="ath-keys__feedback">
-          {problem || (capturing ? t.press(t.names[capturing]) : feedback)}
+        {/* Deux zones, chacune de son rôle pour toute sa vie : l'instruction et le résultat sont polis, le refus est une alerte. */}
+        <p role="status" className="ath-keys__feedback">
+          {capturing && !problem ? t.press(t.names[capturing]) : problem ? '' : feedback}
+        </p>
+        <p role="alert" className="ath-keys__feedback">
+          {problem}
         </p>
 
         {SCOPES.map((scope) => (
@@ -150,7 +154,7 @@ export function CheatSheet({
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={t.change(name)}
+                      aria-label={capturing === spec.id ? t.pressing(name) : t.change(name)}
                       ref={(node) => {
                         if (node) buttons.current.set(spec.id, node);
                         else buttons.current.delete(spec.id);

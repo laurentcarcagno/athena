@@ -84,8 +84,14 @@ function Buttons({ m }: { m: Messages['buttons'] }) {
         </div>
       ))}
       <div className="gal__row">
-        <IconButton icon="search" label={m.iconSearch} shortcut="Ctrl K" variant="secondary" />
-        <IconButton icon="plus" label={m.iconAdd} shortcut="N" variant="primary" />
+        <IconButton
+          icon="search"
+          label={m.iconSearch}
+          shortcut="Ctrl K"
+          keyShortcuts="Control+K"
+          variant="secondary"
+        />
+        <IconButton icon="plus" label={m.iconAdd} shortcut="N" keyShortcuts="N" variant="primary" />
         <IconButton icon="close" label={m.iconClose} />
         <IconButton icon="more" label={m.iconMore} size="sm" />
         <IconButton icon="trash" label={m.danger} variant="danger" />
@@ -188,8 +194,14 @@ function Tooltips({ m }: { m: Messages['tooltip'] }) {
           {m.create}
         </Button>
       </Tooltip>
-      <IconButton icon="search" label={m.search} shortcut="Ctrl K" variant="secondary" />
-      <IconButton icon="layout-grid" label={m.palette} shortcut="Ctrl K" />
+      <IconButton
+        icon="search"
+        label={m.search}
+        shortcut="Ctrl K"
+        keyShortcuts="Control+K"
+        variant="secondary"
+      />
+      <IconButton icon="layout-grid" label={m.palette} shortcut="Ctrl K" keyShortcuts="Control+K" />
     </div>
   );
 }

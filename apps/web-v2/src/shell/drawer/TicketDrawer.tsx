@@ -155,7 +155,10 @@ export function TicketDrawerView({
           title={t.forbidden.title}
           message={t.forbidden.message(ticket)}
           whoLabel={whoLabel}
-          whoCanAct={[coreMessages().roleNames['athena-admin']]}
+          whoCanAct={[
+            coreMessages().roleNames['athena-pm'],
+            coreMessages().roleNames['athena-admin'],
+          ]}
         />
       );
       break;
@@ -176,6 +179,7 @@ export function TicketDrawerView({
       ref={panel}
       closeLabel={t.close}
       closeShortcut={keys.close}
+      closeKeyShortcuts="Escape"
       resizeLabel={t.resize}
       {...(width !== undefined ? { width } : {})}
       onWidthChange={setWidth}
@@ -195,14 +199,14 @@ export function TicketDrawerView({
             label={t.previous}
             isDisabled={previous === null}
             onPress={() => previous && onShow(previous)}
-            {...(previousKey ? { shortcut: previousKey } : {})}
+            {...(previousKey ? { shortcut: previousKey, keyShortcuts: previousKey } : {})}
           />
           <IconButton
             icon="arrow-down"
             label={t.next}
             isDisabled={next === null}
             onPress={() => next && onShow(next)}
-            {...(nextKey ? { shortcut: nextKey } : {})}
+            {...(nextKey ? { shortcut: nextKey, keyShortcuts: nextKey } : {})}
           />
           <IconButton
             icon="maximize"
@@ -210,6 +214,7 @@ export function TicketDrawerView({
             isDisabled={page === null}
             onPress={() => page && onOpenPage(page)}
             shortcut={keys.open}
+            keyShortcuts="Enter"
           />
         </>
       }
