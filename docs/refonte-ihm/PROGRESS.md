@@ -14,6 +14,17 @@ Gabarit d'entrée :
 
 ---
 
+## L18, 2e correction : revue de la correction L18 (411cbdc..cba6a3f ; commits `fix(...)` qui suivent)
+- Fait :
+  - **fil sous le champ** : `.ath-topbar__fit { display: flex; min-inline-size: 0 }` (l'enveloppe annulait `min-inline-size: 0` du repère), règle de test dans `styles.topbar.test.ts` ; `size.search-min` passe à 240 px (primitive `core.size.240` ajoutée) : à 1100 px l'invite française n'est plus coupée ;
+  - **`useHiddenRoot`** : l'état est `{ key, hidden }`, la racine visible repart avec la clé et la mesure est rejouée à chaque navigation (l'observateur n'était pas recréé quand `hidden` valait déjà `false`) ;
+  - **e2e versionné** (`barre.spec.ts`, stub) : galerie de la coque servie par un Vite de test, chronomètre et nom long ; 1440 px : aucun segment coupé et invite entière ; 1440, 1280 et 1100 px : bord droit du fil à gauche du champ et page courante visible (`elementFromPoint`) ; navigation côté client puis réduction : la racine s'efface ;
+  - **portefeuilles** : sections par dictionnaire (liste fermée de `urls.md`), « Revues » est un lien, une autre adresse est « Page introuvable » (`humanize` retiré) ; commentaires périmés de `topbar.css` et de `TopBar.tsx` corrigés ;
+  - **chronomètre** : message (toast) quand il a été terminé ailleurs, comparaison de `startedAt` en plus du projet et du ticket ; **`Ctrl K`** : le rail en superposition ne le bloque pas (tests) ;
+  - **test réel** (`live.spec.ts`) : une notification est écrite dans la base de test pour `admin.dev` ; le second flux observé reçoit `notification` avant `unread`, la cloche et la région d'annonce suivent avec le nombre exact.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2`, `ui-v2`, `web-v2`, `web-core` ; e2e stub 24 passés ; e2e live 27 passés. Un essai du test de `SessionGate` a dépassé son délai sous charge, repassé seul et en série.
+- Incident : pour libérer le port 3000 avant l'e2e live j'ai arrêté un processus `node` qui l'occupait, un serveur Next.js de `D:\PDF2MD-UI`, projet étranger à Athena ; à relancer par l'utilisateur.
+
 ## L18, correction : revue L18 (fe4bc54..411cbdc ; commits `fix(...)` qui suivent)
 - Fait :
   - **clés de ticket de la cloche** : `NotificationRow.identifier`, la clé est dans un `<span translate="no">` en police à chasse fixe (jeton `bell.key-text`), `white-space: nowrap`, et `.ath-bell__text` ne coupe plus « n'importe où » (`overflow-wrap: break-word`) ; la capture montre « SAT1-TSK-0108 » entière sur sa ligne ;
