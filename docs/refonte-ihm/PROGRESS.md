@@ -14,6 +14,13 @@ Gabarit d'entrée :
 
 ---
 
+## L18, 5e correction : calcul au demi-pixel (commit `fix(...)` qui suit)
+- Fait :
+  - **cause** : `rootRoom = element.clientWidth` (arrondi à l'entier le plus proche : 356,64 devenait 357) et une tolérance de `+ 0,5` faisaient juger qu'un fil de 356,8 px tenait ; il se coupait (« Proje… »). `fit.ts` mesure maintenant la place par `Math.floor(getBoundingClientRect().width)` (conteneur et part du champ), les largeurs naturelles, le séparateur et l'écart par `Math.ceil(...)`, et `chooseHidden` compare sans tolérance ;
+  - **e2e** (`barre.spec.ts`) : « coupé » = largeur réelle du texte (plage du texte) > largeur de sa boîte, au lieu de `scrollWidth > clientWidth + 0,5` ; cas sans chronomètre ajoutés à 1105 et 1125 px (1100, 1105, 1110, 1120, 1125, 1130 px sur `board` et `tableau`). Vérifié que le test échoue sur l'ancien `fit.ts` (`tableau` à 1105 px) ;
+  - **D-32** : phrase corrigée (avec chronomètre, `board` affiche « Exigenc… › Board » à 1100 px ; « Board » seul à 1080 px, dès 1100 px sur `tableau`) ; paragraphe de la 5e correction.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts ; e2e stub complet sur le port 3100 : 41 passés ; e2e live non relancé (port 3000 tenu par un processus qui n'est pas le mien, laissé en place).
+
 ## L18, 4e correction : racine coupée entre 1100 et 1130 px (commit `fix(...)` qui suit)
 - Fait :
   - **régression** : sans chronomètre, `board` et `tableau` entre 1100 et 1130 px montraient « Proje… » : la racine se jugeait sur `clientWidth` + ce que le champ peut céder (`available()`), et sur des largeurs mesurées avant le chargement des polices. `chooseHidden` reçoit `rootRoom` (= `element.clientWidth`) pour la racine, la part du champ ne sert qu'aux parents ; les largeurs sont remesurées à chaque chargement de police ; la racine affichée n'a pas de plancher `--crumb-fit-min` ;

@@ -42,8 +42,10 @@ export function chooseHidden(
       sum += (widths[i]?.[mode] ?? 0) - (i === from && from > 0 ? sep : 0);
     return sum + gap * Math.max(0, n - from - 1);
   };
-  const room = available + 0.5;
-  let hidden = hasRoot && n > 2 && total(0, 'full') > rootRoom + 0.5 ? 1 : 0;
+  // Sans tolérance : les largeurs sont arrondies au pixel supérieur et la place au pixel inférieur à la mesure (voir `useHiddenCrumbs`),
+  // un fil qui dépasse d'une fraction de pixel ne tient pas (il se coupait).
+  const room = available;
+  let hidden = hasRoot && n > 2 && total(0, 'full') > rootRoom ? 1 : 0;
   while (hidden < n - 1 && total(hidden, 'min') > room) hidden += 1;
   return hidden;
 }
@@ -108,7 +110,7 @@ export function useHiddenCrumbs(
       element.dataset['measure'] = '';
       const items = [...list.children] as HTMLElement[];
       const widths = items.map((li, index) => {
-        const full = li.offsetWidth;
+        const full = Math.ceil(li.getBoundingClientRect().width);
         const text = li.querySelector<HTMLElement>('.ath-breadcrumbs__text');
         const shrinks =
           text !== null &&
@@ -120,30 +122,29 @@ export function useHiddenCrumbs(
       });
       const separator = items[1]?.querySelector<HTMLElement>('.ath-breadcrumbs__separator');
       const sep = separator
-        ? separator.getBoundingClientRect().width +
-          (Number.parseFloat(getComputedStyle(items[1]!).columnGap) || 0)
+        ? Math.ceil(separator.getBoundingClientRect().width) +
+          Math.ceil(Number.parseFloat(getComputedStyle(items[1]!).columnGap) || 0)
         : 0;
-      const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+      const gap = Math.ceil(Number.parseFloat(getComputedStyle(list).columnGap) || 0);
       delete element.dataset['measure'];
       return { key, widths, sep, gap };
     };
-    // La place du fil : celle du conteneur, plus ce que le champ de recherche peut encore céder (il se rétrécit avant le fil).
-    const available = (): number => {
+    // La place du fil, au pixel inférieur : celle du conteneur (`room`), plus ce que le champ de recherche peut encore céder (`slack`, il se
+    // rétrécit avec le fil). `clientWidth` arrondit à l'entier le plus proche : 356,64 devenait 357 et un fil de 356,8 « tenait ».
+    const room = (): number => Math.floor(element.getBoundingClientRect().width);
+    const slack = (): number => {
       const search = element.parentElement?.querySelector<HTMLElement>('.ath-search');
-      const slack = search
-        ? Math.max(
-            0,
-            search.offsetWidth - (Number.parseFloat(getComputedStyle(search).minWidth) || 0),
-          )
-        : 0;
-      return element.clientWidth + slack;
+      if (!search) return 0;
+      const min = Number.parseFloat(getComputedStyle(search).minWidth) || 0;
+      return Math.max(0, Math.floor(search.getBoundingClientRect().width - min));
     };
     const decide = () => {
       // Les largeurs se mesurent une fois par fil, tous les segments affichés : c'est le cas au premier passage d'un nouveau fil.
       if (table.current?.key !== key) table.current = measureTable();
       const t = table.current;
       if (!t) return;
-      judge(chooseHidden(t.widths, t.sep, t.gap, available(), hasRoot, element.clientWidth));
+      const own = room();
+      judge(chooseHidden(t.widths, t.sep, t.gap, own + slack(), hasRoot, own));
     };
     decide();
     const observer = new ResizeObserver(decide);

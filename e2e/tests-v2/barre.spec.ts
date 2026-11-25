@@ -201,7 +201,14 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
       return {
         items: rects.map((r) => r.text),
         rects,
-        cut: texts.filter((t) => t.scrollWidth > t.clientWidth + 0.5).map((t) => t.textContent),
+        // le texte est coupé quand sa largeur réelle (plage du texte, sans arrondi) dépasse celle de sa boîte : `scrollWidth` arrondit
+        cut: texts
+          .filter((t) => {
+            const range = document.createRange();
+            range.selectNodeContents(t);
+            return range.getBoundingClientRect().width > t.getBoundingClientRect().width + 0.01;
+          })
+          .map((t) => t.textContent),
         searchCut: label.scrollWidth > label.clientWidth + 0.5,
         gap: Math.round(search.getBoundingClientRect().left - list.right),
         currentVisible: !!hit && current.contains(hit),
@@ -304,7 +311,7 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
 
   // Sans chronomètre le champ cède moins de place : entre 1100 et 1130 px la racine se coupait au lieu de s'effacer.
   for (const vue of ['board', 'tableau']) {
-    for (const width of [1100, 1110, 1120, 1130]) {
+    for (const width of [1100, 1105, 1110, 1120, 1125, 1130]) {
       test(`sans chronomètre, ${vue} à ${width} px : la racine est effacée ou entière, jamais coupée`, async ({ page }) => {
         await open(page, width, `/p/SAT1/t/SRS/${vue}`, false);
         const m = await probe(page);
