@@ -663,6 +663,25 @@
       "on": ["card.bg", "color.bg.canvas", "color.bg.surface", "drawer.bg", "dialog.bg"],
       "for": { "p": ["icon-fg", "icon-fg-error", "icon-fg-notice"] }
     },
+    { "kind": "text", "fg": "state-view.banner-fg", "on": ["state-view.banner-bg"] },
+    { "kind": "ui", "fg": "state-view.icon-fg", "on": ["state-view.banner-bg"] },
+    { "kind": "edge", "fg": "state-view.banner-border", "on": ["state-view.banner-bg"] },
+    {
+      "kind": "text",
+      "fg": "bottom-bar.item-fg",
+      "on": ["bottom-bar.bg", "bottom-bar.item-bg-hover", "bottom-bar.item-bg-active"]
+    },
+    {
+      "kind": "text",
+      "fg": "bottom-bar.item-fg-active",
+      "on": ["bottom-bar.bg", "bottom-bar.item-bg-hover", "bottom-bar.item-bg-active"]
+    },
+    {
+      "kind": "ui",
+      "fg": "bottom-bar.indicator",
+      "on": ["bottom-bar.bg", "bottom-bar.item-bg-hover", "bottom-bar.item-bg-active"]
+    },
+    { "kind": "separator", "fg": "bottom-bar.border", "on": ["bottom-bar.bg"] },
     { "kind": "text", "fg": "state-view.notice-fg", "on": ["state-view.notice-bg"] },
     { "kind": "ui", "fg": "state-view.icon-fg-notice", "on": ["state-view.notice-bg"] },
     {

@@ -482,6 +482,10 @@
     "topbar": {
       "$value": "{core.size.48}"
     },
+    "bottom-bar": {
+      "$value": "{core.size.56}",
+      "$description": "Barre basse des petits écrans (sous breakpoint.narrow) : pictogramme et libellé, cible de 44 px au moins."
+    },
     "search": {
       "$value": "{core.size.280}",
       "$description": "Champ de recherche de la barre haute."

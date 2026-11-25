@@ -207,6 +207,19 @@
     "notice-text": {
       "$type": "typography",
       "$value": "{text.secondary}"
+    },
+    "banner-bg": {
+      "$type": "color",
+      "$value": "{color.bg.sunken}",
+      "$description": "Bandeau hors ligne : une bande sur la largeur de la page, neutre comme l'état hors ligne (ce n'est pas un jugement sur les données)."
+    },
+    "banner-fg": {
+      "$type": "color",
+      "$value": "{color.text.default}"
+    },
+    "banner-border": {
+      "$type": "color",
+      "$value": "{color.border.default}"
     }
   },
   "skeleton": {
@@ -394,6 +407,57 @@
       "$type": "dimension",
       "$value": "{gap.md}",
       "$description": "Écart entre le pictogramme, la clé et le nom d’une entrée à clé."
+    }
+  },
+  "bottom-bar": {
+    "height": {
+      "$type": "dimension",
+      "$value": "{size.bottom-bar}"
+    },
+    "bg": {
+      "$type": "color",
+      "$value": "{color.bg.rail}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{color.border.default}"
+    },
+    "item-gap": {
+      "$type": "dimension",
+      "$value": "{gap.xs}"
+    },
+    "item-fg": {
+      "$type": "color",
+      "$value": "{color.text.soft}"
+    },
+    "item-fg-active": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "item-bg-hover": {
+      "$type": "color",
+      "$value": "{color.bg.hover}"
+    },
+    "item-bg-active": {
+      "$type": "color",
+      "$value": "{color.bg.selected}"
+    },
+    "item-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
+    "item-text-active": {
+      "$type": "typography",
+      "$value": "{text.secondary-strong}",
+      "$description": "Page courante : graisse plus forte et repère en haut, la teinte ne la porte pas seule."
+    },
+    "indicator": {
+      "$type": "color",
+      "$value": "{color.text.strong}"
+    },
+    "indicator-width": {
+      "$type": "dimension",
+      "$value": "{size.marker}"
     }
   },
   "topbar": {
