@@ -1,0 +1,86 @@
+/*
+ * Aide-mémoire des raccourcis : la liste des touches par groupe, avec le réglage. Rien d'autre que des jetons (lint-v2) ; les
+ * composants (modale, interrupteur, bouton, touche) viennent de `@athena/ui-v2`.
+ */
+
+.ath-keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+}
+
+.ath-keys__note,
+.ath-keys__feedback {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-keys__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-keys__heading {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+}
+
+.ath-keys__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-keys__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-xs);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-keys__name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.ath-keys__quiet {
+  color: var(--ath-color-text-subtle);
+  font-size: var(--ath-text-secondary-size);
+}
+
+/* Les raccourcis éteints restent écrits : la touche est barrée, le texte du réglage dit pourquoi. */
+.ath-keys__off {
+  color: var(--ath-color-text-subtle);
+  text-decoration: line-through;
+}
+
+.ath-keys__go {
+  flex: 1 0 100%;
+  margin: 0;
+  padding: 0 0 0 var(--ath-gap-lg);
+  list-style: none;
+}
+
+.ath-keys__go .ath-keys__row:last-child {
+  border-block-end: 0;
+}
+
+.ath-keys__chord {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-keys__then {
+  color: var(--ath-color-text-subtle);
+  font-size: var(--ath-text-secondary-size);
+}

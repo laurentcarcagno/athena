@@ -96,11 +96,19 @@ describe('CreateButton', () => {
     render(<CreateButton label="Créer" shortcut="N" onPress={onPress} />);
     const button = screen.getByRole('button', { name: /Créer/ });
     expect(button.className).toContain('ath-btn--primary');
-    // La touche n'est pas encore écoutée : elle se voit (planche) mais ne s'annonce pas.
+    // La touche se voit (planche) sans entrer dans le nom du bouton ; elle est annoncée par `aria-keyshortcuts`.
     expect(within(button).getByText('N').closest('[aria-hidden="true"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Créer' })).toBe(button);
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('N');
     await userEvent.click(button);
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('sans touche (raccourcis désactivés) : ni touche écrite ni aria-keyshortcuts', () => {
+    render(<CreateButton label="Créer" onPress={() => undefined} />);
+    const button = screen.getByRole('button', { name: 'Créer' });
+    expect(button.querySelector('kbd')).toBeNull();
+    expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
   });
 });
 

@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../../App';
 import { fr } from '../../i18n/fr';
 import { leaveTo } from '../../session/navigate';
+import { DEFAULT_SETTINGS, withKey } from '../keys/model';
+import { reloadSettings, saveSettings } from '../keys/settings';
 import { DELIVERED_SCREENS, type ScreenId } from '../routes';
 import { startTracking, readTimer } from './timer-store';
 
@@ -127,10 +129,13 @@ function stubApi(world: World = {}) {
 }
 
 const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
+/** Les toasts « la création arrive » à l'écran : la file est partagée, ceux des tests précédents y restent. */
+const created = () => screen.queryAllByText(bar.create.unavailable).length;
 const bellButton = () => screen.getByRole('button', { name: /^Notifications/ });
 
 beforeEach(() => {
   localStorage.clear();
+  reloadSettings();
   setFeatures(null);
   FakeSource.all = [];
   vi.stubGlobal('EventSource', FakeSource);
@@ -189,6 +194,68 @@ describe('barre haute', () => {
     render(<App />);
     await user.click(await screen.findByRole('button', { name: /Créer/ }));
     expect(await screen.findByText(bar.create.unavailable)).toBeTruthy();
+  });
+
+  it('la touche N fait ce que fait Créer, et le bouton écrit sa touche (annoncée, hors du nom)', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    const button = await screen.findByRole('button', { name: 'Créer' });
+    expect(button.getAttribute('aria-keyshortcuts')).toBe('N');
+    expect(button.querySelector('kbd')?.textContent).toBe('N');
+    const before = created();
+    await user.keyboard('n');
+    await waitFor(() => expect(created()).toBeGreaterThan(before));
+  });
+
+  it('N ne crée rien dans un champ de saisie : la palette reçoit la lettre', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: /Rechercher ou agir/ }));
+    const before = created();
+    await user.keyboard('nnn');
+    expect(created()).toBe(before);
+    expect(((await screen.findByRole('combobox')) as HTMLInputElement).value).toBe('nnn');
+  });
+
+  it('raccourcis désactivés : le bouton n’écrit plus de touche et N ne fait rien ; remappée, il écrit la nouvelle', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: 'Créer' });
+    act(() => saveSettings({ ...DEFAULT_SETTINGS, enabled: false }));
+    const button = screen.getByRole('button', { name: 'Créer' });
+    expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
+    expect(button.querySelector('kbd')).toBeNull();
+    const before = created();
+    await user.keyboard('n');
+    expect(created()).toBe(before);
+    act(() => saveSettings(withKey(DEFAULT_SETTINGS, 'create', 'q')));
+    expect(screen.getByRole('button', { name: 'Créer' }).querySelector('kbd')?.textContent).toBe(
+      'Q',
+    );
+    await user.keyboard('q');
+    await waitFor(() => expect(created()).toBeGreaterThan(before));
+  });
+
+  it('« ? » et l’entrée « Raccourcis clavier » du menu du profil ouvrent l’aide-mémoire ; Échap la ferme', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('button', { name: 'Créer' });
+    await user.keyboard('?');
+    expect(await screen.findByRole('dialog', { name: fr.shell.keys.title })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // Désactivés, « ? » ne répond plus : le menu du profil reste le chemin.
+    act(() => saveSettings({ ...DEFAULT_SETTINGS, enabled: false }));
+    await user.keyboard('?');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await user.click(screen.getByRole('button', { name: bar.profile.label('Ada Lovelace') }));
+    await user.click(await screen.findByRole('menuitem', { name: bar.profile.shortcuts }));
+    const dialog = await screen.findByRole('dialog', { name: fr.shell.keys.title });
+    expect(within(dialog).getByRole('switch', { name: fr.shell.keys.enable })).toBeTruthy();
   });
 
   it('le menu du profil déconnecte et quitte vers l’adresse du serveur', async () => {

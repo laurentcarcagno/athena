@@ -15,6 +15,7 @@ import {
 import { logout } from '@athena/web-core';
 import { useT } from '../../i18n';
 import { leaveTo } from '../../session/navigate';
+import { useShortcut, useShortcutLabel, useShortcuts } from '../keys/registry';
 import type { ProjectData } from '../rail-model';
 import type { ScreenId } from '../routes';
 import { notify } from '../toasts';
@@ -94,6 +95,12 @@ export function ShellBar({
 
   const bell = notifications;
 
+  // « Créer » : la touche N fait ce que fait le bouton, et le bouton écrit la touche courante (rien si les raccourcis sont éteints).
+  const create = () => notify({ message: bar.create.unavailable });
+  useShortcut('create', create);
+  const createKey = useShortcutLabel('create');
+  const { setHelpOpen } = useShortcuts();
+
   const profileItems: MenuEntry[] = [
     {
       type: 'section',
@@ -103,6 +110,7 @@ export function ShellBar({
         ...(isDelivered('profile')
           ? [{ id: 'profile', label: bar.profile.profile, icon: 'user' as const, href: '/profil' }]
           : []),
+        { id: 'shortcuts', label: bar.profile.shortcuts, icon: 'keyboard' as const },
         ...(isDelivered('help')
           ? [{ id: 'help', label: bar.profile.help, icon: 'info' as const, href: '/help' }]
           : []),
@@ -156,8 +164,8 @@ export function ShellBar({
       ) : null}
       <CreateButton
         label={bar.create.label}
-        shortcut={bar.create.shortcut}
-        onPress={() => notify({ message: bar.create.unavailable })}
+        {...(createKey ? { shortcut: createKey } : {})}
+        onPress={create}
       />
       {bell.status !== 'unavailable' ? (
         <NotificationBell
@@ -188,6 +196,7 @@ export function ShellBar({
         items={profileItems}
         onAction={(id) => {
           if (id === 'logout') void logout().then(leaveTo);
+          if (id === 'shortcuts') setHelpOpen(true);
         }}
       />
       {/* Annonce, poliment, une notification reçue en direct : le nombre de la cloche seul ne serait lu qu'à son focus. */}

@@ -67,6 +67,7 @@ export const ICON_PATHS = {
   wallet: 'M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l2-3h11 M16 14h.01',
   shield: 'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z',
   gauge: 'M4 17a8 8 0 1 1 16 0 M12 17l4-5',
+  keyboard: 'M3 6h18v12H3z M7 10h.01 M11 10h.01 M15 10h.01 M19 10h.01 M7 14h10',
   puzzle: 'M5 9h4V6a2 2 0 1 1 4 0v3h4v4h-3a2 2 0 1 0 0 4h3v3H5z',
   'panel-left-close': 'M4 5h16v14H4z M9 5v14 M16 9l-3 3 3 3',
   'panel-left-open': 'M4 5h16v14H4z M9 5v14 M13 9l3 3-3 3',

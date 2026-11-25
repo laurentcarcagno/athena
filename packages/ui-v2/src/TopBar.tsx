@@ -78,21 +78,31 @@ export function SearchTrigger({
 export interface CreateButtonProps {
   /** « Créer ». Sous `breakpoint.narrow` il n'est plus écrit (le « + » reste), il reste lu. */
   label: string;
-  /** La touche écrite dans le bouton (`N`). */
-  shortcut: string;
+  /**
+   * La touche qui active l'action (`N`), écrite dans le bouton et annoncée par `aria-keyshortcuts`. Absente quand la touche n'agit
+   * pas (raccourcis désactivés) : on n'affiche pas une touche qui ne répond pas.
+   */
+  shortcut?: string;
   onPress: () => void;
 }
 
 /** « Créer » : l'action principale de la barre, partout. Une seule par écran : aplat d'encre. */
 export function CreateButton({ label, shortcut, onPress }: CreateButtonProps) {
   return (
-    <Button variant="primary" className="ath-topbar__create" onPress={onPress}>
+    <Button
+      variant="primary"
+      className="ath-topbar__create"
+      onPress={onPress}
+      {...(shortcut ? { keyShortcuts: shortcut } : {})}
+    >
       <Icon name="plus" size="sm" />
       <span className="ath-topbar__create-label">{label}</span>
-      {/* Décoratif tant que la touche n'est pas écoutée (registre de raccourcis) : elle ne doit pas être annoncée. */}
-      <span className="ath-topbar__create-kbd" aria-hidden="true">
-        <Kbd>{shortcut}</Kbd>
-      </span>
+      {/* Décorative : le nom du bouton reste « Créer », la touche est annoncée par `aria-keyshortcuts`. */}
+      {shortcut ? (
+        <span className="ath-topbar__create-kbd" aria-hidden="true">
+          <Kbd>{shortcut}</Kbd>
+        </span>
+      ) : null}
     </Button>
   );
 }
