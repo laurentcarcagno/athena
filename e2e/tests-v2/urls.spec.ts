@@ -99,6 +99,29 @@ test.describe('mobile (390 px)', () => {
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
   });
 
+  test('« Menu » de la barre basse ouvre le rail, Échap le ferme et rend le focus à « Menu » ; « Chercher » dit qu’elle est ouverte', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(BASE);
+    const bar = page.getByRole('navigation', { name: 'Navigation mobile' });
+    const menu = bar.getByRole('button', { name: 'Menu' });
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Menu' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('button', { name: /Replier/ })).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(menu).toBeFocused();
+    // Une fenêtre modale masque le reste aux technologies d'assistance : l'attribut se lit par la classe, pas par le rôle.
+    const search = page.locator('.ath-bottom-bar__item', { hasText: 'Chercher' });
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+    await search.click();
+    await expect(page.getByRole('dialog', { name: 'Palette de commandes' })).toBeVisible();
+    await expect(search).toHaveAttribute('aria-expanded', 'true');
+    await page.keyboard.press('Escape');
+    await expect(search).toHaveAttribute('aria-expanded', 'false');
+  });
+
   test('au large, la barre basse n’existe pas', async ({ page }) => {
     await stubApi(page);
     await page.setViewportSize({ width: 1280, height: 800 });
