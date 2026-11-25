@@ -498,8 +498,8 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules : activer ou désactiver un module (masque rail et routes) | admin | — | non |
+| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs ; bascule de l'interface (clé `ui.v2`, « Revenir à l'ancienne interface », L22) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules : activer ou désactiver un module (masque rail et routes) ; « Revenir à l'ancienne interface » écrit `ui.v2` (L22, seul usage livré, d'où `non` : l'écran Modules reste à faire) | admin | — | non |
 | `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier ; Planning : calendrier ouvré, jours fériés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier : modifier le calendrier ouvré | admin | — | non |
 | `Appearance_get` | `GET /v1/appearance` | Profil, Préférences : thèmes autorisés et thème par défaut de l’organisation | admin, pm, pmo, director, manager, qa, team-member | — | non |

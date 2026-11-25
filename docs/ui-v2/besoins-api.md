@@ -20,7 +20,8 @@ Gabarit :
 - Besoin : `/v1/admin/features` n'accepte qu'une liste fermée (`apps/api/src/ppm/feature.service.ts`). Il faut y ajouter une clé `ui.v2`.
 - Contournement dans la v2 : aucun, la bascule attend cette tâche. L22 est la seule exception à la règle du back-end figé, sur accord explicite.
 - Lot qui le découvre : plan, constat C4.
-- Statut : à traiter
+- Statut : fait
+- Traité en L22 (accord explicite de l'utilisateur, gel du back-end levé pour ce lot seulement). `apps/api/src/ppm/feature.service.ts` : `FEATURES['ui.v2'] = false` (inactive par défaut, propre à chaque organisation). Aucune autre ligne de l'API ne change : `GET /v1/features` (tous les rôles de l'application) la rend avec les autres clés, `PUT /v1/admin/features/ui.v2` (administrateur) l'écrit, une autre clé ou un corps invalide restent refusés (422). Aucune route ne dépend d'elle. Le contrat OpenAPI n'énumère pas les clés (`Feature_list` et `Feature_set` ne changent pas) : `docs/api/openapi.json` régénéré, sans différence. Test : `core-http.test.ts`, « ui.v2 : bascule de l'interface… ». Voir D-36.
 
 ## B-02 : points d'extension des plugins (lot à préciser)
 - Écran concerné : rail, panneaux, onglets de fiche, vues et cartes de tableau de bord.

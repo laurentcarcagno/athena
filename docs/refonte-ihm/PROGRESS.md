@@ -14,6 +14,17 @@ Gabarit d'entrée :
 
 ---
 
+## L22 : état intermédiaire (limite d'actions atteinte ; détail des choix : D-36)
+- Fait (tests verts localement, voir les commits `feat(api)`, `feat(web)`, `fix(web-core)`, `feat(web-v2)`, `docs`) :
+  - **API (B-01)** : `FEATURES['ui.v2'] = false` (`feature.service.ts`), test `core-http.test.ts` ; aucune autre ligne de l'API ; `besoins-api.md` B-01 traité ;
+  - **v1** : `useRedirectToV2` (`lib/features.ts`, `lib/ui-switch.ts`) renvoie vers `/v2` + adresse sur `ui.v2 === true` ; case « Nouvelle interface » dans Administration, PPM (`PpmSettings.tsx`, `i18n.ts`) ; tests `ui-switch.test.tsx`, `ppm-settings.test.tsx` ;
+  - **v2** : « Revenir à l'ancienne interface » (menu du profil, `shell/legacy.ts`, `LegacyDialog.tsx`, `ShellBar.tsx`), tests `legacy.test.ts` et `Bar.test.tsx` ;
+  - **puces « Pour L22 » (revue correction L21)** : test direct d'`OfflineBanner announce={false}` sans `role` (`StateView.test.tsx`) traité ; flux déjà parlé puis refusé par le quota de 3 flux : `EventStream.refused` (web-core), plus de « perdue » à tort, traité ; retour en ligne après plus de 15 s : `EventStream.retryNow` et délai repris au retour, traité en jsdom (live : `e2e/tests-v2/reseau.spec.ts`, en cours) ; instance de flux stable : documentée (JSDoc de `useConnection`, D-36) ; constante de rendu serveur (`SERVER_NET`) traitée ;
+  - **e2e** : `e2e/tests-bascule/bascule.spec.ts` (9 tests, v1 et v2 sur la même origine par `e2e/support/dual-server.mjs`, config `playwright.bascule.config.ts`) : **9 passés en live** (v1 vers v2 par la clé, par la case de la v1, retour par la v2 avec confirmation, sans confirmation, sans boucle, chef de projet).
+- Reste : suite live `tests-v2` complète (dont `reseau.spec.ts` et « Menu / Chercher » de `urls.spec.ts`) ; sonde de la préférence d'accueil « projects » sur la v1 réelle (`tests-bascule/probe-accueil.spec.ts`, jetable, à supprimer après lecture) ; relance des contrôles complets en série (api, web, web-core, ui-v2, web-v2) ; régénération d'OpenAPI (attendue sans différence) ; cocher la fin de lot.
+- Démarré par moi : conteneurs `athena-dev-postgres-1`, `-redis-1`, `-minio-1`, `-openbao-1`, `-openbao-init-1`, `-keycloak-1` (GitLab non démarré) ; Keycloak recréé avec `docker cp` du realm et du thème (le partage de D: de Docker montrait des dossiers vides) ; l'API et le serveur de bascule sont lancés par Playwright et s'arrêtent avec lui. À arrêter en fin de lot : ces six conteneurs seulement.
+- Points à valider : qui peut revenir à l'ancienne interface (administration seule quand la clé est active, tout le monde sinon : D-36) ; pas de sortie de secours dans la v1 si `/v2/` ne répond pas.
+
 ## L21, correction : revue L21 (5676388..2a2ae5f ; commits `fix(...)` qui suivent)
 - Fait :
   - **1, faux positif « connexion perdue » (4e onglet)** : `EventStream.confirmed` (web-core) n'est vrai qu'après le premier message du serveur, battement compris, et faux à la coupure, au refus et à la fermeture ; les observateurs de `watch` sont prévenus du changement. `useConnection` ne tient un flux pour parlant que s'il a été confirmé, et le délai de 15 s part de la première perte (les changements d'état de la reconnexion ne le remettent pas à zéro). Tests : web-core (`open` puis refus avec données, répétés, jamais confirmé) ; `network.test.tsx` (huit essais `open` puis refus, espacés de 15 s : toujours en ligne ; reconnexion ouverte sans confirmation : délai non remis à zéro) ;
