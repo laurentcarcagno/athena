@@ -128,6 +128,18 @@ test.describe('palette de commandes', () => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(BASE);
     await page.getByRole('button', { name: /Rechercher ou agir/ }).click();
+    // l'invite du champ vide tient dans la place que la puce de portée lui laisse (Chromium ne met pas de points de suspension au focus)
+    const placeholder = await page.getByRole('combobox').evaluate((el: HTMLInputElement) => {
+      const probe = document.createElement('span');
+      const style = getComputedStyle(el);
+      probe.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font:${style.font};letter-spacing:${style.letterSpacing}`;
+      probe.textContent = el.placeholder;
+      document.body.append(probe);
+      const need = probe.getBoundingClientRect().width;
+      probe.remove();
+      return { need, room: el.clientWidth };
+    });
+    expect(placeholder.need, `invite de ${placeholder.need} px dans ${placeholder.room} px`).toBeLessThanOrEqual(placeholder.room);
     await page.getByRole('combobox').pressSequentially(KEY);
     await expect(ticketRow(page)).toBeVisible({ timeout: LIMIT_MS });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -138,14 +150,24 @@ test.describe('palette de commandes', () => {
 test.describe('palette de commandes : API réelle', () => {
   test.skip(STUB, 'Mode stub : la recherche réelle demande l’API, la base et Keycloak.');
 
-  test('un ticket de la base de développement est trouvé par sa clé en moins de 3 s', async ({ page }) => {
+  test('un ticket de la base de développement est trouvé par sa clé en moins de 3 s, puis sans ses zéros et par son titre', async ({ page }) => {
     const { login } = await import('./support');
     await login(page, BASE);
     await expectStart(page);
     await page.keyboard.press('Control+k');
-    const start = Date.now();
-    await page.getByRole('combobox').pressSequentially('ARI-BUG-0001');
-    await expect(page.getByRole('option', { name: /ARI-BUG-0001/ }).first()).toBeVisible({ timeout: LIMIT_MS });
-    expect(Date.now() - start).toBeLessThan(LIMIT_MS);
+    const field = page.getByRole('combobox');
+    const row = page.getByRole('option', { name: /ARI-BUG-0001/ });
+    const timed: string[] = [];
+    for (const typed of ['ARI-BUG-0001', 'bug-1', 'Crash au démarrage']) {
+      await field.fill('');
+      const start = Date.now();
+      await field.pressSequentially(typed);
+      await expect(row.first()).toBeVisible({ timeout: LIMIT_MS });
+      const elapsed = Date.now() - start;
+      timed.push(`${typed} : ${elapsed} ms`);
+      expect(elapsed, `« ${typed} » trouvé en ${elapsed} ms`).toBeLessThan(LIMIT_MS);
+    }
+    test.info().annotations.push({ type: 'durées', description: timed.join(' ; ') });
+    console.log(`palette réelle : ${timed.join(' ; ')}`);
   });
 });

@@ -14,6 +14,18 @@ Gabarit d'entrée :
 
 ---
 
+## L19, correction : revue L19 (7a13083..HEAD ; commits `fix(...)` qui suivent)
+- Fait :
+  - **1, titre en lecture restreinte** : le serveur refuse toute la requête (422, « Champ non accessible : title ») dès qu'un titre est interdit dans un projet quelconque. `useTicketSearch` relance sur la clé seule après un 422 (`ticketQuery(raw, false)`) et retient le refus pour la suite ; un autre échec est une panne. Commentaire de `palette-model.ts` corrigé, et `title ~` ne couvre que les trackers dont le champ s'appelle `title` (noté dans D-33). Tests : requête sans titre, relance après 422 (deux requêtes), refus retenu, 500 non relancé ;
+  - **2, critère sur le vrai serveur** : port 3000 libre, `pnpm test:v2` (API, Keycloak, PostgreSQL de développement) : 33 passés ; test `ARI-BUG-0001` chronométré : **499 ms** (clé entière), 418 ms (`bug-1`, sans zéros), 468 ms (« Crash au démarrage », par le titre), seuil 3 000 ms. Relancé après les dernières retouches : palette et `live.spec` verts ;
+  - **3, axe** : `CommandPalette.test.tsx`, états `busy` (sans et avec lignes), `notice`, `marking` et les trois ensemble ;
+  - **4, exception acceptée** : D-31 et D-32 portent la phrase d'exception (la règle vaut pour le rail, les favoris et le fil, pas pour les résultats de la palette) ; D-33 aligné. Légende du pied : « Ctrl ↵ ouvrir dans le tiroir » n'est plus annoncée (`drawerShortcut={false}`, test) ; « Créer un ticket dans … » n'est plus offerte (`canCreate`, `CREATE_AVAILABLE` de `ShellSearch.tsx` à passer à vrai en L30, tests) ;
+  - **besoins-api.md** : B-09 (type et nom du tracker dans `Hit`) et B-10 (`exportControl` dans `Hit`) ;
+  - un ticket sans `project` est écarté (aucune ligne, aucun appel `/v1/projects//…`), testé ;
+  - **routes.ts** : phrase sur `cle` (`useParams().cle`) ;
+  - **captures** refaites et relues (`captures/L19/` : saisie avec surlignage, « Recherche en cours… », avis de panne, invite à 390 px ; prises par un test Playwright jetable, non versionné). À 390 px l'invite « Un ticket, une vue, une ac » était coupée net (Chromium n'affiche pas de points de suspension dans un champ qui a le focus) : l'invite est raccourcie, `text-overflow: ellipsis` posé pour les cas sans focus, mesure ajoutée à l'e2e 390 px. Constaté sur la capture de panne : « Aucun résultat » et « La recherche a échoué » s'affichaient ensemble ; sans ligne l'avis remplace maintenant « Aucun résultat », et son texte ne promet plus d'« autres résultats ».
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2` (109), `ui-v2` (1 088), `web-core` (129), `web-v2` (421) ; e2e stub complet sur le port 3100 : 48 passés ; e2e live : voir ci-dessus. `PLAN.md` laissé non coché.
+
 ## L19 : Palette Ctrl K branchée (commits 10b3417, f37b4f3, 75cadbc et le commit suivant)
 - Fait (détail : D-33 de `docs/ui-v2/decisions.md`) :
   - **première tâche** : coupure du fil vers 1280 px (voir l'entrée suivante) ;
@@ -23,7 +35,7 @@ Gabarit d'entrée :
   - captures relues dans `captures/L19/` (encre clair et sombre, 1440 et 390 px, marquage de l'instance) ; `csp.test.ts` de `ui-v2` : délai de 60 s (il dépassait 5 s au hasard sous charge).
 - Puces « Pour L19 » : coupure du fil vers 1280 px, état de chargement de la palette, clé partielle sans zéros : **toutes traitées**.
 - Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `tokens-v2`, `ui-v2` (1 080), `web-core` (129), `web-v2` (413) ; `check-external-urls` propre ; e2e stub complet sur le port 3100 : 48 passés, 16 ignorés (live). Hors lot : `@athena/sdk#test` échoue seul (`vitest` absent de `packages/sdk-ts`, dépendances non installées).
-- **Non fait** : e2e live (port 3000 tenu par un serveur Next.js de `D:\PDF2MD-UI`, projet étranger laissé en place ; l'API et Keycloak de développement tournent) : à relancer, dont `palette.spec.ts` (clé `ARI-BUG-0001` en moins de 3 s) ; la requête ATQL (`key ~`, `title ~`, `AND`) n'a donc été essayée que contre l'API simulée.
+- e2e live : non lancé à l'origine (port 3000 pris), lancé à la correction (voir « L19, correction »).
 - Écarts au plan, à valider : lignes menant à des écrans non livrés (squelette), recherche sur tous les projets (puce « Tous les projets »), `Ctrl Entrée` = page en attendant le tiroir (L20), pas de touche affichée sur « Créer » (L20), lecture de « marquage appliqué aux aperçus », aucune planche pour l'état « Recherche en cours » ni l'avis de panne (dérivés de l'état vide).
 - Reporté : pas de sélecteur de vue propre à chaque tracker dans la palette (les vues d'un tracker arrivent en L29) ; `Ctrl Entrée` vers le tiroir (L20) ; essai d'un lecteur d'écran (annonce « Recherche en cours »).
 - `PLAN.md` laissé non coché.

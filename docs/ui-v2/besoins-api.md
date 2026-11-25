@@ -71,3 +71,17 @@ Gabarit :
 - Contournement dans la v2 : l'état `open` est posé dès l'ouverture, les écrans se rafraîchissent à l'arrivée du `resync`. Le délai est jugé acceptable (D-16) : pendant ces 25 à 28 s, la liste peut ne pas refléter ce qui s'est passé pendant la coupure.
 - Lot qui le découvre : L09 (mesure, remarque de la revue L07).
 - Statut : à traiter
+
+## B-09 : type de tracker dans la réponse de la recherche (lot L19)
+- Écran concerné : Palette de commandes (lettre de type et sa teinte, planche Palette : R, T, A), Recherche globale, Mon travail.
+- Besoin : `GET /v1/search` renvoie `tracker` (la clé du tracker, `SRS`) mais ni le nom du tracker ni son type (`typeKey`, `category`). La planche montre une puce de type par ticket (R pour exigence, T pour cas de test, A pour anomalie) et sa teinte, choisies par le tracker. Il faudrait, dans chaque `Hit`, au minimum `trackerName` et `trackerType` (clé de type), de préférence aussi `trackerColor`.
+- Contournement dans la v2 : la lettre est la première lettre de la clé du tracker, sans teinte (gris) ; le nom du type est celui du tracker quand le projet de l'adresse le connaît, sinon sa clé.
+- Lot qui le découvre : L19.
+- Statut : à traiter
+
+## B-10 : marquage propre d'un ticket (lot L19)
+- Écran concerné : Palette de commandes (aperçus de tickets), Fiche ticket, listes et exports.
+- Besoin : un ticket peut avoir son propre contrôle d'export (`exportControl` : `ITAR`, `EAR`, `dual_use`, présent sur `Artifact`) ; `Hit` (réponse de la recherche) ne le porte pas. Pour que l'aperçu d'un ticket dans la palette porte le marquage du ticket et non seulement celui de l'instance, `Hit` devrait renvoyer `exportControl`.
+- Contournement dans la v2 : la palette rappelle le niveau de protection de l'instance (`session.protectionLevel`) en tête de la fenêtre ; le marquage propre d'un ticket n'y figure pas.
+- Lot qui le découvre : L19.
+- Statut : à traiter
