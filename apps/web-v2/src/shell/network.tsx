@@ -7,10 +7,11 @@ import { useLocale, useT } from '../i18n';
  * Détection du réseau (états globaux, plan L21). Deux signaux, deux causes :
  *
  *  - `offline` : le navigateur dit qu'il n'a pas de réseau (`navigator.onLine`, événements `offline` et `online`). Immédiat ;
- *  - `lost` : le navigateur croit être en ligne, mais le flux en direct (`GET /v1/me/events`), qui s'était ouvert, est coupé depuis
- *    plus de `LOST_AFTER_MS` et se reconnecte (le serveur ne répond plus, ou une coupure que le navigateur ne voit pas). Un flux qui ne
- *    s'est jamais ouvert (refus, quota de flux ouverts) n'en est pas un signe : il ne dit rien du réseau ; un compte qui ne s'abonne
- *    pas (`finance` seul, B-04) n'a pas ce second signal.
+ *  - `lost` : le navigateur croit être en ligne, mais le flux en direct (`GET /v1/me/events`), que le serveur avait **confirmé**
+ *    (premier message réel, battement compris : `EventStream.confirmed`), est coupé depuis plus de `LOST_AFTER_MS`. L'événement `open`
+ *    ne prouve rien : le serveur envoie les en-têtes puis refuse dans le flux au-delà de 3 flux par personne, un quatrième onglet
+ *    verrait sinon « connexion perdue » alors que le réseau va bien. Un flux jamais confirmé ne dit rien du réseau ; un compte qui ne
+ *    s'abonne pas (`finance` seul, B-04) n'a pas ce second signal.
  *
  * Le retour à `online` n'est pas un bandeau : c'est un toast poli (voir `Shell`).
  */
@@ -23,62 +24,118 @@ export type Connection =
 
 const ONLINE: Connection = { kind: 'online' };
 
-function subscribe(notify: () => void): () => void {
-  window.addEventListener('online', notify);
-  window.addEventListener('offline', notify);
-  return () => {
-    window.removeEventListener('online', notify);
-    window.removeEventListener('offline', notify);
-  };
-}
-
 /** `navigator.onLine` : vrai tant que le navigateur ne dit pas le contraire (sans navigateur, ou sans la propriété : en ligne). */
 const browserOnline = (): boolean => typeof navigator === 'undefined' || navigator.onLine !== false;
 
-export function useConnection(source: EventStream = sharedEventStream()): Connection {
-  const online = useSyncExternalStore(subscribe, browserOnline, () => true);
-  const stream = useStreamStatus(source);
-  const [lost, setLost] = useState(false);
-  const opened = useRef(false);
-  useEffect(() => {
-    if (stream === 'open') {
-      opened.current = true;
-      setLost(false);
-      return undefined;
-    }
-    if (stream === 'retrying' && opened.current) {
-      const timer = setTimeout(() => setLost(true), LOST_AFTER_MS);
-      return () => clearTimeout(timer);
-    }
-    // Plus de flux (dernier abonné parti) ou première connexion : rien à dire du réseau.
-    setLost(false);
-    return undefined;
-  }, [stream]);
-
-  const kind: Connection['kind'] = !online ? 'offline' : lost ? 'lost' : 'online';
-  // L'heure de la coupure : posée dans le rendu où l'on passe de « en ligne » à autre chose (le bandeau naît avec son heure, sans
-  // second rendu qui ferait relire le texte), remise à zéro au retour. Une page chargée hors ligne n'a pas d'heure.
-  const seenOnline = useRef(kind === 'online');
-  const startedAt = useRef<Date | null>(null);
-  if (kind === 'online') {
-    seenOnline.current = true;
-    startedAt.current = null;
-  } else if (seenOnline.current && startedAt.current === null) {
-    startedAt.current = new Date();
-  }
-  return kind === 'online' ? ONLINE : { kind, since: startedAt.current };
+interface Net {
+  online: boolean;
+  /** L'heure à laquelle le navigateur a dit « hors ligne » ; `null` en ligne, ou si la page s'est chargée hors ligne. */
+  since: Date | null;
 }
 
-/** Le bandeau : rien tant que le réseau est là. Annoncé poliment à son apparition. */
+/**
+ * Le réseau selon le navigateur, comme un magasin externe (`useSyncExternalStore`) : l'heure de la coupure est prise **dans
+ * l'événement** `offline`, pas dans un rendu, et chaque coupure a la sienne (recalculée à chaque passage à « hors ligne », que l'on
+ * vienne de « en ligne » ou de « perdue »).
+ */
+function createNetStore() {
+  let snapshot: Net = { online: browserOnline(), since: null };
+  const listeners = new Set<() => void>();
+  const update = () => {
+    const online = browserOnline();
+    if (online === snapshot.online) return;
+    snapshot = { online, since: online ? null : new Date() };
+    for (const listener of [...listeners]) listener();
+  };
+  return {
+    subscribe(listener: () => void): () => void {
+      listeners.add(listener);
+      if (listeners.size === 1) {
+        window.addEventListener('online', update);
+        window.addEventListener('offline', update);
+      }
+      update();
+      return () => {
+        listeners.delete(listener);
+        if (listeners.size === 0) {
+          window.removeEventListener('online', update);
+          window.removeEventListener('offline', update);
+        }
+      };
+    },
+    getSnapshot: () => snapshot,
+  };
+}
+
+export function useConnection(source: EventStream = sharedEventStream()): Connection {
+  const [net] = useState(createNetStore);
+  const { online, since: offlineSince } = useSyncExternalStore(
+    net.subscribe,
+    net.getSnapshot,
+    () => ({ online: true, since: null }),
+  );
+  const status = useStreamStatus(source);
+  // Le serveur a-t-il parlé sur le flux courant ? Les observateurs de l'état du flux sont prévenus à chaque changement.
+  const confirmed = useSyncExternalStore(
+    (notify) => source.watch(() => notify()),
+    () => source.confirmed,
+    () => false,
+  );
+  const idle = status === 'idle';
+  /** L'heure à laquelle la connexion est dite perdue ; `null` tant qu'elle ne l'est pas. */
+  const [lostAt, setLostAt] = useState<Date | null>(null);
+  const spoke = useRef(false);
+  useEffect(() => {
+    if (idle) {
+      // Plus d'abonné : plus de flux, rien à dire du réseau.
+      spoke.current = false;
+      setLostAt(null);
+      return undefined;
+    }
+    if (confirmed) {
+      spoke.current = true;
+      setLostAt(null);
+      return undefined;
+    }
+    // Le flux n'est plus confirmé (coupure, reconnexion, refus) : seul un flux que le serveur avait confirmé peut dire « perdue », et
+    // le délai part de la première perte, il n'est pas remis à zéro par les changements d'état de la reconnexion.
+    if (!spoke.current) return undefined;
+    const timer = setTimeout(() => setLostAt(new Date()), LOST_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [confirmed, idle]);
+
+  if (!online) return { kind: 'offline', since: offlineSince };
+  if (lostAt) return { kind: 'lost', since: lostAt };
+  return ONLINE;
+}
+
+/**
+ * Le bandeau. Le conteneur `role="status"` est **toujours dans la page**, vide tant que le réseau est là : une région vive insérée
+ * déjà remplie n'est souvent pas lue, un texte qui arrive dans une région présente l'est. Le bandeau visible est le texte qu'il reçoit.
+ */
 export function ConnectionBanner({ connection }: { connection: Connection }) {
   const t = useT().shell.network;
   const locale = useLocale();
-  if (connection.kind === 'online') return null;
-  if (connection.kind === 'lost') return <OfflineBanner title={t.lost} message={t.lostHint} />;
-  const time = connection.since
-    ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
-        connection.since,
-      )
-    : null;
-  return <OfflineBanner title={time ? t.offlineSince(time) : t.offline} message={t.offlineHint} />;
+  let banner = null;
+  if (connection.kind === 'lost') {
+    banner = <OfflineBanner title={t.lost} message={t.lostHint} announce={false} />;
+  } else if (connection.kind === 'offline') {
+    const time = connection.since
+      ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(
+          connection.since,
+        )
+      : null;
+    banner = (
+      <OfflineBanner
+        title={time ? t.offlineSince(time) : t.offline}
+        message={t.offlineHint}
+        announce={false}
+      />
+    );
+  }
+  return (
+    <div role="status" className="ath-shell__live">
+      {banner}
+    </div>
+  );
 }

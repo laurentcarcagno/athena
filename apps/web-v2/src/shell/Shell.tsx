@@ -55,6 +55,8 @@ export interface ShellFrameProps {
   bar?: ReactNode;
   /** Ouvre la palette : « Chercher » de la barre basse des petits écrans. Sans lui, pas de barre basse (le bouton de menu reste en haut). */
   onSearch?: () => void;
+  /** La palette est ouverte : « Chercher » le dit (`aria-expanded`). */
+  searchOpen?: boolean;
   /** Le bandeau « hors ligne » (`ConnectionBanner`), sous la barre haute ; vide, il n'occupe aucune place. */
   banner?: ReactNode;
   drawer?: ReactNode;
@@ -75,6 +77,7 @@ export function ShellFrame({
   onCollapsedChange,
   bar,
   onSearch,
+  searchOpen = false,
   banner,
   drawer,
   drawerLabel,
@@ -121,7 +124,7 @@ export function ShellFrame({
         ? {
             bottomBar: {
               label: t.shell.mobile.nav,
-              items: bottomItems(built.sections, t.shell.mobile, onSearch),
+              items: bottomItems(built.sections, t.shell.mobile, onSearch, searchOpen),
             },
             // La rangée n'existe que si le sélecteur a de quoi montrer : une rangée vide garderait sa bordure.
             ...(rail.project && projectSections(built.sections).length > 0
@@ -291,6 +294,7 @@ export function Shell() {
             collapsed={collapsed}
             onCollapsedChange={setCollapsed}
             onSearch={() => setPaletteOpen(true)}
+            searchOpen={paletteOpen}
             banner={<ConnectionBanner connection={connection} />}
             bar={
               <ShellBar

@@ -338,6 +338,7 @@ export default function ShellGallery() {
       collapsed={collapsed}
       onCollapsedChange={setCollapsed}
       onSearch={() => setPaletteOpen(true)}
+      searchOpen={paletteOpen}
       banner={
         params.get('reseau') ? (
           <ConnectionBanner

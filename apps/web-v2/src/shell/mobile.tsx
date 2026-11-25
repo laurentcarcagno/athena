@@ -27,6 +27,7 @@ export function bottomItems(
   sections: readonly RailSectionSpec[],
   labels: { search: string },
   onSearch: () => void,
+  searchOpen: boolean,
 ): BottomBarItem[] {
   const global = linksOf(sections, 'global');
   const items: BottomBarItem[] = [];
@@ -46,6 +47,7 @@ export function bottomItems(
     label: labels.search,
     icon: 'search',
     hasPopup: 'dialog',
+    isExpanded: searchOpen,
     onPress: onSearch,
   });
   return items;

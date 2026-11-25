@@ -98,6 +98,21 @@ describe('barre basse', () => {
     expect(await screen.findByRole('dialog', { name: fr.shell.bar.palette.label })).toBeTruthy();
   });
 
+  it('« Chercher » dit que la palette est ouverte (aria-expanded), puis qu’elle est fermée', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    const nav = await mobileBar();
+    const search = within(nav).getByRole('button', { name: fr.shell.mobile.search });
+    expect(search.getAttribute('aria-expanded')).toBe('false');
+    await user.click(search);
+    await screen.findByRole('dialog', { name: fr.shell.bar.palette.label });
+    expect(search.getAttribute('aria-expanded')).toBe('true');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(search.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('« Menu » ouvre le rail en superposition, et le bouton de menu de la barre haute y mène aussi', async () => {
     stubApi();
     const user = userEvent.setup();

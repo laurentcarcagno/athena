@@ -61,11 +61,30 @@ interface Case {
   source: string;
 }
 
-/** Toutes les adresses que le document donne à ouvrir, une fois chacune. */
-function addresses(): Case[] {
+/**
+ * Les cellules « adresse » qui n'en sont pas une, et le disent : la liste est explicite, rien d'autre n'est écarté. Toute autre ligne
+ * qui ne donne pas d'adresse, ou dont l'écran ne se résout pas, est consignée dans `skipped` et fait échouer le test.
+ */
+const NOT_AN_ADDRESS: readonly ((cell: string) => boolean)[] = [
+  (cell) => cell === '—', // une entrée du rail sans écran (Favoris, Récents, Plugins)
+  (cell) => cell === 'toute autre adresse', // « Page introuvable » : essayée à part
+  (cell) => cell.startsWith('composant de '), // une barre qui vit dans d'autres écrans
+];
+
+/** Toutes les adresses que le document donne à ouvrir, une fois chacune, et les lignes qu'on n'a pas su ouvrir. */
+function addresses(): { cases: Case[]; skipped: string[] } {
   const found = new Map<string, Case>();
+  const skipped: string[] = [];
   const add = (written: string, screen: string | undefined, source: string) => {
-    if (!written.startsWith('/') || screen === undefined) return;
+    if (NOT_AN_ADDRESS.some((test) => test(written))) return;
+    if (!written.startsWith('/')) {
+      skipped.push(`${source} : « ${written} » n'est pas une adresse`);
+      return;
+    }
+    if (screen === undefined) {
+      skipped.push(`${source} : « ${written} » n'a pas d'écran qui se résout`);
+      return;
+    }
     const address = sample(written);
     if (!found.has(address)) found.set(address, { written, address, screen, source });
   };
@@ -106,17 +125,16 @@ function addresses(): Case[] {
       }
   }
   for (const table of tablesWith(tables, ['Entrée', 'Adresse', 'Module', 'Rôles']))
-    for (const row of table.rows)
-      if (row[1] !== '—') {
-        const route = served(sample(unquote(row[1]!)));
-        add(unquote(row[1]!), route ? SCREEN_NAMES[route.screen] : undefined, 'Rail global');
-      }
+    for (const row of table.rows) {
+      const route = served(sample(unquote(row[1]!)));
+      add(unquote(row[1]!), route ? SCREEN_NAMES[route.screen] : undefined, 'Rail global');
+    }
   for (const table of tablesWith(tables, ['Entrée', 'Adresse', 'Module']))
     for (const row of table.rows) {
       const route = served(sample(unquote(row[1]!)));
       add(unquote(row[1]!), route ? SCREEN_NAMES[route.screen] : undefined, 'Rail du projet');
     }
-  return [...found.values()];
+  return { cases: [...found.values()], skipped };
 }
 
 const redirects = (): { from: string; to: string }[] =>
@@ -146,6 +164,9 @@ async function go(address: string) {
   });
 }
 
+/** L'adresse courante sans le préfixe de l'application (`/v2`), la racine s'écrit `/`. */
+const here = () => `${window.location.pathname.replace(/^\/v2\/?/, '/')}${window.location.search}`;
+
 const heading = () => screen.queryByRole('heading', { level: 1 })?.textContent;
 
 beforeAll(() => {
@@ -170,7 +191,11 @@ afterEach(() => {
 });
 
 describe('urls.md : chaque adresse répond', () => {
-  const cases = addresses();
+  const { cases, skipped } = addresses();
+
+  it('aucune ligne du document n’est écartée en silence : chacune est ouverte, ou dite hors liste explicite', () => {
+    expect(skipped).toEqual([]);
+  });
 
   it('le document donne bien beaucoup d’adresses à ouvrir (routes, sections, rail)', () => {
     expect(cases.length).toBeGreaterThan(90);
@@ -192,6 +217,9 @@ describe('urls.md : chaque adresse répond', () => {
           `${c.address} (${c.source}) : « ${c.screen} » attendu, « ${heading()} » trouvé`,
         );
       }
+      // Une route servie ne déplace pas l'adresse : pas de redirection cachée, pas de requête perdue.
+      if (here() !== c.address)
+        failures.push(`${c.address} (${c.source}) : l'adresse est devenue ${here()}`);
     }
     expect(failures).toEqual([]);
   }, 120_000);

@@ -30,6 +30,15 @@ class FakeSource implements EventSourceLike {
     this.emit('open');
     this.emit('heartbeat', '{}');
   }
+  /** Ouverture seule : le serveur a envoyé ses en-têtes, il n'a encore rien dit. */
+  opens(): void {
+    this.readyState = 1;
+    this.emit('open');
+  }
+  /** Le serveur refuse dans le flux (quota de 3 flux, après les en-têtes) : un `error` qui porte des données. */
+  refuses(): void {
+    this.emit('error', JSON.stringify({ message: 'Trop de flux ouverts pour ce compte.' }));
+  }
   /** Coupure réseau : le navigateur rouvre seul. */
   drops(): void {
     this.readyState = 0;
@@ -69,13 +78,15 @@ afterEach(() => {
 
 describe('useConnection', () => {
   it('en ligne par défaut', () => {
-    const { result } = renderHook(() => useConnection(stream()));
+    const fixed = stream();
+    const { result } = renderHook(() => useConnection(fixed));
     expect(result.current).toEqual({ kind: 'online' });
   });
 
   it('hors ligne dès que le navigateur le dit, avec l’heure de la coupure ; en ligne au retour', () => {
     vi.setSystemTime(new Date('2026-11-25T09:12:00'));
-    const { result } = renderHook(() => useConnection(stream()));
+    const fixed = stream();
+    const { result } = renderHook(() => useConnection(fixed));
     setOnline(false);
     expect(result.current).toEqual({ kind: 'offline', since: new Date('2026-11-25T09:12:00') });
     vi.setSystemTime(new Date('2026-11-25T09:20:00'));
@@ -88,7 +99,8 @@ describe('useConnection', () => {
 
   it('une page chargée hors ligne n’a pas d’heure de coupure', () => {
     onLine = false;
-    const { result } = renderHook(() => useConnection(stream()));
+    const fixed = stream();
+    const { result } = renderHook(() => useConnection(fixed));
     expect(result.current).toEqual({ kind: 'offline', since: null });
   });
 
@@ -126,6 +138,62 @@ describe('useConnection', () => {
     expect(result.current).toEqual({ kind: 'online' });
   });
 
+  it('quatrième onglet : `open` puis un refus avec données, répétés bien au-delà de 15 s, ne disent jamais « perdue »', () => {
+    const source = stream();
+    const { result } = renderHook(() => useConnection(source));
+    act(() => {
+      subscribed(source);
+    });
+    for (let i = 0; i < 8; i++) {
+      act(() => last().opens());
+      act(() => last().refuses());
+      act(() => {
+        vi.advanceTimersByTime(LOST_AFTER_MS);
+      });
+      expect(result.current, `essai ${i}`).toEqual({ kind: 'online' });
+    }
+    expect(FakeSource.all.length).toBeGreaterThan(4);
+    expect(source.confirmed).toBe(false);
+  });
+
+  it('une reconnexion qui s’ouvre sans se confirmer ne remet pas le délai à zéro : la coupure est dite au bout de 15 s', () => {
+    const source = stream();
+    const { result } = renderHook(() => useConnection(source));
+    act(() => {
+      subscribed(source);
+    });
+    act(() => last().confirms());
+    act(() => last().drops());
+    act(() => {
+      vi.advanceTimersByTime(5_000);
+    });
+    // Le navigateur rouvre, le serveur n'envoie rien : l'état du flux change, pas la perte.
+    act(() => last().opens());
+    act(() => last().drops());
+    act(() => {
+      vi.advanceTimersByTime(LOST_AFTER_MS - 5_000);
+    });
+    expect(result.current.kind).toBe('lost');
+  });
+
+  it('de « perdue » à « hors ligne », l’heure est celle du passage à hors ligne', () => {
+    vi.setSystemTime(new Date('2026-11-25T09:00:00'));
+    const source = stream();
+    const { result } = renderHook(() => useConnection(source));
+    act(() => {
+      subscribed(source);
+    });
+    act(() => last().confirms());
+    act(() => last().drops());
+    act(() => {
+      vi.advanceTimersByTime(LOST_AFTER_MS);
+    });
+    expect(result.current).toEqual({ kind: 'lost', since: new Date('2026-11-25T09:00:15') });
+    vi.setSystemTime(new Date('2026-11-25T09:05:00'));
+    setOnline(false);
+    expect(result.current).toEqual({ kind: 'offline', since: new Date('2026-11-25T09:05:00') });
+  });
+
   it('la coupure du navigateur l’emporte sur celle du flux', () => {
     const source = stream();
     const { result } = renderHook(() => useConnection(source));
@@ -150,9 +218,26 @@ describe('ConnectionBanner', () => {
       </LocaleProvider>,
     );
 
-  it('rien tant que le réseau est là', () => {
-    const { container } = show({ kind: 'online' });
-    expect(container.innerHTML).toBe('');
+  it('tant que le réseau est là, la région `status` est dans la page, vide', () => {
+    show({ kind: 'online' });
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('le texte arrive dans la région qui était déjà là : la même région, pas une région insérée remplie', () => {
+    const view = (connection: Connection) => (
+      <LocaleProvider locale="fr">
+        <ConnectionBanner connection={connection} />
+      </LocaleProvider>
+    );
+    const { rerender } = render(view({ kind: 'online' }));
+    const region = screen.getByRole('status');
+    rerender(view({ kind: 'offline', since: null }));
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toMatch(/^Vous êtes hors ligne\./);
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    rerender(view({ kind: 'online' }));
+    expect(screen.getByRole('status')).toBe(region);
+    expect(region.textContent).toBe('');
   });
 
   it('hors ligne : l’heure de la coupure, ce que les données sont, quand elles se mettent à jour', () => {
