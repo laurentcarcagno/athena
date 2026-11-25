@@ -180,7 +180,7 @@ export const en: Dictionary = {
       palette: {
         label: 'Command palette',
         inputLabel: 'Search or run a command',
-        placeholder: 'A ticket, a view, an action',
+        placeholder: 'Ticket, view or action',
         listLabel: 'Results',
         commandsMode: 'Actions only',
         empty: (query: string) =>
@@ -220,7 +220,7 @@ export const en: Dictionary = {
         createAnywhere: 'Create a ticket',
         transition: (key: string, status: string) => `Move ${key} to “${status}”`,
         moved: (key: string, status: string) => `${key} moved to “${status}”.`,
-        searchFailed: 'The ticket search failed. The other results are still shown.',
+        searchFailed: 'The ticket search failed. Try again in a moment.',
         keys: { ctrl: 'Ctrl', escape: 'Esc' },
       },
     },

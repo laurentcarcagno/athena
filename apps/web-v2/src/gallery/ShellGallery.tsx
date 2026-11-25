@@ -244,6 +244,7 @@ export default function ShellGallery() {
         projects: PROJECTS,
         tickets: SAMPLE_TICKETS,
         transitions: [{ name: 'Valider', toStatus: 'Validée' }],
+        canCreate: false,
       }),
     [t, role, screen],
   );

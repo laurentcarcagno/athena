@@ -42,6 +42,7 @@ const input = (extra: Partial<PaletteInput> = {}): PaletteInput => ({
   projects: [{ key: 'SAT1', name: 'Logiciel de vol' }],
   tickets: HITS,
   transitions: [{ name: 'Valider', toStatus: 'Validée' }],
+  canCreate: true,
   ...extra,
 });
 
@@ -58,6 +59,13 @@ describe('requête de recherche de tickets', () => {
   it('une clé sans ses zéros cherche aussi la clé complète à quatre chiffres', () => {
     expect(ticketQuery('REQ-42')).toBe('(key ~ "REQ-42" OR title ~ "REQ-42" OR key ~ "REQ-0042")');
     expect(ticketQuery('SAT1-REQ-0042')).toBe('(key ~ "SAT1-REQ-0042" OR title ~ "SAT1-REQ-0042")');
+  });
+
+  it('sans le titre (relance après un refus), chaque mot n’est cherché que dans la clé', () => {
+    expect(ticketQuery('watchdog REQ-42', false)).toBe(
+      '(key ~ "watchdog") AND (key ~ "REQ-42" OR key ~ "REQ-0042")',
+    );
+    expect(ticketQuery('a', false)).toBeNull();
   });
 
   it('une saisie trop courte, vide ou réduite au mode > ne cherche rien', () => {
@@ -144,6 +152,22 @@ describe('groupes de la palette', () => {
     ]);
     // les actions sont des commandes : seules elles restent après un `>`
     expect(writer.find((g) => g.id === 'actions')!.items.every((i) => i.kind === 'run')).toBe(true);
+  });
+
+  it('« Créer un ticket dans … » n’existe pas tant que la création n’est pas branchée (L30)', () => {
+    const groups = buildGroups(input({ canCreate: false, tickets: [HITS[1]!] }));
+    expect(ids(groups, 'actions')).toEqual(['transition:SAT1:SAT1-REQ-0042:Valider']);
+    expect(buildGroups(input({ canCreate: false, tickets: [] })).map((g) => g.id)).not.toContain(
+      'actions',
+    );
+  });
+
+  it('un ticket sans projet n’a pas de ligne : il n’a pas d’adresse', () => {
+    const groups = buildGroups(
+      input({ tickets: [{ key: 'X-1', tracker: 'SRS', statusName: 'Ouvert' }, HITS[1]!] }),
+    );
+    expect(ids(groups, 'tickets')).toEqual(['ticket:SAT1:SAT1-REQ-0042']);
+    expect(ids(groups, 'actions')).toContain('transition:SAT1:SAT1-REQ-0042:Valider');
   });
 
   it('sans ticket trouvé, aucune transition ; hors d’un projet, « Créer un ticket » sans projet et aucune vue', () => {

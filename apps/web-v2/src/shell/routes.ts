@@ -84,7 +84,9 @@ export type ProjectModule =
   | 'members';
 
 export interface RouteSpec {
-  /** Adresse React Router, sans préfixe (`/p/:p/backlog`). Les paramètres du contrat : `:p`, `:clé`, `:tracker`, `:vue`, `:r`, `:s`, `:board`, `:doc`, `:id`. */
+  /** Adresse React Router, sans préfixe (`/p/:p/backlog`). Les paramètres du contrat : `:p`, `:clé`, `:tracker`, `:vue`, `:r`, `:s`, `:board`, `:doc`, `:id`.
+   * Un écran qui lit le paramètre `:clé` le lit sous le nom `cle` (`useParams().cle`) : React Router n'accepte que des caractères ASCII dans
+   * un nom de paramètre, `screens.tsx` écrit `:cle` pour le routeur (`routerPath`). */
   path: string;
   screen: ScreenId;
   /** Les rôles qui ouvrent la route ; les autres voient « Adresse refusée » avec qui peut agir. */

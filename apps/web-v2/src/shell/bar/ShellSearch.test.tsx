@@ -57,7 +57,7 @@ const PROJECT: ProjectData = {
 };
 
 interface World {
-  search?: () => Response;
+  search?: (query: string) => Response;
   transitionResult?: () => Response;
 }
 
@@ -71,7 +71,9 @@ function stubApi(world: World = {}) {
       const body = typeof init?.body === 'string' ? (JSON.parse(init.body) as unknown) : undefined;
       calls.push({ method, url, ...(body === undefined ? {} : { body }) });
       if (url.startsWith('/v1/search?'))
-        return world.search ? world.search() : json(200, { total: 1, hits: [HIT] });
+        return world.search
+          ? world.search(decodeURIComponent(url))
+          : json(200, { total: 1, hits: [HIT] });
       if (url === '/v1/projects') return json(200, [{ key: 'SAT1', name: 'Logiciel de vol' }]);
       if (url.endsWith('/artifacts/SAT1-REQ-0042') && method === 'GET')
         return json(200, {
@@ -248,13 +250,75 @@ describe('palette de la coque : actions et droits', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeNull());
   });
 
-  it('« Créer un ticket » ne mène nulle part : la création arrive plus tard', async () => {
+  it('« Créer un ticket dans … » n’est pas offerte tant que la création n’existe pas (L30)', async () => {
     stubApi();
-    const navigate = renderSearch();
-    await userEvent
-      .setup()
-      .click(await screen.findByRole('option', { name: /Créer un ticket dans SAT1/ }));
-    expect(navigate).not.toHaveBeenCalled();
+    renderSearch();
+    await screen.findByRole('option', { name: /Logiciel de vol/ });
+    expect(screen.queryByRole('option', { name: /Créer un ticket/ })).toBeNull();
+    expect(screen.queryByText(text.groups.actions)).toBeNull();
+  });
+
+  it('la légende n’annonce pas le tiroir : Ctrl Entrée ouvre la page tant que le tiroir n’existe pas (L20)', async () => {
+    stubApi();
+    renderSearch();
+    await screen.findByRole('combobox');
+    expect(screen.queryByText(text.footer.drawer)).toBeNull();
+    expect(screen.getByText(text.footer.open)).toBeTruthy();
+  });
+});
+
+describe('palette de la coque : titre en lecture restreinte', () => {
+  const refuse = (query: string) =>
+    query.includes('title ~')
+      ? json(422, { error: 'Champ non accessible : title' })
+      : json(200, { total: 1, hits: [HIT] });
+
+  it('le serveur refuse la requête qui nomme le titre : la palette relance sur la clé seule et trouve le ticket', async () => {
+    const calls = stubApi({ search: refuse });
+    renderSearch();
+    await userEvent.setup().type(await screen.findByRole('combobox'), 'SAT1-REQ-0042');
+    expect(await screen.findByRole('option', { name: /SAT1-\s*REQ-0042/ })).toBeTruthy();
+    expect(screen.queryByText(text.searchFailed)).toBeNull();
+    const asked = searches(calls);
+    expect(asked).toHaveLength(2);
+    expect(asked[0]).toContain('title ~');
+    expect(asked[1]).toBe('/v1/search?q=(key ~ "SAT1-REQ-0042")&limit=12');
+  });
+
+  it('le refus est retenu : la saisie suivante ne nomme plus le titre', async () => {
+    const calls = stubApi({ search: refuse });
+    renderSearch();
+    const user = userEvent.setup();
+    const field = await screen.findByRole('combobox');
+    await user.type(field, 'SAT1-REQ-0042');
+    await screen.findByRole('option', { name: /SAT1-\s*REQ-0042/ });
+    const before = searches(calls).length;
+    await user.type(field, '{Backspace}{Backspace}');
+    await waitFor(() => expect(searches(calls).length).toBeGreaterThan(before));
+    expect(
+      searches(calls)
+        .slice(before)
+        .every((q) => !q.includes('title ~')),
+    ).toBe(true);
+  });
+
+  it('un autre refus (500) n’est pas relancé : c’est une panne, dite sous la liste', async () => {
+    const calls = stubApi({ search: () => json(500, { error: 'panne' }) });
+    renderSearch();
+    await userEvent.setup().type(await screen.findByRole('combobox'), 'logiciel');
+    expect(await screen.findByText(text.searchFailed)).toBeTruthy();
+    expect(searches(calls)).toHaveLength(1);
+  });
+
+  it('un ticket sans projet n’a ni ligne ni appel vers /v1/projects//', async () => {
+    const calls = stubApi({
+      search: () => json(200, { total: 1, hits: [{ ...HIT, project: undefined }] }),
+    });
+    renderSearch();
+    await userEvent.setup().type(await screen.findByRole('combobox'), 'watchdog');
+    await waitFor(() => expect(screen.queryByText(text.searching)).toBeNull());
+    expect(screen.queryByRole('option', { name: /SAT1-\s*REQ-0042/ })).toBeNull();
+    expect(calls.some((c) => c.url.includes('/projects//'))).toBe(false);
   });
 });
 

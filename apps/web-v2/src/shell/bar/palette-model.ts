@@ -39,12 +39,17 @@ export const MIN_QUERY_LENGTH = 2;
 /**
  * La requête ATQL de la recherche de tickets : chaque mot est dans la clé ou dans le titre. Un mot qui finit par un numéro court
  * (`REQ-42`) cherche aussi la clé complète, dont le numéro a quatre chiffres (`REQ-0042`) : on ne tape pas les zéros.
+ *
+ * `titles: false` ne cherche que dans la clé. Le serveur refuse toute la requête (422, « Champ non accessible : title ») dès qu'un titre
+ * est en lecture restreinte pour le rôle, dans un projet quelconque : la liste des champs interdits réunit ceux de tous les projets
+ * (`search.service.ts`). `title ~` ne couvre d'ailleurs que les trackers dont le champ s'appelle `title` : la recherche par texte est
+ * faite pour le titre courant, la clé reste le chemin sûr. Voir `palette-data.ts` pour la relance.
  */
-export function ticketQuery(raw: string): string | null {
+export function ticketQuery(raw: string, titles = true): string | null {
   const words = wordsOfText(raw);
   if (words.join(' ').length < MIN_QUERY_LENGTH) return null;
   const clauses = words.map((word) => {
-    const alternatives = [`key ~ "${word}"`, `title ~ "${word}"`];
+    const alternatives = titles ? [`key ~ "${word}"`, `title ~ "${word}"`] : [`key ~ "${word}"`];
     const numbered = /^(.*-)(\d{1,3})$/.exec(word);
     if (numbered) alternatives.push(`key ~ "${numbered[1]}${numbered[2]!.padStart(4, '0')}"`);
     return `(${alternatives.join(' OR ')})`;
@@ -117,6 +122,11 @@ export interface PaletteInput {
   tickets: readonly TicketHit[];
   /** Les transitions que la personne peut faire sur le premier ticket. */
   transitions: readonly TransitionChoice[];
+  /**
+   * La création est branchée (L30) : « Créer un ticket dans … » est offerte. Tant qu'elle ne l'est pas, la ligne n'existe pas : une
+   * action qui répond « ça arrive » n'a pas sa place dans une liste de résultats.
+   */
+  canCreate: boolean;
 }
 
 /** Identifiant d'une ligne : le texte après le premier `:` redonne l'objet (`ticket:SAT1-REQ-0042`). */
@@ -141,7 +151,9 @@ function ticketItem(hit: TicketHit, project: ProjectData | null): CommandItem {
 
 /** Les groupes de la palette, dans l'ordre de la planche : tickets, actions, puis vues ; les projets et trackers ferment la liste. */
 export function buildGroups(input: PaletteInput): CommandGroup[] {
-  const { texts, roles, project, projects, tickets, transitions } = input;
+  const { texts, roles, project, projects, tickets: found, transitions, canCreate } = input;
+  // Un ticket sans projet n'a pas d'adresse (`/p//a/…`) : il n'a pas de ligne.
+  const tickets = found.filter((hit) => typeof hit.project === 'string' && hit.project !== '');
   const groups: CommandGroup[] = [];
   const writes = hasAny(roles, WRITE_ROLES);
 
@@ -154,12 +166,13 @@ export function buildGroups(input: PaletteInput): CommandGroup[] {
 
   const actions: CommandItem[] = [];
   if (writes) {
-    actions.push({
-      id: itemId('create', project?.project ?? ''),
-      label: project ? texts.create(project.project) : texts.createAnywhere,
-      kind: 'run',
-      icon: 'plus',
-    });
+    if (canCreate)
+      actions.push({
+        id: itemId('create', project?.project ?? ''),
+        label: project ? texts.create(project.project) : texts.createAnywhere,
+        kind: 'run',
+        icon: 'plus',
+      });
     const first = tickets[0];
     if (first)
       for (const choice of transitions)

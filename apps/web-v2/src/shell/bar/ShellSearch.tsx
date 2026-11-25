@@ -15,6 +15,12 @@ import { ShellPalette } from './ShellPalette';
  * ticket à son état suivant. Les écrans pas encore livrés ne sont pas filtrés ici : la recherche mène à l'adresse du contrat, dont le
  * squelette dit ce qui se passe et renvoie vers l'écran de l'interface actuelle (voir D-33).
  */
+/**
+ * La création contextuelle est branchée en L30. D'ici là la palette n'offre pas « Créer un ticket dans … » : une ligne qui répond « ça
+ * arrive » n'est pas un résultat. À passer à vrai avec L30, en appelant alors la création.
+ */
+const CREATE_AVAILABLE = false;
+
 export interface ShellSearchProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
@@ -54,17 +60,21 @@ export function ShellSearch({
   const transitions = useTransitions(top, rawRoles, isOpen && writes && !search.busy);
   const texts: PaletteTexts = t.palette;
   const groups = useMemo(
-    () => buildGroups({ texts, roles, project, projects, tickets, transitions }),
+    () =>
+      buildGroups({
+        texts,
+        roles,
+        project,
+        projects,
+        tickets,
+        transitions,
+        canCreate: CREATE_AVAILABLE,
+      }),
     [texts, roles, project, projects, tickets, transitions],
   );
 
   const onSelect = (item: CommandItem) => {
     const kind = item.id.split(':')[0];
-    if (kind === 'create') {
-      // La création contextuelle est branchée avec L30 : « Créer » de la barre annonce la même chose.
-      notify({ message: t.create.unavailable });
-      return;
-    }
     if (kind === 'transition' && top) {
       const name = transitions.find(
         (choice) => item.id === `transition:${top.project ?? ''}:${top.key}:${choice.name}`,

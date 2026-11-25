@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, type Artifact, type SearchResult, type TrackerDefinition } from '@athena/web-core';
+import {
+  ApiError,
+  api,
+  type Artifact,
+  type SearchResult,
+  type TrackerDefinition,
+} from '@athena/web-core';
 import { readProjects } from '../data';
 import { ticketQuery, type TicketHit, type TransitionChoice } from './palette-model';
 
@@ -23,12 +29,21 @@ export interface TicketSearch {
 
 const NO_HITS: readonly TicketHit[] = [];
 
+/** Un ticket sans projet n'a pas d'adresse ni d'appel possible (`/v1/projects//…`) : il est écarté. */
+const hasProject = (hit: TicketHit): boolean =>
+  typeof hit.project === 'string' && hit.project !== '';
+
 /**
  * Les tickets que la saisie cherche. Une réponse qui arrive après une saisie plus récente est jetée. Une recherche qui échoue dit sa
  * panne (`failed`) sans vider la liste : les autres lignes de la palette restent utilisables.
  */
 export function useTicketSearch(isOpen: boolean, raw: string, enabled: boolean): TicketSearch {
   const query = isOpen && enabled ? ticketQuery(raw) : null;
+  // La saisie du moment, lue par la recherche quand son attente est écoulée (la relance sur la clé seule en a besoin).
+  const typed = useRef(raw);
+  typed.current = raw;
+  // Appris au premier refus : un titre est en lecture restreinte pour ce rôle, toute requête qui le nomme est refusée.
+  const titlesRefused = useRef(false);
   const [answer, setAnswer] = useState<{
     query: string | null;
     hits: readonly TicketHit[];
@@ -45,23 +60,34 @@ export function useTicketSearch(isOpen: boolean, raw: string, enabled: boolean):
       return undefined;
     }
     let live = true;
-    const timer = setTimeout(() => {
+    const ask = (titles: boolean) =>
       api<SearchResult>(
         'GET',
-        `/v1/search?q=${encodeURIComponent(query)}&limit=${SEARCH_LIMIT}`,
-      ).then(
-        (result) => {
-          if (live)
-            setAnswer({
-              query,
-              hits: Array.isArray(result.hits) ? result.hits : NO_HITS,
-              failed: false,
-            });
-        },
-        () => {
-          if (live) setAnswer((current) => ({ query, hits: current.hits, failed: true }));
-        },
+        `/v1/search?q=${encodeURIComponent(ticketQuery(typed.current, titles) ?? query)}&limit=${SEARCH_LIMIT}`,
       );
+    const timer = setTimeout(() => {
+      // Le serveur refuse toute la requête (422) dès qu'un titre est en lecture restreinte : on relance sur la clé seule, et la suite
+      // de la session ne nomme plus le titre. Toute autre panne est une panne.
+      ask(!titlesRefused.current)
+        .catch((error: unknown) => {
+          if (titlesRefused.current || !(error instanceof ApiError) || error.status !== 422)
+            throw error;
+          titlesRefused.current = true;
+          return ask(false);
+        })
+        .then(
+          (result) => {
+            if (live)
+              setAnswer({
+                query,
+                hits: Array.isArray(result.hits) ? result.hits.filter(hasProject) : NO_HITS,
+                failed: false,
+              });
+          },
+          () => {
+            if (live) setAnswer((current) => ({ query, hits: current.hits, failed: true }));
+          },
+        );
     }, SEARCH_DELAY_MS);
     return () => {
       live = false;

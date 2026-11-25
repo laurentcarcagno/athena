@@ -186,7 +186,7 @@ export const fr = {
       palette: {
         label: 'Palette de commandes',
         inputLabel: 'Rechercher ou exécuter une commande',
-        placeholder: 'Un ticket, une vue, une action',
+        placeholder: 'Ticket, vue ou action',
         listLabel: 'Résultats',
         commandsMode: 'Commandes seules',
         empty: (query: string) =>
@@ -226,7 +226,7 @@ export const fr = {
         createAnywhere: 'Créer un ticket',
         transition: (key: string, status: string) => `Passer ${key} à « ${status} »`,
         moved: (key: string, status: string) => `${key} est passé à « ${status} ».`,
-        searchFailed: 'La recherche de tickets a échoué. Les autres résultats restent affichés.',
+        searchFailed: 'La recherche de tickets a échoué. Réessayez dans un instant.',
         keys: { ctrl: 'Ctrl', escape: 'Échap' },
       },
     },

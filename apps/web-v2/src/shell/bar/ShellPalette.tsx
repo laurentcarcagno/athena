@@ -51,6 +51,8 @@ export function ShellPalette({
       onQueryChange={onQueryChange}
       groups={groups}
       scope={text.scope}
+      // `Ctrl Entrée` ouvre la page tant que le tiroir de détail n'existe pas (L20) : la légende ne l'annonce pas.
+      drawerShortcut={false}
       {...(busy ? { busy } : {})}
       {...(notice ? { notice } : {})}
       {...(protection ? { marking: { text: protection, detail: t.shell.markingDetail } } : {})}
