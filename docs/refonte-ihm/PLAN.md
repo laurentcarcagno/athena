@@ -326,7 +326,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Main, MonTravail.
 - **Skills** : IA.
 
-#### L18 [ ] Barre haute
+#### L18 [x] Barre haute
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Livrables** :
   - fil d'Ariane avec sélecteurs ;
