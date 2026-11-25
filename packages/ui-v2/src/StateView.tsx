@@ -210,6 +210,11 @@ export interface OfflineBannerProps {
   message?: string;
   /** Réessaie la connexion, quand l'application sait le faire. */
   retry?: StateAction;
+  /**
+   * `true` (défaut) : le bandeau est lui-même la région `status`. `false` : l'appelant le pose dans une région vive qu'il garde
+   * toujours dans la page (une région insérée déjà remplie n'est souvent pas lue ; un texte qui arrive dans une région présente l'est).
+   */
+  announce?: boolean;
   className?: string;
 }
 
@@ -219,9 +224,15 @@ export interface OfflineBannerProps {
  * hors ligne : ce n'est pas un jugement sur les données. Annoncé poliment (`role="status"`) à son apparition et à sa disparition
  * (le texte change), jamais en alerte.
  */
-export function OfflineBanner({ title, message, retry, className }: OfflineBannerProps) {
+export function OfflineBanner({
+  title,
+  message,
+  retry,
+  announce = true,
+  className,
+}: OfflineBannerProps) {
   return (
-    <div className={cx('ath-banner', className)} role="status">
+    <div className={cx('ath-banner', className)} {...(announce ? { role: 'status' } : {})}>
       <div className="ath-banner__body">
         <Icon name="wifi-off" />
         <p className="ath-banner__text">
