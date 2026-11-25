@@ -14,6 +14,16 @@ Gabarit d'entrée :
 
 ---
 
+## L20 : état intermédiaire (panneau de détail et clavier ; commits `fix(web-v2)`, `feat(web-v2)` qui suivent)
+- Fait :
+  - **reprises de la palette (puces « Pour L20, revue correction L19 »)** : `titlesRefused` ne passe à vrai que pour un 422 qui nomme `title` (`refusesTitles`, message, code ou détails) ; remis à zéro au changement de rôles (`scope` de `useTicketSearch`, l'organisation ne change pas sans rechargement) ; test « 422 puis 422 sur la clé seule = panne » ; avis de panne « Modifiez la saisie pour la relancer » ; un seul filtre des tickets sans projet (`rankHits`) ;
+  - **registre de raccourcis** (`apps/web-v2/src/shell/keys/`) : `model.ts` (14 raccourcis : `N E C L T A M H J K X / G ?`, touches fixes `Ctrl K`, `Entrée`, `Échap`), `settings.ts` (réglage local `athena.v2.shortcuts`), `registry.tsx` (une écoute du clavier, `useShortcut`, `useShortcutLabel`, `G` puis une lettre depuis le rail visible), `CheatSheet.tsx` (aide-mémoire sur `?` et entrée « Raccourcis clavier » du menu du profil) ; point 41 : **interrupteur global et remappage par raccourci** (WCAG 2.1.4), inactifs dans un champ, une liste ou un menu, sous une modale, ou si la frappe est déjà prise (grille) ;
+  - **« Créer »** écoute `N`, écrit la touche courante (rien si éteints), `aria-keyshortcuts` ; icône `keyboard` ;
+  - **tiroir** : `DockedDrawer` (ui-v2, fixé dans l'emplacement de la coque, non modal, poignée de largeur), `shell/drawer/` (`?ticket=` : ouverture, `J`/`K` par l'ordre de la liste déclarée par `useTicketSequence`, `Entrée` page complète, `Échap` ferme, focus rendu), `Ctrl Entrée` de la palette ouvre le tiroir ; info-bulles avec la touche (K, J, Entrée, Échap) ;
+  - tests jsdom (model, registre, aide-mémoire, tiroir, séquence, coque, barre) et styles.
+- Reste : e2e stub `e2e/tests-v2/clavier.spec.ts` (écrit, non lancé), captures relues, D-34 (`docs/ui-v2/decisions.md`), `parcours.md` (note sur le réglage), `urls.md` (`ticket` valable sur toute route), `besoins-api.md` B-11 (réglage des raccourcis dans le compte), contrôles complets, `PLAN.md` non coché.
+- Puces « Pour L20 » : **traitées** : revue correction L19 (cinq points ci-dessus), revue correction L04 (WCAG 2.1.4), touche `N` de « Créer » ; **renvoyées** : le corps du tiroir (champs, onglets) à L23-L28, `J`/`K` du tableau lié au tiroir à L29 (le tiroir lit déjà l'ordre déclaré), `E C L T A M X H /` déclarés et réglables mais sans action avant les lots qui les portent (L23 à L30), réglage dans le Profil (même composant) à L70.
+
 ## L19, correction : revue L19 (7a13083..HEAD ; commits `fix(...)` qui suivent)
 - Fait :
   - **1, titre en lecture restreinte** : le serveur refuse toute la requête (422, « Champ non accessible : title ») dès qu'un titre est interdit dans un projet quelconque. `useTicketSearch` relance sur la clé seule après un 422 (`ticketQuery(raw, false)`) et retient le refus pour la suite ; un autre échec est une panne. Commentaire de `palette-model.ts` corrigé, et `title ~` ne couvre que les trackers dont le champ s'appelle `title` (noté dans D-33). Tests : requête sans titre, relance après 422 (deux requêtes), refus retenu, 500 non relancé ;
