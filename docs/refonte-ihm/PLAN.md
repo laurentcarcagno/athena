@@ -354,7 +354,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - raccourcis affichés dans les info-bulles.
 - **Maquettes** : Tracker.
 
-#### L21 [ ] Mobile, contrat d'URL, états globaux
+#### L21 [x] Mobile, contrat d'URL, états globaux
 - **Reprend** les remarques reportées pour ce lot (voir PROGRESS.md).
 - **Livrables** :
   - barre basse (Mon travail, Projets, Chercher, Menu) et sélecteur de section ;
