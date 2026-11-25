@@ -14,6 +14,16 @@ Gabarit d'entrée :
 
 ---
 
+## L21, correction : revue L21 (5676388..2a2ae5f ; commits `fix(...)` qui suivent)
+- Fait :
+  - **1, faux positif « connexion perdue » (4e onglet)** : `EventStream.confirmed` (web-core) n'est vrai qu'après le premier message du serveur, battement compris, et faux à la coupure, au refus et à la fermeture ; les observateurs de `watch` sont prévenus du changement. `useConnection` ne tient un flux pour parlant que s'il a été confirmé, et le délai de 15 s part de la première perte (les changements d'état de la reconnexion ne le remettent pas à zéro). Tests : web-core (`open` puis refus avec données, répétés, jamais confirmé) ; `network.test.tsx` (huit essais `open` puis refus, espacés de 15 s : toujours en ligne ; reconnexion ouverte sans confirmation : délai non remis à zéro) ;
+  - **2, lecteurs d'écran** : `ConnectionBanner` garde une région `role="status"` toujours dans la page (vide en ligne) ; le bandeau (`OfflineBanner`, nouvelle prop `announce={false}`) n'est plus lui-même la région. Test : la même région reçoit puis perd le texte ;
+  - **3, `urls.test.tsx`** : `addresses()` rend aussi `skipped` ; toute ligne sans adresse ou dont l'écran ne se résout pas y est consignée, un test exige qu'il soit vide ; seules trois cellules sont exclues, par liste explicite (`—`, « toute autre adresse », « composant de … ») ; le test des routes vérifie aussi que l'adresse reste la même (pas de redirection cachée, requête gardée) ;
+  - **e2e** `urls.spec.ts` : sous 820 px, « Menu » ouvre le rail, `Échap` le ferme et rend le focus à « Menu » ; « Chercher » porte `aria-expanded` (aussi testé en jsdom, `Shell` passe `searchOpen`) ;
+  - **`useConnection`** : plus d'écriture de ref pendant le rendu ni d'état ajusté dans le rendu (ce motif empêchait le retour « en ligne » avec `useSyncExternalStore`) : l'état du navigateur est un magasin externe (`createNetStore`) qui prend l'heure **dans l'événement** `offline` ; l'heure de « perdue » est celle de l'expiration du délai ; chaque passage à « hors ligne », de « en ligne » comme de « perdue », a donc son heure (test dédié) ;
+  - `place.test.ts` (web-core) lisait `urls.md` avec `\n` : échec sur un poste qui extrait en CRLF ; fins de ligne normalisées.
+- Contrôles, en série : web-core (lint, typecheck, test 131), ui-v2 (lint, typecheck, test 1 120), web-v2 (lint, typecheck, test 603, build, `check-dist`) verts ; e2e stub (port 3100) vert, 63 passés dont `urls.spec.ts` (7). E2e live non relancé (infrastructure de développement arrêtée). `PLAN.md` laissé non coché.
+
 ## L21 : Mobile, contrat d'URL, états globaux (commits e35ee32, e0bc8fa, 16bacba, f2f7fdc et les commits suivants ; détail : D-35)
 - Fait :
   - **barre basse** (`BottomBar`, ui-v2) : Mon travail, Projets, Chercher, puis « Menu » ajouté par `AppShell` (il ouvre le rail en superposition). Sous `breakpoint.narrow` (820 px) seulement ; le bouton de menu et le champ de la barre haute disparaissent alors (doublon), le fil d'Ariane reprend leur place (retour sur sa rangée avec un chronomètre) ; les toasts se posent au-dessus. Règle 7 : Mon travail et Projets viennent du rail construit, donc absents tant que leurs écrans ne sont pas livrés (la barre réelle n'a aujourd'hui que Chercher et Menu ; la galerie `/v2/_coque` montre les quatre) ;
