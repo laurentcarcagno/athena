@@ -254,7 +254,19 @@ export const fr = {
         profile: 'Profil',
         shortcuts: 'Raccourcis clavier',
         help: 'Aide',
+        legacy: 'Revenir à l’ancienne interface',
         logout: 'Se déconnecter',
+      },
+      legacy: {
+        title: 'Revenir à l’ancienne interface ?',
+        description:
+          'L’ancienne interface redevient celle de toute l’organisation : chaque personne la retrouve à sa prochaine ouverture d’Athena. Aucune donnée n’est modifiée.',
+        hint: 'Un administrateur peut réactiver la nouvelle interface ensuite.',
+        confirm: 'Revenir à l’ancienne interface',
+        stay: 'Rester ici',
+        close: 'Fermer',
+        failed:
+          'Le retour n’a pas été enregistré : la nouvelle interface reste celle de l’organisation. Réessayez.',
       },
       palette: {
         label: 'Palette de commandes',

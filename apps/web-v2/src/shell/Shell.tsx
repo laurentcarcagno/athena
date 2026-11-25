@@ -17,6 +17,7 @@ import { TicketSequenceProvider } from './drawer/sequence';
 import { searchWith, ticketOf } from './drawer/ticket-param';
 import { goTargetsOf } from './keys/go';
 import { bottomItems, projectSections, SectionPicker } from './mobile';
+import { legacyOffer } from './legacy';
 import { ConnectionBanner, useConnection } from './network';
 import { ShortcutsProvider } from './keys/registry';
 import { ShellBar } from './bar/ShellBar';
@@ -204,6 +205,7 @@ export function Shell() {
     }
   }, [connection.kind, t]);
 
+  const legacy = useMemo(() => legacyOffer({ features, roles }), [features, roles]);
   const orgModule = useMemo(() => moduleResolver(features, roles), [features, roles]);
   const unread = notifications.status === 'unavailable' ? 0 : notifications.unread;
   const railInput = useMemo(
@@ -307,6 +309,7 @@ export function Shell() {
                 project={ready as ProjectData | null}
                 notifications={notifications}
                 onOpenPalette={() => setPaletteOpen(true)}
+                legacy={legacy}
               />
             }
             drawer={

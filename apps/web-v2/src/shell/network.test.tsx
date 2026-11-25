@@ -176,6 +176,102 @@ describe('useConnection', () => {
     expect(result.current.kind).toBe('lost');
   });
 
+  it('un onglet dont le flux avait parlé, rouvert puis refusé par le quota de 3 flux, ne dit pas « perdue » : le serveur répond', () => {
+    const source = stream();
+    const { result } = renderHook(() => useConnection(source));
+    act(() => {
+      subscribed(source);
+    });
+    act(() => last().confirms());
+    // une coupure du réseau, puis la réouverture est refusée dans le flux, plusieurs fois, bien au-delà de 15 s
+    act(() => last().drops());
+    act(() => {
+      vi.advanceTimersByTime(2_000);
+    });
+    for (let i = 0; i < 6; i++) {
+      act(() => last().opens());
+      act(() => last().refuses());
+      act(() => {
+        vi.advanceTimersByTime(LOST_AFTER_MS);
+      });
+      expect(result.current, `essai ${i}`).toEqual({ kind: 'online' });
+    }
+    expect(source.refused).toBe(true);
+    // un abandon sans réponse du serveur (502) est une vraie perte, dite 15 s après
+    act(() => last().fails());
+    expect(result.current.kind).toBe('online');
+    act(() => {
+      vi.advanceTimersByTime(LOST_AFTER_MS);
+    });
+    expect(result.current.kind).toBe('lost');
+    // le serveur répond de nouveau, par un refus : la perte est effacée
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    act(() => last().opens());
+    act(() => last().refuses());
+    expect(result.current).toEqual({ kind: 'online' });
+    // il accepte enfin le flux
+    act(() => {
+      vi.advanceTimersByTime(30_000);
+    });
+    act(() => last().confirms());
+    expect(result.current).toEqual({ kind: 'online' });
+    expect(source.refused).toBe(false);
+  });
+
+  it('au retour du réseau après plus de 15 s de coupure : pas de « perdue » qui traîne, le flux se rouvre tout de suite', () => {
+    const source = stream();
+    const { result } = renderHook(() => useConnection(source));
+    act(() => {
+      subscribed(source);
+    });
+    act(() => last().confirms());
+    setOnline(false);
+    act(() => last().drops());
+    // une longue coupure : le navigateur abandonne, l'attente du gestionnaire grandit
+    for (let i = 0; i < 4; i++) {
+      act(() => last().fails());
+      act(() => {
+        vi.advanceTimersByTime(20_000);
+      });
+    }
+    expect(result.current.kind).toBe('offline');
+    const opened = FakeSource.all.length;
+    setOnline(true);
+    // ni « hors ligne » ni « perdue » : le bandeau s'efface, et un flux neuf est ouvert sans attendre
+    expect(result.current).toEqual({ kind: 'online' });
+    expect(FakeSource.all.length).toBe(opened + 1);
+    act(() => last().confirms());
+    act(() => {
+      vi.advanceTimersByTime(10 * LOST_AFTER_MS);
+    });
+    expect(result.current).toEqual({ kind: 'online' });
+  });
+
+  it('au retour du réseau, un flux qui ne revient pas est dit perdu 15 s après le retour, pas avant', () => {
+    const source = stream();
+    const { result } = renderHook(() => useConnection(source));
+    act(() => {
+      subscribed(source);
+    });
+    act(() => last().confirms());
+    setOnline(false);
+    act(() => last().drops());
+    act(() => {
+      vi.advanceTimersByTime(5 * LOST_AFTER_MS);
+    });
+    setOnline(true);
+    act(() => {
+      vi.advanceTimersByTime(LOST_AFTER_MS - 1);
+    });
+    expect(result.current.kind).toBe('online');
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(result.current.kind).toBe('lost');
+  });
+
   it('de « perdue » à « hors ligne », l’heure est celle du passage à hors ligne', () => {
     vi.setSystemTime(new Date('2026-11-25T09:00:00'));
     const source = stream();

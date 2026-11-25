@@ -295,6 +295,21 @@ describe('OfflineBanner', () => {
     expect(screen.queryByRole('heading')).toBeNull();
   });
 
+  it('avec announce={false}, aucune région : l’appelant en tient une autre, toujours présente dans la page', () => {
+    const { container } = render(
+      <div role="status" data-testid="region">
+        <OfflineBanner title="Hors ligne." message="Dernier chargement." announce={false} />
+      </div>,
+    );
+    // une seule région vive, celle de l'appelant ; le bandeau ne pose ni `role` ni `aria-live` lui-même
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByTestId('region').textContent).toBe('Hors ligne. Dernier chargement.');
+    const banner = container.querySelector('.ath-banner')!;
+    expect(banner.hasAttribute('role')).toBe(false);
+    expect(banner.hasAttribute('aria-live')).toBe(false);
+    expect(banner.querySelector('[role], [aria-live]')).toBeNull();
+  });
+
   it('le pictogramme est devant le texte, sur la même ligne, et décoratif', () => {
     const { container } = render(<OfflineBanner title="Hors ligne." />);
     const line = container.querySelector('.ath-banner__body')!;
