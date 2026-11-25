@@ -116,11 +116,38 @@ function haystackOf(item: CommandItem): string {
   );
 }
 
+/**
+ * Le motif d'un mot cherché. Un mot est cherché tel quel, sauf ses nombres : les zéros de tête d'une clé de ticket ne se tapent pas
+ * (`req-42` retrouve `SAT1-REQ-0042`), le motif admet donc des zéros avant chaque suite de chiffres. Un nombre se cherche à partir de
+ * son premier chiffre : `42` retrouve `0042` et `420`, pas `142`.
+ */
+const patterns = new Map<string, RegExp>();
+export function wordPattern(word: string): RegExp {
+  const known = patterns.get(word);
+  if (known) return known;
+  const source = word
+    .split(/(\d+)/)
+    .map((part, index) =>
+      index % 2 === 1
+        ? `(?<!\\d)0*${part.replace(/^0+(?=\d)/, '')}`
+        : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    )
+    .join('');
+  const pattern = new RegExp(source, 'gu');
+  if (patterns.size > 500) patterns.clear();
+  patterns.set(word, pattern);
+  return pattern;
+}
+
 /** La ligne contient-elle tous les mots ? Sans mot, tout passe. */
 export function matches(item: CommandItem, words: readonly string[]): boolean {
   if (item.alwaysShown || words.length === 0) return true;
   const haystack = haystackOf(item);
-  return words.every((word) => haystack.includes(word));
+  return words.every((word) => {
+    const pattern = wordPattern(word);
+    pattern.lastIndex = 0;
+    return pattern.test(haystack);
+  });
 }
 
 export interface FilteredCommands {
@@ -168,14 +195,14 @@ export function highlight(text: string, words: readonly string[]): HighlightPart
   const ranges: [number, number][] = [];
   for (const word of words) {
     if (word.length === 0) continue;
-    let from = 0;
-    for (;;) {
-      const at = folded.indexOf(word, from);
-      if (at < 0) break;
-      const start = origin[at]!;
-      const stop = end[at + word.length - 1]!;
-      ranges.push([start, stop]);
-      from = at + word.length;
+    const pattern = wordPattern(word);
+    pattern.lastIndex = 0;
+    for (let found = pattern.exec(folded); found; found = pattern.exec(folded)) {
+      if (found[0].length === 0) {
+        pattern.lastIndex += 1;
+        continue;
+      }
+      ranges.push([origin[found.index]!, end[found.index + found[0].length - 1]!]);
     }
   }
   if (ranges.length === 0) return [{ text, match: false }];

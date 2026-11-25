@@ -80,7 +80,8 @@ describe('aucune autre injection de <style> dans React Aria', () => {
         )
           found.push(relative(dirname(root), file).split('\\').join('/'));
     expect(found.sort()).toEqual([...KNOWN].sort());
-  });
+    // Le parcours lit les sources de React Aria : plus de 5 s quand le disque est chargé (le délai par défaut échouait au hasard).
+  }, 60_000);
 });
 
 /** Fichiers de production du paquet (ni tests ni remplaçant du Dialog de Radix, qui nomme `Command.Dialog` pour le refuser). */

@@ -77,6 +77,19 @@ describe('matches', () => {
     expect(matches(GROUPS[1]!.items[0]!, wordsOf('nouveau'))).toBe(true);
   });
 
+  it('une clé se retrouve sans ses zéros de tête : req-42 et sat1-req-42 trouvent SAT1-REQ-0042', () => {
+    const item = GROUPS[0]!.items[0]!;
+    expect(matches(item, wordsOf('req-42'))).toBe(true);
+    expect(matches(item, wordsOf('sat1-req-42'))).toBe(true);
+    expect(matches(item, wordsOf('req-042'))).toBe(true);
+    // un autre numéro, ou un chiffre de plus devant : pas la même clé
+    expect(matches(item, wordsOf('req-43'))).toBe(false);
+    expect(matches(item, wordsOf('req-142'))).toBe(false);
+    expect(matches(item, wordsOf('sat2-req-42'))).toBe(false);
+    // la ponctuation d'un mot est cherchée telle quelle, pas lue comme un motif
+    expect(matches(item, wordsOf('req.42'))).toBe(false);
+  });
+
   it('une ligne toujours affichée passe, et sans mot tout passe', () => {
     expect(matches(GROUPS[1]!.items[1]!, wordsOf('introuvable'))).toBe(true);
     expect(matches(GROUPS[0]!.items[2]!, [])).toBe(true);
@@ -152,6 +165,13 @@ describe('highlight', () => {
 
   it('une clé de ticket est marquée au milieu', () => {
     expect(marked('SAT1-REQ-0042', ['req'])).toBe('SAT1-[REQ]-0042');
+  });
+
+  it('une clé tapée sans ses zéros est marquée avec eux', () => {
+    expect(marked('SAT1-REQ-0042', ['req-42'])).toBe('SAT1-[REQ-0042]');
+    expect(marked('SAT1-REQ-0042 puis SAT1-REQ-0142', ['req-42'])).toBe(
+      'SAT1-[REQ-0042] puis SAT1-REQ-0142',
+    );
   });
 
   it('sans mot ni occurrence, le texte reste entier et non marqué', () => {

@@ -19,6 +19,7 @@ import {
   type CommandOpenHow,
 } from './command-model';
 import { Icon } from './icons/Icon';
+import { MarkingBanner } from './MarkingBanner';
 import { Modal } from './Modal';
 
 export type {
@@ -44,6 +45,8 @@ export interface CommandPaletteMessages {
   commandsMode: string;
   /** Aucun résultat : dit ce qui a été cherché et que faire (« Aucun résultat pour « x ». Essayez une clé ou retirez un mot. »). */
   empty: (query: string) => string;
+  /** Résultats du serveur attendus (« Recherche en cours… »), dit à l'écran et aux lecteurs d'écran tant que `busy` vaut vrai. */
+  searching: string;
   /** Nombre de résultats, annoncé aux lecteurs d'écran à chaque saisie (« 3 résultats »). */
   results: (count: number) => string;
   /** Verbe de la ligne choisie quand elle mène quelque part (« Ouvrir »). */
@@ -78,6 +81,18 @@ export interface CommandPanelProps {
    */
   filter?: 'local' | 'none';
   messages: CommandPaletteMessages;
+  /**
+   * Des résultats du serveur sont attendus. La palette le dit (`messages.searching`) au lieu de conclure « aucun résultat », et garde
+   * les lignes déjà là : elles se filtrent sur la saisie du moment.
+   */
+  busy?: boolean;
+  /** Un avis sur les résultats (« La recherche de tickets a échoué »), sous la liste : les lignes qui sont là restent valables. */
+  notice?: string;
+  /**
+   * Le marquage de l'instance (« Diffusion restreinte »), rappelé en tête : la palette montre des données de projets sous ce marquage
+   * et la fenêtre recouvre le bandeau de la page. Absent : aucun marquage.
+   */
+  marking?: { text: string; detail?: string };
   /**
    * La ligne choisie (`Entrée`, clic ou toucher). `drawer` : `Ctrl Entrée` (ou `⌘ Entrée`), pour ouvrir dans le tiroir. Une action
    * (`kind: 'run'`) reçoit toujours `default`.
@@ -196,6 +211,9 @@ export function CommandPanel({
   scope,
   filter = 'local',
   messages,
+  busy = false,
+  notice,
+  marking,
   onSelect,
   autoFocus = true,
   className,
@@ -260,6 +278,11 @@ export function CommandPanel({
       onPointerMove={() => setModality('pointer')}
     >
       <ActiveDescendant />
+      {marking ? (
+        <MarkingBanner {...(marking.detail ? { detail: marking.detail } : {})}>
+          {marking.text}
+        </MarkingBanner>
+      ) : null}
       <div className="ath-command__header">
         <span className="ath-command__search" aria-hidden="true">
           <Icon name="search" />
@@ -278,7 +301,7 @@ export function CommandPanel({
           </span>
         ) : null}
       </div>
-      <Command.List className="ath-command__list" label={messages.listLabel}>
+      <Command.List className="ath-command__list" label={messages.listLabel} aria-busy={busy}>
         {filtered.groups.map((group) => (
           <Command.Group key={group.id} heading={group.heading} className="ath-command__group">
             {group.items.map((item) => (
@@ -295,12 +318,22 @@ export function CommandPanel({
           </Command.Group>
         ))}
       </Command.List>
+      {/* Une seule région `status` : « en cours » prime sur « aucun résultat » (la réponse n'est pas encore là). */}
       <div
         role="status"
-        className={filtered.count === 0 ? 'ath-command__empty' : 'ath-visually-hidden'}
+        className={busy || filtered.count === 0 ? 'ath-command__empty' : 'ath-visually-hidden'}
       >
-        {filtered.count === 0 ? messages.empty(plain) : messages.results(filtered.count)}
+        {busy
+          ? messages.searching
+          : filtered.count === 0
+            ? messages.empty(plain)
+            : messages.results(filtered.count)}
       </div>
+      {notice ? (
+        <div role="status" className="ath-command__empty">
+          {notice}
+        </div>
+      ) : null}
       <div className="ath-command__footer">
         <span className="ath-command__legend">
           <kbd>↑↓</kbd> {messages.footer.navigate}

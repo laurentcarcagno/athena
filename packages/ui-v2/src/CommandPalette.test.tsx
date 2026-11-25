@@ -25,6 +25,7 @@ const MESSAGES: CommandPaletteMessages = {
   listLabel: 'Résultats',
   commandsMode: 'Commandes seules',
   empty: (query) => `Aucun résultat pour « ${query} ». Essayez une clé ou retirez un mot.`,
+  searching: 'Recherche en cours…',
   results: (count) => (count === 1 ? '1 résultat' : `${count} résultats`),
   open: 'Ouvrir',
   run: 'Exécuter',
@@ -435,6 +436,68 @@ describe('CommandPalette : aucun résultat', () => {
     expect(screen.getByRole('status').textContent).toBe('1 résultat');
     await user.type(input(), 'zz');
     expect(screen.getByRole('status').className).toBe('ath-command__empty');
+  });
+});
+
+describe('CommandPalette : résultats du serveur attendus, avis et marquage', () => {
+  const panel = (extra: Partial<Parameters<typeof CommandPanel>[0]>) =>
+    render(
+      <CommandPanel
+        query="zzzz"
+        onQueryChange={() => undefined}
+        groups={[GROUPS[0]!]}
+        messages={MESSAGES}
+        onSelect={() => undefined}
+        autoFocus={false}
+        {...extra}
+      />,
+    );
+
+  it('en attente, elle dit « Recherche en cours » au lieu de « Aucun résultat », dans la seule région de statut', () => {
+    panel({ busy: true });
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('Recherche en cours…');
+    expect(status.className).toBe('ath-command__empty');
+    expect(screen.queryByText(/Aucun résultat/)).toBeNull();
+    expect(screen.getByRole('listbox').getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('en attente, les lignes déjà là restent, filtrées sur la saisie du moment ; la réponse rend « aucun résultat » à qui le mérite', () => {
+    const { rerender } = panel({ busy: true, query: 'reset' });
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+    expect(screen.getByRole('status').textContent).toBe('Recherche en cours…');
+    rerender(
+      <CommandPanel
+        query="zzzz"
+        onQueryChange={() => undefined}
+        groups={[GROUPS[0]!]}
+        messages={MESSAGES}
+        onSelect={() => undefined}
+        autoFocus={false}
+      />,
+    );
+    expect(screen.getByRole('status').textContent).toContain('Aucun résultat pour « zzzz »');
+    expect(screen.getByRole('listbox').getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('un avis est dit sous la liste sans retirer les lignes', () => {
+    panel({ query: 'reset', notice: 'La recherche de tickets a échoué.' });
+    expect(screen.getByText('La recherche de tickets a échoué.')).toBeTruthy();
+    expect(screen.getAllByRole('status')).toHaveLength(2);
+    expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+  });
+
+  it('le marquage de l’instance est rappelé en tête, avec sa précision ; sans marquage, rien', () => {
+    const { unmount } = panel({
+      query: '',
+      marking: { text: 'Diffusion restreinte', detail: 'niveau le plus élevé' },
+    });
+    const note = screen.getByRole('note');
+    expect(note.textContent).toContain('Diffusion restreinte');
+    expect(note.textContent).toContain('niveau le plus élevé');
+    unmount();
+    panel({ query: '' });
+    expect(screen.queryByRole('note')).toBeNull();
   });
 });
 
