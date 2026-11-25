@@ -485,3 +485,115 @@ describe('confirmed : le serveur a parlé', () => {
     expect(stream.confirmed).toBe(false);
   });
 });
+
+describe('refused : le serveur a répondu par un refus dans le flux', () => {
+  it('vrai au refus écrit dans le flux, faux au premier message réel, à une coupure sans réponse et à la fermeture', () => {
+    const stream = make();
+    const seen: boolean[] = [];
+    stream.watch(() => seen.push(stream.refused));
+    const off = stream.on('unread', () => undefined);
+    expect(stream.refused).toBe(false);
+    last().confirms();
+    expect(stream.refused).toBe(false);
+    // coupure du réseau, puis le serveur refuse la réouverture (3 flux déjà pris par d'autres onglets)
+    last().drops();
+    expect(stream.refused).toBe(false);
+    last().refuses();
+    expect(stream.refused).toBe(true);
+    expect(stream.confirmed).toBe(false);
+    // nouvel essai : refusé de nouveau, puis le réseau coupe sans réponse du serveur
+    vi.advanceTimersByTime(60_000);
+    last().opens();
+    last().refuses();
+    expect(stream.refused).toBe(true);
+    vi.advanceTimersByTime(60_000);
+    last().drops();
+    expect(stream.refused).toBe(false);
+    // un message réel remet tout à zéro
+    last().refuses();
+    expect(stream.refused).toBe(true);
+    vi.advanceTimersByTime(60_000);
+    last().confirms();
+    expect(stream.refused).toBe(false);
+    expect(stream.confirmed).toBe(true);
+    last().refuses();
+    off();
+    expect(stream.refused).toBe(false);
+    // les observateurs ont été prévenus à chaque passage
+    expect(seen).toContain(true);
+    expect(seen.at(-1)).toBe(false);
+  });
+
+  it('un abandon du navigateur sans données (502 de nginx) n’est pas un refus : il dit une panne', () => {
+    const stream = make();
+    stream.on('unread', () => undefined);
+    last().confirms();
+    last().fails();
+    expect(stream.refused).toBe(false);
+    expect(stream.confirmed).toBe(false);
+  });
+
+  it('un silence qui dépasse le chien de garde n’est pas un refus', () => {
+    const stream = make({ silenceMs: 1_000 });
+    stream.on('unread', () => undefined);
+    last().opens();
+    last().refuses();
+    expect(stream.refused).toBe(true);
+    vi.advanceTimersByTime(500);
+    last().opens();
+    vi.advanceTimersByTime(2_000);
+    expect(stream.refused).toBe(false);
+  });
+});
+
+describe('retryNow : le réseau est revenu', () => {
+  it('rouvre tout de suite un flux qui attendait son prochain essai, sans remettre l’attente à zéro', () => {
+    const stream = make({ silenceMs: 3_600_000 });
+    stream.on('unread', () => undefined);
+    last().confirms();
+    // une longue panne du serveur : l'attente grandit (1, 2, 4, 8 s…)
+    for (let i = 0; i < 5; i++) {
+      last().fails();
+      vi.advanceTimersByTime(60_000);
+    }
+    last().fails();
+    const before = FakeSource.all.length;
+    vi.advanceTimersByTime(1);
+    expect(FakeSource.all.length).toBe(before);
+    stream.retryNow();
+    expect(FakeSource.all.length).toBe(before + 1);
+    expect(FakeSource.all[before - 1]!.closed).toBe(true);
+    expect(stream.status).toBe('retrying');
+    // l'ancienne attente est annulée : aucun second flux ne s'ouvre quand elle expire
+    vi.advanceTimersByTime(60_000);
+    expect(FakeSource.all.length).toBe(before + 1);
+    last().confirms();
+    expect(stream.confirmed).toBe(true);
+  });
+
+  it('remplace un flux que le navigateur rouvre seul, et resync à la confirmation', () => {
+    const stream = make();
+    const resync = vi.fn();
+    stream.on('resync', resync);
+    stream.on('unread', () => undefined);
+    last().confirms();
+    last().drops();
+    const first = last();
+    stream.retryNow();
+    expect(first.closed).toBe(true);
+    expect(FakeSource.all.length).toBe(2);
+    last().confirms();
+    expect(resync).toHaveBeenCalledTimes(1);
+  });
+
+  it('sans effet sans abonné, ni quand le serveur parle déjà', () => {
+    const stream = make();
+    stream.retryNow();
+    expect(FakeSource.all).toHaveLength(0);
+    stream.on('unread', () => undefined);
+    last().confirms();
+    stream.retryNow();
+    expect(FakeSource.all).toHaveLength(1);
+    expect(last().closed).toBe(false);
+  });
+});

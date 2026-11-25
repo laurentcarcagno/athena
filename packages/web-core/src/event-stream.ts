@@ -87,6 +87,7 @@ export class EventStream {
   private lost = false;
   private current: StreamStatus = 'idle';
   private serverSpoke = false;
+  private serverRefused = false;
 
   constructor(options: EventStreamOptions = {}) {
     this.options = {
@@ -110,6 +111,29 @@ export class EventStream {
    */
   get confirmed(): boolean {
     return this.serverSpoke;
+  }
+
+  /**
+   * Le dernier essai s'est terminé par un refus que le serveur a **écrit dans le flux** (quota de 3 flux, `error` qui porte des
+   * données). Le serveur a répondu : le réseau va, c'est le flux qui est refusé. Un abandon du navigateur sans données (un 502 de
+   * nginx quand l'API est tombée, par exemple) n'est pas un refus : il dit une panne. Faux dès qu'un message réel arrive, qu'une
+   * coupure sans réponse du serveur survient, et à la fermeture. Les observateurs d'état (`watch`) sont prévenus quand il change.
+   */
+  get refused(): boolean {
+    return this.serverRefused;
+  }
+
+  /**
+   * Rouvre le flux tout de suite, sans attendre la fin de l'attente exponentielle (jusqu'à `retryMax`) ni le chien de garde : le
+   * navigateur dit que le réseau est revenu. Sans effet sans abonné, ni quand le serveur parle déjà sur le flux courant.
+   */
+  retryNow(): void {
+    if (this.subscribers === 0 || this.serverSpoke) return;
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    this.lost = true;
+    this.drop();
+    this.connect();
   }
 
   /** Nombre d'abonnés aux événements (les observateurs d'état ne comptent pas). */
@@ -149,6 +173,12 @@ export class EventStream {
     for (const watcher of [...this.watchers]) this.safely(() => watcher(this.current));
   }
 
+  private setRefused(next: boolean): void {
+    if (next === this.serverRefused) return;
+    this.serverRefused = next;
+    for (const watcher of [...this.watchers]) this.safely(() => watcher(this.current));
+  }
+
   private setStatus(next: StreamStatus): void {
     if (next === this.current) return;
     this.current = next;
@@ -162,6 +192,7 @@ export class EventStream {
       source = this.options.open(this.options.url);
     } catch {
       this.lost = true;
+      this.setRefused(false);
       this.scheduleRetry();
       return;
     }
@@ -183,6 +214,7 @@ export class EventStream {
           confirmed = true;
           this.attempt = 0;
           this.setStatus('open');
+          this.setRefused(false);
           this.setConfirmed(true);
           if (this.lost) {
             this.lost = false;
@@ -198,9 +230,11 @@ export class EventStream {
       if (!live()) return;
       this.lost = true;
       confirmed = false;
+      // Un `error` qui porte des données est un refus envoyé par le serveur dans le flux : le navigateur ne le rouvrirait pas utilement,
+      // et le serveur a répondu (le réseau va). Un `error` sans données ne dit rien de tel.
+      this.setRefused(event.data !== undefined);
       this.setConfirmed(false);
       // une rouverture par le navigateur doit se confirmer à son tour
-      // Un `error` qui porte des données est un refus envoyé par le serveur dans le flux : le navigateur ne le rouvrirait pas utilement.
       if (event.data !== undefined || source.readyState === CLOSED) {
         this.drop();
         this.scheduleRetry();
@@ -219,6 +253,7 @@ export class EventStream {
     this.watchdog = setTimeout(() => {
       this.watchdog = null;
       this.lost = true;
+      this.setRefused(false);
       this.drop();
       this.scheduleRetry();
     }, this.options.silenceMs);
@@ -251,6 +286,7 @@ export class EventStream {
     this.retryTimer = null;
     this.attempt = 0;
     this.lost = false;
+    this.setRefused(false);
     this.setStatus('idle');
   }
 
