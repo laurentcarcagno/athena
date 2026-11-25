@@ -272,6 +272,7 @@ export default function ShellGallery() {
           query={paletteQuery}
           onQueryChange={setPaletteQuery}
           groups={paletteGroups}
+          protection={params.get('marquage') ?? ''}
         />
       }
       protection={params.get('marquage') ?? ''}

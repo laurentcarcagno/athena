@@ -184,6 +184,12 @@ function RouteGate({ route, children }: { route: RouteSpec; children: ReactNode 
   return <>{children}</>;
 }
 
+/**
+ * L'adresse du contrat écrite pour React Router : un nom de paramètre n'a que des caractères de mot ASCII (`\w`), `:clé` se lisait
+ * « :cl » suivi d'un « é » littéral et la fiche d'un ticket n'était jamais trouvée. Le contrat (`urls.md`, `routes.ts`) garde `:clé`.
+ */
+export const routerPath = (path: string): string => path.replace(/:clé/g, ':cle');
+
 /** Les routes du contrat, à poser dans le `<Route element={<Shell />}>` de l'application (`Routes` lit ses enfants directs). */
 export function screenRoutes(): ReactElement[] {
   const routes = ROUTES.map((route) => {
@@ -193,7 +199,7 @@ export function screenRoutes(): ReactElement[] {
     return (
       <Route
         key={route.path}
-        path={route.path}
+        path={routerPath(route.path)}
         element={<RouteGate route={route}>{element}</RouteGate>}
       />
     );

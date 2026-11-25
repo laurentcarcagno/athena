@@ -239,6 +239,21 @@ describe('routes : squelettes, redirections, accès', () => {
     expect(link.getAttribute('target')).toBe('_top');
   });
 
+  it('les routes qui portent une clé (:clé) sont trouvées : la fiche d’un ticket et un portefeuille', async () => {
+    open('/p/SAT1/a/SAT1-REQ-0042');
+    stubApi();
+    const first = render(<App />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.ticket }),
+    ).toBeTruthy();
+    first.unmount();
+    open('/portefeuilles/PF1');
+    render(<App />);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.portfolio }),
+    ).toBeTruthy();
+  });
+
   it('une adresse inconnue affiche « Page introuvable » et le retour à Mon travail, par le routeur', async () => {
     open('/n-importe-quoi');
     stubApi();
