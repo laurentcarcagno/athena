@@ -12,3 +12,4 @@ Lis uniquement la section de ton lot dans PLAN.md, puis PROGRESS.md et les maque
 Respecte le design exporté. N'utilise aucune valeur en dur (couleurs, tailles, espacements) : passe toujours par les tokens.
 N'élargis pas le périmètre : si quelque chose manque ou est ambigu, note-le dans PROGRESS.md au lieu d'improviser.
 Avant de rendre la main : build, lint et tests verts, un commit, PROGRESS.md à jour, résumé de 15 lignes au plus.
+Ne jamais arrêter un processus que tu n'as pas lancé toi-même (autre projet, serveur de l'utilisateur) : si un port est pris, arrête-toi et signale-le dans ton résumé.
