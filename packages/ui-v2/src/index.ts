@@ -102,6 +102,8 @@ export type {
   SearchTriggerProps,
   TopBarProps,
 } from './TopBar';
+export { BottomBar } from './BottomBar';
+export type { BottomBarItem, BottomBarProps } from './BottomBar';
 export { AppShell } from './AppShell';
 export type { AppShellProps } from './AppShell';
 export { SectionNav } from './SectionNav';
@@ -140,6 +142,7 @@ export {
   EmptyState,
   ErrorState,
   ForbiddenState,
+  OfflineBanner,
   OfflineState,
   PartialNotice,
   Skeleton,
@@ -148,6 +151,7 @@ export type {
   EmptyStateProps,
   ErrorStateProps,
   ForbiddenStateProps,
+  OfflineBannerProps,
   OfflineStateProps,
   PartialNoticeProps,
   SkeletonProps,

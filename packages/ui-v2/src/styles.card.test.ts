@@ -120,7 +120,7 @@ describe('états d’une vue', () => {
 
   it('le pictogramme de l’avis partiel lit son jeton, la dernière ligne du squelette sa fraction', () => {
     expect(state).toMatch(
-      /\.ath-notice > \.ath-icon\s*\{[^}]*color:\s*var\(--ath-state-view-icon-fg-notice\)/,
+      /\.ath-notice__line > \.ath-icon\s*\{[^}]*color:\s*var\(--ath-state-view-icon-fg-notice\)/,
     );
     expect(state).toContain('calc(100% * var(--ath-skeleton-last-line-ratio))');
     expect(state).not.toMatch(/inline-size:\s*\d+%/);

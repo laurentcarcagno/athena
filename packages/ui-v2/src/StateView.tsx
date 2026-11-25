@@ -203,6 +203,37 @@ export function OfflineState({ lastSync, retry, compact, ...props }: OfflineStat
   );
 }
 
+export interface OfflineBannerProps {
+  /** Ce qui se passe : « Vous êtes hors ligne. » */
+  title: string;
+  /** Ce qui reste vrai et quoi faire : « Les données affichées datent de 09:12. Elles se mettront à jour au retour du réseau. » */
+  message?: string;
+  /** Réessaie la connexion, quand l'application sait le faire. */
+  retry?: StateAction;
+  className?: string;
+}
+
+/**
+ * Bandeau « hors ligne » : une bande sur toute la largeur de la page, sous la barre haute, tant que le réseau manque. Il ne remplace
+ * pas le contenu (les données déjà lues restent affichées) : il dit seulement qu'elles peuvent être périmées. Neutre, comme l'état
+ * hors ligne : ce n'est pas un jugement sur les données. Annoncé poliment (`role="status"`) à son apparition et à sa disparition
+ * (le texte change), jamais en alerte.
+ */
+export function OfflineBanner({ title, message, retry, className }: OfflineBannerProps) {
+  return (
+    <div className={cx('ath-banner', className)} role="status">
+      <div className="ath-banner__body">
+        <Icon name="wifi-off" />
+        <p className="ath-banner__text">
+          <span className="ath-banner__title">{title}</span>
+          {message ? ` ${message}` : null}
+        </p>
+      </div>
+      {retry ? <ActionButton action={retry} compact /> : null}
+    </div>
+  );
+}
+
 export interface PartialNoticeProps {
   /** Ce qui manque et ce qui reste lisible : « 3 cartes sur 4 chargées. Les jalons n'ont pas répondu. » */
   message: string;
@@ -218,8 +249,11 @@ export interface PartialNoticeProps {
 export function PartialNotice({ message, retry, className }: PartialNoticeProps) {
   return (
     <div className={cx('ath-notice', className)} role="status">
-      <Icon name="alert-triangle" />
-      <span className="ath-notice__text">{message}</span>
+      {/* Le pictogramme et le texte restent sur la même ligne : à court de place, c'est l'action qui passe dessous. */}
+      <div className="ath-notice__line">
+        <Icon name="alert-triangle" />
+        <span className="ath-notice__text">{message}</span>
+      </div>
       {retry ? <ActionButton action={retry} compact /> : null}
     </div>
   );

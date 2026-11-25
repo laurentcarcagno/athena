@@ -143,14 +143,63 @@
   line-height: var(--ath-state-view-notice-text-line-height);
 }
 
-.ath-notice > .ath-icon {
+.ath-notice__line {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--ath-state-view-notice-gap);
+  min-inline-size: 0;
+}
+
+.ath-notice__line > .ath-icon {
   flex: none;
   color: var(--ath-state-view-icon-fg-notice);
 }
 
 .ath-notice__text {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-inline-size: 0;
+}
+
+/* Bandeau « hors ligne » : une bande sur la largeur de la page, sous la barre haute. Le contenu en dessous reste affiché. */
+.ath-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-state-view-notice-gap);
+  box-sizing: border-box;
+  padding: var(--ath-state-view-notice-padding-y) var(--ath-state-view-notice-padding-x);
+  border-block-end: var(--ath-size-border) solid var(--ath-state-view-banner-border);
+  background: var(--ath-state-view-banner-bg);
+  color: var(--ath-state-view-banner-fg);
+  font-family: var(--ath-state-view-notice-text-family);
+  font-size: var(--ath-state-view-notice-text-size);
+  font-weight: var(--ath-state-view-notice-text-weight);
+  letter-spacing: var(--ath-state-view-notice-text-letter-spacing);
+  line-height: var(--ath-state-view-notice-text-line-height);
+}
+
+.ath-banner__body {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--ath-state-view-notice-gap);
+  min-inline-size: 0;
+}
+
+.ath-banner__body > .ath-icon {
+  flex: none;
+  color: var(--ath-state-view-icon-fg);
+}
+
+.ath-banner__text {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.ath-banner__title {
+  font-weight: var(--ath-state-view-title-text-weight);
 }
 
 /* Squelette : formes grises de la taille de ce qui va s'afficher, une respiration lente quand le mouvement est permis. */
@@ -208,6 +257,10 @@
 
 /* Couleurs forcées : les fonds disparaissent, le squelette garde un contour. */
 @media (forced-colors: active) {
+  .ath-banner {
+    border-block-end-color: CanvasText;
+  }
+
   .ath-skeleton__shape {
     outline: var(--ath-size-border) solid GrayText;
     outline-offset: calc(-1 * var(--ath-size-border));

@@ -6,6 +6,7 @@ import {
   EmptyState,
   ErrorState,
   ForbiddenState,
+  OfflineBanner,
   OfflineState,
   PartialNotice,
   Skeleton,
@@ -275,6 +276,62 @@ describe('PartialNotice', () => {
   it('n’a aucun défaut d’accessibilité', async () => {
     const { container } = render(<PartialNotice message="Une partie manque." />);
     expect(await violationsOf(container)).toEqual([]);
+  });
+});
+
+describe('OfflineBanner', () => {
+  it('dit que le réseau manque et ce qui reste vrai, annoncé poliment, sans titre ni alerte', () => {
+    render(
+      <OfflineBanner
+        title="Vous êtes hors ligne depuis 09:12."
+        message="Les données affichées sont celles du dernier chargement."
+      />,
+    );
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe(
+      'Vous êtes hors ligne depuis 09:12. Les données affichées sont celles du dernier chargement.',
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('le pictogramme est devant le texte, sur la même ligne, et décoratif', () => {
+    const { container } = render(<OfflineBanner title="Hors ligne." />);
+    const line = container.querySelector('.ath-banner__body')!;
+    expect(line.firstElementChild?.tagName.toLowerCase()).toBe('svg');
+    expect(line.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(shapeOf(container)).toBe(ICON_PATHS['wifi-off']);
+  });
+
+  it('propose de réessayer quand l’appelant sait le faire', async () => {
+    const onPress = vi.fn();
+    render(<OfflineBanner title="Hors ligne." retry={{ label: 'Réessayer', onPress }} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('n’a aucun défaut d’accessibilité', async () => {
+    const { container } = render(
+      <OfflineBanner title="Hors ligne." message="Dernier chargement." />,
+    );
+    expect(await violationsOf(container)).toEqual([]);
+  });
+});
+
+describe('PartialNotice, mise en page', () => {
+  it('le pictogramme et le texte sont dans la même rangée : à court de place, l’action passe dessous', () => {
+    const { container } = render(
+      <PartialNotice
+        message="Une partie manque."
+        retry={{ label: 'Recharger', onPress: () => undefined }}
+      />,
+    );
+    const line = container.querySelector('.ath-notice__line')!;
+    expect(line.querySelector(':scope > svg')).toBeTruthy();
+    expect(line.querySelector(':scope > .ath-notice__text')?.textContent).toBe(
+      'Une partie manque.',
+    );
+    expect(container.querySelector('.ath-notice > button')).toBeTruthy();
   });
 });
 

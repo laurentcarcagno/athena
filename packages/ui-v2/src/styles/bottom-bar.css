@@ -1,0 +1,94 @@
+/*
+ * Barre basse des petits écrans : un pictogramme sur son libellé, chaque entrée sur toute la hauteur de la barre. Aucune valeur
+ * écrite : des jetons (`bottom-bar.*`). La barre n'apparaît que sous `breakpoint.narrow` : c'est `shell.css` qui la montre.
+ */
+
+.ath-bottom-bar {
+  box-sizing: border-box;
+  block-size: var(--ath-bottom-bar-height);
+  border-block-start: var(--ath-size-border) solid var(--ath-bottom-bar-border);
+  background: var(--ath-bottom-bar-bg);
+}
+
+.ath-bottom-bar__list {
+  display: flex;
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-bottom-bar__cell {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.ath-bottom-bar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ath-bottom-bar-item-gap);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: var(--ath-size-target-min);
+  padding: 0 var(--ath-gap-xs);
+  border: 0;
+  /* Le repère de la page courante : un trait en haut de l'entrée, réservé même quand il est transparent (rien ne bouge). */
+  border-block-start: var(--ath-bottom-bar-indicator-width) solid transparent;
+  background: transparent;
+  color: var(--ath-bottom-bar-item-fg);
+  font-family: var(--ath-bottom-bar-item-text-family);
+  font-size: var(--ath-bottom-bar-item-text-size);
+  font-weight: var(--ath-bottom-bar-item-text-weight);
+  letter-spacing: var(--ath-bottom-bar-item-text-letter-spacing);
+  line-height: var(--ath-bottom-bar-item-text-line-height);
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.ath-bottom-bar__item .ath-icon {
+  flex: none;
+}
+
+.ath-bottom-bar__label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-bottom-bar__item[data-hovered] {
+  background: var(--ath-bottom-bar-item-bg-hover);
+  color: var(--ath-bottom-bar-item-fg-active);
+}
+
+.ath-bottom-bar__item[aria-current='page'] {
+  border-block-start-color: var(--ath-bottom-bar-indicator);
+  background: var(--ath-bottom-bar-item-bg-active);
+  color: var(--ath-bottom-bar-item-fg-active);
+  font-family: var(--ath-bottom-bar-item-text-active-family);
+  font-size: var(--ath-bottom-bar-item-text-active-size);
+  font-weight: var(--ath-bottom-bar-item-text-active-weight);
+  letter-spacing: var(--ath-bottom-bar-item-text-active-letter-spacing);
+  line-height: var(--ath-bottom-bar-item-text-active-line-height);
+}
+
+/* Couleurs forcées : la page courante prend le fond de sélection du système, comme le rail ; le trait s'y confond, le fond le remplace. */
+@media (forced-colors: active) {
+  .ath-bottom-bar {
+    border-block-start-color: CanvasText;
+  }
+
+  .ath-bottom-bar__item[aria-current='page'] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .ath-bottom-bar__item[aria-current='page'][data-focus-visible] {
+    outline-color: CanvasText;
+  }
+}

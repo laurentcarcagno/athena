@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
+import { BottomBar, type BottomBarItem } from './BottomBar';
 import { IconButton } from './Button';
 import { cx } from './cx';
 import { Layer } from './Layer';
@@ -15,6 +23,21 @@ export interface AppShellProps {
   railCollapsed?: boolean;
   /** Contenu de la barre haute (`TopBar`) : fil d'Ariane, recherche, créer, chronomètre, cloche, profil. */
   bar?: ReactNode;
+  /**
+   * La barre basse des petits écrans (sous `breakpoint.narrow`) : `label` nomme son repère, `items` sont ses entrées (Mon travail,
+   * Projets, Chercher). L'entrée « Menu », qui ouvre le rail en superposition, est ajoutée en dernier par la coque : le bouton de menu
+   * de la barre haute disparaît alors, il ferait doublon. Absente : pas de barre basse, la barre haute garde son bouton de menu.
+   */
+  bottomBar?: { label: string; items: readonly BottomBarItem[] };
+  /**
+   * Le bandeau pleine largeur sous la barre haute (« Vous êtes hors ligne »), à toutes les largeurs. Vide : il n'occupe aucune place.
+   */
+  banner?: ReactNode;
+  /**
+   * Le sélecteur de section du projet, sur sa propre rangée sous la barre haute, sous `breakpoint.narrow` seulement (au-delà, le rail
+   * en ligne ou en superposition dit la section). Vide : aucune rangée.
+   */
+  sectionBar?: ReactNode;
   /** L'emplacement du tiroir de détail (L20), à droite de la zone, fixé à côté d'elle. Vide : il n'occupe aucune place. */
   drawer?: ReactNode;
   /** Nom du tiroir quand il est présent (« Détail »). */
@@ -61,23 +84,25 @@ function useCloseWhenWide(open: boolean, close: () => void): void {
 /**
  * La fenêtre est plus étroite que `breakpoint.rail-overlay` : le tiroir recouvre la zone de la page au lieu d'être à côté d'elle. Lu à
  * la construction (pas après un premier rendu) : la zone est inerte dès le rendu où le tiroir est là, et cesse de l'être dans le rendu
- * où il s'en va, avant que le tiroir rende le focus à la page.
+ * où il s'en va, avant que le tiroir rende le focus à la page. La requête est celle du jeton, lue **une seule fois** (une lecture de
+ * `getComputedStyle` force un calcul de style) : elle ne change pas pendant la vie de la coque.
  */
 function useNarrow(): boolean {
-  const query = overlayQuery();
-  const media = () =>
-    query && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia(query)
-      : null;
-  const [narrow, setNarrow] = useState(() => media()?.matches ?? false);
+  const [query] = useState(overlayQuery);
+  const [narrow, setNarrow] = useState(
+    () =>
+      query !== null &&
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(query).matches,
+  );
   useEffect(() => {
-    const list = media();
-    if (!list) return undefined;
+    if (query === null || typeof window.matchMedia !== 'function') return undefined;
+    const list = window.matchMedia(query);
     const update = () => setNarrow(list.matches);
     update();
     list.addEventListener('change', update);
     return () => list.removeEventListener('change', update);
-    // La requête est celle du jeton, lue une fois : elle ne change pas pendant la vie de la coque.
   }, [query]);
   return narrow;
 }
@@ -96,6 +121,9 @@ export function AppShell({
   rail,
   railCollapsed = false,
   bar,
+  bottomBar,
+  banner,
+  sectionBar,
   drawer,
   drawerLabel,
   overlays,
@@ -110,18 +138,34 @@ export function AppShell({
   const covered = narrow && Boolean(drawer);
   const main = useRef<HTMLElement>(null);
   const aside = useRef<HTMLElement>(null);
-  // La fenêtre se rétrécit avec le focus dans la zone : il passe dans le tiroir (il ne reste pas sur un élément devenu inerte).
-  useEffect(() => {
-    if (!covered || !main.current?.contains(document.activeElement)) return;
+  // La fenêtre se rétrécit avec le focus dans la zone, tiroir ouvert : le focus passe dans le tiroir (il ne reste pas sur un élément
+  // devenu inerte). Deux précautions, que `useEffect` ne prenait pas :
+  //  - la zone est lue **dans le rendu**, avant que `inert` soit écrit : un navigateur qui retire le focus d'un élément devenu inerte
+  //    dès l'écriture de l'attribut ne laisserait plus rien à lire dans un effet ;
+  //  - le déplacement se fait avant la peinture (`useLayoutEffect`), mais seulement au rétrécissement (`narrow` passe à vrai) : à
+  //    l'ouverture du tiroir, c'est lui qui prend le focus et retient l'élément d'origine, ce que le parent ne doit pas devancer (ses
+  //    effets de disposition passent avant les effets des enfants).
+  // Seul Chromium est essayé en e2e ; Firefox et WebKit ne le sont pas (D-34).
+  const focusWasInMain = useRef(false);
+  focusWasInMain.current = main.current?.contains(document.activeElement) ?? false;
+  const wasNarrow = useRef(narrow);
+  useLayoutEffect(() => {
+    const narrowed = narrow && !wasNarrow.current;
+    wasNarrow.current = narrow;
+    if (!narrowed || !drawer || !focusWasInMain.current) return;
     const target = aside.current?.querySelector<HTMLElement>('[tabindex="-1"]') ?? aside.current;
     target?.focus({ preventScroll: true });
-  }, [covered]);
+  }, [narrow, drawer]);
   useCloseWhenWide(open, () => setOpen(false));
   const onOverlayClick = (event: MouseEvent<HTMLElement>) => {
     if ((event.target as Element).closest('a[href]')) close();
   };
   return (
-    <div className={cx('ath-shell')} data-rail={railCollapsed ? 'collapsed' : 'expanded'}>
+    <div
+      className={cx('ath-shell')}
+      data-rail={railCollapsed ? 'collapsed' : 'expanded'}
+      {...(bottomBar ? { 'data-bottom-bar': '' } : {})}
+    >
       <a className="ath-skip-link" href={covered ? '#detail' : '#content'}>
         {labels.skip}
       </a>
@@ -137,6 +181,8 @@ export function AppShell({
           />
           {bar}
         </header>
+        {banner ? <div className="ath-shell__banner">{banner}</div> : null}
+        {sectionBar ? <div className="ath-shell__section">{sectionBar}</div> : null}
         <div className="ath-shell__body">
           <main
             ref={main}
@@ -161,6 +207,24 @@ export function AppShell({
           ) : null}
         </div>
       </div>
+      {bottomBar ? (
+        <div className="ath-shell__bottom">
+          <BottomBar
+            label={bottomBar.label}
+            items={[
+              ...bottomBar.items,
+              {
+                id: 'menu',
+                label: labels.menu,
+                icon: 'menu',
+                hasPopup: 'dialog',
+                isExpanded: open,
+                onPress: () => setOpen(true),
+              },
+            ]}
+          />
+        </div>
+      ) : null}
       <Layer
         variant="rail"
         isOpen={open}

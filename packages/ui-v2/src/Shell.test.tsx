@@ -426,6 +426,62 @@ describe('AppShell', () => {
     expect(document.getElementById('detail')?.getAttribute('data-slot')).toBe('drawer');
   });
 
+  it('sans barre basse ni bandeau, aucune de ces zones n’existe ; le bouton de menu de la barre haute reste', () => {
+    const { container } = render(shell());
+    expect(container.querySelector('.ath-shell__bottom')).toBeNull();
+    expect(container.querySelector('.ath-shell__banner')).toBeNull();
+    expect(container.querySelector('.ath-shell__section')).toBeNull();
+    expect(container.querySelector('.ath-shell')?.hasAttribute('data-bottom-bar')).toBe(false);
+  });
+
+  it('la barre basse : ses entrées, puis « Menu » que la coque ajoute en dernier et qui ouvre le rail en superposition', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      shell({
+        bottomBar: {
+          label: 'Navigation mobile',
+          items: [
+            { id: 'work', label: 'Mon travail', icon: 'user', href: '/', current: true },
+            {
+              id: 'search',
+              label: 'Chercher',
+              icon: 'search',
+              hasPopup: 'dialog',
+              onPress: () => undefined,
+            },
+          ],
+        },
+      }),
+    );
+    expect(container.querySelector('.ath-shell')?.hasAttribute('data-bottom-bar')).toBe(true);
+    const bar = screen.getByRole('navigation', { name: 'Navigation mobile' });
+    expect(
+      within(bar)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent),
+    ).toEqual(['Mon travail', 'Chercher', 'Navigation']);
+    // « Menu » ouvre la même couche que le bouton de la barre haute.
+    const menu = within(bar).getByRole('button', { name: 'Navigation' });
+    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    await user.click(menu);
+    expect(await screen.findByRole('dialog', { name: 'Navigation' })).toBeTruthy();
+  });
+
+  it('le bandeau et le sélecteur de section sont posés sous la barre haute, avant la zone de la page', () => {
+    const { container } = render(
+      shell({ banner: <p>Hors ligne</p>, sectionBar: <button type="button">Board</button> }),
+    );
+    const column = [...container.querySelector('.ath-shell__column')!.children].map(
+      (c) => c.className,
+    );
+    expect(column).toEqual([
+      'ath-shell__bar',
+      'ath-shell__banner',
+      'ath-shell__section',
+      'ath-shell__body',
+    ]);
+  });
+
   it('axe : aucun défaut, fermé et avec la superposition ouverte', async () => {
     const user = userEvent.setup();
     const { container } = render(shell());

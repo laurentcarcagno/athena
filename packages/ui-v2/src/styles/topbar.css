@@ -373,6 +373,23 @@
     display: none;
   }
 
+  /* Avec la barre basse, « Chercher » y est : le champ de la barre haute fait doublon. Le fil d'Ariane reprend la place du bouton de
+     menu et du champ, sur la rangée des contrôles ; il retourne sur sa propre rangée quand un chronomètre prend la largeur. */
+  .ath-shell[data-bottom-bar] .ath-search {
+    display: none;
+  }
+
+  .ath-shell[data-bottom-bar] .ath-topbar__crumbs {
+    order: 0;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  .ath-shell[data-bottom-bar] .ath-shell__bar:has(.ath-timer) .ath-topbar__crumbs {
+    order: 3;
+    flex: 1 0 100%;
+  }
+
   .ath-topbar__crumbs .ath-breadcrumbs__item:not(:nth-last-child(-n + 2)) {
     display: none;
   }

@@ -128,3 +128,63 @@ describe('feuille de la coque', () => {
     expect(shell).toContain('.ath-skip-link:focus-visible');
   });
 });
+
+describe('feuille de la coque, petits écrans', () => {
+  const narrow = table['--ath-breakpoint-narrow'];
+  const topbar = readFileSync(join(import.meta.dirname, 'styles', 'topbar.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const bottom = readFileSync(
+    join(import.meta.dirname, 'styles', 'bottom-bar.css'),
+    'utf8',
+  ).replace(/\/\*[\s\S]*?\*\//g, '');
+
+  it('la barre basse et la rangée du sélecteur n’apparaissent que sous breakpoint.narrow', () => {
+    expect(narrow).toBe('820px');
+    expect(rule(shell, '.ath-shell__bottom')).toContain('display: none');
+    expect(rule(shell, '.ath-shell__section')).toContain('display: none');
+    const body = media(shell, `(max-width: ${narrow})`);
+    expect(body).toMatch(/\.ath-shell__bottom,\s*\.ath-shell__section\s*\{[^}]*display:\s*block/);
+  });
+
+  it('la barre basse prend la troisième rangée de la grille, sur toute la largeur', () => {
+    expect(rule(shell, '.ath-shell__bottom')).toMatch(/grid-column:\s*1 \/ -1/);
+    expect(rule(shell, '.ath-shell__bottom')).toMatch(/grid-row:\s*3/);
+    expect(media(shell, `(max-width: ${narrow})`)).toMatch(
+      /\.ath-shell\[data-bottom-bar\]\s*\{[^}]*grid-template-rows:\s*auto minmax\(0, 1fr\) auto/,
+    );
+  });
+
+  it('avec la barre basse, le bouton de menu et le champ de la barre haute disparaissent (ils feraient doublon)', () => {
+    expect(media(shell, `(max-width: ${narrow})`)).toMatch(
+      /\.ath-shell\[data-bottom-bar\] \.ath-shell__menu\s*\{[^}]*display:\s*none/,
+    );
+    expect(media(topbar, `(max-width: ${narrow})`)).toMatch(
+      /\.ath-shell\[data-bottom-bar\] \.ath-search\s*\{[^}]*display:\s*none/,
+    );
+  });
+
+  it('les toasts se posent au-dessus de la barre basse, de la hauteur de son jeton', () => {
+    expect(media(shell, `(max-width: ${narrow})`)).toMatch(
+      /\.ath-toast-region\s*\{[^}]*calc\(var\(--ath-toast-region-inset\) \+ var\(--ath-bottom-bar-height\)\)/,
+    );
+    expect(table['--ath-bottom-bar-height']).toBe('56px');
+  });
+
+  it('chaque entrée de la barre basse atteint 44 px au doigt, et la page courante a un repère en plus de la teinte', () => {
+    expect(table['--ath-size-target-min']).toBe('44px');
+    expect(rule(bottom, '.ath-bottom-bar__item')).toContain(
+      'min-block-size: var(--ath-size-target-min)',
+    );
+    const current = rule(bottom, ".ath-bottom-bar__item[aria-current='page']");
+    expect(current).toContain('border-block-start-color: var(--ath-bottom-bar-indicator)');
+    expect(current).toContain('var(--ath-bottom-bar-item-text-active-weight)');
+  });
+
+  it('couleurs forcées : la page courante prend le fond de sélection du système', () => {
+    expect(media(bottom, '(forced-colors: active)')).toMatch(
+      /aria-current='page'\]\s*\{[^}]*background:\s*Highlight/,
+    );
+  });
+});

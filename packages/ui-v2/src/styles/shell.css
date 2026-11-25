@@ -98,6 +98,27 @@
   display: none;
 }
 
+/* Le bandeau (hors ligne) et la rangée du sélecteur de section : sous la barre haute, au-dessus de la zone, sans prendre sa hauteur. */
+.ath-shell__banner {
+  flex: none;
+}
+
+.ath-shell__section {
+  display: none;
+  flex: none;
+  box-sizing: border-box;
+  padding: var(--ath-gap-md) var(--ath-topbar-padding-x);
+  border-block-end: var(--ath-size-border) solid var(--ath-topbar-border);
+  background: var(--ath-topbar-bg);
+}
+
+/* La barre basse : sa rangée est celle du bas de la grille, sur toute la largeur ; elle n'existe que sous `breakpoint.narrow`. */
+.ath-shell__bottom {
+  display: none;
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
 .ath-shell__body {
   position: relative;
   display: flex;
@@ -119,7 +140,6 @@
  */
 .ath-shell__drawer {
   display: flex;
-  outline: none;
   flex: none;
   box-sizing: border-box;
   inline-size: fit-content;
@@ -127,6 +147,15 @@
   max-inline-size: 100%;
   border-inline-start: var(--ath-size-border) solid var(--ath-drawer-border);
   background: var(--ath-drawer-bg);
+}
+
+/*
+ * L'emplacement du tiroir est la cible du lien d'évitement « Aller au détail » (`#detail`, `tabindex="-1"`) : il reçoit le focus par le
+ * clavier et le montre. Le panneau qu'il contient (`.ath-drawer--docked`), lui, ne reçoit le focus que par programme et n'a pas d'anneau.
+ */
+.ath-shell__drawer:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
 }
 
 /* Rail en superposition : un voile, et le rail au bord gauche. */
@@ -183,6 +212,44 @@
     inset-block: 0;
     inset-inline-end: 0;
     z-index: var(--ath-drawer-layer);
+  }
+}
+
+/*
+ * Point de rupture `breakpoint.narrow` (820 px) : la barre basse prend le bas de la fenêtre (Mon travail, Projets, Chercher, Menu) et
+ * le sélecteur de section du projet sa rangée sous la barre haute. Le bouton de menu de la barre haute et son champ de recherche, que
+ * la barre basse remplace, disparaissent (`topbar.css`). Les toasts se posent au-dessus de la barre basse.
+ */
+@media (max-width: 820px) {
+  .ath-shell[data-bottom-bar] {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .ath-shell[data-bottom-bar] .ath-shell__menu {
+    display: none;
+  }
+
+  .ath-shell[data-bottom-bar] .ath-shell__bottom,
+  .ath-shell__section {
+    display: block;
+  }
+
+  /* Le sélecteur de section prend la largeur de sa rangée : un bouton à la taille du doigt, le chevron à droite. */
+  .ath-shell__section .ath-popover__anchor {
+    display: block;
+  }
+
+  .ath-shell__section .ath-btn {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
+
+  .ath-shell__section .ath-menu__chevron {
+    margin-inline-start: auto;
+  }
+
+  .ath-shell[data-bottom-bar] .ath-toast-region {
+    inset-block-end: calc(var(--ath-toast-region-inset) + var(--ath-bottom-bar-height));
   }
 }
 
