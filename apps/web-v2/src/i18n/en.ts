@@ -340,9 +340,27 @@ export const en: Dictionary = {
       body: 'This address does not lead to any Athena screen. Check it, or go back to your work.',
       back: 'Back to My work',
     },
+    mobile: {
+      nav: 'Mobile navigation',
+      search: 'Search',
+      section: 'Project section',
+      sectionOf: (project: string) => `Section of project ${project}`,
+    },
+    network: {
+      offline: 'You are offline.',
+      offlineSince: (time: string) => `You have been offline since ${time}.`,
+      offlineHint:
+        'The data shown is from the last time it loaded. It will update when the network is back.',
+      lost: 'The connection to Athena is lost.',
+      lostHint: 'The data shown may be out of date. Athena is trying to reconnect.',
+      back: 'Connection restored.',
+    },
     refused: {
       title: 'This screen is not open to your account',
-      body: 'Your role does not allow opening this address. An administrator can give you the right role.',
+      body: (roles: string) =>
+        `Your role does not allow opening this address. It is open to these roles: ${roles}. An administrator can give you the right role.`,
+      bodyAdmin:
+        'Your role does not allow opening this address: it is reserved for administrators.',
       moduleTitle: (module: string) => `The ${module} module is turned off`,
       moduleBody: 'An administrator can turn it on in Administration, Modules. No data is lost.',
       projectModuleBody:

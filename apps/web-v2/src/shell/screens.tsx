@@ -5,7 +5,7 @@ import { coreMessages } from '@athena/web-core';
 import { useT } from '../i18n';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
-import { hasAny } from './roles';
+import { hasAny, type Role } from './roles';
 import {
   fill,
   REDIRECTS,
@@ -51,9 +51,27 @@ function TrackerViewGate({ children }: { children: ReactNode }) {
   return <Navigate to={`${fill('/p/:p/t/:tracker/tableau', { p, tracker })}${search}`} replace />;
 }
 
-function Refused({ screen, title, message }: { screen: ScreenId; title: string; message: string }) {
+/** Le nom d'un rôle dans la langue de l'interface (`Chef de projet`). */
+const roleName = (role: Role): string => coreMessages().roleNames[`athena-${role}` as const];
+
+/**
+ * L'écran « interdit » : il dit ce qui manque et **qui peut agir** (plan, règle 6). Un rôle refusé se règle auprès d'un
+ * administrateur ; un module d'organisation inactif aussi (Administration, Modules) ; un module de projet inactif, auprès d'un chef
+ * de projet ou d'un administrateur.
+ */
+function Refused({
+  screen,
+  title,
+  message,
+  who,
+}: {
+  screen: ScreenId;
+  title: string;
+  message: string;
+  who: readonly Role[];
+}) {
   const t = useT();
-  const admin = coreMessages().roleNames['athena-admin'];
+  const names = who.map(roleName) as [string, ...string[]];
   return (
     <div className="ath-page">
       <h1 className="ath-page__title">{t.shell.screens[screen]}</h1>
@@ -61,7 +79,7 @@ function Refused({ screen, title, message }: { screen: ScreenId; title: string; 
         title={title}
         message={message}
         whoLabel={t.shell.refused.who}
-        whoCanAct={[admin]}
+        whoCanAct={names}
         request={{ label: t.shell.refused.back, href: '/', variant: 'primary' }}
         headingLevel={2}
       />
@@ -119,10 +137,20 @@ function RouteGate({ route, children }: { route: RouteSpec; children: ReactNode 
   const project = shell.project;
   if (route.path.startsWith('/p/:p') && project?.status === 'notFound') return <ProjectNotFound />;
 
-  if (!hasAny(shell.roles, route.roles))
-    return (
-      <Refused screen={route.screen} title={t.shell.refused.title} message={t.shell.refused.body} />
-    );
+  /** Le refus d'un rôle : les rôles qui ouvrent la route, et l'administrateur qui peut en donner un. */
+  const roleRefusal = (open: readonly Role[]) => (
+    <Refused
+      screen={route.screen}
+      title={t.shell.refused.title}
+      message={
+        open.length === 1 && open[0] === 'admin'
+          ? t.shell.refused.bodyAdmin
+          : t.shell.refused.body(open.map(roleName).join(', '))
+      }
+      who={['admin']}
+    />
+  );
+  if (!hasAny(shell.roles, route.roles)) return roleRefusal(route.roles);
 
   /** Un module d'organisation : lecture en cours, panne ou inactif. `null` : il est actif. */
   const orgBlock = (module: OrgModule): ReactNode => {
@@ -135,6 +163,7 @@ function RouteGate({ route, children }: { route: RouteSpec; children: ReactNode 
           screen={route.screen}
           title={t.shell.refused.moduleTitle(moduleName(module))}
           message={t.shell.refused.moduleBody}
+          who={['admin']}
         />
       );
     return null;
@@ -149,6 +178,7 @@ function RouteGate({ route, children }: { route: RouteSpec; children: ReactNode 
           screen={route.screen}
           title={t.shell.refused.moduleTitle(moduleName(module))}
           message={t.shell.refused.projectModuleBody}
+          who={['pm', 'admin']}
         />
       );
     return null;
@@ -166,14 +196,7 @@ function RouteGate({ route, children }: { route: RouteSpec; children: ReactNode 
   if (route.screen === 'reports') {
     const report = REPORTS.find((candidate) => candidate.id === r);
     if (!report) return <NotFound />;
-    if (!hasAny(shell.roles, report.roles))
-      return (
-        <Refused
-          screen={route.screen}
-          title={t.shell.refused.title}
-          message={t.shell.refused.body}
-        />
-      );
+    if (!hasAny(shell.roles, report.roles)) return roleRefusal(report.roles);
     if (report.module) {
       const blocked = isOrgModule(report.module)
         ? orgBlock(report.module)

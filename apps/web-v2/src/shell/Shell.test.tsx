@@ -8,84 +8,11 @@ import { App } from '../App';
 import { fr } from '../i18n/fr';
 import { COLLAPSE_KEY } from './collapse';
 import { reloadSettings } from './keys/settings';
-import { DELIVERED_SCREENS, type ScreenId } from './routes';
 import { notify } from './toasts';
+import { deliver, json, open, stubApi } from './test-world';
 
-/** Livre un écran le temps d'un test : `DELIVERED_SCREENS` est un `Set` ordinaire, l'API le déclare en lecture seule. */
-const deliver = (...screens: ScreenId[]) => {
-  const set = DELIVERED_SCREENS as Set<ScreenId>;
-  screens.forEach((s) => set.add(s));
-  return () => screens.forEach((s) => set.delete(s));
-};
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-
-interface World {
-  roles?: string[];
-  protectionLevel?: string;
-  features?: Response | Record<string, boolean>;
-  modules?: string[] | Response;
-  trackers?: unknown;
-  pins?: unknown;
-}
-
-/** L'API de développement, simulée : session, préférences, interrupteurs, favoris, modules et trackers du projet. */
-function stubApi(world: World = {}) {
-  const calls: string[] = [];
-  const fetchMock = vi.fn(async (url: string) => {
-    calls.push(url);
-    if (url === '/auth/session')
-      return json(200, {
-        authenticated: true,
-        csrf: 'x',
-        user: {
-          username: 'ada',
-          name: 'Ada',
-          email: null,
-          roles: world.roles ?? ['athena-pm', 'athena-team-member'],
-          groups: [],
-        },
-        ...(world.protectionLevel ? { protectionLevel: world.protectionLevel } : {}),
-      });
-    if (url === '/v1/features') {
-      const features = world.features ?? {};
-      return features instanceof Response ? features.clone() : json(200, features);
-    }
-    if (url === '/v1/me/pins') return json(200, world.pins ?? { favorites: [], recents: [] });
-    if (/^\/v1\/projects\/[^/]+\/modules$/.test(url)) {
-      const modules = world.modules ?? ['overview', 'trackers', 'planning', 'activity', 'members'];
-      return modules instanceof Response ? modules.clone() : json(200, { modules });
-    }
-    if (/^\/v1\/projects\/[^/]+\/trackers$/.test(url)) return json(200, world.trackers ?? []);
-    const artifact = /^\/v1\/projects\/[^/]+\/artifacts\/([^/]+)$/.exec(url);
-    if (artifact)
-      return json(200, {
-        id: 'a1',
-        key: decodeURIComponent(artifact[1]!),
-        trackerKey: 'SRS',
-        status: 'review',
-        version: 3,
-        values: { title: 'Délai de reprise' },
-      });
-    if (/^\/v1\/projects\/[^/]+\/trackers\/SRS$/.test(url))
-      return json(200, {
-        key: 'SRS',
-        name: 'Exigences logicielles',
-        fields: [],
-        statuses: [{ id: 's1', key: 'review', name: 'En revue', category: 'doing' }],
-        transitions: [],
-      });
-    return json(404, {});
-  });
-  vi.stubGlobal('fetch', fetchMock);
-  return { fetchMock, calls };
-}
-
-const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
+// jsdom n'a pas de `matchMedia` : chaque test en pose un, et le suivant ne doit pas hériter du faux du précédent.
+const originalMatchMedia = window.matchMedia;
 
 beforeEach(() => {
   localStorage.clear();
@@ -102,6 +29,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  window.matchMedia = originalMatchMedia;
+  document.documentElement.style.removeProperty('--ath-breakpoint-rail-overlay');
 });
 
 describe('coque', () => {

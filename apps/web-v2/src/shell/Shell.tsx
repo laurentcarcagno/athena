@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppShell, MarkingBanner, PartialNotice, Rail, Skeleton, ToastRegion } from '@athena/ui-v2';
 import {
@@ -16,6 +16,8 @@ import { TicketDrawer } from './drawer/TicketDrawer';
 import { TicketSequenceProvider } from './drawer/sequence';
 import { searchWith, ticketOf } from './drawer/ticket-param';
 import { goTargetsOf } from './keys/go';
+import { bottomItems, projectSections, SectionPicker } from './mobile';
+import { ConnectionBanner, useConnection } from './network';
 import { ShortcutsProvider } from './keys/registry';
 import { ShellBar } from './bar/ShellBar';
 import { ShellSearch } from './bar/ShellSearch';
@@ -33,7 +35,7 @@ import {
 import { canReadFeatures, hasAny, PROJECT_ROLES, rolesOf } from './roles';
 import { isDeliveredScreen } from './routes';
 import { ShellContext, type ShellState } from './shell-context';
-import { toastQueue } from './toasts';
+import { notify, toastQueue } from './toasts';
 
 /**
  * La coque, présentation seule : bandeau de marquage, rail, barre haute, zone de la page, emplacement du tiroir et région des toasts.
@@ -51,6 +53,10 @@ export interface ShellFrameProps {
   collapsed: boolean;
   onCollapsedChange: (collapsed: boolean) => void;
   bar?: ReactNode;
+  /** Ouvre la palette : « Chercher » de la barre basse des petits écrans. Sans lui, pas de barre basse (le bouton de menu reste en haut). */
+  onSearch?: () => void;
+  /** Le bandeau « hors ligne » (`ConnectionBanner`), sous la barre haute ; vide, il n'occupe aucune place. */
+  banner?: ReactNode;
   drawer?: ReactNode;
   /** Nom du tiroir quand il est présent (« Détail de SAT1-REQ-0042 ») ; sans lui, « Détail ». */
   drawerLabel?: string;
@@ -68,6 +74,8 @@ export function ShellFrame({
   collapsed,
   onCollapsedChange,
   bar,
+  onSearch,
+  banner,
   drawer,
   drawerLabel,
   overlays,
@@ -108,6 +116,23 @@ export function ShellFrame({
         />
       )}
       bar={bar}
+      banner={banner}
+      {...(onSearch
+        ? {
+            bottomBar: {
+              label: t.shell.mobile.nav,
+              items: bottomItems(built.sections, t.shell.mobile, onSearch),
+            },
+            // La rangée n'existe que si le sélecteur a de quoi montrer : une rangée vide garderait sa bordure.
+            ...(rail.project && projectSections(built.sections).length > 0
+              ? {
+                  sectionBar: (
+                    <SectionPicker sections={built.sections} project={rail.project.project} />
+                  ),
+                }
+              : {}),
+          }
+        : {})}
       drawer={drawer}
       drawerLabel={drawerLabel ?? t.shell.drawer}
       overlays={
@@ -164,6 +189,17 @@ export function Shell() {
     hasAny(roles, PROJECT_ROLES) && project !== undefined && isDeliveredScreen('overview'),
   );
   const [paletteOpen, setPaletteOpen] = usePaletteOpen();
+
+  // Le réseau : un bandeau tant qu'il manque, un toast poli à son retour (le texte du bandeau change aussi : une seule annonce utile).
+  const connection = useConnection();
+  const wasOffline = useRef(false);
+  useEffect(() => {
+    if (connection.kind !== 'online') wasOffline.current = true;
+    else if (wasOffline.current) {
+      wasOffline.current = false;
+      notify({ message: t.shell.network.back });
+    }
+  }, [connection.kind, t]);
 
   const orgModule = useMemo(() => moduleResolver(features, roles), [features, roles]);
   const unread = notifications.status === 'unavailable' ? 0 : notifications.unread;
@@ -254,6 +290,8 @@ export function Shell() {
             status={status}
             collapsed={collapsed}
             onCollapsedChange={setCollapsed}
+            onSearch={() => setPaletteOpen(true)}
+            banner={<ConnectionBanner connection={connection} />}
             bar={
               <ShellBar
                 pathname={pathname}

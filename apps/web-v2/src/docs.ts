@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** Lecture des documents de `docs/ui-v2/` : tableaux Markdown rattachés au titre qui les précède. */
 
-const DOCS = new URL('../../../docs/ui-v2/', import.meta.url);
+// `import.meta.dirname` et `join`, pas `new URL` : sous jsdom, `URL` est celle du navigateur simulé, qui n'ouvre pas de fichier.
+const DOCS = join(import.meta.dirname, '..', '..', '..', 'docs', 'ui-v2');
 
 export function readDoc(name: string): string {
-  return readFileSync(new URL(name, DOCS), 'utf8');
+  return readFileSync(join(DOCS, name), 'utf8');
 }
 
 export interface Table {

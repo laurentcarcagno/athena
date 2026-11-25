@@ -346,9 +346,28 @@ export const fr = {
       body: 'Cette adresse ne mène à aucun écran d’Athena. Vérifiez-la, ou revenez à votre travail.',
       back: 'Revenir à Mon travail',
     },
+    mobile: {
+      nav: 'Navigation mobile',
+      search: 'Chercher',
+      section: 'Section du projet',
+      sectionOf: (project: string) => `Section du projet ${project}`,
+    },
+    network: {
+      offline: 'Vous êtes hors ligne.',
+      offlineSince: (time: string) => `Vous êtes hors ligne depuis ${time}.`,
+      offlineHint:
+        'Les données affichées sont celles du dernier chargement. Elles se mettront à jour au retour du réseau.',
+      lost: 'La connexion à Athena est perdue.',
+      lostHint:
+        'Les données affichées peuvent être périmées. Un nouvel essai de connexion est en cours.',
+      back: 'Connexion rétablie.',
+    },
     refused: {
       title: 'Cet écran n’est pas ouvert à votre compte',
-      body: 'Votre rôle ne permet pas d’ouvrir cette adresse. Un administrateur peut vous donner le rôle qui convient.',
+      body: (roles: string) =>
+        `Votre rôle ne permet pas d’ouvrir cette adresse. Elle est ouverte aux rôles : ${roles}. Un administrateur peut vous donner le rôle qui convient.`,
+      bodyAdmin:
+        'Votre rôle ne permet pas d’ouvrir cette adresse : elle est réservée aux administrateurs.',
       moduleTitle: (module: string) => `Le module ${module} est désactivé`,
       moduleBody:
         'Un administrateur peut l’activer dans Administration, Modules. Aucune donnée n’est perdue.',

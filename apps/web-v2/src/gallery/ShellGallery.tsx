@@ -11,6 +11,7 @@ import { ShellPalette } from '../shell/bar/ShellPalette';
 import type { NotificationItem } from '../shell/bar/notifications';
 import { buildGroups, type TicketHit } from '../shell/bar/palette-model';
 import { usePaletteOpen } from '../shell/bar/palette';
+import { ConnectionBanner } from '../shell/network';
 import { clearTimer, startTracking } from '../shell/bar/timer-store';
 import { TicketDrawerView } from '../shell/drawer/TicketDrawer';
 import type { TicketState } from '../shell/drawer/ticket-data';
@@ -23,7 +24,7 @@ import { notify } from '../shell/toasts';
  * La coque avec des données d'essai, en développement seulement (`/v2/_coque`) : tout y est « livré », pour voir le rail complet
  * (global, favoris, récents, projet, trackers) comme dans les planches Main et MonTravail. Réglages dans l'adresse :
  * `?role=pm` (admin, pm, pmo, director, manager, qa, finance, team-member), `?ecran=/p/SAT1/board` (page courante du rail),
- * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`, `?chrono=1` (un chronomètre en cours sur SAT1-TSK-0108), `?cloche=0` (aucune non lue), `?favoris=0` (sans favoris ni récents : les trackers tiennent à l'écran). Le thème, le mode, la densité et la langue sont ceux de la personne
+ * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`, `?chrono=1` (un chronomètre en cours sur SAT1-TSK-0108), `?reseau=hors-ligne` ou `?reseau=perdu` (le bandeau du réseau), `?cloche=0` (aucune non lue), `?favoris=0` (sans favoris ni récents : les trackers tiennent à l'écran). Le thème, le mode, la densité et la langue sont ceux de la personne
  * (ou ceux que `review-gallery.mjs` pose avant le chargement).
  */
 
@@ -121,6 +122,7 @@ const SAMPLE_TICKETS: TicketHit[] = [
 
 const GALLERY_USER = 'galerie';
 const MINUTE = 60_000;
+const NOW = Date.now();
 
 /** Les notifications d'essai : trois non lues, deux lues, dans l'ordre d'arrivée (la plus récente en haut). */
 const SAMPLE_NOTIFICATIONS: NotificationItem[] = [
@@ -335,6 +337,18 @@ export default function ShellGallery() {
       rail={input}
       collapsed={collapsed}
       onCollapsedChange={setCollapsed}
+      onSearch={() => setPaletteOpen(true)}
+      banner={
+        params.get('reseau') ? (
+          <ConnectionBanner
+            connection={
+              params.get('reseau') === 'perdu'
+                ? { kind: 'lost', since: null }
+                : { kind: 'offline', since: new Date(NOW - 14 * MINUTE) }
+            }
+          />
+        ) : null
+      }
       drawer={
         drawer ? (
           <TicketDrawerView
