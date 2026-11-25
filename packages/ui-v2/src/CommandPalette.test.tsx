@@ -118,6 +118,10 @@ interface HarnessProps {
   noScope?: boolean;
   onSelect?: (item: CommandItem, how: CommandOpenHow) => void;
   onOpenChange?: (open: boolean) => void;
+  busy?: boolean;
+  notice?: string;
+  marking?: { text: string; detail?: string };
+  drawerShortcut?: boolean;
 }
 
 /** Une page avec son bouton, hors de la palette : l'état d'ouverture et le texte sont tenus ici, comme le fait l'appelant. */
@@ -129,6 +133,10 @@ function Harness({
   noScope = false,
   onSelect = () => undefined,
   onOpenChange,
+  busy,
+  notice,
+  marking,
+  drawerShortcut,
 }: HarnessProps) {
   const [open, setOpen] = useState(startOpen);
   const [query, setQuery] = useState(initialQuery);
@@ -149,6 +157,10 @@ function Harness({
         groups={groups}
         {...(noScope ? {} : { scope: 'Dans SAT1' })}
         {...(filter ? { filter } : {})}
+        {...(busy ? { busy } : {})}
+        {...(notice ? { notice } : {})}
+        {...(marking ? { marking } : {})}
+        {...(drawerShortcut === undefined ? {} : { drawerShortcut })}
         messages={MESSAGES}
         onSelect={onSelect}
       />
@@ -298,6 +310,53 @@ describe('CommandPalette : ouverture et structure', () => {
     render(<Harness />);
     await user.type(input(), 'zzzz');
     expect(await violationsOf(document.body)).toEqual([]);
+  });
+});
+
+describe('CommandPalette : accessibilité des états du serveur et du marquage', () => {
+  it('en attente des résultats (busy), sans résultat : aucune violation (axe)', async () => {
+    const user = userEvent.setup();
+    render(<Harness busy groups={[GROUPS[0]!]} />);
+    await user.type(input(), 'zzzz');
+    expect(screen.getByRole('status').textContent).toBe('Recherche en cours…');
+    expect(await violationsOf(document.body)).toEqual([]);
+  });
+
+  it('en attente avec des lignes déjà là : aucune violation (axe)', async () => {
+    render(<Harness busy />);
+    await screen.findByRole('dialog');
+    expect(await violationsOf(document.body)).toEqual([]);
+  });
+
+  it('avec un avis de panne sous la liste : aucune violation (axe)', async () => {
+    render(<Harness notice="La recherche de tickets a échoué." />);
+    await screen.findByRole('dialog');
+    expect(screen.getByText('La recherche de tickets a échoué.')).toBeTruthy();
+    expect(await violationsOf(document.body)).toEqual([]);
+  });
+
+  it('avec le marquage de l’instance en tête : aucune violation (axe)', async () => {
+    render(<Harness marking={{ text: 'Diffusion restreinte', detail: 'niveau le plus élevé' }} />);
+    await screen.findByRole('dialog');
+    expect(screen.getByRole('note').textContent).toContain('Diffusion restreinte');
+    expect(await violationsOf(document.body)).toEqual([]);
+  });
+
+  it('avec les trois ensemble : aucune violation (axe)', async () => {
+    render(<Harness busy notice="Panne." marking={{ text: 'Diffusion restreinte' }} />);
+    await screen.findByRole('dialog');
+    expect(await violationsOf(document.body)).toEqual([]);
+  });
+
+  it('sans raccourci du tiroir, la légende ne l’annonce pas (la combinaison ouvre la page)', async () => {
+    const { unmount } = render(<Harness />);
+    await screen.findByRole('dialog');
+    expect(screen.getByText(MESSAGES.footer.drawer)).toBeTruthy();
+    unmount();
+    render(<Harness drawerShortcut={false} />);
+    await screen.findByRole('dialog');
+    expect(screen.queryByText(MESSAGES.footer.drawer)).toBeNull();
+    expect(screen.getByText(MESSAGES.footer.navigate)).toBeTruthy();
   });
 });
 
@@ -485,6 +544,14 @@ describe('CommandPalette : résultats du serveur attendus, avis et marquage', ()
     expect(screen.getByText('La recherche de tickets a échoué.')).toBeTruthy();
     expect(screen.getAllByRole('status')).toHaveLength(2);
     expect(screen.getAllByRole('option').length).toBeGreaterThan(0);
+  });
+
+  it('sans aucune ligne, l’avis de panne remplace « aucun résultat » : la recherche n’a pas conclu à rien', () => {
+    panel({ notice: 'La recherche de tickets a échoué.' });
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe('La recherche de tickets a échoué.');
+    expect(screen.queryByText(/Aucun résultat/)).toBeNull();
+    expect(screen.getAllByRole('status')).toHaveLength(1);
   });
 
   it('le marquage de l’instance est rappelé en tête, avec sa précision ; sans marquage, rien', () => {

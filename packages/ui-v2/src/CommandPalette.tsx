@@ -86,13 +86,21 @@ export interface CommandPanelProps {
    * les lignes déjà là : elles se filtrent sur la saisie du moment.
    */
   busy?: boolean;
-  /** Un avis sur les résultats (« La recherche de tickets a échoué »), sous la liste : les lignes qui sont là restent valables. */
+  /**
+   * Un avis sur les résultats (« La recherche de tickets a échoué »), sous la liste ; les lignes qui sont là restent valables. Sans
+   * aucune ligne il remplace « aucun résultat » : la recherche n'a pas conclu à rien.
+   */
   notice?: string;
   /**
    * Le marquage de l'instance (« Diffusion restreinte »), rappelé en tête : la palette montre des données de projets sous ce marquage
    * et la fenêtre recouvre le bandeau de la page. Absent : aucun marquage.
    */
   marking?: { text: string; detail?: string };
+  /**
+   * La légende annonce `Ctrl ↵` « ouvrir dans le tiroir » (défaut : oui). À mettre à faux tant que l'appelant n'a pas de tiroir : la
+   * combinaison ouvre alors la page, la légende ne doit pas promettre autre chose.
+   */
+  drawerShortcut?: boolean;
   /**
    * La ligne choisie (`Entrée`, clic ou toucher). `drawer` : `Ctrl Entrée` (ou `⌘ Entrée`), pour ouvrir dans le tiroir. Une action
    * (`kind: 'run'`) reçoit toujours `default`.
@@ -214,6 +222,7 @@ export function CommandPanel({
   busy = false,
   notice,
   marking,
+  drawerShortcut = true,
   onSelect,
   autoFocus = true,
   className,
@@ -326,10 +335,11 @@ export function CommandPanel({
         {busy
           ? messages.searching
           : filtered.count === 0
-            ? messages.empty(plain)
+            ? (notice ?? messages.empty(plain))
             : messages.results(filtered.count)}
       </div>
-      {notice ? (
+      {/* Sans aucune ligne, l'avis tient lieu de « aucun résultat » : la recherche a échoué, elle n'a pas conclu à rien. */}
+      {notice && !busy && filtered.count > 0 ? (
         <div role="status" className="ath-command__empty">
           {notice}
         </div>
@@ -341,9 +351,11 @@ export function CommandPanel({
         <span className="ath-command__legend">
           <kbd>↵</kbd> {messages.footer.open}
         </span>
-        <span className="ath-command__legend">
-          <kbd>{messages.keys.ctrl} ↵</kbd> {messages.footer.drawer}
-        </span>
+        {drawerShortcut ? (
+          <span className="ath-command__legend">
+            <kbd>{messages.keys.ctrl} ↵</kbd> {messages.footer.drawer}
+          </span>
+        ) : null}
         <span className="ath-command__legend">
           <kbd>&gt;</kbd> {messages.footer.commands}
         </span>

@@ -42,6 +42,14 @@ const rule = (selector: string): string => {
 };
 
 describe('palette de commandes : feuille de style', () => {
+  it('l’invite du champ finit par des points de suspension quand la puce de portée lui prend la place', () => {
+    const rule = /\.ath-command__input\s*\{([^}]*)\}/.exec(
+      command.replace(/\.ath-command__input:focus-visible[^}]*\}/, ''),
+    );
+    expect(rule?.[1]).toMatch(/text-overflow:\s*ellipsis/);
+    expect(rule?.[1]).toMatch(/min-inline-size:\s*0/);
+  });
+
   it('la ligne choisie prend le fond du jeton, et l’anneau de focus ne paraît qu’au clavier', () => {
     expect(rule(".ath-command__item[data-selected='true']")).toContain(
       'background: var(--ath-command-item-bg-selected)',
@@ -136,7 +144,9 @@ describe('palette de commandes : feuille de style', () => {
 
   it('un libellé long passe à la ligne : il n’est jamais coupé par des points de suspension', () => {
     expect(rule('.ath-command__label')).toContain('overflow-wrap: anywhere');
-    expect(command).not.toMatch(/text-overflow:\s*ellipsis/);
+    // seule l'invite du champ (une ligne, une seule) finit par des points de suspension : jamais un libellé de ligne
+    expect(rule('.ath-command__label')).not.toContain('ellipsis');
+    expect(command.match(/text-overflow:\s*ellipsis/g)).toHaveLength(1);
   });
 
   it('la liste a une hauteur maximale en jeton et défile, l’en-tête et la légende restent en place', () => {

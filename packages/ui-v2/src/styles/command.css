@@ -66,6 +66,9 @@
   font-weight: var(--ath-command-input-text-weight);
   letter-spacing: var(--ath-command-input-text-letter-spacing);
   line-height: var(--ath-command-input-text-line-height);
+  /* Étroit (390 px), la puce de portée laisse moins de place à l'invite. Les points de suspension ne paraissent que sans focus (Chromium
+     les retire dans un champ qui a le focus) : l'invite de l'application est donc écrite assez courte pour tenir à 390 px. */
+  text-overflow: ellipsis;
 }
 
 .ath-command__input::placeholder {
