@@ -99,4 +99,12 @@ describe('Administration › PPM', () => {
     expect(await screen.findByRole('checkbox', { name: 'Portefeuilles et charge des équipes' })).not.toBeChecked();
     expect(screen.getByRole('checkbox', { name: 'Capacité (à venir)' })).not.toBeChecked();
   });
+
+  it('« Nouvelle interface » : décochée tant que la clé `ui.v2` est absente ou inactive ; la cocher écrit la clé (B-01)', async () => {
+    render(<ToastProvider><PpmSettingsTab /></ToastProvider>);
+    const box = await screen.findByRole('checkbox', { name: /^Nouvelle interface/ });
+    expect(box).not.toBeChecked();
+    await userEvent.click(box);
+    await waitFor(() => expect(calls.find((c) => c.method === 'PUT' && /admin\/features\/ui\.v2$/.test(c.url))?.body).toEqual({ enabled: true }));
+  });
 });

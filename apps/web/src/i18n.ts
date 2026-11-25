@@ -340,7 +340,7 @@ const frDict = {
     weeklyRetention: 'Conservation des instantanés hebdomadaires (semaines)', reviewUnlimited: 'Conserver les instantanés de revue sans limite', reviewRetention: 'Conservation des instantanés de revue (mois)',
     overload: 'Seuil de surcharge (% de la capacité)', staleDays: 'Jours sans météo avant rappel', save: 'Enregistrer les réglages', saved: 'Réglages enregistrés.',
     features: 'Fonctionnalités', featuresHelp: 'Une fonctionnalité désactivée disparaît du menu pour toute l’organisation et ses adresses répondent « introuvable ».', featureSaved: 'Fonctionnalité enregistrée.',
-    featureNames: { 'ppm.portfolios': 'Portefeuilles et charge des équipes', 'ppm.roadmap': 'Roadmap des portefeuilles', 'ppm.capacity': 'Capacité (à venir)', 'ppm.finance': 'Finances (à venir)', 'ppm.demand': 'Demandes et priorisation (à venir)' } as Record<string, string>,
+    featureNames: { 'ppm.portfolios': 'Portefeuilles et charge des équipes', 'ppm.roadmap': 'Roadmap des portefeuilles', 'ppm.capacity': 'Capacité (à venir)', 'ppm.finance': 'Finances (à venir)', 'ppm.demand': 'Demandes et priorisation (à venir)', 'ui.v2': 'Nouvelle interface (toute l’organisation y est renvoyée)' } as Record<string, string>,
   },
   steer: {
     nav: { teams: 'Charge des équipes', portfolios: 'Portefeuilles' },
@@ -1062,7 +1062,7 @@ const enDict: Dictionary = {
     weeklyRetention: 'Weekly snapshot retention (weeks)', reviewUnlimited: 'Keep review snapshots without limit', reviewRetention: 'Review snapshot retention (months)',
     overload: 'Overload threshold (% of capacity)', staleDays: 'Days without a status note before a reminder', save: 'Save settings', saved: 'Settings saved.',
     features: 'Features', featuresHelp: 'A disabled feature disappears from the menu for the whole organization and its addresses answer “not found”.', featureSaved: 'Feature saved.',
-    featureNames: { 'ppm.portfolios': 'Portfolios and team workload', 'ppm.roadmap': 'Portfolio roadmap', 'ppm.capacity': 'Capacity (coming)', 'ppm.finance': 'Finance (coming)', 'ppm.demand': 'Demand and prioritization (coming)' } as Record<string, string>,
+    featureNames: { 'ppm.portfolios': 'Portfolios and team workload', 'ppm.roadmap': 'Portfolio roadmap', 'ppm.capacity': 'Capacity (coming)', 'ppm.finance': 'Finance (coming)', 'ppm.demand': 'Demand and prioritization (coming)', 'ui.v2': 'New interface (the whole organization is redirected to it)' } as Record<string, string>,
   },
   steer: {
     nav: { teams: 'Team workload', portfolios: 'Portfolios' },

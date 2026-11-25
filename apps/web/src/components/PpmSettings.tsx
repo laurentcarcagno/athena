@@ -11,7 +11,7 @@ export interface PpmSettingsData {
   workdayMinutes: number; snapshotFrequency: 'weekly' | 'monthly'; snapshotWeeklyRetentionWeeks: number;
   snapshotReviewRetentionMonths: number | null; overloadPercent: number; statusNoteStaleDays: number;
 }
-const FEATURE_KEYS = ['ppm.portfolios', 'ppm.roadmap', 'ppm.capacity', 'ppm.finance', 'ppm.demand'] as const;
+const FEATURE_KEYS = ['ppm.portfolios', 'ppm.roadmap', 'ppm.capacity', 'ppm.finance', 'ppm.demand', 'ui.v2'] as const;
 
 /** Administration › PPM (lot 17) : durée de la journée, instantanés, seuils, et interrupteurs de fonctionnalité de l'organisation. */
 export function PpmSettingsTab() {
@@ -76,7 +76,7 @@ export function PpmSettingsTab() {
         <p>{t.featuresHelp}</p>
         {FEATURE_KEYS.map((key) => (
           <label key={key} className="ath-notify__pref">
-            <Checkbox checked={features[key] !== false} onChange={(e) => void toggle(key, e.target.checked)} />
+            <Checkbox checked={key === 'ui.v2' ? features[key] === true : features[key] !== false} onChange={(e) => void toggle(key, e.target.checked)} />
             {t.featureNames[key]}
           </label>
         ))}

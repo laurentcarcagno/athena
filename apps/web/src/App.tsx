@@ -22,7 +22,7 @@ import { PinsProvider } from './lib/pins';
 import { PreferencesProvider, savePreference } from './lib/preferences';
 import { PortfoliosPage } from './pages/PortfoliosPage';
 import { TeamLoadPage } from './pages/TeamLoadPage';
-import { loadFeatures, useFeature } from './lib/features';
+import { loadFeatures, useFeature, useRedirectToV2 } from './lib/features';
 import { loadBrand, logoUrl, markUrl, useBrand, useFavicon } from './lib/brand';
 import { useThemeFamily } from './lib/theme';
 import { fr, getLocale, setLocale, useLocale } from './i18n';
@@ -114,6 +114,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const family = useThemeFamily();
   useBrand();
   useEffect(() => { void loadBrand(); void loadFeatures(); }, []);
+  useRedirectToV2(); // organisation passée à la nouvelle interface (`ui.v2`, B-01) : même adresse sous `/v2/`
   useFavicon(family);
   const mark = markUrl(family);
   const logo = logoUrl(family);
