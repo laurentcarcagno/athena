@@ -14,6 +14,11 @@ import { apiEnv } from './support/api-env';
  * `dist/` doit exister : `pnpm --filter "@athena/web-v2..." build` (le script `test:v2` s'en charge).
  */
 const stub = process.env['E2E_V2_MODE'] === 'stub';
+/**
+ * Port du serveur de la v2 : 3000 (le BFF ne connaît que cette origine, donc le mode `live` ne s'en écarte pas). `E2E_V2_PORT` le change
+ * en mode `stub`, quand un autre programme occupe le 3000 : rien ne dépend alors de l'origine du BFF.
+ */
+const PORT = process.env['E2E_V2_PORT'] ?? '3000';
 
 export default defineConfig({
   testDir: './tests-v2',
@@ -23,7 +28,7 @@ export default defineConfig({
   ...(stub ? {} : { globalTeardown: './global-teardown.mjs' }),
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
     locale: 'fr-FR',
     // Navigateur imposé (poste où le Chromium attendu par Playwright n'est pas installé) : CHROMIUM_PATH, comme pour les captures.
@@ -33,6 +38,6 @@ export default defineConfig({
     ...(stub
       ? []
       : [{ command: 'node ../apps/api/dist/main.js', url: 'http://127.0.0.1:3001/healthz', env: apiEnv(), reuseExistingServer: false, timeout: 60_000 }]),
-    { command: 'pnpm --filter @athena/web-v2 exec vite preview --port 3000 --strictPort', url: 'http://localhost:3000/v2/', reuseExistingServer: false, timeout: 60_000 },
+    { command: `pnpm --filter @athena/web-v2 exec vite preview --port ${PORT} --strictPort`, url: `http://localhost:${PORT}/v2/`, reuseExistingServer: false, timeout: 60_000 },
   ],
 });

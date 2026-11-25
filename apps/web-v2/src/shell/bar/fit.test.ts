@@ -48,3 +48,21 @@ describe('fil d’Ariane : ce qui s’efface quand la place manque', () => {
     expect(chooseHidden([{ full: 80, min: 80 }], SEP, GAP, 10, false)).toBe(0);
   });
 });
+
+describe('fil d’Ariane : la racine se juge sur la place du conteneur, sans ce que le champ cède', () => {
+  it('assez de place avec la part du champ mais pas sans elle : la racine s’efface (elle ne se coupe pas)', () => {
+    // plein : 420 ; le conteneur a 400, le champ peut encore céder 40
+    expect(chooseHidden(WIDTHS, SEP, GAP, 440, true, 400)).toBe(1);
+    // la même place sans la part du champ : même résultat qu'avant
+    expect(chooseHidden(WIDTHS, SEP, GAP, 400, true)).toBe(1);
+  });
+
+  it('le reste du jugement (parents, segments de tête) garde la place avec la part du champ', () => {
+    expect(chooseHidden(WIDTHS, SEP, GAP, 300, true, 260)).toBe(1);
+    expect(chooseHidden(WIDTHS, SEP, GAP, 237, true, 200)).toBe(2);
+  });
+
+  it('la racine entière reste affichée quand le conteneur seul suffit', () => {
+    expect(chooseHidden(WIDTHS, SEP, GAP, 460, true, 420)).toBe(0);
+  });
+});

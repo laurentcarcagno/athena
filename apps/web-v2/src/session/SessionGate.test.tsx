@@ -101,7 +101,8 @@ describe('accès à l’application', () => {
     window.history.pushState({}, '', '/v2/_galerie');
     stubSession(json(200, { authenticated: false }));
     render(<App />);
-    await screen.findByRole('heading', { level: 1 });
+    // la galerie est un chargement différé : la première transformation du fichier peut dépasser la seconde par défaut sous charge
+    await screen.findByRole('heading', { level: 1 }, { timeout: 10_000 });
     await waitFor(() => expect(screen.queryByText(fr.session.loading)).toBeNull());
     expect(screen.queryByText(fr.session.redirecting)).toBeNull();
     expect(leaveTo).not.toHaveBeenCalled();

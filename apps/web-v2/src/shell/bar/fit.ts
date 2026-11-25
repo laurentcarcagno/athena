@@ -3,10 +3,12 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 /**
  * Le fil d'Ariane doit rester lisible dans la place que la barre lui laisse. Dans l'ordre :
  *  1. tout tient : rien ne change ;
- *  2. sinon la racine (« Projets ») s'efface, avant que le moindre segment soit raccourci ;
+ *  2. sinon la racine (« Projets ») s'efface, avant que le moindre segment soit raccourci : elle se juge sur la place que le conteneur a
+ *     réellement (`rootRoom`), pas sur celle que le champ pourrait encore céder, car en CSS le champ et le fil se rétrécissent ensemble ;
  *  3. sinon les segments parents se raccourcissent (points de suspension), sans descendre sous leur largeur minimale (jeton
  *     `topbar.crumb-min-width`, de quoi garder « E… ⌄ ») ;
- *  4. si même cela ne tient pas, les segments de tête s'effacent un à un : le segment courant et les clés restent.
+ *  4. si même cela ne tient pas, les segments de tête s'effacent un à un, clé du projet comprise : seul le segment courant reste
+ *     toujours (D-32 : la clé du projet disparaît dès que le fil ne tient plus avec les deux segments voisins, à peu près sous 1150 px).
  *
  * La mesure se fait dans le document, une fois par fil (le conteneur passe un instant en « mesure » : `data-measure`, segments à leur
  * largeur naturelle), puis chaque redimensionnement ne fait que relire la place disponible : le choix est un calcul pur sur ces
@@ -21,7 +23,9 @@ export interface CrumbWidth {
 
 /**
  * Nombre de segments de tête à effacer. `sep` : la largeur du séparateur que le premier segment affiché perd ; `gap` : l'écart entre
- * deux segments ; `available` : la place du fil ; `hasRoot` : le premier segment est la racine « Projets ».
+ * deux segments ; `available` : la place du fil, y compris ce que le champ de recherche peut encore céder (jugement des parents) ;
+ * `hasRoot` : le premier segment est la racine « Projets » ; `rootRoom` : la place du conteneur, sans ce que le champ cède (jugement de
+ * la racine ; par défaut `available`).
  */
 export function chooseHidden(
   widths: readonly CrumbWidth[],
@@ -29,6 +33,7 @@ export function chooseHidden(
   gap: number,
   available: number,
   hasRoot: boolean,
+  rootRoom: number = available,
 ): number {
   const n = widths.length;
   const total = (from: number, mode: 'full' | 'min'): number => {
@@ -38,7 +43,7 @@ export function chooseHidden(
     return sum + gap * Math.max(0, n - from - 1);
   };
   const room = available + 0.5;
-  let hidden = hasRoot && n > 2 && total(0, 'full') > room ? 1 : 0;
+  let hidden = hasRoot && n > 2 && total(0, 'full') > rootRoom + 0.5 ? 1 : 0;
   while (hidden < n - 1 && total(hidden, 'min') > room) hidden += 1;
   return hidden;
 }
@@ -64,6 +69,27 @@ export function useHiddenCrumbs(
   const [state, setState] = useState({ key, hidden: 0 });
   const hidden = state.key === key ? state.hidden : 0;
   const table = useRef<Table | null>(null);
+  // Les polices se chargent après le premier rendu : des largeurs mesurées avec la police de repli sont fausses (le fil semble tenir, il
+  // se coupe ensuite). À chaque chargement de police on repart de « tout affiché » et on remesure.
+  const [version, setVersion] = useState(0);
+  useLayoutEffect(() => {
+    const fonts = typeof document === 'undefined' ? undefined : document.fonts;
+    if (!fonts) return undefined;
+    const remeasure = () => {
+      table.current = null;
+      setState((current) => ({ key: current.key, hidden: 0 }));
+      setVersion((v) => v + 1);
+    };
+    let live = true;
+    void fonts.ready.then(() => {
+      if (live) remeasure();
+    });
+    fonts.addEventListener?.('loadingdone', remeasure);
+    return () => {
+      live = false;
+      fonts.removeEventListener?.('loadingdone', remeasure);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     // L'élément mesuré est le conteneur de la barre qui porte le fil (`.ath-topbar__crumbs`), parent du repère donné.
@@ -117,13 +143,13 @@ export function useHiddenCrumbs(
       if (table.current?.key !== key) table.current = measureTable();
       const t = table.current;
       if (!t) return;
-      judge(chooseHidden(t.widths, t.sep, t.gap, available(), hasRoot));
+      judge(chooseHidden(t.widths, t.sep, t.gap, available(), hasRoot, element.clientWidth));
     };
     decide();
     const observer = new ResizeObserver(decide);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [box, key, hasRoot]);
+  }, [box, key, hasRoot, version]);
 
   // Le plancher de chaque segment affiché : son contenu minimal (séparateur, texte à son minimum, chevron) en variable CSS. Le navigateur
   // ne le calcule pas seul : le contenu minimal d'un texte qui ne passe pas à la ligne est sa largeur entière, même coupée.
@@ -134,11 +160,16 @@ export function useHiddenCrumbs(
     [...list.children].forEach((li, i) => {
       const width = t.widths[hidden + i];
       if (!width) return;
+      // la racine affichée se juge sur sa largeur entière : elle n'a pas de plancher, elle s'efface ou elle est entière
+      if (hasRoot && hidden === 0 && i === 0) {
+        (li as HTMLElement).style.removeProperty('--crumb-fit-min');
+        return;
+      }
       // le premier segment affiché a perdu son séparateur
       const floor = width.min - (i === 0 && hidden > 0 ? t.sep : 0);
       (li as HTMLElement).style.setProperty('--crumb-fit-min', `${Math.ceil(floor)}px`);
     });
-  }, [box, key, hidden]);
+  }, [box, key, hidden, hasRoot]);
 
   return hidden;
 }

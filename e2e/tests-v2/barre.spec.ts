@@ -227,12 +227,12 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
       .toBe(true);
   };
 
-  const open = async (page: Page, width: number, ecran: string) => {
+  const open = async (page: Page, width: number, ecran: string, chrono = true) => {
     await page.route('**/auth/session', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '{"authenticated":false}' }),
     );
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${galerie}?chrono=1&cloche=0&ecran=${encodeURIComponent(ecran)}`);
+    await page.goto(`${galerie}?${chrono ? 'chrono=1&' : ''}cloche=0&ecran=${encodeURIComponent(ecran)}`);
     await page.locator('.ath-topbar__crumbs .ath-breadcrumbs__item').first().waitFor();
     await settled(page);
   };
@@ -300,5 +300,21 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
       // l'anneau de focus d'un chevron s'arrête avant la page courante
       for (const edge of m.ringsRight) expect(edge).toBeLessThanOrEqual(m.currentLeft + 0.5);
     });
+  }
+
+  // Sans chronomètre le champ cède moins de place : entre 1100 et 1130 px la racine se coupait au lieu de s'effacer.
+  for (const vue of ['board', 'tableau']) {
+    for (const width of [1100, 1110, 1120, 1130]) {
+      test(`sans chronomètre, ${vue} à ${width} px : la racine est effacée ou entière, jamais coupée`, async ({ page }) => {
+        await open(page, width, `/p/SAT1/t/SRS/${vue}`, false);
+        const m = await probe(page);
+        if (m.items[0] === 'Projets') expect(m.cut, `segments coupés : ${m.cut.join(' | ')}`).not.toContain('Projets');
+        else expect(m.items).not.toContain('Projets');
+        expect(m.gap).toBeGreaterThanOrEqual(0);
+        expect(m.currentVisible).toBe(true);
+        for (let i = 1; i < m.rects.length; i++)
+          expect(m.rects[i - 1]!.right, `« ${m.rects[i - 1]!.text} » et « ${m.rects[i]!.text} »`).toBeLessThanOrEqual(m.rects[i]!.left + 0.5);
+      });
+    }
   }
 });

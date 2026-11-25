@@ -14,6 +14,13 @@ Gabarit d'entrée :
 
 ---
 
+## L18, 4e correction : racine coupée entre 1100 et 1130 px (commit `fix(...)` qui suit)
+- Fait :
+  - **régression** : sans chronomètre, `board` et `tableau` entre 1100 et 1130 px montraient « Proje… » : la racine se jugeait sur `clientWidth` + ce que le champ peut céder (`available()`), et sur des largeurs mesurées avant le chargement des polices. `chooseHidden` reçoit `rootRoom` (= `element.clientWidth`) pour la racine, la part du champ ne sert qu'aux parents ; les largeurs sont remesurées à chaque chargement de police ; la racine affichée n'a pas de plancher `--crumb-fit-min` ;
+  - **D-32** : « les clés restent » corrigé (seul le segment courant reste toujours) ; **écart accepté** noté : « SAT1 » disparaît dès ~1150 px avec chronomètre (et non à 1100 px) ;
+  - **e2e** (`barre.spec.ts`) : `board` et `tableau` sans chronomètre à 1100, 1110, 1120 et 1130 px : racine effacée ou entière, jamais coupée, aucun recouvrement ; le port est configurable (`E2E_V2_PORT`, `playwright.v2.config.ts` et `support.ts`, mode stub ; le mode live reste sur 3000, seule origine que Keycloak connaît).
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts ; e2e stub complet sur le port 3100 (37 passés, deux fois) ; e2e live non relancé (port 3000 tenu par un processus qui n'est pas le mien, laissé en place).
+
 ## L18, 3e correction : segment du fil à 0 px (commit `fix(...)` qui suit)
 - Fait :
   - **défaut** : à 1100 px sur `/p/SAT1/t/SRS/board` avec chronomètre, « Exigences logicielles » tombait à 0 px et son chevron se dessinait sur « Board ». Un segment parent a maintenant un plancher : le texte garde `topbar.crumb-min-width` (jeton, 30 px, de quoi garder « E… ⌄ »), et le plancher du segment (séparateur, texte, chevron) est posé en variable CSS par `fit.ts` ; `useHiddenRoot` devient `useHiddenCrumbs` : racine d'abord, puis raccourcissement, puis effacement des segments de tête un à un si même le plancher ne tient pas (`chooseHidden`, pur, testé). Pas de `overflow: hidden` sur le segment : l'anneau de focus du chevron reste entier ; l'e2e vérifie que son bord (largeur et décalage de l'anneau compris) s'arrête avant la page courante ;

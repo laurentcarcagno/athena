@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, type Route } from '@playwright/test';
 
 /** Origine de la v2 en test : celle du BFF (`WEB_ORIGIN`), le serveur de prévisualisation la sert sur le même port. */
-export const ORIGIN = 'http://localhost:3000';
+export const ORIGIN = `http://localhost:${process.env['E2E_V2_PORT'] ?? '3000'}`;
 /** Préfixe de la v2 pendant la refonte (plan, C2). */
 export const BASE = '/v2/';
 /** Mode sans service (CI) : l'API est simulée dans le navigateur, les specs `live` sont ignorées. */
