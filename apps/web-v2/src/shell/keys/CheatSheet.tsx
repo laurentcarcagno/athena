@@ -8,6 +8,7 @@ import {
   keyOf,
   SCOPES,
   SHORTCUTS,
+  typedKey,
   withKey,
   type FixedKeyId,
   type ShortcutId,
@@ -64,8 +65,9 @@ export function CheatSheet({
       stopCapture();
       return;
     }
+    // Maj + lettre n'est pas la lettre (`typedKey`) : « Maj E » ne s'enregistre pas « e », il est refusé comme les commandes.
     const check =
-      event.ctrlKey || event.metaKey || event.altKey
+      event.ctrlKey || event.metaKey || event.altKey || typedKey(event) === null
         ? ({ ok: false, reason: 'invalid' } as const)
         : checkKey(settings, id, event.key);
     if (check.ok) {

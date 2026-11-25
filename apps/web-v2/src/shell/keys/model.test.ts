@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cells, readDoc, unquote } from '../../docs';
 import {
+  ariaKeyOf,
   checkKey,
   DEFAULT_SETTINGS,
   displayKey,
@@ -54,6 +55,12 @@ describe('déclaration des raccourcis', () => {
 });
 
 describe('touche choisie par la personne', () => {
+  it('aria-keyshortcuts : le nom standard de la touche, avec Shift+ pour le point d’interrogation', () => {
+    expect(ariaKeyOf('n')).toBe('N');
+    expect(ariaKeyOf('?')).toBe('Shift+?');
+    expect(ariaKeyOf('/')).toBe('/');
+  });
+
   it('une capitale vaut sa minuscule, un seul caractère qui s’écrit', () => {
     expect(normalizeKey('N')).toBe('n');
     expect(normalizeKey('é')).toBe('é');

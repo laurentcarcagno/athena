@@ -616,3 +616,43 @@ describe('tiroir de détail piloté par l’adresse', () => {
     expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
   });
 });
+
+describe('tiroir de détail sous 1024 px : la page est inerte, le focus lui revient à la fermeture', () => {
+  afterEach(() => document.documentElement.style.removeProperty('--ath-breakpoint-rail-overlay'));
+
+  it('le focus d’un lien de la page, le tiroir ouvert puis Échap : le lien le retrouve (la page n’est plus inerte à ce moment)', async () => {
+    document.documentElement.style.setProperty('--ath-breakpoint-rail-overlay', '1024px');
+    window.matchMedia = (() => ({
+      matches: true,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    open('/projets');
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.projects });
+    const main = screen.getByRole('main');
+    // Un élément focalisable de la page : une ligne de liste, ici un bouton posé dans la zone.
+    const link = document.createElement('button');
+    link.textContent = 'Une ligne';
+    main.append(link);
+    link.focus();
+    expect(document.activeElement).toBe(link);
+    act(() => {
+      window.history.pushState({}, '', '/v2/projets?ticket=SAT1-REQ-0042');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await screen.findByRole('complementary', {
+      name: fr.shell.ticketDrawer.label('SAT1-REQ-0042'),
+    });
+    expect(main.hasAttribute('inert')).toBe(true);
+    expect(main.contains(document.activeElement)).toBe(false);
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('complementary', { name: /Détail de/ })).toBeNull(),
+    );
+    expect(main.hasAttribute('inert')).toBe(false);
+    expect(document.activeElement).toBe(link);
+  });
+});

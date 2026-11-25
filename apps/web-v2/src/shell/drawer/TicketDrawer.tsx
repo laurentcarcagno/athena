@@ -13,7 +13,7 @@ import {
 } from '@athena/ui-v2';
 import { coreMessages, type Artifact, type TrackerDefinition } from '@athena/web-core';
 import { useT } from '../../i18n';
-import { useShortcut, useShortcutLabel } from '../keys/registry';
+import { useShortcut, useShortcutAria, useShortcutLabel } from '../keys/registry';
 import { useNeighbors } from './sequence';
 import { useTicket, type TicketState } from './ticket-data';
 import { pageOf } from './ticket-param';
@@ -126,6 +126,8 @@ export function TicketDrawerView({
 
   const nextKey = useShortcutLabel('next');
   const previousKey = useShortcutLabel('previous');
+  const nextAria = useShortcutAria('next');
+  const previousAria = useShortcutAria('previous');
   const keys = useT().shell.keys.fixedKeys;
   const whoLabel = useT().shell.refused.who;
 
@@ -199,14 +201,16 @@ export function TicketDrawerView({
             label={t.previous}
             isDisabled={previous === null}
             onPress={() => previous && onShow(previous)}
-            {...(previousKey ? { shortcut: previousKey, keyShortcuts: previousKey } : {})}
+            {...(previousKey
+              ? { shortcut: previousKey, keyShortcuts: previousAria ?? previousKey }
+              : {})}
           />
           <IconButton
             icon="arrow-down"
             label={t.next}
             isDisabled={next === null}
             onPress={() => next && onShow(next)}
-            {...(nextKey ? { shortcut: nextKey, keyShortcuts: nextKey } : {})}
+            {...(nextKey ? { shortcut: nextKey, keyShortcuts: nextAria ?? nextKey } : {})}
           />
           <IconButton
             icon="maximize"

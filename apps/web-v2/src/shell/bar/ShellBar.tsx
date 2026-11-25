@@ -15,7 +15,7 @@ import {
 import { logout } from '@athena/web-core';
 import { useT } from '../../i18n';
 import { leaveTo } from '../../session/navigate';
-import { useShortcut, useShortcutLabel, useShortcuts } from '../keys/registry';
+import { useShortcut, useShortcutAria, useShortcutLabel, useShortcuts } from '../keys/registry';
 import type { ProjectData } from '../rail-model';
 import type { ScreenId } from '../routes';
 import { notify } from '../toasts';
@@ -99,6 +99,7 @@ export function ShellBar({
   const create = () => notify({ message: bar.create.unavailable });
   useShortcut('create', create);
   const createKey = useShortcutLabel('create');
+  const createAria = useShortcutAria('create');
   const { setHelpOpen } = useShortcuts();
 
   const profileItems: MenuEntry[] = [
@@ -165,6 +166,7 @@ export function ShellBar({
       <CreateButton
         label={bar.create.label}
         {...(createKey ? { shortcut: createKey } : {})}
+        {...(createAria ? { keyShortcuts: createAria } : {})}
         onPress={create}
       />
       {bell.status !== 'unavailable' ? (

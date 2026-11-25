@@ -1,4 +1,5 @@
 import { act, render, screen, within } from '@testing-library/react';
+import { useEffect } from 'react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppShell } from './AppShell';
@@ -236,7 +237,7 @@ function shell(props: Partial<Parameters<typeof AppShell>[0]> = {}) {
       labels={{ skip: 'Aller au contenu', openMenu: 'Ouvrir le menu', menu: 'Navigation' }}
       {...props}
     >
-      <h1>Mon travail</h1>
+      {props.children ?? <h1>Mon travail</h1>}
     </AppShell>
   );
 }
@@ -362,6 +363,67 @@ describe('AppShell', () => {
     // le tiroir se ferme : la page aussi redevient utilisable
     rerender(shell());
     expect(main().hasAttribute('inert')).toBe(false);
+  });
+
+  it('sous le seuil : la zone est inerte dès le rendu où le tiroir est là, et cesse de l’être dans celui où il part (avant tout rendu du focus)', () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      () =>
+        ({
+          matches: true,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }) as unknown as MediaQueryList,
+    );
+    function Drawer() {
+      useEffect(
+        () => () => {
+          // Le nettoyage du tiroir rend le focus à la page : elle ne doit plus être inerte à ce moment.
+          seen.push(document.querySelector('main')!.hasAttribute('inert'));
+        },
+        [],
+      );
+      return <p>Détail</p>;
+    }
+    const seen: boolean[] = [];
+    const { container, rerender } = render(shell({ drawer: <Drawer />, drawerLabel: 'Détail' }));
+    expect(container.querySelector('main')!.hasAttribute('inert')).toBe(true);
+    rerender(shell());
+    expect(seen).toEqual([false]);
+  });
+
+  it('sous le seuil, le focus qui était dans la zone passe dans le tiroir ; le lien d’évitement mène au tiroir, pas à la zone inerte', () => {
+    let onChange: (() => void) | undefined;
+    const media = {
+      matches: false,
+      addEventListener: (_: string, handler: () => void) => {
+        onChange = handler;
+      },
+      removeEventListener: () => undefined,
+    };
+    vi.spyOn(window, 'matchMedia').mockImplementation(() => media as unknown as MediaQueryList);
+    render(
+      shell({
+        drawer: (
+          <div tabIndex={-1} data-testid="panel">
+            Détail
+          </div>
+        ),
+        drawerLabel: 'Détail',
+        children: <a href="/x">Un lien de la page</a>,
+      }),
+    );
+    const link = screen.getByRole('link', { name: 'Un lien de la page' });
+    link.focus();
+    expect(screen.getByRole('link', { name: 'Aller au contenu' }).getAttribute('href')).toBe(
+      '#content',
+    );
+    media.matches = true;
+    act(() => onChange?.());
+    expect(document.activeElement).toBe(screen.getByTestId('panel'));
+    expect(screen.getByRole('link', { name: 'Aller au contenu' }).getAttribute('href')).toBe(
+      '#detail',
+    );
+    expect(document.getElementById('detail')?.getAttribute('data-slot')).toBe('drawer');
   });
 
   it('axe : aucun défaut, fermé et avec la superposition ouverte', async () => {

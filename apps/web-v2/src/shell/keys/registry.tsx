@@ -12,6 +12,7 @@ import { useT } from '../../i18n';
 import { otherModalOpen } from '../bar/palette';
 import { CheatSheet } from './CheatSheet';
 import {
+  ariaKeyOf,
   displayKey,
   GO_TIMEOUT_MS,
   isActionable,
@@ -81,6 +82,12 @@ export function useShortcut(id: BindingId, run: Run, enabled = true): void {
 export function useShortcutLabel(id: ShortcutId): string | undefined {
   const { settings } = useShortcuts();
   return settings.enabled ? displayKey(keyOf(settings, id)) : undefined;
+}
+
+/** La valeur d'`aria-keyshortcuts` du même raccourci (`N`, `Shift+?`) : un nom standard, pas le texte affiché. */
+export function useShortcutAria(id: ShortcutId): string | undefined {
+  const { settings } = useShortcuts();
+  return settings.enabled ? ariaKeyOf(keyOf(settings, id)) : undefined;
 }
 
 export interface ShortcutsProviderProps {

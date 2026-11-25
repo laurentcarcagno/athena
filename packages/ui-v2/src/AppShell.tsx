@@ -59,25 +59,27 @@ function useCloseWhenWide(open: boolean, close: () => void): void {
 }
 
 /**
- * Le tiroir recouvre la zone de la page (sous `breakpoint.rail-overlay`, il n'est plus à côté d'elle) : tant qu'il est là, la zone est
- * inerte, le focus et les lecteurs d'écran ne passent pas dessous. Au-dessus du seuil la zone reste utilisable.
+ * La fenêtre est plus étroite que `breakpoint.rail-overlay` : le tiroir recouvre la zone de la page au lieu d'être à côté d'elle. Lu à
+ * la construction (pas après un premier rendu) : la zone est inerte dès le rendu où le tiroir est là, et cesse de l'être dans le rendu
+ * où il s'en va, avant que le tiroir rende le focus à la page.
  */
-function useCovered(present: boolean): boolean {
-  const [covered, setCovered] = useState(false);
+function useNarrow(): boolean {
+  const query = overlayQuery();
+  const media = () =>
+    query && typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(query)
+      : null;
+  const [narrow, setNarrow] = useState(() => media()?.matches ?? false);
   useEffect(() => {
-    if (!present || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      setCovered(false);
-      return undefined;
-    }
-    const query = overlayQuery();
-    if (!query) return undefined;
-    const media = window.matchMedia(query);
-    const update = () => setCovered(media.matches);
+    const list = media();
+    if (!list) return undefined;
+    const update = () => setNarrow(list.matches);
     update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, [present]);
-  return covered;
+    list.addEventListener('change', update);
+    return () => list.removeEventListener('change', update);
+    // La requête est celle du jeton, lue une fois : elle ne change pas pendant la vie de la coque.
+  }, [query]);
+  return narrow;
 }
 
 /**
@@ -102,12 +104,17 @@ export function AppShell({
 }: AppShellProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const covered = useCovered(Boolean(drawer));
+  // Tant que le tiroir recouvre la page (fenêtre étroite), la zone est inerte : le focus et les lecteurs d'écran ne passent pas dessous.
+  // `inert` n'est pas encore une propriété de React 18 : l'attribut est écrit par le rendu même, pas après lui.
+  const narrow = useNarrow();
+  const covered = narrow && Boolean(drawer);
   const main = useRef<HTMLElement>(null);
-  // `inert` n'est pas encore une propriété de React 18 : l'attribut est posé à la main.
+  const aside = useRef<HTMLElement>(null);
+  // La fenêtre se rétrécit avec le focus dans la zone : il passe dans le tiroir (il ne reste pas sur un élément devenu inerte).
   useEffect(() => {
-    if (covered) main.current?.setAttribute('inert', '');
-    else main.current?.removeAttribute('inert');
+    if (!covered || !main.current?.contains(document.activeElement)) return;
+    const target = aside.current?.querySelector<HTMLElement>('[tabindex="-1"]') ?? aside.current;
+    target?.focus({ preventScroll: true });
   }, [covered]);
   useCloseWhenWide(open, () => setOpen(false));
   const onOverlayClick = (event: MouseEvent<HTMLElement>) => {
@@ -115,7 +122,7 @@ export function AppShell({
   };
   return (
     <div className={cx('ath-shell')} data-rail={railCollapsed ? 'collapsed' : 'expanded'}>
-      <a className="ath-skip-link" href="#content">
+      <a className="ath-skip-link" href={covered ? '#detail' : '#content'}>
         {labels.skip}
       </a>
       {marking ? <div className="ath-shell__marking">{marking}</div> : null}
@@ -131,11 +138,24 @@ export function AppShell({
           {bar}
         </header>
         <div className="ath-shell__body">
-          <main ref={main} className="ath-shell__main" id="content" tabIndex={-1}>
+          <main
+            ref={main}
+            className="ath-shell__main"
+            id="content"
+            tabIndex={-1}
+            {...(covered ? ({ inert: '' } as Record<string, string>) : {})}
+          >
             {children}
           </main>
           {drawer ? (
-            <aside className="ath-shell__drawer" aria-label={drawerLabel} data-slot="drawer">
+            <aside
+              ref={aside}
+              id="detail"
+              tabIndex={-1}
+              className="ath-shell__drawer"
+              aria-label={drawerLabel}
+              data-slot="drawer"
+            >
               {drawer}
             </aside>
           ) : null}

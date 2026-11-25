@@ -83,17 +83,19 @@ export interface CreateButtonProps {
    * pas (raccourcis désactivés) : on n'affiche pas une touche qui ne répond pas.
    */
   shortcut?: string;
+  /** Valeur de `aria-keyshortcuts` (nom standard : `N`, `Shift+?`) ; par défaut, la touche écrite. */
+  keyShortcuts?: string;
   onPress: () => void;
 }
 
 /** « Créer » : l'action principale de la barre, partout. Une seule par écran : aplat d'encre. */
-export function CreateButton({ label, shortcut, onPress }: CreateButtonProps) {
+export function CreateButton({ label, shortcut, keyShortcuts, onPress }: CreateButtonProps) {
   return (
     <Button
       variant="primary"
       className="ath-topbar__create"
       onPress={onPress}
-      {...(shortcut ? { keyShortcuts: shortcut } : {})}
+      {...(shortcut ? { keyShortcuts: keyShortcuts ?? shortcut } : {})}
     >
       <Icon name="plus" size="sm" />
       <span className="ath-topbar__create-label">{label}</span>

@@ -14,6 +14,13 @@ Gabarit d'entrée :
 
 ---
 
+## L20, 2e correction : revue de la correction L20 (0996b9b ; commit `fix(...)` qui suit)
+- Fait (détail : D-34, « 2e correction de revue ») :
+  - **régression du focus sous 1024 px** : `inert` de `main` écrit dans le rendu (`narrow` et tiroir présent), plus par un effet : le focus revient au lien d'origine à 1440 comme à 390 px (mesuré par l'e2e, `toBeFocused()`) ;
+  - focus passé au tiroir quand la fenêtre se rétrécit avec le focus dans la zone ; lien « Aller au contenu » vers le tiroir quand la zone est inerte ;
+  - aide-mémoire : `typedKey` en capture (Maj + lettre refusée) ; `aria-keyshortcuts` de `?` = `Shift+?` ; ligne en double de `Drawer.tsx` supprimée.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `ui-v2` et `web-v2` ; e2e `clavier.spec.ts` stub (8 passés, 3 réels ignorés, port 3100) et live (11 passés, port 3000 libre) ; `PLAN.md` laissé non coché.
+
 ## L20, correction : revue L20 (911aad3..0c86a06 ; commits `fix(...)` qui suivent)
 - Fait (détail : D-34, « Correction de revue ») :
   - **1, `aria-keyshortcuts`** : texte d'info-bulle (traduit) et valeur de l'attribut (`Enter`, `Escape`, `Control+K`) séparés ; `IconButton` ne recopie plus `shortcut` ; `closeKeyShortcuts` sur `Drawer` et `DockedDrawer` ; autres usages revus (galerie, éditeur de texte : `Ctrl B` devenait `Control+B Meta+B`) ; tests `TicketDrawer`, `Drawer`, `Button`, `MarkdownEditor` ;

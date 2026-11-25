@@ -107,6 +107,12 @@ export const keyOf = (settings: ShortcutSettings, id: ShortcutId): string =>
 /** Une touche à l'écran : une lettre en capitale (`N`), un signe tel quel (`/`, `?`). */
 export const displayKey = (key: string): string => key.toUpperCase();
 
+/**
+ * La touche au format de `aria-keyshortcuts` : le nom standard de la touche, avec `Shift+` quand le clavier la produit ainsi (`?` est
+ * Maj + `/` sur un clavier américain ; le lecteur d'écran l'annonce par ses touches).
+ */
+export const ariaKeyOf = (key: string): string => (key === '?' ? 'Shift+?' : displayKey(key));
+
 /** Un caractère seul, qui s'écrit : ni espace ni commande. Une capitale vaut sa minuscule. */
 export function normalizeKey(raw: string): string | null {
   const chars = [...raw];

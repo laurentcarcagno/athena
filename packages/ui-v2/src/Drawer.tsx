@@ -224,7 +224,6 @@ export function Drawer({
           closeLabel={closeLabel}
           {...(closeShortcut ? { closeShortcut } : {})}
           {...(closeKeyShortcuts ? { closeKeyShortcuts } : {})}
-          {...(closeKeyShortcuts ? { closeKeyShortcuts } : {})}
           resizeLabel={resizeLabel}
           width={width}
           onWidth={(next) => {

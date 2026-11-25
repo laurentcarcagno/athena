@@ -119,6 +119,7 @@
  */
 .ath-shell__drawer {
   display: flex;
+  outline: none;
   flex: none;
   box-sizing: border-box;
   inline-size: fit-content;

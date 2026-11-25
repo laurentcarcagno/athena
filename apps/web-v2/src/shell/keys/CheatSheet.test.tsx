@@ -148,6 +148,19 @@ describe('aide-mémoire des raccourcis', () => {
     expect(status.textContent).toBe(t.changed(t.names.create, 'Q'));
   });
 
+  it('en capture, Maj + lettre n’enregistre pas la lettre : elle est refusée, le réglage ne change pas', async () => {
+    const seen: ShortcutSettings[] = [];
+    render(<Harness onSettings={(s) => seen.push(s)} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: t.change(t.names.create) }));
+    await user.keyboard('{Shift>}q{/Shift}');
+    expect(screen.getByRole('alert').textContent).toBe(t.invalid);
+    expect(seen).toEqual([]);
+    // Maj seule n'est pas une touche : la capture continue, et la lettre sans Maj est acceptée
+    await user.keyboard('{Shift}q');
+    expect(seen.at(-1)?.keys).toEqual({ create: 'q' });
+  });
+
   it('Échap annule la capture sans fermer la fenêtre, et Tab n’est pas une touche', async () => {
     const seen: ShortcutSettings[] = [];
     render(<Harness onSettings={(s) => seen.push(s)} />);

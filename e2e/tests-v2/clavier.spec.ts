@@ -113,6 +113,32 @@ test.describe('tiroir de détail', () => {
     await expect(drawer(page)).toHaveCount(0);
   });
 
+  for (const width of [1440, 390]) {
+    test(`à ${width} px, le focus d’un lien de la page lui revient à la fermeture du tiroir (Échap)`, async ({ page }) => {
+      await stubApi(page);
+      await stubTickets(page);
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${BASE}projets`);
+      // à 390 px le rail est une superposition : on attend la page, pas le rail
+      await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
+      const origin = page.locator('main#content').getByRole('link').first();
+      await origin.focus();
+      await expect(origin).toBeFocused();
+      await page.evaluate((key) => {
+        history.pushState({}, '', `${location.pathname}?ticket=${key}`);
+        dispatchEvent(new PopStateEvent('popstate'));
+      }, KEY);
+      await expect(drawer(page)).toBeVisible();
+      // sous 1024 px la page est inerte et le lien d'évitement mène au tiroir ; au-dessus il mène à la page
+      const skip = page.getByRole('link', { name: 'Aller au contenu' });
+      await expect(skip).toHaveAttribute('href', width < 1024 ? '#detail' : '#content');
+      await page.keyboard.press('Escape');
+      await expect(drawer(page)).toHaveCount(0);
+      expect(await page.locator('main#content').getAttribute('inert')).toBeNull();
+      await expect(origin).toBeFocused();
+    });
+  }
+
   test('à 390 px, le tiroir recouvre la page sans défilement horizontal', async ({ page }) => {
     await stubApi(page);
     await stubTickets(page);

@@ -310,6 +310,15 @@ describe('tiroir : boutons et touches', () => {
     );
   });
 
+  it('une touche remappée sur « ? » : aria-keyshortcuts vaut Shift+? (le nom standard), l’info-bulle écrit « ? »', async () => {
+    stubApi();
+    mount();
+    await ready();
+    act(() => saveSettings(withKey(DEFAULT_SETTINGS, 'next', '?')));
+    const next = screen.getByRole('button', { name: t.next });
+    expect(next.getAttribute('aria-keyshortcuts')).toBe('Shift+?');
+  });
+
   it('ne prend pas la frappe d’un champ de saisie', async () => {
     stubApi();
     const { onShow } = mount();
