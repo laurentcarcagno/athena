@@ -344,7 +344,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Critères** : une clé trouvée en moins de 3 s (e2e chronométré).
 - **Maquettes** : Palette.
 
-#### L20 [ ] Panneau de détail et clavier
+#### L20 [x] Panneau de détail et clavier
 - **Reprend** les remarques reportées de la revue précédente (voir PROGRESS.md).
 - **Livrables** :
   - tiroir piloté par l'adresse ;
