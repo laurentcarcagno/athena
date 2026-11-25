@@ -30,7 +30,8 @@ Gabarit d'entrée :
   - **préférence d'accueil « projects » sur la v1 réelle (puce renvoyée de L21, traitée)** : sonde jetable (supprimée) : `projects` ouvre `/projets` (liste des projets), `work` et aucune préférence ouvrent Mon travail. `urls.md` disait « désigne un projet » (`/p/:p`) : corrigé, la v2 devra ouvrir `/projets` (à implémenter avec Mon travail et Projets ; la v2 ne lit pas encore la préférence) ;
   - OpenAPI régénéré (`tools/dump-openapi.mjs`) : aucune différence (les clés ne sont pas dans le contrat) ;
   - contrôles en série : api (typecheck, test), web (lint, typecheck, tests ciblés), web-core (lint, typecheck, 137 tests), ui-v2 (lint, typecheck, 1 121 tests), web-v2 (lint, typecheck, build, `check-dist`, tests) verts ; bascule live 9 passés ;
-  - a l'arrêt, j'ai stoppé les six conteneurs `athena-dev-*` que j'avais démarrés (postgres, redis, minio, openbao, openbao-init déjà sorti, keycloak) et rien d'autre ; ports 3000 et 3001 libres.
+  - suite complète de l'API : 919 passés, 4 échecs, tous dans `src/secrets/openbao.test.ts` (OpenBao de développement répond 403 : jeton ou politique de l'instance recréée, sans rapport avec `ui.v2`) ; tous les autres fichiers, dont `core-http.test.ts`, passent ;
+  - à l'arrêt, j'ai stoppé les six conteneurs `athena-dev-*` que j'avais démarrés (postgres, redis, minio, openbao, openbao-init déjà sorti, keycloak) et rien d'autre ; ports 3000 et 3001 libres.
 - Écart à signaler : j'ai démarré les services nécessaires plutôt que `docker compose up -d` entier (GitLab, lourd et inutile ici). J'ai écrit une fois un ajout de `decisions.md` par un heredoc, contre la consigne ; le contenu est identique à ce qu'aurait donné Edit.
 
 ## L21, correction : revue L21 (5676388..2a2ae5f ; commits `fix(...)` qui suivent)
