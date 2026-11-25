@@ -93,6 +93,14 @@ export function useHiddenCrumbs(
     };
   }, []);
 
+  // Ce que le DOM affiche : l'observateur de taille et la remesure des polices s'exécutent entre deux rendus, quand le DOM montre encore
+  // le fil raccourci. Mesurer alors la table donnait un fil d'un seul segment, jugé « tout tient » alors que le conteneur n'avait plus
+  // que 105 px (segments à leur plancher, racine coupée). Écrit avant l'effet de mesure, qui le lit.
+  const shown = useRef(hidden);
+  useLayoutEffect(() => {
+    shown.current = hidden;
+  }, [hidden, key]);
+
   useLayoutEffect(() => {
     // L'élément mesuré est le conteneur de la barre qui porte le fil (`.ath-topbar__crumbs`), parent du repère donné.
     const element = box.current?.parentElement;
@@ -121,9 +129,12 @@ export function useHiddenCrumbs(
         return { full, min: full - Math.max(0, text.scrollWidth - floor) };
       });
       const separator = items[1]?.querySelector<HTMLElement>('.ath-breadcrumbs__separator');
+      // arrondi une seule fois : la somme du séparateur et de l'écart, et non chacun séparément (deux arrondis de 0,4 px faisaient 1 px)
       const sep = separator
-        ? Math.ceil(separator.getBoundingClientRect().width) +
-          Math.ceil(Number.parseFloat(getComputedStyle(items[1]!).columnGap) || 0)
+        ? Math.ceil(
+            separator.getBoundingClientRect().width +
+              (Number.parseFloat(getComputedStyle(items[1]!).columnGap) || 0),
+          )
         : 0;
       const gap = Math.ceil(Number.parseFloat(getComputedStyle(list).columnGap) || 0);
       delete element.dataset['measure'];
@@ -140,7 +151,11 @@ export function useHiddenCrumbs(
     };
     const decide = () => {
       // Les largeurs se mesurent une fois par fil, tous les segments affichés : c'est le cas au premier passage d'un nouveau fil.
-      if (table.current?.key !== key) table.current = measureTable();
+      // Pas de mesure tant que le DOM n'est pas revenu à « tout affiché » : le prochain rendu rejoue cet effet (`version`, `key`).
+      if (table.current?.key !== key) {
+        if (shown.current !== 0) return;
+        table.current = measureTable();
+      }
       const t = table.current;
       if (!t) return;
       const own = room();

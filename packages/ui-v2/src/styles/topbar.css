@@ -85,8 +85,12 @@
   gap: var(--ath-topbar-search-gap);
   position: relative;
   box-sizing: border-box;
-  /* Il cède sa largeur avant le fil d'Ariane : un facteur de rétrécissement très supérieur, jusqu'à sa largeur minimale. */
-  flex: 0 100 var(--ath-topbar-search-width);
+  /* Il cède sa largeur avant le fil d'Ariane, jusqu'à sa largeur minimale. Flex répartit un manque de place au prorata de (facteur de
+     rétrécissement × base) : avec un facteur de 100 le fil, base environ 500 px contre 280 px pour le champ, perdait encore près de
+     2 % du manque, soit 0,1 à 0,5 px, et « Exigences logicielles » se coupait alors que le champ avait de la marge (revue L18). Un
+     facteur de cet ordre de grandeur rend la part du fil inférieure au 1/64 px de la mise en page. Il ne peut pas être 0 pour le fil :
+     une fois le champ à sa largeur minimale, le fil doit absorber seul le reste. */
+  flex: 0 1000000 var(--ath-topbar-search-width);
   inline-size: var(--ath-topbar-search-width);
   min-inline-size: var(--ath-topbar-search-min-width);
   max-inline-size: 100%;

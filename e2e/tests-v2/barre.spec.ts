@@ -209,7 +209,14 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
             return range.getBoundingClientRect().width > t.getBoundingClientRect().width + 0.01;
           })
           .map((t) => t.textContent),
-        searchCut: label.scrollWidth > label.clientWidth + 0.5,
+        // l'invite est coupée quand la largeur réelle de son texte (plage, sans arrondi) dépasse celle de sa boîte
+        searchCut: (() => {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          return range.getBoundingClientRect().width > label.getBoundingClientRect().width + 0.01;
+        })(),
+        // de la place que le champ peut encore céder : tant qu'elle existe, le fil ne doit rien perdre
+        searchSlack: search.getBoundingClientRect().width - (parseFloat(getComputedStyle(search).minWidth) || 0),
         gap: Math.round(search.getBoundingClientRect().left - list.right),
         currentVisible: !!hit && current.contains(hit),
         currentText: current.textContent?.trim(),
@@ -306,6 +313,26 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
         expect(m.rects[i - 1]!.right, `« ${m.rects[i - 1]!.text} » et « ${m.rects[i]!.text} »`).toBeLessThanOrEqual(m.rects[i]!.left + 0.5);
       // l'anneau de focus d'un chevron s'arrête avant la page courante
       for (const edge of m.ringsRight) expect(edge).toBeLessThanOrEqual(m.currentLeft + 0.5);
+    });
+  }
+
+  // Revue 5e correction L18 : entre 1264 et 1300 px avec chronomètre le fil et le champ rétrécissaient ensemble, « Exigences logicielles »
+  // perdait 0,1 à 0,5 px et se coupait alors que le champ avait encore de la marge. Le champ cède d'abord : tant qu'il peut céder, le fil
+  // ne perd rien. Balayage au pas de 2 px, sur `board` et `tableau`.
+  for (const vue of ['board', 'tableau']) {
+    test(`avec chronomètre, ${vue} de 1250 à 1320 px : tant que le champ a de la marge, aucun segment ni l'invite ne sont coupés`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await open(page, 1250, `/p/SAT1/t/SRS/${vue}`);
+      for (let width = 1250; width <= 1320; width += 2) {
+        await page.setViewportSize({ width, height: 900 });
+        await settled(page);
+        const m = await probe(page);
+        if (m.searchSlack > 0.5) {
+          expect(m.cut, `à ${width} px : segments coupés ${m.cut.join(' | ')} (le champ pouvait encore céder ${m.searchSlack} px)`).toEqual([]);
+          expect(m.searchCut, `à ${width} px : invite coupée`).toBe(false);
+        }
+        expect(m.gap, `à ${width} px : fil sous le champ`).toBeGreaterThanOrEqual(0);
+      }
     });
   }
 

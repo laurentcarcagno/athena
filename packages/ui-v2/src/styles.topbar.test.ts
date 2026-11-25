@@ -85,6 +85,17 @@ describe('feuille de la barre haute', () => {
     expect(rule(bar, '.ath-bell__text')).not.toMatch(/anywhere/);
   });
 
+  it('le champ cède sa place avant le fil : son facteur de rétrécissement rend la part du fil négligeable', () => {
+    // un manque de place se répartit au prorata de (facteur × base) : à 100 le fil perdait 0,1 à 0,5 px et se coupait (revue L18)
+    const shrink = /flex:\s*0\s+(\d+)\s+var\(--ath-topbar-search-width\)/.exec(
+      rule(bar, '.ath-search'),
+    );
+    expect(shrink, 'le champ a un facteur de rétrécissement').not.toBeNull();
+    expect(Number(shrink![1])).toBeGreaterThanOrEqual(1_000_000);
+    // le fil garde un facteur de 1 au moins : une fois le champ à sa largeur minimale, il absorbe seul le reste
+    expect(rule(bar, '.ath-topbar__crumbs')).toMatch(/flex:\s*1 1 auto/);
+  });
+
   it('le champ de recherche a la largeur et la hauteur des jetons', () => {
     const search = rule(bar, '.ath-search');
     expect(search).toContain('inline-size: var(--ath-topbar-search-width)');
