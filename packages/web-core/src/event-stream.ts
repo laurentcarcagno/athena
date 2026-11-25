@@ -86,6 +86,7 @@ export class EventStream {
   private attempt = 0;
   private lost = false;
   private current: StreamStatus = 'idle';
+  private serverSpoke = false;
 
   constructor(options: EventStreamOptions = {}) {
     this.options = {
@@ -100,6 +101,15 @@ export class EventStream {
 
   get status(): StreamStatus {
     return this.current;
+  }
+
+  /**
+   * Le serveur a parlé sur le flux courant (premier message réel, battement compris). `open` ne le prouve pas : le serveur accepte la
+   * connexion puis refuse dans le flux (quota de 3 flux). Faux dès que le flux est coupé ou fermé. Les observateurs d'état (`watch`)
+   * sont prévenus quand il change.
+   */
+  get confirmed(): boolean {
+    return this.serverSpoke;
   }
 
   /** Nombre d'abonnés aux événements (les observateurs d'état ne comptent pas). */
@@ -131,6 +141,12 @@ export class EventStream {
   close(): void {
     for (const set of Object.values(this.handlers)) set.clear();
     this.disconnect();
+  }
+
+  private setConfirmed(next: boolean): void {
+    if (next === this.serverSpoke) return;
+    this.serverSpoke = next;
+    for (const watcher of [...this.watchers]) this.safely(() => watcher(this.current));
   }
 
   private setStatus(next: StreamStatus): void {
@@ -167,6 +183,7 @@ export class EventStream {
           confirmed = true;
           this.attempt = 0;
           this.setStatus('open');
+          this.setConfirmed(true);
           if (this.lost) {
             this.lost = false;
             this.dispatch('resync', undefined);
@@ -180,7 +197,9 @@ export class EventStream {
     source.addEventListener('error', (event) => {
       if (!live()) return;
       this.lost = true;
-      confirmed = false; // une rouverture par le navigateur doit se confirmer à son tour
+      confirmed = false;
+      this.setConfirmed(false);
+      // une rouverture par le navigateur doit se confirmer à son tour
       // Un `error` qui porte des données est un refus envoyé par le serveur dans le flux : le navigateur ne le rouvrirait pas utilement.
       if (event.data !== undefined || source.readyState === CLOSED) {
         this.drop();
@@ -211,6 +230,7 @@ export class EventStream {
     const source = this.source;
     this.source = null;
     source?.close();
+    this.setConfirmed(false);
   }
 
   private scheduleRetry(): void {

@@ -448,3 +448,40 @@ describe('flux partagé', () => {
     expect(created).toEqual([{ url: STREAM_URL, init: { withCredentials: true } }]);
   });
 });
+
+describe('confirmed : le serveur a parlé', () => {
+  it('faux à l’ouverture, vrai au premier message (battement compris), faux à la coupure et à la fermeture', () => {
+    const stream = make();
+    const seen: boolean[] = [];
+    stream.watch(() => seen.push(stream.confirmed));
+    const off = stream.on('unread', () => undefined);
+    expect(stream.confirmed).toBe(false);
+    last().opens();
+    expect(stream.status).toBe('open');
+    expect(stream.confirmed).toBe(false);
+    last().send('heartbeat');
+    expect(stream.confirmed).toBe(true);
+    last().drops();
+    expect(stream.confirmed).toBe(false);
+    last().confirms();
+    expect(stream.confirmed).toBe(true);
+    off();
+    expect(stream.confirmed).toBe(false);
+    // les observateurs ont été prévenus de chaque changement
+    expect(seen).toContain(true);
+    expect(seen.at(-1)).toBe(false);
+  });
+
+  it('un flux ouvert puis refusé dans le flux (quota de 3) n’est jamais confirmé, même répété', () => {
+    const stream = make();
+    stream.on('unread', () => undefined);
+    for (let i = 0; i < 6; i++) {
+      last().opens();
+      expect(stream.confirmed, `essai ${i}`).toBe(false);
+      last().refuses();
+      vi.advanceTimersByTime(60_000);
+    }
+    expect(FakeSource.all.length).toBeGreaterThan(3);
+    expect(stream.confirmed).toBe(false);
+  });
+});

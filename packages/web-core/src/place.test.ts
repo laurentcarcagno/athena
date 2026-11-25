@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { targetOf } from './create-target';
 import { placeOf, segmentsOf, withoutBasename } from './place';
 
+// Fins de ligne normalisées : un poste Windows peut extraire le document en CRLF (le dépôt est en LF).
 const urls = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'docs', 'ui-v2', 'urls.md'),
   'utf8',
-);
+).replaceAll('\r\n', '\n');
 
 /** Adresses d'un tableau du contrat : première colonne entre accents graves, depuis le titre `heading` jusqu'au titre suivant. */
 function addressesOf(heading: string): string[] {
