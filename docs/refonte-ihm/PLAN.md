@@ -337,7 +337,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
   - menu du profil.
 - **Maquettes** : Main.
 
-#### L19 [ ] Palette Ctrl+K branchée
+#### L19 [x] Palette Ctrl+K branchée
 - **Livrables** :
   - projets, trackers, vues, tickets par clé ou par texte sur tous les projets, actions (créer, transition, ouvrir la matrice), commandes avec `>` ;
   - marquage et droits appliqués aux aperçus.
