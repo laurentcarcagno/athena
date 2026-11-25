@@ -253,3 +253,8 @@ Touches de saisie et du navigateur : Athena ne les définit pas, elle les emploi
 | `Ctrl+Entrée` | Envoyer un texte sur plusieurs lignes | zone de texte |
 | `Tab` | Passer au champ suivant | formulaire |
 | `Ctrl+P` | Imprimer | navigateur |
+
+### Réglage des raccourcis et tiroir
+
+Les touches à un caractère ne répondent pas dans un champ de saisie, une liste ou un menu, ni sous une fenêtre modale. Une personne peut tous les désactiver ou donner à chacun une autre touche (aide-mémoire sur `?`, ou « Raccourcis clavier » du menu du profil). Dans le tiroir de détail, `J` et `K` passent au ticket suivant et précédent de la liste, `Entrée` ouvre la page complète et `Échap` ferme.
+

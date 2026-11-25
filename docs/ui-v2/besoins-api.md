@@ -85,3 +85,11 @@ Gabarit :
 - Contournement dans la v2 : la palette rappelle le niveau de protection de l'instance (`session.protectionLevel`) en tête de la fenêtre ; le marquage propre d'un ticket n'y figure pas.
 - Lot qui le découvre : L19.
 - Statut : à traiter
+
+## B-11 : réglage des raccourcis dans le compte (lot L20)
+- Écran concerné : Profil (préférences), aide-mémoire des raccourcis.
+- Besoin : `Preference_get` n'a que cinq champs (`home`, `locale`, `theme`, `density`, `family`). Le réglage des raccourcis (interrupteur global et touches remappées, WCAG 2.1.4) devrait y figurer pour suivre la personne d'un appareil à l'autre.
+- Contournement dans la v2 : réglage gardé dans le navigateur (`localStorage`, `athena.v2.shortcuts`), propre à l'appareil.
+- Lot qui le découvre : L20.
+- Statut : à traiter
+

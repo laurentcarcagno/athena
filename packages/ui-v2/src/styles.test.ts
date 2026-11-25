@@ -413,11 +413,13 @@ describe('modale, tiroir et fil d’Ariane', () => {
     const docked = /\.ath-drawer--docked\s*\{([^}]*)\}/.exec(drawer)?.[1] ?? '';
     expect(docked).toContain('border-inline-start: 0');
     expect(docked).toContain('animation: none');
+    expect(drawer).toMatch(/\.ath-drawer--docked:focus-visible\s*\{\s*outline:\s*none/);
     expect(drawer.indexOf('.ath-drawer--docked')).toBeGreaterThan(drawer.indexOf('.ath-drawer {'));
     // l'emplacement de la coque porte la bordure et laisse la poignée dépasser du bord
     const slot = /\.ath-shell__drawer\s*\{([^}]*)\}/.exec(css['shell']!)?.[1] ?? '';
     expect(slot).toContain('border-inline-start');
     expect(slot).toContain('fit-content');
+    expect(slot).toContain('min(var(--ath-drawer-width), 100%)');
     expect(slot).not.toMatch(/overflow:\s*(auto|hidden)/);
   });
 

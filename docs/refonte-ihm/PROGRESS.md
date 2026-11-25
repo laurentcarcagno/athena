@@ -14,15 +14,18 @@ Gabarit d'entrée :
 
 ---
 
-## L20 : état intermédiaire (panneau de détail et clavier ; commits `fix(web-v2)`, `feat(web-v2)` qui suivent)
-- Fait :
-  - **reprises de la palette (puces « Pour L20, revue correction L19 »)** : `titlesRefused` ne passe à vrai que pour un 422 qui nomme `title` (`refusesTitles`, message, code ou détails) ; remis à zéro au changement de rôles (`scope` de `useTicketSearch`, l'organisation ne change pas sans rechargement) ; test « 422 puis 422 sur la clé seule = panne » ; avis de panne « Modifiez la saisie pour la relancer » ; un seul filtre des tickets sans projet (`rankHits`) ;
-  - **registre de raccourcis** (`apps/web-v2/src/shell/keys/`) : `model.ts` (14 raccourcis : `N E C L T A M H J K X / G ?`, touches fixes `Ctrl K`, `Entrée`, `Échap`), `settings.ts` (réglage local `athena.v2.shortcuts`), `registry.tsx` (une écoute du clavier, `useShortcut`, `useShortcutLabel`, `G` puis une lettre depuis le rail visible), `CheatSheet.tsx` (aide-mémoire sur `?` et entrée « Raccourcis clavier » du menu du profil) ; point 41 : **interrupteur global et remappage par raccourci** (WCAG 2.1.4), inactifs dans un champ, une liste ou un menu, sous une modale, ou si la frappe est déjà prise (grille) ;
-  - **« Créer »** écoute `N`, écrit la touche courante (rien si éteints), `aria-keyshortcuts` ; icône `keyboard` ;
-  - **tiroir** : `DockedDrawer` (ui-v2, fixé dans l'emplacement de la coque, non modal, poignée de largeur), `shell/drawer/` (`?ticket=` : ouverture, `J`/`K` par l'ordre de la liste déclarée par `useTicketSequence`, `Entrée` page complète, `Échap` ferme, focus rendu), `Ctrl Entrée` de la palette ouvre le tiroir ; info-bulles avec la touche (K, J, Entrée, Échap) ;
-  - tests jsdom (model, registre, aide-mémoire, tiroir, séquence, coque, barre) et styles.
-- Reste : e2e stub `e2e/tests-v2/clavier.spec.ts` (écrit, non lancé), captures relues, D-34 (`docs/ui-v2/decisions.md`), `parcours.md` (note sur le réglage), `urls.md` (`ticket` valable sur toute route), `besoins-api.md` B-11 (réglage des raccourcis dans le compte), contrôles complets, `PLAN.md` non coché.
-- Puces « Pour L20 » : **traitées** : revue correction L19 (cinq points ci-dessus), revue correction L04 (WCAG 2.1.4), touche `N` de « Créer » ; **renvoyées** : le corps du tiroir (champs, onglets) à L23-L28, `J`/`K` du tableau lié au tiroir à L29 (le tiroir lit déjà l'ordre déclaré), `E C L T A M X H /` déclarés et réglables mais sans action avant les lots qui les portent (L23 à L30), réglage dans le Profil (même composant) à L70.
+## L20 : Panneau de détail et clavier (commits `fix(web-v2)`, `feat(web-v2)` et `docs` de L20)
+- Fait (détail : D-34 de `docs/ui-v2/decisions.md`) :
+  - **reprises de la palette (« Pour L20, revue correction L19 »)** : `titlesRefused` seulement pour un 422 qui nomme `title` (`refusesTitles`), remis à zéro au changement de rôles (l'organisation ne change pas sans rechargement), test « 422 puis 422 sur la clé seule = panne », avis « Modifiez la saisie pour la relancer », un seul filtre des tickets sans projet (`rankHits`) ;
+  - **registre de raccourcis** (`apps/web-v2/src/shell/keys/`) : 14 raccourcis (`N E C L T A M H J K X / G ?`) et touches fixes `Ctrl K`, `Entrée`, `Échap` ; réglage local (`athena.v2.shortcuts`) ; aide-mémoire sur `?` et « Raccourcis clavier » du menu du profil ; **point 41 : interrupteur global et remappage par raccourci** (WCAG 2.1.4), inactifs dans un champ, une liste ou un menu, sous une modale, ou si la frappe est déjà prise ; `G` puis une lettre d'après le rail visible ;
+  - **« Créer »** écoute `N`, écrit la touche courante, `aria-keyshortcuts` ; chaque info-bulle du tiroir écrit sa touche ;
+  - **tiroir** : `DockedDrawer` (ui-v2, non modal, poignée), `shell/drawer/` (`?ticket=`, `J`/`K` par l'ordre déclaré par `useTicketSequence`, `Entrée`, `Échap`, focus rendu, largeur gardée), `Ctrl Entrée` de la palette ;
+  - **défaut trouvé en e2e** : à 390 px le tiroir dépassait l'écran (`min-inline-size` de l'emplacement) ; corrigé et testé ; l'anneau de focus du panneau (focus par programme) est retiré (capture relue) ;
+  - docs : D-34, B-11 (réglage des raccourcis dans le compte), `parcours.md`, `urls.md` ; captures relues `captures/L20/` (tiroir, clair et sombre, 1440 et 390 px).
+- Puces « Pour L20 » : **toutes traitées** (revue correction L19 ; revue correction L04 : WCAG 2.1.4 ; touche `N` de « Créer » ; point 41).
+- Écarts au plan, à valider : le corps du tiroir est un résumé (titre, statut, tracker), les champs et onglets viennent en L23 à L28 ; `E C L T A M X H /` sont déclarés et réglables mais sans action avant L23 à L30 (l'aide-mémoire dit « Indisponible ici ») ; `?ticket=` accepté sur toute route ; réglage des raccourcis propre à l'appareil (B-11) ; l'aide-mémoire n'a pas de capture.
+- Reporté : `J`/`K` de la grille liés au tiroir (L29) ; le même réglage dans le Profil (L70) ; essai d'un lecteur d'écran sur l'aide-mémoire et le tiroir (L71).
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts sur `ui-v2` et `web-v2` ; e2e stub `clavier.spec.ts` 6 passés sur le port 3100. Port 3000 libre : e2e live non relancé (hors périmètre du lot, aucun appel d'API nouveau). `PLAN.md` laissé non coché.
 
 ## L19, correction : revue L19 (7a13083..HEAD ; commits `fix(...)` qui suivent)
 - Fait :

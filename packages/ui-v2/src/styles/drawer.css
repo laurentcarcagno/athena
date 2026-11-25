@@ -52,6 +52,11 @@
   animation: none;
 }
 
+/* Le panneau ne prend le focus que par programme (ouverture) : ce n'est pas un contrôle, il ne porte pas d'anneau (comme le tiroir modal). */
+.ath-drawer--docked:focus-visible {
+  outline: none;
+}
+
 .ath-drawer__header {
   display: flex;
   flex: none;

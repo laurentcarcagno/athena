@@ -122,7 +122,7 @@
   flex: none;
   box-sizing: border-box;
   inline-size: fit-content;
-  min-inline-size: var(--ath-drawer-width);
+  min-inline-size: min(var(--ath-drawer-width), 100%);
   max-inline-size: 100%;
   border-inline-start: var(--ath-size-border) solid var(--ath-drawer-border);
   background: var(--ath-drawer-bg);

@@ -1,0 +1,176 @@
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { BASE, expectStart, stubApi, watchCsp, watchErrors } from './support';
+
+/**
+ * Tiroir de détail et clavier (L20), sous les en-têtes de production : l'API est simulée dans le navigateur. Le tiroir vit dans l'adresse
+ * (`?ticket=`), `Ctrl Entrée` de la palette l'ouvre, `Échap` le ferme, `?` ouvre l'aide-mémoire et les raccourcis se désactivent ou se
+ * remappent (WCAG 2.1.4).
+ */
+const KEY = 'SAT1-REQ-0042';
+
+const json = (route: Route, body: unknown, status = 200) =>
+  route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
+const HIT = {
+  key: KEY,
+  project: 'SAT1',
+  tracker: 'SRS',
+  title: 'Délai de reprise après reset watchdog',
+  status: 'review',
+  statusName: 'En revue',
+  category: 'doing',
+  values: {},
+  version: 3,
+  updatedAt: '2026-11-24T10:00:00.000Z',
+};
+
+async function stubTickets(page: Page): Promise<void> {
+  await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
+  await page.route(/\/v1\/search\?/, (route) => json(route, { total: 1, hits: [HIT] }));
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) =>
+    json(route, {
+      id: 'a1',
+      key: decodeURIComponent(route.request().url().split('/').pop() ?? KEY),
+      trackerKey: 'SRS',
+      status: 'review',
+      version: 4,
+      values: { title: 'Délai de reprise après reset watchdog' },
+    }),
+  );
+  await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) =>
+    json(route, {
+      key: 'SRS',
+      name: 'Exigences logicielles',
+      fields: [],
+      statuses: [{ id: 's1', key: 'review', name: 'En revue', category: 'doing', color: 'yellow' }],
+      transitions: [],
+    }),
+  );
+}
+
+const drawer = (page: Page) => page.getByRole('complementary', { name: `Détail de ${KEY}` });
+
+test.describe('tiroir de détail', () => {
+  test('l’adresse ouvre le tiroir, Échap le ferme et la requête garde le reste, sans violation de CSP', async ({ page }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await stubApi(page);
+    await stubTickets(page);
+    await page.goto(`${BASE}projets?tri=-key&ticket=${KEY}`);
+    await expectStart(page);
+    await expect(drawer(page)).toBeVisible();
+    await expect(drawer(page).getByRole('heading', { level: 2, name: 'Délai de reprise après reset watchdog' })).toBeVisible();
+    await expect(drawer(page).getByText('En revue')).toBeVisible();
+    // la page reste là et utilisable : le tiroir est à côté, il ne la recouvre pas
+    await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
+    const main = await page.locator('main#content').boundingBox();
+    const aside = await drawer(page).boundingBox();
+    expect(main && aside && main.x + main.width <= aside.x + 1).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(drawer(page)).toHaveCount(0);
+    expect(new URL(page.url()).search).toBe('?tri=-key');
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('Ctrl Entrée dans la palette ouvre le ticket dans le tiroir, sur la page où l’on est', async ({ page }) => {
+    await stubApi(page);
+    await stubTickets(page);
+    await page.goto(`${BASE}projets`);
+    await expectStart(page);
+    await page.keyboard.press('Control+k');
+    await page.getByRole('combobox').pressSequentially(KEY);
+    await expect(page.getByRole('option').first()).toContainText(KEY);
+    await expect(page.getByText('ouvrir dans le tiroir')).toBeVisible();
+    await page.keyboard.press('Control+Enter');
+    await expect(drawer(page)).toBeVisible();
+    await expect(page).toHaveURL(`${BASE}projets?ticket=${KEY}`);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // le focus est dans le tiroir, Échap le ferme, le focus quitte le tiroir
+    await expect(drawer(page).locator('.ath-drawer')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer(page)).toHaveCount(0);
+  });
+
+  test('« Ouvrir en pleine page » et Entrée mènent à la fiche du contrat, Retour ferme', async ({ page }) => {
+    await stubApi(page);
+    await stubTickets(page);
+    await page.goto(`${BASE}projets`);
+    await expectStart(page);
+    await page.evaluate((key) => {
+      history.pushState({}, '', `${location.pathname}?ticket=${key}`);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, KEY);
+    await expect(drawer(page)).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`${BASE}p/SAT1/a/${KEY}`);
+    await expect(drawer(page)).toHaveCount(0);
+    await page.goBack();
+    await expect(drawer(page)).toBeVisible();
+    await page.goBack();
+    await expect(drawer(page)).toHaveCount(0);
+  });
+
+  test('à 390 px, le tiroir recouvre la page sans défilement horizontal', async ({ page }) => {
+    await stubApi(page);
+    await stubTickets(page);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`${BASE}projets?ticket=${KEY}`);
+    await expect(drawer(page)).toBeVisible();
+    const box = await drawer(page).boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= 390 + 1).toBe(true);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBe(0);
+    await drawer(page).getByRole('button', { name: 'Fermer' }).click();
+    await expect(drawer(page)).toHaveCount(0);
+  });
+});
+
+test.describe('raccourcis clavier', () => {
+  test('N fait ce que fait « Créer », mais pas dans un champ de saisie', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(BASE);
+    await expectStart(page);
+    const create = page.getByRole('button', { name: 'Créer', exact: true });
+    await expect(create).toHaveAttribute('aria-keyshortcuts', 'N');
+    await page.keyboard.press('n');
+    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(1);
+    await page.keyboard.press('Control+k');
+    const field = page.getByRole('combobox');
+    await field.pressSequentially('nnn');
+    await expect(field).toHaveValue('nnn');
+    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(1);
+  });
+
+  test('« ? » ouvre l’aide-mémoire : désactiver les raccourcis ou en remapper un, et le réglage est gardé', async ({ page }) => {
+    await stubApi(page);
+    await page.goto(BASE);
+    await expectStart(page);
+    await page.keyboard.press('?');
+    const sheet = page.getByRole('dialog', { name: 'Raccourcis clavier' });
+    await expect(sheet).toBeVisible();
+    // « Créer » prend la touche Q
+    await sheet.getByRole('button', { name: 'Modifier la touche : Créer' }).click();
+    await page.keyboard.press('q');
+    await expect(sheet.getByText('La touche de « Créer » est maintenant Q.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Créer', exact: true })).toHaveAttribute('aria-keyshortcuts', 'Q');
+    // la touche d'origine n'agit plus, la nouvelle agit, et le réglage survit au rechargement
+    await page.keyboard.press('n');
+    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(0);
+    await page.reload();
+    await expectStart(page);
+    await page.keyboard.press('q');
+    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(1);
+    // tout éteindre par le menu du profil : plus de touche affichée, plus de « ? »
+    await page.getByRole('button', { name: /Menu du profil/ }).click();
+    await page.getByRole('menuitem', { name: 'Raccourcis clavier' }).click();
+    await page.getByRole('dialog', { name: 'Raccourcis clavier' }).getByText('Raccourcis à une touche', { exact: true }).click();
+    await page.keyboard.press('Escape');
+    const button = page.getByRole('button', { name: 'Créer', exact: true });
+    await expect(button).not.toHaveAttribute('aria-keyshortcuts', /.+/);
+    await page.keyboard.press('?');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+});

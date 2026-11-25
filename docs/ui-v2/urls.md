@@ -169,7 +169,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Capacité, Portefeuilles | identifiants de la colonne Adresse des sections ci-dessous |
 | `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur de tableaux de bord pour ces quatre portées |
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
-| `ticket` | listes, Board, Recherche, Backlog | clé du ticket ouvert dans le panneau de détail |
+| `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
 | `q`, `atql` | Recherche, Recherche du projet | texte libre ; requête avancée |
 | `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré |
 | `tri` | listes | `champ` ou `-champ` |
