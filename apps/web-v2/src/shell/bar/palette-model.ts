@@ -59,7 +59,14 @@ export function ticketQuery(raw: string, titles = true): string | null {
 
 const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-/** Une clé tapée en entier est la première ligne : `Ctrl K`, la clé, `Entrée`. Puis le projet de l'adresse, puis l'ordre du serveur. */
+/** Un ticket sans projet n'a pas d'adresse (`/p//a/…`) ni d'appel possible (`/v1/projects//…`) : il n'a pas de ligne. */
+const hasProject = (hit: TicketHit): boolean =>
+  typeof hit.project === 'string' && hit.project !== '';
+
+/**
+ * Une clé tapée en entier est la première ligne : `Ctrl K`, la clé, `Entrée`. Puis le projet de l'adresse, puis l'ordre du serveur.
+ * C'est ici, et nulle part ailleurs, qu'un ticket sans projet est écarté : tout ce que la palette montre ou fait passe par ce tri.
+ */
 export function rankHits<T extends TicketHit>(
   hits: readonly T[],
   raw: string,
@@ -73,6 +80,7 @@ export function rankHits<T extends TicketHit>(
         ? 1
         : 2;
   return hits
+    .filter(hasProject)
     .map((hit, index) => ({ hit, index }))
     .sort((a, b) => rank(a.hit) - rank(b.hit) || a.index - b.index)
     .map(({ hit }) => hit);
@@ -118,7 +126,7 @@ export interface PaletteInput {
   project: ProjectData | null;
   /** Tous les projets visibles (`GET /v1/projects`). */
   projects: readonly { key: string; name: string }[];
-  /** Les tickets trouvés, déjà classés. */
+  /** Les tickets trouvés, déjà classés par `rankHits` (qui écarte ceux sans projet). */
   tickets: readonly TicketHit[];
   /** Les transitions que la personne peut faire sur le premier ticket. */
   transitions: readonly TransitionChoice[];
@@ -151,9 +159,7 @@ function ticketItem(hit: TicketHit, project: ProjectData | null): CommandItem {
 
 /** Les groupes de la palette, dans l'ordre de la planche : tickets, actions, puis vues ; les projets et trackers ferment la liste. */
 export function buildGroups(input: PaletteInput): CommandGroup[] {
-  const { texts, roles, project, projects, tickets: found, transitions, canCreate } = input;
-  // Un ticket sans projet n'a pas d'adresse (`/p//a/…`) : il n'a pas de ligne.
-  const tickets = found.filter((hit) => typeof hit.project === 'string' && hit.project !== '');
+  const { texts, roles, project, projects, tickets, transitions, canCreate } = input;
   const groups: CommandGroup[] = [];
   const writes = hasAny(roles, WRITE_ROLES);
 

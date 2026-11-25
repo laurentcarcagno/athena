@@ -162,9 +162,15 @@ describe('groupes de la palette', () => {
     );
   });
 
-  it('un ticket sans projet n’a pas de ligne : il n’a pas d’adresse', () => {
+  it('un ticket sans projet n’a pas de ligne : il n’a pas d’adresse (écarté une seule fois, par le tri)', () => {
     const groups = buildGroups(
-      input({ tickets: [{ key: 'X-1', tracker: 'SRS', statusName: 'Ouvert' }, HITS[1]!] }),
+      input({
+        tickets: rankHits(
+          [{ key: 'X-1', tracker: 'SRS', statusName: 'Ouvert' }, HITS[1]!],
+          'SAT1',
+          undefined,
+        ),
+      }),
     );
     expect(ids(groups, 'tickets')).toEqual(['ticket:SAT1:SAT1-REQ-0042']);
     expect(ids(groups, 'actions')).toContain('transition:SAT1:SAT1-REQ-0042:Valider');

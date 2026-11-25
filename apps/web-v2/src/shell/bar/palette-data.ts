@@ -29,21 +29,35 @@ export interface TicketSearch {
 
 const NO_HITS: readonly TicketHit[] = [];
 
-/** Un ticket sans projet n'a pas d'adresse ni d'appel possible (`/v1/projects//…`) : il est écarté. */
-const hasProject = (hit: TicketHit): boolean =>
-  typeof hit.project === 'string' && hit.project !== '';
+/**
+ * Le refus qui vise un titre en lecture restreinte (422, « Champ non accessible : title »). Un autre 422 (requête trop longue,
+ * `LIMITS.maxLength`) n'a rien à voir avec les titres : il est une panne, la recherche par titre n'est pas coupée pour la session.
+ */
+export const refusesTitles = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  error.status === 422 &&
+  [error.message, error.code, ...error.details].some((text) => /\btitle\b/i.test(text));
 
 /**
  * Les tickets que la saisie cherche. Une réponse qui arrive après une saisie plus récente est jetée. Une recherche qui échoue dit sa
  * panne (`failed`) sans vider la liste : les autres lignes de la palette restent utilisables.
  */
-export function useTicketSearch(isOpen: boolean, raw: string, enabled: boolean): TicketSearch {
+export function useTicketSearch(
+  isOpen: boolean,
+  raw: string,
+  enabled: boolean,
+  /** Ce qui change les titres lisibles (les rôles de la session) : le refus appris ne vaut plus, la prochaine saisie le réapprend. */
+  scope = '',
+): TicketSearch {
   const query = isOpen && enabled ? ticketQuery(raw) : null;
   // La saisie du moment, lue par la recherche quand son attente est écoulée (la relance sur la clé seule en a besoin).
   const typed = useRef(raw);
   typed.current = raw;
   // Appris au premier refus : un titre est en lecture restreinte pour ce rôle, toute requête qui le nomme est refusée.
   const titlesRefused = useRef(false);
+  useEffect(() => {
+    titlesRefused.current = false;
+  }, [scope]);
   const [answer, setAnswer] = useState<{
     query: string | null;
     hits: readonly TicketHit[];
@@ -70,8 +84,7 @@ export function useTicketSearch(isOpen: boolean, raw: string, enabled: boolean):
       // de la session ne nomme plus le titre. Toute autre panne est une panne.
       ask(!titlesRefused.current)
         .catch((error: unknown) => {
-          if (titlesRefused.current || !(error instanceof ApiError) || error.status !== 422)
-            throw error;
+          if (titlesRefused.current || !refusesTitles(error)) throw error;
           titlesRefused.current = true;
           return ask(false);
         })
@@ -80,7 +93,7 @@ export function useTicketSearch(isOpen: boolean, raw: string, enabled: boolean):
             if (live)
               setAnswer({
                 query,
-                hits: Array.isArray(result.hits) ? result.hits.filter(hasProject) : NO_HITS,
+                hits: Array.isArray(result.hits) ? result.hits : NO_HITS,
                 failed: false,
               });
           },
