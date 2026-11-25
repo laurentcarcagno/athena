@@ -25,20 +25,21 @@ export const mayShowRoot = (
  * racine est alors remise, puis jugée de nouveau. Renvoie vrai quand la racine doit être effacée.
  */
 export function useHiddenRoot(box: RefObject<HTMLElement>, key: string, hasRoot: boolean): boolean {
-  const [hidden, setHidden] = useState(false);
+  // L'état dit pour quel fil il a été jugé : un autre fil (navigation) repart de « racine visible » sans attendre un nouveau rendu,
+  // et la mesure ci-dessous, rejouée à chaque changement de `key`, recrée l'observateur.
+  const [state, setState] = useState({ key, hidden: false });
+  const hidden = hasRoot && state.key === key && state.hidden;
   const rootWidth = useRef(0);
-  const last = useRef(key);
 
   useLayoutEffect(() => {
-    if (last.current !== key) {
-      last.current = key;
-      setHidden(false);
-      return undefined;
-    }
     // L'élément mesuré est le conteneur de la barre qui porte le fil (`.ath-topbar__crumbs`), parent du repère donné.
     const element = box.current?.parentElement;
+    const judge = (next: boolean) =>
+      setState((current) =>
+        current.key === key && current.hidden === next ? current : { key, hidden: next },
+      );
     if (!element || typeof ResizeObserver === 'undefined' || !hasRoot) {
-      setHidden(false);
+      judge(false);
       return undefined;
     }
     const measure = () => {
@@ -51,13 +52,10 @@ export function useHiddenRoot(box: RefObject<HTMLElement>, key: string, hasRoot:
       const width = first?.offsetWidth ?? 0;
       delete element.dataset['measure'];
       const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
-      setHidden((current) => {
-        if (!current) {
-          if (width > 0) rootWidth.current = width;
-          return mustHideRoot(natural, available);
-        }
-        return !mayShowRoot(natural, rootWidth.current, gap, available);
-      });
+      if (!hidden) {
+        if (width > 0) rootWidth.current = width;
+        judge(mustHideRoot(natural, available));
+      } else judge(!mayShowRoot(natural, rootWidth.current, gap, available));
     };
     measure();
     const observer = new ResizeObserver(measure);

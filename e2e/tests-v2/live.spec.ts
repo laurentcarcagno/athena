@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { BASE, ORIGIN, STUB, expectStart, login, watchCsp, watchErrors, watchOrigins } from './support';
 
@@ -66,5 +69,60 @@ test.describe('barre haute réelle (L18)', () => {
     await expect(page.getByRole('dialog', { name: 'Notifications' })).toBeVisible();
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+});
+
+/**
+ * L'ordre du flux réel : le serveur envoie `notification` (une nouvelle, sans contenu) puis `unread` (le nombre exact). La cloche
+ * annonce l'arrivée à ce second message (`notifications.ts`) : si l'API changeait cet ordre, l'annonce porterait un nombre faux. La
+ * notification est écrite dans la base de test pour la personne connectée, comme le ferait un commentaire d'un autre compte.
+ */
+test.describe('flux de notifications réel (L18)', () => {
+  test('`unread` suit `notification`, et la cloche annonce l’arrivée avec le nombre exact', async ({ page }) => {
+    test.setTimeout(60_000);
+    await login(page, BASE);
+    await expectStart(page);
+    const bar = page.locator('header.ath-shell__bar');
+    await expect(bar.getByRole('button', { name: /^Notifications/ })).toBeVisible();
+    const subject = await page.evaluate(async () => {
+      const session = (await (await fetch('/auth/session')).json()) as { user: { id?: string; username: string } };
+      return session.user.id ?? session.user.username;
+    });
+    // un second flux, pour observer l'ordre des messages que le serveur envoie (la limite est de trois par personne)
+    await page.evaluate(() => {
+      const seen: string[] = [];
+      (window as unknown as { __flux: string[] }).__flux = seen;
+      const source = new EventSource('/v1/me/events');
+      for (const type of ['notification', 'unread']) source.addEventListener(type, () => seen.push(type));
+    });
+    await page.waitForTimeout(1500);
+    const before = await bar.getByRole('button', { name: /^Notifications/ }).getAttribute('aria-label');
+
+    const require = createRequire(resolve('../apps/api/package.json'));
+    const { Client } = require('pg') as typeof import('pg');
+    const env = readFileSync('../deploy/dev/.env', 'utf8');
+    const password = /^POSTGRES_PASSWORD=(.+)$/m.exec(env)![1]!.trim();
+    const db = new Client({ connectionString: `postgres://athena:${encodeURIComponent(password)}@127.0.0.1:5432/athena_e2e` });
+    await db.connect();
+    try {
+      const project = (await db.query("select id, organization_id from project where key = 'ARI'")).rows[0] as { id: string; organization_id: string };
+      await db.query(
+        "insert into notification (organization_id, recipient, event, project_id, actor) values ($1, $2, 'comment', $3, 'pm.dev')",
+        [project.organization_id, subject, project.id],
+      );
+    } finally {
+      await db.end();
+    }
+
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __flux: string[] }).__flux), { timeout: 20_000 })
+      .toContain('unread');
+    const flux = await page.evaluate(() => (window as unknown as { __flux: string[] }).__flux);
+    expect(flux.indexOf('notification'), `ordre reçu : ${flux.join(', ')}`).toBeGreaterThanOrEqual(0);
+    expect(flux.indexOf('notification')).toBeLessThan(flux.indexOf('unread'));
+    // la cloche et la région d'annonce de la coque ont reçu la même arrivée, avec le nombre exact
+    await expect(bar.getByRole('button', { name: /^Notifications, \d+ non lue/ })).toBeVisible();
+    await expect(bar.getByRole('status').filter({ hasText: /Nouvelle notification\. \d+ non lue/ })).toHaveCount(1);
+    expect(before).not.toBe(await bar.getByRole('button', { name: /^Notifications/ }).getAttribute('aria-label'));
   });
 });

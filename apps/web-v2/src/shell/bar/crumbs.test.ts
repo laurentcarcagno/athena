@@ -63,9 +63,45 @@ describe('fil d’Ariane : pages globales', () => {
     expect(texts(review)).toEqual(['Portefeuilles', 'OBS', 'Revues', 'R-12']);
     expect(review[3]).toMatchObject({ mono: true });
     expect(review[1]).toHaveProperty('href');
-    const section = crumbs('/portefeuilles/OBS/budget-annuel');
-    expect(texts(section)).toEqual(['Portefeuilles', 'OBS', 'Budget annuel']);
+    expect(review[2]).toMatchObject({ href: '/portefeuilles/OBS/revues' });
+    const section = crumbs('/portefeuilles/OBS/jalons');
+    expect(texts(section)).toEqual(['Portefeuilles', 'OBS', 'Jalons']);
     expect(section[1]).toHaveProperty('href');
+  });
+
+  it('les sections de portefeuille sont la liste fermée de urls.md, traduites par le dictionnaire ; une autre est introuvable', () => {
+    const last = (section: string) => crumbs(`/portefeuilles/OBS/${section}`).at(-1)!.label;
+    expect(
+      Object.fromEntries(
+        [
+          'roadmap',
+          'jalons',
+          'gates',
+          'risques',
+          'actions',
+          'alertes',
+          'decisions',
+          'instantanes',
+          'revues',
+          'dependances',
+          'objectifs',
+        ].map((section) => [section, last(section)]),
+      ),
+    ).toEqual({
+      roadmap: 'Feuille de route',
+      jalons: 'Jalons',
+      gates: 'Gates',
+      risques: 'Risques',
+      actions: 'Actions',
+      alertes: 'Alertes',
+      decisions: 'Décisions',
+      instantanes: 'Instantanés',
+      revues: 'Revues',
+      dependances: 'Dépendances',
+      objectifs: 'Objectifs',
+    });
+    expect(last('budget-annuel')).toBe('Page introuvable');
+    expect(last('constructor')).toBe('Page introuvable');
   });
 });
 

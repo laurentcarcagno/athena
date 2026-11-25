@@ -1,3 +1,6 @@
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { BASE, STUB, expectStart, stubApi, watchCsp, watchErrors } from './support';
 
@@ -140,5 +143,115 @@ test.describe('barre haute', () => {
     expect(overflow).toBeLessThanOrEqual(0);
     const bar = await page.locator('header.ath-shell__bar').evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(bar).toBeLessThanOrEqual(0);
+  });
+});
+
+/**
+ * Le fil d'Ariane doit rester entier et ne jamais passer sous le champ (revue L18). Dans le paquet de production aucun écran n'est
+ * livré : le fil n'a ni racine ni sélecteur. On le mesure donc dans la galerie de la coque (`/v2/_coque`, développement), où tout est
+ * livré, servie par un serveur Vite lancé pour ces tests, avec un chronomètre en cours et des noms longs (tracker « Exigences
+ * logicielles »).
+ */
+test.describe('fil d’Ariane mesuré dans Chromium', () => {
+  let server: { close: () => Promise<void> } | undefined;
+  let galerie = '';
+
+  test.beforeAll(async () => {
+    const app = resolve('../apps/web-v2');
+    const viteUrl = pathToFileURL(createRequire(join(app, 'package.json')).resolve('vite')).href;
+    const vite = (await import(viteUrl)) as {
+      createServer: (o: unknown) => Promise<{
+        listen: () => Promise<unknown>;
+        close: () => Promise<void>;
+        resolvedUrls: { local: string[] };
+        config: { base: string };
+      }>;
+    };
+    // Vite se charge en CommonJS ici : l'API est sur `default` selon le chargeur.
+    const createServer = vite.createServer ?? (vite as unknown as { default: typeof vite }).default.createServer;
+    const created = await createServer({ root: app, server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+    await created.listen();
+    server = created;
+    galerie = `${new URL(created.resolvedUrls.local[0]!).origin}${created.config.base.replace(/\/$/, '')}/_coque`;
+  });
+  test.afterAll(async () => {
+    await server?.close();
+  });
+
+  const open = async (page: Page, width: number, ecran: string) => {
+    await page.route('**/auth/session', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{"authenticated":false}' }),
+    );
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${galerie}?chrono=1&cloche=0&ecran=${encodeURIComponent(ecran)}`);
+    await page.locator('.ath-topbar__crumbs .ath-breadcrumbs__item').first().waitFor();
+    // la mesure du fil se rejoue après le premier rendu : on laisse la mise en page se stabiliser
+    await page.waitForTimeout(300);
+  };
+
+  /** Mesures de la barre : segments coupés, invite du champ, recouvrement du fil et du champ, page courante visible. */
+  const probe = (page: Page) =>
+    page.evaluate(() => {
+      const crumbs = document.querySelector('.ath-topbar__crumbs')!;
+      const texts = [...crumbs.querySelectorAll<HTMLElement>('.ath-breadcrumbs__text')];
+      const search = document.querySelector<HTMLElement>('.ath-search')!;
+      const label = document.querySelector<HTMLElement>('.ath-search__label')!;
+      const list = crumbs.querySelector('ol')!.getBoundingClientRect();
+      const current = crumbs.querySelector<HTMLElement>('[aria-current="page"]')!;
+      const box = current.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return {
+        items: [...crumbs.querySelectorAll('.ath-breadcrumbs__item')].map((li) => li.textContent?.trim() ?? ''),
+        cut: texts.filter((t) => t.scrollWidth > t.clientWidth + 0.5).map((t) => t.textContent),
+        searchCut: label.scrollWidth > label.clientWidth + 0.5,
+        gap: Math.round(search.getBoundingClientRect().left - list.right),
+        currentVisible: !!hit && current.contains(hit),
+        currentText: current.textContent?.trim(),
+      };
+    });
+
+  test('à 1440 px, tous les segments et l’invite du champ sont entiers', async ({ page }) => {
+    await open(page, 1440, '/p/SAT1/t/SRS/tableau');
+    const m = await probe(page);
+    expect(m.items[0]).toBe('Projets');
+    expect(m.cut, `segments coupés : ${m.cut.join(' | ')}`).toEqual([]);
+    expect(m.searchCut).toBe(false);
+    expect(m.currentText).toBe('Tableau');
+  });
+
+  for (const width of [1440, 1280, 1100]) {
+    test(`à ${width} px, le fil reste à gauche du champ et la page courante est visible`, async ({ page }) => {
+      await open(page, width, '/p/SAT1/t/SRS/tableau');
+      const m = await probe(page);
+      expect(m.gap, `bord droit du fil et champ : ${m.gap} px`).toBeGreaterThanOrEqual(0);
+      expect(m.currentVisible).toBe(true);
+      expect(m.currentText).toBe('Tableau');
+      expect(m.searchCut).toBe(false);
+    });
+  }
+
+  test('sous 1440 px la racine s’efface avant tout raccourcissement du fil', async ({ page }) => {
+    await open(page, 1280, '/p/SAT1/t/SRS/tableau');
+    const m = await probe(page);
+    expect(m.items[0]).not.toBe('Projets');
+    expect(m.items[0]).toContain('SAT1');
+  });
+
+  test('après une navigation côté client puis une réduction de la fenêtre, la racine s’efface et rien ne passe sous le champ', async ({ page }) => {
+    await open(page, 1440, '/p/SAT1/t/SRS/tableau');
+    expect((await probe(page)).items[0]).toBe('Projets');
+    // navigation interne : le routeur change d'adresse (la galerie lit `ecran` dans la requête) sans recharger la page
+    await page.evaluate((to) => {
+      history.pushState({}, '', to);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, `${galerie}?chrono=1&cloche=0&ecran=${encodeURIComponent('/p/SAT1/t/SRS/board')}`);
+    await expect(page.locator('.ath-topbar__crumbs [aria-current="page"]')).toHaveText('Board');
+    expect((await probe(page)).items[0]).toBe('Projets');
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await page.waitForTimeout(300);
+    const m = await probe(page);
+    expect(m.items[0]).not.toBe('Projets');
+    expect(m.gap).toBeGreaterThanOrEqual(0);
+    expect(m.currentVisible).toBe(true);
   });
 });

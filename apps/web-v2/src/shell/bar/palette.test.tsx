@@ -41,4 +41,10 @@ describe('otherModalOpen', () => {
     document.body.innerHTML = '<div role="dialog" aria-modal="true" aria-label="Fenêtre"></div>';
     expect(otherModalOpen()).toBe(true);
   });
+
+  it('le rail en superposition est une couche modale de navigation : il ne bloque pas la recherche', () => {
+    document.body.innerHTML =
+      '<div role="dialog" aria-modal="true" class="ath-shell__overlay" aria-label="Menu"></div>';
+    expect(otherModalOpen()).toBe(false);
+  });
 });

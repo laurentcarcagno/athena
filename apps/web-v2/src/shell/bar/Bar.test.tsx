@@ -590,6 +590,54 @@ describe('corrections de revue (L18)', () => {
     expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
   });
 
+  it('terminé ailleurs avant l’envoi : un message le dit, la fenêtre se ferme, rien n’est écrit', async () => {
+    seed();
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    localStorage.removeItem('athena.v2.timer.ada');
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    expect((await screen.findAllByText(bar.timer.gone)).length).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: bar.timer.dialog.title })).toBeNull(),
+    );
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
+  });
+
+  it('le même ticket mais un autre départ (repris ailleurs) : l’envoi est refusé avec une explication', async () => {
+    seed();
+    const { calls } = stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: bar.timer.finish }));
+    const dialog = await screen.findByRole('dialog', { name: bar.timer.dialog.title });
+    localStorage.setItem(
+      'athena.v2.timer.ada',
+      JSON.stringify({
+        project: 'ARI',
+        ticket: 'ARI-1',
+        day: '2026-11-24',
+        elapsedMs: 0,
+        startedAt: Date.now(),
+      }),
+    );
+    await user.click(within(dialog).getByRole('button', { name: bar.timer.dialog.save }));
+    expect(await within(dialog).findByText(bar.timer.changed)).toBeTruthy();
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/worklog'))).toBe(false);
+  });
+
+  it('Ctrl K ouvre la palette même quand le rail en superposition est ouvert', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole('button', { name: fr.shell.openMenu }));
+    await screen.findByRole('dialog', { name: fr.shell.menu });
+    await user.keyboard('{Control>}k{/Control}');
+    expect(await screen.findByRole('dialog', { name: bar.palette.label })).toBeTruthy();
+  });
+
   it('un chronomètre remplacé ailleurs par un autre ticket : l’envoi est refusé avec une explication', async () => {
     seed();
     const { calls } = stubApi();

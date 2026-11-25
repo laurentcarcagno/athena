@@ -33,9 +33,13 @@ export function isPaletteKey(event: KeyLike): boolean {
   );
 }
 
-/** Une fenêtre modale (autre que la palette) est ouverte : la page derrière elle ne reçoit pas de raccourci. */
+/**
+ * Une fenêtre modale (autre que la palette) est ouverte : la page derrière elle ne reçoit pas de raccourci. Le rail en superposition
+ * (`.ath-shell__overlay`) est une couche modale aussi, mais c'est de la navigation : elle ne bloque pas la recherche.
+ */
 export const otherModalOpen = (): boolean =>
-  typeof document !== 'undefined' && document.querySelector('[aria-modal="true"]') !== null;
+  typeof document !== 'undefined' &&
+  document.querySelector('[aria-modal="true"]:not(.ath-shell__overlay)') !== null;
 
 export function usePaletteOpen(): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(false);

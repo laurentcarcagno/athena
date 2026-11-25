@@ -119,10 +119,16 @@ function StopForm({
     // Le chronomètre a pu être terminé ou remplacé dans un autre onglet depuis l'ouverture de la fenêtre : on le relit avant d'écrire.
     const current = readTimer(user);
     if (!current) {
+      // Terminé ou abandonné dans un autre onglet : rien n'est écrit, et la personne en est prévenue.
+      notify({ message: t.gone });
       onDone();
       return;
     }
-    if (current.project !== timer.project || current.ticket !== timer.ticket) {
+    if (
+      current.project !== timer.project ||
+      current.ticket !== timer.ticket ||
+      current.state.startedAt !== timer.state.startedAt
+    ) {
       setFailure(t.changed);
       return;
     }
