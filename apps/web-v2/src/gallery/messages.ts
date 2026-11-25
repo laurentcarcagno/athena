@@ -758,6 +758,7 @@ export const fr = {
         commandsMode: 'Commandes seules',
         empty: (query: string) =>
           `Aucun résultat pour « ${query} ». Essayez une clé de ticket ou retirez un mot.`,
+        searching: 'Recherche en cours…',
         results: (count: number) => (count === 1 ? '1 résultat' : `${count} résultats`),
         open: 'Ouvrir',
         run: 'Exécuter',
@@ -1721,6 +1722,7 @@ export const en: GalleryMessages = {
         listLabel: 'Results',
         commandsMode: 'Actions only',
         empty: (query: string) => `No result for “${query}”. Try a ticket key or remove a word.`,
+        searching: 'Searching…',
         results: (count: number) => (count === 1 ? '1 result' : `${count} results`),
         open: 'Open',
         run: 'Run',

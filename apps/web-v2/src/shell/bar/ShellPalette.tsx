@@ -1,37 +1,75 @@
-import { useEffect, useState } from 'react';
-import { CommandPalette, type CommandGroup } from '@athena/ui-v2';
+import { useEffect } from 'react';
+import { CommandPalette, type CommandGroup, type CommandItem } from '@athena/ui-v2';
+import type { CommandOpenHow } from '@athena/ui-v2';
 import { useT } from '../../i18n';
 
 /**
- * La palette de commandes de la coque : la fenêtre, ses textes et sa saisie. Elle s'ouvre par le champ de la barre ou par `Ctrl K`.
- * Les résultats (projets, trackers, vues, tickets, actions) arrivent avec la recherche ; d'ici là elle s'ouvre, reçoit la saisie,
- * dit qu'elle n'a rien à montrer, et rend le focus à ce qui l'avait.
+ * La palette de commandes de la coque : la fenêtre, ses textes et son marquage. Elle s'ouvre par le champ de la barre ou par `Ctrl K`.
+ * Qui la tient lui donne la saisie et les résultats (`ShellSearch` les lit sur le serveur ; la galerie en donne d'essai) ; elle rend
+ * le focus à ce qui l'avait.
  */
 export interface ShellPaletteProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** Le texte saisi, tenu par l'appelant : il cherche d'après lui. */
+  query: string;
+  onQueryChange: (query: string) => void;
   /** Les résultats, groupe par groupe. */
-  groups?: readonly CommandGroup[];
+  groups: readonly CommandGroup[];
+  /** Des résultats du serveur sont attendus. */
+  busy?: boolean;
+  /** Un avis sous la liste (recherche échouée). */
+  notice?: string;
+  /** Niveau de protection de l'instance : rappelé en tête de la fenêtre. */
+  protection?: string;
+  onSelect?: (item: CommandItem, how: CommandOpenHow) => void;
 }
 
-const NO_GROUPS: readonly CommandGroup[] = [];
-
-export function ShellPalette({ isOpen, onOpenChange, groups = NO_GROUPS }: ShellPaletteProps) {
-  const t = useT().shell.bar.palette;
-  const [query, setQuery] = useState('');
+export function ShellPalette({
+  isOpen,
+  onOpenChange,
+  query,
+  onQueryChange,
+  groups,
+  busy,
+  notice,
+  protection,
+  onSelect,
+}: ShellPaletteProps) {
+  const t = useT();
+  const text = t.shell.bar.palette;
   // La saisie ne survit pas à la fermeture : la palette s'ouvre toujours sur un champ vide.
   useEffect(() => {
-    if (!isOpen) setQuery('');
+    if (!isOpen) onQueryChange('');
+    // `onQueryChange` change à chaque rendu de l'appelant : seule l'ouverture compte ici.
   }, [isOpen]);
   return (
     <CommandPalette
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       query={query}
-      onQueryChange={setQuery}
+      onQueryChange={onQueryChange}
       groups={groups}
-      messages={{ ...t, shortcut: (keys) => t.shortcut(keys.join(' ')) }}
-      onSelect={() => undefined}
+      scope={text.scope}
+      {...(busy ? { busy } : {})}
+      {...(notice ? { notice } : {})}
+      {...(protection ? { marking: { text: protection, detail: t.shell.markingDetail } } : {})}
+      messages={{
+        label: text.label,
+        inputLabel: text.inputLabel,
+        placeholder: text.placeholder,
+        listLabel: text.listLabel,
+        commandsMode: text.commandsMode,
+        empty: text.empty,
+        searching: text.searching,
+        results: text.results,
+        open: text.open,
+        run: text.run,
+        shortcut: (keys) => text.shortcut(keys.join(' ')),
+        footer: text.footer,
+        keys: text.keys,
+      }}
+      onSelect={onSelect ?? (() => undefined)}
     />
   );
 }

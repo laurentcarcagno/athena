@@ -13,7 +13,7 @@ import { useSession } from '../session/session';
 import { useRailCollapsed } from './collapse';
 import { usePins, useProjectData, useProjectList } from './data';
 import { ShellBar } from './bar/ShellBar';
-import { ShellPalette } from './bar/ShellPalette';
+import { ShellSearch } from './bar/ShellSearch';
 import { useNotifications } from './bar/notifications';
 import { usePaletteOpen } from './bar/palette';
 import {
@@ -114,6 +114,8 @@ export function ShellFrame({
     </AppShell>
   );
 }
+
+const NO_ROLES: readonly string[] = [];
 
 /**
  * La coque de l'application, sous une session ouverte : elle lit les rôles, les modules de l'organisation (`/v1/features`), les favoris
@@ -242,7 +244,18 @@ export function Shell() {
             onOpenPalette={() => setPaletteOpen(true)}
           />
         }
-        overlays={<ShellPalette isOpen={paletteOpen} onOpenChange={setPaletteOpen} />}
+        overlays={
+          <ShellSearch
+            isOpen={paletteOpen}
+            onOpenChange={setPaletteOpen}
+            roles={roles}
+            rawRoles={session?.user?.roles ?? NO_ROLES}
+            project={ready as ProjectData | null}
+            projectKey={project}
+            protection={protection}
+            navigate={navigate}
+          />
+        }
       >
         <Outlet />
       </ShellFrame>

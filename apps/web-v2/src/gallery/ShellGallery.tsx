@@ -9,6 +9,7 @@ import { ShellFrame } from '../shell/Shell';
 import { ShellBar } from '../shell/bar/ShellBar';
 import { ShellPalette } from '../shell/bar/ShellPalette';
 import type { NotificationItem } from '../shell/bar/notifications';
+import { buildGroups, type TicketHit } from '../shell/bar/palette-model';
 import { usePaletteOpen } from '../shell/bar/palette';
 import { clearTimer, startTracking } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
@@ -87,6 +88,31 @@ const PROJECT: ProjectData = {
     { key: 'RID', name: 'RID de revue', category: 'management' },
   ],
 };
+
+/** Les tickets d'essai de la palette : ceux de la planche (« watchdog »). */
+const SAMPLE_TICKETS: TicketHit[] = [
+  {
+    key: 'SAT1-REQ-0042',
+    project: 'SAT1',
+    tracker: 'SRS',
+    title: 'Délai de reprise après reset watchdog',
+    statusName: 'En revue',
+  },
+  {
+    key: 'SAT1-TC-0119',
+    project: 'SAT1',
+    tracker: 'TC',
+    title: 'Reset watchdog à froid',
+    statusName: 'Échec',
+  },
+  {
+    key: 'SAT1-SPR-0049',
+    project: 'SAT1',
+    tracker: 'SPR',
+    title: 'Watchdog non réarmé en mode survie',
+    statusName: 'Ouvert',
+  },
+];
 
 const GALLERY_USER = 'galerie';
 const MINUTE = 60_000;
@@ -208,6 +234,19 @@ export default function ShellGallery() {
     return () => clearTimer(GALLERY_USER);
   }, [chrono]);
   const [paletteOpen, setPaletteOpen] = usePaletteOpen();
+  const [paletteQuery, setPaletteQuery] = useState('');
+  const paletteGroups = useMemo(
+    () =>
+      buildGroups({
+        texts: t.shell.bar.palette,
+        roles: rolesOf([`athena-${role}`]),
+        project: screen.startsWith('/p/') ? PROJECT : null,
+        projects: PROJECTS,
+        tickets: SAMPLE_TICKETS,
+        transitions: [{ name: 'Valider', toStatus: 'Validée' }],
+      }),
+    [t, role, screen],
+  );
   const roleLabel = primaryRole([`athena-${role}`]).label;
   return (
     <ShellFrame
@@ -226,7 +265,15 @@ export default function ShellGallery() {
           onOpenPalette={() => setPaletteOpen(true)}
         />
       }
-      overlays={<ShellPalette isOpen={paletteOpen} onOpenChange={setPaletteOpen} />}
+      overlays={
+        <ShellPalette
+          isOpen={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          query={paletteQuery}
+          onQueryChange={setPaletteQuery}
+          groups={paletteGroups}
+        />
+      }
       protection={params.get('marquage') ?? ''}
       rail={input}
       collapsed={collapsed}
