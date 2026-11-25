@@ -42,6 +42,16 @@
   animation: ath-drawer-in var(--ath-drawer-duration) var(--ath-drawer-easing);
 }
 
+/*
+ * Le tiroir fixé (`DockedDrawer`) dans l'emplacement de la coque : la bordure est celle de l'emplacement (`shell.css`), il suit la
+ * hauteur de la zone et n'a pas de voile derrière lui. Il ne glisse pas à l'ouverture : la zone voisine ne bouge pas non plus.
+ */
+.ath-drawer--docked {
+  flex: 1 1 auto;
+  border-inline-start: 0;
+  animation: none;
+}
+
 .ath-drawer__header {
   display: flex;
   flex: none;

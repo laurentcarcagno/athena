@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import { App } from '../App';
 import { fr } from '../i18n/fr';
 import { COLLAPSE_KEY } from './collapse';
+import { reloadSettings } from './keys/settings';
 import { DELIVERED_SCREENS, type ScreenId } from './routes';
 import { notify } from './toasts';
 
@@ -60,6 +61,24 @@ function stubApi(world: World = {}) {
       return modules instanceof Response ? modules.clone() : json(200, { modules });
     }
     if (/^\/v1\/projects\/[^/]+\/trackers$/.test(url)) return json(200, world.trackers ?? []);
+    const artifact = /^\/v1\/projects\/[^/]+\/artifacts\/([^/]+)$/.exec(url);
+    if (artifact)
+      return json(200, {
+        id: 'a1',
+        key: decodeURIComponent(artifact[1]!),
+        trackerKey: 'SRS',
+        status: 'review',
+        version: 3,
+        values: { title: 'Délai de reprise' },
+      });
+    if (/^\/v1\/projects\/[^/]+\/trackers\/SRS$/.test(url))
+      return json(200, {
+        key: 'SRS',
+        name: 'Exigences logicielles',
+        fields: [],
+        statuses: [{ id: 's1', key: 'review', name: 'En revue', category: 'doing' }],
+        transitions: [],
+      });
     return json(404, {});
   });
   vi.stubGlobal('fetch', fetchMock);
@@ -70,6 +89,7 @@ const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
 
 beforeEach(() => {
   localStorage.clear();
+  reloadSettings();
   setFeatures(null);
   open('/profil');
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
@@ -498,7 +518,9 @@ describe('galerie de la coque (développement)', () => {
   it('l’emplacement du tiroir est à droite de la zone, nommé', async () => {
     open('/_coque?tiroir=1');
     render(<App />);
-    const aside = await screen.findByRole('complementary', { name: fr.shell.drawer });
+    const aside = await screen.findByRole('complementary', {
+      name: fr.shell.ticketDrawer.label('SAT1-REQ-0042'),
+    });
     expect(aside.closest('.ath-shell__body')?.querySelector('main')).not.toBeNull();
   });
 
@@ -509,6 +531,88 @@ describe('galerie de la coque (développement)', () => {
     const result = await axe.run(container, {
       rules: { 'color-contrast': { enabled: false } },
     });
+    expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
+  });
+});
+
+describe('tiroir de détail piloté par l’adresse', () => {
+  const drawerName = fr.shell.ticketDrawer.label('SAT1-REQ-0042');
+
+  it('`?ticket=` ouvre le tiroir à côté de la page, nommé du ticket, sans quitter l’écran', async () => {
+    open('/projets?tri=-key&ticket=SAT1-REQ-0042');
+    stubApi();
+    render(<App />);
+    const aside = await screen.findByRole('complementary', { name: drawerName });
+    expect(aside.getAttribute('data-slot')).toBe('drawer');
+    expect(
+      await within(aside).findByRole('heading', { level: 2, name: 'Délai de reprise' }),
+    ).toBeTruthy();
+    expect(within(aside).getByText('En revue')).toBeTruthy();
+    // La page reste là, son adresse aussi.
+    expect(screen.getByRole('heading', { level: 1, name: fr.shell.screens.projects })).toBeTruthy();
+    expect(window.location.pathname).toBe('/v2/projets');
+  });
+
+  it('sans ticket, ou avec une clé mal formée, aucun tiroir', async () => {
+    open('/projets?ticket=../../x');
+    stubApi();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.projects });
+    expect(screen.queryByRole('complementary', { name: /Détail/ })).toBeNull();
+  });
+
+  it('Échap ferme le tiroir : la requête perd `ticket` et garde le reste ; le focus revient à la page', async () => {
+    open('/projets?tri=-key&ticket=SAT1-REQ-0042');
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('complementary', { name: drawerName });
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByRole('complementary', { name: /Détail de/ })).toBeNull(),
+    );
+    expect(window.location.search).toBe('?tri=-key');
+    expect(document.activeElement?.id).toBe('content');
+  });
+
+  it('le bouton Fermer ferme aussi ; « Ouvrir en pleine page » mène à la fiche du contrat', async () => {
+    open('/projets?ticket=SAT1-REQ-0042');
+    stubApi();
+    const user = userEvent.setup();
+    render(<App />);
+    const aside = await screen.findByRole('complementary', { name: drawerName });
+    await user.click(within(aside).getByRole('button', { name: fr.shell.ticketDrawer.openPage }));
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.ticket });
+    expect(window.location.pathname).toBe('/v2/p/SAT1/a/SAT1-REQ-0042');
+    expect(window.location.search).toBe('');
+    expect(screen.queryByRole('complementary', { name: /Détail de/ })).toBeNull();
+  });
+
+  it('le bouton Retour du navigateur ferme un tiroir ouvert depuis la page', async () => {
+    open('/projets');
+    stubApi();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.projects });
+    act(() => {
+      window.history.pushState({}, '', '/v2/projets?ticket=SAT1-REQ-0042');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await screen.findByRole('complementary', { name: drawerName });
+    act(() => {
+      window.history.back();
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole('complementary', { name: /Détail de/ })).toBeNull(),
+    );
+  });
+
+  it('axe : aucun défaut sur la coque avec le tiroir ouvert', async () => {
+    open('/projets?ticket=SAT1-REQ-0042');
+    stubApi();
+    const { container } = render(<App />);
+    const aside = await screen.findByRole('complementary', { name: drawerName });
+    await within(aside).findByRole('heading', { level: 2 });
+    const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations.map((v) => `${v.id} : ${v.nodes.length}`)).toEqual([]);
   });
 });

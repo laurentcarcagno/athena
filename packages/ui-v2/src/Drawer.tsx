@@ -1,4 +1,12 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { mergeProps, useMove } from 'react-aria';
 import { IconButton } from './Button';
 import { Layer } from './Layer';
@@ -12,6 +20,8 @@ export interface DrawerProps {
   closeLabel: string;
   /** Nom de la poignée de redimensionnement (« Largeur du tiroir »). */
   resizeLabel: string;
+  /** Touche qui ferme, écrite dans l'info-bulle du bouton Fermer (« Échap »). */
+  closeShortcut?: string;
   /** À gauche de l'en-tête : la clé et la version du ticket. */
   header?: ReactNode;
   /** À droite de l'en-tête, avant le bouton Fermer : précédent, suivant, ouvrir en pleine page. */
@@ -70,7 +80,7 @@ function useBounds(panel: HTMLElement | null): Bounds | null {
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 interface ContentProps
-  extends Pick<DrawerProps, 'header' | 'actions' | 'closeLabel' | 'resizeLabel'> {
+  extends Pick<DrawerProps, 'header' | 'actions' | 'closeLabel' | 'resizeLabel' | 'closeShortcut'> {
   panel: HTMLDivElement | null;
   width: number | undefined;
   onWidth: (width: number) => void;
@@ -83,6 +93,7 @@ function DrawerContent({
   header,
   actions,
   closeLabel,
+  closeShortcut,
   resizeLabel,
   width,
   onWidth,
@@ -132,7 +143,12 @@ function DrawerContent({
         <div className="ath-drawer__header-start">{header}</div>
         <div className="ath-drawer__actions">
           {actions}
-          <IconButton icon="close" label={closeLabel} onPress={close} />
+          <IconButton
+            icon="close"
+            label={closeLabel}
+            onPress={close}
+            {...(closeShortcut ? { shortcut: closeShortcut } : {})}
+          />
         </div>
       </div>
       <div className="ath-drawer__body">{children}</div>
@@ -173,6 +189,7 @@ export function Drawer({
   resizeLabel,
   header,
   actions,
+  closeShortcut,
   width: controlled,
   defaultWidth,
   onWidthChange,
@@ -197,6 +214,7 @@ export function Drawer({
           header={header}
           actions={actions}
           closeLabel={closeLabel}
+          {...(closeShortcut ? { closeShortcut } : {})}
           resizeLabel={resizeLabel}
           width={width}
           onWidth={(next) => {
@@ -211,3 +229,74 @@ export function Drawer({
     </Layer>
   );
 }
+
+export interface DockedDrawerProps
+  extends Pick<
+    DrawerProps,
+    | 'closeLabel'
+    | 'closeShortcut'
+    | 'resizeLabel'
+    | 'header'
+    | 'actions'
+    | 'width'
+    | 'defaultWidth'
+    | 'onWidthChange'
+  > {
+  /** Le bouton Fermer. `Échap` n'est pas écouté ici : la coque l'écoute pour tout l'écran. */
+  onClose: () => void;
+  children: ReactNode;
+}
+
+/**
+ * Tiroir fixé : le même panneau que `Drawer` (en-tête, actions, corps qui défile, poignée de largeur), mais posé dans l'emplacement du
+ * tiroir de la coque, à côté de la zone de la page (`AppShell`, `drawer`), sans voile ni piège de focus. La liste reste utilisable : c'est
+ * la composition de la planche Tracker (D-34). Il prend le focus à la demande (`ref`), pas de lui-même ; la personne le quitte comme
+ * n'importe quelle région. Le nom accessible est celui de l'emplacement (`drawerLabel`).
+ */
+export const DockedDrawer = forwardRef<HTMLDivElement, DockedDrawerProps>(function DockedDrawer(
+  {
+    header,
+    actions,
+    closeLabel,
+    closeShortcut,
+    resizeLabel,
+    width: controlled,
+    defaultWidth,
+    onWidthChange,
+    onClose,
+    children,
+  },
+  forwardedRef,
+) {
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  const [own, setOwn] = useState(defaultWidth);
+  const width = controlled ?? own;
+  const setRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      setPanel(node);
+      if (typeof forwardedRef === 'function') forwardedRef(node);
+      else if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
+  return (
+    <div ref={setRef} tabIndex={-1} className="ath-drawer ath-drawer--docked">
+      <DrawerContent
+        panel={panel}
+        header={header}
+        actions={actions}
+        closeLabel={closeLabel}
+        {...(closeShortcut ? { closeShortcut } : {})}
+        resizeLabel={resizeLabel}
+        width={width}
+        onWidth={(next) => {
+          setOwn(next);
+          onWidthChange?.(next);
+        }}
+        close={onClose}
+      >
+        {children}
+      </DrawerContent>
+    </div>
+  );
+});

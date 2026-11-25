@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Button, IconButton } from './Button';
-import { Drawer, type DrawerProps } from './Drawer';
+import { DockedDrawer, Drawer, type DrawerProps } from './Drawer';
 import { Modal } from './Modal';
 import { violationsOf } from './test-utils';
 
@@ -345,5 +345,98 @@ describe('Drawer, accessibilité', () => {
     render(<Example />);
     await openIt(user);
     expect(await violationsOf(document.body)).toEqual([]);
+  });
+});
+
+describe('DockedDrawer, fixé à côté de la page', () => {
+  function Docked({ onClose = () => undefined }: { onClose?: () => void }) {
+    return (
+      <>
+        <main>
+          <button type="button">Ligne de la liste</button>
+        </main>
+        <aside aria-label="Détail de SAT1-REQ-0042">
+          <DockedDrawer
+            closeLabel="Fermer"
+            closeShortcut="Échap"
+            resizeLabel="Largeur du tiroir"
+            header={<span>SAT1-REQ-0042</span>}
+            actions={<IconButton icon="maximize" label="Ouvrir en pleine page" />}
+            onClose={onClose}
+          >
+            <p>Corps du ticket</p>
+          </DockedDrawer>
+        </aside>
+      </>
+    );
+  }
+
+  it('n’est pas modal : pas de voile, pas de dialogue, la page reste accessible et au clavier', async () => {
+    const user = userEvent.setup();
+    render(<Docked />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.querySelector('.ath-layer')).toBeNull();
+    expect(screen.getByText('Corps du ticket')).toBeTruthy();
+    // la liste voisine reste atteignable : le focus n'est pas piégé dans le tiroir
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Ligne de la liste' }));
+    await user.tab();
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Ouvrir en pleine page' }),
+    );
+  });
+
+  it('le bouton Fermer appelle onClose, avec la touche dans son info-bulle ; Échap relève de la coque, pas du composant', async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<Docked onClose={onClose} />);
+    const close = screen.getByRole('button', { name: 'Fermer' });
+    expect(close.getAttribute('aria-keyshortcuts')).toBe('Échap');
+    await user.click(close);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    onClose.mockClear();
+    screen.getByText('Corps du ticket').focus();
+    await user.keyboard('{Escape}');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('a la poignée de largeur du tiroir modal, bornée par les mêmes jetons ; Début et Fin vont aux bornes', async () => {
+    const user = userEvent.setup();
+    const widths: number[] = [];
+    render(
+      <DockedDrawer
+        closeLabel="Fermer"
+        resizeLabel="Largeur du tiroir"
+        onClose={() => undefined}
+        onWidthChange={(w) => widths.push(w)}
+      >
+        <p>Corps</p>
+      </DockedDrawer>,
+    );
+    const separator = screen.getByRole('separator', { name: 'Largeur du tiroir' });
+    expect(separator.getAttribute('aria-valuemin')).toBe('480');
+    expect(separator.getAttribute('aria-valuemax')).toBe('720');
+    separator.focus();
+    await user.keyboard('{End}');
+    expect(widths.at(-1)).toBe(720);
+    await user.keyboard('{Home}');
+    expect(widths.at(-1)).toBe(480);
+  });
+
+  it('prend le focus à la demande (ref), et jamais de lui-même', () => {
+    const ref = { current: null as HTMLDivElement | null };
+    render(
+      <DockedDrawer ref={ref} closeLabel="Fermer" resizeLabel="Largeur" onClose={() => undefined}>
+        <p>Corps</p>
+      </DockedDrawer>,
+    );
+    expect(document.activeElement).toBe(document.body);
+    ref.current?.focus();
+    expect(document.activeElement).toBe(ref.current);
+  });
+
+  it('axe : aucun défaut', async () => {
+    const { container } = render(<Docked />);
+    expect(await violationsOf(container)).toEqual([]);
   });
 });

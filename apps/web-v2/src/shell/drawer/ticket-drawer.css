@@ -1,0 +1,48 @@
+/*
+ * Corps du tiroir de détail d'un ticket : le titre et les faits essentiels. Les champs, les liens et les onglets de la fiche viendront
+ * avec la fiche ticket. Rien d'autre que des jetons (lint-v2).
+ */
+
+.ath-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+}
+
+.ath-ticket__title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-text-view-title-family);
+  font-size: var(--ath-text-view-title-size);
+  font-weight: var(--ath-text-view-title-weight);
+  letter-spacing: var(--ath-text-view-title-letter-spacing);
+  line-height: var(--ath-text-view-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.ath-ticket__title--empty {
+  color: var(--ath-color-text-subtle);
+}
+
+.ath-ticket__version {
+  color: var(--ath-color-text-subtle);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-ticket__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-lg);
+  margin: 0;
+}
+
+.ath-ticket__facts dt {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-ticket__facts dd {
+  margin: 0;
+  min-inline-size: 0;
+}

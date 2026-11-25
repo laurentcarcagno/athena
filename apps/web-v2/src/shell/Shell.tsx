@@ -12,6 +12,11 @@ import { useT } from '../i18n';
 import { useSession } from '../session/session';
 import { useRailCollapsed } from './collapse';
 import { usePins, useProjectData, useProjectList } from './data';
+import { TicketDrawer } from './drawer/TicketDrawer';
+import { TicketSequenceProvider } from './drawer/sequence';
+import { searchWith, ticketOf } from './drawer/ticket-param';
+import { goTargetsOf } from './keys/go';
+import { ShortcutsProvider } from './keys/registry';
 import { ShellBar } from './bar/ShellBar';
 import { ShellSearch } from './bar/ShellSearch';
 import { useNotifications } from './bar/notifications';
@@ -47,6 +52,8 @@ export interface ShellFrameProps {
   onCollapsedChange: (collapsed: boolean) => void;
   bar?: ReactNode;
   drawer?: ReactNode;
+  /** Nom du tiroir quand il est présent (« Détail de SAT1-REQ-0042 ») ; sans lui, « Détail ». */
+  drawerLabel?: string;
   /** Fenêtres et régions sans place dans la grille (la palette de commandes), posées avec les toasts. */
   overlays?: ReactNode;
   children: ReactNode;
@@ -62,6 +69,7 @@ export function ShellFrame({
   onCollapsedChange,
   bar,
   drawer,
+  drawerLabel,
   overlays,
   children,
 }: ShellFrameProps) {
@@ -101,7 +109,7 @@ export function ShellFrame({
       )}
       bar={bar}
       drawer={drawer}
-      drawerLabel={t.shell.drawer}
+      drawerLabel={drawerLabel ?? t.shell.drawer}
       overlays={
         <>
           <ToastRegion queue={toastQueue} label={t.shell.toasts} closeLabel={t.shell.closeToast} />
@@ -125,7 +133,7 @@ export function Shell() {
   const t = useT();
   const { state } = useSession();
   const session = state.status === 'ready' ? state.session : undefined;
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const roles = useMemo(() => rolesOf(session?.user?.roles ?? []), [session]);
   const protection = session?.protectionLevel ?? '';
@@ -208,6 +216,19 @@ export function Shell() {
     </>
   );
 
+  // Le rail que la personne voit donne aussi les destinations de « G puis une lettre » (`keys/go.ts`).
+  const goTargets = useMemo(
+    () => goTargetsOf(buildRail({ ...railInput, labels: t.shell.rail })),
+    [railInput, t],
+  );
+
+  // Le tiroir de détail vit dans l'adresse : `?ticket=`. Ouvrir ajoute une entrée d'historique (Retour le ferme), passer à un autre
+  // ticket et fermer remplacent l'entrée courante.
+  const ticket = ticketOf(search);
+  const withTicket = (key: string | null, replace: boolean) =>
+    navigate({ pathname, search: searchWith(search, key) }, { replace });
+  const openTicket = (key: string) => withTicket(key, false);
+
   const context = useMemo<ShellState>(
     () => ({
       roles,
@@ -223,42 +244,58 @@ export function Shell() {
 
   return (
     <ShellContext.Provider value={context}>
-      <ShellFrame
-        userName={session?.user?.name ?? ''}
-        roleLabel={primaryRole(session?.user?.roles ?? []).label}
-        protection={protection}
-        rail={railInput}
-        status={status}
-        collapsed={collapsed}
-        onCollapsedChange={setCollapsed}
-        bar={
-          <ShellBar
-            pathname={pathname}
-            isDelivered={isDeliveredScreen}
-            username={session?.user?.username ?? ''}
+      <TicketSequenceProvider>
+        <ShortcutsProvider goTargets={goTargets} onGo={(href) => navigate(href)}>
+          <ShellFrame
             userName={session?.user?.name ?? ''}
             roleLabel={primaryRole(session?.user?.roles ?? []).label}
-            projects={projects}
-            project={ready as ProjectData | null}
-            notifications={notifications}
-            onOpenPalette={() => setPaletteOpen(true)}
-          />
-        }
-        overlays={
-          <ShellSearch
-            isOpen={paletteOpen}
-            onOpenChange={setPaletteOpen}
-            roles={roles}
-            rawRoles={session?.user?.roles ?? NO_ROLES}
-            project={ready as ProjectData | null}
-            projectKey={project}
             protection={protection}
-            navigate={navigate}
-          />
-        }
-      >
-        <Outlet />
-      </ShellFrame>
+            rail={railInput}
+            status={status}
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+            bar={
+              <ShellBar
+                pathname={pathname}
+                isDelivered={isDeliveredScreen}
+                username={session?.user?.username ?? ''}
+                userName={session?.user?.name ?? ''}
+                roleLabel={primaryRole(session?.user?.roles ?? []).label}
+                projects={projects}
+                project={ready as ProjectData | null}
+                notifications={notifications}
+                onOpenPalette={() => setPaletteOpen(true)}
+              />
+            }
+            drawer={
+              ticket ? (
+                <TicketDrawer
+                  ticket={ticket}
+                  onShow={(key) => withTicket(key, true)}
+                  onOpenPage={(href) => navigate(href)}
+                  onClose={() => withTicket(null, true)}
+                />
+              ) : null
+            }
+            drawerLabel={ticket ? t.shell.ticketDrawer.label(ticket) : t.shell.drawer}
+            overlays={
+              <ShellSearch
+                isOpen={paletteOpen}
+                onOpenChange={setPaletteOpen}
+                roles={roles}
+                rawRoles={session?.user?.roles ?? NO_ROLES}
+                project={ready as ProjectData | null}
+                projectKey={project}
+                protection={protection}
+                navigate={navigate}
+                openTicket={openTicket}
+              />
+            }
+          >
+            <Outlet />
+          </ShellFrame>
+        </ShortcutsProvider>
+      </TicketSequenceProvider>
     </ShellContext.Provider>
   );
 }

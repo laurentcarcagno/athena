@@ -100,6 +100,7 @@ interface Props {
 
 function renderSearch({ roles = ['athena-team-member'], protection = '' }: Props = {}) {
   const navigate = vi.fn();
+  const openTicket = vi.fn();
   render(
     <ShellSearch
       isOpen
@@ -110,9 +111,10 @@ function renderSearch({ roles = ['athena-team-member'], protection = '' }: Props
       projectKey="SAT1"
       protection={protection}
       navigate={navigate}
+      openTicket={openTicket}
     />,
   );
-  return navigate;
+  return Object.assign(navigate, { openTicket });
 }
 
 const searches = (calls: { url: string }[]) =>
@@ -258,12 +260,27 @@ describe('palette de la coque : actions et droits', () => {
     expect(screen.queryByText(text.groups.actions)).toBeNull();
   });
 
-  it('la légende n’annonce pas le tiroir : Ctrl Entrée ouvre la page tant que le tiroir n’existe pas (L20)', async () => {
+  it('la légende annonce le tiroir : Ctrl Entrée sur un ticket l’ouvre dans le tiroir, Entrée ouvre la page', async () => {
     stubApi();
-    renderSearch();
-    await screen.findByRole('combobox');
-    expect(screen.queryByText(text.footer.drawer)).toBeNull();
-    expect(screen.getByText(text.footer.open)).toBeTruthy();
+    const navigate = renderSearch();
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole('combobox'), 'SAT1-REQ-0042');
+    expect(screen.getByText(text.footer.drawer)).toBeTruthy();
+    await screen.findByRole('option', { name: /SAT1-\s*REQ-0042/ });
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    expect(navigate.openTicket).toHaveBeenCalledWith('SAT1-REQ-0042');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('Entrée ouvre la page complète du ticket, sans tiroir', async () => {
+    stubApi();
+    const navigate = renderSearch();
+    const user = userEvent.setup();
+    await user.type(await screen.findByRole('combobox'), 'SAT1-REQ-0042');
+    await screen.findByRole('option', { name: /SAT1-\s*REQ-0042/ });
+    await user.keyboard('{Enter}');
+    expect(navigate).toHaveBeenCalledWith('/p/SAT1/a/SAT1-REQ-0042');
+    expect(navigate.openTicket).not.toHaveBeenCalled();
   });
 });
 
@@ -300,6 +317,29 @@ describe('palette de la coque : titre en lecture restreinte', () => {
         .slice(before)
         .every((q) => !q.includes('title ~')),
     ).toBe(true);
+  });
+
+  it('un 422 qui ne vise pas le titre (requête trop longue) est une panne : le titre reste cherché ensuite', async () => {
+    const calls = stubApi({ search: () => json(422, { error: 'Requête trop longue' }) });
+    renderSearch();
+    const user = userEvent.setup();
+    const field = await screen.findByRole('combobox');
+    await user.type(field, 'logiciel');
+    expect(await screen.findByText(text.searchFailed)).toBeTruthy();
+    expect(searches(calls)).toHaveLength(1);
+    expect(searches(calls)[0]).toContain('title ~');
+    await user.type(field, 's');
+    await waitFor(() => expect(searches(calls)).toHaveLength(2));
+    expect(searches(calls)[1]).toContain('title ~');
+  });
+
+  it('le titre refusé, puis la clé seule refusée aussi : c’est une panne, dite sous la liste', async () => {
+    const calls = stubApi({ search: () => json(422, { error: 'Champ non accessible : title' }) });
+    renderSearch();
+    await userEvent.setup().type(await screen.findByRole('combobox'), 'logiciel');
+    expect(await screen.findByText(text.searchFailed)).toBeTruthy();
+    expect(searches(calls)).toHaveLength(2);
+    expect(searches(calls)[1]).not.toContain('title ~');
   });
 
   it('un autre refus (500) n’est pas relancé : c’est une panne, dite sous la liste', async () => {

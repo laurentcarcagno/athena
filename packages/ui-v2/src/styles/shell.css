@@ -113,13 +113,17 @@
   outline: none;
 }
 
-/* L'emplacement du tiroir : fixé à côté de la zone, à la largeur du tiroir. Absent, il n'est pas rendu et ne prend aucune place. */
+/*
+ * L'emplacement du tiroir : fixé à côté de la zone, à la largeur du tiroir (480 au moins ; le tiroir fixé, `DockedDrawer`, porte sa
+ * largeur et la poignée qui la change, qui dépasse du bord : rien ne la rogne). Absent, il n'est pas rendu et ne prend aucune place.
+ */
 .ath-shell__drawer {
+  display: flex;
   flex: none;
   box-sizing: border-box;
-  inline-size: var(--ath-drawer-width);
+  inline-size: fit-content;
+  min-inline-size: var(--ath-drawer-width);
   max-inline-size: 100%;
-  overflow: auto;
   border-inline-start: var(--ath-size-border) solid var(--ath-drawer-border);
   background: var(--ath-drawer-bg);
 }

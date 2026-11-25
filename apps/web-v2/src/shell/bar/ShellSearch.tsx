@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { CommandItem } from '@athena/ui-v2';
+import type { CommandItem, CommandOpenHow } from '@athena/ui-v2';
 import { errorMessage } from '@athena/web-core';
 import { useT } from '../../i18n';
 import type { ProjectData } from '../rail-model';
@@ -33,6 +33,8 @@ export interface ShellSearchProps {
   projectKey: string | undefined;
   protection: string;
   navigate: (to: string) => void;
+  /** Ouvre un ticket dans le tiroir de détail, sur la page où l'on est (`Ctrl Entrée`). */
+  openTicket: (key: string) => void;
 }
 
 export function ShellSearch({
@@ -44,12 +46,13 @@ export function ShellSearch({
   projectKey,
   protection,
   navigate,
+  openTicket,
 }: ShellSearchProps) {
   const t = useT().shell.bar;
   const [query, setQuery] = useState('');
   const reads = hasAny(roles, PROJECT_ROLES);
   const writes = hasAny(roles, WRITE_ROLES);
-  const search = useTicketSearch(isOpen, query, reads);
+  const search = useTicketSearch(isOpen, query, reads, rawRoles.join(' '));
   const projects = usePaletteProjects(isOpen, reads);
   const tickets = useMemo(
     () => rankHits(search.hits, query, projectKey),
@@ -73,7 +76,7 @@ export function ShellSearch({
     [texts, roles, project, projects, tickets, transitions],
   );
 
-  const onSelect = (item: CommandItem) => {
+  const onSelect = (item: CommandItem, how: CommandOpenHow) => {
     const kind = item.id.split(':')[0];
     if (kind === 'transition' && top) {
       const name = transitions.find(
@@ -86,7 +89,14 @@ export function ShellSearch({
       );
       return;
     }
-    // `Ctrl Entrée` ouvrira le tiroir de détail quand il existera (L20) : d'ici là, la page.
+    // `Ctrl Entrée` sur un ticket l'ouvre dans le tiroir, sur la page où l'on est ; ailleurs, comme `Entrée`, la page de la ligne.
+    if (kind === 'ticket' && how === 'drawer') {
+      const key = item.id.split(':').slice(2).join(':');
+      if (key) {
+        openTicket(key);
+        return;
+      }
+    }
     const path = pathOf(item.id);
     if (path) navigate(path);
   };

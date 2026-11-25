@@ -12,6 +12,8 @@ import type { NotificationItem } from '../shell/bar/notifications';
 import { buildGroups, type TicketHit } from '../shell/bar/palette-model';
 import { usePaletteOpen } from '../shell/bar/palette';
 import { clearTimer, startTracking } from '../shell/bar/timer-store';
+import { TicketDrawerView } from '../shell/drawer/TicketDrawer';
+import type { TicketState } from '../shell/drawer/ticket-data';
 import { notify } from '../shell/toasts';
 
 /**
@@ -167,6 +169,28 @@ const SAMPLE_NOTIFICATIONS: NotificationItem[] = [
 ];
 const AGES = [12 * MINUTE, 40 * MINUTE, 2 * 60 * MINUTE, 26 * 60 * MINUTE, 3 * 24 * 60 * MINUTE];
 
+/** Le tiroir de détail avec un ticket d'essai : la clé, son titre, son statut (les lectures de l'API ne se font pas ici). */
+const SAMPLE_TICKET = 'SAT1-REQ-0042';
+const SAMPLE_NEXT = 'SAT1-REQ-0043';
+const SAMPLE_STATE: TicketState = {
+  status: 'ready',
+  artifact: {
+    id: 'a1',
+    key: SAMPLE_TICKET,
+    trackerKey: 'SRS',
+    status: 'review',
+    version: 4,
+    values: { title: 'Délai de reprise après reset watchdog' },
+  },
+  tracker: {
+    key: 'SRS',
+    name: 'Exigences logicielles',
+    fields: [],
+    statuses: [{ id: 's1', key: 'review', name: 'En revue', category: 'doing' }],
+    transitions: [],
+  },
+};
+
 export default function ShellGallery() {
   const t = useT();
   const [params] = useSearchParams();
@@ -282,12 +306,19 @@ export default function ShellGallery() {
       onCollapsedChange={setCollapsed}
       drawer={
         drawer ? (
-          <div className="ath-page">
-            <p className="ath-page__lead">{t.shell.drawer}</p>
-            <Button onPress={() => setDrawer(false)}>{t.shell.closeToast}</Button>
-          </div>
+          <TicketDrawerView
+            ticket={SAMPLE_TICKET}
+            state={SAMPLE_STATE}
+            reload={() => undefined}
+            previous={null}
+            next={SAMPLE_NEXT}
+            onShow={() => undefined}
+            onOpenPage={() => undefined}
+            onClose={() => setDrawer(false)}
+          />
         ) : null
       }
+      drawerLabel={drawer ? t.shell.ticketDrawer.label(SAMPLE_TICKET) : t.shell.drawer}
     >
       <div className="ath-page">
         <h1 className="ath-page__title">{screen}</h1>

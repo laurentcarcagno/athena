@@ -408,6 +408,19 @@ describe('modale, tiroir et fil d’Ariane', () => {
     expect(css['drawer']).not.toMatch(/\.ath-drawer\s*\{[^}]*z-index/);
   });
 
+  it('le tiroir fixé suit la hauteur de l’emplacement de la coque, sans bordure propre ni glissement, et vient après `.ath-drawer`', () => {
+    const drawer = css['drawer']!;
+    const docked = /\.ath-drawer--docked\s*\{([^}]*)\}/.exec(drawer)?.[1] ?? '';
+    expect(docked).toContain('border-inline-start: 0');
+    expect(docked).toContain('animation: none');
+    expect(drawer.indexOf('.ath-drawer--docked')).toBeGreaterThan(drawer.indexOf('.ath-drawer {'));
+    // l'emplacement de la coque porte la bordure et laisse la poignée dépasser du bord
+    const slot = /\.ath-shell__drawer\s*\{([^}]*)\}/.exec(css['shell']!)?.[1] ?? '';
+    expect(slot).toContain('border-inline-start');
+    expect(slot).toContain('fit-content');
+    expect(slot).not.toMatch(/overflow:\s*(auto|hidden)/);
+  });
+
   it('la largeur du tiroir est bornée par les jetons : `clamp` entre drawer.width et drawer.width-max', () => {
     expect(css['drawer']).toMatch(
       /inline-size:\s*clamp\(\s*var\(--ath-drawer-width\),\s*var\(--drawer-live-width, var\(--ath-drawer-width\)\),\s*var\(--ath-drawer-width-max\)\s*\)/,
