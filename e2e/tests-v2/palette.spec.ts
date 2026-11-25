@@ -127,7 +127,8 @@ test.describe('palette de commandes', () => {
     await stubPalette(page);
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(BASE);
-    await page.getByRole('button', { name: /Rechercher ou agir/ }).click();
+    // à 390 px la palette s'ouvre par « Chercher » de la barre basse (le champ de la barre haute n'existe plus)
+    await page.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('button', { name: 'Chercher' }).click();
     // l'invite du champ vide tient dans la place que la puce de portée lui laisse (Chromium ne met pas de points de suspension au focus)
     const placeholder = await page.getByRole('combobox').evaluate((el: HTMLInputElement) => {
       const probe = document.createElement('span');

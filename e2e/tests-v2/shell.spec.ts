@@ -51,7 +51,9 @@ test.describe('coque', () => {
 
   test('sous 1024 px, le rail passe en superposition : le menu l’ouvre, Échap le ferme et rend le focus', async ({ page }) => {
     await stubApi(page);
-    await page.setViewportSize({ width: 800, height: 700 });
+    // Entre 820 et 1024 px : le rail est en superposition, le bouton de menu est dans la barre haute. Sous 820 px la barre basse le
+    // remplace (`urls.spec.ts`, mobile).
+    await page.setViewportSize({ width: 900, height: 700 });
     await page.goto(BASE);
     const menu = page.getByRole('button', { name: 'Ouvrir le menu' });
     await expect(menu).toBeVisible();

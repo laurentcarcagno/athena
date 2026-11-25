@@ -118,7 +118,7 @@ test.describe('barre haute', () => {
     await expect(page.getByRole('button', { name: /Chronomètre/ })).toHaveCount(0);
   });
 
-  test('sous 820 px, la barre tient dans la fenêtre : la loupe et « + » gardent leur nom, aucun défilement horizontal', async ({ page }) => {
+  test('sous 820 px, la barre tient dans la fenêtre : « + » garde son nom, « Chercher » est dans la barre basse, aucun défilement horizontal', async ({ page }) => {
     await stubApi(page);
     await stubNotes(page);
     // avec un chronomètre en cours : c'est le cas où la barre manque le plus de place
@@ -132,7 +132,9 @@ test.describe('barre haute', () => {
     await page.goto(`${BASE}p/ARI/backlog`);
     // sous 1024 px le rail est en superposition : `expectStart` (qui attend le rail) ne s'applique pas
     await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Rechercher ou agir/ })).toBeVisible();
+    // la loupe de la barre haute fait doublon avec « Chercher » de la barre basse : elle n'existe plus
+    await expect(page.getByRole('button', { name: /Rechercher ou agir/ })).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'Navigation mobile' }).getByRole('button', { name: 'Chercher' })).toBeVisible();
     await expect(page.getByRole('button', { name: /Créer/ })).toBeVisible();
     // la page courante se lit toujours : le fil d'Ariane a sa rangée sous les contrôles
     const crumbs = page.getByRole('navigation', { name: 'Fil d’Ariane' });
