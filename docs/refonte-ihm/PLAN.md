@@ -364,7 +364,7 @@ Fin de phase : **arrêt**, validation du système de design par l'utilisateur.
 - **Maquettes** : Main, motif mobile.
 - **Skills** : UX.
 
-#### L22 [ ] Bascule v1/v2 (B-01, back-end)
+#### L22 [x] Bascule v1/v2 (B-01, back-end)
 **Sur accord explicite seulement.**
 - **Livrables** :
   - une clé `ui.v2` dans `FEATURES` de l'API, inscrite dans `besoins-api.md` ;
