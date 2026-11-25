@@ -29,8 +29,13 @@
   flex-wrap: nowrap;
 }
 
+/* Un segment se raccourcit, mais jamais sous son contenu minimal (séparateur, texte à `crumb-min-width`, chevron) : sans plancher il
+   tombait à 0 px et son chevron se dessinait sur le segment suivant. Le plancher est posé par l'application (`fit.ts`, variable
+   `--crumb-fit-min`) : le navigateur ne le déduit pas, un texte sans retour à la ligne a pour contenu minimal sa largeur entière.
+   Ce qui ne tient pas, même au plancher, est effacé par l'application. */
 .ath-topbar__crumbs .ath-breadcrumbs__item {
   flex: 0 1 auto;
+  min-inline-size: var(--crumb-fit-min, 0);
 }
 
 .ath-topbar__crumbs .ath-breadcrumbs__item:last-child {
@@ -58,6 +63,7 @@
 
 /* Un segment parent se raccourcit ; le courant s'écrit en entier (il dit où l'on est). */
 .ath-topbar__crumbs .ath-breadcrumbs__item:not(:last-child) .ath-breadcrumbs__text {
+  min-inline-size: var(--ath-topbar-crumb-min-width);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -1,67 +1,144 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 /**
- * Le fil d'Ariane doit rester entier : quand il ne tient pas dans la place que la barre lui laisse, la racine (« Projets ») s'efface
- * avant que le moindre segment soit raccourci. Elle revient dès que tout tient de nouveau.
+ * Le fil d'Ariane doit rester lisible dans la place que la barre lui laisse. Dans l'ordre :
+ *  1. tout tient : rien ne change ;
+ *  2. sinon la racine (« Projets ») s'efface, avant que le moindre segment soit raccourci ;
+ *  3. sinon les segments parents se raccourcissent (points de suspension), sans descendre sous leur largeur minimale (jeton
+ *     `topbar.crumb-min-width`, de quoi garder « E… ⌄ ») ;
+ *  4. si même cela ne tient pas, les segments de tête s'effacent un à un : le segment courant et les clés restent.
  *
- * La mesure se fait dans le document : le conteneur passe un instant en « mesure » (`data-measure` : segments sans retrait ni points
- * de suspension), on lit la largeur naturelle de la liste, puis il reprend son état, sans qu'aucune image soit peinte entre-temps.
+ * La mesure se fait dans le document, une fois par fil (le conteneur passe un instant en « mesure » : `data-measure`, segments à leur
+ * largeur naturelle), puis chaque redimensionnement ne fait que relire la place disponible : le choix est un calcul pur sur ces
+ * largeurs (`chooseHidden`).
  */
 
-/** Vrai si la racine doit s'effacer : le fil ne tient pas (`natural` > `available`), racine visible. */
-export const mustHideRoot = (natural: number, available: number): boolean =>
-  natural > available + 0.5;
-
-/** Vrai si la racine, effacée, tient de nouveau : le fil sans elle, plus sa largeur et son écart, tient. */
-export const mayShowRoot = (
-  naturalWithout: number,
-  rootWidth: number,
-  gap: number,
-  available: number,
-): boolean => naturalWithout + rootWidth + gap <= available + 0.5;
+/** Largeur d'un segment : naturelle (`full`) et la plus étroite qu'il accepte (`min`), séparateur compris. */
+export interface CrumbWidth {
+  full: number;
+  min: number;
+}
 
 /**
- * `box` : le repère du fil ; son parent (le conteneur de la barre) porte `data-measure` pendant la mesure. `key` : change quand le fil change (adresse, données) : la
- * racine est alors remise, puis jugée de nouveau. Renvoie vrai quand la racine doit être effacée.
+ * Nombre de segments de tête à effacer. `sep` : la largeur du séparateur que le premier segment affiché perd ; `gap` : l'écart entre
+ * deux segments ; `available` : la place du fil ; `hasRoot` : le premier segment est la racine « Projets ».
  */
-export function useHiddenRoot(box: RefObject<HTMLElement>, key: string, hasRoot: boolean): boolean {
-  // L'état dit pour quel fil il a été jugé : un autre fil (navigation) repart de « racine visible » sans attendre un nouveau rendu,
-  // et la mesure ci-dessous, rejouée à chaque changement de `key`, recrée l'observateur.
-  const [state, setState] = useState({ key, hidden: false });
-  const hidden = hasRoot && state.key === key && state.hidden;
-  const rootWidth = useRef(0);
+export function chooseHidden(
+  widths: readonly CrumbWidth[],
+  sep: number,
+  gap: number,
+  available: number,
+  hasRoot: boolean,
+): number {
+  const n = widths.length;
+  const total = (from: number, mode: 'full' | 'min'): number => {
+    let sum = 0;
+    for (let i = from; i < n; i++)
+      sum += (widths[i]?.[mode] ?? 0) - (i === from && from > 0 ? sep : 0);
+    return sum + gap * Math.max(0, n - from - 1);
+  };
+  const room = available + 0.5;
+  let hidden = hasRoot && n > 2 && total(0, 'full') > room ? 1 : 0;
+  while (hidden < n - 1 && total(hidden, 'min') > room) hidden += 1;
+  return hidden;
+}
+
+interface Table {
+  key: string;
+  widths: CrumbWidth[];
+  sep: number;
+  gap: number;
+}
+
+/**
+ * `box` : le repère du fil ; son parent (le conteneur de la barre) porte `data-measure` pendant la mesure. `key` : change quand le fil
+ * change (adresse, données, langue) : les largeurs sont alors remesurées, tous les segments affichés. Renvoie le nombre de segments de
+ * tête à effacer.
+ */
+export function useHiddenCrumbs(
+  box: RefObject<HTMLElement>,
+  key: string,
+  hasRoot: boolean,
+): number {
+  // L'état dit pour quel fil il a été jugé : un autre fil (navigation) repart de « tout affiché » sans attendre un nouveau rendu.
+  const [state, setState] = useState({ key, hidden: 0 });
+  const hidden = state.key === key ? state.hidden : 0;
+  const table = useRef<Table | null>(null);
 
   useLayoutEffect(() => {
     // L'élément mesuré est le conteneur de la barre qui porte le fil (`.ath-topbar__crumbs`), parent du repère donné.
     const element = box.current?.parentElement;
-    const judge = (next: boolean) =>
+    const judge = (next: number) =>
       setState((current) =>
         current.key === key && current.hidden === next ? current : { key, hidden: next },
       );
-    if (!element || typeof ResizeObserver === 'undefined' || !hasRoot) {
-      judge(false);
+    if (!element || typeof ResizeObserver === 'undefined') {
+      judge(0);
       return undefined;
     }
-    const measure = () => {
+    const measureTable = (): Table | null => {
       const list = element.querySelector('ol');
-      if (!list) return;
-      const available = element.clientWidth;
+      if (!list) return null;
       element.dataset['measure'] = '';
-      const natural = list.scrollWidth;
-      const first = list.firstElementChild as HTMLElement | null;
-      const width = first?.offsetWidth ?? 0;
-      delete element.dataset['measure'];
+      const items = [...list.children] as HTMLElement[];
+      const widths = items.map((li, index) => {
+        const full = li.offsetWidth;
+        const text = li.querySelector<HTMLElement>('.ath-breadcrumbs__text');
+        const shrinks =
+          text !== null &&
+          index < items.length - 1 &&
+          !text.classList.contains('ath-breadcrumbs__text--mono');
+        if (!text || !shrinks) return { full, min: full };
+        const floor = Number.parseFloat(getComputedStyle(text).minWidth) || 0;
+        return { full, min: full - Math.max(0, text.scrollWidth - floor) };
+      });
+      const separator = items[1]?.querySelector<HTMLElement>('.ath-breadcrumbs__separator');
+      const sep = separator
+        ? separator.getBoundingClientRect().width +
+          (Number.parseFloat(getComputedStyle(items[1]!).columnGap) || 0)
+        : 0;
       const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
-      if (!hidden) {
-        if (width > 0) rootWidth.current = width;
-        judge(mustHideRoot(natural, available));
-      } else judge(!mayShowRoot(natural, rootWidth.current, gap, available));
+      delete element.dataset['measure'];
+      return { key, widths, sep, gap };
     };
-    measure();
-    const observer = new ResizeObserver(measure);
+    // La place du fil : celle du conteneur, plus ce que le champ de recherche peut encore céder (il se rétrécit avant le fil).
+    const available = (): number => {
+      const search = element.parentElement?.querySelector<HTMLElement>('.ath-search');
+      const slack = search
+        ? Math.max(
+            0,
+            search.offsetWidth - (Number.parseFloat(getComputedStyle(search).minWidth) || 0),
+          )
+        : 0;
+      return element.clientWidth + slack;
+    };
+    const decide = () => {
+      // Les largeurs se mesurent une fois par fil, tous les segments affichés : c'est le cas au premier passage d'un nouveau fil.
+      if (table.current?.key !== key) table.current = measureTable();
+      const t = table.current;
+      if (!t) return;
+      judge(chooseHidden(t.widths, t.sep, t.gap, available(), hasRoot));
+    };
+    decide();
+    const observer = new ResizeObserver(decide);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [box, key, hasRoot, hidden]);
+  }, [box, key, hasRoot]);
+
+  // Le plancher de chaque segment affiché : son contenu minimal (séparateur, texte à son minimum, chevron) en variable CSS. Le navigateur
+  // ne le calcule pas seul : le contenu minimal d'un texte qui ne passe pas à la ligne est sa largeur entière, même coupée.
+  useLayoutEffect(() => {
+    const list = box.current?.querySelector('ol');
+    const t = table.current;
+    if (!list || !t || t.key !== key) return;
+    [...list.children].forEach((li, i) => {
+      const width = t.widths[hidden + i];
+      if (!width) return;
+      // le premier segment affiché a perdu son séparateur
+      const floor = width.min - (i === 0 && hidden > 0 ? t.sep : 0);
+      (li as HTMLElement).style.setProperty('--crumb-fit-min', `${Math.ceil(floor)}px`);
+    });
+  }, [box, key, hidden]);
 
   return hidden;
 }

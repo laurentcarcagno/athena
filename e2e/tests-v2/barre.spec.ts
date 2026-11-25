@@ -1,5 +1,5 @@
 import { createRequire } from 'node:module';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { BASE, STUB, expectStart, stubApi, watchCsp, watchErrors } from './support';
@@ -158,8 +158,9 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
 
   test.beforeAll(async () => {
     const app = resolve('../apps/web-v2');
-    const viteUrl = pathToFileURL(createRequire(join(app, 'package.json')).resolve('vite')).href;
-    const vite = (await import(viteUrl)) as {
+    // Vite en ESM : on charge son entrée `dist/node/index.js`, pas l'entrée CommonJS (dépréciée) que `resolve('vite')` donnerait.
+    const root = dirname(createRequire(join(app, 'package.json')).resolve('vite/package.json'));
+    const vite = (await import(pathToFileURL(join(root, 'dist', 'node', 'index.js')).href)) as {
       createServer: (o: unknown) => Promise<{
         listen: () => Promise<unknown>;
         close: () => Promise<void>;
@@ -167,8 +168,7 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
         config: { base: string };
       }>;
     };
-    // Vite se charge en CommonJS ici : l'API est sur `default` selon le chargeur.
-    const createServer = vite.createServer ?? (vite as unknown as { default: typeof vite }).default.createServer;
+    const { createServer } = vite;
     const created = await createServer({ root: app, server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
     await created.listen();
     server = created;
@@ -178,18 +178,7 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
     await server?.close();
   });
 
-  const open = async (page: Page, width: number, ecran: string) => {
-    await page.route('**/auth/session', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: '{"authenticated":false}' }),
-    );
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(`${galerie}?chrono=1&cloche=0&ecran=${encodeURIComponent(ecran)}`);
-    await page.locator('.ath-topbar__crumbs .ath-breadcrumbs__item').first().waitFor();
-    // la mesure du fil se rejoue après le premier rendu : on laisse la mise en page se stabiliser
-    await page.waitForTimeout(300);
-  };
-
-  /** Mesures de la barre : segments coupés, invite du champ, recouvrement du fil et du champ, page courante visible. */
+  /** Mesures de la barre : segments coupés, invite du champ, recouvrement du fil et du champ, page courante visible, rectangles. */
   const probe = (page: Page) =>
     page.evaluate(() => {
       const crumbs = document.querySelector('.ath-topbar__crumbs')!;
@@ -200,15 +189,53 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
       const current = crumbs.querySelector<HTMLElement>('[aria-current="page"]')!;
       const box = current.getBoundingClientRect();
       const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const root = getComputedStyle(document.documentElement);
+      const ring = parseFloat(root.getPropertyValue('--ath-focus-width')) + parseFloat(root.getPropertyValue('--ath-focus-offset'));
+      const rects = [...crumbs.querySelectorAll<HTMLElement>('.ath-breadcrumbs__item')].map((li) => {
+        const r = li.getBoundingClientRect();
+        const text = li.querySelector<HTMLElement>('.ath-breadcrumbs__text');
+        return { text: li.textContent?.trim() ?? '', left: r.left, right: r.right, width: r.width, textWidth: text?.getBoundingClientRect().width ?? 0 };
+      });
+      // l'anneau de focus d'un chevron de sélection est tracé hors du bouton : il ne doit pas toucher la page courante
+      const rings = [...crumbs.querySelectorAll<HTMLElement>('button.ath-breadcrumbs__trigger[aria-label]')].map((b) => b.getBoundingClientRect().right + ring);
       return {
-        items: [...crumbs.querySelectorAll('.ath-breadcrumbs__item')].map((li) => li.textContent?.trim() ?? ''),
+        items: rects.map((r) => r.text),
+        rects,
         cut: texts.filter((t) => t.scrollWidth > t.clientWidth + 0.5).map((t) => t.textContent),
         searchCut: label.scrollWidth > label.clientWidth + 0.5,
         gap: Math.round(search.getBoundingClientRect().left - list.right),
         currentVisible: !!hit && current.contains(hit),
         currentText: current.textContent?.trim(),
+        currentLeft: box.left,
+        ringsRight: rings,
       };
     });
+
+  /** Attend que la mise en page soit stable : deux mesures successives identiques (la mesure du fil se rejoue après le rendu). */
+  const settled = async (page: Page) => {
+    let last = '';
+    await expect
+      .poll(
+        async () => {
+          const now = JSON.stringify(await probe(page));
+          const same = now === last;
+          last = now;
+          return same;
+        },
+        { timeout: 5000, intervals: [100] },
+      )
+      .toBe(true);
+  };
+
+  const open = async (page: Page, width: number, ecran: string) => {
+    await page.route('**/auth/session', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '{"authenticated":false}' }),
+    );
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${galerie}?chrono=1&cloche=0&ecran=${encodeURIComponent(ecran)}`);
+    await page.locator('.ath-topbar__crumbs .ath-breadcrumbs__item').first().waitFor();
+    await settled(page);
+  };
 
   test('à 1440 px, tous les segments et l’invite du champ sont entiers', async ({ page }) => {
     await open(page, 1440, '/p/SAT1/t/SRS/tableau');
@@ -248,10 +275,30 @@ test.describe('fil d’Ariane mesuré dans Chromium', () => {
     await expect(page.locator('.ath-topbar__crumbs [aria-current="page"]')).toHaveText('Board');
     expect((await probe(page)).items[0]).toBe('Projets');
     await page.setViewportSize({ width: 1100, height: 900 });
-    await page.waitForTimeout(300);
+    await settled(page);
     const m = await probe(page);
     expect(m.items[0]).not.toBe('Projets');
     expect(m.gap).toBeGreaterThanOrEqual(0);
     expect(m.currentVisible).toBe(true);
   });
+
+  for (const width of [1440, 1280, 1200, 1150, 1100]) {
+    test(`à ${width} px sur une vue board : aucun segment à 0 px, aucun recouvrement, aucun anneau sur la page courante`, async ({ page }) => {
+      await open(page, width, '/p/SAT1/t/SRS/board');
+      const m = await probe(page);
+      expect(m.currentText).toBe('Board');
+      expect(m.currentVisible).toBe(true);
+      expect(m.gap).toBeGreaterThanOrEqual(0);
+      // chaque segment parent affiché garde une largeur (texte compris) : plus de segment tombé à 0 px
+      for (const r of m.rects.slice(0, -1)) {
+        expect(r.width, `segment « ${r.text} »`).toBeGreaterThan(0);
+        expect(r.textWidth, `texte de « ${r.text} »`).toBeGreaterThan(0);
+      }
+      // deux segments voisins ne se recouvrent pas
+      for (let i = 1; i < m.rects.length; i++)
+        expect(m.rects[i - 1]!.right, `« ${m.rects[i - 1]!.text} » et « ${m.rects[i]!.text} »`).toBeLessThanOrEqual(m.rects[i]!.left + 0.5);
+      // l'anneau de focus d'un chevron s'arrête avant la page courante
+      for (const edge of m.ringsRight) expect(edge).toBeLessThanOrEqual(m.currentLeft + 0.5);
+    });
+  }
 });

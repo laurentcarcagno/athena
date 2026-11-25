@@ -59,6 +59,19 @@ describe('feuille de la barre haute', () => {
     expect(bar).not.toMatch(/flex-shrink:\s*8/);
   });
 
+  it('un segment parent a un plancher : son contenu minimal, texte à topbar.crumb-min-width', () => {
+    expect(rule(bar, '.ath-topbar__crumbs .ath-breadcrumbs__item')).toMatch(
+      /min-inline-size:\s*var\(--crumb-fit-min, 0\)/,
+    );
+    expect(
+      rule(
+        bar,
+        '.ath-topbar__crumbs .ath-breadcrumbs__item:not(:last-child) .ath-breadcrumbs__text',
+      ),
+    ).toContain('min-inline-size: var(--ath-topbar-crumb-min-width)');
+    expect(table['--ath-topbar-crumb-min-width']).toBe('30px');
+  });
+
   it('l’enveloppe du fil est un élément flex qui peut se rétrécir : sans cela la liste déborde sur le champ', () => {
     const fit = rule(bar, '.ath-topbar__fit');
     expect(fit).toMatch(/display:\s*flex/);

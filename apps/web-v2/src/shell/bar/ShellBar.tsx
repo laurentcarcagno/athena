@@ -19,7 +19,7 @@ import type { ProjectData } from '../rail-model';
 import type { ScreenId } from '../routes';
 import { notify } from '../toasts';
 import { crumbsOf } from './crumbs';
-import { useHiddenRoot } from './fit';
+import { useHiddenCrumbs } from './fit';
 import { rowsOf, type useNotifications } from './notifications';
 import { StopTimerDialog } from './StopTimerDialog';
 import { changeTimer, useStoredTimer } from './timer-store';
@@ -75,8 +75,12 @@ export function ShellBar({
   // La racine s'efface avant qu'un segment soit raccourci (`fit.ts`) ; elle est remise à chaque changement de fil.
   const fit = useRef<HTMLDivElement>(null);
   const hasRoot = crumbs.length > 2 && crumbs[0]?.id === 'projects';
-  const hiddenRoot = useHiddenRoot(fit, crumbs.map((c) => c.id).join('/'), hasRoot);
-  const shown = hiddenRoot ? crumbs.slice(1) : crumbs;
+  const hiddenCount = useHiddenCrumbs(
+    fit,
+    crumbs.map((c) => `${c.id}:${c.label}`).join('/'),
+    hasRoot,
+  );
+  const shown = crumbs.slice(hiddenCount);
 
   const timer = useStoredTimer(username);
   const [finishing, setFinishing] = useState(false);

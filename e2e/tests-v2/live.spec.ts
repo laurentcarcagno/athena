@@ -102,27 +102,37 @@ test.describe('flux de notifications réel (L18)', () => {
     const { Client } = require('pg') as typeof import('pg');
     const env = readFileSync('../deploy/dev/.env', 'utf8');
     const password = /^POSTGRES_PASSWORD=(.+)$/m.exec(env)![1]!.trim();
-    const db = new Client({ connectionString: `postgres://athena:${encodeURIComponent(password)}@127.0.0.1:5432/athena_e2e` });
-    await db.connect();
-    try {
+    const withDb = async <T>(run: (db: import('pg').Client) => Promise<T>): Promise<T> => {
+      const db = new Client({ connectionString: `postgres://athena:${encodeURIComponent(password)}@127.0.0.1:5432/athena_e2e` });
+      await db.connect();
+      try {
+        return await run(db);
+      } finally {
+        await db.end();
+      }
+    };
+    const id = await withDb(async (db) => {
       const project = (await db.query("select id, organization_id from project where key = 'ARI'")).rows[0] as { id: string; organization_id: string };
-      await db.query(
-        "insert into notification (organization_id, recipient, event, project_id, actor) values ($1, $2, 'comment', $3, 'pm.dev')",
+      const row = await db.query(
+        "insert into notification (organization_id, recipient, event, project_id, actor) values ($1, $2, 'comment', $3, 'pm.dev') returning id",
         [project.organization_id, subject, project.id],
       );
+      return (row.rows[0] as { id: string }).id;
+    });
+    try {
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { __flux: string[] }).__flux), { timeout: 20_000 })
+        .toContain('unread');
+      const flux = await page.evaluate(() => (window as unknown as { __flux: string[] }).__flux);
+      expect(flux.indexOf('notification'), `ordre reçu : ${flux.join(', ')}`).toBeGreaterThanOrEqual(0);
+      expect(flux.indexOf('notification')).toBeLessThan(flux.indexOf('unread'));
+      // la cloche et la région d'annonce de la coque ont reçu la même arrivée, avec le nombre exact
+      await expect(bar.getByRole('button', { name: /^Notifications, \d+ non lue/ })).toBeVisible();
+      await expect(bar.getByRole('status').filter({ hasText: /Nouvelle notification\. \d+ non lue/ })).toHaveCount(1);
+      expect(before).not.toBe(await bar.getByRole('button', { name: /^Notifications/ }).getAttribute('aria-label'));
     } finally {
-      await db.end();
+      // la notification d'essai est retirée : la base de test ne garde rien de ce parcours
+      await withDb((db) => db.query('delete from notification where id = $1', [id]));
     }
-
-    await expect
-      .poll(() => page.evaluate(() => (window as unknown as { __flux: string[] }).__flux), { timeout: 20_000 })
-      .toContain('unread');
-    const flux = await page.evaluate(() => (window as unknown as { __flux: string[] }).__flux);
-    expect(flux.indexOf('notification'), `ordre reçu : ${flux.join(', ')}`).toBeGreaterThanOrEqual(0);
-    expect(flux.indexOf('notification')).toBeLessThan(flux.indexOf('unread'));
-    // la cloche et la région d'annonce de la coque ont reçu la même arrivée, avec le nombre exact
-    await expect(bar.getByRole('button', { name: /^Notifications, \d+ non lue/ })).toBeVisible();
-    await expect(bar.getByRole('status').filter({ hasText: /Nouvelle notification\. \d+ non lue/ })).toHaveCount(1);
-    expect(before).not.toBe(await bar.getByRole('button', { name: /^Notifications/ }).getAttribute('aria-label'));
   });
 });

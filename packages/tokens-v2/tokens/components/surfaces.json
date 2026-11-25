@@ -450,6 +450,11 @@
       "$type": "color",
       "$value": "{color.border.field}"
     },
+    "crumb-min-width": {
+      "$type": "dimension",
+      "$value": "{size.control.md}",
+      "$description": "Largeur minimale du texte d'un segment parent du fil d'Ariane : de quoi garder « E… » avant son chevron."
+    },
     "search-min-width": {
       "$type": "dimension",
       "$value": "{size.search-min}"

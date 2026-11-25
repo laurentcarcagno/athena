@@ -14,6 +14,12 @@ Gabarit d'entrée :
 
 ---
 
+## L18, 3e correction : segment du fil à 0 px (commit `fix(...)` qui suit)
+- Fait :
+  - **défaut** : à 1100 px sur `/p/SAT1/t/SRS/board` avec chronomètre, « Exigences logicielles » tombait à 0 px et son chevron se dessinait sur « Board ». Un segment parent a maintenant un plancher : le texte garde `topbar.crumb-min-width` (jeton, 30 px, de quoi garder « E… ⌄ »), et le plancher du segment (séparateur, texte, chevron) est posé en variable CSS par `fit.ts` ; `useHiddenRoot` devient `useHiddenCrumbs` : racine d'abord, puis raccourcissement, puis effacement des segments de tête un à un si même le plancher ne tient pas (`chooseHidden`, pur, testé). Pas de `overflow: hidden` sur le segment : l'anneau de focus du chevron reste entier ; l'e2e vérifie que son bord (largeur et décalage de l'anneau compris) s'arrête avant la page courante ;
+  - **e2e** (`barre.spec.ts`) : cas `board` à 1440, 1280, 1200, 1150 et 1100 px : chaque segment parent a une largeur (texte compris) > 0, les rectangles de deux segments voisins ne se recouvrent pas, la page courante est visible, l'anneau ne la touche pas ; `expect.poll` (mise en page stable) à la place des `waitForTimeout(300)` ; Vite chargé par son entrée ESM ; test live : la notification insérée est supprimée dans un `finally`.
+- Contrôles : `turbo run build lint typecheck test --concurrency=1` verts (16 sur 16). Mesures du fil (11 tests) passées sous Chromium avec un Vite de test. **Le port 3000 est occupé** par un serveur de `D:\PDF2MD-UI` (non lancé par moi, laissé en place) : l'e2e stub complet et l'e2e live n'ont donc pas été relancés pour cette correction ; ils passaient (24 et 27) à la correction précédente, sans lien avec ce changement de mise en page.
+
 ## L18, 2e correction : revue de la correction L18 (411cbdc..cba6a3f ; commits `fix(...)` qui suivent)
 - Fait :
   - **fil sous le champ** : `.ath-topbar__fit { display: flex; min-inline-size: 0 }` (l'enveloppe annulait `min-inline-size: 0` du repère), règle de test dans `styles.topbar.test.ts` ; `size.search-min` passe à 240 px (primitive `core.size.240` ajoutée) : à 1100 px l'invite française n'est plus coupée ;
