@@ -182,6 +182,25 @@ suite('API REST du noyau', () => {
     expect((await call('GET', '/v1/portfolios', await token(['athena-pmo']))).statusCode).toBe(200);
   });
 
+  it('ui.v2 : bascule de l’interface, inactive par défaut, lue par tous, réglée par l’administration, propre à chaque organisation (B-01)', async () => {
+    const member = await token(['athena-team-member']);
+    const admin = await token(['athena-admin']);
+    expect((await call('GET', '/v1/features', member)).json()).toMatchObject({ 'ui.v2': false });
+    expect((await call('PUT', '/v1/admin/features/ui.v2', member, { enabled: true })).statusCode).toBe(403);
+    expect((await call('PUT', '/v1/admin/features/ui.v2', await token(['athena-pm']), { enabled: true })).statusCode).toBe(403);
+    expect((await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: 'oui' })).statusCode).toBe(422);
+    const on = await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: true });
+    expect(on.statusCode).toBe(200);
+    expect(on.json()).toMatchObject({ 'ui.v2': true, 'ppm.portfolios': true });
+    expect((await call('GET', '/v1/features', member)).json()['ui.v2']).toBe(true);
+    expect((await call('GET', '/v1/features', await token(['athena-team-member'], ['/org-autre']))).json()['ui.v2']).toBe(false);
+    // la bascule ne touche aucune route : les modules restent servis dans les deux états
+    expect((await call('GET', '/v1/portfolios', await token(['athena-pmo']))).statusCode).toBe(200);
+    const off = await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: false });
+    expect(off.json()['ui.v2']).toBe(false);
+    expect((await call('GET', '/v1/features', member)).json()['ui.v2']).toBe(false);
+  });
+
   it('ppm.capacity est toujours actif : routes servies sans condition, même avec une ancienne ligne à enabled = false (B-07)', async () => {
     const adminPool = new Pool({ connectionString: withDb(DB) });
     try {
