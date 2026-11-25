@@ -16,7 +16,10 @@ import { Skeleton, PartialNotice } from './StateView';
  * Ce composant ne fait que la mise en page ; `AppShell` le pose dans son `<header>`, après le bouton de menu des petits écrans.
  */
 export interface TopBarProps {
-  /** Le fil d'Ariane (`Breadcrumbs`). Il prend la place qui reste et ne passe jamais à la ligne : la barre a une hauteur fixe. */
+  /**
+   * Le fil d'Ariane (`Breadcrumbs`). Il prend la place qui reste et ne passe jamais à la ligne. Sous `breakpoint.narrow` il a sa
+   * propre rangée, sous les contrôles.
+   */
   crumbs: ReactNode;
   /** Les contrôles, dans l'ordre où ils se lisent. */
   children: ReactNode;

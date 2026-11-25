@@ -59,6 +59,12 @@ describe('feuille de la barre haute', () => {
     expect(bar).not.toMatch(/flex-shrink:\s*8/);
   });
 
+  it('l’enveloppe du fil est un élément flex qui peut se rétrécir : sans cela la liste déborde sur le champ', () => {
+    const fit = rule(bar, '.ath-topbar__fit');
+    expect(fit).toMatch(/display:\s*flex/);
+    expect(fit).toMatch(/min-inline-size:\s*0/);
+  });
+
   it('une clé de la cloche est en police à chasse fixe et ne se coupe pas', () => {
     const key = rule(bar, '.ath-bell__key');
     expect(key).toContain('font-family: var(--ath-bell-key-text-family)');

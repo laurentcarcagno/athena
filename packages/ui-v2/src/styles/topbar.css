@@ -1,15 +1,23 @@
 /*
  * Barre haute : fil d'Ariane, champ qui ouvre la palette, chronomètre, Créer, cloche, profil. Aucune valeur écrite : des jetons
- * (`topbar.*`, `bell.*`). La barre a une hauteur fixe : le fil d'Ariane ne passe jamais à la ligne, ses segments parents se
- * raccourcissent (points de suspension) et le segment courant reste entier. Sous `breakpoint.rail-overlay` le champ n'est plus qu'une
- * loupe ; sous `breakpoint.narrow` « Créer » n'est plus qu'un « + » et le fil d'Ariane ne garde que le parent et la page courante.
- * Les noms accessibles ne changent pas : un libellé masqué à l'œil reste lu.
+ * (`topbar.*`, `bell.*`). Au bureau la barre a une hauteur fixe : le fil d'Ariane ne passe jamais à la ligne, ses segments parents se
+ * raccourcissent (points de suspension) et le segment courant reste entier ; le champ se rétrécit avant lui, et l'application efface
+ * la racine avant de raccourcir quoi que ce soit. Sous `breakpoint.rail-overlay` le champ n'est plus qu'une loupe ; sous
+ * `breakpoint.narrow` « Créer » n'est plus qu'un « + » et la barre passe sur deux rangées : les contrôles, puis le fil d'Ariane, qui
+ * garde son parent et la page courante. Les noms accessibles ne changent pas : un libellé masqué à l'œil reste lu.
  */
 
 .ath-topbar__crumbs {
   display: flex;
   flex: 1 1 auto;
   align-items: center;
+  min-inline-size: 0;
+}
+
+/* L'enveloppe du fil (`ShellBar`) est un élément flex comme les autres : sans `min-inline-size: 0` elle garde la largeur de son contenu et
+   annule celle du repère de navigation, la liste déborde alors sur le champ. */
+.ath-topbar__fit {
+  display: flex;
   min-inline-size: 0;
 }
 
