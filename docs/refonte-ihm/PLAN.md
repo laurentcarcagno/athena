@@ -392,7 +392,7 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
   - droits par champ ;
   - emplacement `fieldType` des plugins.
 
-#### L24b [ ] Verrou d'édition d'un ticket (back-end)
+#### L24b [x] Verrou d'édition d'un ticket (back-end)
 **Décision et accord explicite de l'utilisateur (2026-11-26) : gel du back-end levé pour ce lot seulement.**
 - **Règle** : le premier qui modifie un ticket en prend le verrou ; le verrou porte sur le ticket entier ; tant qu'il est tenu, toute écriture d'une autre personne sur ce ticket est refusée par le serveur, quelle que soit sa source (v2, v1, API, jeton, plugin, webhook entrant).
 - **Livrables** :
