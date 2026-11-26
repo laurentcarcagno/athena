@@ -4,6 +4,7 @@ import type { ArtifactService } from '../core/artifact.service';
 import type { CalendarService } from '../core/calendar.service';
 import { Db, type Actor } from '../core/db';
 import { notFound, validation } from '../core/errors';
+import { guardTicketWrite } from '../core/ticket-lock';
 import { audit, outbox } from '../core/tracker.service';
 import { addWorkingDays, alignToWorkingDay, listWorkingDays, workingDaysBetween } from '../core/work-calendar';
 import { computeSchedule, type PlanLink, type PlanTask, type PlannedTask, type Schedule } from './schedule-engine';
@@ -167,11 +168,12 @@ export class ScheduleService {
     if (!Number.isInteger(lagDays) || lagDays < -365 || lagDays > 365) throw validation(['le décalage est un nombre entier de jours ouvrés, de -365 à 365']);
     await this.db.tx(organizationId, async (c) => {
       const row = (await c.query(
-        `select l.id, l.lag_days, f.key as from_key, t.key as to_key from artifact_link l
+        `select l.id, l.lag_days, f.id as from_id, f.key as from_key, t.key as to_key from artifact_link l
          join link_type ty on ty.id = l.link_type_id and ty.ordered
          join artifact f on f.id = l.from_artifact_id join artifact t on t.id = l.to_artifact_id join project p on p.id = f.project_id
          where l.id::text = $1 and p.key = $2 for update of l`, [linkId, projectKey])).rows[0];
       if (!row) throw notFound('Lien de planification');
+      await guardTicketWrite(c, row.from_id as string, row.from_key as string, actor);
       if (row.lag_days === lagDays) return;
       await c.query('update artifact_link set lag_days = $2 where id = $1', [row.id, lagDays]);
       await outbox(c, organizationId, 'artifact', row.id as string, 'link.updated', { from: row.from_key, to: row.to_key, type: 'precedes', lagDays, actor: actor.id });

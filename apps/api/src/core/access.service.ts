@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { z } from 'zod';
 import { Db, type Actor } from './db';
 import { notFound, validation } from './errors';
+import { guardTicketWrite } from './ticket-lock';
 import { audit, outbox } from './tracker.service';
 
 export const AccessListInput = z.object({
@@ -115,6 +116,7 @@ export class AccessService {
       if (!project) throw notFound(`Projet ${projectKey}`);
       const row = (await c.query('select a.id, a.key, a.version, a.export_control, a.status_id, a."values", t.key as tracker from artifact a join tracker t on t.id = a.tracker_id where a.project_id = $1 and a.id = resolve_artifact($1, $2) for update of a', [project.id, key])).rows[0];
       if (!row) throw notFound(`Ticket ${key}`);
+      await guardTicketWrite(c, row.id as string, row.key as string, actor); // le marquage change la version du ticket : même verrou que les valeurs (D-39)
       if ((row.export_control ?? null) === value) return { key: row.key as string, exportControl: value, version: row.version as number };
       if (value !== null) {
         const members = Number((await c.query('select count(*) n from export_control_member where project_id = $1', [project.id])).rows[0].n);

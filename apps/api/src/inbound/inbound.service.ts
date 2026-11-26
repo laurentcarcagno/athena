@@ -2,7 +2,7 @@ import { ITEM_KEY } from '../core/key';
 import { randomBytes } from 'node:crypto';
 import { ArtifactService } from '../core/artifact.service';
 import { Db, type Actor } from '../core/db';
-import { forbidden, notFound, validation } from '../core/errors';
+import { DomainError, forbidden, notFound, validation } from '../core/errors';
 import { LinkService } from '../core/link.service';
 import { audit } from '../core/tracker.service';
 import { verify } from '../webhooks/signing';
@@ -67,7 +67,15 @@ export class InboundService {
       if (!fresh) return { duplicate: true, action: mapping.action };
     }
     const actor: Actor = { id: `inbound:${name}`, roles: ['athena-team-member'] };
-    return { duplicate: false, ...(await this.execute(organizationId, projectKey, mapping, payload, actor)) };
+    try {
+      return { duplicate: false, ...(await this.execute(organizationId, projectKey, mapping, payload, actor)) };
+    } catch (error) {
+      // Ticket verrouillé par une personne (D-39, réponse 423) : l'événement n'a pas été appliqué, la clé d'idempotence est rendue pour que le renvoi de l'expéditeur passe.
+      if (idempotency && error instanceof DomainError && error.code === 'locked') {
+        await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2', [source.id, idempotency.slice(0, 200)]));
+      }
+      throw error;
+    }
   }
 
   private async execute(org: string, project: string, mapping: Mapping, payload: unknown, actor: Actor): Promise<{ action: string; key?: string }> {

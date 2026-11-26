@@ -4,6 +4,7 @@ import { conflict, notFound, validation } from './errors';
 import { assertPairAllowed, orgLinkTypes, resolveLinkType } from './link-type.service';
 import { resolveMentions } from '../notify/mention';
 import { emit, follow } from '../notify/notify.service';
+import { guardTicketWrite } from './ticket-lock';
 import { audit, outbox } from './tracker.service';
 
 export interface LinkView {
@@ -74,6 +75,7 @@ export class LinkService {
       const toRow = await this.artifactRow(c, project, toKey);
       const from = fromRow.id;
       const to = toRow.id;
+      await guardTicketWrite(c, from, fromRow.key, actor); // un lien appartient au ticket d'où il part (D-39)
       const type = await resolveLinkType(c, organizationId, project, typeKey);
       if (!type) throw notFound(`Type de lien ${typeKey}`);
       if (from === to) throw validation(['un ticket ne peut pas être lié à lui-même']);
@@ -140,13 +142,14 @@ export class LinkService {
       const project = await this.project(c, projectKey);
       const row = (
         await c.query(
-          `select l.id, f.key as from_key, t.key as to_key, ty.key as type from artifact_link l
+          `select l.id, f.id as from_id, f.key as from_key, t.key as to_key, ty.key as type from artifact_link l
            join artifact f on f.id = l.from_artifact_id join artifact t on t.id = l.to_artifact_id join link_type ty on ty.id = l.link_type_id
            where l.id::text = $1 and f.project_id = $2`,
           [linkId, project],
         )
       ).rows[0];
       if (!row) throw notFound('Lien');
+      await guardTicketWrite(c, row.from_id as string, row.from_key as string, actor);
       await c.query('delete from artifact_link where id = $1', [row.id]);
       await outbox(c, organizationId, 'artifact', row.id as string, 'link.deleted', { from: row.from_key, to: row.to_key, type: row.type, actor: actor.id });
       await audit(c, organizationId, actor, 'link.delete', `artifact:${row.from_key}`, { to: row.to_key, type: row.type });
@@ -156,6 +159,10 @@ export class LinkService {
   /** Acquitte un lien suspect après vérification humaine. */
   async clearSuspect(organizationId: string, linkId: string, actor: Actor): Promise<void> {
     await this.db.tx(organizationId, async (c) => {
+      const link = (await c.query(
+        `select f.id as from_id, f.key as from_key from artifact_link l join artifact f on f.id = l.from_artifact_id where l.id = $1 and l.suspect`, [linkId])).rows[0];
+      if (!link) throw notFound('Lien suspect');
+      await guardTicketWrite(c, link.from_id as string, link.from_key as string, actor); // le doute porte sur le ticket d'où part le lien
       const result = await c.query('update artifact_link set suspect = false where id = $1 and suspect', [linkId]);
       if (result.rowCount === 0) throw notFound('Lien suspect');
       await audit(c, organizationId, actor, 'link.clear_suspect', `link:${linkId}`);

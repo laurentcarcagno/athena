@@ -6,6 +6,7 @@ import { FieldTypeRegistry } from './field-types';
 import { formatKey } from './key';
 import { emit, follow } from '../notify/notify.service';
 import { approvalSatisfied, invalidateItemApprovals } from './item-approval.service';
+import { guardTicketWrite } from './ticket-lock';
 import { audit, outbox, TrackerService, type TrackerDefinition } from './tracker.service';
 
 export interface Artifact {
@@ -124,6 +125,8 @@ export class ArtifactService {
     c: PoolClient, organizationId: string, projectKey: string, key: string, patch: Values, expectedVersion: number, actor: Actor, batch?: string,
   ): Promise<Artifact> {
     const row = await this.load(c, projectKey, key, true);
+    // Verrou d'édition d'une autre personne : refusé avant tout, y compris avant le contrôle de version (D-39).
+    await guardTicketWrite(c, row.id, row.key, actor);
     if (row.version !== expectedVersion) {
       throw conflict(`Version attendue ${expectedVersion}, version courante ${row.version}.`);
     }
@@ -190,6 +193,7 @@ export class ArtifactService {
   ): Promise<Artifact> {
     return this.db.tx(organizationId, async (c) => {
       const row = await this.load(c, projectKey, key, true);
+      await guardTicketWrite(c, row.id, row.key, actor);
       if (row.version !== expectedVersion) {
         throw conflict(`Version attendue ${expectedVersion}, version courante ${row.version}.`);
       }
