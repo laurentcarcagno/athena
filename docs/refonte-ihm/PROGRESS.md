@@ -14,6 +14,16 @@ Gabarit d'entrée :
 
 ---
 
+## L24, correction : revue L24 (1d399d9..48e7f21 ; commit d195245 et le commit `docs:` qui suit)
+- Fait :
+  - **1, raison de la lecture seule** : elle s'écrit en clair sur une ligne sous la valeur (cadenas, « Lecture seule : ce champ est réservé à Chef de projet »), comme `peopleFailed` ; plus d'info-bulle ni de texte masqué ; un type de plugin a de même sa ligne ; capture relue d'un compte `user.dev` devant un champ réservé aux chefs de projet (`captures/L24/lecture-seule-clair.png` et `-sombre.png`). Défaut trouvé : le libellé était centré entre la valeur et la note, il se tient maintenant en haut de sa ligne (`:has`) ;
+  - **2, saisie perdue quand son champ disparaît** : choix retenu = **restituer**, pas garder (le champ n'existe plus). Un toast persistant dit « Votre saisie dans « Motif » n'a pas été enregistrée : « … ». Copiez-la… » avec « Copier la saisie » (texte entier). Testés : changement venu du flux `ticket`, refus 4xx qui remet la priorité, « Garder la version du serveur » (rend les textes abandonnés) ; fermer la fiche n'en déclenche pas. Écrit dans D-38 ;
+  - **3, choix multiple** : test de deux clics pendant un envoi (un seul second envoi, version rendue par le premier) ; sur un 409, « Appliquer ma saisie » **fusionne case par case** (`mergeLists` : seules les cases touchées s'appliquent sur la liste du serveur, l'étiquette ajoutée entre-temps reste, rien n'est renvoyé si le serveur a déjà ce résultat), testé. Écrit dans D-38 ;
+  - **à faire aussi** : focus rendu à la case qui précède (ou au groupe) quand on décoche une valeur qui n'est plus proposée ; marques sorties du titre en mode bloc (nom accessible = libellé seul) ; personne : « Chargement des personnes du projet… » pendant la lecture ; annonce de visibilité testée par le flux `ticket` ; « plugin » sans point médian.
+- Écart de lecture : le plan de la revue demandait de rendre le focus « à la case suivante » ; c'est la case qui **précède** quand la valeur retirée est la dernière (elle vient après les choix de la définition), ou le groupe s'il n'y a plus de case.
+- Contrôles : web-v2 (prettier, lint-v2, typecheck, build, `check-dist`, 752 tests dont 16 nouveaux), e2e stub complet : 68 passés ; e2e live complet : 58 passés, 0 échec (36 ignorés, propres au mode stub).
+- Démarré par moi : les cinq conteneurs `athena-dev-*` (`docker start`), l'API et `vite preview` par Playwright ; tout est arrêté à la fin.
+
 ## L24 : Types de champ de la fiche ticket (commits b5a09f3, 6fe92b0, c28ac82, 876e912 et le commit `docs:` qui suit ; détail : D-38, B-14)
 - Fait :
   - **éditeurs des huit types de l'API** (`apps/web-v2/src/ticket/`) : choix multiple (suite de cases, chaque case part dès qu'elle est cochée, ordre des choix de la définition, dernière case décochée = champ retiré sauf obligatoire, valeur hors liste décochable), personne (membres du projet par `Member_list`, « Aucune valeur », liste illisible = lecture seule dite), texte riche (`MarkdownEditor` à la place de la zone de texte, `Ctrl Entrée` enregistre, sortie de l'ensemble de l'éditeur enregistre, passage zone/barre d'outils non) ; `use-project-people.ts`, `MultiplePicker`, `useLeave` dans `FieldRow.tsx` ;
