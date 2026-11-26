@@ -1,11 +1,29 @@
 import { coreMessages } from './messages';
 
+/**
+ * Ce que dit le refus `423` d'une écriture sur un ticket dont une autre personne tient le verrou d'édition (D-39) : le ticket, qui le tient,
+ * depuis quand et jusqu'à quand. Jamais une valeur de champ.
+ */
+export interface LockInfo {
+  key: string;
+  /** Identifiant de compte du titulaire. */
+  holder: string;
+  /** Nom affiché du titulaire. */
+  holderName: string;
+  /** Instant de la prise (ISO). */
+  since: string;
+  /** Échéance si rien ne renouvelle le verrou (ISO). */
+  expiresAt: string;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly code: string,
     readonly details: string[],
+    /** Le verrou en cause quand le serveur répond `423` (`code` `locked`). */
+    readonly lock?: LockInfo,
   ) {
     super(message);
   }
@@ -95,13 +113,18 @@ const inflight = new Map<string, Promise<unknown>>();
  * Appel JSON authentifié par le cookie de session. Les écritures portent le jeton CSRF. Une écriture identique à une écriture encore
  * en cours (même méthode, même adresse, même corps) n'est pas renvoyée : les deux appelants reçoivent la même réponse.
  */
-export function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
-  if (method === 'GET') return send<T>(method, path, body);
+export function api<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  options: ApiOptions = {},
+): Promise<T> {
+  if (method === 'GET') return send<T>(method, path, body, options);
   const key = `${method} ${path} ${body === undefined ? '' : JSON.stringify(body)}`;
   const pending = inflight.get(key);
   if (pending) return pending as Promise<T>;
   activity?.begin();
-  const call = send<T>(method, path, body).finally(() => {
+  const call = send<T>(method, path, body, options).finally(() => {
     inflight.delete(key);
     activity?.end();
   });
@@ -109,7 +132,7 @@ export function api<T>(method: Method, path: string, body?: unknown): Promise<T>
   return call;
 }
 
-type ErrorPayload = { error?: string; message?: string; details?: string[] };
+type ErrorPayload = { error?: string; message?: string; details?: string[]; lock?: LockInfo };
 
 const failure = (response: Response, payload: ErrorPayload): ApiError =>
   new ApiError(
@@ -117,6 +140,7 @@ const failure = (response: Response, payload: ErrorPayload): ApiError =>
     response.status,
     payload.error ?? 'error',
     payload.details ?? [],
+    ...(response.status === 423 && payload.lock ? [payload.lock] : []),
   );
 
 /** Réponse 429 : jamais une déconnexion ; le message du serveur s'il y en a un. */
@@ -128,7 +152,17 @@ async function rateLimited(response: Response): Promise<RateLimitedError> {
   );
 }
 
-async function send<T>(method: Method, path: string, body?: unknown): Promise<T> {
+/** `keepalive` : la requête survit à la fermeture de la page (rendre un verrou quand l'onglet se ferme). */
+export interface ApiOptions {
+  keepalive?: boolean;
+}
+
+async function send<T>(
+  method: Method,
+  path: string,
+  body?: unknown,
+  options: ApiOptions = {},
+): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (method !== 'GET' && csrf) headers['X-CSRF-Token'] = csrf;
@@ -136,6 +170,7 @@ async function send<T>(method: Method, path: string, body?: unknown): Promise<T>
     method,
     headers,
     credentials: 'include',
+    ...(options.keepalive ? { keepalive: true } : {}),
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
   if (response.status === 401) throw new UnauthorizedError();

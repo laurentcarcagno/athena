@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetSharedEventStream } from './event-stream';
 import { useStreamEvent, useStreamStatus } from './stream-hooks';
-import { useTicketChanges } from './ticket-events';
+import { useLockChanges, useTicketChanges } from './ticket-events';
 
 /** Un seul `EventSource` simulé : le flux partagé de la fenêtre. */
 const sources: Array<{
@@ -112,5 +112,42 @@ describe('état du flux', () => {
     expect(result.current).toBe('connecting');
     act(() => sources[0]!.open());
     expect(result.current).toBe('open');
+  });
+});
+
+describe('verrous d’édition', () => {
+  const lockChange = (project: string, event = 'taken') => ({
+    id: '7',
+    event,
+    key: `${project}-T-0001`,
+    project,
+    holder: 'u-alice',
+    holderName: 'Alice Martin',
+    since: '2026-11-26T10:00:00.000Z',
+    expiresAt: '2026-11-26T10:05:00.000Z',
+  });
+
+  it('remet les événements `lock` du projet, avec le titulaire, et ignore ceux des autres projets', () => {
+    const handler = vi.fn();
+    const { unmount } = renderHook(() => useLockChanges('ARI', handler));
+    act(() => sources[0]!.emit('lock', lockChange('NOVA')));
+    expect(handler).not.toHaveBeenCalled();
+    act(() => sources[0]!.emit('lock', lockChange('ARI', 'taken_over')));
+    expect(handler).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: 'taken_over',
+        key: 'ARI-T-0001',
+        holderName: 'Alice Martin',
+      }),
+    );
+    unmount();
+    expect(sources[0]!.closed).toBe(true);
+  });
+
+  it('un événement `lock` ne réveille pas les abonnés aux changements de tickets', () => {
+    const tickets = vi.fn();
+    renderHook(() => useTicketChanges('ARI', tickets));
+    act(() => sources[0]!.emit('lock', lockChange('ARI')));
+    expect(tickets).not.toHaveBeenCalled();
   });
 });

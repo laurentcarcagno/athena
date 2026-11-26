@@ -3,7 +3,7 @@
  * n'en ouvre qu'un, partagé par tous les écrans, qui s'abonnent par type d'événement. Le flux s'ouvre au premier abonnement, se ferme au
  * dernier désabonnement et se rouvre seul après une coupure.
  *
- * Événements du serveur (`EventStreamService`) : `notification`, `unread`, `ticket`, `heartbeat` (battement toutes les 25 s au plus, jamais
+ * Événements du serveur (`EventStreamService`) : `notification`, `unread`, `ticket`, `lock` (verrous d'édition), `heartbeat` (battement toutes les 25 s au plus, jamais
  * remis aux abonnés : il sert de chien de garde). Un type pseudo-événement, `resync`, est remis après chaque reconnexion : des événements
  * ont pu être perdus entre-temps, l'écran recharge ses données.
  *
@@ -21,10 +21,29 @@ export interface TicketChange {
   fields: string[];
 }
 
+/**
+ * Changement du verrou d'édition d'un ticket (D-39) : `taken` (pris), `released` (rendu), `expired` (échu sans renouvellement), `taken_over`
+ * (repris de force : `previousHolder` perd le verrou). Jamais de valeur de champ.
+ */
+export interface LockChange {
+  id: string;
+  event: 'taken' | 'released' | 'expired' | 'taken_over';
+  key: string;
+  project: string;
+  /** Identifiant de compte du titulaire concerné (pour `taken_over` : le nouveau). */
+  holder: string;
+  holderName: string;
+  previousHolder?: string;
+  previousHolderName?: string;
+  since?: string;
+  expiresAt?: string;
+}
+
 export interface StreamTopics {
   notification: { id: string; event: string; createdAt: string };
   unread: { count: number };
   ticket: TicketChange;
+  lock: LockChange;
   /** Remis après chaque reconnexion, sans charge. */
   resync: undefined;
 }
@@ -66,7 +85,7 @@ const JITTER = 0.2;
 const MAX_DOUBLINGS = 16;
 /** `EventSource.CLOSED` : le navigateur a abandonné, il ne rouvrira pas. */
 const CLOSED = 2;
-const SERVER_TYPES = ['notification', 'unread', 'ticket', 'heartbeat'] as const;
+const SERVER_TYPES = ['notification', 'unread', 'ticket', 'lock', 'heartbeat'] as const;
 
 const defaultOpen = (url: string): EventSourceLike =>
   new EventSource(url, { withCredentials: true }) as unknown as EventSourceLike;
@@ -77,6 +96,7 @@ export class EventStream {
     notification: new Set(),
     unread: new Set(),
     ticket: new Set(),
+    lock: new Set(),
     resync: new Set(),
   };
   private readonly watchers = new Set<(status: StreamStatus) => void>();

@@ -161,6 +161,43 @@ describe('appels JSON', () => {
     expect(errorMessage(error)).toBe(error.readable);
   });
 
+  it('423 : l’erreur porte le verrou (ticket, titulaire, depuis quand, jusqu’à quand), et seulement pour un 423', async () => {
+    const lock = {
+      key: 'ARI-BUG-0001',
+      holder: 'u-alice',
+      holderName: 'Alice Martin',
+      since: '2026-11-26T10:00:00.000Z',
+      expiresAt: '2026-11-26T10:05:00.000Z',
+    };
+    replies = [
+      {
+        status: 423,
+        body: {
+          error: 'locked',
+          message: 'Le ticket ARI-BUG-0001 est en cours de modification par Alice Martin.',
+          details: [],
+          lock,
+        },
+      },
+      {
+        status: 422,
+        body: { error: 'validation', message: 'Données invalides.', details: [], lock },
+      },
+    ];
+    const locked = (await api('PATCH', '/v1/x', {}).catch((e: unknown) => e)) as ApiError;
+    expect([locked.status, locked.code, locked.lock]).toEqual([423, 'locked', lock]);
+    const other = (await api('PATCH', '/v1/x', {}).catch((e: unknown) => e)) as ApiError;
+    expect(other.lock).toBeUndefined();
+  });
+
+  it('keepalive : la requête survit à la fermeture de la page', async () => {
+    replies = [{ status: 204 }, { status: 204 }];
+    await api('DELETE', '/v1/x/lock', undefined, { keepalive: true });
+    await api('DELETE', '/v1/y/lock');
+    expect(calls[0]!.init.keepalive).toBe(true);
+    expect(calls[1]!.init.keepalive).toBeUndefined();
+  });
+
   it('sans message du serveur, le message de repli suit la langue', async () => {
     replies = [{ status: 500 }];
     expect((await api('GET', '/v1/x').catch((e: unknown) => e)) as ApiError).toMatchObject({
