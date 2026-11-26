@@ -107,7 +107,7 @@ export function ToastRegion({ queue, label, closeLabel }: ToastRegionProps) {
         {({ toast }) => (
           <AriaToast toast={toast} className="ath-toast">
             <div className="ath-toast__body">
-              <AriaToastContent className="ath-toast__content">
+              <AriaToastContent>
                 <Text slot="title" className="ath-toast__message">
                   {toast.content.message}
                 </Text>
