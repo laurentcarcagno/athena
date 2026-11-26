@@ -94,12 +94,13 @@ export const en: Dictionary = {
       peopleFailed:
         'The list of people could not be read. The field stays read only: reload the ticket to try again.',
       peopleLoading: 'Loading the project’s people…',
-      lostDraft: (label: string, excerpt: string) =>
-        `Your input in “${label}” was not kept: “${excerpt}”. Copy it if you want to enter it again.`,
+      lostDraft: (label: string) =>
+        `Your input in “${label}” was not kept. Copy it if you want to enter it again.`,
+      draftLabel: (label: string) => `Your input in “${label}”`,
       copyDraft: 'Copy the input',
       draftCopied: 'Input copied.',
-      draftCopyFailed: (label: string, text: string) =>
-        `Your input in “${label}” could not be copied. Here it is in full, to select and copy by hand: ${text}`,
+      draftCopyFailed: (label: string) =>
+        `Your input in “${label}” could not be copied. It is selected in the box: copy it with Ctrl C.`,
       appeared: (label: string) => `The “${label}” field is now shown.`,
       disappeared: (label: string) => `The “${label}” field is no longer shown.`,
       editor: {

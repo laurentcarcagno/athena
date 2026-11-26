@@ -1152,6 +1152,31 @@
       "$type": "typography",
       "$value": "{text.secondary-strong}"
     },
+    "detail-bg": {
+      "$type": "color",
+      "$value": "{color.inverse.control-bg}",
+      "$description": "Zone en lecture seule qui rend en entier une saisie que le toast ne peut pas garder."
+    },
+    "detail-fg": {
+      "$type": "color",
+      "$value": "{color.inverse.control-fg}"
+    },
+    "detail-radius": {
+      "$type": "dimension",
+      "$value": "{radius.sm}"
+    },
+    "detail-padding": {
+      "$type": "dimension",
+      "$value": "{gap.md}"
+    },
+    "detail-max-height": {
+      "$type": "dimension",
+      "$value": "{size.toast-detail}"
+    },
+    "detail-text": {
+      "$type": "typography",
+      "$value": "{text.secondary}"
+    },
     "max-width": {
       "$type": "dimension",
       "$value": "{size.toast}"

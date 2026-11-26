@@ -253,6 +253,7 @@
     { "kind": "separator", "fg": "bell.divider", "on": ["popover.bg"] },
     { "kind": "text", "fg": "toast.fg", "on": ["toast.bg"] },
     { "kind": "text", "fg": "toast.action-fg", "on": ["toast.action-bg"] },
+    { "kind": "text", "fg": "toast.detail-fg", "on": ["toast.detail-bg"] },
     { "kind": "text", "fg": "bulk-bar.fg", "on": ["bulk-bar.bg"] },
     { "kind": "text", "fg": "table.header-fg", "on": ["table.header-bg"] },
     { "kind": "text", "fg": "table.header-fg-active", "on": ["table.header-bg"] },
@@ -313,6 +314,7 @@
     },
     { "kind": "ui", "fg": "color.focus.ring-inverse", "on": ["color.inverse.bg"] },
     { "kind": "ui", "fg": "toast.focus", "on": ["toast.bg"] },
+    { "kind": "ui", "fg": "toast.focus", "on": ["toast.detail-bg"] },
     { "kind": "ui", "fg": "bulk-bar.focus", "on": ["bulk-bar.bg"] },
     {
       "kind": "ui",

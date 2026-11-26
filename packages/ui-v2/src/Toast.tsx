@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import {
   Button as AriaButton,
   Text,
@@ -18,6 +19,14 @@ export interface ToastData {
   actionLabel?: string;
   /** Appelée à l'appui sur l'action, avant la fermeture du toast. */
   onAction?: () => void;
+  /**
+   * Un texte à rendre en entier, que la personne doit pouvoir lire et copier à la main (une saisie qui n'a pas pu être gardée, par exemple) :
+   * une zone en lecture seule, nommée par `label`, de hauteur bornée et défilante, qui garde les retours à la ligne et se sélectionne au
+   * clavier. Le lecteur d'écran n'annonce que `message` : le texte n'est jamais lu avec la phrase.
+   */
+  detail?: { label: string; text: string };
+  /** Avec `detail` : la zone prend le focus à l'apparition du toast, texte sélectionné (copie à la main, `Ctrl C`, après un échec de copie). */
+  focusDetail?: boolean;
 }
 
 export type ToastQueue = AriaToastQueue<ToastData>;
@@ -65,6 +74,19 @@ export function showToast(
   });
 }
 
+/** Le texte rendu en entier : une zone en lecture seule ; avec `focus`, elle prend le focus une fois, texte sélectionné. */
+function ToastDetail({ label, text, focus }: { label: string; text: string; focus: boolean }) {
+  const area = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    area.current?.focus();
+    area.current?.select();
+  }, [focus]);
+  return (
+    <textarea ref={area} readOnly className="ath-toast__detail" aria-label={label} value={text} />
+  );
+}
+
 export interface ToastRegionProps {
   queue: ToastQueue;
   /** Nom de la région pour un lecteur d'écran (« Notifications »). */
@@ -84,11 +106,21 @@ export function ToastRegion({ queue, label, closeLabel }: ToastRegionProps) {
       <AriaToastList<ToastData> className="ath-toast-list">
         {({ toast }) => (
           <AriaToast toast={toast} className="ath-toast">
-            <AriaToastContent className="ath-toast__content">
-              <Text slot="title" className="ath-toast__message">
-                {toast.content.message}
-              </Text>
-            </AriaToastContent>
+            <div className="ath-toast__body">
+              <AriaToastContent className="ath-toast__content">
+                <Text slot="title" className="ath-toast__message">
+                  {toast.content.message}
+                </Text>
+              </AriaToastContent>
+              {/* hors de la région vive du contenu : seule la phrase est annoncée */}
+              {toast.content.detail ? (
+                <ToastDetail
+                  label={toast.content.detail.label}
+                  text={toast.content.detail.text}
+                  focus={toast.content.focusDetail === true}
+                />
+              ) : null}
+            </div>
             {toast.content.actionLabel ? (
               <AriaButton
                 className="ath-toast__action"

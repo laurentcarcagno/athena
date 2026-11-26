@@ -100,12 +100,13 @@ export const fr = {
       peopleFailed:
         'La liste des personnes n’a pas pu être lue. Le champ reste en lecture seule : rechargez la fiche pour réessayer.',
       peopleLoading: 'Chargement des personnes du projet…',
-      lostDraft: (label: string, excerpt: string) =>
-        `Votre saisie dans « ${label} » n’a pas été gardée : « ${excerpt} ». Copiez-la si vous voulez la refaire.`,
+      lostDraft: (label: string) =>
+        `Votre saisie dans « ${label} » n’a pas été gardée. Copiez-la si vous voulez la refaire.`,
+      draftLabel: (label: string) => `Votre saisie dans « ${label} »`,
       copyDraft: 'Copier la saisie',
       draftCopied: 'Saisie copiée.',
-      draftCopyFailed: (label: string, text: string) =>
-        `La saisie dans « ${label} » n’a pas pu être copiée. La voici en entier, à sélectionner et à copier à la main : ${text}`,
+      draftCopyFailed: (label: string) =>
+        `La saisie dans « ${label} » n’a pas pu être copiée. Elle est sélectionnée dans la zone : copiez-la avec Ctrl C.`,
       appeared: (label: string) => `Le champ « ${label} » est maintenant affiché.`,
       disappeared: (label: string) => `Le champ « ${label} » n’est plus affiché.`,
       editor: {

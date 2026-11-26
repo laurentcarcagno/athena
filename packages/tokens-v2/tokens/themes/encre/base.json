@@ -453,6 +453,10 @@
       "$value": "{core.size.480}",
       "$description": "Largeur maximale d'un toast."
     },
+    "toast-detail": {
+      "$value": "{core.size.160}",
+      "$description": "Hauteur maximale de la saisie qu'un toast rend en entier (zone en lecture seule, qui défile au-delà)."
+    },
     "progress": {
       "sm": {
         "$value": "{core.size.4}"

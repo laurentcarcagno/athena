@@ -8,7 +8,7 @@ import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
 import { FieldRow, InPlaceText } from './FieldRow';
 import { LinkDialog } from './LinkDialog';
-import { excerpt, formatTime, relativeTime } from './format';
+import { formatTime, relativeTime } from './format';
 import {
   EDITABLE_TYPES,
   canWriteField,
@@ -213,19 +213,25 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     };
   }, []);
   const giveBack = (label: string, draft: string) => {
+    const detail = { label: t.fields.draftLabel(label), text: draft };
     const copy = () => {
       const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
       const done = () => notify({ message: t.fields.draftCopied });
       // La copie échoue (adresse en HTTP, droit refusé) : le toast d'origine se ferme à l'appui, donc la saisie ENTIÈRE est redite dans un
-      // toast persistant dont le texte se sélectionne, sinon elle serait perdue.
+      // toast persistant, dont la zone prend le focus avec le texte sélectionné (Ctrl C), sinon elle serait perdue.
       const failed = () =>
-        notify({ message: t.fields.draftCopyFailed(label, draft) }, { persistent: true });
+        notify(
+          { message: t.fields.draftCopyFailed(label), detail, focusDetail: true },
+          { persistent: true },
+        );
       if (!clipboard) failed();
       else clipboard.writeText(draft).then(done, failed);
     };
+    // Le texte entier est dans une zone en lecture seule du toast (défilante, sélectionnable) ; la phrase seule est annoncée.
     notify(
       {
-        message: t.fields.lostDraft(label, excerpt(draft)),
+        message: t.fields.lostDraft(label),
+        detail,
         actionLabel: t.fields.copyDraft,
         onAction: copy,
       },

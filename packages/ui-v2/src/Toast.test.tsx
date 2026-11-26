@@ -49,6 +49,63 @@ describe('ToastRegion', () => {
     expect(alert.getAttribute('aria-atomic')).toBe('true');
   });
 
+  it('rend un texte en entier dans une zone en lecture seule, nommée, qui garde les retours à la ligne ; seule la phrase est annoncée', () => {
+    const { queue } = setup();
+    const text = 'Première ligne\n\n  Deuxième ligne, indentée\nTroisième';
+    act(() => {
+      showToast(
+        queue,
+        {
+          message: 'Votre saisie n’a pas été enregistrée.',
+          detail: { label: 'Votre saisie dans « Motif »', text },
+        },
+        { persistent: true },
+      );
+    });
+    const area = screen.getByRole<HTMLTextAreaElement>('textbox', {
+      name: 'Votre saisie dans « Motif »',
+    });
+    expect(area.readOnly).toBe(true);
+    expect(area.value).toBe(text); // les sauts de ligne et l'indentation sont conservés, rien n'est tronqué
+    // la région vive ne porte que la phrase : le texte n'est pas lu avec elle
+    const alert = within(screen.getByRole('region', { name: 'Notifications' })).getByRole('alert');
+    expect(alert.textContent).toBe('Votre saisie n’a pas été enregistrée.');
+    expect(alert.contains(area)).toBe(false);
+    expect(
+      screen.getByRole('alertdialog', { name: 'Votre saisie n’a pas été enregistrée.' }),
+    ).toBeTruthy();
+  });
+
+  it('la zone du texte rendu se sélectionne au clavier (Ctrl A) et ne se modifie pas', async () => {
+    const user = userEvent.setup();
+    const { queue } = setup();
+    act(() => {
+      showToast(
+        queue,
+        { message: 'Saisie non gardée', detail: { label: 'Saisie', text: 'abc\ndef' } },
+        { persistent: true },
+      );
+    });
+    const area = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Saisie' });
+    area.focus();
+    expect(document.activeElement).toBe(area);
+    await user.keyboard('{Control>}a{/Control}');
+    expect(area.selectionStart).toBe(0);
+    expect(area.selectionEnd).toBe(area.value.length);
+    await user.keyboard('x');
+    expect(area.value).toBe('abc\ndef');
+  });
+
+  it('la hauteur de la zone est bornée par un jeton et la zone défile ; couleurs et tailles viennent des jetons du toast', () => {
+    const css = readFileSync(join(__dirname, 'styles/toast.css'), 'utf8');
+    const rule = /\.ath-toast__detail \{([^}]*)\}/.exec(css)![1]!;
+    expect(rule).toContain('max-block-size: var(--ath-toast-detail-max-height)');
+    expect(rule).toContain('overflow-y: auto');
+    expect(rule).toContain('background: var(--ath-toast-detail-bg)');
+    expect(rule).toContain('color: var(--ath-toast-detail-fg)');
+    expect(rule).not.toMatch(/\d+(px|rem|em)\b|#[0-9a-f]{3,6}/i);
+  });
+
   it('le toast est un dialogue d’alerte non modal, nommé par son message', () => {
     const { queue } = setup();
     act(() => {

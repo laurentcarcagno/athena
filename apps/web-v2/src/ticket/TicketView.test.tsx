@@ -1331,7 +1331,9 @@ describe('changement venu d’une autre personne (flux ticket)', () => {
     await otherPersonChange();
     await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
     const [toast, options] = vi.mocked(notify).mock.calls[0]!;
-    expect(toast.message).toBe(t.fields.lostDraft('Motif', 'mon brouillon'));
+    expect(toast.message).toBe(t.fields.lostDraft('Motif'));
+    // le texte entier est dans la zone du toast, nommée : la phrase seule est annoncée
+    expect(toast.detail).toEqual({ label: t.fields.draftLabel('Motif'), text: 'mon brouillon' });
     expect(toast.actionLabel).toBe(t.fields.copyDraft);
     expect(options).toEqual({ persistent: true });
     const writeText = vi.fn(async () => undefined);
@@ -1358,7 +1360,8 @@ describe('saisie ouverte dans un champ qui disparaît', () => {
       release(json(422, { message: 'Validation', details: ['priority : refusée'] })),
     );
     await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(notify).mock.calls[0]![0].message).toContain('ma raison');
+    expect(vi.mocked(notify).mock.calls[0]![0].message).toBe(t.fields.lostDraft('Motif'));
+    expect(vi.mocked(notify).mock.calls[0]![0].detail?.text).toBe('ma raison');
     expect(vi.mocked(notify).mock.calls[0]![1]).toEqual({ persistent: true });
     expect(screen.queryByText('Motif')).toBeNull();
   });
@@ -1377,10 +1380,80 @@ describe('saisie ouverte dans un champ qui disparaît', () => {
     const alert = await screen.findByRole('alert');
     await user.click(within(alert).getByRole('button', { name: t.conflict.theirs }));
     await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(notify).mock.calls[0]![0].message).toBe(
-      t.fields.lostDraft('Motif', 'Nouveau motif'),
-    );
+    expect(vi.mocked(notify).mock.calls[0]![0].message).toBe(t.fields.lostDraft('Motif'));
+    expect(vi.mocked(notify).mock.calls[0]![0].detail?.text).toBe('Nouveau motif');
     expect(vi.mocked(notify).mock.calls[0]![1]).toEqual({ persistent: true });
+  });
+
+  it('une saisie sur plusieurs lignes est rendue telle quelle, retours à la ligne compris', async () => {
+    const multi = 'ligne un\n\n  ligne trois indentée\nligne quatre';
+    stubApi({
+      patch: () => json(409, { message: 'Version attendue 4, version courante 5.' }),
+      server: () => ({ ...ARTIFACT, version: 5 }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Description') }));
+    const area = screen.getByRole('textbox', { name: 'Description' });
+    await user.clear(area);
+    await user.click(area);
+    await user.paste(multi);
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: t.conflict.theirs }));
+    await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(notify).mock.calls[0]![0].detail).toEqual({
+      label: t.fields.draftLabel('Description'),
+      text: multi,
+    });
+  });
+
+  it('deux champs de même libellé et de même texte ne sont rendus qu’une fois ; de textes différents, deux fois', async () => {
+    const twin = (key: string): TrackerDefinition['fields'][number] => ({
+      id: key,
+      key,
+      label: 'Note',
+      type: 'text',
+      config: {},
+      required: false,
+      semanticRole: null,
+    });
+    const tracker: TrackerDefinition = {
+      ...TRACKER,
+      fields: [...TRACKER.fields, twin('note_a'), twin('note_b')],
+      layout: {
+        sections: [
+          ...TRACKER.layout!.sections,
+          {
+            title: 'Notes',
+            fields: [
+              { key: 'note_a', span: 1 },
+              { key: 'note_b', span: 1 },
+            ],
+          },
+        ],
+      },
+    };
+    const conflict = () => json(409, { message: 'Version attendue 4, version courante 5.' });
+    const run = async (first: string, second: string) => {
+      vi.mocked(notify).mockClear();
+      stubApi({ tracker, patch: conflict, server: () => ({ ...ARTIFACT, version: 5 }) });
+      const view = mount('page', ARTIFACT, tracker);
+      const user = userEvent.setup();
+      const openers = await screen.findAllByRole('button', { name: edit('Note') });
+      await user.click(openers[0]!);
+      await user.type(screen.getByRole('textbox', { name: 'Note' }), `${first}{Enter}`);
+      await user.click((await screen.findAllByRole('button', { name: edit('Note') }))[1]!);
+      await user.type(screen.getByRole('textbox', { name: 'Note' }), `${second}{Enter}`);
+      const alert = await screen.findByRole('alert');
+      await user.click(within(alert).getByRole('button', { name: t.conflict.theirs }));
+      await waitFor(() => expect(notify).toHaveBeenCalled());
+      const texts = vi.mocked(notify).mock.calls.map((c) => c[0].detail?.text);
+      view.unmount();
+      return texts;
+    };
+    expect(await run('même texte', 'même texte')).toEqual(['même texte']);
+    expect(await run('premier', 'second')).toEqual(['premier', 'second']);
   });
 
   it('fermer la fiche pendant la saisie n’est pas « un champ qui disparaît » : pas de toast', async () => {
@@ -1512,6 +1585,7 @@ describe('copie de la saisie rendue', () => {
     render(<ToastRegion queue={queue} label="Notifications" closeLabel="Fermer" />);
   }
   const LONG = `${'très long texte '.repeat(20)}fin`;
+  const originalClipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
 
   beforeEach(() => {
     FakeSource.all = [];
@@ -1520,6 +1594,9 @@ describe('copie de la saisie rendue', () => {
   afterEach(() => {
     vi.mocked(notify).mockReset();
     resetSharedEventStream();
+    // `navigator.clipboard` est posé par chaque test : il ne doit pas fuir vers les suivants
+    if (originalClipboard) Object.defineProperty(navigator, 'clipboard', originalClipboard);
+    else Reflect.deleteProperty(navigator, 'clipboard');
   });
 
   /** La fiche, une saisie de texte ouverte dans « Motif » puis rendue par un changement d'une autre personne ; le presse-papiers est celui qu'on donne. */
@@ -1536,32 +1613,57 @@ describe('copie de la saisie rendue', () => {
     await user.click(input);
     await user.paste(text);
     await otherPersonChange();
-    await user.click(await screen.findByRole('button', { name: t.fields.copyDraft }));
+    return user;
   }
+
+  it('la saisie rendue est entière dans une zone en lecture seule, nommée ; la phrase seule est annoncée', async () => {
+    const writeText = vi.fn(async () => undefined);
+    await lostDraftWith(LONG, { writeText });
+    const zone = await screen.findByRole<HTMLTextAreaElement>('textbox', {
+      name: t.fields.draftLabel('Motif'),
+    });
+    expect(zone.readOnly).toBe(true);
+    expect(zone.value).toBe(LONG);
+    // la région vive n'annonce que la phrase, pas le texte
+    const alert = within(screen.getByRole('region', { name: 'Notifications' })).getByRole('alert');
+    expect(alert.textContent).toBe(t.fields.lostDraft('Motif'));
+  });
 
   it('le bouton « Copier la saisie » copie le texte entier et le dit', async () => {
     const writeText = vi.fn(async () => undefined);
-    await lostDraftWith(LONG, { writeText });
+    const user = await lostDraftWith(LONG, { writeText });
+    await user.click(await screen.findByRole('button', { name: t.fields.copyDraft }));
     expect(writeText).toHaveBeenCalledWith(LONG);
     expect(await screen.findByText(t.fields.draftCopied)).toBeTruthy();
   });
 
-  it('si la copie échoue, la saisie entière est redite dans un toast persistant', async () => {
+  it('si la copie échoue, la saisie entière est redite dans un toast persistant, dont la zone prend le focus, texte sélectionné', async () => {
     const writeText = vi.fn(async () => {
       throw new Error('refusé');
     });
-    await lostDraftWith(LONG, { writeText });
-    const message = await screen.findByText(t.fields.draftCopyFailed('Motif', LONG));
-    expect(message.textContent).toContain(LONG);
+    const user = await lostDraftWith(LONG, { writeText });
+    await user.click(await screen.findByRole('button', { name: t.fields.copyDraft }));
+    await screen.findByText(t.fields.draftCopyFailed('Motif'));
+    const zone = await screen.findByRole<HTMLTextAreaElement>('textbox', {
+      name: t.fields.draftLabel('Motif'),
+    });
+    expect(zone.value).toBe(LONG);
+    // le focus est dans la zone, texte sélectionné : Ctrl C suffit
+    await waitFor(() => expect(document.activeElement).toBe(zone));
+    expect(zone.selectionStart).toBe(0);
+    expect(zone.selectionEnd).toBe(LONG.length);
     // persistant : il porte un bouton de fermeture et ne disparaît pas tout seul
     expect(screen.getByRole('button', { name: 'Fermer' })).toBeTruthy();
   });
 
   it('sans presse-papiers (adresse en HTTP), même chose', async () => {
-    await lostDraftWith('brouillon court', undefined);
-    expect(
-      await screen.findByText(t.fields.draftCopyFailed('Motif', 'brouillon court')),
-    ).toBeTruthy();
+    const user = await lostDraftWith('brouillon court', undefined);
+    await user.click(await screen.findByRole('button', { name: t.fields.copyDraft }));
+    expect(await screen.findByText(t.fields.draftCopyFailed('Motif'))).toBeTruthy();
+    const zone = await screen.findByRole<HTMLTextAreaElement>('textbox', {
+      name: t.fields.draftLabel('Motif'),
+    });
+    expect(zone.value).toBe('brouillon court');
   });
 });
 
