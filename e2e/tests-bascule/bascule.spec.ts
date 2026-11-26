@@ -90,17 +90,51 @@ test.describe('de l’ancienne vers la nouvelle interface', () => {
     await expectV2(page);
   });
 
-  test('l’administration active la bascule depuis les réglages de l’ancienne interface : la page passe sous /v2/', async ({ page }) => {
+  test('l’administration active la bascule depuis les réglages de l’ancienne interface : confirmation, puis arrivée sur l’accueil de la v2', async ({ page }) => {
     await page.goto('/admin');
     await expectV1(page);
     await page.getByRole('tab', { name: 'PPM' }).click();
     const box = page.getByRole('checkbox', { name: /^Nouvelle interface/ });
     await expect(box).not.toBeChecked();
-    // `click` et non `check` : la page est renvoyée vers /v2/ dès que la clé est écrite, `check` attendrait un état qui n'existe plus
+    // annuler la confirmation : rien n'est écrit, la case reste décochée, on reste dans l'ancienne interface
     await box.click();
-    await page.waitForURL(/\/v2\//);
+    const dialog = page.getByRole('dialog', { name: /Passer toute l’organisation à la nouvelle interface/ });
+    await expect(dialog).toContainText('chaque personne de l’organisation');
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(box).not.toBeChecked();
+    expect(await uiV2(page)).toBe(false);
+    await expectV1(page);
+    // confirmer : la clé est écrite et l'administration arrive sur l'accueil de la v2 (pas /v2/admin, non livré)
+    // `click` et non `check` : la page quitte l'ancienne interface dès que la clé est écrite
+    await box.click();
+    await page.getByRole('dialog', { name: /Passer toute l’organisation à la nouvelle interface/ }).getByRole('button', { name: 'Passer à la nouvelle interface' }).click();
+    await page.waitForURL((url) => url.pathname === '/v2/');
     await expectV2(page);
     expect(await uiV2(page)).toBe(true);
+  });
+
+  test('sortie de secours : clé active, /admin reste dans l’ancienne interface ; une autre page de l’ancienne est renvoyée vers la v2', async ({ page }) => {
+    await uiV2(page, true);
+    await page.goto('/admin');
+    await expectV1(page);
+    expect(new URL(page.url()).pathname).toBe('/admin');
+    // la case est décochable depuis cette page
+    await page.getByRole('tab', { name: 'PPM' }).click();
+    const box = page.getByRole('checkbox', { name: /^Nouvelle interface/ });
+    await expect(box).toBeChecked();
+    // quitter l'administration par le menu : la v2 prend le relais, à la même adresse
+    await page.getByRole('navigation').getByRole('button', { name: /^Mon travail/ }).first().click();
+    await page.waitForURL(/\/v2\//);
+    await expectV2(page);
+    // décochée depuis l'administration, la clé est rendue sans renvoi
+    await page.goto('/admin');
+    await expectV1(page);
+    await page.getByRole('tab', { name: 'PPM' }).click();
+    await page.getByRole('checkbox', { name: /^Nouvelle interface/ }).click();
+    await expect.poll(() => uiV2(page)).toBe(false);
+    await expectV1(page);
+    expect(new URL(page.url()).pathname).toBe('/admin');
   });
 });
 
@@ -127,13 +161,26 @@ test.describe('de la nouvelle vers l’ancienne interface', () => {
     expect(await uiV2(page)).toBe(false);
   });
 
-  test('clé inactive, v2 ouverte par son adresse : l’entrée ouvre l’ancienne interface sans rien écrire', async ({ page }) => {
+  test('clé active, administration : le retour confirmé garde le chemin équivalent de la page de la v2', async ({ page }) => {
+    await uiV2(page, true);
+    await page.goto('/v2/p/ARI?vue=board');
+    await expectV2(page);
+    await page.getByRole('button', { name: MENU }).click();
+    await page.getByRole('menuitem', { name: ENTRY }).click();
+    await page.getByRole('dialog', { name: `${ENTRY} ?` }).getByRole('button', { name: ENTRY }).click();
+    await page.waitForURL((url) => url.pathname === '/p/ARI');
+    await expectV1(page);
+    expect(new URL(page.url()).searchParams.get('vue')).toBe('board');
+    expect(await uiV2(page)).toBe(false);
+  });
+
+  test('clé inactive, v2 ouverte par son adresse : l’entrée ouvre l’ancienne interface sur le chemin équivalent, sans rien écrire', async ({ page }) => {
     await page.goto('/v2/p/ARI');
     await expectV2(page);
     await page.getByRole('button', { name: MENU }).click();
     await page.getByRole('menuitem', { name: ENTRY }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.waitForURL((url) => url.pathname === '/');
+    await page.waitForURL((url) => url.pathname === '/p/ARI');
     await expectV1(page);
     expect(await uiV2(page)).toBe(false);
   });
