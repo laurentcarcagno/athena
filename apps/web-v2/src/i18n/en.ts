@@ -95,11 +95,11 @@ export const en: Dictionary = {
         'The list of people could not be read. The field stays read only: reload the ticket to try again.',
       peopleLoading: 'Loading the project’s people…',
       lostDraft: (label: string, excerpt: string) =>
-        `Your input in “${label}” was not saved: “${excerpt}”. Copy it to enter it again.`,
+        `Your input in “${label}” was not kept: “${excerpt}”. Copy it if you want to enter it again.`,
       copyDraft: 'Copy the input',
       draftCopied: 'Input copied.',
-      draftCopyFailed:
-        'The input could not be copied. Select the text of the message and copy it by hand.',
+      draftCopyFailed: (label: string, text: string) =>
+        `Your input in “${label}” could not be copied. Here it is in full, to select and copy by hand: ${text}`,
       appeared: (label: string) => `The “${label}” field is now shown.`,
       disappeared: (label: string) => `The “${label}” field is no longer shown.`,
       editor: {

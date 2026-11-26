@@ -216,7 +216,10 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     const copy = () => {
       const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
       const done = () => notify({ message: t.fields.draftCopied });
-      const failed = () => notify({ message: t.fields.draftCopyFailed });
+      // La copie échoue (adresse en HTTP, droit refusé) : le toast d'origine se ferme à l'appui, donc la saisie ENTIÈRE est redite dans un
+      // toast persistant dont le texte se sélectionne, sinon elle serait perdue.
+      const failed = () =>
+        notify({ message: t.fields.draftCopyFailed(label, draft) }, { persistent: true });
       if (!clipboard) failed();
       else clipboard.writeText(draft).then(done, failed);
     };
@@ -242,7 +245,9 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       .map((f) => ({ label: f.label, text: shown.values[f.key] }))
       .filter(
         (d): d is { label: string; text: string } => typeof d.text === 'string' && d.text !== '',
-      );
+      )
+      // un même texte sous un même libellé n'est rendu qu'une fois
+      .filter((d, i, all) => all.findIndex((o) => o.label === d.label && o.text === d.text) === i);
     void editor.keepTheirs();
     for (const d of dropped) giveBack(d.label, d.text);
   };

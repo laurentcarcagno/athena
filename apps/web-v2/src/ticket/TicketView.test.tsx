@@ -10,6 +10,7 @@ import { ShortcutsProvider } from '../shell/keys/registry';
 import { reloadSettings } from '../shell/keys/settings';
 import { notify } from '../shell/toasts';
 import { resetSharedEventStream } from '@athena/web-core';
+import { ToastRegion, createToastQueue, showToast } from '@athena/ui-v2';
 import { registerFieldType } from './field-types';
 import { TicketView } from './TicketView';
 import { resetTrackerTypes } from './use-ticket-meta';
@@ -1500,5 +1501,92 @@ describe('choix multiple : envois concurrents et conflit', () => {
     await waitFor(() => expect(document.activeElement).toBe(group));
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('group', { name: 'Étiquettes' })).toBeNull();
+  });
+});
+
+describe('copie de la saisie rendue', () => {
+  /** Un vrai `ToastRegion` branché sur `notify` : on appuie sur le bouton rendu, pas sur `onAction()`. */
+  function withRealToasts() {
+    const queue = createToastQueue();
+    vi.mocked(notify).mockImplementation((data, options) => showToast(queue, data, options));
+    render(<ToastRegion queue={queue} label="Notifications" closeLabel="Fermer" />);
+  }
+  const LONG = `${'très long texte '.repeat(20)}fin`;
+
+  beforeEach(() => {
+    FakeSource.all = [];
+    vi.stubGlobal('EventSource', FakeSource);
+  });
+  afterEach(() => {
+    vi.mocked(notify).mockReset();
+    resetSharedEventStream();
+  });
+
+  /** La fiche, une saisie de texte ouverte dans « Motif » puis rendue par un changement d'une autre personne ; le presse-papiers est celui qu'on donne. */
+  async function lostDraftWith(text: string, clipboard: unknown) {
+    withRealToasts();
+    stubApi({ server: () => LOWERED });
+    mount();
+    // `userEvent.setup()` pose son propre presse-papiers : le nôtre se pose après.
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    const input = screen.getByRole('textbox', { name: 'Motif' });
+    await user.clear(input);
+    await user.click(input);
+    await user.paste(text);
+    await otherPersonChange();
+    await user.click(await screen.findByRole('button', { name: t.fields.copyDraft }));
+  }
+
+  it('le bouton « Copier la saisie » copie le texte entier et le dit', async () => {
+    const writeText = vi.fn(async () => undefined);
+    await lostDraftWith(LONG, { writeText });
+    expect(writeText).toHaveBeenCalledWith(LONG);
+    expect(await screen.findByText(t.fields.draftCopied)).toBeTruthy();
+  });
+
+  it('si la copie échoue, la saisie entière est redite dans un toast persistant', async () => {
+    const writeText = vi.fn(async () => {
+      throw new Error('refusé');
+    });
+    await lostDraftWith(LONG, { writeText });
+    const message = await screen.findByText(t.fields.draftCopyFailed('Motif', LONG));
+    expect(message.textContent).toContain(LONG);
+    // persistant : il porte un bouton de fermeture et ne disparaît pas tout seul
+    expect(screen.getByRole('button', { name: 'Fermer' })).toBeTruthy();
+  });
+
+  it('sans presse-papiers (adresse en HTTP), même chose', async () => {
+    await lostDraftWith('brouillon court', undefined);
+    expect(
+      await screen.findByText(t.fields.draftCopyFailed('Motif', 'brouillon court')),
+    ).toBeTruthy();
+  });
+});
+
+describe('choix multiple : conflit avec une valeur ajoutée par l’autre personne', () => {
+  it('409 : je coche « b », l’autre a ajouté « c » : la liste envoyée garde « c » et ajoute « b »', async () => {
+    const latest: Artifact = {
+      ...ARTIFACT,
+      version: 5,
+      values: { ...ARTIFACT.values, tags: ['a', 'c'] },
+    };
+    const calls = stubApi({
+      server: () => latest,
+      patch: (body) =>
+        body.version === 4
+          ? json(409, { message: 'Version attendue 4, version courante 5.' })
+          : json(200, { ...latest, values: { ...latest.values, ...body.values }, version: 6 }),
+    });
+    mount('page', { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['a'] } });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: 'b' }));
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: t.conflict.mine }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls)[0]!.body).toEqual({ values: { tags: ['a', 'b'] }, version: 4 });
+    expect(patches(calls)[1]!.body).toEqual({ values: { tags: ['a', 'c', 'b'] }, version: 5 });
   });
 });
