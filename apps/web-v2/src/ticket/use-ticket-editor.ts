@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, api, errorMessage, useTicketChanges, type Artifact } from '@athena/web-core';
-import { overlay, sameValue } from './model';
+import { useT } from '../i18n';
+import { notify } from '../shell/toasts';
+import { overlay, refusalsOf, sameValue } from './model';
 
 /**
  * L'édition en place d'un ticket : chaque modification s'affiche tout de suite (optimiste), part au serveur toute seule
@@ -36,6 +38,7 @@ interface State {
   savedAt: number | null;
   conflict: Conflict | null;
   failure: string | null;
+  refusal: string | null;
 }
 
 export interface TicketEditor {
@@ -49,6 +52,8 @@ export interface TicketEditor {
   savedAt: number | null;
   conflict: Conflict | null;
   failure: string | null;
+  /** Un refus du serveur qui ne nomme aucun champ envoyé. */
+  refusal: string | null;
   /** Modifie un champ ; `null` le retire. Ne fait rien si la valeur est celle du serveur. */
   edit: (key: string, value: unknown) => void;
   clearError: (key: string) => void;
@@ -69,7 +74,13 @@ const isRefusal = (error: unknown): error is ApiError =>
   error.status !== 408 &&
   error.status !== 429;
 
-export function useTicketEditor(project: string, initial: Artifact): TicketEditor {
+export function useTicketEditor(
+  project: string,
+  initial: Artifact,
+  /** Ouvre la fiche du ticket (adresse du contrat) : l'action du toast qui dit qu'une saisie n'a pas été enregistrée après la fermeture. */
+  onOpen?: (href: string) => void,
+): TicketEditor {
+  const t = useT().ticket.save;
   const base = `/v1/projects/${enc(project)}/artifacts/${enc(initial.key)}`;
   const [state, setState] = useState<State>({
     server: initial,
@@ -79,6 +90,7 @@ export function useTicketEditor(project: string, initial: Artifact): TicketEdito
     savedAt: null,
     conflict: null,
     failure: null,
+    refusal: null,
   });
   const ref = useRef(state);
   const update = useCallback((patch: Partial<State> | ((s: State) => Partial<State>)) => {
@@ -89,6 +101,38 @@ export function useTicketEditor(project: string, initial: Artifact): TicketEdito
     setState(ref.current);
   }, []);
   const flight = useRef<Promise<void> | null>(null);
+
+  // La fiche peut disparaître (tiroir fermé, autre ticket, autre écran) pendant un envoi : la boucle continue, et ce qu'elle ne peut
+  // pas enregistrer (conflit, refus, panne) est dit par un toast qui mène au ticket, jamais en silence.
+  const mounted = useRef(true);
+  const openTicket = useRef(onOpen);
+  openTicket.current = onOpen;
+  const warned = useRef(false);
+  const words = useRef(t);
+  words.current = t;
+  const warnLost = useCallback(() => {
+    if (warned.current) return;
+    warned.current = true;
+    const open = openTicket.current;
+    notify({
+      message: words.current.lost(initial.key),
+      ...(open
+        ? {
+            actionLabel: words.current.openTicket,
+            onAction: () => open(`/p/${enc(project)}/a/${enc(initial.key)}`),
+          }
+        : {}),
+    });
+  }, [initial.key, project]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      // un conflit ou une panne en cours au moment de partir ne serait plus vu de personne
+      const s = ref.current;
+      if (s.conflict !== null || s.failure !== null) warnLost();
+    };
+  }, [warnLost]);
 
   const readLatest = useCallback(async (): Promise<Artifact | null> => {
     try {
@@ -101,7 +145,7 @@ export function useTicketEditor(project: string, initial: Artifact): TicketEdito
 
   const send = useCallback(async (): Promise<void> => {
     const sent = ref.current.pending;
-    update({ status: 'saving', failure: null });
+    update({ status: 'saving', failure: null, refusal: null });
     try {
       const next = await api<Artifact>('PATCH', base, {
         values: sent,
@@ -124,7 +168,8 @@ export function useTicketEditor(project: string, initial: Artifact): TicketEdito
         const latest = await readLatest();
         update({ conflict: { latest }, status: 'idle' });
       } else if (isRefusal(error)) {
-        const message = error.readable;
+        // Chaque refus va au seul champ qu'il nomme ; ce qui ne nomme aucun champ envoyé est dit en haut (`refusal`).
+        const { byField, general } = refusalsOf(error, Object.keys(sent));
         update((s) => ({
           // la valeur refusée revient à celle du serveur, sauf si elle a été retouchée depuis
           pending: Object.fromEntries(
@@ -132,17 +177,16 @@ export function useTicketEditor(project: string, initial: Artifact): TicketEdito
               ([key, value]) => !(key in sent && value === sent[key]),
             ),
           ),
-          errors: {
-            ...s.errors,
-            ...Object.fromEntries(Object.keys(sent).map((key) => [key, message])),
-          },
+          errors: { ...s.errors, ...byField },
+          refusal: general,
           status: 'failed',
         }));
       } else {
         update({ status: 'failed', failure: errorMessage(error) });
       }
+      if (!mounted.current) warnLost();
     }
-  }, [base, readLatest, update]);
+  }, [base, readLatest, update, warnLost]);
 
   /** Envoie ce qui est en attente, un envoi à la fois, tant qu'il y a de quoi envoyer et que rien ne bloque. */
   const flush = useCallback((): Promise<void> => {
@@ -288,6 +332,7 @@ export function useTicketEditor(project: string, initial: Artifact): TicketEdito
     savedAt: state.savedAt,
     conflict: state.conflict,
     failure: state.failure,
+    refusal: state.refusal,
     edit,
     clearError,
     retry,

@@ -6,8 +6,10 @@ import {
   canWriteTicket,
   draftOf,
   layoutOf,
+  missingForTransition,
   overlay,
   parseDraft,
+  refusalsOf,
   sameValue,
   titleOf,
   toneOf,
@@ -249,5 +251,92 @@ describe('saisie et valeurs', () => {
     expect(titleOf({ title: '  Un titre ' })).toBe('Un titre');
     expect(titleOf({})).toBe('');
     expect(titleOf({ title: 3 })).toBe('');
+  });
+});
+
+describe('refus du serveur, champ par champ', () => {
+  it('chaque détail va au seul champ qu’il nomme', () => {
+    const refusal = refusalsOf(
+      {
+        message: 'Validation',
+        details: ['points : valeur inférieure à 10', 'priority : valeur hors liste'],
+      },
+      ['points', 'priority', 'due'],
+    );
+    expect(refusal.byField).toEqual({
+      points: 'valeur inférieure à 10',
+      priority: 'valeur hors liste',
+    });
+    expect(refusal.general).toBeNull();
+  });
+
+  it('reconnaît aussi « champ inconnu : clé » et « Champ non accessible : clé »', () => {
+    expect(
+      refusalsOf({ message: 'x', details: ['champ inconnu : a', 'Champ non accessible : b'] }, [
+        'a',
+        'b',
+        'c',
+      ]).byField,
+    ).toEqual({
+      a: 'champ inconnu : a',
+      b: 'Champ non accessible : b',
+    });
+  });
+
+  it('un seul champ envoyé : le refus est le sien, nommé ou non', () => {
+    expect(refusalsOf({ message: 'Rôle insuffisant', details: [] }, ['points']).byField).toEqual({
+      points: 'Rôle insuffisant',
+    });
+  });
+
+  it('plusieurs champs envoyés et rien de nommé : le message est général, il n’est collé à aucun champ', () => {
+    const refusal = refusalsOf({ message: 'Rôle insuffisant', details: [] }, ['a', 'b']);
+    expect(refusal.byField).toEqual({});
+    expect(refusal.general).toBe('Rôle insuffisant');
+  });
+
+  it('un détail qui ne nomme aucun champ envoyé reste général, à côté de ceux qui en nomment un', () => {
+    const refusal = refusalsOf(
+      { message: 'Validation', details: ['a : trop long', 'autre : obligatoire'] },
+      ['a', 'b'],
+    );
+    expect(refusal.byField).toEqual({ a: 'trop long' });
+    expect(refusal.general).toBe('autre : obligatoire');
+  });
+});
+
+describe('validateur required_fields', () => {
+  const def = (validators: unknown): TrackerDefinition =>
+    definition({
+      fields: [
+        field('title'),
+        field('owner'),
+        field('due', { config: { visibleWhen: { field: 'owner', in: ['x'] } } }),
+      ],
+      transitions: [
+        {
+          id: 't',
+          name: 'Valider',
+          fromStatusId: 's-review',
+          toStatusId: 's-done',
+          validators,
+        } as never,
+      ],
+    });
+
+  it('liste les champs exigés qui manquent, sans ceux que leur condition masque', () => {
+    const d = def([{ type: 'required_fields', fields: ['owner', 'due'] }]);
+    expect(missingForTransition(d, { name: 'Valider' }, {}).map((f) => f.key)).toEqual(['owner']);
+    expect(missingForTransition(d, { name: 'Valider' }, { owner: 'x' }).map((f) => f.key)).toEqual([
+      'due',
+    ]);
+    expect(missingForTransition(d, { name: 'Valider' }, { owner: 'x', due: '2026-01-01' })).toEqual(
+      [],
+    );
+  });
+
+  it('un autre validateur, ou aucun : rien à dire avant l’envoi (le serveur juge)', () => {
+    expect(missingForTransition(def([{ type: 'approval' }]), { name: 'Valider' }, {})).toEqual([]);
+    expect(missingForTransition(def(undefined), { name: 'Valider' }, {})).toEqual([]);
   });
 });

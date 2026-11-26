@@ -203,3 +203,54 @@ export function titleOf(values: Record<string, unknown>): string {
   const title = values[TITLE_KEY];
   return typeof title === 'string' ? title.trim() : '';
 }
+
+/**
+ * Ce que le serveur refuse, champ par champ. Ses détails s'écrivent `clé : problème` (validation, « obligatoire »), `champ inconnu :
+ * clé` ou `Champ non accessible : clé` : chaque détail va au seul champ qu'il nomme. Un message qui ne nomme aucun champ envoyé n'est
+ * pas rattaché à un champ au hasard : il revient dans `general`, que la fiche dit en haut.
+ */
+export function refusalsOf(
+  error: { message: string; details: readonly string[] },
+  keys: readonly string[],
+): { byField: Record<string, string>; general: string | null } {
+  const byField: Record<string, string> = {};
+  const unmatched: string[] = [];
+  for (const detail of error.details) {
+    const key = keys.find((k) => detail.startsWith(`${k} :`) || detail.endsWith(`: ${k}`));
+    if (key === undefined) {
+      unmatched.push(detail);
+      continue;
+    }
+    const text = detail.startsWith(`${key} :`) ? detail.slice(key.length + 2).trim() : detail;
+    byField[key] = byField[key] ? `${byField[key]} ${text}` : text;
+  }
+  // Un seul champ envoyé : le refus est le sien, même quand le serveur ne l'a pas nommé.
+  if (Object.keys(byField).length === 0 && keys.length === 1 && keys[0] !== undefined) {
+    byField[keys[0]] = [error.message, ...unmatched].join(' ').trim();
+    return { byField, general: null };
+  }
+  const general = [...(Object.keys(byField).length === 0 ? [error.message] : []), ...unmatched]
+    .join(' ')
+    .trim();
+  return { byField, general: general === '' ? null : general };
+}
+
+/** Un validateur `required_fields` de la transition, connu du client : les champs absents qu'il exige (le serveur teste `undefined`), avant tout envoi. */
+export function missingForTransition(
+  definition: TrackerDefinition,
+  transition: { name: string },
+  values: Record<string, unknown>,
+): Field[] {
+  const raw = definition.transitions.find((t) => t.name === transition.name) as
+    | { validators?: Array<{ type?: string; fields?: string[] }> }
+    | undefined;
+  const wanted = (raw?.validators ?? [])
+    .filter((v) => v.type === 'required_fields')
+    .flatMap((v) => v.fields ?? []);
+  return wanted
+    .map((key) => definition.fields.find((f) => f.key === key))
+    .filter(
+      (f): f is Field =>
+        f !== undefined && values[f.key] === undefined && isFieldVisible(f, values),
+    );
+}
