@@ -8,8 +8,11 @@ import { fr } from '../i18n/fr';
 import { SessionProvider } from '../session/session';
 import { ShortcutsProvider } from '../shell/keys/registry';
 import { reloadSettings } from '../shell/keys/settings';
+import { notify } from '../shell/toasts';
 import { TicketView } from './TicketView';
 import { resetTrackerTypes } from './use-ticket-meta';
+
+vi.mock('../shell/toasts', () => ({ notify: vi.fn(), toastQueue: {} }));
 
 const t = fr.ticket;
 
@@ -174,6 +177,9 @@ interface World {
   /** Ce que lit `GET` du ticket (la version du serveur, qui peut avoir pris de l'avance). */
   server?: () => Artifact;
   history?: unknown;
+  link?: (body: { to: string; type: string }) => Response | Promise<Response>;
+  /** Pour essayer un validateur `required_fields`. */
+  tracker?: TrackerDefinition;
 }
 
 function stubApi(world: World = {}) {
@@ -198,6 +204,7 @@ function stubApi(world: World = {}) {
             groups: [],
           },
         });
+      if (/\/trackers\/SRS$/.test(url)) return json(200, world.tracker ?? TRACKER);
       if (/\/artifacts\/[^/]+$/.test(url) && method === 'GET')
         return json(200, world.server?.() ?? current);
       if (/\/artifacts\/[^/]+$/.test(url) && method === 'PATCH') {
@@ -230,17 +237,65 @@ function stubApi(world: World = {}) {
           ],
         );
       if (url === '/v1/tracker-types') return json(200, [{ key: 'requirement', name: 'Exigence' }]);
+      if (url === '/v1/projects/SAT1/link-types')
+        return json(200, [
+          { key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par' },
+          { key: 'relates', outwardLabel: 'est lié à', inwardLabel: 'est lié à' },
+        ]);
+      if (url.startsWith('/v1/search?'))
+        return json(200, {
+          total: 2,
+          hits: [
+            {
+              key: 'SAT1-REQ-0007',
+              project: 'SAT1',
+              tracker: 'SRS',
+              title: 'Reprise à froid',
+              status: 'review',
+              statusName: 'En revue',
+              category: 'doing',
+              values: {},
+              version: 1,
+              updatedAt: '',
+            },
+            {
+              key: 'SAT1-REQ-0042',
+              project: 'SAT1',
+              tracker: 'SRS',
+              title: 'Lui-même',
+              status: 'review',
+              statusName: 'En revue',
+              category: 'doing',
+              values: {},
+              version: 1,
+              updatedAt: '',
+            },
+          ],
+        });
+      if (url.endsWith('/links') && method === 'POST')
+        return world.link ? world.link(body) : json(200, { id: 'l1' });
       return json(404, { error: 'inconnu' });
     }),
   );
   return calls;
 }
 
-function mount(mode: 'page' | 'drawer' = 'page', artifact: Artifact = ARTIFACT) {
+function mount(
+  mode: 'page' | 'drawer' = 'page',
+  artifact: Artifact = ARTIFACT,
+  tracker: TrackerDefinition = TRACKER,
+  onOpen?: (href: string) => void,
+) {
   return render(
     <SessionProvider>
       <ShortcutsProvider goTargets={[]} onGo={() => undefined}>
-        <TicketView project="SAT1" artifact={artifact} tracker={TRACKER} mode={mode} />
+        <TicketView
+          project="SAT1"
+          artifact={artifact}
+          tracker={tracker}
+          mode={mode}
+          {...(onOpen ? { onOpen } : {})}
+        />
       </ShortcutsProvider>
     </SessionProvider>,
   );
@@ -251,6 +306,7 @@ const saveRegion = () => document.querySelector('.ath-ticket__save') as HTMLElem
 const patches = (calls: ReturnType<typeof stubApi>) => calls.filter((c) => c.method === 'PATCH');
 
 beforeEach(() => {
+  vi.mocked(notify).mockClear();
   localStorage.clear();
   reloadSettings();
   resetTrackerTypes();
@@ -304,7 +360,8 @@ describe('en-tête de la fiche', () => {
     expect(names[1]).toBe('Renvoyer en brouillon');
     expect(screen.getByRole('button', { name: new RegExp(t.actions.link) })).toBeTruthy();
     expect(screen.getByRole('button', { name: t.actions.timerStart })).toBeTruthy();
-    expect(screen.getByRole('button', { name: t.actions.impact })).toBeTruthy();
+    // l'analyse d'impact n'a pas d'API (B-13) : elle n'est pas offerte
+    expect(screen.queryByRole('button', { name: /impact/i })).toBeNull();
   });
 
   it('un rôle en lecture seule (directeur) ne voit ni transition, ni action, ni bouton de modification', async () => {
@@ -654,6 +711,162 @@ describe('accessibilité', () => {
     const { container } = mount();
     await screen.findByRole('heading', { level: 1 });
     await screen.findByText('Exigence · version 4', { exact: false });
+    const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  });
+});
+
+describe('refus champ par champ et validateur connu', () => {
+  it('un refus ne s’écrit que sur le champ en cause', async () => {
+    stubApi({
+      patch: () =>
+        json(422, { message: 'Validation', details: ['points : valeur inférieure à 10'] }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp('^3,5, ') }));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '2{Enter}');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('valeur inférieure à 10');
+    // le message est sur la ligne « Points », et nulle part ailleurs
+    expect(alert.closest('dd')?.previousElementSibling?.textContent).toBe('Points');
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
+
+  const withRequired: TrackerDefinition = {
+    ...TRACKER,
+    transitions: [
+      {
+        id: 't1',
+        name: 'Valider',
+        fromStatusId: 's-review',
+        toStatusId: 's-done',
+        validators: [{ type: 'required_fields', fields: ['due'] }],
+      } as never,
+    ],
+  };
+
+  it('une transition qui exige un champ vide dit ce qui manque, sans rien envoyer', async () => {
+    const calls = stubApi({ tracker: withRequired });
+    const { due: _due, ...values } = ARTIFACT.values;
+    mount('page', { ...ARTIFACT, values }, withRequired);
+    await userEvent.setup().click(await screen.findByRole('button', { name: /^Valider/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(t.transitions.missing('Valider', 'Échéance'));
+    expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/transitions'))).toBe(false);
+  });
+
+  it('le champ renseigné, la transition part', async () => {
+    const calls = stubApi({ tracker: withRequired });
+    mount('page', ARTIFACT, withRequired);
+    await userEvent.setup().click(await screen.findByRole('button', { name: /^Valider/ }));
+    await waitFor(() => expect(calls.some((c) => c.url.endsWith('/transitions'))).toBe(true));
+  });
+});
+
+describe('fermeture avec une saisie en attente', () => {
+  it('un conflit constaté après la fermeture est dit par un toast qui mène au ticket', async () => {
+    let release: (r: Response) => void = () => undefined;
+    stubApi({ patch: () => new Promise<Response>((resolve) => (release = resolve)) });
+    const open = vi.fn();
+    const view = mount('drawer', ARTIFACT, TRACKER, open);
+    await userEvent.setup().click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(saveRegion().textContent).toBe(t.save.saving));
+    // le tiroir se ferme (ou J/K change de ticket) pendant l'envoi
+    view.unmount();
+    expect(notify).not.toHaveBeenCalled();
+    await act(async () =>
+      release(json(409, { message: 'Version attendue 4, version courante 5.' })),
+    );
+    await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    const [toast] = vi.mocked(notify).mock.calls[0]!;
+    expect(toast.message).toBe(t.save.lost('SAT1-REQ-0042'));
+    expect(toast.actionLabel).toBe(t.save.openTicket);
+    toast.onAction?.();
+    expect(open).toHaveBeenCalledWith('/p/SAT1/a/SAT1-REQ-0042');
+  });
+
+  it('une panne déjà affichée au moment de partir est dite ; un envoi réussi après la fermeture ne dit rien', async () => {
+    stubApi({ patch: () => json(503, { message: 'indisponible' }) });
+    const first = mount();
+    await userEvent.setup().click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    first.unmount();
+    expect(notify).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+    vi.mocked(notify).mockClear();
+    let release: (r: Response) => void = () => undefined;
+    stubApi({ patch: () => new Promise<Response>((resolve) => (release = resolve)) });
+    const second = mount();
+    await userEvent.setup().click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(saveRegion().textContent).toBe(t.save.saving));
+    second.unmount();
+    await act(async () => release(json(200, { ...ARTIFACT, version: 5 })));
+    expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('Lier', () => {
+  it('choisit le type et le ticket cible trouvé, envoie le lien, annonce', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp(t.actions.link) }));
+    const dialog = await screen.findByRole('dialog', { name: t.link.title('SAT1-REQ-0042') });
+    await user.click(within(dialog).getByRole('button', { name: /bloque/ }));
+    await user.click(await screen.findByRole('option', { name: 'est lié à' }));
+    await user.type(within(dialog).getByRole('textbox', { name: t.link.target }), 'reprise');
+    const found = await within(dialog).findByRole('button', { name: /SAT1-REQ-0007/ });
+    // le ticket lui-même n'est pas proposé
+    expect(within(dialog).queryByRole('button', { name: /Lui-même/ })).toBeNull();
+    await user.click(found);
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      t.link.preview('SAT1-REQ-0042', 'est lié à', 'SAT1-REQ-0007'),
+    );
+    await user.click(within(dialog).getByRole('button', { name: t.link.confirm }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const post = calls.find((c) => c.method === 'POST' && c.url.endsWith('/links'));
+    expect(post?.url).toBe('/v1/projects/SAT1/artifacts/SAT1-REQ-0042/links');
+    expect(post?.body).toEqual({ to: 'SAT1-REQ-0007', type: 'relates' });
+    expect(notify).toHaveBeenCalledWith({
+      message: t.link.added('SAT1-REQ-0042', 'est lié à', 'SAT1-REQ-0007'),
+    });
+  });
+
+  it('une clé entière saisie suffit ; le refus du serveur est dit dans la fenêtre, qui reste ouverte', async () => {
+    stubApi({
+      link: () => json(409, { message: 'Ce lien créerait un cycle dans la hiérarchie.' }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp(t.actions.link) }));
+    const dialog = await screen.findByRole('dialog', { name: t.link.title('SAT1-REQ-0042') });
+    await user.type(within(dialog).getByRole('textbox', { name: t.link.target }), 'sat1-req-0009');
+    await user.click(within(dialog).getByRole('button', { name: t.link.confirm }));
+    expect((await within(dialog).findByRole('alert')).textContent).toContain('cycle');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('sans droit d’écriture (directeur), « Lier » n’est pas offert', async () => {
+    stubApi({ roles: ['athena-director'] });
+    mount();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('button', { name: new RegExp(t.actions.link) })).toBeNull();
+  });
+});
+
+describe('tiroir : titres et accessibilité', () => {
+  it('le titre du ticket est au-dessus de ses sections (h2 puis h3), sans violation axe', async () => {
+    stubApi();
+    const { container } = mount('drawer');
+    await screen.findByRole('heading', { level: 2, name: /Délai de reprise/ });
+    const levels = [...container.querySelectorAll('h1, h2, h3, h4')].map(
+      (h) => `${h.tagName}:${h.textContent}`,
+    );
+    expect(levels.filter((l) => l.startsWith('H3'))).toEqual(['H3:Description', 'H3:Suivi']);
+    expect(levels.some((l) => l.startsWith('H1'))).toBe(false);
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
   });

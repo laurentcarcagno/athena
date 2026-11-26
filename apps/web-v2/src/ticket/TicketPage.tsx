@@ -89,6 +89,7 @@ export function TicketPage() {
           artifact={state.artifact}
           tracker={state.tracker}
           mode="page"
+          onOpen={(href) => navigate(href)}
         />
       </>
     );

@@ -7,12 +7,14 @@ import { useShortcut, useShortcutAria, useShortcutLabel } from '../shell/keys/re
 import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
 import { FieldRow, InPlaceText } from './FieldRow';
+import { LinkDialog } from './LinkDialog';
 import { formatTime, relativeTime } from './format';
 import {
   EDITABLE_TYPES,
   canWriteField,
   canWriteTicket,
   layoutOf,
+  missingForTransition,
   titleOf,
   toneOf,
   visibleTransitions,
@@ -24,24 +26,26 @@ import './ticket.css';
 
 /**
  * La fiche d'un ticket (motif M-Fiche, planche Ticket), la même dans le tiroir et en page complète : l'en-tête (clé à copier, type,
- * version, auteur, protection, titre, statut, transitions, Lier, chronomètre, analyse d'impact), puis les champs selon la disposition
+ * version, auteur, protection, titre, statut, transitions, Lier, chronomètre), puis les champs selon la disposition
  * du tracker : le contenu (texte riche) en corps, les autres champs en sections. En page, le corps et la colonne des champs se
  * placent côte à côte ; dans le tiroir, ils s'empilent.
  *
  * Tout se modifie sur place (`use-ticket-editor.ts`) : la modification s'affiche tout de suite, part toute seule, et l'état est annoncé
  * dans la région `status` de l'en-tête. Les onglets (Liens, Tests, Code, Temps, Discussion, Historique, Approbation) viennent avec
- * les lots suivants ; « Lier » et « Analyse d'impact » le disent par un toast en attendant leur écran.
+ * les lots suivants. « Lier » ouvre la fenêtre d'ajout d'un lien (`LinkDialog`) ; l'analyse d'impact n'a pas d'API (B-13, L25) et n'est pas offerte.
  */
 export interface TicketViewProps {
   project: string;
   artifact: Artifact;
   tracker: TrackerDefinition | null;
   mode: 'page' | 'drawer';
+  /** Ouvre une adresse de l'application (toast : « Ouvrir le ticket » quand une saisie n'a pas pu être enregistrée après la fermeture). */
+  onOpen?: (href: string) => void;
 }
 
 const PROTECTIONS = ['ITAR', 'EAR', 'dual_use'] as const;
 
-export function TicketView({ project, artifact, tracker, mode }: TicketViewProps) {
+export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketViewProps) {
   const t = useT().ticket;
   const locale = useLocale();
   const { state } = useSession();
@@ -50,7 +54,7 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
   const username = user?.username ?? '';
   const writes = canWriteTicket(roles);
 
-  const editor = useTicketEditor(project, artifact);
+  const editor = useTicketEditor(project, artifact, onOpen);
   const shown = editor.artifact;
   const key = shown.key;
   const layout = layoutOf(tracker, shown.values, roles, t.fields.section);
@@ -87,8 +91,16 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
   const [announce, setAnnounce] = useState('');
   const runTransition = async (transition: TicketTransition) => {
     if (busy !== null) return;
-    setBusy(transition.name);
     setTransitionError(null);
+    // Un validateur `required_fields` que le client connaît : on dit ce qui manque avant d'envoyer, le serveur refuserait de toute façon.
+    const missing = tracker ? missingForTransition(tracker, transition, shown.values) : [];
+    if (missing.length > 0) {
+      setTransitionError(
+        t.transitions.missing(transition.name, missing.map((field) => field.label).join(', ')),
+      );
+      return;
+    }
+    setBusy(transition.name);
     const result = await editor.transition(transition.name);
     setBusy(null);
     if (result.ok) {
@@ -123,8 +135,9 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
     () => transitionsBox.current?.querySelector<HTMLElement>('button')?.focus(),
     transitions.length > 0,
   );
-  const linkSoon = () => notify({ message: t.actions.linkSoon });
-  useShortcut('link', linkSoon, writes);
+  const [linking, setLinking] = useState(false);
+  const openLink = () => setLinking(true);
+  useShortcut('link', openLink, writes);
   const linkKey = useShortcutLabel('link');
   const linkAria = useShortcutAria('link');
   const transitionKey = useShortcutLabel('transition');
@@ -166,10 +179,14 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
       onCommit={(value) => editor.edit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
       layout={layoutKind}
+      titleLevel={sectionLevel}
     />
   );
 
   const Heading = mode === 'page' ? 'h1' : 'h2';
+  // Les intertitres se rangent sous le titre du ticket.
+  const sectionLevel = mode === 'page' ? 'h2' : 'h3';
+  const SectionTitle = sectionLevel;
   const titleDisplay = (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => {
     const text = title || t.title.empty;
     const className = title ? 'ath-ticket__title' : 'ath-ticket__title ath-ticket__title--empty';
@@ -258,7 +275,7 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
               <Button
                 variant="secondary"
                 size="sm"
-                onPress={linkSoon}
+                onPress={openLink}
                 {...(linkAria ? { keyShortcuts: linkAria } : {})}
               >
                 {t.actions.link}
@@ -267,16 +284,17 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
               <Button variant="secondary" size="sm" isDisabled={timing} onPress={startTimer}>
                 {timing ? t.actions.timerRunning : t.actions.timerStart}
               </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onPress={() => notify({ message: t.actions.impactSoon })}
-              >
-                {t.actions.impact}
-              </Button>
             </>
           ) : null}
         </div>
+        {writes ? (
+          <LinkDialog isOpen={linking} onOpenChange={setLinking} project={project} ticket={key} />
+        ) : null}
+        {editor.refusal ? (
+          <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+            {t.save.refused(editor.refusal)}
+          </p>
+        ) : null}
         {transitionError ? (
           <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
             {transitionError}
@@ -324,7 +342,7 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
             {layout.sections.map((section, index) => (
               <section key={`${section.title}:${index}`} className="ath-ticket__section">
                 {layout.sections.length > 1 || section.title !== t.fields.section ? (
-                  <h2 className="ath-ticket__section-title">{section.title}</h2>
+                  <SectionTitle className="ath-ticket__section-title">{section.title}</SectionTitle>
                 ) : null}
                 <dl className="ath-ticket__fields">{section.fields.map((f) => row(f, 'row'))}</dl>
               </section>

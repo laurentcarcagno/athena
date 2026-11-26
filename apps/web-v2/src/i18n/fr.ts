@@ -41,19 +41,37 @@ export const fr = {
       failed: (name: string, message: string) =>
         `La transition « ${name} » n’a pas été faite. ${message}`,
       pendingFirst: 'Enregistrez d’abord vos modifications : la transition attend leur envoi.',
+      missing: (name: string, fields: string) =>
+        `La transition « ${name} » demande d’abord de renseigner : ${fields}.`,
     },
     actions: {
       link: 'Lier',
-      linkSoon: 'La création de liens arrive avec l’onglet Liens du ticket.',
       timerStart: 'Démarrer le chronomètre',
       timerRunning: 'Chronomètre en cours',
       timerStarted: (key: string) => `Chronomètre démarré sur ${key}.`,
       timerBusy: (key: string) =>
         `Un chronomètre tourne déjà sur ${key}. Terminez-le avant d’en démarrer un autre.`,
-      impact: 'Analyse d’impact',
-      impactSoon: 'L’analyse d’impact arrive avec les onglets Liens et Tests du ticket.',
       previous: 'Ticket précédent',
       next: 'Ticket suivant',
+    },
+    link: {
+      title: (key: string) => `Ajouter un lien depuis ${key}`,
+      description: 'Choisissez le type de lien et le ticket du même projet à relier.',
+      type: 'Type de lien',
+      target: 'Ticket à lier',
+      hint: 'Une clé entière, ou un mot de la clé ou du titre.',
+      results: 'Tickets trouvés',
+      none: 'Aucun ticket du projet ne correspond.',
+      searchFailed: 'La recherche a échoué. Saisissez la clé entière du ticket.',
+      preview: (key: string, label: string, target: string) => `${key} ${label} ${target}`,
+      confirm: 'Ajouter le lien',
+      adding: 'Ajout en cours…',
+      cancel: 'Annuler',
+      close: 'Fermer',
+      added: (key: string, label: string, target: string) =>
+        `Lien ajouté : ${key} ${label} ${target}.`,
+      failed: (message: string) => `Le lien n’a pas été ajouté. ${message}`,
+      typesFailed: 'Les types de lien n’ont pas pu être lus. Fermez la fenêtre et réessayez.',
     },
     fields: {
       section: 'Champs',
@@ -82,6 +100,10 @@ export const fr = {
       saved: (time: string) => `Enregistré à ${time}.`,
       failed: (message: string) => `L’enregistrement a échoué. ${message}`,
       failedUnknown: 'L’enregistrement a échoué. Vérifiez votre connexion.',
+      refused: (message: string) => `Le serveur a refusé la modification. ${message}`,
+      lost: (key: string) =>
+        `Des modifications de ${key} n’ont pas été enregistrées (conflit, refus ou panne). Ouvrez le ticket et refaites-les.`,
+      openTicket: 'Ouvrir le ticket',
       retry: 'Réessayer',
     },
     conflict: {

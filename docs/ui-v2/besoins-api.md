@@ -101,3 +101,10 @@ Gabarit :
 - Contournement dans la v2 : l'en-tête lit l'historique (une lecture de plus par ticket et par version) et n'écrit pas la ligne si la lecture échoue.
 - Lot qui le découvre : L23.
 - Statut : à traiter
+
+## B-13 : analyse d'impact d'un ticket (lot L23, à traiter en L25)
+- Écran concerné : Fiche ticket (en-tête, bouton « Analyse d'impact » de la planche Ticket) ; onglets Liens et Tests.
+- Besoin : aucune opération ne rend ce qu'un changement de ce ticket touche (descendants des liens, tickets liés par un type qui propage la suspicion, tests, éléments d'une baseline). `Core_listLinks` ne donne que les voisins directs, `Matrix_get` une matrice de projet, `Core_fieldImpact` concerne les champs d'un tracker.
+- Contournement dans la v2 : le bouton n'est pas offert (décision de l'utilisateur, revue de L23). L'onglet Liens (L25) montrera les liens directs et le mini-graphe ; une analyse transitive demande une opération (parcours des liens jusqu'à une profondeur donnée, avec les droits de lecture).
+- Lot qui le découvre : L23.
+- Statut : à traiter

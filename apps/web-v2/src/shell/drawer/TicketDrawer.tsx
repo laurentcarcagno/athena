@@ -111,6 +111,7 @@ export function TicketDrawerView({
           artifact={state.artifact}
           tracker={state.tracker}
           mode="drawer"
+          onOpen={onOpenPage}
         />
       );
       break;
