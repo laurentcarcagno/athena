@@ -24,7 +24,7 @@ export class NotifyController {
     @Inject(EventStreamService) private readonly events: EventStreamService,
   ) {}
 
-  /** Flux temps réel (SSE) des notifications de la personne : `notification`, `unread`, `heartbeat`. */
+  /** Flux temps réel (SSE) de la personne : `notification`, `unread`, `ticket`, `lock` (verrous d'édition des tickets, D-39), `heartbeat`. */
   @Roles(...ME)
   @Sse('me/events')
   stream(@Req() request: AuthedRequest): Observable<MessageEvent> {
