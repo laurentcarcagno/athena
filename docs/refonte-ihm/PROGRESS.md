@@ -14,7 +14,12 @@ Gabarit d'entrée :
 
 ---
 
-## L24b : état intermédiaire (verrou d'édition d'un ticket, back-end ; détail : D-39, B-15)
+## L24b : verrou d'édition d'un ticket, back-end (commits 1ef12ce, d569922, 33228ea, 081ae17, 5cbe104 et le commit `test(e2e)` qui suit ; détail : D-39, B-15)
+- Fini : e2e live à trois sessions réelles (`user.dev`, `pm.dev`, `admin.dev`) dans `e2e/tests-v2/verrou.spec.ts` : prise, 423 nommant le titulaire (champs, transition, lien, restauration), lecture et commentaire ouverts, rendu, reprise forcée (403 pour un simple membre et pour un chef d'un autre projet, 200 pour le chef du projet puis l'administrateur), expiration (échéance antidatée en base), événements `lock` reçus dans l'ordre par une session qui écoute ; `ticket.spec.ts` live rejoué avec : 7 passés. Aucun test de l'ancienne suite remplacé.
+- Écarts : la v1 reçoit le 423 et l'affiche par son message d'erreur général (aucune autre modification) ; le verrou est par personne, pas par onglet ; événements du flux : curseur en horodatage, un événement dont la transaction se termine après un plus récent peut être manqué (la fiche relit l'état par `GET …/lock`) ; `inventaire.md` passe à 362 opérations (le « 358 sur 358 » de L71 devient 362) ; SDK TypeScript et Python régénérés (+31 lignes, rien d'autre). `PLAN.md` laissé non coché.
+- Arrêt : à la fin, conteneurs `redis`, `minio`, `openbao`, `keycloak`, `postgres` de `athena-dev-*` arrêtés (seulement ceux que j'avais démarrés) ; l'API et `vite preview` de Playwright se sont arrêtés avec lui.
+
+### État intermédiaire (écrit avant la fin du lot)
 - Fait (série API complète verte : 125 fichiers, 952 tests, 47 ignorés propres à GitLab ; `tsc` vert) :
   - migration `096_ticket_lock.sql` (`artifact_lock`, `artifact_lock_event`, RLS d'organisation + `acl_read`), `ticket-lock.ts` (durée 300 s, refus, `guardTicketWrite`, balayage), `ticket-lock.service.ts` (prendre, renouveler, rendre, lire, reprendre), `ticket-lock.controller.ts` (`GET`, `PUT`, `DELETE …/lock`, `POST …/lock/takeover`) ; erreur de domaine `locked` = HTTP 423 avec le titulaire dans le corps ;
   - flux `GET /v1/me/events` : événement `lock` (`taken`, `released`, `expired`, `taken_over`), balayage des verrous échus par le flux lui-même (sans worker) ;
