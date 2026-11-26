@@ -216,9 +216,9 @@ export const TRACKER_VIEWS = [
 /**
  * Les écrans livrés : seuls ceux-là ont une entrée visible dans le rail et dans les favoris. Un lot qui livre un écran remplace
  * son squelette par l'écran et ajoute ici l'identifiant ; `ScreenSkeleton` n'est alors plus rendu pour lui. Vide à la fin de L17 :
- * la coque est livrée, aucun écran de contenu ne l'est encore.
+ * la coque est livrée, aucun écran de contenu ne l'est encore. L23 livre la fiche ticket (page et tiroir) : `ticket`.
  */
-export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>();
+export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>(['ticket']);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */
 export const isDeliveredScreen = (screen: ScreenId): boolean => DELIVERED_SCREENS.has(screen);

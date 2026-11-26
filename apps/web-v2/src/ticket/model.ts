@@ -1,0 +1,205 @@
+import {
+  isFieldVisible,
+  type Artifact,
+  type Field,
+  type TrackerDefinition,
+} from '@athena/web-core';
+import { STATUS_TONES, type StatusTone } from '@athena/ui-v2';
+
+/**
+ * Ce que la fiche d'un ticket décide à partir de la définition de son tracker et du rôle de la personne : quelles transitions
+ * proposer, quels champs montrer dans quelles sections, lesquels se modifient. Fonctions pures, sans rendu ni appel d'API : le
+ * serveur reste le juge (il refuse une transition ou un champ interdit), la fiche ne fait qu'éviter d'offrir ce qui sera refusé
+ * (règle 7 du plan).
+ */
+
+/** Le champ du titre : il s'écrit dans l'en-tête, pas dans les sections. */
+export const TITLE_KEY = 'title';
+
+/** Les rôles qui écrivent dans un ticket (`Core_updateArtifact`, `Core_transition`) ; `director` et `finance` lisent seulement. */
+export const WRITE_ROLES: readonly string[] = [
+  'athena-admin',
+  'athena-pm',
+  'athena-pmo',
+  'athena-manager',
+  'athena-qa',
+  'athena-team-member',
+];
+
+export const canWriteTicket = (roles: readonly string[]): boolean =>
+  roles.some((role) => WRITE_ROLES.includes(role));
+
+const isAdmin = (roles: readonly string[]): boolean => roles.includes('athena-admin');
+
+/** Teinte d'un statut : les douze noms de l'API, `gray` pour une teinte absente ou inconnue (palette du thème, jamais une couleur de l'API). */
+export const toneOf = (color: unknown): StatusTone =>
+  typeof color === 'string' && (STATUS_TONES as readonly string[]).includes(color)
+    ? (color as StatusTone)
+    : 'gray';
+
+export interface TicketTransition {
+  /** Nom envoyé à l'API (`POST …/transitions`, `name`). */
+  name: string;
+  /** Nom du statut d'arrivée. */
+  toName: string;
+  tone: StatusTone;
+}
+
+/**
+ * Les transitions que la personne peut déclencher depuis l'état courant : celles qui partent de ce statut (ou de tous), dont les
+ * conditions de rôle lui sont ouvertes. Une même transition n'est offerte qu'une fois. Un ticket dont le statut n'est pas dans la
+ * définition n'en offre aucune.
+ */
+export function visibleTransitions(
+  definition: TrackerDefinition | null,
+  artifact: Pick<Artifact, 'status'>,
+  roles: readonly string[],
+): TicketTransition[] {
+  if (!definition || !canWriteTicket(roles)) return [];
+  const current = definition.statuses.find((s) => s.key === artifact.status);
+  if (!current) return [];
+  const seen = new Set<string>();
+  const result: TicketTransition[] = [];
+  for (const transition of definition.transitions) {
+    if (transition.fromStatusId !== null && transition.fromStatusId !== current.id) continue;
+    if (transition.toStatusId === current.id) continue;
+    const allowed = (transition.conditions ?? []).every(
+      (condition) =>
+        condition.type !== 'role' || (condition.roles ?? []).some((role) => roles.includes(role)),
+    );
+    if (!allowed || seen.has(transition.name)) continue;
+    const target = definition.statuses.find((s) => s.id === transition.toStatusId);
+    if (!target) continue;
+    seen.add(transition.name);
+    result.push({ name: transition.name, toName: target.name, tone: toneOf(target.color) });
+  }
+  return result;
+}
+
+/** La personne lit ce champ : un champ à lecture restreinte n'est montré qu'aux rôles listés (et à l'administration). */
+export function canReadField(field: Pick<Field, 'readRoles'>, roles: readonly string[]): boolean {
+  if (!field.readRoles || field.readRoles.length === 0 || isAdmin(roles)) return true;
+  return field.readRoles.some((role) => roles.includes(role));
+}
+
+/** La personne modifie ce champ : un rôle d'écriture du ticket, et les rôles du champ s'il en limite l'écriture. */
+export function canWriteField(field: Pick<Field, 'writeRoles'>, roles: readonly string[]): boolean {
+  if (!canWriteTicket(roles)) return false;
+  if (!field.writeRoles || field.writeRoles.length === 0 || isAdmin(roles)) return true;
+  return field.writeRoles.some((role) => roles.includes(role));
+}
+
+/** Les types de champ que la fiche sait modifier en place ; les autres (liste multiple, personne, types de plugins) se lisent seulement. */
+export const EDITABLE_TYPES = ['text', 'richtext', 'number', 'date', 'select', 'checkbox'] as const;
+export type EditableType = (typeof EDITABLE_TYPES)[number];
+export const isEditableType = (type: string): type is EditableType =>
+  (EDITABLE_TYPES as readonly string[]).includes(type);
+
+export interface TicketSection {
+  title: string;
+  fields: Field[];
+}
+
+export interface TicketLayout {
+  /** Les champs de contenu (texte riche) : le corps de la fiche, sous l'en-tête. */
+  content: Field[];
+  /** Les autres champs, par section, dans l'ordre de la disposition du tracker. */
+  sections: TicketSection[];
+}
+
+const isTitle = (field: Field): boolean =>
+  field.key === TITLE_KEY || field.semanticRole === 'title';
+
+/**
+ * Les champs à montrer selon la disposition du tracker (`layout.sections`, dans cet ordre, une clé inconnue est ignorée) ; sans
+ * disposition, tous les champs de la définition dans une seule section. Le titre est écarté (il est dans l'en-tête), comme les champs
+ * que les valeurs du ticket rendent invisibles (`visibleWhen`) ou que le rôle ne lit pas. Les champs de texte riche vont au corps de
+ * la fiche, les autres aux sections ; une section vide disparaît.
+ */
+export function layoutOf(
+  definition: TrackerDefinition | null,
+  values: Record<string, unknown>,
+  roles: readonly string[],
+  untitled: string,
+): TicketLayout {
+  if (!definition) return { content: [], sections: [] };
+  const byKey = new Map(definition.fields.map((field) => [field.key, field]));
+  const shown = (field: Field | undefined): field is Field =>
+    field !== undefined &&
+    !isTitle(field) &&
+    isFieldVisible(field, values) &&
+    canReadField(field, roles);
+  const groups =
+    definition.layout && definition.layout.sections.length > 0
+      ? definition.layout.sections.map((section) => ({
+          title: section.title,
+          fields: section.fields.map((entry) => byKey.get(entry.key)).filter(shown),
+        }))
+      : [{ title: untitled, fields: definition.fields.filter(shown) }];
+  const content: Field[] = [];
+  const sections: TicketSection[] = [];
+  for (const group of groups) {
+    const rest: Field[] = [];
+    for (const field of group.fields) {
+      if (field.type === 'richtext') content.push(field);
+      else rest.push(field);
+    }
+    if (rest.length > 0) sections.push({ title: group.title, fields: rest });
+  }
+  return { content, sections };
+}
+
+/** Une valeur vide : absente, `null`, texte vide ou liste vide (`false` est une valeur). */
+export const isEmptyValue = (value: unknown): boolean =>
+  value === undefined ||
+  value === null ||
+  value === '' ||
+  (Array.isArray(value) && value.length === 0);
+
+export type Parsed = { ok: true; value: unknown } | { ok: false; reason: 'number' | 'required' };
+
+/**
+ * La valeur d'un champ à partir de la saisie : texte brut (`text`, `richtext`), nombre (virgule ou point décimal), date (déjà
+ * `AAAA-MM-JJ`), choix. Une saisie vide donne `null` (le champ est retiré), sauf si le champ est obligatoire.
+ */
+export function parseDraft(field: Pick<Field, 'type' | 'required'>, draft: string | null): Parsed {
+  const text = draft === null ? '' : field.type === 'richtext' ? draft : draft.trim();
+  if (text === '')
+    return field.required ? { ok: false, reason: 'required' } : { ok: true, value: null };
+  if (field.type === 'number') {
+    const value = Number(text.replace(',', '.'));
+    return Number.isFinite(value) ? { ok: true, value } : { ok: false, reason: 'number' };
+  }
+  return { ok: true, value: text };
+}
+
+/** La saisie de départ d'un champ : le texte de la valeur courante (nombre écrit tel quel). */
+export const draftOf = (value: unknown): string =>
+  value === undefined || value === null ? '' : String(value);
+
+/** Les valeurs de l'API égales : même valeur ou même liste (l'ordre d'une liste compte). */
+export function sameValue(a: unknown, b: unknown): boolean {
+  if (isEmptyValue(a) && isEmptyValue(b)) return true;
+  if (Array.isArray(a) && Array.isArray(b))
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  return a === b;
+}
+
+/** Les valeurs du ticket avec les modifications en attente par-dessus ; `null` retire le champ. */
+export function overlay(
+  values: Record<string, unknown>,
+  pending: Record<string, unknown>,
+): Record<string, unknown> {
+  const merged: Record<string, unknown> = { ...values };
+  for (const [key, value] of Object.entries(pending)) {
+    if (value === null) delete merged[key];
+    else merged[key] = value;
+  }
+  return merged;
+}
+
+/** Le titre du ticket, sans espaces autour ; chaîne vide s'il n'en a pas. */
+export function titleOf(values: Record<string, unknown>): string {
+  const title = values[TITLE_KEY];
+  return typeof title === 'string' ? title.trim() : '';
+}

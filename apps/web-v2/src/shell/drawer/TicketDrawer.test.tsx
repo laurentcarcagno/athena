@@ -122,14 +122,13 @@ describe('tiroir de détail d’un ticket', () => {
     mount();
     expect(screen.getByText(t.loading)).toBeTruthy();
     expect((await ready()).textContent).toBe('Titre de SAT1-REQ-0002');
-    expect(calls).toEqual([
+    expect(calls.slice(0, 2)).toEqual([
       '/v1/projects/SAT1/artifacts/SAT1-REQ-0002',
       '/v1/projects/SAT1/trackers/SRS',
     ]);
     expect(screen.getAllByText('SAT1-REQ-0002').length).toBeGreaterThan(0);
-    expect(screen.getByText(t.version(4))).toBeTruthy();
+    expect(screen.getByText(fr.ticket.meta.version('Exigences logicielles', 4))).toBeTruthy();
     expect(screen.getByText('En revue')).toBeTruthy();
-    expect(screen.getByText('Exigences logicielles')).toBeTruthy();
   });
 
   it('sans définition de tracker (refus, panne), le statut est écrit avec sa clé, sans erreur', async () => {
@@ -137,14 +136,14 @@ describe('tiroir de détail d’un ticket', () => {
     mount();
     await ready();
     expect(screen.getByText('review')).toBeTruthy();
-    expect(screen.getByText('SRS')).toBeTruthy();
+    expect(screen.getByText(fr.ticket.meta.version('SRS', 4))).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('un ticket sans titre le dit', async () => {
     stubApi({ artifacts: { 'SAT1-REQ-0002': artifact('SAT1-REQ-0002', { values: {} }) } });
     mount();
-    expect((await ready()).textContent).toBe(t.untitled);
+    expect((await ready()).textContent).toBe(fr.ticket.title.empty);
   });
 
   it('introuvable : le dit, nomme la clé et propose de fermer', async () => {

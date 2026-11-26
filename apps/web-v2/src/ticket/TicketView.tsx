@@ -1,0 +1,333 @@
+import { useRef, useState, type MutableRefObject } from 'react';
+import { Button, Kbd, KeyChip, StatusPill } from '@athena/ui-v2';
+import type { Artifact, Field, TrackerDefinition } from '@athena/web-core';
+import { useLocale, useT } from '../i18n';
+import { useSession } from '../session/session';
+import { useShortcut, useShortcutAria, useShortcutLabel } from '../shell/keys/registry';
+import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
+import { notify } from '../shell/toasts';
+import { FieldRow, InPlaceText } from './FieldRow';
+import { formatTime, relativeTime } from './format';
+import {
+  EDITABLE_TYPES,
+  canWriteField,
+  canWriteTicket,
+  layoutOf,
+  titleOf,
+  toneOf,
+  visibleTransitions,
+  type TicketTransition,
+} from './model';
+import { useTicketEditor } from './use-ticket-editor';
+import { useTicketMeta, useTrackerTypeName } from './use-ticket-meta';
+import './ticket.css';
+
+/**
+ * La fiche d'un ticket (motif M-Fiche, planche Ticket), la même dans le tiroir et en page complète : l'en-tête (clé à copier, type,
+ * version, auteur, protection, titre, statut, transitions, Lier, chronomètre, analyse d'impact), puis les champs selon la disposition
+ * du tracker : le contenu (texte riche) en corps, les autres champs en sections. En page, le corps et la colonne des champs se
+ * placent côte à côte ; dans le tiroir, ils s'empilent.
+ *
+ * Tout se modifie sur place (`use-ticket-editor.ts`) : la modification s'affiche tout de suite, part toute seule, et l'état est annoncé
+ * dans la région `status` de l'en-tête. Les onglets (Liens, Tests, Code, Temps, Discussion, Historique, Approbation) viennent avec
+ * les lots suivants ; « Lier » et « Analyse d'impact » le disent par un toast en attendant leur écran.
+ */
+export interface TicketViewProps {
+  project: string;
+  artifact: Artifact;
+  tracker: TrackerDefinition | null;
+  mode: 'page' | 'drawer';
+}
+
+const PROTECTIONS = ['ITAR', 'EAR', 'dual_use'] as const;
+
+export function TicketView({ project, artifact, tracker, mode }: TicketViewProps) {
+  const t = useT().ticket;
+  const locale = useLocale();
+  const { state } = useSession();
+  const user = state.status === 'ready' ? state.session.user : undefined;
+  const roles = user?.roles ?? [];
+  const username = user?.username ?? '';
+  const writes = canWriteTicket(roles);
+
+  const editor = useTicketEditor(project, artifact);
+  const shown = editor.artifact;
+  const key = shown.key;
+  const layout = layoutOf(tracker, shown.values, roles, t.fields.section);
+  const transitions = visibleTransitions(tracker, editor.server, roles);
+  const meta = useTicketMeta(project, key, editor.server.version);
+  const typeName = useTrackerTypeName(tracker?.typeKey) ?? tracker?.name ?? shown.trackerKey;
+  const status = tracker?.statuses.find((s) => s.key === shown.status);
+
+  // Titre : champ du tracker s'il existe, sinon un champ texte obligatoire.
+  const titleField: Field = tracker?.fields.find((f) => f.key === 'title') ?? {
+    id: 'title',
+    key: 'title',
+    label: t.title.label,
+    type: 'text',
+    config: {},
+    required: true,
+    semanticRole: 'title',
+  };
+  const title = titleOf(shown.values);
+  const titleWritable = canWriteField(titleField, roles);
+
+  // — copie de la clé
+  const copy = () => {
+    const done = () => notify({ message: t.copied(key) });
+    const failed = () => notify({ message: t.copyFailed });
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+    if (!clipboard) failed();
+    else clipboard.writeText(key).then(done, failed);
+  };
+
+  // — transitions : une à la fois, attend l'envoi des modifications en cours
+  const [busy, setBusy] = useState<string | null>(null);
+  const [transitionError, setTransitionError] = useState<string | null>(null);
+  const [announce, setAnnounce] = useState('');
+  const runTransition = async (transition: TicketTransition) => {
+    if (busy !== null) return;
+    setBusy(transition.name);
+    setTransitionError(null);
+    const result = await editor.transition(transition.name);
+    setBusy(null);
+    if (result.ok) {
+      const text = t.transitions.done(transition.name, transition.toName);
+      setAnnounce(text);
+      notify({ message: text });
+    } else {
+      setTransitionError(
+        t.transitions.failed(transition.name, result.message || t.transitions.pendingFirst),
+      );
+    }
+  };
+
+  // — chronomètre (le même que celui de la barre haute)
+  const timer = useStoredTimer(username);
+  const timing = timer !== null && timer.project === project && timer.ticket === key;
+  const startTimer = () => {
+    const result = startTracking(username, { project, ticket: key });
+    notify({
+      message: result.started
+        ? t.actions.timerStarted(key)
+        : t.actions.timerBusy(result.current.ticket),
+    });
+  };
+
+  // — raccourcis de la fiche : E modifie le titre, T va aux transitions, L annonce que les liens arrivent
+  const titleButton = useRef<HTMLButtonElement | null>(null);
+  const transitionsBox = useRef<HTMLDivElement>(null);
+  useShortcut('edit', () => titleButton.current?.click(), titleWritable);
+  useShortcut(
+    'transition',
+    () => transitionsBox.current?.querySelector<HTMLElement>('button')?.focus(),
+    transitions.length > 0,
+  );
+  const linkSoon = () => notify({ message: t.actions.linkSoon });
+  useShortcut('link', linkSoon, writes);
+  const linkKey = useShortcutLabel('link');
+  const linkAria = useShortcutAria('link');
+  const transitionKey = useShortcutLabel('transition');
+
+  const metaText = [
+    t.meta.version(typeName, shown.version),
+    meta.modifiedAt && meta.modifiedBy
+      ? t.meta.modified(
+          relativeTime(meta.modifiedAt, locale, Date.now(), t.meta.justNow),
+          meta.modifiedBy,
+        )
+      : null,
+    meta.createdBy ? t.meta.created(meta.createdBy) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const protection = (PROTECTIONS as readonly string[]).includes(shown.exportControl ?? '')
+    ? (shown.exportControl as (typeof PROTECTIONS)[number])
+    : 'none';
+
+  const saveText =
+    editor.status === 'saving'
+      ? t.save.saving
+      : editor.status === 'saved' && editor.savedAt !== null
+        ? t.save.saved(formatTime(editor.savedAt, locale))
+        : '';
+
+  const editable = (field: Field) =>
+    (EDITABLE_TYPES as readonly string[]).includes(field.type) && canWriteField(field, roles);
+  const row = (field: Field, layoutKind: 'row' | 'block') => (
+    <FieldRow
+      key={field.key}
+      field={field}
+      value={shown.values[field.key]}
+      editable={editable(field)}
+      pending={editor.pending.has(field.key)}
+      error={editor.errors[field.key]}
+      userNames={shown.userNames}
+      onCommit={(value) => editor.edit(field.key, value)}
+      onDismissError={() => editor.clearError(field.key)}
+      layout={layoutKind}
+    />
+  );
+
+  const Heading = mode === 'page' ? 'h1' : 'h2';
+  const titleDisplay = (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => {
+    const text = title || t.title.empty;
+    const className = title ? 'ath-ticket__title' : 'ath-ticket__title ath-ticket__title--empty';
+    if (!titleWritable) return <Heading className={className}>{text}</Heading>;
+    // Le bouton est dans le titre (et non l'inverse) : un bouton ne garde pas le rôle « titre » de ses enfants.
+    return (
+      <Heading className={className}>
+        <button
+          ref={(node) => {
+            opener.current = node;
+            titleButton.current = node;
+          }}
+          type="button"
+          className="ath-ticket__title-button"
+          aria-label={t.title.edit(text)}
+          onClick={open}
+        >
+          {text}
+        </button>
+      </Heading>
+    );
+  };
+
+  return (
+    <article className={`ath-ticket ath-ticket--${mode}`} aria-label={t.region(key)}>
+      <header className="ath-ticket__head">
+        <div className="ath-ticket__identity">
+          <button
+            type="button"
+            className="ath-ticket__key"
+            aria-label={t.copyKey(key)}
+            onClick={copy}
+          >
+            <KeyChip variant="boxed">{key}</KeyChip>
+          </button>
+          <span className="ath-ticket__meta">{metaText}</span>
+          <span className="ath-ticket__protection" data-level={protection}>
+            <span className="ath-visually-hidden">{t.protection.label} : </span>
+            {t.protection[protection]}
+          </span>
+        </div>
+        {titleWritable ? (
+          <InPlaceText
+            field={titleField}
+            value={shown.values[titleField.key]}
+            multiline={false}
+            onCommit={(value) => editor.edit(titleField.key, value)}
+            onDismissError={() => editor.clearError(titleField.key)}
+            trigger={titleDisplay}
+          />
+        ) : (
+          titleDisplay(() => undefined, { current: null })
+        )}
+        {editor.errors[titleField.key] ? (
+          <p role="alert" className="ath-ticket__field-error">
+            {t.fields.refused(titleField.label, editor.errors[titleField.key] ?? '')}
+          </p>
+        ) : null}
+        <div className="ath-ticket__actions">
+          <StatusPill tone={toneOf(status?.color)} label={status?.name ?? shown.status} />
+          {transitions.length > 0 ? (
+            <div
+              ref={transitionsBox}
+              role="group"
+              aria-label={t.transitions.label}
+              className="ath-ticket__group"
+            >
+              {transitions.map((transition, index) => (
+                <Button
+                  key={transition.name}
+                  variant="secondary"
+                  size="sm"
+                  isPending={busy === transition.name}
+                  isDisabled={busy !== null && busy !== transition.name}
+                  onPress={() => void runTransition(transition)}
+                >
+                  {transition.name}
+                  {index === 0 && transitionKey ? <Kbd>{transitionKey}</Kbd> : null}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+          {writes ? (
+            <>
+              <span className="ath-ticket__divider" aria-hidden="true" />
+              <Button
+                variant="secondary"
+                size="sm"
+                onPress={linkSoon}
+                {...(linkAria ? { keyShortcuts: linkAria } : {})}
+              >
+                {t.actions.link}
+                {linkKey ? <Kbd>{linkKey}</Kbd> : null}
+              </Button>
+              <Button variant="secondary" size="sm" isDisabled={timing} onPress={startTimer}>
+                {timing ? t.actions.timerRunning : t.actions.timerStart}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onPress={() => notify({ message: t.actions.impactSoon })}
+              >
+                {t.actions.impact}
+              </Button>
+            </>
+          ) : null}
+        </div>
+        {transitionError ? (
+          <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+            {transitionError}
+          </p>
+        ) : null}
+        <p role="status" className="ath-ticket__save">
+          {announce && saveText === '' ? announce : saveText}
+        </p>
+        {editor.conflict ? (
+          <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
+            <strong>{t.conflict.title}</strong>
+            <p>
+              {editor.failure !== null
+                ? t.conflict.unreadable
+                : editor.conflict.latest
+                  ? t.conflict.message(editor.conflict.latest.version)
+                  : t.conflict.messageUnknown}
+            </p>
+            <div className="ath-ticket__group">
+              <Button variant="primary" size="sm" onPress={() => void editor.keepMine()}>
+                {t.conflict.mine}
+              </Button>
+              <Button variant="secondary" size="sm" onPress={() => void editor.keepTheirs()}>
+                {t.conflict.theirs}
+              </Button>
+            </div>
+          </div>
+        ) : editor.failure !== null ? (
+          <div role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+            <p>{editor.failure ? t.save.failed(editor.failure) : t.save.failedUnknown}</p>
+            <Button variant="secondary" size="sm" onPress={editor.retry}>
+              {t.save.retry}
+            </Button>
+          </div>
+        ) : null}
+      </header>
+      <div className="ath-ticket__body">
+        <div className="ath-ticket__main">{layout.content.map((field) => row(field, 'block'))}</div>
+        {layout.sections.length > 0 ? (
+          <aside className="ath-ticket__aside" aria-label={t.infoLabel}>
+            {layout.sections.map((section, index) => (
+              <section key={`${section.title}:${index}`} className="ath-ticket__section">
+                {layout.sections.length > 1 || section.title !== t.fields.section ? (
+                  <h2 className="ath-ticket__section-title">{section.title}</h2>
+                ) : null}
+                <dl className="ath-ticket__fields">{section.fields.map((f) => row(f, 'row'))}</dl>
+              </section>
+            ))}
+          </aside>
+        ) : null}
+      </div>
+    </article>
+  );
+}

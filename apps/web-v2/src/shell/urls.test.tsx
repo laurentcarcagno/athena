@@ -167,6 +167,8 @@ async function go(address: string) {
 /** L'adresse courante sans le préfixe de l'application (`/v2`), la racine s'écrit `/`. */
 const here = () => `${window.location.pathname.replace(/^\/v2\/?/, '/')}${window.location.search}`;
 
+/** Le titre du ticket que lit `test-world.ts` : le niveau 1 de la fiche ticket. */
+const TICKET_TITLE = 'Délai de reprise';
 const heading = () => screen.queryByRole('heading', { level: 1 })?.textContent;
 
 beforeAll(() => {
@@ -210,11 +212,13 @@ describe('urls.md : chaque adresse répond', () => {
     const failures: string[] = [];
     for (const c of cases) {
       await go(c.address);
+      // La fiche ticket est livrée (L23) : son titre de niveau 1 est celui du ticket, pas le nom de l'écran (test-world.ts).
+      const expected = c.screen === fr.shell.screens.ticket ? TICKET_TITLE : c.screen;
       try {
-        await waitFor(() => expect(heading()).toBe(c.screen), { timeout: 2000 });
+        await waitFor(() => expect(heading()).toBe(expected), { timeout: 2000 });
       } catch {
         failures.push(
-          `${c.address} (${c.source}) : « ${c.screen} » attendu, « ${heading()} » trouvé`,
+          `${c.address} (${c.source}) : « ${expected} » attendu, « ${heading()} » trouvé`,
         );
       }
       // Une route servie ne déplace pas l'adresse : pas de redirection cachée, pas de requête perdue.

@@ -1,0 +1,300 @@
+/*
+ * La fiche d'un ticket (motif M-Fiche, planche Ticket), en page complète et dans le tiroir. Rien d'autre que des jetons (lint-v2) ;
+ * les boutons, champs, pastilles et le Markdown viennent de `@athena/ui-v2`.
+ *
+ * Page : l'en-tête en haut, puis le corps (le contenu) et la colonne des champs côte à côte ; la colonne passe sous le corps quand la
+ * place manque (la largeur du corps ne descend pas sous `size.col-xl`). Tiroir : tout s'empile.
+ */
+
+.ath-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+/* Page : « précédent » et « suivant » de la dernière liste ouverte, à droite au-dessus de l'en-tête. */
+.ath-ticket__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ath-gap-sm);
+  margin-block-end: var(--ath-gap-md);
+}
+
+/* — en-tête ————————————————————————————————————————————————————————————— */
+
+.ath-ticket__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  padding-block-end: var(--ath-gap-md);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-ticket__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-ticket__key {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ath-ticket__meta {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-ticket__protection {
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-sm);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-ticket__protection:not([data-level='none']) {
+  border-color: var(--ath-color-state-at-risk-border);
+  background: var(--ath-color-state-at-risk-bg);
+  color: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-ticket__title,
+.ath-ticket__title-button {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-text-page-title-family);
+  font-size: var(--ath-text-page-title-size);
+  font-weight: var(--ath-text-page-title-weight);
+  letter-spacing: var(--ath-text-page-title-letter-spacing);
+  line-height: var(--ath-text-page-title-line-height);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.ath-ticket--drawer .ath-ticket__title {
+  font-family: var(--ath-text-view-title-family);
+  font-size: var(--ath-text-view-title-size);
+  font-weight: var(--ath-text-view-title-weight);
+  letter-spacing: var(--ath-text-view-title-letter-spacing);
+  line-height: var(--ath-text-view-title-line-height);
+}
+
+.ath-ticket__title--empty {
+  color: var(--ath-color-text-subtle);
+}
+
+.ath-ticket__title-button {
+  padding: 0;
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: text;
+}
+
+.ath-ticket__title-button:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-ticket__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-ticket__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-ticket__divider {
+  align-self: stretch;
+  inline-size: var(--ath-size-border);
+  margin-inline: var(--ath-gap-xs);
+  background: var(--ath-color-border-default);
+}
+
+.ath-ticket__save {
+  min-block-size: var(--ath-text-caption-line-height);
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-ticket__notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-ticket__notice p {
+  margin: 0;
+}
+
+.ath-ticket__notice--conflict {
+  border-color: var(--ath-color-state-at-risk-border);
+  background: var(--ath-color-state-at-risk-bg);
+  color: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-ticket__notice--error {
+  border-color: var(--ath-color-state-blocking-border);
+  background: var(--ath-color-state-blocking-bg);
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-ticket__field-error {
+  margin: 0;
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-secondary-size);
+}
+
+/* — corps et champs ————————————————————————————————————————————————————— */
+
+.ath-ticket__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xl);
+  min-inline-size: 0;
+}
+
+.ath-ticket--drawer .ath-ticket__body {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.ath-ticket__main {
+  display: flex;
+  flex: 999 1 var(--ath-size-col-xl);
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-ticket__aside {
+  display: flex;
+  flex: 1 1 var(--ath-size-aside);
+  flex-direction: column;
+  gap: var(--ath-gap-xl);
+  min-inline-size: 0;
+}
+
+.ath-ticket--page .ath-ticket__aside {
+  padding-inline-start: var(--ath-gap-xl);
+  border-inline-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-ticket__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-ticket__section-title,
+.ath-ticket__block-title {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-block-label-family);
+  font-size: var(--ath-text-block-label-size);
+  font-weight: var(--ath-text-block-label-weight);
+  letter-spacing: var(--ath-text-block-label-letter-spacing);
+  line-height: var(--ath-text-block-label-line-height);
+}
+
+.ath-ticket__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-ticket__prose {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-sm);
+  max-inline-size: var(--ath-size-state-message);
+  color: var(--ath-color-text-prose);
+}
+
+.ath-ticket__fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-lg);
+  margin: 0;
+}
+
+.ath-ticket__label {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-ticket__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.ath-ticket__field[data-pending],
+.ath-ticket__block[data-pending] .ath-ticket__prose {
+  color: var(--ath-color-text-subtle);
+}
+
+.ath-ticket__value {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  max-inline-size: 100%;
+  min-block-size: var(--ath-size-control-sm);
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid transparent;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-default);
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: start;
+  cursor: text;
+}
+
+.ath-ticket__value:hover {
+  border-color: var(--ath-color-border-default);
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-ticket__text,
+.ath-ticket__person {
+  color: var(--ath-color-text-default);
+  overflow-wrap: anywhere;
+}
+
+.ath-ticket__person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-ticket__empty {
+  color: var(--ath-color-text-subtle);
+}

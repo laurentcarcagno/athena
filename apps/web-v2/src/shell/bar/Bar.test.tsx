@@ -17,8 +17,16 @@ const bar = fr.shell.bar;
 
 const deliver = (...screens: ScreenId[]) => {
   const set = DELIVERED_SCREENS as Set<ScreenId>;
-  screens.forEach((s) => set.add(s));
-  return () => screens.forEach((s) => set.delete(s));
+  // un écran déjà livré (la fiche ticket, L23) le reste : l'annulation ne retire que ce que cet appel a ajouté
+  const added = screens.filter((s) => !set.has(s));
+  added.forEach((s) => set.add(s));
+  return () => added.forEach((s) => set.delete(s));
+};
+const undeliver = (...screens: ScreenId[]) => {
+  const set = DELIVERED_SCREENS as Set<ScreenId>;
+  const removed = screens.filter((s) => set.has(s));
+  removed.forEach((s) => set.delete(s));
+  return () => removed.forEach((s) => set.add(s));
 };
 
 const json = (status: number, body: unknown) =>
@@ -500,8 +508,22 @@ describe('cloche en direct', () => {
     expect(within(panel).getByText('il y a 12 min')).toBeTruthy();
     expect(within(panel).getByText('il y a 3 h')).toBeTruthy();
     expect(within(panel).getByText('il y a 2 jours')).toBeTruthy();
-    // Aucun écran de ticket livré : les lignes ne sont pas des liens.
-    expect(within(panel).queryAllByRole('link')).toHaveLength(0);
+    // La fiche ticket est livrée (L23) : une ligne qui nomme un ticket est un lien.
+    expect(within(panel).queryAllByRole('link').length).toBeGreaterThan(0);
+  });
+
+  it('sans fiche livrée, les lignes ne sont pas des liens', async () => {
+    const undo = undeliver('ticket');
+    try {
+      stubApi();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
+      const panel = await screen.findByRole('dialog', { name: bar.bell.panel });
+      expect(within(panel).queryAllByRole('link')).toHaveLength(0);
+    } finally {
+      undo();
+    }
   });
 
   it('une ligne mène au ticket seulement si la fiche est livrée', async () => {
@@ -562,14 +584,19 @@ describe('cloche en direct', () => {
     expect(post?.body).toEqual({ all: true, read: true });
   });
 
-  it('une non lue sans lien se marque lue d’un appui', async () => {
-    const { calls } = stubApi();
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
-    await user.click(await screen.findByRole('button', { name: /Bob a commenté ARI-1/ }));
-    expect(await screen.findByRole('button', { name: bar.bell.label(1) })).toBeTruthy();
-    expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ ids: ['n1'], read: true });
+  it('une non lue sans lien (fiche non livrée) se marque lue d’un appui', async () => {
+    const undo = undeliver('ticket');
+    try {
+      const { calls } = stubApi();
+      const user = userEvent.setup();
+      render(<App />);
+      await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
+      await user.click(await screen.findByRole('button', { name: /Bob a commenté ARI-1/ }));
+      expect(await screen.findByRole('button', { name: bar.bell.label(1) })).toBeTruthy();
+      expect(calls.find((c) => c.method === 'POST')?.body).toEqual({ ids: ['n1'], read: true });
+    } finally {
+      undo();
+    }
   });
 
   it('un refus (404 ou 403) retire la cloche : pas de pastille ni de panneau', async () => {

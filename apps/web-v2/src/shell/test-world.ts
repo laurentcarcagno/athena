@@ -10,8 +10,18 @@ import { DELIVERED_SCREENS, type ScreenId } from './routes';
 /** Livre un écran le temps d'un test : `DELIVERED_SCREENS` est un `Set` ordinaire, l'API le déclare en lecture seule. */
 export const deliver = (...screens: ScreenId[]) => {
   const set = DELIVERED_SCREENS as Set<ScreenId>;
-  screens.forEach((s) => set.add(s));
-  return () => screens.forEach((s) => set.delete(s));
+  // Un écran déjà livré (la fiche ticket, L23) le reste : l'annulation ne retire que ce que cet appel a ajouté.
+  const added = screens.filter((s) => !set.has(s));
+  added.forEach((s) => set.add(s));
+  return () => added.forEach((s) => set.delete(s));
+};
+
+/** Retire un écran livré le temps d'un test (pour essayer son squelette) ; l'annulation le remet. */
+export const undeliver = (...screens: ScreenId[]) => {
+  const set = DELIVERED_SCREENS as Set<ScreenId>;
+  const removed = screens.filter((s) => set.has(s));
+  removed.forEach((s) => set.delete(s));
+  return () => removed.forEach((s) => set.add(s));
 };
 
 export const json = (status: number, body: unknown) =>

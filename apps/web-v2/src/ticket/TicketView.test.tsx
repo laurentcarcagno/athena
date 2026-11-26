@@ -1,0 +1,661 @@
+// @vitest-environment jsdom
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Artifact, TrackerDefinition } from '@athena/web-core';
+import { fr } from '../i18n/fr';
+import { SessionProvider } from '../session/session';
+import { ShortcutsProvider } from '../shell/keys/registry';
+import { reloadSettings } from '../shell/keys/settings';
+import { TicketView } from './TicketView';
+import { resetTrackerTypes } from './use-ticket-meta';
+
+const t = fr.ticket;
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+const status = (key: string, name: string, color: string) => ({
+  id: `s-${key}`,
+  key,
+  name,
+  category: 'doing',
+  color,
+});
+
+const TRACKER: TrackerDefinition = {
+  key: 'SRS',
+  name: 'Exigences logicielles',
+  typeKey: 'requirement',
+  fields: [
+    {
+      id: '1',
+      key: 'title',
+      label: 'Titre',
+      type: 'text',
+      config: {},
+      required: true,
+      semanticRole: 'title',
+    },
+    {
+      id: '2',
+      key: 'description',
+      label: 'Description',
+      type: 'richtext',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '3',
+      key: 'priority',
+      label: 'Priorité',
+      type: 'select',
+      config: { options: ['Basse', 'Haute'] },
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '4',
+      key: 'points',
+      label: 'Points',
+      type: 'number',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '5',
+      key: 'due',
+      label: 'Échéance',
+      type: 'date',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '6',
+      key: 'owner',
+      label: 'Responsable',
+      type: 'user',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '7',
+      key: 'critical',
+      label: 'Critique',
+      type: 'checkbox',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '8',
+      key: 'reason',
+      label: 'Motif',
+      type: 'text',
+      config: { visibleWhen: { field: 'priority', in: ['Haute'] } },
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '9',
+      key: 'tags',
+      label: 'Étiquettes',
+      type: 'multiselect',
+      config: { options: ['a', 'b'] },
+      required: false,
+      semanticRole: null,
+    },
+  ],
+  layout: {
+    sections: [
+      { title: 'Texte', fields: [{ key: 'description', span: 3 }] },
+      {
+        title: 'Suivi',
+        fields: [
+          { key: 'owner', span: 1 },
+          { key: 'priority', span: 1 },
+          { key: 'points', span: 1 },
+          { key: 'due', span: 1 },
+          { key: 'critical', span: 1 },
+          { key: 'reason', span: 1 },
+          { key: 'tags', span: 1 },
+        ],
+      },
+    ],
+  },
+  statuses: [
+    status('draft', 'Brouillon', 'gray'),
+    status('review', 'En revue', 'yellow'),
+    status('done', 'Validée', 'green'),
+  ],
+  transitions: [
+    { id: 't1', name: 'Valider', fromStatusId: 's-review', toStatusId: 's-done' },
+    { id: 't2', name: 'Renvoyer en brouillon', fromStatusId: 's-review', toStatusId: 's-draft' },
+  ],
+};
+
+const ARTIFACT: Artifact = {
+  id: 'a1',
+  key: 'SAT1-REQ-0042',
+  trackerKey: 'SRS',
+  status: 'review',
+  version: 4,
+  values: {
+    title: 'Délai de reprise après reset watchdog',
+    description: 'Le logiciel **doit** reprendre en moins de 2 s.',
+    priority: 'Haute',
+    points: 3.5,
+    due: '2026-11-25',
+    owner: 'u-1',
+    critical: true,
+    reason: 'Sécurité',
+    tags: ['a', 'b'],
+  },
+  userNames: { 'u-1': 'Laurent C.' },
+};
+
+interface World {
+  roles?: string[];
+  artifact?: Artifact;
+  /** Réponse d'un PATCH ; par défaut le serveur applique les valeurs et passe à la version suivante. */
+  patch?: (body: {
+    values: Record<string, unknown>;
+    version: number;
+  }) => Response | Promise<Response>;
+  transition?: (body: { name: string; version: number }) => Response | Promise<Response>;
+  /** Ce que lit `GET` du ticket (la version du serveur, qui peut avoir pris de l'avance). */
+  server?: () => Artifact;
+  history?: unknown;
+}
+
+function stubApi(world: World = {}) {
+  const calls: { method: string; url: string; body?: any }[] = [];
+  let current = world.artifact ?? ARTIFACT;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const method = init?.method ?? 'GET';
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({ method, url, ...(body ? { body } : {}) });
+      if (url === '/auth/session')
+        return json(200, {
+          authenticated: true,
+          csrf: 'x',
+          user: {
+            username: 'ada',
+            name: 'Ada',
+            email: null,
+            roles: world.roles ?? ['athena-team-member'],
+            groups: [],
+          },
+        });
+      if (/\/artifacts\/[^/]+$/.test(url) && method === 'GET')
+        return json(200, world.server?.() ?? current);
+      if (/\/artifacts\/[^/]+$/.test(url) && method === 'PATCH') {
+        if (world.patch) return world.patch(body);
+        current = {
+          ...current,
+          values: { ...current.values, ...body.values },
+          version: current.version + 1,
+        };
+        return json(200, current);
+      }
+      if (url.endsWith('/transitions') && method === 'POST') {
+        if (world.transition) return world.transition(body);
+        const to = body.name === 'Valider' ? 'done' : 'draft';
+        current = { ...current, status: to, version: current.version + 1 };
+        return json(200, current);
+      }
+      if (url.endsWith('/history'))
+        return json(
+          200,
+          world.history ?? [
+            {
+              version: 4,
+              diff: {},
+              gitSha: null,
+              at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+              actor: 'Laurent C.',
+            },
+            { version: 1, diff: {}, gitSha: null, at: '2026-10-01T08:00:00Z', actor: 'Chloé R.' },
+          ],
+        );
+      if (url === '/v1/tracker-types') return json(200, [{ key: 'requirement', name: 'Exigence' }]);
+      return json(404, { error: 'inconnu' });
+    }),
+  );
+  return calls;
+}
+
+function mount(mode: 'page' | 'drawer' = 'page', artifact: Artifact = ARTIFACT) {
+  return render(
+    <SessionProvider>
+      <ShortcutsProvider goTargets={[]} onGo={() => undefined}>
+        <TicketView project="SAT1" artifact={artifact} tracker={TRACKER} mode={mode} />
+      </ShortcutsProvider>
+    </SessionProvider>,
+  );
+}
+
+/** La région qui annonce l'enregistrement : la seule `status` de la fiche qui porte ce style (d'autres régions peuvent exister autour). */
+const saveRegion = () => document.querySelector('.ath-ticket__save') as HTMLElement;
+const patches = (calls: ReturnType<typeof stubApi>) => calls.filter((c) => c.method === 'PATCH');
+
+beforeEach(() => {
+  localStorage.clear();
+  reloadSettings();
+  resetTrackerTypes();
+});
+afterEach(() => vi.unstubAllGlobals());
+
+describe('en-tête de la fiche', () => {
+  it('clé à copier, type, version, dernière modification, auteur, protection, titre, statut', async () => {
+    stubApi();
+    // `userEvent.setup()` pose son propre presse-papiers : il se prépare avant l'espion
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+    mount();
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(
+      'Délai de reprise après reset watchdog',
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByText((text) =>
+          text
+            .replace(/\s/g, ' ')
+            .includes(
+              'Exigence · version 4 · modifiée il y a 2 h par Laurent C. · créée par Chloé R.',
+            ),
+        ),
+      ).toBeTruthy(),
+    );
+    expect(screen.getByText('Non protégé')).toBeTruthy();
+    expect(screen.getByText('En revue')).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: t.copyKey('SAT1-REQ-0042') }));
+    expect(writeText).toHaveBeenCalledWith('SAT1-REQ-0042');
+  });
+
+  it('une protection de contrôle à l’export s’écrit dans la pastille', async () => {
+    stubApi();
+    mount('page', { ...ARTIFACT, exportControl: 'ITAR' });
+    expect(
+      (await screen.findByText('ITAR')).closest('[data-level]')?.getAttribute('data-level'),
+    ).toBe('ITAR');
+  });
+
+  it('transitions visibles depuis le statut courant, Lier, chronomètre et analyse d’impact', async () => {
+    stubApi();
+    mount();
+    const group = await screen.findByRole('group', { name: t.transitions.label });
+    // la touche `T` est écrite sur la première seulement
+    const names = within(group)
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(names[0]).toMatch(/^Valider/);
+    expect(names[1]).toBe('Renvoyer en brouillon');
+    expect(screen.getByRole('button', { name: new RegExp(t.actions.link) })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.actions.timerStart })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.actions.impact })).toBeTruthy();
+  });
+
+  it('un rôle en lecture seule (directeur) ne voit ni transition, ni action, ni bouton de modification', async () => {
+    stubApi({ roles: ['athena-director'] });
+    mount();
+    await screen.findByRole('heading', { level: 1 });
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: t.transitions.label })).toBeNull(),
+    );
+    expect(screen.queryByRole('button', { name: t.actions.timerStart })).toBeNull();
+    expect(screen.queryAllByRole('button', { name: /^Modifier/ })).toHaveLength(0);
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('dans le tiroir, le titre est un titre de niveau 2', async () => {
+    stubApi();
+    mount('drawer');
+    expect(
+      (await screen.findByRole('heading', { level: 2, name: /Délai de reprise/ })).textContent,
+    ).toContain('Délai');
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
+});
+
+describe('champs selon la disposition du tracker', () => {
+  it('sections dans l’ordre, valeurs mises en forme, champ conditionnel selon les valeurs', async () => {
+    stubApi();
+    mount();
+    const aside = await screen.findByRole('complementary', { name: t.infoLabel });
+    expect(within(aside).getByRole('heading', { level: 2, name: 'Suivi' })).toBeTruthy();
+    const labels = [...aside.querySelectorAll('dt')].map((n) => n.textContent);
+    expect(labels).toEqual([
+      'Responsable',
+      'Priorité',
+      'Points',
+      'Échéance',
+      'Critique',
+      'Motif',
+      'Étiquettes',
+    ]);
+    expect(within(aside).getByText('Laurent C.')).toBeTruthy();
+    expect(within(aside).getByRole('button', { name: new RegExp('^3,5, ') })).toBeTruthy();
+    expect(within(aside).getByText('a, b')).toBeTruthy();
+    // le texte riche est le corps de la fiche, sous son titre
+    expect(screen.getByRole('heading', { level: 2, name: 'Description' })).toBeTruthy();
+    expect(screen.getByText('doit').tagName).toBe('STRONG');
+  });
+
+  it('un champ dont la condition n’est pas remplie disparaît', async () => {
+    stubApi();
+    mount('page', { ...ARTIFACT, values: { ...ARTIFACT.values, priority: 'Basse' } });
+    const aside = await screen.findByRole('complementary', { name: t.infoLabel });
+    expect([...aside.querySelectorAll('dt')].map((n) => n.textContent)).not.toContain('Motif');
+  });
+});
+
+describe('édition en place', () => {
+  it('le titre s’enregistre à Entrée : affiché tout de suite, envoyé avec la version lue, annoncé', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t.title.edit('Délai de reprise après reset watchdog'),
+      }),
+    );
+    const input = screen.getByRole('textbox', { name: 'Titre' });
+    await user.clear(input);
+    await user.type(input, 'Nouveau titre{Enter}');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Nouveau titre');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body).toEqual({ values: { title: 'Nouveau titre' }, version: 4 });
+    await waitFor(() => expect(saveRegion().textContent).toMatch(/^Enregistré à \d\d:\d\d\.$/));
+    // le focus revient au titre
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('aria-label')).toContain('Nouveau titre'),
+    );
+  });
+
+  it('Échap annule : rien n’est envoyé', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t.title.edit('Délai de reprise après reset watchdog'),
+      }),
+    );
+    await user.type(screen.getByRole('textbox', { name: 'Titre' }), ' modifié{Escape}');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Délai de reprise après reset watchdog',
+    );
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('la perte du focus enregistre aussi', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    const points = await screen.findByRole('button', { name: new RegExp('^3,5, ') });
+    await user.click(points);
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '8,25');
+    await user.tab();
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ points: 8.25 });
+  });
+
+  it('un nombre illisible n’est pas envoyé : le champ le dit et reste ouvert', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp('^3,5, ') }));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, 'abc{Enter}');
+    expect(await screen.findByText(t.fields.invalidNumber)).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Points' })).toBeTruthy();
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('vider un champ facultatif l’envoie à `null` (le champ est retiré)', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp('^3,5, ') }));
+    await user.clear(screen.getByRole('textbox', { name: 'Points' }));
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ points: null });
+  });
+
+  it('un choix s’enregistre dès qu’il est fait', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Priorité/ }));
+    await user.click(await screen.findByRole('option', { name: 'Basse' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ priority: 'Basse' });
+  });
+
+  it('une case à cocher s’enregistre dès qu’elle est cochée', async () => {
+    const calls = stubApi();
+    mount();
+    await userEvent.setup().click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ critical: false });
+  });
+
+  it('le texte riche se modifie dans une zone de texte, Ctrl Entrée enregistre', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: t.fields.edit('Description') }));
+    const area = screen.getByRole('textbox', { name: 'Description' });
+    await user.clear(area);
+    await user.type(area, 'Ligne un{Enter}Ligne deux{Control>}{Enter}{/Control}');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ description: 'Ligne un\nLigne deux' });
+  });
+
+  it('plusieurs modifications de suite : un envoi à la fois, la seconde part avec la version rendue par la première', async () => {
+    let release: (r: Response) => void = () => undefined;
+    let first = true;
+    const calls = stubApi({
+      patch: (body) => {
+        if (first) {
+          first = false;
+          return new Promise<Response>((resolve) => (release = resolve));
+        }
+        return json(200, {
+          ...ARTIFACT,
+          values: { ...ARTIFACT.values, ...body.values },
+          version: 6,
+        });
+      },
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    // l'envoi est en cours : la valeur est déjà affichée (optimiste) et la région dit « Enregistrement… »
+    expect((screen.getByRole('checkbox', { name: 'Critique' }) as HTMLInputElement).checked).toBe(
+      false,
+    );
+    expect(saveRegion().textContent).toBe(t.save.saving);
+    await user.click(screen.getByRole('button', { name: new RegExp('^3,5, ') }));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '9{Enter}');
+    expect(patches(calls)).toHaveLength(1);
+    await act(async () =>
+      release(
+        json(200, { ...ARTIFACT, values: { ...ARTIFACT.values, critical: false }, version: 5 }),
+      ),
+    );
+    await waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls)[1]!.body).toEqual({ values: { points: 9 }, version: 5 });
+  });
+});
+
+describe('refus, panne et conflit', () => {
+  it('un refus du serveur remet l’ancienne valeur et dit pourquoi, pour ce champ', async () => {
+    stubApi({
+      patch: () => json(422, { message: 'Validation', details: ['valeur inférieure à 10'] }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp('^3,5, ') }));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '2{Enter}');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(t.fields.refused('Points', '').trim().slice(0, 20));
+    expect(alert.textContent).toContain('valeur inférieure à 10');
+    expect(screen.getByRole('button', { name: new RegExp('^3,5, ') })).toBeTruthy();
+  });
+
+  it('une panne garde la saisie en attente et propose de réessayer', async () => {
+    let down = true;
+    const calls = stubApi({
+      patch: (body) =>
+        down
+          ? json(503, { message: 'Service indisponible' })
+          : json(200, { ...ARTIFACT, values: { ...ARTIFACT.values, ...body.values }, version: 5 }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Service indisponible');
+    // la saisie n'est pas perdue : la case montre ce qui a été fait
+    expect((screen.getByRole('checkbox', { name: 'Critique' }) as HTMLInputElement).checked).toBe(
+      false,
+    );
+    down = false;
+    await user.click(within(alert).getByRole('button', { name: t.save.retry }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(patches(calls)).toHaveLength(2);
+    expect(patches(calls)[1]!.body.version).toBe(4);
+  });
+
+  const conflictWorld = () => {
+    const server: Artifact = {
+      ...ARTIFACT,
+      version: 5,
+      values: { ...ARTIFACT.values, priority: 'Basse', points: 13 },
+    };
+    return {
+      server,
+      world: {
+        patch: (body: { values: Record<string, unknown>; version: number }) =>
+          body.version === 4
+            ? json(409, { message: 'Version attendue 4, version courante 5.' })
+            : json(200, { ...server, values: { ...server.values, ...body.values }, version: 6 }),
+        server: () => server,
+      } satisfies World,
+    };
+  };
+
+  it('conflit : la saisie est gardée et affichée, la personne choisit ; « Appliquer ma saisie » renvoie sur la version du serveur', async () => {
+    const { world } = conflictWorld();
+    const calls = stubApi(world);
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp('^3,5, ') }));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '8{Enter}');
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(t.conflict.title);
+    expect(alert.textContent).toContain(t.conflict.message(5));
+    // la saisie reste à l'écran, les modifications des autres ne l'ont pas écrasée
+    expect(screen.getByRole('button', { name: new RegExp('^8, ') })).toBeTruthy();
+    await user.click(within(alert).getByRole('button', { name: t.conflict.mine }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls)[1]!.body).toEqual({ values: { points: 8 }, version: 5 });
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    // le reste vient du serveur : la priorité changée par l'autre personne est là
+    expect(screen.getByRole('button', { name: /Priorité/ }).textContent).toContain('Basse');
+  });
+
+  it('conflit : « Garder la version du serveur » abandonne la saisie, sans nouvel envoi', async () => {
+    const { world } = conflictWorld();
+    const calls = stubApi(world);
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp('^3,5, ') }));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '8{Enter}');
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: t.conflict.theirs }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(screen.getByRole('button', { name: new RegExp('^13, ') })).toBeTruthy();
+    expect(patches(calls)).toHaveLength(1);
+  });
+});
+
+describe('transitions', () => {
+  it('une transition part avec la version à jour, le statut et la version changent, le résultat est annoncé', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /^Valider/ }));
+    await waitFor(() => expect(screen.getByText('Validée')).toBeTruthy());
+    const post = calls.find((c) => c.method === 'POST' && c.url.endsWith('/transitions'));
+    expect(post?.body).toEqual({ name: 'Valider', version: 4 });
+    expect(saveRegion().textContent).toBe(t.transitions.done('Valider', 'Validée'));
+    // depuis « Validée », plus de transition à offrir
+    expect(screen.queryByRole('group', { name: t.transitions.label })).toBeNull();
+  });
+
+  it('une transition refusée (validateur, rôle) dit pourquoi et laisse le statut', async () => {
+    stubApi({
+      transition: () => json(422, { message: 'Validation', details: ['approbation requise'] }),
+    });
+    mount();
+    await userEvent.setup().click(await screen.findByRole('button', { name: /^Valider/ }));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('« Valider »');
+    expect(alert.textContent).toContain('approbation requise');
+    expect(screen.getByText('En revue')).toBeTruthy();
+  });
+
+  it('une modification en attente part avant la transition (la version est celle de l’enregistrement)', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await user.click(screen.getByRole('button', { name: /^Valider/ }));
+    await waitFor(() => expect(screen.getByText('Validée')).toBeTruthy());
+    const order = calls
+      .filter((c) => c.method === 'PATCH' || c.method === 'POST')
+      .map((c) => c.method);
+    expect(order).toEqual(['PATCH', 'POST']);
+    expect(
+      calls.find((c) => c.method === 'POST' && c.url.endsWith('/transitions'))?.body.version,
+    ).toBe(5);
+  });
+});
+
+describe('accessibilité', () => {
+  it('la fiche en page n’a pas de violation axe', async () => {
+    stubApi();
+    const { container } = mount();
+    await screen.findByRole('heading', { level: 1 });
+    await screen.findByText('Exigence · version 4', { exact: false });
+    const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
+    expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  });
+});

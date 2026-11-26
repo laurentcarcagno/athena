@@ -7,6 +7,101 @@ export const fr = {
   app: {
     name: 'Athena',
   },
+  ticket: {
+    region: (key: string) => `Fiche du ticket ${key}`,
+    loading: 'Chargement du ticket',
+    copyKey: (key: string) => `Copier la clé ${key}`,
+    copied: (key: string) => `Clé ${key} copiée.`,
+    copyFailed: 'La clé n’a pas pu être copiée. Sélectionnez-la et copiez-la à la main.',
+    meta: {
+      version: (type: string, version: number) => `${type} · version ${version}`,
+      modified: (when: string, who: string) => `modifiée ${when} par ${who}`,
+      created: (who: string) => `créée par ${who}`,
+      justNow: 'à l’instant',
+    },
+    protection: {
+      label: 'Protection',
+      none: 'Non protégé',
+      ITAR: 'ITAR',
+      EAR: 'EAR',
+      dual_use: 'Double usage',
+    },
+    title: {
+      label: 'Titre',
+      empty: 'Sans titre',
+      edit: (title: string) => `Modifier le titre : ${title}`,
+    },
+    status: 'Statut',
+    infoLabel: 'Informations du ticket',
+    transitions: {
+      label: 'Transitions',
+      running: 'Transition en cours…',
+      done: (name: string, status: string) =>
+        `Transition « ${name} » faite : le ticket est maintenant « ${status} ».`,
+      failed: (name: string, message: string) =>
+        `La transition « ${name} » n’a pas été faite. ${message}`,
+      pendingFirst: 'Enregistrez d’abord vos modifications : la transition attend leur envoi.',
+    },
+    actions: {
+      link: 'Lier',
+      linkSoon: 'La création de liens arrive avec l’onglet Liens du ticket.',
+      timerStart: 'Démarrer le chronomètre',
+      timerRunning: 'Chronomètre en cours',
+      timerStarted: (key: string) => `Chronomètre démarré sur ${key}.`,
+      timerBusy: (key: string) =>
+        `Un chronomètre tourne déjà sur ${key}. Terminez-le avant d’en démarrer un autre.`,
+      impact: 'Analyse d’impact',
+      impactSoon: 'L’analyse d’impact arrive avec les onglets Liens et Tests du ticket.',
+      previous: 'Ticket précédent',
+      next: 'Ticket suivant',
+    },
+    fields: {
+      section: 'Champs',
+      empty: 'Vide',
+      add: 'Ajouter une valeur',
+      edit: (label: string) => `Modifier ${label}`,
+      hintText: 'Entrée enregistre, Échap annule.',
+      hintLong: 'Ctrl Entrée enregistre, Échap annule.',
+      yes: 'Oui',
+      no: 'Non',
+      none: 'Aucune valeur',
+      choose: 'Choisir…',
+      invalidNumber: 'Saisissez un nombre, par exemple 12 ou 3,5.',
+      required: 'Ce champ est obligatoire.',
+      refused: (label: string, message: string) =>
+        `« ${label} » n’a pas été enregistré. ${message}`,
+      pending: 'Enregistrement en attente',
+      dates: {
+        unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
+        beforeMin: 'Cette date est trop tôt.',
+        afterMax: 'Cette date est trop tard.',
+      },
+    },
+    save: {
+      saving: 'Enregistrement…',
+      saved: (time: string) => `Enregistré à ${time}.`,
+      failed: (message: string) => `L’enregistrement a échoué. ${message}`,
+      failedUnknown: 'L’enregistrement a échoué. Vérifiez votre connexion.',
+      retry: 'Réessayer',
+    },
+    conflict: {
+      title: 'Ce ticket a changé pendant que vous le modifiiez',
+      message: (version: number) =>
+        `Quelqu’un d’autre a enregistré la version ${version}. Votre saisie est gardée : appliquez-la sur cette version ou gardez celle du serveur.`,
+      messageUnknown:
+        'Quelqu’un d’autre a enregistré une nouvelle version. Votre saisie est gardée : appliquez-la sur cette version ou gardez celle du serveur.',
+      mine: 'Appliquer ma saisie',
+      theirs: 'Garder la version du serveur',
+      unreadable: 'La version du serveur n’a pas pu être lue. Réessayez dans un instant.',
+    },
+    page: {
+      missing: {
+        title: 'Ticket introuvable',
+        message: (key: string) => `Le ticket ${key} n’existe pas, ou il a été supprimé.`,
+        back: 'Retour à Mon travail',
+      },
+    },
+  },
   session: {
     loading: 'Chargement de votre session',
     redirecting: 'Connexion en cours. Vous allez être redirigé vers la page d’identification.',
@@ -23,16 +118,12 @@ export const fr = {
     drawer: 'Détail',
     ticketDrawer: {
       label: (key: string) => `Détail de ${key}`,
-      version: (version: number) => `v${version}`,
       previous: 'Ticket précédent',
       next: 'Ticket suivant',
       openPage: 'Ouvrir en pleine page',
       close: 'Fermer',
       resize: 'Largeur du tiroir',
       loading: 'Chargement du ticket',
-      status: 'Statut',
-      tracker: 'Tracker',
-      untitled: 'Sans titre',
       readError: {
         title: 'Le ticket n’a pas pu être lu',
         message: 'Le serveur n’a pas répondu. Réessayez dans un instant.',

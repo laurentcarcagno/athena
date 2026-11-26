@@ -511,7 +511,8 @@ describe('tiroir de détail piloté par l’adresse', () => {
     render(<App />);
     const aside = await screen.findByRole('complementary', { name: drawerName });
     await user.click(within(aside).getByRole('button', { name: fr.shell.ticketDrawer.openPage }));
-    await screen.findByRole('heading', { level: 1, name: fr.shell.screens.ticket });
+    // la fiche ticket est livrée (L23) : son titre de niveau 1 est celui du ticket (test-world.ts)
+    await screen.findByRole('heading', { level: 1, name: 'Délai de reprise' });
     expect(window.location.pathname).toBe('/v2/p/SAT1/a/SAT1-REQ-0042');
     expect(window.location.search).toBe('');
     expect(screen.queryByRole('complementary', { name: /Détail de/ })).toBeNull();

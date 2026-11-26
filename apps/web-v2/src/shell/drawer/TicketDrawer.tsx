@@ -7,16 +7,14 @@ import {
   IconButton,
   KeyChip,
   Skeleton,
-  STATUS_TONES,
-  StatusPill,
-  type StatusTone,
 } from '@athena/ui-v2';
-import { coreMessages, type Artifact, type TrackerDefinition } from '@athena/web-core';
+import { coreMessages } from '@athena/web-core';
 import { useT } from '../../i18n';
 import { useShortcut, useShortcutAria, useShortcutLabel } from '../keys/registry';
+import { TicketView } from '../../ticket/TicketView';
 import { useNeighbors } from './sequence';
 import { useTicket, type TicketState } from './ticket-data';
-import { pageOf } from './ticket-param';
+import { pageOf, projectOf } from './ticket-param';
 import { useDrawerWidth } from './width';
 import './ticket-drawer.css';
 
@@ -28,8 +26,8 @@ import './ticket-drawer.css';
  * Touches : `J` suivant, `K` précédent (dans l'ordre de la liste, `sequence.tsx`), `Entrée` la page complète, `Échap` ferme. Elles sont
  * déclarées au registre tant que le tiroir est monté, et chaque info-bulle écrit sa touche.
  *
- * Le corps est un résumé (titre, statut, tracker) : les champs, les liens et les onglets de la fiche arrivent avec la fiche ticket
- * (L23 à L28), qui remplit ce même corps et celui de la page.
+ * Le corps est la fiche du ticket (`ticket/TicketView`, mode tiroir), la même que la page complète : en-tête, transitions, champs
+ * modifiables sur place. Les onglets (Liens, Tests, Code…) viennent avec les lots L25 à L28.
  */
 export interface TicketDrawerProps {
   /** La clé du ticket ouvert (déjà validée par `ticketOf`). */
@@ -40,38 +38,6 @@ export interface TicketDrawerProps {
   onOpenPage: (href: string) => void;
   /** Ferme le tiroir : la requête perd `ticket`. */
   onClose: () => void;
-}
-
-const isTone = (value: unknown): value is StatusTone =>
-  typeof value === 'string' && (STATUS_TONES as readonly string[]).includes(value);
-
-function titleOf(artifact: Artifact): string {
-  const title = artifact.values['title'];
-  return typeof title === 'string' ? title.trim() : '';
-}
-
-function Summary({ artifact, tracker }: { artifact: Artifact; tracker: TrackerDefinition | null }) {
-  const t = useT().shell.ticketDrawer;
-  const status = tracker?.statuses.find((s) => s.key === artifact.status);
-  const title = titleOf(artifact);
-  return (
-    <div className="ath-ticket">
-      <h2 className={title ? 'ath-ticket__title' : 'ath-ticket__title ath-ticket__title--empty'}>
-        {title || t.untitled}
-      </h2>
-      <dl className="ath-ticket__facts">
-        <dt>{t.status}</dt>
-        <dd>
-          <StatusPill
-            tone={isTone(status?.color) ? status.color : 'gray'}
-            label={status?.name ?? artifact.status}
-          />
-        </dd>
-        <dt>{t.tracker}</dt>
-        <dd>{tracker?.name ?? artifact.trackerKey}</dd>
-      </dl>
-    </div>
-  );
 }
 
 /** Le tiroir d'un ticket de l'application : il lit le ticket et l'ordre de la liste, et les montre par `TicketDrawerView`. */
@@ -137,7 +103,16 @@ export function TicketDrawerView({
       body = <Skeleton label={t.loading} lines={4} />;
       break;
     case 'ready':
-      body = <Summary artifact={state.artifact} tracker={state.tracker} />;
+      body = (
+        <TicketView
+          // une autre clé repart d'un éditeur neuf : aucune saisie ne passe d'un ticket à l'autre
+          key={state.artifact.key}
+          project={projectOf(state.artifact.key) ?? ''}
+          artifact={state.artifact}
+          tracker={state.tracker}
+          mode="drawer"
+        />
+      );
       break;
     case 'missing':
       body = (
@@ -189,9 +164,6 @@ export function TicketDrawerView({
       header={
         <>
           <KeyChip>{ticket}</KeyChip>
-          {state.status === 'ready' ? (
-            <span className="ath-ticket__version">{t.version(state.artifact.version)}</span>
-          ) : null}
         </>
       }
       actions={

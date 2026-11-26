@@ -3,6 +3,7 @@ import { Navigate, Route, useLocation, useParams } from 'react-router-dom';
 import { ButtonLink, ErrorState, ForbiddenState, Skeleton } from '@athena/ui-v2';
 import { coreMessages } from '@athena/web-core';
 import { useT } from '../i18n';
+import { TicketPage } from '../ticket/TicketPage';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny, type Role } from './roles';
@@ -216,7 +217,9 @@ export const routerPath = (path: string): string => path.replace(/:clé/g, ':cle
 /** Les routes du contrat, à poser dans le `<Route element={<Shell />}>` de l'application (`Routes` lit ses enfants directs). */
 export function screenRoutes(): ReactElement[] {
   const routes = ROUTES.map((route) => {
-    const skeleton = <ScreenSkeleton screen={route.screen} />;
+    // Les écrans livrés remplacent le squelette ici (et sont dans `DELIVERED_SCREENS`).
+    const skeleton =
+      route.screen === 'ticket' ? <TicketPage /> : <ScreenSkeleton screen={route.screen} />;
     const element =
       route.screen === 'trackerViews' ? <TrackerViewGate>{skeleton}</TrackerViewGate> : skeleton;
     return (

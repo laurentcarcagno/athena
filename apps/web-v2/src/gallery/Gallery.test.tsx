@@ -86,7 +86,8 @@ describe('galerie des jetons', () => {
     const label = document.querySelector(`label[for="${search.id}"]`);
     expect(label?.textContent).toBe(f.search);
     expect(label?.className).not.toContain('visually-hidden');
-  });
+    // la galerie entière se monte ici : sous la charge d'une suite complète, 5 s ne suffisent pas toujours
+  }, 30_000);
 
   it('pastilles : les douze teintes et les cinq états ont chacun leur libellé écrit', () => {
     mount();

@@ -80,9 +80,9 @@ describe('routes du contrat', () => {
     for (const r of ROUTES) expect(String(r.module), r.path).not.toBe('ppm.capacity');
   });
 
-  it('aucun écran n’est encore livré : la coque l’est seule, et chaque route a un squelette', () => {
-    expect([...DELIVERED_SCREENS]).toEqual([]);
-    for (const id of SCREEN_IDS) expect(isDeliveredScreen(id)).toBe(false);
+  it('seule la fiche ticket est livrée (L23) : les autres routes ont un squelette', () => {
+    expect([...DELIVERED_SCREENS]).toEqual(['ticket']);
+    for (const id of SCREEN_IDS) expect(isDeliveredScreen(id), id).toBe(id === 'ticket');
   });
 });
 
