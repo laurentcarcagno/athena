@@ -14,7 +14,7 @@ Gabarit d'entrée :
 
 ---
 
-## L24 : Types de champ de la fiche ticket (commits `feat(web-v2)`, `test(e2e)`, `docs` de L24 ; détail : D-38, B-14)
+## L24 : Types de champ de la fiche ticket (commits b5a09f3, 6fe92b0, c28ac82, 876e912 et le commit `docs:` qui suit ; détail : D-38, B-14)
 - Fait :
   - **éditeurs des huit types de l'API** (`apps/web-v2/src/ticket/`) : choix multiple (suite de cases, chaque case part dès qu'elle est cochée, ordre des choix de la définition, dernière case décochée = champ retiré sauf obligatoire, valeur hors liste décochable), personne (membres du projet par `Member_list`, « Aucune valeur », liste illisible = lecture seule dite), texte riche (`MarkdownEditor` à la place de la zone de texte, `Ctrl Entrée` enregistre, sortie de l'ensemble de l'éditeur enregistre, passage zone/barre d'outils non) ; `use-project-people.ts`, `MultiplePicker`, `useLeave` dans `FieldRow.tsx` ;
   - **règles de visibilité** : annonce (région `status` de la fiche) d'un champ qui apparaît ou disparaît quand une valeur change, sans annonce au premier affichage ni au changement de ticket (`visibilityChanges`, `shownKeys`) ;
