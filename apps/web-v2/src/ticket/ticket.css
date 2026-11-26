@@ -156,6 +156,17 @@
   color: var(--ath-color-state-at-risk-fg);
 }
 
+/* Une autre personne tient le verrou d'édition : la fiche se lit seulement. Ton neutre (ce n'est pas une erreur), l'état est dit en texte. */
+.ath-ticket__notice--locked {
+  background: var(--ath-color-bg-muted);
+}
+
+.ath-ticket__lock-line {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
 .ath-ticket__notice--error {
   border-color: var(--ath-color-state-blocking-border);
   background: var(--ath-color-state-blocking-bg);

@@ -3,6 +3,7 @@ import { ApiError, api, errorMessage, useTicketChanges, type Artifact } from '@a
 import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
 import { mergeLists, overlay, refusalsOf, sameValue } from './model';
+import { useTicketLock, type TicketLock } from './use-ticket-lock';
 
 /**
  * L'édition en place d'un ticket : chaque modification s'affiche tout de suite (optimiste), part au serveur toute seule
@@ -14,6 +15,8 @@ import { mergeLists, overlay, refusalsOf, sameValue } from './model';
  *  - **conflit (409)** : quelqu'un a modifié le ticket entre-temps. La saisie est **gardée** (rien n'est perdu ni écrasé), la version
  *    du serveur est lue, et la personne choisit : appliquer sa saisie sur la nouvelle version (`keepMine`) ou garder celle du serveur
  *    (`keepTheirs`) ;
+ *  - **verrou d'une autre personne (423)** : la fiche passe en lecture seule (`lock`), la version du serveur est relue et les modifications en
+ *    attente, qui ne peuvent plus partir, sont rendues à `onLockedOut` pour que la personne les copie (rien n'est perdu en silence) ;
  *  - **refus (4xx)** : la valeur revient à celle du serveur et le message du serveur est dit pour ce champ (`errors`) ;
  *  - **panne (réseau, 5xx)** : la saisie reste en attente, `failure` dit ce qui s'est passé, `retry` relance.
  * Une transition attend la fin de l'envoi en cours et part avec la version à jour.
@@ -58,6 +61,8 @@ export interface TicketEditor {
   edit: (key: string, value: unknown) => void;
   clearError: (key: string) => void;
   retry: () => void;
+  /** Le verrou d'édition du ticket : pris à la première modification, rendu à la fermeture ; lecture seule quand une autre personne le tient. */
+  lock: TicketLock;
   keepMine: () => Promise<void>;
   keepTheirs: () => Promise<void>;
   transition: (name: string) => Promise<TransitionResult>;
@@ -79,6 +84,12 @@ export function useTicketEditor(
   initial: Artifact,
   /** Ouvre la fiche du ticket (adresse du contrat) : l'action du toast qui dit qu'une saisie n'a pas été enregistrée après la fermeture. */
   onOpen?: (href: string) => void,
+  options: {
+    /** La personne modifie ce ticket (sinon rien ne prend le verrou). */
+    canEdit?: boolean;
+    /** Des modifications en attente n'ont pas pu partir parce qu'une autre personne tient le verrou : leurs valeurs, à rendre à la personne. */
+    onLockedOut?: (dropped: Record<string, unknown>) => void;
+  } = {},
 ): TicketEditor {
   const t = useT().ticket.save;
   const base = `/v1/projects/${enc(project)}/artifacts/${enc(initial.key)}`;
@@ -101,6 +112,14 @@ export function useTicketEditor(
     setState(ref.current);
   }, []);
   const flight = useRef<Promise<void> | null>(null);
+  const lock = useTicketLock(project, initial.key, {
+    canEdit: options.canEdit ?? true,
+    settle: () => flight.current,
+  });
+  const lockRef = useRef(lock);
+  lockRef.current = lock;
+  const lockedOut = useRef(options.onLockedOut);
+  lockedOut.current = options.onLockedOut;
 
   // La fiche peut disparaître (tiroir fermé, autre ticket, autre écran) pendant un envoi : la boucle continue, et ce qu'elle ne peut
   // pas enregistrer (conflit, refus, panne) est dit par un toast qui mène au ticket, jamais en silence.
@@ -168,7 +187,15 @@ export function useTicketEditor(
         };
       });
     } catch (error) {
-      if (error instanceof ApiError && error.status === 409) {
+      if (error instanceof ApiError && error.status === 423 && error.lock) {
+        // Une autre personne tient le verrou : rien ne peut partir. Les modifications en attente sont rendues, la version du serveur relue.
+        lockRef.current.noteRefused(error.lock);
+        const dropped = ref.current.pending;
+        update({ pending: {}, errors: {}, status: 'idle', failure: null, refusal: null });
+        if (Object.keys(dropped).length > 0) lockedOut.current?.(dropped);
+        const latest = await readLatest();
+        if (latest && latest.version >= ref.current.server.version) update({ server: latest });
+      } else if (error instanceof ApiError && error.status === 409) {
         const latest = await readLatest();
         update({ conflict: { latest }, status: 'idle' });
       } else if (isRefusal(error)) {
@@ -223,6 +250,8 @@ export function useTicketEditor(
         delete errors[key];
         return { pending, errors };
       });
+      // Modifier prend le verrou (déjà tenu : rien ne part) ; le serveur refuse de toute façon l'écriture si une autre personne le tient.
+      void lockRef.current.engage();
       void flush();
     },
     [flush, update],
@@ -320,6 +349,8 @@ export function useTicketEditor(
         }));
         return { ok: true };
       } catch (error) {
+        if (error instanceof ApiError && error.status === 423 && error.lock)
+          lockRef.current.noteRefused(error.lock);
         if (error instanceof ApiError && error.status === 409) void refresh();
         return {
           ok: false,
@@ -349,6 +380,7 @@ export function useTicketEditor(
     edit,
     clearError,
     retry,
+    lock,
     keepMine,
     keepTheirs,
     transition,

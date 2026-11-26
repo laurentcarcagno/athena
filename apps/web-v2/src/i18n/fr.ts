@@ -162,6 +162,25 @@ export const fr = {
       theirs: 'Garder la version du serveur',
       unreadable: 'La version du serveur n’a pas pu être lue. Réessayez dans un instant.',
     },
+    lock: {
+      heldBy: (name: string, since: string) =>
+        `En cours de modification par ${name} depuis ${since}.`,
+      readOnly:
+        'La fiche est en lecture seule : elle se modifie de nouveau dès que la personne la rend.',
+      takeover: 'Reprendre la main',
+      takeoverTitle: (key: string) => `Reprendre la main sur ${key} ?`,
+      takeoverText: (name: string) =>
+        `${name} perdra la main sur ce ticket et en sera prévenu. Sa modification en cours n’est pas enregistrée : elle ne sera pas gardée, mais ${name} pourra copier sa saisie.`,
+      takeoverCancel: 'Annuler',
+      takeoverDone: (key: string) => `Vous avez repris la main sur ${key}.`,
+      takeoverFailed: (message: string) => `La reprise de la main a échoué. ${message}`,
+      released: (name: string) => `${name} a rendu la main : vous pouvez modifier le ticket.`,
+      lost: (name: string) =>
+        `${name} a repris la main sur ce ticket. Vos modifications non enregistrées n’ont pas été gardées.`,
+      lostFields: (labels: string) => `Modifications non enregistrées : ${labels}.`,
+      dismiss: 'Compris',
+      close: 'Fermer',
+    },
     page: {
       missing: {
         title: 'Ticket introuvable',

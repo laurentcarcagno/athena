@@ -155,6 +155,22 @@ export const en: Dictionary = {
       theirs: 'Keep the server version',
       unreadable: 'The server version could not be read. Try again in a moment.',
     },
+    lock: {
+      heldBy: (name: string, since: string) => `Being edited by ${name} since ${since}.`,
+      readOnly: 'The ticket is read only: it can be edited again as soon as they release it.',
+      takeover: 'Take over',
+      takeoverTitle: (key: string) => `Take over ${key}?`,
+      takeoverText: (name: string) =>
+        `${name} will lose the lock on this ticket and will be told. Their current edit is not saved: it will not be kept, but ${name} will be able to copy their input.`,
+      takeoverCancel: 'Cancel',
+      takeoverDone: (key: string) => `You have taken over ${key}.`,
+      takeoverFailed: (message: string) => `Taking over failed. ${message}`,
+      released: (name: string) => `${name} released the ticket: you can edit it now.`,
+      lost: (name: string) => `${name} took over this ticket. Your unsaved changes were not kept.`,
+      lostFields: (labels: string) => `Unsaved changes: ${labels}.`,
+      dismiss: 'Got it',
+      close: 'Close',
+    },
     page: {
       missing: {
         title: 'Ticket not found',

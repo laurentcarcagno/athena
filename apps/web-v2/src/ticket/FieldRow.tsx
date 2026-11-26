@@ -63,6 +63,11 @@ export interface FieldRowProps {
   people: People;
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
+  /**
+   * Une modification commence ou continue (champ ouvert, frappe, case) : la fiche prend le verrou d'édition du ticket, ou le garde (D-40). Les
+   * choix et la case à cocher n'ont pas d'étape avant l'envoi : leur ouverture appelle `onEditing`, leur choix appelle `onCommit`.
+   */
+  onEditing?: () => void;
   /** Le champ disparaît (une valeur qui le rendait visible a changé) pendant qu'une saisie de texte est ouverte : elle est rendue, pas perdue. */
   onLostDraft?: (draft: string) => void;
   /** `block` : un champ de contenu (texte riche) sous son titre ; `row` : libellé et valeur côte à côte. */
@@ -137,6 +142,7 @@ export function InPlaceText({
   multiline,
   onCommit,
   onDismissError,
+  onEditing,
   onLostDraft,
   trigger,
 }: {
@@ -145,6 +151,7 @@ export function InPlaceText({
   multiline: boolean;
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
+  onEditing?: () => void;
   onLostDraft?: (draft: string) => void;
   /** Le contenu du bouton qui ouvre la saisie, quand elle est fermée. */
   trigger: (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => ReactNode;
@@ -180,6 +187,7 @@ export function InPlaceText({
   const open = () => {
     cancelled.current = false;
     onDismissError();
+    onEditing?.();
     setDraft(draftOf(value));
     setProblem(null);
     setEditing(true);
@@ -214,6 +222,7 @@ export function InPlaceText({
   const onChange = (next: string) => {
     setDraft(next);
     setProblem(null);
+    onEditing?.();
   };
 
   if (!editing) return <>{trigger(open, opener)}</>;
@@ -258,10 +267,13 @@ function InPlaceChoice({
   text,
   label,
   lead,
+  onEditing,
   children,
 }: {
   text: string;
   label: string;
+  /** La valeur s'ouvre : une modification commence. */
+  onEditing?: () => void;
   /** Devant le texte de la valeur (l'avatar d'une personne). */
   lead?: ReactNode;
   children: (done: () => void) => ReactNode;
@@ -290,7 +302,10 @@ function InPlaceChoice({
         type="button"
         className="ath-ticket__value"
         aria-label={`${text || t.empty}, ${t.edit(label)}`}
-        onClick={() => setEditing(true)}
+        onClick={() => {
+          onEditing?.();
+          setEditing(true);
+        }}
       >
         {text ? lead : null}
         {text || <span className="ath-ticket__empty">{t.empty}</span>}
@@ -384,6 +399,7 @@ export function FieldRow({
   people,
   onCommit,
   onDismissError,
+  onEditing,
   onLostDraft,
   layout,
   titleLevel,
@@ -428,6 +444,7 @@ export function FieldRow({
         text={text}
         label={label}
         lead={field.type === 'user' ? <Avatar name={text} size="sm" decorative /> : undefined}
+        {...(onEditing ? { onEditing } : {})}
       >
         {(done) => (
           <Select
@@ -447,13 +464,13 @@ export function FieldRow({
     );
   } else if (canEdit && field.type === 'multiselect') {
     control = (
-      <InPlaceChoice text={text} label={label}>
+      <InPlaceChoice text={text} label={label} {...(onEditing ? { onEditing } : {})}>
         {(done) => <MultiplePicker field={field} value={value} onCommit={onCommit} onDone={done} />}
       </InPlaceChoice>
     );
   } else if (canEdit && field.type === 'date') {
     control = (
-      <InPlaceChoice text={text} label={label}>
+      <InPlaceChoice text={text} label={label} {...(onEditing ? { onEditing } : {})}>
         {(done) => (
           <DatePicker
             label={label}
@@ -488,6 +505,7 @@ export function FieldRow({
         multiline={multiline}
         onCommit={onCommit}
         onDismissError={onDismissError}
+        {...(onEditing ? { onEditing } : {})}
         {...(onLostDraft ? { onLostDraft } : {})}
         trigger={(open, opener) =>
           multiline ? (

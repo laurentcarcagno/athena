@@ -168,8 +168,39 @@ const ARTIFACT: Artifact = {
   userNames: { 'u-1': 'Laurent C.' },
 };
 
+/** Le verrou d'édition vu par la fausse API : `held` est ce que dit `GET …/lock`, et `PUT`, `DELETE` et la reprise le font évoluer. */
+interface LockWorld {
+  held?: { holder: string; holderName: string; since: string; expiresAt: string } | null;
+  /** Remplace la réponse d'un `PUT …/lock` (prise ou renouvellement). */
+  put?: () => Response | Promise<Response>;
+  /** Remplace la réponse d'une reprise forcée. */
+  takeover?: () => Response | Promise<Response>;
+}
+
+const ME = 'u-ada';
+const lockView = (holder: string, holderName: string, at = '2026-11-26T10:00:00.000Z') => ({
+  holder,
+  holderName,
+  since: at,
+  expiresAt: '2026-11-26T10:05:00.000Z',
+  mine: holder === ME,
+});
+const lockedBody = (holderName = 'Alice Martin', holder = 'u-alice') => ({
+  error: 'locked',
+  message: `Le ticket SAT1-REQ-0042 est en cours de modification par ${holderName}.`,
+  details: [],
+  lock: {
+    key: 'SAT1-REQ-0042',
+    holder,
+    holderName,
+    since: '2026-11-26T10:00:00.000Z',
+    expiresAt: '2026-11-26T10:05:00.000Z',
+  },
+});
+
 interface World {
   roles?: string[];
+  lock?: LockWorld;
   artifact?: Artifact;
   /** Réponse d'un PATCH ; par défaut le serveur applique les valeurs et passe à la version suivante. */
   patch?: (body: {
@@ -192,6 +223,7 @@ interface World {
 function stubApi(world: World = {}) {
   const calls: { method: string; url: string; body?: any }[] = [];
   let current = world.artifact ?? ARTIFACT;
+  let held = world.lock?.held ?? null;
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -204,6 +236,7 @@ function stubApi(world: World = {}) {
           authenticated: true,
           csrf: 'x',
           user: {
+            id: ME,
             username: 'ada',
             name: 'Ada',
             email: null,
@@ -211,6 +244,35 @@ function stubApi(world: World = {}) {
             groups: [],
           },
         });
+      if (/\/lock$/.test(url)) {
+        if (method === 'GET')
+          return json(200, {
+            lock: held ? lockView(held.holder, held.holderName, held.since) : null,
+          });
+        if (method === 'DELETE') {
+          if (held?.holder === ME) held = null;
+          return new Response(null, { status: 204 });
+        }
+        if (world.lock?.put) return world.lock.put();
+        if (held && held.holder !== ME) return json(423, lockedBody(held.holderName, held.holder));
+        held = {
+          holder: ME,
+          holderName: 'Ada',
+          since: '2026-11-26T10:00:00.000Z',
+          expiresAt: '2026-11-26T10:05:00.000Z',
+        };
+        return json(200, { lock: lockView(ME, 'Ada') });
+      }
+      if (/\/lock\/takeover$/.test(url)) {
+        if (world.lock?.takeover) return world.lock.takeover();
+        held = {
+          holder: ME,
+          holderName: 'Ada',
+          since: '2026-11-26T10:00:00.000Z',
+          expiresAt: '2026-11-26T10:05:00.000Z',
+        };
+        return json(200, { lock: lockView(ME, 'Ada'), previousHolder: 'u-alice' });
+      }
       if (/\/trackers\/SRS$/.test(url)) return json(200, world.tracker ?? TRACKER);
       if (/\/artifacts\/[^/]+$/.test(url) && method === 'GET')
         return json(200, world.server?.() ?? current);

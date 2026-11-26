@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Button, Kbd, KeyChip, StatusPill } from '@athena/ui-v2';
-import type { Artifact, Field, TrackerDefinition } from '@athena/web-core';
+import { Button, Icon, Kbd, KeyChip, Modal, StatusPill } from '@athena/ui-v2';
+import {
+  useProjectManager,
+  type Artifact,
+  type Field,
+  type TrackerDefinition,
+} from '@athena/web-core';
 import { useLocale, useT } from '../i18n';
 import { useSession } from '../session/session';
 import { useShortcut, useShortcutAria, useShortcutLabel } from '../shell/keys/registry';
@@ -58,7 +63,15 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
   const username = user?.username ?? '';
   const writes = canWriteTicket(roles);
 
-  const editor = useTicketEditor(project, artifact, onOpen);
+  // Des modifications en attente que le verrou d'une autre personne empêche d'envoyer : les textes sont rendus (toast), les autres champs nommés.
+  const [lostFields, setLostFields] = useState<string[]>([]);
+  const editor = useTicketEditor(project, artifact, onOpen, {
+    canEdit: writes,
+    onLockedOut: (dropped) => lockedOut(dropped),
+  });
+  const lock = editor.lock;
+  // Une autre personne tient le verrou : toute la fiche est en lecture seule (ce que le serveur refuserait de toute façon).
+  const heldByOther = lock.state.kind === 'other';
   const shown = editor.artifact;
   const key = shown.key;
   const layout = layoutOf(tracker, shown.values, roles, t.fields.section);
@@ -78,7 +91,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     semanticRole: 'title',
   };
   const title = titleOf(shown.values);
-  const titleWritable = canWriteField(titleField, roles);
+  const titleWritable = canWriteField(titleField, roles) && !heldByOther;
 
   // — copie de la clé
   const copy = () => {
@@ -141,7 +154,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
   );
   const [linking, setLinking] = useState(false);
   const openLink = () => setLinking(true);
-  useShortcut('link', openLink, writes);
+  useShortcut('link', openLink, writes && !heldByOther);
   const linkKey = useShortcutLabel('link');
   const linkAria = useShortcutAria('link');
   const transitionKey = useShortcutLabel('transition');
@@ -170,7 +183,9 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
         : '';
 
   const editable = (field: Field) =>
-    (EDITABLE_TYPES as readonly string[]).includes(field.type) && canWriteField(field, roles);
+    !heldByOther &&
+    (EDITABLE_TYPES as readonly string[]).includes(field.type) &&
+    canWriteField(field, roles);
   // Les personnes à choisir ne se lisent que si un champ « personne » modifiable est montré.
   const shownFields = [...layout.content, ...layout.sections.flatMap((s) => s.fields)];
   const people = useProjectPeople(
@@ -258,6 +273,53 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     for (const d of dropped) giveBack(d.label, d.text);
   };
 
+  // — verrou d'édition (D-40) : modifications que le verrou d'une autre personne empêche d'envoyer, reprise de la main, annonce du rendu
+  const lockedOut = (dropped: Record<string, unknown>) => {
+    const labels: string[] = [];
+    for (const [fieldKey, value] of Object.entries(dropped)) {
+      const field = tracker?.fields.find((f) => f.key === fieldKey);
+      const label = field?.label ?? fieldKey;
+      labels.push(label);
+      // un texte se copie : il est rendu en entier ; un choix, un nombre ou une case se refait d'un geste
+      if (
+        (field?.type === 'text' || field?.type === 'richtext') &&
+        typeof value === 'string' &&
+        value !== ''
+      )
+        giveBack(label, value);
+    }
+    setLostFields(labels);
+  };
+  const manager = useProjectManager(project, state.status === 'ready' ? state.session : undefined);
+  const [confirming, setConfirming] = useState(false);
+  const [taking, setTaking] = useState(false);
+  const [lockError, setLockError] = useState<string | null>(null);
+  const takeOver = async (close: () => void) => {
+    if (taking) return;
+    setTaking(true);
+    setLockError(null);
+    const result = await lock.takeover();
+    setTaking(false);
+    close();
+    if (result.ok) notify({ message: t.lock.takeoverDone(key) });
+    else setLockError(t.lock.takeoverFailed(result.message));
+  };
+  // Le verrou est rendu par la personne qui l'avait : la fiche se déverrouille toute seule, et le dit.
+  const heldBy = useRef<string | null>(null);
+  useEffect(() => {
+    const now = lock.state;
+    if (now.kind === 'other') {
+      heldBy.current = now.holderName;
+      return;
+    }
+    const before = heldBy.current;
+    heldBy.current = null;
+    if (before !== null && now.kind === 'free') setAnnounce(t.lock.released(before));
+    if (now.kind === 'mine') setLockError(null);
+    // la liste des champs perdus n'a de sens que tant que le message de perte est affiché
+    setLostFields((fields) => (fields.length > 0 && lock.loss === null ? [] : fields));
+  }, [lock.state, lock.loss]);
+
   const row = (field: Field, layoutKind: 'row' | 'block') => (
     <FieldRow
       key={field.key}
@@ -271,6 +333,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       people={people}
       onCommit={(value) => editor.edit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
+      onEditing={() => void lock.engage()}
       onLostDraft={(draft) => lostDraft(field.label, draft)}
       layout={layoutKind}
       titleLevel={sectionLevel}
@@ -307,6 +370,38 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
   return (
     <article className={`ath-ticket ath-ticket--${mode}`} aria-label={t.region(key)}>
       <header className="ath-ticket__head">
+        {lock.loss ? (
+          <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
+            <p className="ath-ticket__lock-line">
+              <Icon name="lock" size="sm" />
+              <strong>{t.lock.lost(lock.loss.holderName)}</strong>
+            </p>
+            {lostFields.length > 0 ? <p>{t.lock.lostFields(lostFields.join(', '))}</p> : null}
+            <Button variant="secondary" size="sm" onPress={lock.dismissLoss}>
+              {t.lock.dismiss}
+            </Button>
+          </div>
+        ) : lock.state.kind === 'other' ? (
+          <div role="status" className="ath-ticket__notice ath-ticket__notice--locked">
+            <p className="ath-ticket__lock-line">
+              <Icon name="lock" size="sm" />
+              <strong>
+                {t.lock.heldBy(lock.state.holderName, formatTime(lock.state.since, locale))}
+              </strong>
+            </p>
+            <p>{t.lock.readOnly}</p>
+            {manager ? (
+              <Button variant="secondary" size="sm" onPress={() => setConfirming(true)}>
+                {t.lock.takeover}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+        {lockError ? (
+          <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+            {lockError}
+          </p>
+        ) : null}
         <div className="ath-ticket__identity">
           <button
             type="button"
@@ -329,6 +424,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
             multiline={false}
             onCommit={(value) => editor.edit(titleField.key, value)}
             onDismissError={() => editor.clearError(titleField.key)}
+            onEditing={() => void lock.engage()}
             trigger={titleDisplay}
           />
         ) : (
@@ -354,7 +450,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
                   variant="secondary"
                   size="sm"
                   isPending={busy === transition.name}
-                  isDisabled={busy !== null && busy !== transition.name}
+                  isDisabled={heldByOther || (busy !== null && busy !== transition.name)}
                   onPress={() => void runTransition(transition)}
                 >
                   {transition.name}
@@ -369,6 +465,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
               <Button
                 variant="secondary"
                 size="sm"
+                isDisabled={heldByOther}
                 onPress={openLink}
                 {...(linkAria ? { keyShortcuts: linkAria } : {})}
               >
@@ -428,6 +525,26 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
           </div>
         ) : null}
       </header>
+      <Modal
+        role="alertdialog"
+        size="sm"
+        title={t.lock.takeoverTitle(key)}
+        closeLabel={t.lock.close}
+        isOpen={confirming && lock.state.kind === 'other'}
+        onOpenChange={setConfirming}
+        footer={(close) => (
+          <>
+            <Button variant="secondary" onPress={close}>
+              {t.lock.takeoverCancel}
+            </Button>
+            <Button variant="primary" isPending={taking} onPress={() => void takeOver(close)}>
+              {t.lock.takeover}
+            </Button>
+          </>
+        )}
+      >
+        <p>{lock.state.kind === 'other' ? t.lock.takeoverText(lock.state.holderName) : ''}</p>
+      </Modal>
       <div className="ath-ticket__body">
         {layout.content.length > 0 ? (
           <div className="ath-ticket__main">
