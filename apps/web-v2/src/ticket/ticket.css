@@ -172,25 +172,13 @@
 
 .ath-ticket__body {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: var(--ath-gap-xl);
   min-inline-size: 0;
 }
 
-.ath-ticket--drawer .ath-ticket__body {
-  flex-direction: column;
-  flex-wrap: nowrap;
-}
-
-/* En colonne, la base de flex serait une hauteur : le tiroir laisse chaque bloc à sa taille. */
-.ath-ticket--drawer .ath-ticket__main,
-.ath-ticket--drawer .ath-ticket__aside {
-  flex: none;
-}
-
 .ath-ticket__main {
   display: flex;
-  flex: 999 1 var(--ath-size-col-xl);
   flex-direction: column;
   gap: var(--ath-gap-lg);
   min-inline-size: 0;
@@ -198,15 +186,37 @@
 
 .ath-ticket__aside {
   display: flex;
-  flex: 1 1 var(--ath-size-aside);
   flex-direction: column;
   gap: var(--ath-gap-xl);
   min-inline-size: 0;
 }
 
-.ath-ticket--page .ath-ticket__aside {
-  padding-inline-start: var(--ath-gap-xl);
-  border-inline-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+/*
+ * Page : le corps (la description) et la colonne des champs côte à côte dès que la page est assez large pour les deux ; la colonne des
+ * champs garde sa largeur (`size.aside`) et se tient à droite même sans corps. En dessous, tout s'empile, sans filet ni retrait (ils
+ * séparent deux colonnes, pas deux blocs l'un sous l'autre). La condition porte sur la largeur de la fiche, pas de la fenêtre (le rail
+ * et le tiroir en prennent) ; 820 px = `breakpoint.narrow` (une variable ne s'emploie pas dans @container) ; le corps cède un peu de largeur à cette taille.
+ */
+.ath-ticket--page {
+  container-type: inline-size;
+}
+
+@container (min-width: 820px) {
+  .ath-ticket--page .ath-ticket__body {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .ath-ticket--page .ath-ticket__main {
+    flex: 1 1 var(--ath-size-ticket-body);
+  }
+
+  .ath-ticket--page .ath-ticket__aside {
+    flex: 0 0 var(--ath-size-aside);
+    margin-inline-start: auto;
+    padding-inline-start: var(--ath-gap-xl);
+    border-inline-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  }
 }
 
 .ath-ticket__section {
@@ -237,7 +247,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--ath-gap-sm);
-  max-inline-size: var(--ath-size-state-message);
+  max-inline-size: var(--ath-size-prose);
   color: var(--ath-color-text-prose);
 }
 
@@ -284,6 +294,18 @@
   cursor: text;
 }
 
+/* Au doigt, la valeur modifiable est une vraie cible (la règle de base.css ne passe pas : `min-block-size` ci-dessus l'emporte). */
+@media (pointer: coarse) {
+  .ath-ticket__value {
+    min-block-size: var(--ath-size-target-min);
+  }
+}
+
+.ath-ticket__pending {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
 .ath-ticket__value:hover {
   border-color: var(--ath-color-border-default);
   background: var(--ath-color-bg-hover);
@@ -303,4 +325,58 @@
 
 .ath-ticket__empty {
   color: var(--ath-color-text-subtle);
+}
+
+/* — fenêtre « Ajouter un lien » ——————————————————————————————————————————— */
+
+.ath-ticket__link-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-ticket__candidates {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+}
+
+.ath-ticket__candidates > li {
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-ticket__candidate {
+  display: flex;
+  gap: var(--ath-gap-md);
+  inline-size: 100%;
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: 0;
+  background: none;
+  color: var(--ath-color-text-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ath-ticket__candidates > li:has(.ath-ticket__candidate) {
+  padding: 0;
+}
+
+.ath-ticket__candidate:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-ticket__candidate-key {
+  font-family: var(--ath-text-cell-id-family);
+  font-size: var(--ath-text-cell-id-size);
+}
+
+.ath-ticket__link-preview {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
 }

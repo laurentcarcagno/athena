@@ -1,4 +1,11 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode, type MutableRefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+  type MutableRefObject,
+} from 'react';
 import {
   Avatar,
   Button,
@@ -40,6 +47,8 @@ export interface FieldRowProps {
   onDismissError: () => void;
   /** `block` : un champ de contenu (texte riche) sous son titre ; `row` : libellé et valeur côte à côte. */
   layout: 'row' | 'block';
+  /** Niveau des intertitres : sous le titre du ticket (`h1` en page, `h2` dans le tiroir). */
+  titleLevel: 'h2' | 'h3';
 }
 
 function useDisplay(field: Field, userNames: FieldRowProps['userNames']) {
@@ -153,6 +162,41 @@ export function InPlaceText({
   );
 }
 
+/**
+ * Choix et date : la valeur s'écrit en texte, comme les autres ; elle ouvre le sélecteur ou le calendrier. Le sélecteur se referme
+ * quand la liste se referme (choix fait ou `Échap`), et le focus revient à la valeur.
+ */
+function InPlaceChoice({
+  text,
+  label,
+  children,
+}: {
+  text: string;
+  label: string;
+  children: (done: () => void) => ReactNode;
+}) {
+  const t = useT().ticket.fields;
+  const [editing, setEditing] = useState(false);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const done = () => {
+    setEditing(false);
+    requestAnimationFrame(() => opener.current?.focus());
+  };
+  if (!editing)
+    return (
+      <button
+        ref={opener}
+        type="button"
+        className="ath-ticket__value"
+        aria-label={`${text || t.empty}, ${t.edit(label)}`}
+        onClick={() => setEditing(true)}
+      >
+        {text || <span className="ath-ticket__empty">{t.empty}</span>}
+      </button>
+    );
+  return <div>{children(done)}</div>;
+}
+
 export function FieldRow({
   field,
   value,
@@ -163,7 +207,9 @@ export function FieldRow({
   onCommit,
   onDismissError,
   layout,
+  titleLevel,
 }: FieldRowProps) {
+  const Title = titleLevel;
   const t = useT().ticket;
   const locale = useLocale();
   const display = useDisplay(field, userNames);
@@ -177,25 +223,44 @@ export function FieldRow({
       ...optionsOf(field).map((o) => ({ id: o, label: o })),
     ];
     control = (
-      <Select
-        label={label}
-        hideLabel
-        options={options}
-        value={typeof value === 'string' ? value : ''}
-        placeholder={t.fields.choose}
-        onChange={(id) => onCommit(id === '' ? null : id)}
-      />
+      <InPlaceChoice text={text} label={label}>
+        {(done) => (
+          <Select
+            label={label}
+            hideLabel
+            options={options}
+            value={typeof value === 'string' ? value : ''}
+            placeholder={t.fields.choose}
+            defaultOpen
+            onChange={(id) => onCommit(id === '' ? null : id)}
+            onOpenChange={(isOpen) => {
+              if (!isOpen) done();
+            }}
+          />
+        )}
+      </InPlaceChoice>
     );
   } else if (editable && field.type === 'date') {
     control = (
-      <DatePicker
-        label={label}
-        hideLabel
-        value={typeof value === 'string' ? value : null}
-        locale={bcp47(locale)}
-        messages={t.fields.dates}
-        onChange={(next) => onCommit(next)}
-      />
+      <InPlaceChoice text={text} label={label}>
+        {(done) => (
+          <DatePicker
+            label={label}
+            hideLabel
+            defaultOpen
+            value={typeof value === 'string' ? value : null}
+            locale={bcp47(locale)}
+            messages={t.fields.dates}
+            onChange={(next) => {
+              onCommit(next);
+              done();
+            }}
+            onOpenChange={(isOpen) => {
+              if (!isOpen) done();
+            }}
+          />
+        )}
+      </InPlaceChoice>
     );
   } else if (editable && field.type === 'checkbox') {
     control = (
@@ -266,12 +331,15 @@ export function FieldRow({
       {t.fields.refused(label, error)}
     </p>
   ) : null;
+  // L'état « en attente » s'écrit : la couleur ne le porte pas seule, et un contrôle (choix, case) n'a pas de texte à atténuer.
+  const waiting = pending ? <span className="ath-ticket__pending">{t.fields.pending}</span> : null;
 
   if (layout === 'block')
     return (
       <section className="ath-ticket__block" data-pending={pending || undefined}>
-        <h2 className="ath-ticket__block-title">{label}</h2>
+        <Title className="ath-ticket__block-title">{label}</Title>
         {control}
+        {waiting}
         {problem}
       </section>
     );
@@ -280,6 +348,7 @@ export function FieldRow({
       <dt className="ath-ticket__label">{label}</dt>
       <dd className="ath-ticket__field" data-pending={pending || undefined}>
         {control}
+        {waiting}
         {problem}
       </dd>
     </>

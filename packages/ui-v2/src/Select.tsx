@@ -45,6 +45,8 @@ export type SelectProps = Omit<
     value?: string | null;
     defaultValue?: string | null;
     onChange?: (id: string) => void;
+    /** Liste ouverte à l'apparition (valeur modifiable sur place : l'appui sur la valeur ouvre le choix). Sans effet une fois monté. */
+    defaultOpen?: boolean;
     className?: string;
   };
 
@@ -75,12 +77,13 @@ export function Select({
   value,
   defaultValue,
   onChange,
+  defaultOpen,
   className,
   isInvalid,
   ...props
 }: SelectProps) {
   const invalid = invalidOf(isInvalid, errorMessage);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen ?? false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popoverRef = useRef<HTMLElement>(null);
   // Toute ouverture ou fermeture, d'où qu'elle vienne (React Aria, appui à l'extérieur, bascule du bouton), prévient le parent.
