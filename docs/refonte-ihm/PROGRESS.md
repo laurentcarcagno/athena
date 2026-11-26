@@ -14,6 +14,13 @@ Gabarit d'entrée :
 
 ---
 
+## L24, 2e correction : revue de la correction L24 (d195245 ; commit `fix(...)` et commit `docs:` qui suivent)
+- Fait :
+  - **bloquant, copie qui échoue = saisie perdue** : si `navigator.clipboard` manque (adresse en HTTP) ou refuse l'écriture, un toast **persistant** redit la saisie **entière** (`draftCopyFailed(libellé, texte)`), en texte sélectionnable ; le toast d'origine se ferme toujours à l'appui sur l'action. Trois tests passent par le **vrai bouton « Copier la saisie »** d'un `ToastRegion` (succès, refus d'écriture, pas de presse-papiers) ;
+  - **faits aussi** : test d'intégration du 409 « je coche b, l'autre a ajouté c » (liste envoyée `['a','c','b']` avec la version du serveur) ; dédoublonnage dans `keepTheirs` (même libellé et même texte : une seule restitution ; deux champs de même libellé et de textes différents restent distincts, pour ne rien perdre) ; toast reformulé de façon neutre (« n'a pas été gardée … Copiez-la si vous voulez la refaire ») ; D-38 précise « case précédente » (la valeur retirée est la dernière case) et l'échec de copie.
+- Contrôles : web-v2 (prettier, lint-v2, typecheck, build, `check-dist`, 756 tests), e2e stub complet : 68 passés. Live non relancé : aucun changement de comportement côté API ni de parcours e2e (série live de la correction précédente : 58 passés).
+- Démarré par moi : rien (pas d'infrastructure pour cette correction). `PLAN.md` laissé non coché.
+
 ## L24, correction : revue L24 (1d399d9..48e7f21 ; commit d195245 et le commit `docs:` qui suit)
 - Fait :
   - **1, raison de la lecture seule** : elle s'écrit en clair sur une ligne sous la valeur (cadenas, « Lecture seule : ce champ est réservé à Chef de projet »), comme `peopleFailed` ; plus d'info-bulle ni de texte masqué ; un type de plugin a de même sa ligne ; capture relue d'un compte `user.dev` devant un champ réservé aux chefs de projet (`captures/L24/lecture-seule-clair.png` et `-sombre.png`). Défaut trouvé : le libellé était centré entre la valeur et la note, il se tient maintenant en haut de sa ligne (`:has`) ;
