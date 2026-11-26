@@ -385,12 +385,34 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
   - édition en place optimiste, enregistrement automatique annoncé, saisie gardée en cas de conflit ;
   - modes tiroir et page complète.
 
-#### L24 [ ] Types de champs
+#### L24 [x] Types de champs
 - **Livrables** :
   - éditeurs de chaque type de champ de l'API ;
   - règles de visibilité ;
   - droits par champ ;
   - emplacement `fieldType` des plugins.
+
+#### L24b [ ] Verrou d'édition d'un ticket (back-end)
+**Décision et accord explicite de l'utilisateur (2026-11-26) : gel du back-end levé pour ce lot seulement.**
+- **Règle** : le premier qui modifie un ticket en prend le verrou ; le verrou porte sur le ticket entier ; tant qu'il est tenu, toute écriture d'une autre personne sur ce ticket est refusée par le serveur, quelle que soit sa source (v2, v1, API, jeton, plugin, webhook entrant).
+- **Livrables** :
+  - poser, renouveler, rendre et lire le verrou d'un ticket (titulaire, depuis, expiration) ; expiration automatique après 5 minutes sans renouvellement ;
+  - reprise forcée par le chef de projet du projet et l'administrateur, journalisée (audit) ;
+  - refus explicite d'une écriture sous verrou d'autrui (code et corps d'erreur nommant le titulaire), contrôle de version actuel conservé comme filet ;
+  - événements en direct sur le flux du ticket : verrou pris, rendu, expiré, repris de force ;
+  - migration, tests unitaires et d'intégration, OpenAPI régénéré, besoin inscrit dans `besoins-api.md` (B-15), décision dans `decisions.md` ;
+  - effet sur la v1 : ses écritures sous verrou d'autrui reçoivent le refus (aucune autre modification de la v1, noté comme écart).
+- **Critères** : tests d'intégration du refus, de l'expiration et de la reprise forcée ; e2e live de deux sessions concurrentes.
+
+#### L24c [ ] Verrou d'édition d'un ticket (v2)
+- **Reprend** la remarque reportée de la revue L24 (message de secours de la saisie) et les puces « Pour L24c ».
+- **Livrables** :
+  - la première modification d'un champ prend le verrou ; renouvellement pendant l'édition ; rendu à la fermeture du ticket, du tiroir ou de l'onglet, et après 5 minutes d'inactivité ;
+  - pour les autres : fiche en lecture seule avec « En cours de modification par X depuis HH:MM », mise à jour en direct quand le verrou est rendu ;
+  - reprise forcée pour le chef de projet et l'administrateur, avec confirmation ; la personne qui perd le verrou est prévenue et garde sa saisie à copier ;
+  - message de secours de la saisie : texte entier dans une zone en lecture seule, nommée, de hauteur bornée et défilante, retours à la ligne conservés, sélection au clavier ;
+  - D-37 et D-38 mises à jour (l'édition optimiste reste, sous verrou).
+- **Critères** : e2e live de deux sessions (prise, refus, lecture seule, libération, reprise forcée, expiration).
 
 #### L25 [ ] Onglets Liens et Tests
 - **Livrables** :
