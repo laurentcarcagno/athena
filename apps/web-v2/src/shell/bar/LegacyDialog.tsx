@@ -43,6 +43,8 @@ export function LegacyDialog({ isOpen, onOpenChange, to = LEGACY_HREF }: LegacyD
     <Modal
       isOpen={isOpen}
       onOpenChange={(open) => {
+        // Pendant l'envoi la fenêtre reste : la clé est en train d'être écrite, fermer ferait croire qu'il n'y a rien eu.
+        if (!open && sending.current) return;
         if (!open) setFailure(null);
         onOpenChange(open);
       }}
@@ -55,8 +57,9 @@ export function LegacyDialog({ isOpen, onOpenChange, to = LEGACY_HREF }: LegacyD
           <Button variant="secondary" isDisabled={pending} onPress={close}>
             {t.stay}
           </Button>
-          <Button variant="primary" isDisabled={pending} onPress={() => void confirm()}>
-            {t.confirm}
+          {/* `isPending` : le bouton garde le focus (il n'est pas désactivé) et ignore un second appui ; le texte dit ce qui se passe. */}
+          <Button variant="primary" isPending={pending} onPress={() => void confirm()}>
+            {pending ? t.pending : t.confirm}
           </Button>
         </>
       )}

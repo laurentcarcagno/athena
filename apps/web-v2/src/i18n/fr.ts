@@ -263,6 +263,7 @@ export const fr = {
           'L’ancienne interface redevient celle de toute l’organisation : chaque personne la retrouve à sa prochaine ouverture d’Athena. Aucune donnée n’est modifiée.',
         hint: 'Un administrateur peut réactiver la nouvelle interface ensuite.',
         confirm: 'Revenir à l’ancienne interface',
+        pending: 'Retour en cours…',
         stay: 'Rester ici',
         close: 'Fermer',
         failed:

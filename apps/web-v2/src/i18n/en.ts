@@ -257,6 +257,7 @@ export const en: Dictionary = {
           'The previous interface becomes the organization’s interface again: everyone gets it the next time they open Athena. No data is changed.',
         hint: 'An administrator can turn the new interface back on afterwards.',
         confirm: 'Go back to the previous interface',
+        pending: 'Going back…',
         stay: 'Stay here',
         close: 'Close',
         failed:

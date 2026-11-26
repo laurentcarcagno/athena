@@ -87,7 +87,7 @@ interface World {
   /** Réponse de `/v1/features` ; `Response` pour simuler une panne. */
   features?: Record<string, boolean> | Response;
   /** Réponse de l'écriture d'un interrupteur (`PUT /v1/admin/features/ui.v2`). */
-  featureWrite?: () => Response;
+  featureWrite?: () => Response | Promise<Response>;
   notifications?: Response | typeof NOTES;
   worklog?: (body: unknown) => Response;
 }
@@ -116,7 +116,7 @@ function stubApi(world: World = {}) {
       return features instanceof Response ? features.clone() : json(200, features);
     }
     if (url.startsWith('/v1/admin/features/'))
-      return (world.featureWrite ?? (() => json(200, { 'ui.v2': false })))();
+      return await (world.featureWrite ?? (() => json(200, { 'ui.v2': false })))();
     if (url === '/v1/me/pins') return json(200, { favorites: [], recents: [] });
     if (url.startsWith('/v1/me/notifications/read')) return json(200, { updated: 1 });
     if (url.startsWith('/v1/me/notifications')) {
@@ -400,6 +400,32 @@ describe('« Revenir à l’ancienne interface » (L22)', () => {
     const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
     await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
     await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/p/ARI/t/BUG/board?tri=cle'));
+    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1);
+  });
+
+  it('pendant l’envoi : le bouton garde le focus (aria-disabled, pas disabled), dit ce qui se passe, et un second appui n’écrit pas deux fois', async () => {
+    let release: (r: Response) => void = () => undefined;
+    const { calls } = stubApi({
+      features: { 'ui.v2': true },
+      roles: ['athena-admin'],
+      featureWrite: () => new Promise<Response>((resolve) => (release = resolve)),
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await openMenu(user);
+    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
+    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
+    await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
+    const pending = await within(dialog).findByRole('button', { name: bar.legacy.pending });
+    expect(pending.hasAttribute('disabled')).toBe(false);
+    expect(pending.getAttribute('aria-disabled')).toBe('true');
+    pending.focus();
+    await user.keyboard('{Enter}');
+    await user.keyboard('{Escape}');
+    expect(document.activeElement).toBe(pending);
+    expect(screen.queryByRole('dialog', { name: bar.legacy.title })).not.toBeNull();
+    release(json(200, { 'ui.v2': false }));
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/profil'));
     expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1);
   });
 
