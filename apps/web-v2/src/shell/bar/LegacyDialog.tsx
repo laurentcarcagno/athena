@@ -13,9 +13,11 @@ import { LEGACY_HREF, turnOffV2 } from '../legacy';
 export interface LegacyDialogProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
+  /** Où ouvre l'ancienne interface une fois la clé rendue : le chemin équivalent de la page courante. */
+  to?: string;
 }
 
-export function LegacyDialog({ isOpen, onOpenChange }: LegacyDialogProps) {
+export function LegacyDialog({ isOpen, onOpenChange, to = LEGACY_HREF }: LegacyDialogProps) {
   const t = useT().shell.bar.legacy;
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function LegacyDialog({ isOpen, onOpenChange }: LegacyDialogProps) {
     setFailure(null);
     try {
       await turnOffV2();
-      leaveTo(LEGACY_HREF);
+      leaveTo(to);
     } catch (error) {
       setFailure(`${t.failed} ${errorMessage(error)}`);
       sending.current = false;

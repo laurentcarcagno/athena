@@ -312,9 +312,20 @@ describe('« Revenir à l’ancienne interface » (L22)', () => {
     await waitFor(() => expect(calls.some((c) => c.url === '/v1/features')).toBe(true));
     await openMenu(user);
     await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    expect(leaveTo).toHaveBeenCalledWith('/');
+    expect(leaveTo).toHaveBeenCalledWith('/profil');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(calls.some((c) => c.method === 'PUT')).toBe(false);
+  });
+
+  it('le retour direct garde le chemin équivalent de la page courante (requête et fragment compris, sans le tiroir de ticket)', async () => {
+    open('/p/ARI/t/BUG/tableau?filtre=ouvert&ticket=ARI-BUG-0001#liste');
+    const { calls } = stubApi({ features: { 'ui.v2': false } });
+    const user = userEvent.setup();
+    render(<App />);
+    await waitFor(() => expect(calls.some((c) => c.url === '/v1/features')).toBe(true));
+    await openMenu(user);
+    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
+    expect(leaveTo).toHaveBeenCalledWith('/p/ARI/t/BUG/tableau?filtre=ouvert#liste');
   });
 
   it('clé absente (API plus ancienne) : l’ancienne interface reste offerte, la v2 n’est jamais supposée active', async () => {
@@ -372,11 +383,24 @@ describe('« Revenir à l’ancienne interface » (L22)', () => {
     await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
     const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
     await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
-    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/profil'));
     const writes = calls.filter((c) => c.method === 'PUT');
     expect(writes).toEqual([
       { method: 'PUT', url: '/v1/admin/features/ui.v2', body: { enabled: false } },
     ]);
+  });
+
+  it('administration : après la clé rendue, l’ancienne interface s’ouvre sur le chemin équivalent', async () => {
+    open('/p/ARI/t/BUG/board?tri=cle');
+    const { calls } = stubApi({ features: { 'ui.v2': true }, roles: ['athena-admin'] });
+    const user = userEvent.setup();
+    render(<App />);
+    await openMenu(user);
+    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
+    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
+    await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
+    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/p/ARI/t/BUG/board?tri=cle'));
+    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1);
   });
 
   it('l’écriture est refusée : la fenêtre reste, dit pourquoi, ne quitte pas la v2 et permet de réessayer', async () => {

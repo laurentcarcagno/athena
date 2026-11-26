@@ -53,6 +53,8 @@ export interface ShellBarProps {
    * `confirm` demande d'abord de confirmer le retour de toute l'organisation (voir `legacy.ts`).
    */
   legacy?: LegacyOffer | null;
+  /** Où ouvre l'ancienne interface : le chemin équivalent de la page courante (`legacyHref`) ; la racine à défaut. */
+  legacyTo?: string;
 }
 
 export function ShellBar({
@@ -66,6 +68,7 @@ export function ShellBar({
   notifications,
   onOpenPalette,
   legacy = null,
+  legacyTo = LEGACY_HREF,
 }: ShellBarProps) {
   const t = useT();
   const bar = t.shell.bar;
@@ -213,11 +216,13 @@ export function ShellBar({
           if (id === 'shortcuts') setHelpOpen(true);
           if (id === 'legacy') {
             if (legacy === 'confirm') setLeaving(true);
-            else leaveTo(LEGACY_HREF);
+            else leaveTo(legacyTo);
           }
         }}
       />
-      {legacy === 'confirm' ? <LegacyDialog isOpen={leaving} onOpenChange={setLeaving} /> : null}
+      {legacy === 'confirm' ? (
+        <LegacyDialog isOpen={leaving} onOpenChange={setLeaving} to={legacyTo} />
+      ) : null}
       {/* Annonce, poliment, une notification reçue en direct : le nombre de la cloche seul ne serait lu qu'à son focus. */}
       <span role="status" className="ath-visually-hidden">
         {/* Un nouveau nœud à chaque arrivée : le même texte (même nombre) est réannoncé. */}

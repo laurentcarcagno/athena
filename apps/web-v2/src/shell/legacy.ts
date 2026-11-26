@@ -1,5 +1,6 @@
 import { api, type FeatureState } from '@athena/web-core';
 import { BASENAME } from '../router';
+import { TICKET_PARAM, searchWith } from './drawer/ticket-param';
 import type { Role } from './roles';
 
 /**
@@ -18,8 +19,19 @@ import type { Role } from './roles';
  */
 export const V2_FEATURE = 'ui.v2';
 
-/** L'adresse de l'ancienne interface : la racine du site, tant que la v2 est servie sous un préfixe (`/v2/`). */
+/** L'adresse de l'ancienne interface quand on ignore la page courante : la racine du site, tant que la v2 est servie sous un préfixe (`/v2/`). */
 export const LEGACY_HREF = '/';
+
+/**
+ * Le chemin équivalent de la page courante dans l'ancienne interface (décision de l'utilisateur, D-36) : la v2 garde toutes les
+ * adresses de l'ancienne (`urls.md`), l'adresse du routeur (sans préfixe `/v2`) est donc la bonne, avec sa requête et son fragment.
+ * Seul le tiroir de ticket (`?ticket=`), qui n'existe que dans la v2, est retiré.
+ */
+export function legacyHref(where: { pathname: string; search?: string; hash?: string }): string {
+  const { pathname, search = '', hash = '' } = where;
+  const kept = new URLSearchParams(search).has(TICKET_PARAM) ? searchWith(search, null) : search;
+  return `${pathname.startsWith('/') ? pathname : `/${pathname}`}${kept}${hash}`;
+}
 
 export type LegacyOffer = 'direct' | 'confirm';
 

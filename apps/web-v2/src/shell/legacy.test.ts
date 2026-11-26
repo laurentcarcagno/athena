@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FeatureState } from '@athena/web-core';
-import { legacyOffer, turnOffV2, V2_FEATURE } from './legacy';
+import { legacyHref, legacyOffer, turnOffV2, V2_FEATURE } from './legacy';
 import { rolesOf } from './roles';
 
 const ready = (features: Record<string, boolean>): FeatureState => ({ status: 'ready', features });
@@ -49,6 +49,24 @@ describe('legacyOffer : qui peut revenir à l’ancienne interface', () => {
     expect(legacyOffer({ features: ready({}), roles: as('athena-admin'), basename: '/v2' })).toBe(
       'direct',
     );
+  });
+});
+
+describe('legacyHref : le chemin équivalent dans l’ancienne interface', () => {
+  it('garde le chemin, la requête et le fragment, sans préfixe de la v2', () => {
+    expect(legacyHref({ pathname: '/' })).toBe('/');
+    expect(
+      legacyHref({ pathname: '/p/ARI/t/BUG/tableau', search: '?filtre=a%20b', hash: '#haut' }),
+    ).toBe('/p/ARI/t/BUG/tableau?filtre=a%20b#haut');
+    expect(legacyHref({ pathname: '/admin' })).toBe('/admin');
+  });
+
+  it('retire le seul tiroir de ticket de la v2, et laisse le reste de la requête intact', () => {
+    expect(legacyHref({ pathname: '/p/ARI', search: '?ticket=ARI-BUG-0001' })).toBe('/p/ARI');
+    expect(legacyHref({ pathname: '/p/ARI', search: '?vue=board&ticket=ARI-BUG-0001&q=a' })).toBe(
+      '/p/ARI?vue=board&q=a',
+    );
+    expect(legacyHref({ pathname: '/p/ARI', search: '?q=a%20b' })).toBe('/p/ARI?q=a%20b');
   });
 });
 

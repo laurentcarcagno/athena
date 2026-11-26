@@ -17,7 +17,7 @@ import { TicketSequenceProvider } from './drawer/sequence';
 import { searchWith, ticketOf } from './drawer/ticket-param';
 import { goTargetsOf } from './keys/go';
 import { bottomItems, projectSections, SectionPicker } from './mobile';
-import { legacyOffer } from './legacy';
+import { legacyHref, legacyOffer } from './legacy';
 import { ConnectionBanner, useConnection } from './network';
 import { ShortcutsProvider } from './keys/registry';
 import { ShellBar } from './bar/ShellBar';
@@ -162,7 +162,7 @@ export function Shell() {
   const t = useT();
   const { state } = useSession();
   const session = state.status === 'ready' ? state.session : undefined;
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
   const roles = useMemo(() => rolesOf(session?.user?.roles ?? []), [session]);
   const protection = session?.protectionLevel ?? '';
@@ -206,6 +206,7 @@ export function Shell() {
   }, [connection.kind, t]);
 
   const legacy = useMemo(() => legacyOffer({ features, roles }), [features, roles]);
+  const legacyTo = useMemo(() => legacyHref({ pathname, search, hash }), [pathname, search, hash]);
   const orgModule = useMemo(() => moduleResolver(features, roles), [features, roles]);
   const unread = notifications.status === 'unavailable' ? 0 : notifications.unread;
   const railInput = useMemo(
@@ -310,6 +311,7 @@ export function Shell() {
                 notifications={notifications}
                 onOpenPalette={() => setPaletteOpen(true)}
                 legacy={legacy}
+                legacyTo={legacyTo}
               />
             }
             drawer={
