@@ -68,6 +68,7 @@ export const en: Dictionary = {
         `Link added: ${key} ${label} ${target}.`,
       failed: (message: string) => `The link was not added. ${message}`,
       typesFailed: 'The link types could not be read. Close the window and try again.',
+      noTypes: 'This project has no link type. A project manager can add some in the settings.',
     },
     fields: {
       section: 'Fields',
@@ -84,6 +85,42 @@ export const en: Dictionary = {
       required: 'This field is required.',
       refused: (label: string, message: string) => `“${label}” was not saved. ${message}`,
       pending: 'Saving pending',
+      done: 'Done',
+      staleChoice: (value: string) => `${value} (no longer offered)`,
+      readOnly: 'Read only',
+      restricted: (roles: string) => `This field is reserved to: ${roles}.`,
+      plugin: 'plugin',
+      pluginTitle: (type: string) =>
+        `Field type “${type}” comes from a plugin: the value is shown here and cannot be edited.`,
+      peopleFailed:
+        'The list of people could not be read. The field stays read only: reload the ticket to try again.',
+      appeared: (label: string) => `The “${label}” field is now shown.`,
+      disappeared: (label: string) => `The “${label}” field is no longer shown.`,
+      editor: {
+        toolbar: 'Formatting',
+        bold: 'Bold',
+        italic: 'Italic',
+        code: 'Code',
+        link: 'Link',
+        bulletList: 'Bulleted list',
+        numberedList: 'Numbered list',
+        quote: 'Quote',
+        preview: 'Preview',
+        previewOf: (label: string) => `Preview of ${label}`,
+        previewEmpty: 'Nothing to show: write in the field to see the formatted text.',
+        linkText: 'link text',
+        mentionList: 'People to mention',
+        ticketList: 'Tickets to cite',
+        noMention: (query: string) => `No one matches “${query}”. Try the start of a name.`,
+        suggestions: (count: number, kind: 'mention' | 'ticket') =>
+          kind === 'mention'
+            ? count === 1
+              ? '1 person suggested'
+              : `${count} people suggested`
+            : count === 1
+              ? '1 ticket suggested'
+              : `${count} tickets suggested`,
+      },
       dates: {
         unavailable: 'This day is not a working day. Choose a working day.',
         beforeMin: 'This date is too early.',

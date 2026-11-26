@@ -2,6 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type MutableRefObject,
@@ -11,25 +12,38 @@ import {
   Button,
   Checkbox,
   DatePicker,
+  Icon,
+  MarkdownEditor,
   MarkdownView,
   Select,
-  TextArea,
   TextField,
   type SelectOption,
 } from '@athena/ui-v2';
-import type { Field } from '@athena/web-core';
+import { coreMessages, type Field } from '@athena/web-core';
 import { useLocale, useT } from '../i18n';
 import { pageOf } from '../shell/drawer/ticket-param';
+import { fieldTypeReader, plainReading } from './field-types';
 import { bcp47, formatDay, formatNumber } from './format';
-import { draftOf, isEmptyValue, parseDraft, sameValue } from './model';
+import {
+  choicesOf,
+  draftOf,
+  isEmptyValue,
+  isPluginType,
+  parseDraft,
+  pickedOf,
+  sameValue,
+  toggled,
+} from './model';
+import type { People } from './use-project-people';
 
 /**
  * Une ligne de la fiche : le libellé et la valeur d'un champ, modifiable sur place quand la personne peut l'écrire.
  *
  * Texte, nombre et texte riche : la valeur est un bouton ; il ouvre la saisie, `Entrée` enregistre (texte et nombre ; `Ctrl Entrée`
- * pour le texte riche), la perte du focus aussi, `Échap` annule et rend le focus au bouton. Choix, date et case à cocher : le contrôle
- * est là en permanence, la modification part dès qu'elle est faite. Les autres types (liste multiple, personne, types des plugins)
- * se lisent seulement : leurs éditeurs viennent avec le lot des types de champs (L24).
+ * pour le texte riche, dans l'éditeur Markdown), la perte du focus aussi, `Échap` annule et rend le focus au bouton. Choix, personne
+ * et date : la valeur s'écrit en texte et ouvre son sélecteur, la modification part dès qu'elle est faite. Choix multiple : la valeur
+ * ouvre une suite de cases, chaque case part dès qu'elle est cochée, « Terminé » ou `Échap` referme. Case à cocher : le contrôle est
+ * là en permanence. Un type de plugin se lit seulement (`field-types.tsx`).
  *
  * Rien n'est envoyé d'ici : `onCommit` reçoit la valeur (`null` retire le champ) et l'éditeur de la fiche la porte au serveur.
  */
@@ -38,11 +52,15 @@ export interface FieldRowProps {
   value: unknown;
   /** La personne écrit ce champ, et la fiche sait l'éditer. */
   editable: boolean;
+  /** Les rôles qui seuls écrivent ce champ, quand la personne écrit le ticket sans eux : le champ le dit. `null` : aucune restriction pour elle. */
+  restriction: readonly string[] | null;
   /** La valeur est affichée mais pas encore acquittée par le serveur. */
   pending: boolean;
   /** Le refus du serveur pour ce champ, tant que la personne n'a pas retouché. */
   error: string | undefined;
   userNames: Readonly<Record<string, string>> | undefined;
+  /** Les personnes que l'on peut choisir (champ « personne »). */
+  people: People;
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
   /** `block` : un champ de contenu (texte riche) sous son titre ; `row` : libellé et valeur côte à côte. */
@@ -67,8 +85,12 @@ function useDisplay(field: Field, userNames: FieldRowProps['userNames']) {
         return typeof value === 'string' ? (userNames?.[value] ?? value) : String(value);
       case 'multiselect':
         return Array.isArray(value) ? value.map(String).join(', ') : String(value);
-      default:
+      case 'text':
+      case 'richtext':
+      case 'select':
         return String(value);
+      default:
+        return plainReading(value, t);
     }
   };
 }
@@ -77,6 +99,34 @@ const optionsOf = (field: Field): string[] =>
   Array.isArray(field.config['options'])
     ? (field.config['options'] as unknown[]).filter((o): o is string => typeof o === 'string')
     : [];
+
+/**
+ * Un éditeur fait de plusieurs contrôles (éditeur Markdown et sa barre d'outils, suite de cases) se quitte quand le focus sort de
+ * l'ensemble, pas quand il passe d'un contrôle à l'autre. Safari ne donne pas le focus à un bouton ou une case au clic : un appui à
+ * l'intérieur n'est donc jamais pris pour une sortie.
+ */
+function useLeave(onLeave: () => void) {
+  const pointer = useRef(false);
+  return {
+    onMouseDown: () => {
+      pointer.current = true;
+      // le relâchement peut se faire hors de l'ensemble (texte glissé au-dehors) : c'est la fenêtre qui l'attend
+      window.addEventListener(
+        'mouseup',
+        () => {
+          pointer.current = false;
+        },
+        { once: true },
+      );
+    },
+    onBlur: (event: FocusEvent<HTMLElement>) => {
+      if (pointer.current) return;
+      if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))
+        return;
+      onLeave();
+    },
+  };
+}
 
 /** Texte, nombre, texte riche : la valeur ouvre la saisie. */
 export function InPlaceText({
@@ -100,8 +150,14 @@ export function InPlaceText({
   const [draft, setDraft] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const editor = useRef<HTMLDivElement | null>(null);
   // `Échap` annule : la perte de focus qui suit (le champ disparaît) ne doit pas enregistrer.
   const cancelled = useRef(false);
+
+  // L'éditeur Markdown s'ouvre avec le focus dans sa zone de texte.
+  useEffect(() => {
+    if (editing && multiline) editor.current?.querySelector('textarea')?.focus();
+  }, [editing, multiline]);
 
   const open = () => {
     cancelled.current = false;
@@ -136,51 +192,78 @@ export function InPlaceText({
   const onBlur = () => {
     if (!cancelled.current) commit(false);
   };
+  const leave = useLeave(onBlur);
+  const onChange = (next: string) => {
+    setDraft(next);
+    setProblem(null);
+  };
 
   if (!editing) return <>{trigger(open, opener)}</>;
-  const shared = {
-    label: field.label,
-    hideLabel: true,
-    autoFocus: true,
-    value: draft,
-    onChange: (next: string) => {
-      setDraft(next);
-      setProblem(null);
-    },
-    onKeyDown,
-    onBlur,
-    hint: multiline ? t.hintLong : t.hintText,
-    ...(problem ? { errorMessage: problem } : {}),
-  };
-  return multiline ? (
-    <TextArea {...shared} rows={8} />
-  ) : (
+  if (multiline)
+    return (
+      <div ref={editor} className="ath-ticket__editor" onKeyDown={onKeyDown} {...leave}>
+        <MarkdownEditor
+          label={field.label}
+          hideLabel
+          value={draft}
+          onChange={onChange}
+          rows={8}
+          hint={t.hintLong}
+          messages={t.editor}
+          ticketHref={(key) => pageOf(key) ?? '/'}
+          {...(problem ? { errorMessage: problem } : {})}
+        />
+      </div>
+    );
+  return (
     <TextField
-      {...shared}
+      label={field.label}
+      hideLabel
+      autoFocus
+      value={draft}
+      onChange={onChange}
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+      hint={t.hintText}
+      {...(problem ? { errorMessage: problem } : {})}
       {...(field.type === 'number' ? { inputMode: 'decimal' as const } : {})}
     />
   );
 }
 
 /**
- * Choix et date : la valeur s'écrit en texte, comme les autres ; elle ouvre le sélecteur ou le calendrier. Le sélecteur se referme
- * quand la liste se referme (choix fait ou `Échap`), et le focus revient à la valeur.
+ * Choix, personne, date et choix multiple : la valeur s'écrit en texte, comme les autres ; elle ouvre le sélecteur, le calendrier ou
+ * les cases. Le contrôle se referme quand le choix est fait ou sur `Échap` (`done`), et le focus revient à la valeur, mais seulement
+ * s'il est perdu : une personne qui a cliqué sur un autre champ ou tabulé plus loin garde le sien.
  */
 function InPlaceChoice({
   text,
   label,
+  lead,
   children,
 }: {
   text: string;
   label: string;
+  /** Devant le texte de la valeur (l'avatar d'une personne). */
+  lead?: ReactNode;
   children: (done: () => void) => ReactNode;
 }) {
   const t = useT().ticket.fields;
   const [editing, setEditing] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
+  const box = useRef<HTMLDivElement | null>(null);
   const done = () => {
     setEditing(false);
-    requestAnimationFrame(() => opener.current?.focus());
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      // Perdu (`body`), ou resté dans le contrôle qui vient de se fermer (sa liste est dans un calque à part) : on le rend à la valeur.
+      const lost =
+        active === null ||
+        active === document.body ||
+        box.current?.contains(active) === true ||
+        active.closest('[role="listbox"], [role="dialog"]') !== null;
+      if (lost) opener.current?.focus();
+    });
   };
   if (!editing)
     return (
@@ -191,19 +274,83 @@ function InPlaceChoice({
         aria-label={`${text || t.empty}, ${t.edit(label)}`}
         onClick={() => setEditing(true)}
       >
+        {text ? lead : null}
         {text || <span className="ath-ticket__empty">{t.empty}</span>}
       </button>
     );
-  return <div>{children(done)}</div>;
+  return <div ref={box}>{children(done)}</div>;
+}
+
+/** Les cases d'un champ à choix multiple : chaque case part dès qu'elle est cochée ; « Terminé », `Échap` ou la sortie du focus referment. */
+function MultiplePicker({
+  field,
+  value,
+  onCommit,
+  onDone,
+}: {
+  field: Field;
+  value: unknown;
+  onCommit: (value: unknown) => void;
+  onDone: () => void;
+}) {
+  const t = useT().ticket.fields;
+  const [problem, setProblem] = useState<string | null>(null);
+  const picked = pickedOf(value);
+  const choices = choicesOf(field, value);
+  const leave = useLeave(onDone);
+  const change = (id: string, on: boolean) => {
+    const next = toggled(choices, picked, id, on);
+    if (next === null && field.required) {
+      setProblem(t.required);
+      return;
+    }
+    setProblem(null);
+    onCommit(next);
+  };
+  return (
+    <div
+      role="group"
+      aria-label={field.label}
+      className="ath-ticket__choices"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        onDone();
+      }}
+      {...leave}
+    >
+      {choices.map((choice, index) => (
+        <Checkbox
+          key={choice.id}
+          isSelected={picked.includes(choice.id)}
+          onChange={(on) => change(choice.id, on)}
+          autoFocus={index === 0}
+        >
+          {choice.stale ? t.staleChoice(choice.id) : choice.id}
+        </Checkbox>
+      ))}
+      {problem ? (
+        <p role="alert" className="ath-ticket__field-error">
+          {problem}
+        </p>
+      ) : null}
+      <Button variant="secondary" size="sm" onPress={onDone}>
+        {t.done}
+      </Button>
+    </div>
+  );
 }
 
 export function FieldRow({
   field,
   value,
   editable,
+  restriction,
   pending,
   error,
   userNames,
+  people,
   onCommit,
   onDismissError,
   layout,
@@ -215,21 +362,46 @@ export function FieldRow({
   const display = useDisplay(field, userNames);
   const text = display(value);
   const label = field.label;
+  const plugin = isPluginType(field.type);
+  // Un champ « personne » ne s'écrit que quand la liste des personnes est lue : sans elle, la valeur se lit seulement.
+  const peopleReady = people.status === 'ready' ? people.people : null;
+  const peopleFailed = field.type === 'user' && editable && people.status === 'failed';
+  const canEdit = editable && !plugin && (field.type !== 'user' || peopleReady !== null);
+
+  const empty = <span className="ath-ticket__empty">{t.fields.empty}</span>;
+  const prose = text ? (
+    <MarkdownView source={text} ticketHref={(key) => pageOf(key) ?? '/'} />
+  ) : (
+    empty
+  );
 
   let control: ReactNode;
-  if (editable && field.type === 'select') {
+  if (canEdit && (field.type === 'select' || field.type === 'user')) {
+    const known: SelectOption[] =
+      field.type === 'select'
+        ? optionsOf(field).map((o) => ({ id: o, label: o }))
+        : (peopleReady ?? []).map((p) => ({ id: p.id, label: p.name }));
+    const current = typeof value === 'string' ? value : '';
+    // La valeur gardée par le ticket reste choisissable même si la liste ne la propose plus (personne sortie du projet).
     const options: SelectOption[] = [
       ...(field.required ? [] : [{ id: '', label: t.fields.none }]),
-      ...optionsOf(field).map((o) => ({ id: o, label: o })),
+      ...known,
+      ...(current !== '' && !known.some((o) => o.id === current)
+        ? [{ id: current, label: field.type === 'user' ? text : current }]
+        : []),
     ];
     control = (
-      <InPlaceChoice text={text} label={label}>
+      <InPlaceChoice
+        text={text}
+        label={label}
+        lead={field.type === 'user' ? <Avatar name={text} size="sm" decorative /> : undefined}
+      >
         {(done) => (
           <Select
             label={label}
             hideLabel
             options={options}
-            value={typeof value === 'string' ? value : ''}
+            value={current}
             placeholder={t.fields.choose}
             defaultOpen
             onChange={(id) => onCommit(id === '' ? null : id)}
@@ -240,7 +412,13 @@ export function FieldRow({
         )}
       </InPlaceChoice>
     );
-  } else if (editable && field.type === 'date') {
+  } else if (canEdit && field.type === 'multiselect') {
+    control = (
+      <InPlaceChoice text={text} label={label}>
+        {(done) => <MultiplePicker field={field} value={value} onCommit={onCommit} onDone={done} />}
+      </InPlaceChoice>
+    );
+  } else if (canEdit && field.type === 'date') {
     control = (
       <InPlaceChoice text={text} label={label}>
         {(done) => (
@@ -262,13 +440,13 @@ export function FieldRow({
         )}
       </InPlaceChoice>
     );
-  } else if (editable && field.type === 'checkbox') {
+  } else if (canEdit && field.type === 'checkbox') {
     control = (
       <Checkbox isSelected={value === true} onChange={(next) => onCommit(next)} aria-label={label}>
         {value === true ? t.fields.yes : t.fields.no}
       </Checkbox>
     );
-  } else if (editable) {
+  } else if (canEdit) {
     const multiline = field.type === 'richtext';
     control = (
       <InPlaceText
@@ -280,11 +458,7 @@ export function FieldRow({
         trigger={(open, opener) =>
           multiline ? (
             <div className="ath-ticket__prose">
-              {text ? (
-                <MarkdownView source={text} ticketHref={(key) => pageOf(key) ?? '/'} />
-              ) : (
-                <span className="ath-ticket__empty">{t.fields.empty}</span>
-              )}
+              {prose}
               <Button ref={opener} variant="ghost" size="sm" onPress={open}>
                 {t.fields.edit(label)}
               </Button>
@@ -297,20 +471,27 @@ export function FieldRow({
               aria-label={`${text || t.fields.empty}, ${t.fields.edit(label)}`}
               onClick={open}
             >
-              {text || <span className="ath-ticket__empty">{t.fields.empty}</span>}
+              {text || empty}
             </button>
           )
         }
       />
     );
-  } else if (field.type === 'richtext') {
-    control = text ? (
-      <div className="ath-ticket__prose">
-        <MarkdownView source={text} ticketHref={(key) => pageOf(key) ?? '/'} />
-      </div>
+  } else if (plugin) {
+    const read = fieldTypeReader(field.type);
+    control = read ? (
+      <span className="ath-ticket__text" data-field-type={field.type}>
+        {read(value, field)}
+      </span>
+    ) : text ? (
+      <span className="ath-ticket__text" data-field-type={field.type}>
+        {text}
+      </span>
     ) : (
-      <span className="ath-ticket__empty">{t.fields.empty}</span>
+      empty
     );
+  } else if (field.type === 'richtext') {
+    control = <div className="ath-ticket__prose">{prose}</div>;
   } else if (field.type === 'user' && text) {
     control = (
       <span className="ath-ticket__person">
@@ -319,11 +500,7 @@ export function FieldRow({
       </span>
     );
   } else {
-    control = text ? (
-      <span className="ath-ticket__text">{text}</span>
-    ) : (
-      <span className="ath-ticket__empty">{t.fields.empty}</span>
-    );
+    control = text ? <span className="ath-ticket__text">{text}</span> : empty;
   }
 
   const problem = error ? (
@@ -331,24 +508,59 @@ export function FieldRow({
       {t.fields.refused(label, error)}
     </p>
   ) : null;
+  const unreadable = peopleFailed ? (
+    <p className="ath-ticket__hint">{t.fields.peopleFailed}</p>
+  ) : null;
   // L'état « en attente » s'écrit : la couleur ne le porte pas seule, et un contrôle (choix, case) n'a pas de texte à atténuer.
   const waiting = pending ? <span className="ath-ticket__pending">{t.fields.pending}</span> : null;
+
+  // Ce qui se lit à côté du libellé : un champ réservé à d'autres rôles et un type de plugin disent pourquoi ils ne se modifient pas.
+  const roleNames: Record<string, string> = coreMessages().roleNames;
+  const rolesText = restriction
+    ? restriction.map((role) => roleNames[role] ?? role).join(', ')
+    : '';
+  const marks = (
+    <>
+      {restriction ? (
+        <span className="ath-ticket__mark" title={t.fields.restricted(rolesText)}>
+          <Icon name="lock" size="sm" />
+          <span className="ath-visually-hidden">
+            {t.fields.readOnly}. {t.fields.restricted(rolesText)}
+          </span>
+        </span>
+      ) : null}
+      {plugin ? (
+        <span className="ath-ticket__mark" title={t.fields.pluginTitle(field.type)}>
+          <span aria-hidden="true">· {t.fields.plugin}</span>
+          <span className="ath-visually-hidden">{t.fields.pluginTitle(field.type)}</span>
+        </span>
+      ) : null}
+    </>
+  );
 
   if (layout === 'block')
     return (
       <section className="ath-ticket__block" data-pending={pending || undefined}>
-        <Title className="ath-ticket__block-title">{label}</Title>
+        <Title className="ath-ticket__block-title">
+          {label}
+          {marks}
+        </Title>
         {control}
         {waiting}
+        {unreadable}
         {problem}
       </section>
     );
   return (
     <>
-      <dt className="ath-ticket__label">{label}</dt>
+      <dt className="ath-ticket__label">
+        {label}
+        {marks}
+      </dt>
       <dd className="ath-ticket__field" data-pending={pending || undefined}>
         {control}
         {waiting}
+        {unreadable}
         {problem}
       </dd>
     </>

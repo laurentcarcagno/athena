@@ -9,6 +9,7 @@ import { SessionProvider } from '../session/session';
 import { ShortcutsProvider } from '../shell/keys/registry';
 import { reloadSettings } from '../shell/keys/settings';
 import { notify } from '../shell/toasts';
+import { registerFieldType } from './field-types';
 import { TicketView } from './TicketView';
 import { resetTrackerTypes } from './use-ticket-meta';
 
@@ -180,6 +181,10 @@ interface World {
   link?: (body: { to: string; type: string }) => Response | Promise<Response>;
   /** Pour essayer un validateur `required_fields`. */
   tracker?: TrackerDefinition;
+  /** Les membres du projet (`GET …/members`) ; par défaut deux personnes. */
+  members?: () => Response | Promise<Response>;
+  /** Les types de lien du projet. */
+  linkTypes?: unknown[];
 }
 
 function stubApi(world: World = {}) {
@@ -237,11 +242,21 @@ function stubApi(world: World = {}) {
           ],
         );
       if (url === '/v1/tracker-types') return json(200, [{ key: 'requirement', name: 'Exigence' }]);
+      if (url === '/v1/projects/SAT1/members')
+        return world.members
+          ? world.members()
+          : json(200, [
+              { subject: 'u-1', username: 'laurent', displayName: 'Laurent C.', role: 'manager' },
+              { subject: 'u-2', username: 'chloe', displayName: 'Chloé R.', role: 'member' },
+            ]);
       if (url === '/v1/projects/SAT1/link-types')
-        return json(200, [
-          { key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par' },
-          { key: 'relates', outwardLabel: 'est lié à', inwardLabel: 'est lié à' },
-        ]);
+        return json(
+          200,
+          world.linkTypes ?? [
+            { key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par' },
+            { key: 'relates', outwardLabel: 'est lié à', inwardLabel: 'est lié à' },
+          ],
+        );
       if (url.startsWith('/v1/search?'))
         return json(200, {
           total: 2,
@@ -784,6 +799,8 @@ describe('fermeture avec une saisie en attente', () => {
     const [toast] = vi.mocked(notify).mock.calls[0]!;
     expect(toast.message).toBe(t.save.lost('SAT1-REQ-0042'));
     expect(toast.actionLabel).toBe(t.save.openTicket);
+    // la personne est peut-être déjà ailleurs : le toast reste jusqu'à ce qu'elle le ferme
+    expect(vi.mocked(notify).mock.calls[0]![1]).toEqual({ persistent: true });
     toast.onAction?.();
     expect(open).toHaveBeenCalledWith('/p/SAT1/a/SAT1-REQ-0042');
   });
@@ -805,6 +822,42 @@ describe('fermeture avec une saisie en attente', () => {
     second.unmount();
     await act(async () => release(json(200, { ...ARTIFACT, version: 5 })));
     expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('fermeture : refus et panne constatés après le départ', () => {
+  const closedBefore = async (answer: () => Response) => {
+    let release: (r: Response) => void = () => undefined;
+    stubApi({ patch: () => new Promise<Response>((resolve) => (release = resolve)) });
+    const open = vi.fn();
+    const view = mount('drawer', ARTIFACT, TRACKER, open);
+    await userEvent.setup().click(await screen.findByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(saveRegion().textContent).toBe(t.save.saving));
+    view.unmount();
+    await act(async () => release(answer()));
+    await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    return {
+      toast: vi.mocked(notify).mock.calls[0]![0],
+      options: vi.mocked(notify).mock.calls[0]![1],
+      open,
+    };
+  };
+
+  it('un refus 4xx du serveur est dit par un toast persistant qui mène au ticket', async () => {
+    const { toast, options, open } = await closedBefore(() =>
+      json(422, { message: 'Validation', details: ['critical : booléen attendu'] }),
+    );
+    expect(toast.message).toBe(t.save.lost('SAT1-REQ-0042'));
+    expect(options).toEqual({ persistent: true });
+    toast.onAction?.();
+    expect(open).toHaveBeenCalledWith('/p/SAT1/a/SAT1-REQ-0042');
+  });
+
+  it('une panne du serveur (5xx) est dite de la même façon, une seule fois', async () => {
+    const { toast, options } = await closedBefore(() => json(503, { message: 'indisponible' }));
+    expect(toast.message).toBe(t.save.lost('SAT1-REQ-0042'));
+    expect(options).toEqual({ persistent: true });
+    expect(notify).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -833,6 +886,32 @@ describe('Lier', () => {
     expect(notify).toHaveBeenCalledWith({
       message: t.link.added('SAT1-REQ-0042', 'est lié à', 'SAT1-REQ-0007'),
     });
+  });
+
+  it('après le choix d’une suggestion, le focus revient au champ qui montre le ticket choisi', async () => {
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp(t.actions.link) }));
+    const dialog = await screen.findByRole('dialog', { name: t.link.title('SAT1-REQ-0042') });
+    await user.type(within(dialog).getByRole('textbox', { name: t.link.target }), 'reprise');
+    await user.click(await within(dialog).findByRole('button', { name: /SAT1-REQ-0007/ }));
+    const field = within(dialog).getByRole('textbox', { name: t.link.target }) as HTMLInputElement;
+    await waitFor(() => expect(document.activeElement).toBe(field));
+    expect(field.value).toBe('SAT1-REQ-0007');
+  });
+
+  it('un projet sans type de lien le dit, et rien ne peut être ajouté', async () => {
+    stubApi({ linkTypes: [] });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: new RegExp(t.actions.link) }));
+    const dialog = await screen.findByRole('dialog', { name: t.link.title('SAT1-REQ-0042') });
+    expect(await within(dialog).findByText(t.link.noTypes)).toBeTruthy();
+    await user.type(within(dialog).getByRole('textbox', { name: t.link.target }), 'sat1-req-0009');
+    expect(
+      (within(dialog).getByRole('button', { name: t.link.confirm }) as HTMLButtonElement).disabled,
+    ).toBe(true);
   });
 
   it('une clé entière saisie suffit ; le refus du serveur est dit dans la fenêtre, qui reste ouverte', async () => {
@@ -869,5 +948,294 @@ describe('tiroir : titres et accessibilité', () => {
     expect(levels.some((l) => l.startsWith('H1'))).toBe(false);
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  });
+});
+
+const withField = (key: string, patch: Partial<TrackerDefinition['fields'][number]>) => ({
+  ...TRACKER,
+  fields: TRACKER.fields.map((f) => (f.key === key ? { ...f, ...patch } : f)),
+});
+const edit = (label: string) => new RegExp(`${t.fields.edit(label)}$`);
+
+describe('choix multiple', () => {
+  it('la valeur ouvre les cases ; chaque case part dans l’ordre des choix ; Échap referme et rend le focus', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    const opener = await screen.findByRole('button', { name: edit('Étiquettes') });
+    await user.click(opener);
+    const group = screen.getByRole('group', { name: 'Étiquettes' });
+    const a = within(group).getByRole('checkbox', { name: 'a' }) as HTMLInputElement;
+    expect(a.checked).toBe(true);
+    expect(document.activeElement).toBe(a);
+    await user.click(a);
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ tags: ['b'] });
+    await user.click(within(group).getByRole('checkbox', { name: 'a' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls)[1]!.body.values).toEqual({ tags: ['a', 'b'] });
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('group', { name: 'Étiquettes' })).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: edit('Étiquettes') })),
+    );
+  });
+
+  it('« Terminé » referme les cases', async () => {
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('button', { name: t.fields.done }));
+    expect(screen.queryByRole('group', { name: 'Étiquettes' })).toBeNull();
+  });
+
+  it('décocher la dernière case retire le champ', async () => {
+    const calls = stubApi();
+    mount('page', { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['a'] } });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: 'a' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ tags: null });
+  });
+
+  it('obligatoire : la dernière case décochée est refusée, avec la raison, sans envoi', async () => {
+    const calls = stubApi();
+    mount(
+      'page',
+      { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['a'] } },
+      withField('tags', { required: true }),
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: 'a' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(t.fields.required);
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('une valeur que la liste ne propose plus reste visible et se retire', async () => {
+    const calls = stubApi();
+    mount('page', { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['a', 'z'] } });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: t.fields.staleChoice('z') }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ tags: ['a'] });
+  });
+});
+
+describe('champ personne', () => {
+  it('la valeur ouvre la liste des membres du projet ; le choix part et le nom du nouveau responsable s’affiche', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Responsable') }));
+    expect(screen.getByRole('option', { name: t.fields.none })).toBeTruthy();
+    await user.click(screen.getByRole('option', { name: 'Chloé R.' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ owner: 'u-2' });
+    // la réponse du serveur ne porte pas ce nom : la liste des membres le donne
+    expect(await screen.findByRole('button', { name: /^Chloé R\., / })).toBeTruthy();
+  });
+
+  it('« Aucune valeur » retire la personne', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Responsable') }));
+    await user.click(screen.getByRole('option', { name: t.fields.none }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({ owner: null });
+  });
+
+  it('la liste des membres illisible laisse le champ en lecture seule et le dit', async () => {
+    stubApi({ members: () => json(500, { message: 'panne' }) });
+    mount();
+    expect(await screen.findByText(t.fields.peopleFailed)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: edit('Responsable') })).toBeNull();
+    expect(screen.getByText('Laurent C.')).toBeTruthy();
+  });
+
+  it('sans droit d’écriture, la liste des membres n’est pas lue', async () => {
+    const calls = stubApi({ roles: ['athena-director'] });
+    mount();
+    await screen.findByRole('heading', { level: 1 });
+    expect(calls.some((c) => c.url.endsWith('/members'))).toBe(false);
+  });
+});
+
+describe('texte riche : éditeur Markdown', () => {
+  it('la barre d’outils est là ; passer de la zone à la barre n’enregistre pas, Ctrl Entrée enregistre', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Description') }));
+    expect(screen.getByRole('toolbar', { name: t.fields.editor.toolbar })).toBeTruthy();
+    const area = screen.getByRole('textbox', { name: 'Description' });
+    await user.click(area);
+    await user.type(area, ' Ajout.');
+    const preview = screen.getByRole('button', { name: t.fields.editor.preview });
+    await user.click(preview);
+    expect(patches(calls)).toHaveLength(0);
+    await user.click(preview);
+    expect(patches(calls)).toHaveLength(0);
+    await user.click(screen.getByRole('textbox', { name: 'Description' }));
+    await user.keyboard('{Control>}{Enter}{/Control}');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(patches(calls)[0]!.body.values).toEqual({
+      description: 'Le logiciel **doit** reprendre en moins de 2 s. Ajout.',
+    });
+  });
+
+  it('Échap annule ; sortir de l’éditeur enregistre', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Description') }));
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), ' Un.');
+    await user.keyboard('{Escape}');
+    expect(patches(calls)).toHaveLength(0);
+    await user.click(await screen.findByRole('button', { name: edit('Description') }));
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), ' Deux.');
+    await user.click(screen.getByRole('checkbox', { name: 'Critique' }));
+    await waitFor(() => expect(patches(calls).length).toBeGreaterThan(0));
+    expect(patches(calls).some((c) => String(c.body.values.description).endsWith(' Deux.'))).toBe(
+      true,
+    );
+  });
+});
+
+describe('droits par champ', () => {
+  const restricted = withField('priority', { writeRoles: ['athena-pm'] });
+
+  it('un champ réservé à d’autres rôles se lit seulement, avec la raison', async () => {
+    stubApi();
+    mount('page', ARTIFACT, restricted);
+    const aside = await screen.findByRole('complementary', { name: t.infoLabel });
+    expect(within(aside).queryByRole('button', { name: edit('Priorité') })).toBeNull();
+    expect(within(aside).getByText('Haute')).toBeTruthy();
+    const label = [...aside.querySelectorAll('dt')].find((n) =>
+      n.textContent?.startsWith('Priorité'),
+    )!;
+    expect(label.textContent).toContain(t.fields.readOnly);
+    expect(label.textContent).toContain(t.fields.restricted('Chef de projet'));
+    // les autres champs restent modifiables
+    expect(within(aside).getByRole('button', { name: edit('Points') })).toBeTruthy();
+  });
+
+  it('un rôle autorisé modifie le champ, sans mention de restriction', async () => {
+    stubApi({ roles: ['athena-team-member', 'athena-pm'] });
+    mount('page', ARTIFACT, restricted);
+    const aside = await screen.findByRole('complementary', { name: t.infoLabel });
+    expect(within(aside).getByRole('button', { name: edit('Priorité') })).toBeTruthy();
+    expect(aside.textContent).not.toContain(t.fields.readOnly);
+  });
+
+  it('un champ à lecture restreinte n’est pas montré à un rôle non autorisé', async () => {
+    stubApi();
+    mount('page', ARTIFACT, withField('points', { readRoles: ['athena-pm'] }));
+    const aside = await screen.findByRole('complementary', { name: t.infoLabel });
+    expect([...aside.querySelectorAll('dt')].map((n) => n.textContent)).not.toContain('Points');
+  });
+});
+
+describe('type de champ d’un plugin', () => {
+  const plugin: TrackerDefinition = {
+    ...TRACKER,
+    fields: [
+      ...TRACKER.fields,
+      {
+        id: '10',
+        key: 'color',
+        label: 'Couleur',
+        type: 'hex-color',
+        config: {},
+        required: false,
+        semanticRole: null,
+      },
+    ],
+    layout: {
+      sections: [
+        {
+          title: 'Suivi',
+          fields: [
+            { key: 'priority', span: 1 },
+            { key: 'color', span: 1 },
+          ],
+        },
+      ],
+    },
+  };
+  const artifact: Artifact = { ...ARTIFACT, values: { ...ARTIFACT.values, color: '#ff8800' } };
+
+  it('se lit en texte, marqué « plugin », sans bouton de modification', async () => {
+    stubApi();
+    mount('page', artifact, plugin);
+    const aside = await screen.findByRole('complementary', { name: t.infoLabel });
+    expect(within(aside).getByText('#ff8800')).toBeTruthy();
+    expect(within(aside).queryByRole('button', { name: edit('Couleur') })).toBeNull();
+    const label = [...aside.querySelectorAll('dt')].find((n) =>
+      n.textContent?.startsWith('Couleur'),
+    )!;
+    expect(label.textContent).toContain(t.fields.plugin);
+    expect(label.textContent).toContain(t.fields.pluginTitle('hex-color'));
+  });
+
+  it('un type enregistré dans l’emplacement fournit sa lecture', async () => {
+    const off = registerFieldType('hex-color', (value) => (
+      <b data-testid="swatch">{String(value)}</b>
+    ));
+    try {
+      stubApi();
+      mount('page', artifact, plugin);
+      expect((await screen.findByTestId('swatch')).textContent).toBe('#ff8800');
+    } finally {
+      off();
+    }
+  });
+});
+
+describe('règles de visibilité', () => {
+  it('un champ qui apparaît ou disparaît parce qu’une valeur change est annoncé', async () => {
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await screen.findByRole('complementary', { name: t.infoLabel });
+    const region = () => document.querySelector('.ath-ticket__visibility') as HTMLElement;
+    expect(region().textContent).toBe('');
+    await user.click(screen.getByRole('button', { name: edit('Priorité') }));
+    await user.click(await screen.findByRole('option', { name: 'Basse' }));
+    await waitFor(() => expect(region().textContent).toBe(t.fields.disappeared('Motif')));
+    expect(screen.queryByText('Motif')).toBeNull();
+    await user.click(screen.getByRole('button', { name: edit('Priorité') }));
+    await user.click(await screen.findByRole('option', { name: 'Haute' }));
+    await waitFor(() => expect(region().textContent).toBe(t.fields.appeared('Motif')));
+    expect(screen.getByText('Motif')).toBeTruthy();
+  });
+});
+
+describe('focus après un choix', () => {
+  it('revient à la valeur quand il est perdu', async () => {
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Priorité') }));
+    await user.click(await screen.findByRole('option', { name: 'Basse' }));
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: edit('Priorité') })),
+    );
+  });
+
+  it('reste où la personne l’a mis quand elle a cliqué sur un autre champ', async () => {
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Priorité') }));
+    await screen.findByRole('listbox');
+    const other = screen.getByRole('checkbox', { name: 'Critique' });
+    await user.click(other);
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(document.activeElement).toBe(other);
   });
 });

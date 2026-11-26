@@ -268,6 +268,14 @@
   font-size: var(--ath-text-secondary-size);
 }
 
+/* Un champ à plusieurs lignes (les cases d'un choix multiple, ouvertes) ne centre pas son libellé : il se tient à la hauteur de la première ligne. */
+.ath-ticket__label:has(+ .ath-ticket__field .ath-ticket__choices) {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  min-block-size: var(--ath-size-control-sm);
+}
+
 .ath-ticket__field {
   display: flex;
   flex-direction: column;
@@ -331,6 +339,37 @@
 
 .ath-ticket__empty {
   color: var(--ath-color-text-subtle);
+}
+
+/* Une note sous une valeur ou dans une fenêtre : ce qui explique un état, sans alerte. */
+.ath-ticket__hint {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+/* Ce qui se lit à côté d'un libellé : cadenas d'un champ réservé, « plugin » d'un type de plugin. */
+.ath-ticket__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  margin-inline-start: var(--ath-gap-sm);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  vertical-align: middle;
+}
+
+/* Le texte riche en édition : l'éditeur Markdown prend la largeur de lecture de la description. */
+.ath-ticket__editor {
+  max-inline-size: var(--ath-size-prose);
+}
+
+/* Les cases d'un champ à choix multiple : une colonne, « Terminé » en dessous. */
+.ath-ticket__choices {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-sm);
 }
 
 /* — fenêtre « Ajouter un lien » ——————————————————————————————————————————— */

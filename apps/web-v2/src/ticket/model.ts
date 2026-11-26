@@ -89,11 +89,96 @@ export function canWriteField(field: Pick<Field, 'writeRoles'>, roles: readonly 
   return field.writeRoles.some((role) => roles.includes(role));
 }
 
-/** Les types de champ que la fiche sait modifier en place ; les autres (liste multiple, personne, types de plugins) se lisent seulement. */
-export const EDITABLE_TYPES = ['text', 'richtext', 'number', 'date', 'select', 'checkbox'] as const;
+/** Les huit types de champ de l'API (`GET /v1/field-types`) ; tout autre nom est un type apporté par un plugin. */
+export const BUILTIN_TYPES = [
+  'text',
+  'richtext',
+  'number',
+  'date',
+  'select',
+  'multiselect',
+  'checkbox',
+  'user',
+] as const;
+export const isPluginType = (type: string): boolean =>
+  !(BUILTIN_TYPES as readonly string[]).includes(type);
+
+/** Les types de champ que la fiche modifie en place : tous ceux de l'API. Les types des plugins se lisent seulement (`field-types.tsx`). */
+export const EDITABLE_TYPES = BUILTIN_TYPES;
 export type EditableType = (typeof EDITABLE_TYPES)[number];
 export const isEditableType = (type: string): type is EditableType =>
   (EDITABLE_TYPES as readonly string[]).includes(type);
+
+/**
+ * Les rôles qui peuvent écrire ce champ quand la personne écrit le ticket mais pas lui : `null` sinon. Le champ se montre alors en
+ * lecture seule avec la raison, au lieu d'être modifiable puis refusé (403) ; le serveur reste le juge.
+ */
+export function restrictionOf(
+  field: Pick<Field, 'writeRoles'>,
+  roles: readonly string[],
+): readonly string[] | null {
+  if (!canWriteTicket(roles) || canWriteField(field, roles)) return null;
+  return field.writeRoles ?? null;
+}
+
+export interface Choice {
+  id: string;
+  /** Une valeur que le ticket garde et que la liste du champ ne propose plus : elle se retire, elle ne se rajoute pas. */
+  stale: boolean;
+}
+
+/** Les valeurs choisies d'un champ à choix multiple (une valeur qui n'est pas une liste de textes se lit comme aucune). */
+export const pickedOf = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+
+/** Les choix d'un champ à choix multiple : ceux de sa définition, puis les valeurs gardées qui n'y sont plus. */
+export function choicesOf(field: Pick<Field, 'config'>, value: unknown): Choice[] {
+  const listed = Array.isArray(field.config['options'])
+    ? (field.config['options'] as unknown[]).filter((o): o is string => typeof o === 'string')
+    : [];
+  const stale = pickedOf(value).filter((v) => !listed.includes(v));
+  return [
+    ...listed.map((id) => ({ id, stale: false })),
+    ...[...new Set(stale)].map((id) => ({ id, stale: true })),
+  ];
+}
+
+/** La sélection après un (dé)cochage : dans l'ordre des choix, sans doublon ; `null` quand plus rien n'est coché (le champ est retiré). */
+export function toggled(
+  choices: readonly Choice[],
+  picked: readonly string[],
+  id: string,
+  on: boolean,
+): string[] | null {
+  const next = new Set(picked);
+  if (on) next.add(id);
+  else next.delete(id);
+  const ordered = choices.map((c) => c.id).filter((c) => next.has(c));
+  return ordered.length === 0 ? null : ordered;
+}
+
+/** Les clés des champs que la fiche montre (corps et sections) : de quoi dire lesquels apparaissent ou disparaissent. */
+export function shownKeys(layout: TicketLayout): string[] {
+  return [...layout.content, ...layout.sections.flatMap((section) => section.fields)].map(
+    (field) => field.key,
+  );
+}
+
+/**
+ * Les champs qui apparaissent ou disparaissent entre deux états de la fiche (une valeur modifiée en rend un autre visible ou non,
+ * `visibleWhen`), par leur libellé : de quoi l'annoncer à qui ne voit pas la page changer.
+ */
+export function visibilityChanges(
+  before: readonly string[],
+  after: readonly string[],
+  definition: Pick<TrackerDefinition, 'fields'> | null,
+): { appeared: string[]; gone: string[] } {
+  const labelOf = (key: string) => definition?.fields.find((f) => f.key === key)?.label ?? key;
+  return {
+    appeared: after.filter((key) => !before.includes(key)).map(labelOf),
+    gone: before.filter((key) => !after.includes(key)).map(labelOf),
+  };
+}
 
 export interface TicketSection {
   title: string;

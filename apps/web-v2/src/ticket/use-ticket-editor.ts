@@ -114,15 +114,19 @@ export function useTicketEditor(
     if (warned.current) return;
     warned.current = true;
     const open = openTicket.current;
-    notify({
-      message: words.current.lost(initial.key),
-      ...(open
-        ? {
-            actionLabel: words.current.openTicket,
-            onAction: () => open(`/p/${enc(project)}/a/${enc(initial.key)}`),
-          }
-        : {}),
-    });
+    // Persistant : la personne est peut-être déjà ailleurs ; le toast reste jusqu'à ce qu'elle l'ait lu ou ait ouvert le ticket.
+    notify(
+      {
+        message: words.current.lost(initial.key),
+        ...(open
+          ? {
+              actionLabel: words.current.openTicket,
+              onAction: () => open(`/p/${enc(project)}/a/${enc(initial.key)}`),
+            }
+          : {}),
+      },
+      { persistent: true },
+    );
   }, [initial.key, project]);
   useEffect(() => {
     mounted.current = true;

@@ -72,6 +72,8 @@ export const fr = {
         `Lien ajouté : ${key} ${label} ${target}.`,
       failed: (message: string) => `Le lien n’a pas été ajouté. ${message}`,
       typesFailed: 'Les types de lien n’ont pas pu être lus. Fermez la fenêtre et réessayez.',
+      noTypes:
+        'Ce projet n’a aucun type de lien. Un responsable du projet peut en ajouter dans les paramètres.',
     },
     fields: {
       section: 'Champs',
@@ -89,6 +91,43 @@ export const fr = {
       refused: (label: string, message: string) =>
         `« ${label} » n’a pas été enregistré. ${message}`,
       pending: 'Enregistrement en attente',
+      done: 'Terminé',
+      staleChoice: (value: string) => `${value} (n’est plus proposé)`,
+      readOnly: 'Lecture seule',
+      restricted: (roles: string) => `Ce champ est réservé à : ${roles}.`,
+      plugin: 'plugin',
+      pluginTitle: (type: string) =>
+        `Type de champ « ${type} » fourni par un plugin : la valeur se lit ici, elle ne se modifie pas.`,
+      peopleFailed:
+        'La liste des personnes n’a pas pu être lue. Le champ reste en lecture seule : rechargez la fiche pour réessayer.',
+      appeared: (label: string) => `Le champ « ${label} » est maintenant affiché.`,
+      disappeared: (label: string) => `Le champ « ${label} » n’est plus affiché.`,
+      editor: {
+        toolbar: 'Mise en forme',
+        bold: 'Gras',
+        italic: 'Italique',
+        code: 'Code',
+        link: 'Lien',
+        bulletList: 'Liste à puces',
+        numberedList: 'Liste numérotée',
+        quote: 'Citation',
+        preview: 'Aperçu',
+        previewOf: (label: string) => `Aperçu de ${label}`,
+        previewEmpty: 'Rien à afficher : écrivez dans le champ pour voir le texte mis en forme.',
+        linkText: 'texte du lien',
+        mentionList: 'Personnes à mentionner',
+        ticketList: 'Tickets à citer',
+        noMention: (query: string) =>
+          `Aucune personne ne correspond à « ${query} ». Essayez le début d’un nom.`,
+        suggestions: (count: number, kind: 'mention' | 'ticket') =>
+          kind === 'mention'
+            ? count === 1
+              ? '1 personne proposée'
+              : `${count} personnes proposées`
+            : count === 1
+              ? '1 ticket proposé'
+              : `${count} tickets proposés`,
+      },
       dates: {
         unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
         beforeMin: 'Cette date est trop tôt.',

@@ -40,6 +40,7 @@ export function LinkDialog({ isOpen, onOpenChange, project, ticket, onLinked }: 
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const sending = useRef(false);
+  const targetBox = useRef<HTMLDivElement | null>(null);
 
   // Les types de lien se lisent à l'ouverture ; la fenêtre repart de zéro à chaque ouverture.
   useEffect(() => {
@@ -125,6 +126,8 @@ export function LinkDialog({ isOpen, onOpenChange, project, ticket, onLinked }: 
           <p role="alert" className="ath-ticket__field-error">
             {t.typesFailed}
           </p>
+        ) : types !== null && types.length === 0 ? (
+          <p className="ath-ticket__hint">{t.noTypes}</p>
         ) : (
           <Select
             label={t.type}
@@ -133,16 +136,18 @@ export function LinkDialog({ isOpen, onOpenChange, project, ticket, onLinked }: 
             onChange={setType}
           />
         )}
-        <TextField
-          label={t.target}
-          hint={t.hint}
-          value={chosen ?? query}
-          onChange={(next) => {
-            setChosen(null);
-            setQuery(next);
-          }}
-          mono
-        />
+        <div ref={targetBox}>
+          <TextField
+            label={t.target}
+            hint={t.hint}
+            value={chosen ?? query}
+            onChange={(next) => {
+              setChosen(null);
+              setQuery(next);
+            }}
+            mono
+          />
+        </div>
         {chosen === null && query.trim() !== '' ? (
           <ul className="ath-ticket__candidates" aria-label={t.results}>
             {candidates.map((hit) => (
@@ -150,7 +155,11 @@ export function LinkDialog({ isOpen, onOpenChange, project, ticket, onLinked }: 
                 <button
                   type="button"
                   className="ath-ticket__candidate"
-                  onClick={() => setChosen(hit.key)}
+                  onClick={() => {
+                    setChosen(hit.key);
+                    // La liste disparaît avec le choix : le focus revient au champ, qui montre le ticket choisi.
+                    requestAnimationFrame(() => targetBox.current?.querySelector('input')?.focus());
+                  }}
                 >
                   <span translate="no" className="ath-ticket__candidate-key">
                     {hit.key}

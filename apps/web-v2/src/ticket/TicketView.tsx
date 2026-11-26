@@ -1,4 +1,4 @@
-import { useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { Button, Kbd, KeyChip, StatusPill } from '@athena/ui-v2';
 import type { Artifact, Field, TrackerDefinition } from '@athena/web-core';
 import { useLocale, useT } from '../i18n';
@@ -15,11 +15,15 @@ import {
   canWriteTicket,
   layoutOf,
   missingForTransition,
+  restrictionOf,
+  shownKeys,
   titleOf,
   toneOf,
+  visibilityChanges,
   visibleTransitions,
   type TicketTransition,
 } from './model';
+import { useProjectPeople } from './use-project-people';
 import { useTicketEditor } from './use-ticket-editor';
 import { useTicketMeta, useTrackerTypeName } from './use-ticket-meta';
 import './ticket.css';
@@ -167,15 +171,48 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
 
   const editable = (field: Field) =>
     (EDITABLE_TYPES as readonly string[]).includes(field.type) && canWriteField(field, roles);
+  // Les personnes à choisir ne se lisent que si un champ « personne » modifiable est montré.
+  const shownFields = [...layout.content, ...layout.sections.flatMap((s) => s.fields)];
+  const people = useProjectPeople(
+    project,
+    shownFields.some((field) => field.type === 'user' && editable(field)),
+  );
+  // Le nom d'une personne choisie à l'instant n'est pas encore dans la réponse du serveur : la liste des membres le donne.
+  const names =
+    people.status === 'ready'
+      ? { ...Object.fromEntries(people.people.map((p) => [p.id, p.name])), ...shown.userNames }
+      : shown.userNames;
+
+  // Un champ qui apparaît ou disparaît (une valeur modifiée en rend un autre visible, `visibleWhen`) est dit à qui ne le voit pas.
+  const keysNow = shownKeys(layout);
+  const seen = useRef<{ ticket: string; keys: string[] } | null>(null);
+  const [visibilityNotice, setVisibilityNotice] = useState('');
+  const keysSignature = keysNow.join('\n');
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = { ticket: key, keys: keysNow };
+    if (before === null || before.ticket !== key) {
+      setVisibilityNotice('');
+      return;
+    }
+    const { appeared, gone } = visibilityChanges(before.keys, keysNow, tracker);
+    setVisibilityNotice(
+      [...appeared.map(t.fields.appeared), ...gone.map(t.fields.disappeared)].join(' '),
+    );
+    // `keysNow` ne change que si `keysSignature` change : la liste n'est donc pas une dépendance
+  }, [key, keysSignature]);
+
   const row = (field: Field, layoutKind: 'row' | 'block') => (
     <FieldRow
       key={field.key}
       field={field}
       value={shown.values[field.key]}
       editable={editable(field)}
+      restriction={restrictionOf(field, roles)}
       pending={editor.pending.has(field.key)}
       error={editor.errors[field.key]}
-      userNames={shown.userNames}
+      userNames={names}
+      people={people}
       onCommit={(value) => editor.edit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
       layout={layoutKind}
@@ -302,6 +339,9 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
         ) : null}
         <p role="status" className="ath-ticket__save">
           {announce && saveText === '' ? announce : saveText}
+        </p>
+        <p role="status" className="ath-visually-hidden ath-ticket__visibility">
+          {visibilityNotice}
         </p>
         {editor.conflict ? (
           <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
