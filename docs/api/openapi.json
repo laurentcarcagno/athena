@@ -6,6 +6,106 @@
   "description": "Contrat de routage et de droits. Corps et exemples : docs/api/REFERENCE.md."
  },
  "components": {
+  "schemas": {
+   "Locked": {
+    "type": "object",
+    "required": [
+     "error",
+     "message",
+     "details",
+     "lock"
+    ],
+    "description": "Le ticket est en cours de modification par une autre personne : l’écriture n’a pas eu lieu. Se rejoue quand le verrou est rendu ou échu (`lock.expiresAt` au plus tard).",
+    "properties": {
+     "error": {
+      "const": "locked"
+     },
+     "message": {
+      "type": "string"
+     },
+     "details": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "lock": {
+      "type": "object",
+      "required": [
+       "key",
+       "holder",
+       "holderName",
+       "since",
+       "expiresAt"
+      ],
+      "properties": {
+       "key": {
+        "type": "string",
+        "description": "Clé du ticket."
+       },
+       "holder": {
+        "type": "string",
+        "description": "Identifiant de compte du titulaire."
+       },
+       "holderName": {
+        "type": "string",
+        "description": "Nom affiché du titulaire."
+       },
+       "since": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Instant de la prise."
+       },
+       "expiresAt": {
+        "type": "string",
+        "format": "date-time",
+        "description": "Échéance si rien ne renouvelle le verrou."
+       }
+      }
+     }
+    }
+   },
+   "LockedPublic": {
+    "type": "object",
+    "required": [
+     "error",
+     "message",
+     "details",
+     "lock"
+    ],
+    "description": "Même refus pour un système externe : ni identifiant ni nom du titulaire. L’événement peut être renvoyé ; sa clé d’idempotence n’est pas consommée.",
+    "properties": {
+     "error": {
+      "const": "locked"
+     },
+     "message": {
+      "type": "string"
+     },
+     "details": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "lock": {
+      "type": "object",
+      "required": [
+       "key",
+       "expiresAt"
+      ],
+      "properties": {
+       "key": {
+        "type": "string"
+       },
+       "expiresAt": {
+        "type": "string",
+        "format": "date-time"
+       }
+      }
+     }
+    }
+   }
+  },
   "securitySchemes": {
    "bearer": {
     "type": "http",
@@ -324,6 +424,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification (verrou d’édition) : renvoyer l’événement plus tard",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LockedPublic"
+        }
+       }
+      }
      }
     }
    }
@@ -12546,6 +12656,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -13695,6 +13815,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    },
@@ -13847,6 +13977,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    },
@@ -13897,6 +14037,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -13949,6 +14099,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -14032,6 +14192,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -14240,6 +14410,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -14370,6 +14550,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -15075,6 +15265,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -17242,6 +17442,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -17294,6 +17504,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -18301,6 +18521,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -18421,6 +18651,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }
@@ -18500,6 +18740,16 @@
      },
      "422": {
       "description": "Validation"
+     },
+     "423": {
+      "description": "Ticket en cours de modification par une autre personne (verrou d’édition)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Locked"
+        }
+       }
+      }
      }
     }
    }

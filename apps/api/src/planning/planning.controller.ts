@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, Inject, Param, Patch, Post, Query, Req
 import { z } from 'zod';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import { OrgResolver, parseBody } from '../core/http';
-import { BodySchema } from '../openapi/body-schema';
+import { BodySchema, Locked } from '../openapi/body-schema';
 import { MemberService } from '../core/member.service';
 import { ScheduleService } from './schedule.service';
 
@@ -37,6 +37,7 @@ export class PlanningController {
   }
 
   /** Écrit les dates calculées dans les tickets qui bougent (un seul commit d'historique). */
+  @Locked()
   @Roles('athena-admin', 'athena-pm')
   @HttpCode(200)
   @Post('schedule/apply')
@@ -47,6 +48,7 @@ export class PlanningController {
   }
 
   /** Modifie une tâche puis replanifie ses successeurs (un seul commit d'historique). */
+  @Locked()
   @Roles('athena-admin', 'athena-pm')
   @Patch('schedule/tasks/:key')
   @BodySchema(TaskChangeBody)
@@ -57,6 +59,7 @@ export class PlanningController {
   }
 
   /** Change le décalage d'un lien « précède », puis replanifie les successeurs. */
+  @Locked()
   @Roles('athena-admin', 'athena-pm')
   @Patch('schedule/links/:id')
   @BodySchema(LagBody)

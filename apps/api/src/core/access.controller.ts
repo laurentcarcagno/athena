@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Put, Query, Req } from '@nestjs/common';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
-import { BodySchema } from '../openapi/body-schema';
+import { BodySchema, Locked } from '../openapi/body-schema';
 import { AccessListInput, AccessService, ExportMembersInput, MarkingInput } from './access.service';
 import { OrgResolver, parseBody } from './http';
 
@@ -45,6 +45,7 @@ export class AccessController {
   }
 
   /** Marquage de contrôle export d'un item : réservé aux responsables, audité. */
+  @Locked()
   @Roles('athena-admin', 'athena-pm')
   @Put(':project/artifacts/:key/marking')
   @BodySchema(MarkingInput)

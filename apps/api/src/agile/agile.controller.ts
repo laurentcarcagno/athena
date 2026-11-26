@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { z } from 'zod';
-import { BodySchema } from '../openapi/body-schema';
+import { BodySchema, Locked } from '../openapi/body-schema';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import { OrgResolver, parseBody } from '../core/http';
 import { MemberService } from '../core/member.service';
@@ -63,6 +63,7 @@ export class AgileController {
     return this.boards.view(organizationId, project, board, actor.roles);
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @HttpCode(200)
   @Post('boards/:board/cards/:key/move')

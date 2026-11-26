@@ -10,7 +10,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query
 import { z } from 'zod';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import type { Principal } from '../auth/token-verifier';
-import { BodySchema } from '../openapi/body-schema';
+import { BodySchema, Locked } from '../openapi/body-schema';
 import { ArtifactService } from './artifact.service';
 import { SearchService } from '../atql/search.service';
 import { Db } from './db';
@@ -341,6 +341,7 @@ export class CoreController {
     return this.artifacts.get(organizationId, project, key, actor);
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @Patch(':project/artifacts/:key')
   @BodySchema(UpdateArtifactBody)
@@ -352,6 +353,7 @@ export class CoreController {
     return this.artifacts.update(organizationId, project, key, input.values, input.version, actor);
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @HttpCode(200)
   @Post(':project/artifacts/:key/transitions')
@@ -384,6 +386,7 @@ export class CoreController {
     return { created: true };
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @Post(':project/artifacts/:key/links')
   @BodySchema(LinkBody)
@@ -393,6 +396,7 @@ export class CoreController {
     return { id: await this.links.link(organizationId, project, key, input.to, input.type, actor, input.lagDays ?? 0) };
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @HttpCode(200)
   @Post(':project/artifacts/:key/restore')
@@ -410,6 +414,7 @@ export class CoreController {
     return this.links.listTypes(organizationId, project);
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @HttpCode(204)
   @Delete(':project/links/:id')
@@ -425,6 +430,7 @@ export class CoreController {
     return this.links.list(organizationId, project, key);
   }
 
+  @Locked()
   @Roles('athena-team-member', 'athena-admin')
   @HttpCode(204)
   @Post(':project/links/:id/clear-suspect')
