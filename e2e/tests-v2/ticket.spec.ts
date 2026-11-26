@@ -22,11 +22,25 @@ const TRACKER = {
     { id: '2', key: 'description', label: 'Description', type: 'richtext', config: {}, required: false, semanticRole: null },
     { id: '3', key: 'priority', label: 'Priorité', type: 'select', config: { options: ['Basse', 'Haute'] }, required: false, semanticRole: null },
     { id: '4', key: 'due', label: 'Échéance', type: 'date', config: {}, required: false, semanticRole: null },
+    { id: '5', key: 'tags', label: 'Étiquettes', type: 'multiselect', config: { options: ['ui', 'api', 'docs'] }, required: false, semanticRole: null },
+    { id: '6', key: 'owner', label: 'Responsable', type: 'user', config: {}, required: false, semanticRole: null },
+    { id: '7', key: 'reason', label: 'Motif', type: 'text', config: { visibleWhen: { field: 'priority', in: ['Haute'] } }, required: false, semanticRole: null },
+    { id: '8', key: 'color', label: 'Couleur', type: 'hex-color', config: {}, required: false, semanticRole: null },
   ],
   layout: {
     sections: [
       { title: 'Texte', fields: [{ key: 'description', span: 3 }] },
-      { title: 'Suivi', fields: [{ key: 'priority', span: 1 }, { key: 'due', span: 1 }] },
+      {
+        title: 'Suivi',
+        fields: [
+          { key: 'owner', span: 1 },
+          { key: 'priority', span: 1 },
+          { key: 'due', span: 1 },
+          { key: 'tags', span: 1 },
+          { key: 'reason', span: 1 },
+          { key: 'color', span: 1 },
+        ],
+      },
     ],
   },
   statuses: [
@@ -52,7 +66,7 @@ async function stubTicket(page: Page): Promise<Sim> {
       trackerKey: 'SRS',
       status: 'review',
       version: 4,
-      values: { title: 'Délai de reprise après reset watchdog', description: 'Le logiciel **doit** reprendre en moins de 2 s.', priority: 'Haute', due: '2026-11-25' },
+      values: { title: 'Délai de reprise après reset watchdog', description: 'Le logiciel **doit** reprendre en moins de 2 s.', priority: 'Haute', due: '2026-11-25', tags: ['ui'], owner: 'u-1', reason: 'Sécurité', color: '#ff8800' },
     },
     patches: [],
     conflict: false,
@@ -60,6 +74,12 @@ async function stubTicket(page: Page): Promise<Sim> {
   await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
   await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) => json(route, TRACKER));
   await page.route(/\/v1\/tracker-types$/, (route) => json(route, [{ key: 'requirement', name: 'Exigence' }]));
+  await page.route(/\/v1\/projects\/SAT1\/members$/, (route) =>
+    json(route, [
+      { subject: 'u-1', username: 'laurent', displayName: 'Laurent C.', role: 'manager' },
+      { subject: 'u-2', username: 'chloe', displayName: 'Chloé R.', role: 'member' },
+    ]),
+  );
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/history$/, (route) =>
     json(route, [
       { version: 4, diff: {}, gitSha: null, at: new Date(Date.now() - 2 * 3600_000).toISOString(), actor: 'Laurent C.' },
@@ -114,6 +134,58 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Délai de reprise (révisé)');
     await expect(page.locator('.ath-ticket__save')).toHaveText(/^Enregistré à \d\d:\d\d\.$/);
     expect(sim.patches).toEqual([{ values: { title: 'Délai de reprise (révisé)' }, version: 4 }]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('types de champ : choix multiple, personne, texte riche en éditeur Markdown, règle de visibilité, type de plugin', async ({ page }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    const aside = page.getByRole('complementary', { name: 'Informations du ticket' });
+    // type de plugin : lu en texte, marqué, jamais modifiable
+    await expect(aside.getByText('#ff8800')).toBeVisible();
+    await expect(aside.getByRole('button', { name: /Modifier Couleur/ })).toHaveCount(0);
+
+    // choix multiple : une case cochée part tout de suite, Échap referme et rend le focus à la valeur
+    const tagsOpener = aside.getByRole('button', { name: /Modifier Étiquettes/ });
+    await tagsOpener.click();
+    const group = aside.getByRole('group', { name: 'Étiquettes' });
+    await group.getByText('api', { exact: true }).click();
+    await expect.poll(() => sim.patches.at(-1)?.values).toEqual({ tags: ['ui', 'api'] });
+    await page.keyboard.press('Escape');
+    await expect(group).toHaveCount(0);
+    await expect(aside.getByRole('button', { name: /Modifier Étiquettes/ })).toBeFocused();
+
+    // personne : la liste des membres du projet
+    await aside.getByRole('button', { name: /Modifier Responsable/ }).click();
+    await page.getByRole('option', { name: 'Chloé R.' }).click();
+    await expect.poll(() => sim.patches.at(-1)?.values).toEqual({ owner: 'u-2' });
+    await expect(aside.getByRole('button', { name: /^Chloé R\./ })).toBeVisible();
+
+    // règle de visibilité : « Motif » disparaît quand la priorité n'est plus « Haute », et l'annonce le dit
+    await expect(aside.getByText('Motif', { exact: true })).toBeVisible();
+    await aside.getByRole('button', { name: /Modifier Priorité/ }).click();
+    await page.getByRole('option', { name: 'Basse' }).click();
+    await expect(aside.getByText('Motif', { exact: true })).toHaveCount(0);
+    await expect(page.locator('.ath-ticket__visibility')).toHaveText('Le champ « Motif » n’est plus affiché.');
+
+    // texte riche : l'éditeur Markdown, sa barre d'outils, Ctrl Entrée enregistre
+    await page.getByRole('button', { name: 'Modifier Description' }).click();
+    await expect(page.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+    const area = page.getByRole('textbox', { name: 'Description' });
+    await expect(area).toBeFocused();
+    await area.press('End');
+    await area.pressSequentially(' Ajout.');
+    await page.getByRole('button', { name: 'Aperçu' }).click();
+    expect(sim.patches.some((p) => 'description' in p.values)).toBe(false);
+    await page.getByRole('button', { name: 'Aperçu' }).click();
+    await area.click();
+    await area.press('Control+Enter');
+    await expect.poll(() => sim.patches.at(-1)?.values).toEqual({ description: 'Le logiciel **doit** reprendre en moins de 2 s. Ajout.' });
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
@@ -262,6 +334,61 @@ test.describe('fiche ticket : API réelle', () => {
         return JSON.stringify(links).includes(to);
       })
       .toBe(true);
+  });
+
+  test('types de champ : choix multiple, personne et texte riche sont écrits par l’API, la règle de visibilité suit la valeur', async ({ page }) => {
+    await login(page, `${BASE}`);
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string; user: { id: string } };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+    // champs ajoutés au tracker de développement par l'API (idempotent : un champ déjà là est refusé, sans conséquence)
+    const fields = [
+      { key: 'labels', label: 'Étiquettes', type: 'multiselect', config: { options: ['ui', 'api', 'docs'] } },
+      { key: 'owner', label: 'Responsable', type: 'user' },
+      { key: 'notes', label: 'Notes', type: 'richtext' },
+      { key: 'cause', label: 'Cause', type: 'text', config: { visibleWhen: { field: 'severity', in: ['bloquante'] } } },
+    ];
+    for (const field of fields) {
+      const added = await page.request.post('/v1/projects/ARI/trackers/BUG/fields', { data: field, headers });
+      expect([200, 201, 409, 422], `ajout de ${field.key} : ${added.status()}`).toContain(added.status());
+    }
+    const member = await page.request.put(`/v1/projects/ARI/members/${session.user.id}`, { data: { role: 'member' }, headers });
+    expect(member.ok(), `membre : ${member.status()}`).toBe(true);
+    const people = (await (await page.request.get('/v1/projects/ARI/members')).json()) as { subject: string; displayName: string }[];
+    const me = people.find((p) => p.subject === session.user.id)!;
+    expect(me, 'la personne connectée est membre du projet').toBeTruthy();
+
+    const key = await createBug(page, 'Fiche : types de champ');
+    await page.goto(`${BASE}p/ARI/a/${key}`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Fiche : types de champ' })).toBeVisible();
+
+    // choix multiple
+    await page.getByRole('button', { name: /Modifier Étiquettes/ }).click();
+    const group = page.getByRole('group', { name: 'Étiquettes' });
+    await group.getByText('docs', { exact: true }).click();
+    await group.getByText('ui', { exact: true }).click();
+    await expect.poll(async () => (await readBug(page, key)).values['labels']).toEqual(['ui', 'docs']);
+    await page.keyboard.press('Escape');
+
+    // personne : un membre du projet
+    await page.getByRole('button', { name: /Modifier Responsable/ }).click();
+    await page.getByRole('option', { name: me.displayName, exact: true }).click();
+    await expect.poll(async () => (await readBug(page, key)).values['owner']).toBe(session.user.id);
+    await expect(page.getByRole('button', { name: `${me.displayName}, Modifier Responsable` })).toBeVisible();
+
+    // texte riche : éditeur Markdown, Ctrl Entrée
+    await page.getByRole('button', { name: 'Modifier Notes' }).click();
+    const area = page.getByRole('textbox', { name: 'Notes' });
+    await area.fill('Une **note** de test');
+    await area.press('Control+Enter');
+    await expect.poll(async () => (await readBug(page, key)).values['notes']).toBe('Une **note** de test');
+    await expect(page.getByText('note', { exact: true })).toBeVisible();
+
+    // règle de visibilité : « Cause » n'apparaît que pour une sévérité bloquante (la valeur de départ de ce ticket est « mineure »)
+    await expect(page.getByText('Cause', { exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: /Modifier Sévérité/ }).click();
+    await page.getByRole('option', { name: 'bloquante' }).click();
+    await expect(page.getByText('Cause', { exact: true })).toBeVisible();
+    await expect(page.locator('.ath-ticket__visibility')).toHaveText('Le champ « Cause » est maintenant affiché.');
   });
 
   test('le tiroir porte la même fiche, avec ses transitions', async ({ page }) => {
