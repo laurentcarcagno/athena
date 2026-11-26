@@ -1,6 +1,6 @@
 # Inventaire des opérations d’API et de leur place dans l’interface v2
 
-Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’écran ou l’action qui l’expose et les rôles autorisés. Le test `apps/web-v2/src/inventory.test.ts` compare ce fichier à l’OpenAPI : identifiant, méthode, chemin et rôles doivent correspondre, et aucune opération ne reste sans place.
+Chaque opération de `docs/api/openapi.json` (362) a une ligne ici, avec l’écran ou l’action qui l’expose et les rôles autorisés. Le test `apps/web-v2/src/inventory.test.ts` compare ce fichier à l’OpenAPI : identifiant, méthode, chemin et rôles doivent correspondre, et aucune opération ne reste sans place.
 
 ## Lecture
 
@@ -15,7 +15,7 @@ Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’éc
 
 | Domaine | Opérations | État |
 |---|---|---|
-| Tickets | 21 | placé (L02) |
+| Tickets | 25 | placé (L02, verrou d’édition : L24b) |
 | Trackers | 33 | placé (L02) |
 | Recherche | 10 | placé (L02) |
 | Agile | 28 | placé (L02) |
@@ -39,12 +39,12 @@ Chaque opération de `docs/api/openapi.json` (358) a une ligne ici, avec l’éc
 | Metrics | 1 | placé (L03) |
 | GraphQL | 2 | placé (L03) |
 | OpenApi | 1 | placé (L03) |
-| **Total** | **358** | toutes les opérations sont placées |
+| **Total** | **362** | toutes les opérations sont placées |
 
 
 ## Tickets
 
-Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Worklog (saisie).
+Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Worklog (saisie), TicketLock (verrou d’édition).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
@@ -58,6 +58,10 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 | `Core_restore` | `POST /v1/projects/{project}/artifacts/{key}/restore` | Fiche ticket, onglet Historique : restaurer une version (aperçu, puis toast Annuler) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `TicketLock_get` | `GET /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : qui modifie le ticket et depuis quand (lecture seule « En cours de modification par… ») | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `TicketLock_acquire` | `PUT /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : prise du verrou à la première modification d’un champ, renouvelée pendant l’édition | admin, pm, pmo, manager, qa, team-member | — | non |
+| `TicketLock_release` | `DELETE /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : verrou rendu à la fermeture du ticket, du tiroir ou de l’onglet | admin, pm, pmo, manager, qa, team-member | — | non |
+| `TicketLock_takeover` | `POST /v1/projects/{project}/artifacts/{key}/lock/takeover` | Fiche ticket : Reprendre la main, avec confirmation (chef de projet et administrateur) | admin, pm | responsable du projet | non |
 | `Core_removeLink` | `DELETE /v1/projects/{project}/links/{id}` | Fiche ticket, onglet Liens : Retirer un lien | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Core_clearSuspect` | `POST /v1/projects/{project}/links/{id}/clear-suspect` | Fiche ticket, onglet Liens ; Rapports, Traçabilité : acquitter un lien suspect | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Attachment_upload` | `POST /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : Ajouter un fichier (glisser ou sélecteur) | admin, pm, pmo, manager, qa, team-member | — | non |

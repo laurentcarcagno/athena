@@ -115,3 +115,18 @@ Gabarit :
 - Contournement dans la v2 : la fiche lit la valeur en texte, en lecture seule, avec la marque « · plugin », et réserve l'emplacement `registerFieldType` (`apps/web-v2/src/ticket/field-types.tsx`) ; aucune saisie d'un type inconnu.
 - Lot qui le découvre : L24.
 - Statut : à traiter
+
+## B-15 : verrou d'édition d'un ticket (lot L24b, décision de l'utilisateur du 2026-11-26)
+- Écran concerné : Fiche ticket (page et tiroir), liste dense (cellule éditable), tous les écrans qui modifient un ticket.
+- Besoin : interdire les modifications concurrentes d'un ticket. Le premier qui modifie un ticket en prend le verrou ; le verrou porte sur le ticket entier, expire après 5 minutes sans renouvellement, se rend à la fermeture, et le chef de projet du projet ou l'administrateur peut le reprendre de force (journalisé). Tant qu'il est tenu, toute écriture d'une autre personne est refusée par le serveur, quelle que soit sa source. Aucune opération ni aucun événement ne le portait avant ce lot.
+- Contournement dans la v2 : aucun. L'édition optimiste sur la version (409) reste le filet, mais ne prévient rien : la v2 attendait ce lot.
+- Lot qui le découvre : décision de l'utilisateur, après la revue de L24 (lots insérés L24b, back-end, et L24c, v2).
+- Statut : fait
+- Traité en L24b (accord explicite de l'utilisateur, gel du back-end levé pour ce lot seulement). Détail et choix : D-39. Contrat pour L24c :
+  - `GET /v1/projects/{project}/artifacts/{key}/lock` (`TicketLock_get`) : `{ lock: null }` ou `{ lock: { holder, holderName, since, expiresAt, mine } }` ;
+  - `PUT …/lock` (`TicketLock_acquire`) : prend le verrou, ou le renouvelle quand la personne le tient (même réponse, `since` ne bouge pas) ; **à rappeler avant l'expiration** (le serveur compte 5 minutes depuis le dernier appel ou la dernière écriture du titulaire) ;
+  - `DELETE …/lock` (`TicketLock_release`) : rend le verrou, `204`, idempotent ; à la fermeture de l'onglet, `fetch` avec `keepalive` (pas `sendBeacon` : le cookie de session exige l'en-tête `X-CSRF-Token`, que `sendBeacon` ne peut pas poser) ;
+  - `POST …/lock/takeover` (`TicketLock_takeover`) : reprise forcée, réservée à l'administrateur et au chef du projet (`403` sinon), journalisée ; rend `{ lock, previousHolder }` (la personne qui reprend devient titulaire) ;
+  - refus : **`423 Locked`**, corps `{ error: 'locked', message, details: [], lock: { key, holder, holderName, since, expiresAt } }`, sur la prise, sur le rendu du verrou d'un autre, et sur toute écriture couverte (`PATCH` du ticket, transitions, restauration, marquage, liens, acquittement d'un suspect, décalage de planning, replanification) ; la lecture, les commentaires et les pièces restent ouverts ; le contrôle de version (`409`) reste appliqué au titulaire ;
+  - flux `GET /v1/me/events` : nouveau type d'événement **`lock`**, `data` = `{ id, event: 'taken' | 'released' | 'expired' | 'taken_over', key, project, holder, holderName, previousHolder?, previousHolderName?, since?, expiresAt? }` ; `taken_over` nomme dans `previousHolder` la personne qui perd le verrou ; aucune valeur de champ ; filtré par les droits de lecture ; seuls les événements postérieurs à l'ouverture du flux sont envoyés (la fiche lit l'état par `GET …/lock` à l'ouverture) ;
+  - le verrou est tenu **par personne**, pas par onglet : deux onglets de la même personne partagent le verrou (la fiche le reconnaît par `mine`).

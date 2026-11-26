@@ -14,6 +14,18 @@ Gabarit d'entrée :
 
 ---
 
+## L24b : état intermédiaire (verrou d'édition d'un ticket, back-end ; détail : D-39, B-15)
+- Fait (série API complète verte : 125 fichiers, 952 tests, 47 ignorés propres à GitLab ; `tsc` vert) :
+  - migration `096_ticket_lock.sql` (`artifact_lock`, `artifact_lock_event`, RLS d'organisation + `acl_read`), `ticket-lock.ts` (durée 300 s, refus, `guardTicketWrite`, balayage), `ticket-lock.service.ts` (prendre, renouveler, rendre, lire, reprendre), `ticket-lock.controller.ts` (`GET`, `PUT`, `DELETE …/lock`, `POST …/lock/takeover`) ; erreur de domaine `locked` = HTTP 423 avec le titulaire dans le corps ;
+  - flux `GET /v1/me/events` : événement `lock` (`taken`, `released`, `expired`, `taken_over`), balayage des verrous échus par le flux lui-même (sans worker) ;
+  - tests : `ticket-lock.test.ts` (23, service, expiration, reprise, audit, concurrence, RLS), `ticket-lock-http.test.ts` (7, 423, rôles, reprise par chef de projet et administrateur, OpenAPI), `ticket-lock-sources.test.ts` (6 : webhook entrant, automatisation, GitLab, commit direct dans Git, planification), `lock-stream.test.ts` (5) ; OpenAPI et SDK régénérés (362 opérations), `inventaire.md` (4 lignes), B-15, D-39, `REFERENCE.md`.
+- Chemins d'écriture d'un ticket (relevé dans `apps/api`) :
+  - **couverts par `guardTicketWrite`** : `ArtifactService.update`, `updateMany`, `transition`, `restore` (donc PATCH, transitions, tableau, automatisations, webhooks entrants, événements GitLab, synchronisation inverse, import de clauses, replanification) ; `AccessService.setMarking` (change la version) ; liens (création, retrait, acquittement d'un suspect : contrôle du ticket d'origine) et `ScheduleService.setLag` ;
+  - **écartés** : commentaires (ajouts seuls, moyen de parler à qui édite), pièces, temps passé, sprint, références de code, rétroportages, décisions d'approbation (autres tables) ; création et import de tickets neufs ; suppression d'un champ du tracker (schéma) ; plugins (aucune écriture de ticket hors API) ; GraphQL (lecture seule).
+  - webhook entrant refusé : la clé d'idempotence est rendue pour que le renvoi passe ; automatisation refusée : exécution « échouée », pas de rejeu.
+- Reste : e2e live à deux sessions (`e2e/tests-v2/verrou.spec.ts`, écrit, non joué), commits par paquet, entrée finale.
+- Démarré par moi : `athena-dev-postgres-1`, puis `-redis-1`, `-minio-1`, `-openbao-1`, `-keycloak-1` (`docker start`) ; l'API de l'e2e sera lancée par Playwright. Ports 3000, 3001, 8080, 9000, 8200, 6379 libres au départ.
+
 ## L24, 2e correction : revue de la correction L24 (d195245 ; commit `fix(...)` et commit `docs:` qui suivent)
 - Fait :
   - **bloquant, copie qui échoue = saisie perdue** : si `navigator.clipboard` manque (adresse en HTTP) ou refuse l'écriture, un toast **persistant** redit la saisie **entière** (`draftCopyFailed(libellé, texte)`), en texte sélectionnable ; le toast d'origine se ferme toujours à l'appui sur l'action. Trois tests passent par le **vrai bouton « Copier la saisie »** d'un `ToastRegion` (succès, refus d'écriture, pas de presse-papiers) ;
