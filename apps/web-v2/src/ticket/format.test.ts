@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatNumber, formatTime, parseDay, relativeTime } from './format';
+import { excerpt, formatDay, formatNumber, formatTime, parseDay, relativeTime } from './format';
 
 /** Intl écrit des espaces insécables (fines ou non) : le test les compare comme des espaces. */
 const plain = (text: string): string => text.replace(/\s/g, ' ');
@@ -37,5 +37,13 @@ describe('formats de la fiche', () => {
 
   it('écrit l’heure sur deux chiffres', () => {
     expect(formatTime(new Date(2026, 10, 26, 9, 5).getTime(), 'fr')).toBe('09:05');
+  });
+});
+
+describe('extrait d’une saisie', () => {
+  it('ramène les espaces à un seul et coupe un texte trop long', () => {
+    expect(excerpt('  une\n\nsaisie   courte ')).toBe('une saisie courte');
+    expect(excerpt('abcdefghij', 5)).toBe('abcde…');
+    expect(excerpt('abcde', 5)).toBe('abcde');
   });
 });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, api, errorMessage, useTicketChanges, type Artifact } from '@athena/web-core';
 import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
-import { overlay, refusalsOf, sameValue } from './model';
+import { mergeLists, overlay, refusalsOf, sameValue } from './model';
 
 /**
  * L'édition en place d'un ticket : chaque modification s'affiche tout de suite (optimiste), part au serveur toute seule
@@ -253,7 +253,16 @@ export function useTicketEditor(
       update({ failure: '' });
       return;
     }
-    update({ server: latest, conflict: null, failure: null });
+    // Une liste (choix multiple) se fusionne case par case avec celle du serveur : seules les cases touchées s'appliquent, une valeur
+    // ajoutée entre-temps par l'autre personne reste. Les autres champs gardent la saisie telle quelle (c'est le sens du choix).
+    const base = ref.current.server.values;
+    const merged: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(ref.current.pending)) {
+      const list = Array.isArray(value) || (value === null && Array.isArray(base[key]));
+      merged[key] = list ? mergeLists(base[key], latest.values[key], value) : value;
+      if (list && sameValue(merged[key], latest.values[key])) delete merged[key];
+    }
+    update({ server: latest, pending: merged, conflict: null, failure: null });
     await flush();
   }, [flush, readLatest, update]);
 

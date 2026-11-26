@@ -63,6 +63,8 @@ export interface FieldRowProps {
   people: People;
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
+  /** Le champ disparaît (une valeur qui le rendait visible a changé) pendant qu'une saisie de texte est ouverte : elle est rendue, pas perdue. */
+  onLostDraft?: (draft: string) => void;
   /** `block` : un champ de contenu (texte riche) sous son titre ; `row` : libellé et valeur côte à côte. */
   layout: 'row' | 'block';
   /** Niveau des intertitres : sous le titre du ticket (`h1` en page, `h2` dans le tiroir). */
@@ -135,6 +137,7 @@ export function InPlaceText({
   multiline,
   onCommit,
   onDismissError,
+  onLostDraft,
   trigger,
 }: {
   field: Field;
@@ -142,6 +145,7 @@ export function InPlaceText({
   multiline: boolean;
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
+  onLostDraft?: (draft: string) => void;
   /** Le contenu du bouton qui ouvre la saisie, quand elle est fermée. */
   trigger: (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => ReactNode;
 }) {
@@ -153,6 +157,20 @@ export function InPlaceText({
   const editor = useRef<HTMLDivElement | null>(null);
   // `Échap` annule : la perte de focus qui suit (le champ disparaît) ne doit pas enregistrer.
   const cancelled = useRef(false);
+
+  // Le champ se démonte avec une saisie ouverte et non vide, sans que la personne l'ait annulée : la fiche la lui rend (toast).
+  const live = useRef({ editing, draft, value });
+  live.current = { editing, draft, value };
+  const lost = useRef(onLostDraft);
+  lost.current = onLostDraft;
+  useEffect(
+    () => () => {
+      const s = live.current;
+      if (s.editing && !cancelled.current && s.draft.trim() !== '' && s.draft !== draftOf(s.value))
+        lost.current?.(s.draft);
+    },
+    [],
+  );
 
   // L'éditeur Markdown s'ouvre avec le focus dans sa zone de texte.
   useEffect(() => {
@@ -298,6 +316,7 @@ function MultiplePicker({
   const picked = pickedOf(value);
   const choices = choicesOf(field, value);
   const leave = useLeave(onDone);
+  const group = useRef<HTMLDivElement | null>(null);
   const change = (id: string, on: boolean) => {
     const next = toggled(choices, picked, id, on);
     if (next === null && field.required) {
@@ -305,10 +324,22 @@ function MultiplePicker({
       return;
     }
     setProblem(null);
+    // Une valeur qui n'est plus proposée disparaît de la liste dès qu'elle est décochée, avec la case qui a le focus : il passe à la
+    // case voisine (ou au groupe), sinon il tomberait sur la page et `Échap` ne fermerait plus rien.
+    if (!on && choices.find((c) => c.id === id)?.stale) {
+      const boxes = [
+        ...(group.current?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? []),
+      ];
+      const at = boxes.findIndex((box) => box === document.activeElement);
+      const neighbour = at < 0 ? undefined : (boxes[at + 1] ?? boxes[at - 1]);
+      requestAnimationFrame(() => (neighbour?.isConnected ? neighbour : group.current)?.focus());
+    }
     onCommit(next);
   };
   return (
     <div
+      ref={group}
+      tabIndex={-1}
       role="group"
       aria-label={field.label}
       className="ath-ticket__choices"
@@ -353,6 +384,7 @@ export function FieldRow({
   people,
   onCommit,
   onDismissError,
+  onLostDraft,
   layout,
   titleLevel,
 }: FieldRowProps) {
@@ -366,6 +398,7 @@ export function FieldRow({
   // Un champ « personne » ne s'écrit que quand la liste des personnes est lue : sans elle, la valeur se lit seulement.
   const peopleReady = people.status === 'ready' ? people.people : null;
   const peopleFailed = field.type === 'user' && editable && people.status === 'failed';
+  const peopleLoading = field.type === 'user' && editable && people.status === 'loading';
   const canEdit = editable && !plugin && (field.type !== 'user' || peopleReady !== null);
 
   const empty = <span className="ath-ticket__empty">{t.fields.empty}</span>;
@@ -455,6 +488,7 @@ export function FieldRow({
         multiline={multiline}
         onCommit={onCommit}
         onDismissError={onDismissError}
+        {...(onLostDraft ? { onLostDraft } : {})}
         trigger={(open, opener) =>
           multiline ? (
             <div className="ath-ticket__prose">
@@ -508,46 +542,34 @@ export function FieldRow({
       {t.fields.refused(label, error)}
     </p>
   ) : null;
-  const unreadable = peopleFailed ? (
-    <p className="ath-ticket__hint">{t.fields.peopleFailed}</p>
-  ) : null;
-  // L'état « en attente » s'écrit : la couleur ne le porte pas seule, et un contrôle (choix, case) n'a pas de texte à atténuer.
-  const waiting = pending ? <span className="ath-ticket__pending">{t.fields.pending}</span> : null;
-
-  // Ce qui se lit à côté du libellé : un champ réservé à d'autres rôles et un type de plugin disent pourquoi ils ne se modifient pas.
+  // Ce qui explique qu'un champ ne se modifie pas s'écrit sous sa valeur, en clair : ni une info-bulle ni un texte masqué.
   const roleNames: Record<string, string> = coreMessages().roleNames;
   const rolesText = restriction
     ? restriction.map((role) => roleNames[role] ?? role).join(', ')
     : '';
-  const marks = (
+  const notes = (
     <>
+      {peopleFailed ? <p className="ath-ticket__hint">{t.fields.peopleFailed}</p> : null}
+      {peopleLoading ? <p className="ath-ticket__hint">{t.fields.peopleLoading}</p> : null}
       {restriction ? (
-        <span className="ath-ticket__mark" title={t.fields.restricted(rolesText)}>
+        <p className="ath-ticket__hint">
           <Icon name="lock" size="sm" />
-          <span className="ath-visually-hidden">
-            {t.fields.readOnly}. {t.fields.restricted(rolesText)}
-          </span>
-        </span>
+          {t.fields.restricted(rolesText)}
+        </p>
       ) : null}
-      {plugin ? (
-        <span className="ath-ticket__mark" title={t.fields.pluginTitle(field.type)}>
-          <span aria-hidden="true">· {t.fields.plugin}</span>
-          <span className="ath-visually-hidden">{t.fields.pluginTitle(field.type)}</span>
-        </span>
-      ) : null}
+      {plugin ? <p className="ath-ticket__hint">{t.fields.pluginTitle(field.type)}</p> : null}
     </>
   );
+  // L'état « en attente » s'écrit : la couleur ne le porte pas seule, et un contrôle (choix, case) n'a pas de texte à atténuer.
+  const waiting = pending ? <span className="ath-ticket__pending">{t.fields.pending}</span> : null;
 
   if (layout === 'block')
     return (
       <section className="ath-ticket__block" data-pending={pending || undefined}>
-        <Title className="ath-ticket__block-title">
-          {label}
-          {marks}
-        </Title>
+        <Title className="ath-ticket__block-title">{label}</Title>
         {control}
         {waiting}
-        {unreadable}
+        {notes}
         {problem}
       </section>
     );
@@ -555,12 +577,12 @@ export function FieldRow({
     <>
       <dt className="ath-ticket__label">
         {label}
-        {marks}
+        {plugin ? <span className="ath-ticket__mark">{t.fields.plugin}</span> : null}
       </dt>
       <dd className="ath-ticket__field" data-pending={pending || undefined}>
         {control}
         {waiting}
-        {unreadable}
+        {notes}
         {problem}
       </dd>
     </>

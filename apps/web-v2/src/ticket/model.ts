@@ -339,3 +339,20 @@ export function missingForTransition(
         f !== undefined && values[f.key] === undefined && isFieldVisible(f, values),
     );
 }
+
+/**
+ * La liste d'un champ à choix multiple quand quelqu'un d'autre a modifié le ticket entre-temps (409) : on n'applique que les cases
+ * que la personne a touchées. `base` est la liste qu'elle a modifiée, `mine` le résultat de ses clics, `latest` la liste du serveur.
+ * Une valeur qu'elle a ajoutée s'ajoute à celle du serveur, une valeur qu'elle a retirée s'en retire ; les autres cases sont celles du
+ * serveur (une étiquette ajoutée par l'autre personne reste). Les valeurs du serveur gardent leur ordre, les ajouts viennent après.
+ * `null` : plus aucune valeur (le champ est retiré).
+ */
+export function mergeLists(base: unknown, latest: unknown, mine: unknown): string[] | null {
+  const before = pickedOf(base);
+  const after = pickedOf(mine);
+  const added = after.filter((v) => !before.includes(v));
+  const removed = before.filter((v) => !after.includes(v));
+  const merged = pickedOf(latest).filter((v) => !removed.includes(v));
+  for (const v of added) if (!merged.includes(v)) merged.push(v);
+  return merged.length === 0 ? null : merged;
+}

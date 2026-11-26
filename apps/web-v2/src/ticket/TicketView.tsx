@@ -8,7 +8,7 @@ import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
 import { FieldRow, InPlaceText } from './FieldRow';
 import { LinkDialog } from './LinkDialog';
-import { formatTime, relativeTime } from './format';
+import { excerpt, formatTime, relativeTime } from './format';
 import {
   EDITABLE_TYPES,
   canWriteField,
@@ -202,6 +202,51 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     // `keysNow` ne change que si `keysSignature` change : la liste n'est donc pas une dépendance
   }, [key, keysSignature]);
 
+  // Une saisie de texte ouverte dans un champ qui disparaît (un changement venu d'une autre personne, un refus du serveur, « Garder la
+  // version du serveur ») n'est pas perdue en silence : un toast persistant la restitue, avec de quoi la copier. Un champ qui se
+  // démonte parce que la fiche se ferme n'est pas un champ qui disparaît : le contrôle attend la fin du démontage.
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const giveBack = (label: string, draft: string) => {
+    const copy = () => {
+      const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard;
+      const done = () => notify({ message: t.fields.draftCopied });
+      const failed = () => notify({ message: t.fields.draftCopyFailed });
+      if (!clipboard) failed();
+      else clipboard.writeText(draft).then(done, failed);
+    };
+    notify(
+      {
+        message: t.fields.lostDraft(label, excerpt(draft)),
+        actionLabel: t.fields.copyDraft,
+        onAction: copy,
+      },
+      { persistent: true },
+    );
+  };
+  const lostDraft = (label: string, draft: string) => {
+    setTimeout(() => {
+      if (alive.current) giveBack(label, draft);
+    }, 0);
+  };
+  // « Garder la version du serveur » abandonne la saisie : le texte qu'elle contenait est rendu de la même façon.
+  const keepTheirs = () => {
+    const dropped = [...editor.pending]
+      .map((fieldKey) => tracker?.fields.find((f) => f.key === fieldKey))
+      .filter((f): f is Field => f !== undefined && (f.type === 'text' || f.type === 'richtext'))
+      .map((f) => ({ label: f.label, text: shown.values[f.key] }))
+      .filter(
+        (d): d is { label: string; text: string } => typeof d.text === 'string' && d.text !== '',
+      );
+    void editor.keepTheirs();
+    for (const d of dropped) giveBack(d.label, d.text);
+  };
+
   const row = (field: Field, layoutKind: 'row' | 'block') => (
     <FieldRow
       key={field.key}
@@ -215,6 +260,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       people={people}
       onCommit={(value) => editor.edit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
+      onLostDraft={(draft) => lostDraft(field.label, draft)}
       layout={layoutKind}
       titleLevel={sectionLevel}
     />
@@ -357,7 +403,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
               <Button variant="primary" size="sm" onPress={() => void editor.keepMine()}>
                 {t.conflict.mine}
               </Button>
-              <Button variant="secondary" size="sm" onPress={() => void editor.keepTheirs()}>
+              <Button variant="secondary" size="sm" onPress={keepTheirs}>
                 {t.conflict.theirs}
               </Button>
             </div>

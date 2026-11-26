@@ -50,3 +50,9 @@ export function relativeTime(at: string, locale: Locale, now: number, justNow: s
 /** L'heure d'un instant, « 14:32 ». */
 export const formatTime = (at: number, locale: Locale): string =>
   new Intl.DateTimeFormat(bcp47(locale), { hour: '2-digit', minute: '2-digit' }).format(at);
+
+/** Un extrait d'une saisie pour un message : les `max` premiers caractères, espaces ramenés à un seul, « … » si le texte est plus long. */
+export function excerpt(text: string, max = 120): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  return flat.length > max ? `${flat.slice(0, max).trimEnd()}…` : flat;
+}

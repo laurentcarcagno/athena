@@ -93,13 +93,19 @@ export const fr = {
       pending: 'Enregistrement en attente',
       done: 'Terminé',
       staleChoice: (value: string) => `${value} (n’est plus proposé)`,
-      readOnly: 'Lecture seule',
-      restricted: (roles: string) => `Ce champ est réservé à : ${roles}.`,
+      restricted: (roles: string) => `Lecture seule : ce champ est réservé à ${roles}.`,
       plugin: 'plugin',
       pluginTitle: (type: string) =>
         `Type de champ « ${type} » fourni par un plugin : la valeur se lit ici, elle ne se modifie pas.`,
       peopleFailed:
         'La liste des personnes n’a pas pu être lue. Le champ reste en lecture seule : rechargez la fiche pour réessayer.',
+      peopleLoading: 'Chargement des personnes du projet…',
+      lostDraft: (label: string, excerpt: string) =>
+        `Votre saisie dans « ${label} » n’a pas été enregistrée : « ${excerpt} ». Copiez-la pour la refaire.`,
+      copyDraft: 'Copier la saisie',
+      draftCopied: 'Saisie copiée.',
+      draftCopyFailed:
+        'La saisie n’a pas pu être copiée. Sélectionnez le texte du message et copiez-le à la main.',
       appeared: (label: string) => `Le champ « ${label} » est maintenant affiché.`,
       disappeared: (label: string) => `Le champ « ${label} » n’est plus affiché.`,
       editor: {

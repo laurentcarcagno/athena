@@ -9,6 +9,7 @@ import { SessionProvider } from '../session/session';
 import { ShortcutsProvider } from '../shell/keys/registry';
 import { reloadSettings } from '../shell/keys/settings';
 import { notify } from '../shell/toasts';
+import { resetSharedEventStream } from '@athena/web-core';
 import { registerFieldType } from './field-types';
 import { TicketView } from './TicketView';
 import { resetTrackerTypes } from './use-ticket-meta';
@@ -1115,11 +1116,11 @@ describe('droits par champ', () => {
     const aside = await screen.findByRole('complementary', { name: t.infoLabel });
     expect(within(aside).queryByRole('button', { name: edit('Priorité') })).toBeNull();
     expect(within(aside).getByText('Haute')).toBeTruthy();
-    const label = [...aside.querySelectorAll('dt')].find((n) =>
-      n.textContent?.startsWith('Priorité'),
-    )!;
-    expect(label.textContent).toContain(t.fields.readOnly);
-    expect(label.textContent).toContain(t.fields.restricted('Chef de projet'));
+    // la raison s'écrit en clair sous la valeur : ni info-bulle ni texte masqué
+    const note = within(aside).getByText(t.fields.restricted('Chef de projet'));
+    expect(note.closest('.ath-visually-hidden')).toBeNull();
+    expect(note.closest('dd')?.textContent).toContain('Haute');
+    expect(note.closest('[title]')).toBeNull();
     // les autres champs restent modifiables
     expect(within(aside).getByRole('button', { name: edit('Points') })).toBeTruthy();
   });
@@ -1129,7 +1130,7 @@ describe('droits par champ', () => {
     mount('page', ARTIFACT, restricted);
     const aside = await screen.findByRole('complementary', { name: t.infoLabel });
     expect(within(aside).getByRole('button', { name: edit('Priorité') })).toBeTruthy();
-    expect(aside.textContent).not.toContain(t.fields.readOnly);
+    expect(aside.textContent).not.toContain('Lecture seule');
   });
 
   it('un champ à lecture restreinte n’est pas montré à un rôle non autorisé', async () => {
@@ -1178,8 +1179,8 @@ describe('type de champ d’un plugin', () => {
     const label = [...aside.querySelectorAll('dt')].find((n) =>
       n.textContent?.startsWith('Couleur'),
     )!;
-    expect(label.textContent).toContain(t.fields.plugin);
-    expect(label.textContent).toContain(t.fields.pluginTitle('hex-color'));
+    expect(label.textContent).toBe(`Couleur${t.fields.plugin}`);
+    expect(within(aside).getByText(t.fields.pluginTitle('hex-color')).closest('dd')).toBeTruthy();
   });
 
   it('un type enregistré dans l’emplacement fournit sa lecture', async () => {
@@ -1237,5 +1238,267 @@ describe('focus après un choix', () => {
     await user.click(other);
     await new Promise((resolve) => setTimeout(resolve, 60));
     expect(document.activeElement).toBe(other);
+  });
+});
+
+describe('droits par champ : champ de contenu', () => {
+  it('le titre d’un champ de contenu en lecture seule garde pour nom le libellé seul, la raison est dessous', async () => {
+    stubApi();
+    mount('page', ARTIFACT, withField('description', { writeRoles: ['athena-pm'] }));
+    const heading = await screen.findByRole('heading', { level: 2, name: 'Description' });
+    expect(heading.textContent).toBe('Description');
+    expect(screen.getByText(t.fields.restricted('Chef de projet'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: edit('Description') })).toBeNull();
+  });
+});
+
+describe('champ personne : chargement des membres', () => {
+  it('dit qu’il charge, puis devient modifiable', async () => {
+    let release: (r: Response) => void = () => undefined;
+    stubApi({ members: () => new Promise<Response>((resolve) => (release = resolve)) });
+    mount();
+    expect(await screen.findByText(t.fields.peopleLoading)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: edit('Responsable') })).toBeNull();
+    await act(async () => release(json(200, [{ subject: 'u-1', displayName: 'Laurent C.' }])));
+    expect(await screen.findByRole('button', { name: edit('Responsable') })).toBeTruthy();
+    expect(screen.queryByText(t.fields.peopleLoading)).toBeNull();
+  });
+});
+
+/** Le flux SSE simulé : le test y émet un changement de ticket, comme le serveur. */
+class FakeSource {
+  static all: FakeSource[] = [];
+  readyState = 1;
+  private listeners = new Map<string, ((event: { data?: unknown }) => void)[]>();
+  constructor(readonly url: string) {
+    FakeSource.all.push(this);
+  }
+  addEventListener(type: string, listener: (event: { data?: unknown }) => void) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+  close() {
+    this.readyState = 2;
+  }
+  emit(type: string, data: unknown) {
+    for (const listener of this.listeners.get(type) ?? []) listener({ data: JSON.stringify(data) });
+  }
+}
+const otherPersonChange = () =>
+  act(async () =>
+    FakeSource.all[0]!.emit('ticket', {
+      id: '9',
+      event: 'artifact.updated',
+      key: 'SAT1-REQ-0042',
+      project: 'SAT1',
+      fields: ['priority'],
+    }),
+  );
+const LOWERED: Artifact = {
+  ...ARTIFACT,
+  version: 5,
+  values: { ...ARTIFACT.values, priority: 'Basse' },
+};
+
+describe('changement venu d’une autre personne (flux ticket)', () => {
+  beforeEach(() => {
+    FakeSource.all = [];
+    vi.stubGlobal('EventSource', FakeSource);
+  });
+  afterEach(() => resetSharedEventStream());
+
+  it('un champ qui disparaît parce que l’autre personne a changé la priorité est annoncé', async () => {
+    stubApi({ server: () => LOWERED });
+    mount();
+    await screen.findByRole('complementary', { name: t.infoLabel });
+    await otherPersonChange();
+    await waitFor(() =>
+      expect(document.querySelector('.ath-ticket__visibility')?.textContent).toBe(
+        t.fields.disappeared('Motif'),
+      ),
+    );
+    expect(screen.queryByText('Motif')).toBeNull();
+  });
+
+  it('la saisie ouverte dans ce champ est rendue par un toast persistant, avec de quoi la copier', async () => {
+    stubApi({ server: () => LOWERED });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    const input = screen.getByRole('textbox', { name: 'Motif' });
+    await user.clear(input);
+    await user.type(input, 'mon brouillon');
+    await otherPersonChange();
+    await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    const [toast, options] = vi.mocked(notify).mock.calls[0]!;
+    expect(toast.message).toBe(t.fields.lostDraft('Motif', 'mon brouillon'));
+    expect(toast.actionLabel).toBe(t.fields.copyDraft);
+    expect(options).toEqual({ persistent: true });
+    const writeText = vi.fn(async () => undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    toast.onAction?.();
+    expect(writeText).toHaveBeenCalledWith('mon brouillon');
+  });
+});
+
+describe('saisie ouverte dans un champ qui disparaît', () => {
+  it('un refus du serveur remet la priorité qui rendait le champ visible : la saisie est rendue', async () => {
+    let release: (r: Response) => void = () => undefined;
+    stubApi({ patch: () => new Promise<Response>((resolve) => (release = resolve)) });
+    mount('page', { ...ARTIFACT, values: { ...ARTIFACT.values, priority: 'Basse' } });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Priorité') }));
+    await user.click(await screen.findByRole('option', { name: 'Haute' }));
+    // « Motif » apparaît avec la priorité demandée ; on y écrit pendant que le serveur répond
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    const input = screen.getByRole('textbox', { name: 'Motif' });
+    await user.clear(input);
+    await user.type(input, 'ma raison');
+    await act(async () =>
+      release(json(422, { message: 'Validation', details: ['priority : refusée'] })),
+    );
+    await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(notify).mock.calls[0]![0].message).toContain('ma raison');
+    expect(vi.mocked(notify).mock.calls[0]![1]).toEqual({ persistent: true });
+    expect(screen.queryByText('Motif')).toBeNull();
+  });
+
+  it('« Garder la version du serveur » rend le texte de la saisie abandonnée', async () => {
+    stubApi({
+      patch: () => json(409, { message: 'Version attendue 4, version courante 5.' }),
+      server: () => LOWERED,
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    const input = screen.getByRole('textbox', { name: 'Motif' });
+    await user.clear(input);
+    await user.type(input, 'Nouveau motif{Enter}');
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: t.conflict.theirs }));
+    await waitFor(() => expect(notify).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(notify).mock.calls[0]![0].message).toBe(
+      t.fields.lostDraft('Motif', 'Nouveau motif'),
+    );
+    expect(vi.mocked(notify).mock.calls[0]![1]).toEqual({ persistent: true });
+  });
+
+  it('fermer la fiche pendant la saisie n’est pas « un champ qui disparaît » : pas de toast', async () => {
+    stubApi();
+    const view = mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    await user.type(screen.getByRole('textbox', { name: 'Motif' }), ' suite');
+    view.unmount();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('choix multiple : envois concurrents et conflit', () => {
+  it('deux cases cochées pendant un envoi : un seul second envoi, avec la version rendue par le premier', async () => {
+    let release: (r: Response) => void = () => undefined;
+    let first = true;
+    const calls = stubApi({
+      patch: (body) => {
+        if (first) {
+          first = false;
+          return new Promise<Response>((resolve) => (release = resolve));
+        }
+        return json(200, {
+          ...ARTIFACT,
+          values: { ...ARTIFACT.values, ...body.values },
+          version: body.version + 1,
+        });
+      },
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: 'a' }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    // pendant l'envoi : on décoche « b », puis on recoche « a »
+    await user.click(screen.getByRole('checkbox', { name: 'b' }));
+    await user.click(screen.getByRole('checkbox', { name: 'a' }));
+    expect(patches(calls)).toHaveLength(1);
+    await act(async () =>
+      release(json(200, { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['b'] }, version: 5 })),
+    );
+    await waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls)[1]!.body).toEqual({ values: { tags: ['a'] }, version: 5 });
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(patches(calls)).toHaveLength(2);
+  });
+
+  it('409 : « Appliquer ma saisie » ne touche que les cases cochées ou décochées, l’étiquette ajoutée par l’autre reste', async () => {
+    const latest: Artifact = {
+      ...ARTIFACT,
+      version: 5,
+      values: { ...ARTIFACT.values, tags: ['a', 'b', 'c'] },
+    };
+    const calls = stubApi({
+      server: () => latest,
+      patch: (body) =>
+        body.version === 4
+          ? json(409, { message: 'Version attendue 4, version courante 5.' })
+          : json(200, { ...latest, values: { ...latest.values, ...body.values }, version: 6 }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: 'a' }));
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: t.conflict.mine }));
+    await waitFor(() => expect(patches(calls)).toHaveLength(2));
+    expect(patches(calls)[0]!.body).toEqual({ values: { tags: ['b'] }, version: 4 });
+    // « a » décochée est la seule case touchée : « c », ajoutée entre-temps, est gardée
+    expect(patches(calls)[1]!.body).toEqual({ values: { tags: ['b', 'c'] }, version: 5 });
+  });
+
+  it('409 : si l’autre personne a déjà fait la même modification, rien n’est renvoyé', async () => {
+    const latest: Artifact = {
+      ...ARTIFACT,
+      version: 5,
+      values: { ...ARTIFACT.values, tags: ['b'] },
+    };
+    const calls = stubApi({
+      server: () => latest,
+      patch: () => json(409, { message: 'Version attendue 4, version courante 5.' }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: 'a' }));
+    const alert = await screen.findByRole('alert');
+    await user.click(within(alert).getByRole('button', { name: t.conflict.mine }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(patches(calls)).toHaveLength(1);
+  });
+
+  it('décocher une valeur qui n’est plus proposée rend le focus à la case qui précède', async () => {
+    stubApi();
+    mount('page', { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['a', 'z'] } });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: t.fields.staleChoice('z') }));
+    const group = screen.getByRole('group', { name: 'Étiquettes' });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(within(group).getByRole('checkbox', { name: 'b' })),
+    );
+  });
+
+  it('la dernière valeur retirée, le focus passe au groupe : Échap referme encore', async () => {
+    stubApi();
+    mount(
+      'page',
+      { ...ARTIFACT, values: { ...ARTIFACT.values, tags: ['z'] } },
+      withField('tags', { config: { options: [] } }),
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Étiquettes') }));
+    await user.click(screen.getByRole('checkbox', { name: t.fields.staleChoice('z') }));
+    const group = screen.getByRole('group', { name: 'Étiquettes' });
+    await waitFor(() => expect(document.activeElement).toBe(group));
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('group', { name: 'Étiquettes' })).toBeNull();
   });
 });

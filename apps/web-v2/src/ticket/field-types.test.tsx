@@ -6,6 +6,7 @@ import {
   choicesOf,
   isEditableType,
   isPluginType,
+  mergeLists,
   pickedOf,
   restrictionOf,
   shownKeys,
@@ -168,5 +169,22 @@ describe('personnes du projet', () => {
       { id: 'u-3', name: 'u-3' },
     ]);
     expect(peopleOf('panne')).toEqual([]);
+  });
+});
+
+describe('fusion d’une liste après un conflit', () => {
+  it('applique les cases touchées sur la liste du serveur : une valeur ajoutée entre-temps reste', () => {
+    expect(mergeLists(['a', 'b'], ['a', 'b', 'c'], ['b'])).toEqual(['b', 'c']);
+    expect(mergeLists(['a'], ['a', 'c'], ['a', 'b'])).toEqual(['a', 'c', 'b']);
+  });
+
+  it('une valeur déjà retirée ou déjà ajoutée par l’autre personne ne change rien', () => {
+    expect(mergeLists(['a', 'b'], ['b'], ['b'])).toEqual(['b']);
+    expect(mergeLists(['a'], ['a', 'b'], ['a', 'b'])).toEqual(['a', 'b']);
+  });
+
+  it('plus rien de coché : `null` (le champ est retiré) ; base ou serveur sans liste se lisent comme vides', () => {
+    expect(mergeLists(['a'], ['a'], null)).toBeNull();
+    expect(mergeLists(undefined, undefined, ['a'])).toEqual(['a']);
   });
 });
