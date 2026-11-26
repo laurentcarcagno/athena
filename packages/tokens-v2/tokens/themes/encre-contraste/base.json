@@ -524,6 +524,14 @@
       "$value": "{core.size.340}",
       "$description": "Volet latéral de la fiche pleine page."
     },
+    "prose": {
+      "$value": "{core.size.580}",
+      "$description": "Largeur de lecture d'un texte long (description d'un ticket) : au-delà, la ligne devient trop longue."
+    },
+    "ticket-body": {
+      "$value": "{core.size.480}",
+      "$description": "Fiche ticket en page : largeur minimale du corps (la description) ; en dessous, la colonne des champs passe dessous."
+    },
     "skeleton": {
       "line": {
         "$value": "{core.size.12}",

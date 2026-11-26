@@ -347,6 +347,10 @@
         "$value": "520px",
         "$description": "Planche Palette : hauteur maximale de la liste de résultats."
       },
+      "580": {
+        "$value": "580px",
+        "$description": "Planche Ticket : largeur de lecture de la description."
+      },
       "640": {
         "$value": "640px"
       },
