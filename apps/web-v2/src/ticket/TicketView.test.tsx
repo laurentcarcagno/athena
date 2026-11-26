@@ -1754,3 +1754,178 @@ describe('choix multiple : conflit avec une valeur ajoutée par l’autre person
     expect(patches(calls)[1]!.body).toEqual({ values: { tags: ['a', 'c', 'b'] }, version: 5 });
   });
 });
+
+describe('verrou d’édition', () => {
+  const alice = {
+    holder: 'u-alice',
+    holderName: 'Alice Martin',
+    since: '2026-11-26T10:00:00.000Z',
+    expiresAt: '2026-11-26T10:05:00.000Z',
+  };
+  const lockEvent = (event: string, extra: Record<string, unknown> = {}) =>
+    act(async () =>
+      FakeSource.all[0]!.emit('lock', {
+        id: '1',
+        event,
+        key: 'SAT1-REQ-0042',
+        project: 'SAT1',
+        holder: 'u-alice',
+        holderName: 'Alice Martin',
+        since: alice.since,
+        expiresAt: alice.expiresAt,
+        ...extra,
+      }),
+    );
+  const lockCalls = (calls: ReturnType<typeof stubApi>, method: string) =>
+    calls.filter((c) => c.method === method && /\/lock$/.test(c.url));
+
+  beforeEach(() => {
+    FakeSource.all = [];
+    vi.stubGlobal('EventSource', FakeSource);
+  });
+  afterEach(() => resetSharedEventStream());
+
+  it('la première modification prend le verrou, une seule fois', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Points') }));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    await user.type(screen.getByRole('textbox', { name: 'Points' }), '4{Enter}');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    expect(lockCalls(calls, 'PUT')).toHaveLength(1);
+  });
+
+  it('une autre personne tient le verrou : lecture seule, qui et depuis quand, rien ne se prend', async () => {
+    const calls = stubApi({ lock: { held: alice } });
+    mount();
+    await screen.findByText(/En cours de modification par Alice Martin depuis \d\d:\d\d\./);
+    expect(screen.queryByRole('button', { name: edit('Points') })).toBeNull();
+    expect(screen.queryByRole('button', { name: edit('Description') })).toBeNull();
+    expect((await screen.findByRole('button', { name: /^Valider/ })).hasAttribute('disabled')).toBe(
+      true,
+    );
+    expect(
+      screen
+        .getByRole('button', { name: new RegExp(`^${t.actions.link}`) })
+        .hasAttribute('disabled'),
+    ).toBe(true);
+    // un membre simple ne peut pas reprendre la main
+    expect(screen.queryByRole('button', { name: t.lock.takeover })).toBeNull();
+    expect(lockCalls(calls, 'PUT')).toHaveLength(0);
+  });
+
+  it('le verrou est rendu : la fiche redevient modifiable et le dit, en direct', async () => {
+    stubApi({ lock: { held: alice } });
+    mount();
+    await screen.findByText(/En cours de modification par Alice Martin/);
+    await lockEvent('released');
+    await waitFor(() => expect(screen.queryByText(/En cours de modification par/)).toBeNull());
+    expect(await screen.findByRole('button', { name: edit('Points') })).toBeTruthy();
+    expect(saveRegion().textContent).toBe(t.lock.released('Alice Martin'));
+  });
+
+  it('un administrateur reprend la main après confirmation ; la fiche est à lui', async () => {
+    const calls = stubApi({ roles: ['athena-admin'], lock: { held: alice } });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: t.lock.takeover }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: t.lock.takeoverTitle('SAT1-REQ-0042'),
+    });
+    expect(within(dialog).getByText(t.lock.takeoverText('Alice Martin'))).toBeTruthy();
+    // annuler n'envoie rien
+    await user.click(within(dialog).getByRole('button', { name: t.lock.takeoverCancel }));
+    expect(calls.some((c) => c.url.endsWith('/takeover'))).toBe(false);
+    await user.click(screen.getByRole('button', { name: t.lock.takeover }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: t.lock.takeover }),
+    );
+    await waitFor(() =>
+      expect(calls.some((c) => c.method === 'POST' && c.url.endsWith('/lock/takeover'))).toBe(true),
+    );
+    await waitFor(() => expect(screen.queryByText(/En cours de modification par/)).toBeNull());
+    expect(vi.mocked(notify)).toHaveBeenCalledWith({
+      message: t.lock.takeoverDone('SAT1-REQ-0042'),
+    });
+    expect(await screen.findByRole('button', { name: edit('Points') })).toBeTruthy();
+  });
+
+  it('une reprise refusée dit pourquoi et laisse la fiche en lecture seule', async () => {
+    stubApi({
+      roles: ['athena-admin'],
+      lock: {
+        held: alice,
+        takeover: () =>
+          json(403, { error: 'forbidden', message: 'Réservé au chef du projet.', details: [] }),
+      },
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: t.lock.takeover }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: t.lock.takeover }),
+    );
+    const failure = await screen.findByText(t.lock.takeoverFailed('Réservé au chef du projet.'));
+    expect(failure.getAttribute('role')).toBe('alert');
+    expect(screen.queryByRole('button', { name: edit('Points') })).toBeNull();
+  });
+
+  it('on me reprend le verrou : alerte, saisie ouverte rendue à copier, fiche en lecture seule', async () => {
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    const input = screen.getByRole('textbox', { name: 'Motif' });
+    await user.clear(input);
+    await user.type(input, 'Mon nouveau motif');
+    await lockEvent('taken_over', {
+      holder: 'u-pm',
+      holderName: 'Paul Manager',
+      previousHolder: 'u-ada',
+    });
+    expect(await screen.findByText(t.lock.lost('Paul Manager'))).toBeTruthy();
+    await waitFor(() => expect(notify).toHaveBeenCalled());
+    const [toast, options] = vi.mocked(notify).mock.calls[0]!;
+    expect(toast.message).toBe(t.fields.lostDraft('Motif'));
+    expect(toast.detail?.text).toBe('Mon nouveau motif');
+    expect(options).toEqual({ persistent: true });
+    expect(screen.queryByRole('textbox', { name: 'Motif' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: t.lock.dismiss }));
+    expect(screen.getByText(/En cours de modification par Paul Manager/)).toBeTruthy();
+  });
+
+  it('423 à l’envoi : lecture seule, la modification en attente est rendue, aucun conflit affiché', async () => {
+    stubApi({ patch: () => json(423, lockedBody('Alice Martin', 'u-alice')) });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Motif') }));
+    const input = screen.getByRole('textbox', { name: 'Motif' });
+    await user.clear(input);
+    await user.type(input, 'Un autre motif{Enter}');
+    await waitFor(() => expect(notify).toHaveBeenCalled());
+    const toast = vi.mocked(notify).mock.calls[0]![0];
+    expect(toast.detail).toEqual({ label: t.fields.draftLabel('Motif'), text: 'Un autre motif' });
+    expect(await screen.findByText(/Alice Martin/)).toBeTruthy();
+    expect(screen.queryByText(t.conflict.title)).toBeNull();
+    expect(screen.queryByRole('button', { name: edit('Motif') })).toBeNull();
+  });
+
+  it('fermer la fiche rend le verrou', async () => {
+    const calls = stubApi();
+    const view = mount();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: edit('Points') }));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    view.unmount();
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
+  });
+
+  it('la bannière du verrou est accessible (axe)', async () => {
+    stubApi({ lock: { held: alice } });
+    const view = mount();
+    await screen.findByText(/En cours de modification par Alice Martin/);
+    const results = await axe.run(view.container);
+    expect(results.violations).toEqual([]);
+  });
+});
