@@ -49,9 +49,9 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
 | `Core_createArtifact` | `POST /v1/projects/{project}/trackers/{tracker}/artifacts` | Création contextuelle (bouton Créer, touche N) : dialogue Nouveau ticket, on reste sur la page | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_getArtifact` | `GET /v1/projects/{project}/artifacts/{key}` | Fiche ticket (panneau de détail et page) : en-tête, champs par sections | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Core_updateArtifact` | `PATCH /v1/projects/{project}/artifacts/{key}` | Fiche ticket, modification en place (version attendue, conflit signalé) ; liste dense, cellule éditable | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_transition` | `POST /v1/projects/{project}/artifacts/{key}/transitions` | Fiche ticket, transitions visibles dans l’en-tête (T) ; palette : « passer SAT1-REQ-0042 à… » | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_getArtifact` | `GET /v1/projects/{project}/artifacts/{key}` | Fiche ticket (panneau de détail et page) : en-tête, champs par sections | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_updateArtifact` | `PATCH /v1/projects/{project}/artifacts/{key}` | Fiche ticket, modification en place (version attendue, conflit signalé) ; liste dense, cellule éditable | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Core_transition` | `POST /v1/projects/{project}/artifacts/{key}/transitions` | Fiche ticket, transitions visibles dans l’en-tête (T) ; palette : « passer SAT1-REQ-0042 à… » | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Core_addComment` | `POST /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : commenter (C), mentionner | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Core_comments` | `GET /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : fil des commentaires | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_history` | `GET /v1/projects/{project}/artifacts/{key}/history` | Fiche ticket, onglet Historique : versions Git et diff | admin, pm, pmo, director, manager, qa, team-member | — | non |

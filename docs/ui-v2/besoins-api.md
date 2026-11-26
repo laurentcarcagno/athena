@@ -94,3 +94,10 @@ Gabarit :
 - Lot qui le découvre : L20.
 - Statut : à traiter
 
+
+## B-12 : auteur et date de dernière modification d'un ticket (lot L23)
+- Écran concerné : Fiche ticket (en-tête : « modifiée il y a 2 h par … », « créée par … »).
+- Besoin : `Artifact` ne porte ni auteur, ni date de création, ni date de dernière modification. Seule `Core_history` les donne, révision par révision.
+- Contournement dans la v2 : l'en-tête lit l'historique (une lecture de plus par ticket et par version) et n'écrit pas la ligne si la lecture échoue.
+- Lot qui le découvre : L23.
+- Statut : à traiter

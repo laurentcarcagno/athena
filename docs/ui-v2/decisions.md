@@ -526,3 +526,17 @@ Gabarit :
   - **réseau** : `EventStream.retryNow` remet aussi le compteur d'essais à zéro (un essai immédiat qui échoue repart de l'attente minimale, au lieu des 30 s accumulées pendant la coupure ; son état est alors `connecting`).
 - Écarts : pas de sortie de secours dans la v1 quand `/v2/` ne répond pas, **sauf l'administration** (voir ci-dessus : elle y reste toujours) ; le bascule n'a pas d'écran v2 d'administration (Modules, plus tard) : la v1 porte l'interrupteur jusqu'au retrait.
 - Alternatives écartées : une préférence par personne (changement d'API plus large, hors de B-01) ; un cookie ou `localStorage` de retour (état hors de l'organisation, invisible de l'administration) ; une entrée « Revenir » pour tout le monde quand la clé est active (elle renverrait vers la v2 ou écrirait pour toute l'organisation sans droit) ; redirection côté nginx (la clé est en base, nginx ne la lit pas).
+
+## D-37 : fiche ticket, en-tête et champs (lot L23)
+
+- Contexte : plan L23, motif M-Fiche, planche Ticket. Première livraison d'un écran de contenu : `DELIVERED_SCREENS = ['ticket']`.
+- Décision :
+  - **une fiche, deux modes** : `TicketView` (`apps/web-v2/src/ticket/`) sert le tiroir (`?ticket=`, titre de niveau 2) et la page `/p/:p/a/:clé` (titre de niveau 1, corps et colonne des champs côte à côte, empilés sous la largeur de `size.col-xl`) ;
+  - **disposition** : les sections et l'ordre viennent de `layout` du tracker (sans disposition : tous les champs) ; le titre est dans l'en-tête, le texte riche forme le corps, `visibleWhen` et `readRoles` écartent des champs ; `span` n'est pas rendu (colonne unique) ;
+  - **transitions** : celles qui partent du statut courant (ou de tous), dont les conditions de rôle sont ouvertes (le serveur ne fait pas de l'administrateur un cas à part, la fiche non plus) ; envoyées avec la version à jour, après l'envoi des modifications en cours ;
+  - **édition** : optimiste, un envoi à la fois (`PATCH` avec la version lue), annoncée dans une région `status` ; conflit (409) : la saisie est gardée, choix « Appliquer ma saisie » ou « Garder la version du serveur » ; refus 4xx : valeur remise et message du serveur sur le champ ; panne : saisie gardée, « Réessayer » ; flux `ticket` : relecture seulement si rien n'est en attente ;
+  - **types modifiables** : texte, texte riche, nombre, date, choix, case à cocher ; les autres se lisent (L24) ;
+  - **en-tête** : auteur et dernière modification par l'historique (B-12), nom du type par `/v1/tracker-types`, protection par `exportControl` (B-10) ;
+  - **titre** : bouton dans le titre (un bouton ne garde pas le rôle « titre » de ses enfants).
+- Écarts : « Lier » et « Analyse d'impact » annoncent leur arrivée (L25) ; onglets, citation suspecte, Approbation, Développement et Temps absents (L25 à L28) ; `MarkdownEditor` pas encore utilisé pour le texte riche.
+- Alternatives écartées : enregistrer par un bouton « Enregistrer » (la consigne est l'enregistrement automatique) ; fusionner automatiquement les champs en conflit (une saisie ne s'écrase jamais en silence).

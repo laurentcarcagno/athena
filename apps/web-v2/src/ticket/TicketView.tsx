@@ -314,7 +314,11 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
         ) : null}
       </header>
       <div className="ath-ticket__body">
-        <div className="ath-ticket__main">{layout.content.map((field) => row(field, 'block'))}</div>
+        {layout.content.length > 0 ? (
+          <div className="ath-ticket__main">
+            {layout.content.map((field) => row(field, 'block'))}
+          </div>
+        ) : null}
         {layout.sections.length > 0 ? (
           <aside className="ath-ticket__aside" aria-label={t.infoLabel}>
             {layout.sections.map((section, index) => (
