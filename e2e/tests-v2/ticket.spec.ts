@@ -244,6 +244,26 @@ test.describe('fiche ticket : API réelle', () => {
     expect(after.version).toBe(3);
   });
 
+  test('Lier : type et ticket cible, le lien est écrit par l’API, la fenêtre le dit', async ({ page }) => {
+    await login(page, `${BASE}`);
+    const from = await createBug(page, 'Fiche : source du lien');
+    const to = await createBug(page, 'Fiche : cible du lien');
+    await page.goto(`${BASE}p/ARI/a/${from}`);
+    await page.getByRole('button', { name: /^Lier/ }).click();
+    const dialog = page.getByRole('dialog', { name: `Ajouter un lien depuis ${from}` });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('textbox', { name: 'Ticket à lier' }).fill(to);
+    await expect(dialog.getByRole('status')).toContainText(to);
+    await dialog.getByRole('button', { name: 'Ajouter le lien' }).click();
+    await expect(dialog).toBeHidden();
+    await expect
+      .poll(async () => {
+        const links = (await (await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)).json()) as unknown[];
+        return JSON.stringify(links).includes(to);
+      })
+      .toBe(true);
+  });
+
   test('le tiroir porte la même fiche, avec ses transitions', async ({ page }) => {
     await login(page, `${BASE}`);
     const key = await createBug(page, 'Fiche : tiroir');
