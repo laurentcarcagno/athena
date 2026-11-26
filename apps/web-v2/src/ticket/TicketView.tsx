@@ -184,7 +184,7 @@ export function TicketView({ project, artifact, tracker, mode }: TicketViewProps
           }}
           type="button"
           className="ath-ticket__title-button"
-          aria-label={t.title.edit(text)}
+          title={t.title.edit}
           onClick={open}
         >
           {text}

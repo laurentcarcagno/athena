@@ -368,7 +368,7 @@ describe('édition en place', () => {
     const user = userEvent.setup();
     await user.click(
       await screen.findByRole('button', {
-        name: t.title.edit('Délai de reprise après reset watchdog'),
+        name: 'Délai de reprise après reset watchdog',
       }),
     );
     const input = screen.getByRole('textbox', { name: 'Titre' });
@@ -379,9 +379,8 @@ describe('édition en place', () => {
     expect(patches(calls)[0]!.body).toEqual({ values: { title: 'Nouveau titre' }, version: 4 });
     await waitFor(() => expect(saveRegion().textContent).toMatch(/^Enregistré à \d\d:\d\d\.$/));
     // le focus revient au titre
-    await waitFor(() =>
-      expect(document.activeElement?.getAttribute('aria-label')).toContain('Nouveau titre'),
-    );
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Nouveau titre'));
+    expect(document.activeElement?.tagName).toBe('BUTTON');
   });
 
   it('Échap annule : rien n’est envoyé', async () => {
@@ -390,7 +389,7 @@ describe('édition en place', () => {
     const user = userEvent.setup();
     await user.click(
       await screen.findByRole('button', {
-        name: t.title.edit('Délai de reprise après reset watchdog'),
+        name: 'Délai de reprise après reset watchdog',
       }),
     );
     await user.type(screen.getByRole('textbox', { name: 'Titre' }), ' modifié{Escape}');

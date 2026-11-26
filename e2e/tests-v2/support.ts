@@ -106,6 +106,15 @@ export async function stubApi(page: Page, options: { authenticated: boolean } = 
   return unexpected;
 }
 
+/**
+ * Ce que lit l'en-tête de la fiche ticket (L23) en plus du ticket et de son tracker : l'historique (qui, quand) et les noms de types de
+ * tracker. Les deux sont facultatifs pour la fiche, mais une réponse 501 du filet de `stubApi` ferait une erreur de console.
+ */
+export async function stubTicketMeta(page: Page): Promise<void> {
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/history$/, (route) => json(route, []));
+  await page.route(/\/v1\/tracker-types$/, (route) => json(route, []));
+}
+
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */
 export async function login(page: Page, path: string, username = 'admin.dev', password = 'dev-only-admin'): Promise<void> {
   await page.goto(path);

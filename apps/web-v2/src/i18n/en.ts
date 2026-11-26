@@ -27,7 +27,7 @@ export const en: Dictionary = {
     title: {
       label: 'Title',
       empty: 'Untitled',
-      edit: (title: string) => `Edit the title: ${title}`,
+      edit: 'Edit the title',
     },
     status: 'Status',
     infoLabel: 'Ticket information',

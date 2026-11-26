@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, STUB, expectStart, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, STUB, expectStart, stubApi, stubTicketMeta, watchCsp, watchErrors } from './support';
 
 /**
  * Palette de commandes branchée (L19), sous les en-têtes de production : l'API est simulée dans le navigateur. Critère du lot : une clé de
@@ -26,6 +26,7 @@ const HIT = {
 
 /** La recherche, les projets, le ticket et son tracker ; les requêtes de recherche sont consignées. */
 async function stubPalette(page: Page): Promise<string[]> {
+  await stubTicketMeta(page);
   const searches: string[] = [];
   await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
   await page.route(/\/v1\/search\?/, (route) => {
@@ -102,7 +103,7 @@ test.describe('palette de commandes', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`${BASE}p/SAT1/a/${KEY}`);
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('main#content').getByRole('heading', { level: 1, name: 'Fiche ticket' })).toBeVisible();
+    await expect(page.locator('main#content').getByRole('heading', { level: 1, name: 'Sans titre' })).toBeVisible();
   });
 
   test('l’action « Passer à » écrit la transition avec la version lue', async ({ page }) => {

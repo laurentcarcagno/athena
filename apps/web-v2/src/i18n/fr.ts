@@ -29,7 +29,7 @@ export const fr = {
     title: {
       label: 'Titre',
       empty: 'Sans titre',
-      edit: (title: string) => `Modifier le titre : ${title}`,
+      edit: 'Modifier le titre',
     },
     status: 'Statut',
     infoLabel: 'Informations du ticket',

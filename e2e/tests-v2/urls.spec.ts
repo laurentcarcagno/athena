@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { BASE, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, stubApi, stubTicketMeta, watchCsp, watchErrors } from './support';
 
 /**
  * Contrat d'URL (`docs/ui-v2/urls.md`) dans un vrai navigateur, sous les en-têtes de production : chaque adresse profonde du document
@@ -40,6 +40,14 @@ test.describe('urls.md', () => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await stubApi(page);
+    // la fiche ticket est livrée (L23) : elle lit le ticket de l'adresse et son tracker
+    await stubTicketMeta(page);
+    await page.route(/\/v1\/projects\/ARI\/artifacts\/[^/]+$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'a1', key: 'ARI-REQ-0042', trackerKey: 'SRS', status: 'open', version: 1, values: { title: 'Un ticket' } }) }),
+    );
+    await page.route(/\/v1\/projects\/ARI\/trackers\/SRS$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ key: 'SRS', name: 'Exigences', fields: [], statuses: [{ id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' }], transitions: [] }) }),
+    );
     const failures: string[] = [];
     for (const route of routes) {
       const response = await page.goto(`${BASE}${route.replace(/^\//, '')}`);
