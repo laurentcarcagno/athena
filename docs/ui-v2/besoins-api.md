@@ -108,3 +108,10 @@ Gabarit :
 - Contournement dans la v2 : le bouton n'est pas offert (décision de l'utilisateur, revue de L23). L'onglet Liens (L25) montrera les liens directs et le mini-graphe ; une analyse transitive demande une opération (parcours des liens jusqu'à une profondeur donnée, avec les droits de lecture).
 - Lot qui le découvre : L23.
 - Statut : à traiter
+
+## B-14 : affichage et saisie des types de champ des plugins (lot L24)
+- Écran concerné : Fiche ticket (champs), vues en liste, formulaire de création.
+- Besoin : un plugin déclare `fieldTypes` dans son manifeste et l'API n'en enregistre que la **validation** (`FieldTypeRegistry`). Aucune opération ne dit comment afficher ni saisir une valeur (forme de la valeur, éditeur, libellé), ni quel plugin apporte un type (`Field.type` est un nom ; `GET /v1/field-types` ne rend que des noms).
+- Contournement dans la v2 : la fiche lit la valeur en texte, en lecture seule, avec la marque « · plugin », et réserve l'emplacement `registerFieldType` (`apps/web-v2/src/ticket/field-types.tsx`) ; aucune saisie d'un type inconnu.
+- Lot qui le découvre : L24.
+- Statut : à traiter

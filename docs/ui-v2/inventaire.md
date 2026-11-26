@@ -280,7 +280,7 @@ Source : tags Access, Member.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres : liste des membres et de leur rôle dans le projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres : liste des membres et de leur rôle dans le projet ; Fiche ticket, champ personne : choix d’un membre | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Ajouter un membre ou changer son rôle (responsable ou membre) | admin, pm | responsable du projet | non |
 | `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Retirer un membre (confirmation) | admin, pm | responsable du projet | non |
 | `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes | admin, pm, pmo | — | non |
