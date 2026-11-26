@@ -860,6 +860,17 @@ export class AthenaClient {
     versions: (path: { key: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('GET', this.path('/v1/project-templates/{key}/versions', path), { query }),
   };
 
+  readonly ticketLock = {
+    /** PUT /v1/projects/{project}/artifacts/{key}/lock · rôles : athena-team-member, athena-admin */
+    acquire: (path: { project: string; key: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('PUT', this.path('/v1/projects/{project}/artifacts/{key}/lock', path), { query }),
+    /** GET /v1/projects/{project}/artifacts/{key}/lock · rôles : athena-team-member, athena-admin */
+    get: (path: { project: string; key: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('GET', this.path('/v1/projects/{project}/artifacts/{key}/lock', path), { query }),
+    /** DELETE /v1/projects/{project}/artifacts/{key}/lock · rôles : athena-team-member, athena-admin */
+    release: (path: { project: string; key: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('DELETE', this.path('/v1/projects/{project}/artifacts/{key}/lock', path), { query }),
+    /** POST /v1/projects/{project}/artifacts/{key}/lock/takeover · rôles : athena-admin, athena-pm */
+    takeover: (path: { project: string; key: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('POST', this.path('/v1/projects/{project}/artifacts/{key}/lock/takeover', path), { query }),
+  };
+
   readonly trackerTemplate = {
     /** POST /v1/tracker-templates · rôles : athena-admin */
     create: (body: { key: string; name: string; description?: string; tracker?: { layout?: unknown; typeKey?: unknown; key: string; name: string; description?: string; fields: Array<{ key: string; label: string; type: string; config?: Record<string, unknown>; required?: boolean; semanticRole?: "title" | "description" | "status" | "assignee" | "due_date" | "estimate" | "priority" | "version" | "start_date" | "progress" | "remaining" | "probability" | "impact"; isContent?: boolean; readRoles?: Array<unknown>; writeRoles?: Array<unknown> }>; statuses: Array<{ key: string; name: string; category: "todo" | "in_progress" | "done"; color?: unknown }>; transitions: Array<{ name: string; from: string | null; to: string; conditions?: Array<unknown>; validators?: Array<unknown>; postActions?: Array<unknown> }> }; fromTracker?: { project: string; tracker: string } }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('POST', this.path('/v1/tracker-templates', {}), { body, query }),

@@ -13749,6 +13749,210 @@
     }
    }
   },
+  "/v1/projects/{project}/artifacts/{key}/lock": {
+   "get": {
+    "operationId": "TicketLock_get",
+    "tags": [
+     "TicketLock"
+    ],
+    "parameters": [
+     {
+      "name": "project",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "x-athena-roles": [
+     "athena-team-member",
+     "athena-admin"
+    ],
+    "responses": {
+     "200": {
+      "description": "Succès"
+     },
+     "401": {
+      "description": "Non authentifié"
+     },
+     "403": {
+      "description": "Rôle insuffisant"
+     },
+     "422": {
+      "description": "Validation"
+     }
+    }
+   },
+   "put": {
+    "operationId": "TicketLock_acquire",
+    "tags": [
+     "TicketLock"
+    ],
+    "parameters": [
+     {
+      "name": "project",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "x-athena-roles": [
+     "athena-team-member",
+     "athena-admin"
+    ],
+    "responses": {
+     "200": {
+      "description": "Succès"
+     },
+     "401": {
+      "description": "Non authentifié"
+     },
+     "403": {
+      "description": "Rôle insuffisant"
+     },
+     "422": {
+      "description": "Validation"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "TicketLock_release",
+    "tags": [
+     "TicketLock"
+    ],
+    "parameters": [
+     {
+      "name": "project",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "x-athena-roles": [
+     "athena-team-member",
+     "athena-admin"
+    ],
+    "responses": {
+     "204": {
+      "description": "Succès"
+     },
+     "401": {
+      "description": "Non authentifié"
+     },
+     "403": {
+      "description": "Rôle insuffisant"
+     },
+     "422": {
+      "description": "Validation"
+     }
+    }
+   }
+  },
+  "/v1/projects/{project}/artifacts/{key}/lock/takeover": {
+   "post": {
+    "operationId": "TicketLock_takeover",
+    "tags": [
+     "TicketLock"
+    ],
+    "parameters": [
+     {
+      "name": "project",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "key",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "bearer": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "x-athena-roles": [
+     "athena-admin",
+     "athena-pm"
+    ],
+    "responses": {
+     "200": {
+      "description": "Succès"
+     },
+     "401": {
+      "description": "Non authentifié"
+     },
+     "403": {
+      "description": "Rôle insuffisant"
+     },
+     "422": {
+      "description": "Validation"
+     }
+    }
+   }
+  },
   "/v1/projects/{project}/artifacts/{key}/marking": {
    "put": {
     "operationId": "Access_setMarking",

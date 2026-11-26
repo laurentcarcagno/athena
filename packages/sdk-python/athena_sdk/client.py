@@ -1546,6 +1546,25 @@ class _Template(_Group):
         return self._client.request("GET", path, query=query)
 
 
+class _TicketLock(_Group):
+    def acquire(self, project, key, query: Optional[Dict[str, Any]] = None) -> Any:
+        """PUT /v1/projects/{project}/artifacts/{key}/lock (rôles : athena-team-member, athena-admin)"""
+        path = "/v1/projects/{project}/artifacts/{key}/lock".replace("{project}", urllib.parse.quote(str(project), safe="")).replace("{key}", urllib.parse.quote(str(key), safe=""))
+        return self._client.request("PUT", path, query=query)
+    def get(self, project, key, query: Optional[Dict[str, Any]] = None) -> Any:
+        """GET /v1/projects/{project}/artifacts/{key}/lock (rôles : athena-team-member, athena-admin)"""
+        path = "/v1/projects/{project}/artifacts/{key}/lock".replace("{project}", urllib.parse.quote(str(project), safe="")).replace("{key}", urllib.parse.quote(str(key), safe=""))
+        return self._client.request("GET", path, query=query)
+    def release(self, project, key, query: Optional[Dict[str, Any]] = None) -> Any:
+        """DELETE /v1/projects/{project}/artifacts/{key}/lock (rôles : athena-team-member, athena-admin)"""
+        path = "/v1/projects/{project}/artifacts/{key}/lock".replace("{project}", urllib.parse.quote(str(project), safe="")).replace("{key}", urllib.parse.quote(str(key), safe=""))
+        return self._client.request("DELETE", path, query=query)
+    def takeover(self, project, key, query: Optional[Dict[str, Any]] = None) -> Any:
+        """POST /v1/projects/{project}/artifacts/{key}/lock/takeover (rôles : athena-admin, athena-pm)"""
+        path = "/v1/projects/{project}/artifacts/{key}/lock/takeover".replace("{project}", urllib.parse.quote(str(project), safe="")).replace("{key}", urllib.parse.quote(str(key), safe=""))
+        return self._client.request("POST", path, query=query)
+
+
 class _TrackerTemplate(_Group):
     def create(self, body: Any = None, query: Optional[Dict[str, Any]] = None) -> Any:
         """POST /v1/tracker-templates (rôles : athena-admin)"""
@@ -1664,6 +1683,7 @@ class AthenaClient:
         self.status_note = _StatusNote(self)
         self.team = _Team(self)
         self.template = _Template(self)
+        self.ticket_lock = _TicketLock(self)
         self.tracker_template = _TrackerTemplate(self)
         self.tracker_type = _TrackerType(self)
         self.tree = _Tree(self)

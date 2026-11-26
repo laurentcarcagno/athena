@@ -22,6 +22,18 @@ Authentification : cookie de session (application web, écritures avec en-tête 
 | POST | `…/links` `{to, type}` · `/comments` `{body}` · `/doc-links` `{source, uid}` · `/branch` · `/merge-request` |
 | GET | `/v1/projects/:p/search?q=<ATQL>&limit=&offset=` |
 
+### Verrou d'édition d'un ticket
+Le premier qui modifie un ticket en prend le verrou (par une prise explicite) ; tant qu'il est tenu, toute écriture d'une autre personne sur ce ticket est refusée, quelle que soit sa source (interface, API, jeton, automatisation, webhook entrant, événement GitLab, commit direct dans le dépôt d'historique, planification). Il porte sur le ticket entier et expire cinq minutes après la dernière prise, le dernier renouvellement ou la dernière écriture du titulaire. Sans verrou, les écritures passent comme avant ; le contrôle de version (`409`) reste appliqué.
+
+| Méthode | Chemin |
+|---|---|
+| GET | `…/artifacts/:key/lock` : `{ lock: null }` ou `{ lock: { holder, holderName, since, expiresAt, mine } }` |
+| PUT | `…/artifacts/:key/lock` : prend le verrou ou le renouvelle (`since` ne change pas) ; `423` si une autre personne le tient |
+| DELETE | `…/artifacts/:key/lock` : rend le verrou (`204`, sans effet s'il n'y en a pas) ; `423` pour le verrou d'une autre personne |
+| POST | `…/artifacts/:key/lock/takeover` : reprise forcée, réservée à l'administrateur et au chef du projet, journalisée (`artifact.lock.takeover`) ; rend `{ lock, previousHolder }` |
+
+Refus : `423 Locked`, corps `{ "error": "locked", "message": "Le ticket ARI-BUG-0001 est en cours de modification par Alice Martin.", "details": [], "lock": { "key", "holder", "holderName", "since", "expiresAt" } }`. Écritures concernées : `PATCH`, transitions, restauration, marquage de contrôle export, création, retrait et acquittement d'un lien, décalage et replanification. Commentaires, pièces jointes et lectures ne sont jamais refusés. Un webhook entrant refusé répond `423` et peut être renvoyé tel quel. Le flux `GET /v1/me/events` porte les changements de verrou (événement `lock` : `taken`, `released`, `expired`, `taken_over`).
+
 ## Pilotage
 `boards`, `boards/:b`, `boards/:b/cards/:key/move`, `sprints` (+ `/items`, `/start`, `/close`, `/burndown`), `velocity`, `flow?days=`, `roadmap`, `releases`, `dashboard?by=<champ>` (tous sous `/v1/projects/:p/`).
 
