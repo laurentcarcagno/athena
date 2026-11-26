@@ -104,7 +104,10 @@ suite('verrou d’édition : écritures venues d’ailleurs que de l’interface
       await locks.acquire(org, 'ARI', key, alice);
 
       const refused = await thrown(send('maj', { id: 'evt-1', bug: key }));
-      expect(refused).toMatchObject({ code: 'locked', extra: { lock: { key, holder: 'sub-alice', holderName: 'Alice Martin' } } });
+      // le webhook est public : le refus donne le ticket et l'échéance, ni l'identifiant ni le nom du titulaire
+      expect(refused).toMatchObject({ code: 'locked', extra: { lock: { key, expiresAt: expect.any(String) } } });
+      expect(Object.keys((refused!.extra as { lock: object }).lock).sort()).toEqual(['expiresAt', 'key']);
+      expect(JSON.stringify([refused!.message, refused!.extra])).not.toMatch(/alice|sub-alice/i);
       expect((await thrown(send('flux', { bug: key })))?.code).toBe('locked');
       await expect(send('note', { bug: key })).resolves.toMatchObject({ action: 'comment' });
       expect((await artifacts.get(org, 'ARI', key)).values['severity']).toBe('mineure');
@@ -114,6 +117,40 @@ suite('verrou d’édition : écritures venues d’ailleurs que de l’interface
       await expect(send('maj', { id: 'evt-1', bug: key })).resolves.toEqual({ duplicate: false, action: 'update', key });
       expect((await artifacts.get(org, 'ARI', key)).values['severity']).toBe('majeure');
       await expect(send('maj', { id: 'evt-1', bug: key })).resolves.toMatchObject({ duplicate: true }); // et là, c'est bien un doublon
+    });
+
+    it('un second envoi du même événement pendant l’application du premier n’est pas un doublon : 409 tant que le premier est en cours, et l’événement n’est pas perdu quand le premier échoue', async () => {
+      const key = await fresh();
+      await inbound.createSource(org, 'ARI', 'conc', { action: 'update', key: '$.bug', idempotencyKey: '$.id', values: { severity: 'majeure' } }, admin);
+      await locks.acquire(org, 'ARI', key, alice);
+      let open!: () => void;
+      const gate = new Promise<void>((resolve) => { open = resolve; });
+      const slowArtifacts = Object.create(artifacts, { update: { value: async (...args: Parameters<ArtifactService['update']>) => { await gate; return artifacts.update(...args); } } }) as ArtifactService;
+      const slow = new InboundService(db, slowArtifacts, links, secrets);
+      const raw = JSON.stringify({ id: 'evt-conc', bug: key });
+      const first = slow.handle(org, 'ARI', 'conc', raw, sign(secretOf('conc'), raw), undefined).then(() => null, (e: unknown) => e);
+      const state = async () => (await db.tx(org, (c) => c.query("select state from inbound_event where idempotency_key = 'evt-conc'"))).rows[0]?.state as string | undefined;
+      for (let i = 0; i < 100 && (await state()) !== 'pending'; i++) await new Promise((r) => setTimeout(r, 20));
+      expect(await state()).toBe('pending');
+
+      // le premier est encore en cours : le second n'est ni appliqué ni pris pour un doublon
+      expect((await thrown(send('conc', { id: 'evt-conc', bug: key })))?.code).toBe('conflict');
+
+      open();
+      expect(await first).toMatchObject({ code: 'locked' }); // le premier échoue sur le verrou d'Alice et rend sa clé
+      expect(await state()).toBeUndefined();
+      await locks.release(org, 'ARI', key, alice);
+      await expect(send('conc', { id: 'evt-conc', bug: key })).resolves.toEqual({ duplicate: false, action: 'update', key }); // l'événement n'est pas perdu
+      expect(await state()).toBe('done');
+      await expect(send('conc', { id: 'evt-conc', bug: key })).resolves.toMatchObject({ duplicate: true });
+    });
+
+    it('une réservation restée « en cours » depuis plus d’une minute (traitement interrompu) est reprise', async () => {
+      const key = await fresh();
+      await inbound.createSource(org, 'ARI', 'perime', { action: 'update', key: '$.bug', idempotencyKey: '$.id', values: { severity: 'majeure' } }, admin);
+      const source = (await db.tx(org, (c) => c.query("select id from inbound_source where name = 'perime'"))).rows[0].id as string;
+      await testDb.exec(`insert into inbound_event (organization_id, source_id, idempotency_key, state, received_at) values ('${org}', '${source}', 'evt-vieux', 'pending', now() - interval '2 minutes')`);
+      await expect(send('perime', { id: 'evt-vieux', bug: key })).resolves.toEqual({ duplicate: false, action: 'update', key });
     });
   });
 

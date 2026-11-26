@@ -32,6 +32,16 @@ export function lockedError(info: LockInfo): DomainError {
   return new DomainError(`Le ticket ${info.key} est en cours de modification par ${info.holderName}.`, 'locked', [], { lock: info });
 }
 
+/** Ce que le refus dit à un système externe (webhook entrant, route publique) : le ticket et l'échéance, jamais l'identifiant ni le nom de la personne. */
+export interface PublicLockInfo { key: string; expiresAt: string }
+
+/** Version publique d'un refus `locked` : sans titulaire (l'expéditeur n'est pas une personne du projet), pour qu'il sache seulement quand renvoyer. */
+export function publicLockedError(error: DomainError): DomainError {
+  const lock = error.extra?.['lock'] as LockInfo | undefined;
+  if (!lock) return error;
+  return new DomainError(`Le ticket ${lock.key} est en cours de modification.`, 'locked', [], { lock: { key: lock.key, expiresAt: lock.expiresAt } satisfies PublicLockInfo });
+}
+
 interface ActiveRow { holder: string; holder_name: string; since: Date; expires_at: Date }
 
 /** Verrou non échu d'un ticket, avec le nom affiché du titulaire (aucune ligne : pas de verrou, ou verrou échu). */

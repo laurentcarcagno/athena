@@ -2,7 +2,8 @@ import { ITEM_KEY } from '../core/key';
 import { randomBytes } from 'node:crypto';
 import { ArtifactService } from '../core/artifact.service';
 import { Db, type Actor } from '../core/db';
-import { DomainError, forbidden, notFound, validation } from '../core/errors';
+import { conflict, DomainError, forbidden, notFound, validation } from '../core/errors';
+import { publicLockedError } from '../core/ticket-lock';
 import { LinkService } from '../core/link.service';
 import { audit } from '../core/tracker.service';
 import { verify } from '../webhooks/signing';
@@ -10,6 +11,9 @@ import type { SecretStore } from '../webhooks/webhook.service';
 import { MappingSchema, pointer, render, resolveValues, type Mapping } from './mapper';
 
 export const inboundSecretPath = (organizationId: string, project: string, name: string) => `athena/${organizationId}/inbound/${project}/${name}`;
+
+/** Délai après lequel une réservation d'événement restée `pending` (traitement interrompu) peut être reprise. */
+const PENDING_SECONDS = 60;
 
 export interface InboundResult {
   duplicate: boolean;
@@ -60,22 +64,58 @@ export class InboundService {
     if (!source || !source.active) throw forbidden('Authentification du webhook refusée.');
     const mapping = MappingSchema.parse(source.mapping);
     const idempotency = idempotencyHeader ?? (mapping.idempotencyKey ? String(pointer(payload, mapping.idempotencyKey) ?? '') : '');
-    if (idempotency) {
-      const fresh = await this.db.tx(organizationId, async (c) =>
-        (await c.query('insert into inbound_event (organization_id, source_id, idempotency_key) values ($1,$2,$3) on conflict do nothing', [organizationId, source.id, idempotency.slice(0, 200)])).rowCount,
-      );
-      if (!fresh) return { duplicate: true, action: mapping.action };
-    }
+    const eventKey = idempotency.slice(0, 200);
+    if (idempotency && (await this.claim(organizationId, source.id as string, eventKey)) === 'duplicate') return { duplicate: true, action: mapping.action };
     const actor: Actor = { id: `inbound:${name}`, roles: ['athena-team-member'] };
     try {
-      return { duplicate: false, ...(await this.execute(organizationId, projectKey, mapping, payload, actor)) };
+      const result = { duplicate: false, ...(await this.execute(organizationId, projectKey, mapping, payload, actor)) };
+      if (idempotency) await this.settle(organizationId, source.id as string, eventKey);
+      return result;
     } catch (error) {
-      // Ticket verrouillé par une personne (D-39, réponse 423) : l'événement n'a pas été appliqué, la clé d'idempotence est rendue pour que le renvoi de l'expéditeur passe.
-      if (idempotency && error instanceof DomainError && error.code === 'locked') {
-        await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2', [source.id, idempotency.slice(0, 200)]));
+      if (idempotency && error instanceof DomainError) {
+        if (error.code === 'locked') {
+          // Ticket verrouillé par une personne (D-39, réponse 423) : l'événement n'a pas été appliqué, la clé est rendue pour que le renvoi de l'expéditeur passe.
+          await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2', [source.id, eventKey]));
+        } else {
+          // Refus qui se reproduirait à l'identique au renvoi : l'événement reste consommé.
+          await this.settle(organizationId, source.id as string, eventKey);
+        }
       }
+      // Une panne imprévue laisse l'événement « en cours » : il se réserve de nouveau après `PENDING_SECONDS`.
+      // Le webhook est public (l'expéditeur n'est pas une personne du projet) : le refus ne nomme pas le titulaire du verrou.
+      if (error instanceof DomainError && error.code === 'locked') throw publicLockedError(error);
       throw error;
     }
+  }
+
+  /**
+   * Réserve l'événement par sa clé d'idempotence. `duplicate` : il a déjà été appliqué. Un envoi arrivé pendant l'application du premier (état `pending`)
+   * n'est pas un doublon : le premier peut encore échouer et rendre sa clé, donc il reçoit un 409 et l'expéditeur renvoie. Une réservation `pending`
+   * plus vieille que `PENDING_SECONDS` (traitement interrompu) est reprise.
+   */
+  private async claim(organizationId: string, sourceId: string, eventKey: string): Promise<'claimed' | 'duplicate'> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const outcome = await this.db.tx(organizationId, async (c) => {
+        const inserted = (await c.query(
+          "insert into inbound_event (organization_id, source_id, idempotency_key, state) values ($1,$2,$3,'pending') on conflict do nothing", [organizationId, sourceId, eventKey])).rowCount;
+        if (inserted) return 'claimed';
+        const retaken = (await c.query(
+          "update inbound_event set received_at = now() where source_id = $1 and idempotency_key = $2 and state = 'pending' and received_at < now() - make_interval(secs => $3)",
+          [sourceId, eventKey, PENDING_SECONDS])).rowCount;
+        if (retaken) return 'claimed';
+        const row = (await c.query('select state from inbound_event where source_id = $1 and idempotency_key = $2', [sourceId, eventKey])).rows[0] as { state: 'pending' | 'done' } | undefined;
+        return row?.state ?? 'gone';
+      });
+      if (outcome === 'claimed') return 'claimed';
+      if (outcome === 'done') return 'duplicate';
+      if (outcome === 'pending') throw conflict('Cet événement est en cours de traitement : renvoyez-le dans quelques secondes.');
+      // 'gone' : le premier envoi a rendu sa clé entre-temps, on se réserve l'événement à notre tour.
+    }
+    throw conflict('Cet événement est en cours de traitement : renvoyez-le dans quelques secondes.');
+  }
+
+  private async settle(organizationId: string, sourceId: string, eventKey: string): Promise<void> {
+    await this.db.tx(organizationId, (c) => c.query("update inbound_event set state = 'done' where source_id = $1 and idempotency_key = $2", [sourceId, eventKey]));
   }
 
   private async execute(org: string, project: string, mapping: Mapping, payload: unknown, actor: Actor): Promise<{ action: string; key?: string }> {
