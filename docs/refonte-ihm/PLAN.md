@@ -378,7 +378,7 @@ Fin de phase : point d'étape.
 ### Phase D : fiche ticket (R4)
 Motif M-Fiche, planches Ticket et Tracker (tiroir).
 
-#### L23 [ ] En-tête et champs
+#### L23 [x] En-tête et champs
 - **Livrables** :
   - en-tête : clé à copier, type, version, auteur, protection, titre, statut, transitions visibles, Lier, chronomètre, analyse d'impact ;
   - champs par sections selon la disposition du tracker ;
