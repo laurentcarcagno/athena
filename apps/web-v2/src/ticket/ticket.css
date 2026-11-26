@@ -184,10 +184,11 @@
   min-inline-size: 0;
 }
 
+/* Une seule grille pour toutes les sections : les valeurs s'alignent d'une section à l'autre (sous-grille). */
 .ath-ticket__aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ath-gap-xl);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--ath-gap-xl) var(--ath-gap-lg);
   min-inline-size: 0;
 }
 
@@ -220,13 +221,15 @@
 }
 
 .ath-ticket__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ath-gap-sm);
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  row-gap: var(--ath-gap-sm);
 }
 
 .ath-ticket__section-title,
 .ath-ticket__block-title {
+  grid-column: 1 / -1;
   margin: 0;
   color: var(--ath-color-text-muted);
   font-family: var(--ath-text-block-label-family);
@@ -253,7 +256,8 @@
 
 .ath-ticket__fields {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
   align-items: center;
   gap: var(--ath-gap-sm) var(--ath-gap-lg);
   margin: 0;
@@ -284,6 +288,8 @@
   max-inline-size: 100%;
   min-block-size: var(--ath-size-control-sm);
   padding: var(--ath-gap-hair) var(--ath-gap-sm);
+  /* le texte de la valeur s'aligne sur celui des valeurs en lecture seule : la marge reprend le retrait du cadre */
+  margin-inline-start: calc(-1 * (var(--ath-gap-sm) + var(--ath-size-border)));
   border: var(--ath-size-border) solid transparent;
   border-radius: var(--ath-radius-sm);
   background: none;
