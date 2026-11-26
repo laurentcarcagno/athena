@@ -547,7 +547,7 @@ describe('refused : le serveur a répondu par un refus dans le flux', () => {
 });
 
 describe('retryNow : le réseau est revenu', () => {
-  it('rouvre tout de suite un flux qui attendait son prochain essai, sans remettre l’attente à zéro', () => {
+  it('rouvre tout de suite un flux qui attendait son prochain essai, et repart de l’attente minimale si cet essai échoue', () => {
     const stream = make({ silenceMs: 3_600_000 });
     stream.on('unread', () => undefined);
     last().confirms();
@@ -563,12 +563,30 @@ describe('retryNow : le réseau est revenu', () => {
     stream.retryNow();
     expect(FakeSource.all.length).toBe(before + 1);
     expect(FakeSource.all[before - 1]!.closed).toBe(true);
-    expect(stream.status).toBe('retrying');
+    expect(stream.status).toBe('connecting');
     // l'ancienne attente est annulée : aucun second flux ne s'ouvre quand elle expire
     vi.advanceTimersByTime(60_000);
     expect(FakeSource.all.length).toBe(before + 1);
     last().confirms();
     expect(stream.confirmed).toBe(true);
+  });
+
+  it('retryNow remet le compteur d’essais à zéro : un essai qui échoue attend le minimum, pas l’attente de la panne', () => {
+    const stream = make({ silenceMs: 3_600_000 });
+    stream.on('unread', () => undefined);
+    last().confirms();
+    for (let i = 0; i < 8; i++) {
+      last().fails();
+      vi.advanceTimersByTime(60_000);
+    }
+    last().fails();
+    const before = FakeSource.all.length;
+    stream.retryNow();
+    expect(FakeSource.all.length).toBe(before + 1);
+    // l'essai immédiat échoue : l'attente suivante est celle du premier échec (retryMin, avec sa part de hasard), pas 30 s
+    last().fails();
+    vi.advanceTimersByTime(2_000);
+    expect(FakeSource.all.length).toBe(before + 2);
   });
 
   it('remplace un flux que le navigateur rouvre seul, et resync à la confirmation', () => {

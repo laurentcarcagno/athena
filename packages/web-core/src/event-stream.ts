@@ -125,12 +125,15 @@ export class EventStream {
 
   /**
    * Rouvre le flux tout de suite, sans attendre la fin de l'attente exponentielle (jusqu'à `retryMax`) ni le chien de garde : le
-   * navigateur dit que le réseau est revenu. Sans effet sans abonné, ni quand le serveur parle déjà sur le flux courant.
+   * navigateur dit que le réseau est revenu. Sans effet sans abonné, ni quand le serveur parle déjà sur le flux courant. Le réseau
+   * ayant changé, l'attente exponentielle repart de son minimum : si cet essai échoue aussi, le suivant n'attend pas les 30 s
+   * accumulées pendant la coupure.
    */
   retryNow(): void {
     if (this.subscribers === 0 || this.serverSpoke) return;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
+    this.attempt = 0;
     this.lost = true;
     this.drop();
     this.connect();
