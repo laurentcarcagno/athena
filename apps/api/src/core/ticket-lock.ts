@@ -83,6 +83,15 @@ export async function sweepExpiredLocks(c: PoolClient): Promise<number> {
     `with gone as (delete from artifact_lock where expires_at <= now() returning artifact_id, organization_id, project_id, holder, since, expires_at)
      insert into artifact_lock_event (organization_id, artifact_id, project_id, type, holder, since, expires_at)
      select organization_id, artifact_id, project_id, 'expired', holder, since, expires_at from gone`)).rowCount ?? 0;
-  await c.query("delete from artifact_lock_event where created_at < now() - interval '24 hours'");
+  await purgeOldLockEvents(c);
   return expired;
+}
+
+/**
+ * Retire les événements de verrou de plus de vingt-quatre heures (ils n'alimentent que le flux en direct). Appelé par le balayage du flux et par toute
+ * écriture d'un événement (prise, rendu, expiration, reprise), pour que la purge ne dépende pas d'un flux ouvert. Dans le contexte d'une organisation,
+ * seules ses lignes sont visibles (RLS) ; le balayage, en contexte système, purge toutes les organisations.
+ */
+export async function purgeOldLockEvents(c: PoolClient): Promise<void> {
+  await c.query("delete from artifact_lock_event where created_at < now() - interval '24 hours'");
 }

@@ -148,6 +148,21 @@ suite('verrou d’édition d’un ticket (intégration)', () => {
       await db.tx(org, (c) => sweepExpiredLocks(c), { system: true });
       expect(await events(key)).toEqual([]);
     });
+
+    it('les événements de plus de vingt-quatre heures sont aussi purgés sans flux ouvert, par la prise, le rendu et la reprise d’un verrou', async () => {
+      for (const act of [
+        (key: string) => locks.acquire(org, 'ARI', key, bob),
+        async (key: string) => { await locks.acquire(org, 'ARI', key, bob); await locks.release(org, 'ARI', key, bob); },
+        async (key: string) => { await locks.acquire(org, 'ARI', key, alice); await locks.takeover(org, 'ARI', key, pm); },
+      ]) {
+        const old = await fresh();
+        await locks.acquire(org, 'ARI', old, alice);
+        await testDb.exec("update artifact_lock_event set created_at = now() - interval '25 hours' where artifact_id = (select id from artifact where key = $1)", [old]);
+        expect((await events(old)).length).toBeGreaterThan(0);
+        await act(await fresh()); // un autre ticket : aucun balayage, aucun flux, seulement l'écriture d'un événement
+        expect(await events(old)).toEqual([]);
+      }
+    });
   });
 
   describe('reprise forcée', () => {

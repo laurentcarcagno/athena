@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { Db, type Actor } from './db';
 import { notFound } from './errors';
-import { activeLock, LOCK_TTL_SECONDS, lockedError, toLockView, type LockView } from './ticket-lock';
+import { activeLock, LOCK_TTL_SECONDS, lockedError, purgeOldLockEvents, toLockView, type LockView } from './ticket-lock';
 import { audit } from './tracker.service';
 
 interface Target { id: string; key: string; projectId: string }
@@ -114,5 +114,6 @@ export class TicketLockService {
     await c.query(
       `insert into artifact_lock_event (organization_id, artifact_id, project_id, type, holder, previous_holder, since, expires_at) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [organizationId, target.id, target.projectId, type, holder, extra.previousHolder ?? null, row.since, row.expires_at]);
+    await purgeOldLockEvents(c); // la purge ne dépend pas d'un flux ouvert : chaque changement de verrou retire les événements de plus de 24 h
   }
 }
