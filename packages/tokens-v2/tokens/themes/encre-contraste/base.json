@@ -530,7 +530,7 @@
     },
     "ticket-body": {
       "$value": "{core.size.480}",
-      "$description": "Fiche ticket en page : largeur minimale du corps (la description) ; en dessous, la colonne des champs passe dessous."
+      "$description": "Fiche ticket en page : largeur de départ du corps (la description), qu'il cède à la colonne des champs quand la place manque. Ce n'est pas un minimum strict : la colonne des champs passe sous le corps à 820 px de fiche."
     },
     "skeleton": {
       "line": {
