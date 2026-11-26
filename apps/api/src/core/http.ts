@@ -10,6 +10,8 @@ const STATUS: Record<DomainError['code'], number> = {
   validation: 422,
   conflict: 409,
   forbidden: 403,
+  /** Ticket en cours de modification par une autre personne (verrou d'édition, D-39). */
+  locked: 423,
 };
 
 interface ReplyLike {
@@ -22,7 +24,7 @@ export class DomainErrorFilter implements ExceptionFilter {
   catch(error: unknown, host: ArgumentsHost): void {
     const reply = host.switchToHttp().getResponse<ReplyLike>();
     if (error instanceof DomainError) {
-      reply.status(STATUS[error.code]).send({ error: error.code, message: error.message, details: error.details });
+      reply.status(STATUS[error.code]).send({ error: error.code, message: error.message, details: error.details, ...error.extra });
     } else if (isPgError(error) && error.code === '23505') {
       reply.status(409).send({ error: 'conflict', message: 'Un élément avec cette clé existe déjà.', details: [] });
     } else if (isPgError(error) && (error.code === '23514' || error.code === '23503' || error.code === '22P02')) {

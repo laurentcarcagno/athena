@@ -1,8 +1,10 @@
 export class DomainError extends Error {
   constructor(
     message: string,
-    readonly code: 'not_found' | 'validation' | 'conflict' | 'forbidden',
+    readonly code: 'not_found' | 'validation' | 'conflict' | 'forbidden' | 'locked',
     readonly details: string[] = [],
+    /** Champs ajoutés au corps de la réponse (verrou d'édition : le titulaire, depuis quand, jusqu'à quand). */
+    readonly extra?: Record<string, unknown>,
   ) {
     super(message);
   }

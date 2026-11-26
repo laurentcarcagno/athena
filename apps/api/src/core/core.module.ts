@@ -99,13 +99,15 @@ import { TrackerTypeController } from './tracker-type.controller';
 import { TrackerTypeService } from './tracker-type.service';
 import { TemplateService } from './template.service';
 import { MemberService } from './member.service';
+import { TicketLockController } from './ticket-lock.controller';
+import { TicketLockService } from './ticket-lock.service';
 import { DomainErrorFilter, OrgResolver } from './http';
 import { TrackerService } from './tracker.service';
 
 export { PG_POOL } from './core.tokens';
 
 @Module({
-  controllers: [SharedFieldController, GraphqlController, CoreController, AttachmentController, SavedFilterController, SearchController, IntegrationsController, AgileController, MemberController, TemplateController, ProjectTemplateController, TrackerTemplateController, TrackerTypeController, ProjectOverviewController, PinController, LinkTypeController, TreeController, MatrixController, CoverageController, NormativeController, AccessController, ApprovalController, ItemApprovalController, DocController, NotifyController, DashboardController, DashboardTemplateController, PlatformStatusController, PreferenceController, AppearanceController, CalendarController, PlanningController, BrandController],
+  controllers: [SharedFieldController, GraphqlController, CoreController, AttachmentController, SavedFilterController, SearchController, IntegrationsController, AgileController, MemberController, TemplateController, ProjectTemplateController, TrackerTemplateController, TrackerTypeController, ProjectOverviewController, PinController, LinkTypeController, TreeController, MatrixController, CoverageController, NormativeController, AccessController, ApprovalController, ItemApprovalController, DocController, NotifyController, DashboardController, DashboardTemplateController, PlatformStatusController, PreferenceController, AppearanceController, CalendarController, PlanningController, BrandController, TicketLockController],
   providers: [
     { provide: PG_POOL, useFactory: () => new Pool({ connectionString: loadConfig().DATABASE_URL, max: 10 }) },
     { provide: FieldTypeRegistry, useValue: new FieldTypeRegistry() },
@@ -202,6 +204,7 @@ export { PG_POOL } from './core.tokens';
     { provide: AccessService, useFactory: (db: Db) => new AccessService(db), inject: [Db] },
     { provide: NormativeService, useFactory: (db: Db, a: ArtifactService) => new NormativeService(db, a), inject: [Db, ArtifactService] },
     { provide: MemberService, useFactory: (db: Db) => new MemberService(db), inject: [Db] },
+    { provide: TicketLockService, useFactory: (db: Db) => new TicketLockService(db), inject: [Db] },
     { provide: SprintService, useFactory: (db: Db) => new SprintService(db), inject: [Db] },
     { provide: BacklogService, useFactory: (db: Db) => new BacklogService(db), inject: [Db] },
     {
