@@ -55,6 +55,10 @@ interface Sim {
   patches: { values: Record<string, unknown>; version: number }[];
   /** Quand `true`, le prochain `PATCH` répond 409 (quelqu'un a enregistré avant) et la version du serveur avance. */
   conflict: boolean;
+  /** Le verrou d'édition : `null` (libre) ou la personne qui le tient (`u1` est la personne connectée). */
+  lock: { holder: string; holderName: string } | null;
+  /** Les requêtes de verrou reçues, dans l'ordre (`PUT`, `DELETE`, `POST` de reprise). */
+  lockCalls: string[];
 }
 
 /** Les routes de la fiche, posées après celles de `stubApi` (Playwright essaie la dernière en premier). */
@@ -70,7 +74,35 @@ async function stubTicket(page: Page): Promise<Sim> {
     },
     patches: [],
     conflict: false,
+    lock: null,
+    lockCalls: [],
   };
+  const lockView = () =>
+    sim.lock && {
+      holder: sim.lock.holder,
+      holderName: sim.lock.holderName,
+      since: '2026-11-26T10:00:00.000Z',
+      expiresAt: '2026-11-26T10:05:00.000Z',
+      mine: sim.lock.holder === 'u1',
+    };
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/lock$/, (route) => {
+    const method = route.request().method();
+    if (method === 'GET') return json(route, { lock: lockView() });
+    sim.lockCalls.push(method);
+    if (method === 'DELETE') {
+      if (sim.lock?.holder === 'u1') sim.lock = null;
+      return route.fulfill({ status: 204 });
+    }
+    if (sim.lock && sim.lock.holder !== 'u1')
+      return json(route, { error: 'locked', message: `Le ticket ${KEY} est en cours de modification par ${sim.lock.holderName}.`, details: [], lock: { key: KEY, ...lockView()! } }, 423);
+    sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
+    return json(route, { lock: lockView() });
+  });
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/lock\/takeover$/, (route) => {
+    sim.lockCalls.push('POST');
+    sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
+    return json(route, { lock: lockView(), previousHolder: 'u-alice' });
+  });
   await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
   await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) => json(route, TRACKER));
   await page.route(/\/v1\/tracker-types$/, (route) => json(route, [{ key: 'requirement', name: 'Exigence' }]));
@@ -109,6 +141,46 @@ async function stubTicket(page: Page): Promise<Sim> {
 
 test.describe('fiche ticket : API simulée', () => {
   test.skip(!STUB, 'Mode live : la même fiche est essayée contre la vraie pile plus bas.');
+
+  test('verrou d’édition : la fiche prend le verrou à la première modification et le rend à la fermeture', async ({ page }) => {
+    const errors = watchErrors(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    await page.goto(BASE);
+    await expectStart(page);
+    // navigation dans l'application (pas de rechargement) : l'accueil, puis la fiche
+    await page.evaluate((href) => {
+      history.pushState({}, '', href);
+      dispatchEvent(new PopStateEvent('popstate'));
+    }, `${BASE}p/SAT1/a/${KEY}`);
+    await page.getByRole('button', { name: /Délai de reprise après reset watchdog/ }).click();
+    await expect.poll(() => sim.lockCalls).toEqual(['PUT']);
+    await page.getByRole('textbox', { name: 'Titre' }).press('Escape');
+    // fermer la fiche (retour à l'écran précédent) rend le verrou
+    await page.goBack();
+    await expect.poll(() => sim.lockCalls).toEqual(['PUT', 'DELETE']);
+    expect(errors).toEqual([]);
+  });
+
+  test('verrou d’une autre personne : lecture seule, qui et depuis quand, reprise de la main par l’administrateur', async ({ page }) => {
+    const errors = watchErrors(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    sim.lock = { holder: 'u-alice', holderName: 'Alice Martin' };
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    await expect(page.getByText(/En cours de modification par Alice Martin depuis \d\d:\d\d\./)).toBeVisible();
+    await expect(page.getByRole('button', { name: /Délai de reprise après reset watchdog/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Valider/ })).toBeDisabled();
+    await page.getByRole('button', { name: 'Reprendre la main' }).click();
+    const dialog = page.getByRole('alertdialog', { name: `Reprendre la main sur ${KEY} ?` });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Reprendre la main' }).click();
+    await expect(page.getByText(/En cours de modification par/)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Délai de reprise après reset watchdog/ })).toBeVisible();
+    expect(sim.lockCalls).toEqual(['POST']);
+    expect(errors).toEqual([]);
+  });
 
   test('page complète : en-tête, champs par sections, édition en place avec la version lue, sans violation de CSP', async ({ page }) => {
     const csp = await watchCsp(page);
@@ -254,6 +326,46 @@ async function readBug(page: Page, key: string): Promise<{ status: string; versi
 
 test.describe('fiche ticket : API réelle', () => {
   test.skip(STUB, 'Mode stub : la fiche réelle demande l’API, la base et Keycloak.');
+
+  test('verrou d’édition, deux sessions réelles : prise, lecture seule, libération en direct, reprise forcée, perte annoncée', async ({ browser }) => {
+    test.setTimeout(180_000);
+    const editor = await browser.newPage();
+    const reader = await browser.newPage();
+    try {
+      await login(editor, `${BASE}`, 'admin.dev', 'dev-only-admin');
+      const key = await createBug(editor, 'Fiche : verrou d’édition');
+      await login(reader, `${BASE}`, 'pm.dev', 'dev-only-pm');
+      // 1. prise : la personne qui ouvre un champ prend le verrou (sans rien enregistrer)
+      await editor.goto(`${BASE}p/ARI/a/${key}`);
+      await expectStart(editor);
+      await editor.getByRole('button', { name: 'Fiche : verrou d’édition' }).click();
+      await expect.poll(async () => ((await (await editor.request.get(`/v1/projects/ARI/artifacts/${key}/lock`)).json()) as { lock: { mine: boolean } | null }).lock?.mine).toBe(true);
+      // 2. lecture seule : l'autre session voit qui tient le ticket, depuis quand, et ne peut rien modifier
+      await reader.goto(`${BASE}p/ARI/a/${key}`);
+      await expectStart(reader);
+      await expect(reader.getByText(/En cours de modification par .+ depuis \d\d:\d\d\./)).toBeVisible();
+      await expect(reader.getByRole('button', { name: 'Fiche : verrou d’édition' })).toHaveCount(0);
+      // 3. libération en direct : la première session ferme la fiche, la seconde se déverrouille sans recharger
+      await editor.getByRole('textbox', { name: 'Titre' }).press('Escape');
+      await editor.goBack();
+      await expect(reader.getByText(/En cours de modification par/)).toHaveCount(0, { timeout: 20_000 });
+      await expect(reader.getByRole('button', { name: 'Fiche : verrou d’édition' })).toBeVisible();
+      // 4. reprise forcée : le chef de projet reprend la main, l'autre est prévenu et garde sa saisie à copier
+      await editor.goto(`${BASE}p/ARI/a/${key}`);
+      await expectStart(editor);
+      await editor.getByRole('button', { name: 'Fiche : verrou d’édition' }).click();
+      await editor.getByRole('textbox', { name: 'Titre' }).fill('Saisie à ne pas perdre');
+      await expect(reader.getByText(/En cours de modification par/)).toBeVisible({ timeout: 20_000 });
+      await reader.getByRole('button', { name: 'Reprendre la main' }).click();
+      await reader.getByRole('alertdialog').getByRole('button', { name: 'Reprendre la main' }).click();
+      await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({ timeout: 20_000 });
+      await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveValue('Saisie à ne pas perdre');
+      expect((await readBug(editor, key)).values['title']).toBe('Fiche : verrou d’édition'); // rien d'enregistré
+    } finally {
+      await editor.close();
+      await reader.close();
+    }
+  });
 
   test('une modification est relue par l’API ; un choix, une transition et le titre passent par le serveur', async ({ page }) => {
     const csp = await watchCsp(page);
