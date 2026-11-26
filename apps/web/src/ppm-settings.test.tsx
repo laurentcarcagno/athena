@@ -1,12 +1,18 @@
 import userEvent from '@testing-library/user-event';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '@athena/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PpmSettingsTab } from './components/PpmSettings';
 import { DurationField } from './components/DurationField';
 import { formatDuration, parseDuration, splitMinutes, toMinutes } from './lib/duration';
 import { setFeatures } from './lib/features';
+import { leaveToV2 } from './lib/ui-switch';
 import { useState } from 'react';
+
+vi.mock('./lib/ui-switch', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/ui-switch')>()),
+  leaveToV2: vi.fn(),
+}));
 
 /** Durées en heures et minutes et réglages PPM (lot 17, T-0187). */
 describe('durées en heures et minutes', () => {
@@ -71,7 +77,7 @@ describe('Administration › PPM', () => {
       return ok({});
     }));
   });
-  afterEach(() => { vi.unstubAllGlobals(); setFeatures(null); });
+  afterEach(() => { vi.unstubAllGlobals(); setFeatures(null); vi.mocked(leaveToV2).mockClear(); });
 
   it('règle la journée à 7 h 00 et enregistre en minutes', async () => {
     render(<ToastProvider><PpmSettingsTab /></ToastProvider>);
@@ -100,11 +106,53 @@ describe('Administration › PPM', () => {
     expect(screen.getByRole('checkbox', { name: 'Capacité (à venir)' })).not.toBeChecked();
   });
 
-  it('« Nouvelle interface » : décochée tant que la clé `ui.v2` est absente ou inactive ; la cocher écrit la clé (B-01)', async () => {
+  it('« Nouvelle interface » : décochée tant que la clé `ui.v2` est absente ou inactive ; annuler la confirmation n’écrit rien (B-01, D-36)', async () => {
     render(<ToastProvider><PpmSettingsTab /></ToastProvider>);
     const box = await screen.findByRole('checkbox', { name: /^Nouvelle interface/ });
     expect(box).not.toBeChecked();
     await userEvent.click(box);
+    const dialog = await screen.findByRole('dialog', { name: /Passer toute l’organisation à la nouvelle interface/ });
+    expect(dialog).toHaveTextContent('chaque personne de l’organisation');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(calls.some((c) => c.method === 'PUT' && /features\/ui\.v2$/.test(c.url))).toBe(false);
+    expect(screen.getByRole('checkbox', { name: /^Nouvelle interface/ })).not.toBeChecked();
+    expect(leaveToV2).not.toHaveBeenCalled();
+  });
+
+  it('« Nouvelle interface » confirmée : la clé est écrite, puis l’administration arrive sur l’accueil de la nouvelle interface', async () => {
+    render(<ToastProvider><PpmSettingsTab /></ToastProvider>);
+    await userEvent.click(await screen.findByRole('checkbox', { name: /^Nouvelle interface/ }));
+    const dialog = await screen.findByRole('dialog', { name: /Passer toute l’organisation à la nouvelle interface/ });
+    expect(leaveToV2).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Passer à la nouvelle interface' }));
     await waitFor(() => expect(calls.find((c) => c.method === 'PUT' && /admin\/features\/ui\.v2$/.test(c.url))?.body).toEqual({ enabled: true }));
+    await waitFor(() => expect(leaveToV2).toHaveBeenCalledWith('/v2/'));
+  });
+
+  it('décocher « Nouvelle interface » ne demande rien et reste dans l’administration', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      calls.push({ method, url: input, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+      const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+      if (/\/v1\/ppm-settings$/.test(input)) return ok({ workdayMinutes: 468, snapshotFrequency: 'weekly', snapshotWeeklyRetentionWeeks: 26, snapshotReviewRetentionMonths: null, overloadPercent: 110, statusNoteStaleDays: 30 });
+      if (/\/v1\/admin\/features\//.test(input)) return ok({ 'ui.v2': false });
+      if (/\/v1\/features$/.test(input)) return ok({ 'ui.v2': true });
+      return ok({});
+    }));
+    render(<ToastProvider><PpmSettingsTab /></ToastProvider>);
+    const box = await screen.findByRole('checkbox', { name: /^Nouvelle interface/ });
+    expect(box).toBeChecked();
+    await userEvent.click(box);
+    await waitFor(() => expect(calls.find((c) => c.method === 'PUT' && /admin\/features\/ui\.v2$/.test(c.url))?.body).toEqual({ enabled: false }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(leaveToV2).not.toHaveBeenCalled();
+  });
+
+  it('l’aide dit ce que fait « Nouvelle interface » et que l’administration reste dans l’ancienne', async () => {
+    render(<ToastProvider><PpmSettingsTab /></ToastProvider>);
+    await screen.findByRole('checkbox', { name: /^Nouvelle interface/ });
+    expect(screen.getByText(/Les pages d’administration restent dans cette interface/)).toBeInTheDocument();
+    expect(screen.getByText(/^Une fonctionnalité de pilotage désactivée/)).toBeInTheDocument();
   });
 });

@@ -339,7 +339,9 @@ const frDict = {
     workday: 'Durée de la journée de travail', frequency: 'Fréquence des instantanés', weekly: 'Hebdomadaire', monthly: 'Mensuelle',
     weeklyRetention: 'Conservation des instantanés hebdomadaires (semaines)', reviewUnlimited: 'Conserver les instantanés de revue sans limite', reviewRetention: 'Conservation des instantanés de revue (mois)',
     overload: 'Seuil de surcharge (% de la capacité)', staleDays: 'Jours sans météo avant rappel', save: 'Enregistrer les réglages', saved: 'Réglages enregistrés.',
-    features: 'Fonctionnalités', featuresHelp: 'Une fonctionnalité désactivée disparaît du menu pour toute l’organisation et ses adresses répondent « introuvable ».', featureSaved: 'Fonctionnalité enregistrée.',
+    features: 'Fonctionnalités', featuresHelp: 'Une fonctionnalité de pilotage désactivée disparaît du menu pour toute l’organisation et ses adresses répondent « introuvable ».', featureSaved: 'Fonctionnalité enregistrée.',
+    v2Help: 'Nouvelle interface : cochée, toute l’organisation est renvoyée vers la nouvelle interface, page par page. Les pages d’administration restent dans cette interface : vous pouvez toujours décocher ici.',
+    v2Confirm: { title: 'Passer toute l’organisation à la nouvelle interface ?', body: 'Dès la prochaine page ouverte, chaque personne de l’organisation est renvoyée vers la nouvelle interface. Cette page d’administration reste dans l’interface actuelle : vous pouvez décocher « Nouvelle interface » ici pour revenir en arrière.', confirm: 'Passer à la nouvelle interface' },
     featureNames: { 'ppm.portfolios': 'Portefeuilles et charge des équipes', 'ppm.roadmap': 'Roadmap des portefeuilles', 'ppm.capacity': 'Capacité (à venir)', 'ppm.finance': 'Finances (à venir)', 'ppm.demand': 'Demandes et priorisation (à venir)', 'ui.v2': 'Nouvelle interface (toute l’organisation y est renvoyée)' } as Record<string, string>,
   },
   steer: {
@@ -1061,7 +1063,9 @@ const enDict: Dictionary = {
     workday: 'Workday length', frequency: 'Snapshot frequency', weekly: 'Weekly', monthly: 'Monthly',
     weeklyRetention: 'Weekly snapshot retention (weeks)', reviewUnlimited: 'Keep review snapshots without limit', reviewRetention: 'Review snapshot retention (months)',
     overload: 'Overload threshold (% of capacity)', staleDays: 'Days without a status note before a reminder', save: 'Save settings', saved: 'Settings saved.',
-    features: 'Features', featuresHelp: 'A disabled feature disappears from the menu for the whole organization and its addresses answer “not found”.', featureSaved: 'Feature saved.',
+    features: 'Features', featuresHelp: 'A disabled steering feature disappears from the menu for the whole organization and its addresses answer “not found”.', featureSaved: 'Feature saved.',
+    v2Help: 'New interface: when ticked, the whole organization is redirected to the new interface, page by page. Administration pages stay in this interface: you can always untick it here.',
+    v2Confirm: { title: 'Move the whole organization to the new interface?', body: 'From the next page they open, everyone in the organization is redirected to the new interface. This administration page stays in the current interface: you can untick “New interface” here to go back.', confirm: 'Move to the new interface' },
     featureNames: { 'ppm.portfolios': 'Portfolios and team workload', 'ppm.roadmap': 'Portfolio roadmap', 'ppm.capacity': 'Capacity (coming)', 'ppm.finance': 'Finance (coming)', 'ppm.demand': 'Demand and prioritization (coming)', 'ui.v2': 'New interface (the whole organization is redirected to it)' } as Record<string, string>,
   },
   steer: {

@@ -5,19 +5,22 @@ import { useFailure } from '../hooks';
 import { fr } from '../i18n';
 import { MAX_DAY_MINUTES } from '../lib/duration';
 import { setFeatures, type Features } from '../lib/features';
+import { leaveToV2, V2_FEATURE, V2_LANDING } from '../lib/ui-switch';
+import { useConfirm } from './ConfirmDialog';
 import { DurationField } from './DurationField';
 
 export interface PpmSettingsData {
   workdayMinutes: number; snapshotFrequency: 'weekly' | 'monthly'; snapshotWeeklyRetentionWeeks: number;
   snapshotReviewRetentionMonths: number | null; overloadPercent: number; statusNoteStaleDays: number;
 }
-const FEATURE_KEYS = ['ppm.portfolios', 'ppm.roadmap', 'ppm.capacity', 'ppm.finance', 'ppm.demand', 'ui.v2'] as const;
+const FEATURE_KEYS = ['ppm.portfolios', 'ppm.roadmap', 'ppm.capacity', 'ppm.finance', 'ppm.demand', V2_FEATURE] as const;
 
 /** Administration › PPM (lot 17) : durée de la journée, instantanés, seuils, et interrupteurs de fonctionnalité de l'organisation. */
 export function PpmSettingsTab() {
   const t = fr.ppmAdmin;
   const fail = useFailure();
   const toast = useToast();
+  const confirm = useConfirm();
   const [form, setForm] = useState<PpmSettingsData | null>(null);
   const [features, setLocalFeatures] = useState<Features | null>(null);
   useEffect(() => {
@@ -34,10 +37,14 @@ export function PpmSettingsTab() {
     try { setForm(await api<PpmSettingsData>('PUT', '/v1/admin/ppm-settings', form)); toast('success', t.saved); } catch (error) { fail(error); }
   };
   const toggle = async (key: string, enabled: boolean) => {
+    // Passer à la nouvelle interface concerne toute l'organisation : on le dit avant d'écrire (décision de l'utilisateur, D-36).
+    if (key === V2_FEATURE && enabled && !(await confirm.ask({ title: t.v2Confirm.title, body: t.v2Confirm.body, confirm: t.v2Confirm.confirm }))) return;
     try {
       const next = await api<Features>('PUT', `/v1/admin/features/${key}`, { enabled });
       setLocalFeatures(next);
       setFeatures(next); // le rail se met à jour sans rechargement
+      // L'administration arrive sur un écran livré de la nouvelle interface ; cette page d'administration reste, elle, dans l'ancienne.
+      if (key === V2_FEATURE && enabled) { leaveToV2(V2_LANDING); return; }
       toast('success', t.featureSaved);
     } catch (error) { fail(error); }
   };
@@ -74,13 +81,15 @@ export function PpmSettingsTab() {
       <section className="ath-stack" aria-label={t.features}>
         <h2 className="ath-section-title">{t.features}</h2>
         <p>{t.featuresHelp}</p>
+        <p>{t.v2Help}</p>
         {FEATURE_KEYS.map((key) => (
           <label key={key} className="ath-notify__pref">
-            <Checkbox checked={key === 'ui.v2' ? features[key] === true : features[key] !== false} onChange={(e) => void toggle(key, e.target.checked)} />
+            <Checkbox checked={key === V2_FEATURE ? features[key] === true : features[key] !== false} onChange={(e) => void toggle(key, e.target.checked)} />
             {t.featureNames[key]}
           </label>
         ))}
       </section>
+      {confirm.dialog}
     </div>
   );
 }
