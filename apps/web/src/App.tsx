@@ -114,7 +114,7 @@ function Shell({ session, children }: { session: Session; children: ReactNode })
   const family = useThemeFamily();
   useBrand();
   useEffect(() => { void loadBrand(); void loadFeatures(); }, []);
-  useRedirectToV2(); // organisation passée à la nouvelle interface (`ui.v2`, B-01) : même adresse sous `/v2/`
+  useRedirectToV2(location); // organisation passée à la nouvelle interface (`ui.v2`, B-01) : même adresse sous `/v2/`, sauf l'administration
   useFavicon(family);
   const mark = markUrl(family);
   const logo = logoUrl(family);

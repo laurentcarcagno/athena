@@ -17,6 +17,22 @@ export function v2Address(where: { pathname: string; search?: string; hash?: str
   return `${V2_PREFIX}${pathname.startsWith('/') ? pathname : `/${pathname}`}${search}${hash}`;
 }
 
+/**
+ * Sortie de secours (décision de l'utilisateur, D-36) : les pages d'administration de cette interface ne sont jamais renvoyées vers
+ * la nouvelle, même quand `ui.v2` est actif. L'administration peut ainsi toujours décocher « Nouvelle interface », y compris quand la
+ * nouvelle interface ne répond pas ou n'offre pas encore l'écran. `/org` est l'ancien nom de `/admin` (redirigé par le routeur).
+ */
+export function keepsLegacy(pathname: string): boolean {
+  return ['/admin', '/org'].some((root) => pathname === root || pathname.startsWith(`${root}/`));
+}
+
+/**
+ * Où l'administration arrive après avoir activé la nouvelle interface : un écran livré de celle-ci. L'administration de la v2 n'est
+ * pas livrée (`/v2/admin` n'a que son squelette) : l'arrivée est l'accueil de la v2, à remplacer par l'écran d'administration quand
+ * il sera livré.
+ */
+export const V2_LANDING = `${V2_PREFIX}/`;
+
 /** Quitte cette interface pour la nouvelle. Isolée pour que les tests la remplacent (`location.replace` ne se simule pas dans jsdom) ; `replace` pour que « Précédent » ne ramène pas ici et ne boucle pas. */
 export function leaveToV2(address: string): void {
   window.location.replace(address);
