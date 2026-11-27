@@ -457,6 +457,8 @@
 }
 
 .ath-links__relation {
+  /* la relation a une largeur de colonne : les clés s'alignent d'une ligne à l'autre */
+  min-inline-size: var(--ath-size-col-lg);
   color: var(--ath-color-text-muted);
 }
 

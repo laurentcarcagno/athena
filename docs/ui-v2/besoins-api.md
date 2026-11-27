@@ -102,12 +102,13 @@ Gabarit :
 - Lot qui le découvre : L23.
 - Statut : à traiter
 
-## B-13 : analyse d'impact d'un ticket (lot L23, à traiter en L25)
+## B-13 : analyse d'impact d'un ticket (lot L23, renvoyée au-delà de L25)
 - Écran concerné : Fiche ticket (en-tête, bouton « Analyse d'impact » de la planche Ticket) ; onglets Liens et Tests.
 - Besoin : aucune opération ne rend ce qu'un changement de ce ticket touche (descendants des liens, tickets liés par un type qui propage la suspicion, tests, éléments d'une baseline). `Core_listLinks` ne donne que les voisins directs, `Matrix_get` une matrice de projet, `Core_fieldImpact` concerne les champs d'un tracker.
 - Contournement dans la v2 : le bouton n'est pas offert (décision de l'utilisateur, revue de L23). L'onglet Liens (L25) montrera les liens directs et le mini-graphe ; une analyse transitive demande une opération (parcours des liens jusqu'à une profondeur donnée, avec les droits de lecture).
 - Lot qui le découvre : L23.
 - Statut : à traiter
+- Revue en L25 : l'onglet Liens livre les liens directs, la suspicion, le type qui propage la suspicion et le mini-graphe (D-41) ; l'analyse transitive reste sans API et le gel du back-end n'a pas été levé pour ce lot. À traiter par une tâche back-end nommée, sur décision de l'utilisateur.
 
 ## B-14 : affichage et saisie des types de champ des plugins (lot L24)
 - Écran concerné : Fiche ticket (champs), vues en liste, formulaire de création.
@@ -130,3 +131,10 @@ Gabarit :
   - refus : **`423 Locked`**, corps `{ error: 'locked', message, details: [], lock: { key, holder, holderName, since, expiresAt } }`, sur la prise, sur le rendu du verrou d'un autre, et sur toute écriture couverte (`PATCH` du ticket, transitions, restauration, marquage, liens, acquittement d'un suspect, décalage de planning, replanification) ; la lecture, les commentaires et les pièces restent ouverts ; le contrôle de version (`409`) reste appliqué au titulaire ;
   - flux `GET /v1/me/events` : nouveau type d'événement **`lock`**, `data` = `{ id, event: 'taken' | 'released' | 'expired' | 'taken_over', key, project, holder, holderName, previousHolder?, previousHolderName?, since?, expiresAt? }` ; `taken_over` nomme dans `previousHolder` la personne qui perd le verrou ; aucune valeur de champ ; filtré par les droits de lecture ; seuls les événements postérieurs à l'ouverture du flux sont envoyés (la fiche lit l'état par `GET …/lock` à l'ouverture) ;
   - le verrou est tenu **par personne**, pas par onglet : deux onglets de la même personne partagent le verrou (la fiche le reconnaît par `mine`).
+
+## B-16 : titre, statut et type des tickets reliés, version citée d'un nœud de document (lot L25)
+- Écran concerné : Fiche ticket, onglets Liens et Tests, bandeau « Citation suspecte » (« Voir l'écart » de la planche Ticket).
+- Besoin : (1) `Core_listLinks` ne rend que la clé de l'autre ticket : titre, statut (nom, teinte, catégorie) et clé du type de tracker demandent une lecture par ticket relié plus la définition de son tracker. (2) `Integrations_docLinks` rend l'état actuel du nœud cité (titre, statut, `suspect`) mais ni la date de son changement ni le texte tel qu'il était au moment de la citation : l'écart ne peut pas être montré. (3) Aucune opération ne rend de résultat d'exécution d'un test.
+- Contournement dans la v2 : (1) une lecture par ticket relié, six en parallèle, les liens s'affichant d'abord ; (2) le bandeau dit quel nœud a changé, sans écart ni date, et « Voir l'écart » n'est pas offert ; (3) le résultat d'un test est le statut de son ticket dans le workflow de son tracker.
+- Lot qui le découvre : L25.
+- Statut : à traiter

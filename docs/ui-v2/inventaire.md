@@ -56,14 +56,14 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 | `Core_comments` | `GET /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : fil des commentaires | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_history` | `GET /v1/projects/{project}/artifacts/{key}/history` | Fiche ticket, onglet Historique : versions Git et diff | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_restore` | `POST /v1/projects/{project}/artifacts/{key}/restore` | Fiche ticket, onglet Historique : restaurer une version (aperçu, puis toast Annuler) | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `TicketLock_get` | `GET /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : qui modifie le ticket et depuis quand (lecture seule « En cours de modification par… ») | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `TicketLock_acquire` | `PUT /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : prise du verrou à la première modification d’un champ, renouvelée pendant l’édition | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `TicketLock_release` | `DELETE /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : verrou rendu à la fermeture du ticket, du tiroir ou de l’onglet | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `TicketLock_takeover` | `POST /v1/projects/{project}/artifacts/{key}/lock/takeover` | Fiche ticket : Reprendre la main, avec confirmation (chef de projet et administrateur) | admin, pm | responsable du projet | oui |
-| `Core_removeLink` | `DELETE /v1/projects/{project}/links/{id}` | Fiche ticket, onglet Liens : Retirer un lien | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_clearSuspect` | `POST /v1/projects/{project}/links/{id}/clear-suspect` | Fiche ticket, onglet Liens ; Rapports, Traçabilité : acquitter un lien suspect | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Core_removeLink` | `DELETE /v1/projects/{project}/links/{id}` | Fiche ticket, onglet Liens : Retirer un lien | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Core_clearSuspect` | `POST /v1/projects/{project}/links/{id}/clear-suspect` | Fiche ticket, onglet Liens ; Rapports, Traçabilité : acquitter un lien suspect | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Attachment_upload` | `POST /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : Ajouter un fichier (glisser ou sélecteur) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Attachment_list` | `GET /v1/projects/{project}/artifacts/{key}/attachments` | Fiche ticket, section Pièces jointes : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Attachment_download` | `GET /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : télécharger (bandeau de marquage appliqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -204,8 +204,8 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 | `Doc_node` | `GET /v1/projects/{project}/docs/nodes/{uid}` | Documents, page d’un document : lecture d’un nœud | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Doc_citations` | `GET /v1/projects/{project}/docs/nodes/{uid}/citations` | Documents, page d’un document : tickets qui citent le nœud | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Doc_search` | `GET /v1/projects/{project}/docs/search` | Documents : recherche dans le texte | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Doc_acknowledge` | `POST /v1/projects/{project}/artifacts/{key}/doc-links/{source}/{uid}/acknowledge` | Fiche ticket, onglet Liens : acquitter une citation devenue suspecte | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Integrations_docLinks` | `GET /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : citations de documents | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Doc_acknowledge` | `POST /v1/projects/{project}/artifacts/{key}/doc-links/{source}/{uid}/acknowledge` | Fiche ticket, onglet Liens : acquitter une citation devenue suspecte | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Integrations_docLinks` | `GET /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : citations de documents | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Integrations_docLink` | `POST /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : Ajouter une citation de document | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_coverage` | `GET /v1/projects/{project}/docs/{source}/coverage` | Documents, page d’un document : couverture par source | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_indexDocs` | `POST /v1/projects/{project}/docs/{source}/index` | Documents : Indexer une source | admin | — | non |
