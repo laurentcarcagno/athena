@@ -30,7 +30,11 @@ export interface TicketDiscussion {
   noteOwn: (kind: 'comment' | 'attachment') => void;
 }
 
-/** Fenêtre pendant laquelle un événement du flux qui suit notre propre envoi est tenu pour le nôtre. */
+/**
+ * Fenêtre pendant laquelle un événement du flux qui suit notre propre envoi est tenu pour le nôtre (`noteOwn`) et donc pas
+ * annoncé comme « d'autrui » : 10 s. Compromis documenté (revue L28) : un événement d'une autre personne arrivé juste après
+ * notre envoi, dans cette fenêtre, n'est pas annoncé — la relecture du fil reste faite, seule l'annonce manque.
+ */
 const OWN_WINDOW_MS = 10_000;
 
 /**

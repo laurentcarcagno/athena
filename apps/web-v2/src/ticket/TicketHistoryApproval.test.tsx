@@ -291,6 +291,15 @@ describe('onglet Historique (L28)', () => {
     expect(within(v4).getByText('Priorité')).toBeTruthy();
     expect(v4.querySelector('.ath-history__line--out')).toBeTruthy();
     expect(v4.querySelector('.ath-history__line--in')).toBeTruthy();
+    // les glyphes − / + sont aria-hidden ; le texte sr-only porte « retiré : » / « ajouté : » (puce revue L28)
+    const outLine = v4.querySelector('.ath-history__line--out')!;
+    const inLine = v4.querySelector('.ath-history__line--in')!;
+    expect(outLine.querySelector('[aria-hidden="true"]')).toBeTruthy();
+    expect(outLine.querySelector('.ath-visually-hidden')?.textContent).toBe(H.removed);
+    expect(inLine.querySelector('.ath-visually-hidden')?.textContent).toBe(H.added);
+    // la version courante ne se restaure pas (puce revue L28) ; une version antérieure si
+    expect(within(items[0]!).queryByRole('button', { name: /Restaurer/ })).toBeNull();
+    expect(within(items[1]!).getByRole('button', { name: H.restoreLabel(3) })).toBeTruthy();
     // v3 : transition nommée par les statuts du tracker
     expect(within(items[1]!).getByText(H.transition('Brouillon', 'En revue'))).toBeTruthy();
     // v2 : incluse dans la baseline (créée avant la révision… non : la baseline est postérieure à v2)

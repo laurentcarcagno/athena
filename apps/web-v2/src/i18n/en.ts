@@ -199,6 +199,8 @@ export const en: Dictionary = {
       inBaseline: (name: string) => `included in baseline ${name}`,
       statusField: 'Status',
       noDiff: 'No field differs over this period.',
+      removed: 'removed: ',
+      added: 'added: ',
       restore: 'Restore this version',
       restoreLabel: (v: number) => `Restore version ${v} of the ticket`,
       restored: (v: number) => `Version ${v} restored: a new revision was created.`,

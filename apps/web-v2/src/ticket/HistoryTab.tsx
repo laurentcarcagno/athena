@@ -24,8 +24,10 @@ import { useBaselines, type TicketHistory } from './use-ticket-history';
  * des révisions de l'intervalle) et se restaure (« Restaurer cette version » : le serveur crée une révision, jamais une
  * réécriture). Une version incluse dans une baseline le dit.
  *
- * La restauration est une écriture du ticket : elle n'est offerte qu'à qui peut écrire (`canWrite`), et passe par le verrou
- * (`history.restore` prend le verrou, un `423` remonte à la fiche).
+ * La restauration n'est offerte que sur les **versions antérieures** (planche : la version courante ne se restaure pas dans
+ * elle-même), et c'est une écriture du ticket : elle n'est offerte qu'à qui peut écrire (`canWrite`), et passe par le verrou
+ * (`history.restore` prend le verrou, un `423` remonte à la fiche). Les lignes de diff portent un texte sr-only « retiré : » /
+ * « ajouté : » : les glyphes − / + sont `aria-hidden`.
  */
 export interface HistoryTabProps {
   project: string;
@@ -93,10 +95,12 @@ export function HistoryTab({
             <div className="ath-history__lines">
               <p className="ath-history__line ath-history__line--out">
                 <span aria-hidden="true">− </span>
+                <span className="ath-visually-hidden">{L.removed}</span>
                 {readingOf(diff.from, names, words)}
               </p>
               <p className="ath-history__line ath-history__line--in">
                 <span aria-hidden="true">+ </span>
+                <span className="ath-visually-hidden">{L.added}</span>
                 {readingOf(diff.to, names, words)}
               </p>
             </div>
@@ -178,7 +182,7 @@ export function HistoryTab({
                         {comparing ? L.compareHide : L.compare(currentVersion)}
                       </Button>
                     ) : null}
-                    {canWrite ? (
+                    {canWrite && !isCurrent ? (
                       <Button
                         variant="ghost"
                         size="sm"

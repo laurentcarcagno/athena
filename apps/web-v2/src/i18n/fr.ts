@@ -209,6 +209,8 @@ export const fr = {
       inBaseline: (name: string) => `incluse dans la baseline ${name}`,
       statusField: 'Statut',
       noDiff: 'Aucun champ ne diffère sur cette période.',
+      removed: 'retiré : ',
+      added: 'ajouté : ',
       restore: 'Restaurer cette version',
       restoreLabel: (v: number) => `Restaurer la version ${v} du ticket`,
       restored: (v: number) => `Version ${v} restaurée : une nouvelle révision a été créée.`,
