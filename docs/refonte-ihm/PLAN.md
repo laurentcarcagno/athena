@@ -439,7 +439,7 @@ Fin de phase : point d'étape.
 
 ### Phase E : trackers et vues (R5)
 
-#### L29 [ ] Liste dense de tracker
+#### L29 [x] Liste dense de tracker
 - **Livrables** :
   - `/p/:p/t/:tracker/:vue` ;
   - bandeau de workflow ;
