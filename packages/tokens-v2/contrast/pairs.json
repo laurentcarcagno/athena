@@ -73,6 +73,11 @@
     },
     {
       "kind": "text",
+      "fg": "color.text.default",
+      "on": ["color.state.suspect.bg"]
+    },
+    {
+      "kind": "text",
       "fg": "color.hue.{h}.fg",
       "on": ["color.hue.{h}.bg"],
       "for": {
