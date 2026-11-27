@@ -429,7 +429,7 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
 #### L27 [x] Onglet Discussion et pièces jointes
 - **Livrables** : commentaires, mentions, Markdown, pièces jointes (quotas, aperçu marqué).
 
-#### L28 [ ] Onglets Historique et Approbation
+#### L28 [x] Onglets Historique et Approbation
 - **Livrables** :
   - Historique : diff Git par champ, restauration, comparaison, versions incluses dans une baseline ;
   - Approbation : circuit nominatif et horodaté ;
