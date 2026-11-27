@@ -20,6 +20,8 @@ const get = (name) => new RegExp(`^${name}=(.+)$`, 'm').exec(env)?.[1]?.trim();
 const pw = get('POSTGRES_PASSWORD');
 const url = (db, user = 'athena', password = pw) => `postgres://${user}:${encodeURIComponent(password)}@127.0.0.1:5432/${db}`;
 const DB = 'athena_dev';
+// Port de l'interface (origine du BFF) : 3000, ou ATHENA_WEB_PORT quand il est tenu par un autre programme (voir deploy/dev/README.md).
+const WEB_PORT = Number(process.env.ATHENA_WEB_PORT ?? 3000);
 const APP = { user: 'athena_dev_app', password: 'dev-only-app' };
 
 /** Comptes de développement Keycloak (nom d'utilisateur vers { id, name }), remplis par ensureKeycloak. */
@@ -298,7 +300,7 @@ const apiEnv = {
   KEYCLOAK_ISSUER: 'http://localhost:8080/realms/athena',
   KEYCLOAK_WEB_CLIENT_SECRET: 'dev-only-athena-web-secret',
   SESSION_SECRET: 'dev-only-session-secret-0123456789abcdef',
-  COOKIE_SECURE: 'false', PUBLIC_URL: 'http://localhost:3001', WEB_ORIGIN: 'http://localhost:3000', CORS_ORIGIN: 'http://localhost:3000',
+  COOKIE_SECURE: 'false', PUBLIC_URL: 'http://localhost:3001', WEB_ORIGIN: `http://localhost:${WEB_PORT}`, CORS_ORIGIN: `http://localhost:${WEB_PORT}`,
   S3_ENDPOINT: 'http://127.0.0.1:9000', S3_ACCESS_KEY: get('MINIO_ROOT_USER'), S3_SECRET_KEY: get('MINIO_ROOT_PASSWORD'), S3_BUCKET: 'athena-dev',
   OPENBAO_ADDR: 'http://127.0.0.1:8200', OPENBAO_TOKEN: get('BAO_DEV_ROOT_TOKEN'),
   GITLAB_URL: 'http://127.0.0.1:8929', GITLAB_TOKEN: get('GITLAB_DEV_TOKEN'), GITLAB_NAMESPACE: 'root',
@@ -309,7 +311,7 @@ const apiEnv = {
 const procs = [
   ['api', process.execPath, [join(apiDir, 'dist/main.js')], apiEnv, apiDir],
   ['worker', process.execPath, [join(apiDir, 'dist/worker.js')], { ...apiEnv, WORKER_HEALTH_PORT: '3002' }, apiDir],
-  ['web', process.execPath, [join(root, 'apps/web/node_modules/vite/bin/vite.js'), '--port', '3000', '--strictPort'], { ...process.env, ATHENA_API_URL: 'http://127.0.0.1:3001' }, join(root, 'apps/web')],
+  ['web', process.execPath, [join(root, 'apps/web/node_modules/vite/bin/vite.js'), '--port', String(WEB_PORT), '--strictPort'], { ...process.env, ATHENA_API_URL: 'http://127.0.0.1:3001' }, join(root, 'apps/web')],
 ].map(([name, cmd, args, e, cwd]) => {
   const child = spawn(cmd, args, { env: e, cwd, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = (d) => String(d).split('\n').filter((l) => l.trim()).forEach((l) => console.log(`[${name}] ${l.replace(/\x1b\[[0-9;]*m/g, '').slice(0, 200)}`));
@@ -318,7 +320,7 @@ const procs = [
   child.on('exit', (code) => console.log(`[${name}] arrêté (${code})`));
   return child;
 });
-console.log('Athena démarre : http://localhost:3000  (utilisateurs : user.dev / dev-only-user ; admin.dev / dev-only-admin ; pm.dev / dev-only-pm ; qa.dev / dev-only-qa, assurance qualité étatique ; manager.dev / dev-only-manager ; pmo.dev / dev-only-pmo ; director.dev / dev-only-director). Démonstration : équipes (/charge), portefeuilles spatial et défense (/portefeuilles), finances, capacité, demandes');
+console.log(`Athena démarre : http://localhost:${WEB_PORT}  (utilisateurs : user.dev / dev-only-user ; admin.dev / dev-only-admin ; pm.dev / dev-only-pm ; qa.dev / dev-only-qa, assurance qualité étatique ; manager.dev / dev-only-manager ; pmo.dev / dev-only-pmo ; director.dev / dev-only-director). Démonstration : équipes (/charge), portefeuilles spatial et défense (/portefeuilles), finances, capacité, demandes`);
 // Démonstrations lancées quand l'API répond, l'une après l'autre, idempotentes, jamais bloquantes : PPM (portefeuille Défense, finances, capacité, demandes,
 // tableaux de bord par rôle), puis données de tous les trackers (tickets, liens, commentaires, sprints, versions, recherches). Les baselines attendent que
 // l'historique GitLab ait rattrapé : relancer `node tools/demo-data.mjs` plus tard.

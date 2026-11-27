@@ -15,8 +15,9 @@ import { apiEnv } from './support/api-env';
  */
 const stub = process.env['E2E_V2_MODE'] === 'stub';
 /**
- * Port du serveur de la v2 : 3000 (le BFF ne connaît que cette origine, donc le mode `live` ne s'en écarte pas). `E2E_V2_PORT` le change
- * en mode `stub`, quand un autre programme occupe le 3000 : rien ne dépend alors de l'origine du BFF.
+ * Port du serveur de la v2 : 3000 par défaut. `E2E_V2_PORT` le change, en `stub` comme en `live`, quand un autre programme occupe le 3000 :
+ * l'API démarrée par Playwright prend alors cette origine pour `WEB_ORIGIN` et `CORS_ORIGIN` (`support/api-env.ts`), et Keycloak doit connaître
+ * l'origine pour la déconnexion (`deploy/dev/keycloak/set-web-port.mjs`, voir `deploy/dev/README.md`).
  */
 const PORT = process.env['E2E_V2_PORT'] ?? '3000';
 

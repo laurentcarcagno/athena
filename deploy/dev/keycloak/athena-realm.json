@@ -58,14 +58,14 @@
       "directAccessGrantsEnabled": false,
       "redirectUris": [
         "http://localhost:3001/auth/callback",
-        "http://localhost:3000/*"
+        "http://localhost:${ATHENA_WEB_PORT:3000}/*"
       ],
       "webOrigins": [
-        "http://localhost:3000"
+        "http://localhost:${ATHENA_WEB_PORT:3000}"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:3000/*",
+        "post.logout.redirect.uris": "http://localhost:${ATHENA_WEB_PORT:3000}/*",
         "backchannel.logout.url": "http://host.docker.internal:3001/auth/backchannel-logout",
         "backchannel.logout.session.required": "false"
       },

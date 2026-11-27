@@ -46,6 +46,8 @@ services:
       KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
       KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
       KC_HEALTH_ENABLED: "true"
+      # Port de l'interface (origine du BFF) connu du client `athena-web` à l'import du realm ; 3000 par défaut.
+      ATHENA_WEB_PORT: ${ATHENA_WEB_PORT:-3000}
     ports: ["127.0.0.1:8080:8080"]
     volumes:
       - "./keycloak/athena-realm.json:/opt/keycloak/data/import/athena-realm.json:ro"

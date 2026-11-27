@@ -35,6 +35,25 @@ docker compose down -v      # arrêt et effacement des données
 - Projets ARI, NOVA (agile) et LUMEN (tableau de bord), puis, si Keycloak répond, deux équipes (`plateforme`, `segment-sol`) dont les membres portent les tickets ouverts de NOVA et LUMEN, et le portefeuille `spatial` (LUMEN en santé forcée « attention » avec note). Visibles dans « Charge des équipes » et « Portefeuilles ». Amorçage idempotent.
 - Comptes : `pm.dev`, `qa.dev`, `manager.dev`, `pmo.dev`, `director.dev` (mots de passe `dev-only-<rôle>`), créés par le script.
 
+## Interface sur un autre port que 3000
+
+L'interface (v1 ou v2) est servie sur 3000 et le BFF de l'API n'accepte que cette origine (`WEB_ORIGIN`). Quand un autre programme tient déjà le 3000, **ne l'arrêtez pas** : changez le port par variable d'environnement, le défaut reste 3000.
+
+| Quoi | Variable | Effet |
+|---|---|---|
+| Serveur Vite (v1 et v2, dev et `preview`), `node tools/dev-start.mjs` | `ATHENA_WEB_PORT` | port de l'interface ; `dev-start` en déduit `WEB_ORIGIN` et `CORS_ORIGIN` de l'API |
+| Tests e2e de la v2 (`cd e2e && pnpm test:v2`, live comme stub) | `E2E_V2_PORT` | port de `vite preview` et de Playwright ; l'API démarrée par Playwright prend cette origine pour `WEB_ORIGIN` et `CORS_ORIGIN` |
+| Client Keycloak `athena-web` | `ATHENA_WEB_PORT` (import du realm) | redirections, origines web et déconnexion du realm importé ; le port 3000 reste accepté pour les autres usages |
+
+La connexion elle-même ne redirige pas vers l'interface : le rappel OIDC est celui de l'API (`http://localhost:3001/auth/callback`), inchangé. Seules la déconnexion (redirection finale) et les origines web de Keycloak connaissent le port de l'interface.
+
+Sur un Keycloak **déjà importé** (le cas courant, le realm n'est importé qu'une fois), ajoutez l'origine sans recréer le conteneur :
+```
+node deploy/dev/keycloak/set-web-port.mjs 3100
+E2E_V2_PORT=3100 pnpm --dir e2e test:v2      # exemple : e2e live de la v2 sur 3100
+```
+Pour un realm neuf : `ATHENA_WEB_PORT=3100 docker compose up -d keycloak` avant le premier import. Le script n'ajoute que l'origine demandée et lit l'administrateur factice dans `.env`.
+
 ## Thème de connexion Keycloak
 
 Le dossier `keycloak/themes/athena` (monté dans le conteneur par `docker-compose.yml`) habille la page de connexion aux couleurs de la charte ATHENA ; le realm l'active par `loginTheme`. Sur un Keycloak déjà importé, régler « Thème de connexion » sur `athena` dans la console d'administration (Realm settings > Themes).
