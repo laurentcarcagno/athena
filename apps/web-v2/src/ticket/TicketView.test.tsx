@@ -2007,3 +2007,35 @@ describe('verrou d’édition : rendu tout de suite quand on annule sans rien mo
     await act(async () => release(json(200, { ...ARTIFACT, version: 5 })));
   });
 });
+
+describe('verrou repris : la saisie ouverte dans le titre est rendue', () => {
+  it('le titre en cours de saisie n’est pas perdu quand une autre personne reprend la main', async () => {
+    FakeSource.all = [];
+    vi.stubGlobal('EventSource', FakeSource);
+    stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: /Délai de reprise après reset watchdog/ }),
+    );
+    const input = screen.getByRole('textbox', { name: 'Titre' });
+    await user.clear(input);
+    await user.type(input, 'Titre en cours de saisie');
+    await act(async () =>
+      FakeSource.all[0]!.emit('lock', {
+        id: '1',
+        event: 'taken_over',
+        key: 'SAT1-REQ-0042',
+        project: 'SAT1',
+        holder: 'u-pm',
+        holderName: 'Paul Manager',
+        previousHolder: 'u-ada',
+      }),
+    );
+    await waitFor(() => expect(notify).toHaveBeenCalled());
+    const toast = vi.mocked(notify).mock.calls[0]![0];
+    expect(toast.message).toBe(t.fields.lostDraft('Titre'));
+    expect(toast.detail?.text).toBe('Titre en cours de saisie');
+    resetSharedEventStream();
+  });
+});

@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { BASE, ORIGIN, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
 
@@ -316,6 +319,20 @@ async function createBug(page: Page, title: string): Promise<string> {
   return ((await response.json()) as { key: string }).key;
 }
 
+/** Connexion du propriétaire de la base de test (hors RLS) : sert seulement à avancer l'échéance d'un verrou, sans attendre cinq minutes. */
+async function ownerQuery(sql: string, params: unknown[]): Promise<void> {
+  const require = createRequire(join(process.cwd(), '../apps/api/package.json'));
+  const { Client } = require('pg') as typeof import('pg');
+  const password = /^POSTGRES_PASSWORD=(.+)$/m.exec(readFileSync('../deploy/dev/.env', 'utf8'))![1]!.trim();
+  const client = new Client({ connectionString: `postgres://athena:${encodeURIComponent(password)}@127.0.0.1:5432/athena_e2e` });
+  await client.connect();
+  try {
+    await client.query(sql, params);
+  } finally {
+    await client.end();
+  }
+}
+
 async function readBug(page: Page, key: string): Promise<{ status: string; version: number; values: Record<string, unknown> }> {
   return (await (await page.request.get(`/v1/projects/ARI/artifacts/${key}`)).json()) as {
     status: string;
@@ -327,41 +344,95 @@ async function readBug(page: Page, key: string): Promise<{ status: string; versi
 test.describe('fiche ticket : API réelle', () => {
   test.skip(STUB, 'Mode stub : la fiche réelle demande l’API, la base et Keycloak.');
 
-  test('verrou d’édition, deux sessions réelles : prise, lecture seule, libération en direct, reprise forcée, perte annoncée', async ({ browser }) => {
-    test.setTimeout(180_000);
-    const editor = await browser.newPage();
-    const reader = await browser.newPage();
+  test('verrou d’édition, deux sessions réelles : prise, lecture seule, refus 423, libération, expiration, reprise forcée, perte', async ({ browser }) => {
+    test.setTimeout(240_000);
+    const editor = await browser.newPage(); // admin.dev : prend le verrou
+    const reader = await browser.newPage(); // pm.dev : chef du projet, lit puis reprend la main
+    const TITLE = 'Fiche : verrou d’édition';
+    let pmMember: string | null = null;
+    /** Écriture de la session, avec son jeton CSRF (comme le fait la fiche) : renvoie le statut et le corps. */
+    const write = async (page: Page, method: 'PATCH' | 'POST' | 'PUT', path: string, data: unknown) => {
+      const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+      const response = await page.request.fetch(path, { method, data, headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN } });
+      return { status: response.status(), body: (await response.json().catch(() => ({}))) as Record<string, any> };
+    };
+    const lockOf = async (page: Page, key: string) => ((await (await page.request.get(`/v1/projects/ARI/artifacts/${key}/lock`)).json()) as { lock: { mine: boolean; holderName: string } | null }).lock;
+    const titleButton = (page: Page) => page.getByRole('button', { name: TITLE });
+    const banner = (page: Page) => page.getByText(/En cours de modification par .+ depuis \d\d:\d\d\./);
     try {
       await login(editor, `${BASE}`, 'admin.dev', 'dev-only-admin');
-      const key = await createBug(editor, 'Fiche : verrou d’édition');
+      const key = await createBug(editor, TITLE);
+      const path = `/v1/projects/ARI/artifacts/${key}`;
       await login(reader, `${BASE}`, 'pm.dev', 'dev-only-pm');
-      // 1. prise : la personne qui ouvre un champ prend le verrou (sans rien enregistrer)
-      await editor.goto(`${BASE}p/ARI/a/${key}`);
-      await expectStart(editor);
-      await editor.getByRole('button', { name: 'Fiche : verrou d’édition' }).click();
-      await expect.poll(async () => ((await (await editor.request.get(`/v1/projects/ARI/artifacts/${key}/lock`)).json()) as { lock: { mine: boolean } | null }).lock?.mine).toBe(true);
-      // 2. lecture seule : l'autre session voit qui tient le ticket, depuis quand, et ne peut rien modifier
-      await reader.goto(`${BASE}p/ARI/a/${key}`);
-      await expectStart(reader);
-      await expect(reader.getByText(/En cours de modification par .+ depuis \d\d:\d\d\./)).toBeVisible();
-      await expect(reader.getByRole('button', { name: 'Fiche : verrou d’édition' })).toHaveCount(0);
-      // 3. libération en direct : la première session ferme la fiche, la seconde se déverrouille sans recharger
-      await editor.getByRole('textbox', { name: 'Titre' }).press('Escape');
-      await editor.goBack();
-      await expect(reader.getByText(/En cours de modification par/)).toHaveCount(0, { timeout: 20_000 });
-      await expect(reader.getByRole('button', { name: 'Fiche : verrou d’édition' })).toBeVisible();
-      // 4. reprise forcée : le chef de projet reprend la main, l'autre est prévenu et garde sa saisie à copier
-      await editor.goto(`${BASE}p/ARI/a/${key}`);
-      await expectStart(editor);
-      await editor.getByRole('button', { name: 'Fiche : verrou d’édition' }).click();
-      await editor.getByRole('textbox', { name: 'Titre' }).fill('Saisie à ne pas perdre');
-      await expect(reader.getByText(/En cours de modification par/)).toBeVisible({ timeout: 20_000 });
-      await reader.getByRole('button', { name: 'Reprendre la main' }).click();
-      await reader.getByRole('alertdialog').getByRole('button', { name: 'Reprendre la main' }).click();
-      await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({ timeout: 20_000 });
-      await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveValue('Saisie à ne pas perdre');
-      expect((await readBug(editor, key)).values['title']).toBe('Fiche : verrou d’édition'); // rien d'enregistré
+      // pm.dev devient chef du projet ARI le temps du test (l'état de départ est rétabli à la fin)
+      await reader.request.get('/v1/projects'); // le compte est connu de l'API (premier appel) avant d'être ajouté au projet
+      const pmId = ((await (await reader.request.get('/auth/session')).json()) as { user: { id: string } }).user.id;
+      expect((await write(editor, 'PUT', `/v1/projects/ARI/members/${pmId}`, { role: 'manager' })).status).toBeLessThan(300);
+      pmMember = pmId;
+
+      await test.step('prise : ouvrir un champ prend le verrou, sans rien enregistrer', async () => {
+        await editor.goto(`${BASE}p/ARI/a/${key}`);
+        await expectStart(editor);
+        await titleButton(editor).click();
+        await expect.poll(async () => (await lockOf(editor, key))?.mine).toBe(true);
+        expect((await readBug(editor, key)).version).toBe(1);
+      });
+
+      await test.step('lecture seule : l’autre session voit qui tient le ticket et depuis quand, et ne peut rien modifier', async () => {
+        await reader.goto(`${BASE}p/ARI/a/${key}`);
+        await expectStart(reader);
+        await expect(banner(reader)).toBeVisible();
+        await expect(titleButton(reader)).toHaveCount(0);
+        await expect(reader.getByRole('button', { name: /^Terminer/ })).toBeDisabled();
+      });
+
+      await test.step('refus : une écriture de la 2e session (PATCH par l’API, transition) reçoit 423 qui nomme le titulaire', async () => {
+        const patch = await write(reader, 'PATCH', path, { values: { title: 'Écrasé' }, version: 1 });
+        expect(patch.status).toBe(423);
+        expect(patch.body).toMatchObject({ error: 'locked', lock: { key, holderName: expect.any(String) } });
+        const transition = await write(reader, 'POST', `${path}/transitions`, { name: 'Terminer', version: 1 });
+        expect(transition.status).toBe(423);
+        const after = await readBug(reader, key);
+        expect([after.version, after.values['title'], after.status]).toEqual([1, TITLE, 'open']);
+      });
+
+      await test.step('libération en direct : la 1re session ferme la fiche, la 2e se déverrouille sans recharger', async () => {
+        await editor.getByRole('textbox', { name: 'Titre' }).press('Escape');
+        // annuler sans rien modifier rend le verrou tout de suite (D-40)
+        await expect.poll(async () => await lockOf(editor, key), { timeout: 15_000 }).toBeNull();
+        await expect(banner(reader)).toHaveCount(0, { timeout: 20_000 });
+        await expect(titleButton(reader)).toBeVisible();
+      });
+
+      await test.step('expiration : l’échéance passe, la fiche de l’autre session se libère', async () => {
+        await titleButton(editor).click();
+        await expect(banner(reader)).toBeVisible({ timeout: 20_000 });
+        await ownerQuery("update artifact_lock set expires_at = now() - interval '1 second' where artifact_id = (select id from artifact where key = $1)", [key]);
+        await expect(banner(reader)).toHaveCount(0, { timeout: 30_000 });
+        await expect(titleButton(reader)).toBeVisible();
+        await editor.getByRole('textbox', { name: 'Titre' }).press('Escape');
+      });
+
+      await test.step('reprise forcée : le chef de projet reprend la main, la session dépossédée est prévenue, garde sa saisie et passe en lecture seule', async () => {
+        await titleButton(editor).click();
+        await editor.getByRole('textbox', { name: 'Titre' }).fill('Saisie à ne pas perdre');
+        await expect(banner(reader)).toBeVisible({ timeout: 20_000 });
+        await reader.getByRole('button', { name: 'Reprendre la main' }).click();
+        await reader.getByRole('alertdialog').getByRole('button', { name: 'Reprendre la main' }).click();
+        await expect(banner(reader)).toHaveCount(0);
+        await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({ timeout: 20_000 });
+        await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveValue('Saisie à ne pas perdre');
+        // la fiche dépossédée est en lecture seule : plus de champ modifiable, transition grisée
+        await expect(titleButton(editor)).toHaveCount(0);
+        await expect(editor.getByRole('button', { name: /^Terminer/ })).toBeDisabled();
+        expect((await readBug(editor, key)).values['title']).toBe(TITLE); // rien d'enregistré
+        expect((await lockOf(reader, key))?.mine).toBe(true);
+      });
     } finally {
+      if (pmMember) {
+        const session = (await (await editor.request.get('/auth/session')).json()) as { csrf: string };
+        await editor.request.delete(`/v1/projects/ARI/members/${pmMember}`, { headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN } }).catch(() => undefined);
+      }
       await editor.close();
       await reader.close();
     }

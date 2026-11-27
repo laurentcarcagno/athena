@@ -442,6 +442,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
             onCommit={(value) => commit(titleField.key, value)}
             onDismissError={() => editor.clearError(titleField.key)}
             onEditing={(active) => editing(titleField.key, active)}
+            onLostDraft={(draft) => lostDraft(titleField.label, draft)}
             trigger={titleDisplay}
           />
         ) : (
