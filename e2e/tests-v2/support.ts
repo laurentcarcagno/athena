@@ -117,6 +117,10 @@ export async function stubTicketMeta(page: Page): Promise<void> {
   await page.route(/\/v1\/tracker-types$/, (route) => json(route, []));
   // les liens et les citations de documents de la fiche (onglet Liens, bandeau « Citation suspecte ») : aucun
   await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(links|doc-links)$/, (route) => json(route, []));
+  // le code et le temps de la fiche (onglet Code, onglet Temps, blocs de la colonne des champs) : aucun
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/worklog$/, (route) => json(route, { rows: [] }));
+  await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
 }
 
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */

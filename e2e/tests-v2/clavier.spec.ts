@@ -243,7 +243,10 @@ test.describe('tiroir de détail : API réelle', () => {
     await page.keyboard.press('Escape');
     await expect(aside).toHaveCount(0);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
-    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+    // GitLab n'est pas configuré dans l'infrastructure de développement : l'API répond 503 « unavailable » sur `code-repos`
+    // (contrat prévu, lu comme « indisponible » par la fiche) ; le navigateur consigne cette réponse réseau en erreur de console.
+    const attendues = errors.filter((e) => !e.includes('503') || !e.includes('/code-repos'));
+    expect(attendues, `erreurs : ${attendues.join(' | ')}`).toEqual([]);
   });
 
   test('un ticket qui n’existe pas : « Ticket introuvable » (404), distinct de la lecture interdite', async ({ page }) => {

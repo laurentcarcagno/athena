@@ -29,6 +29,18 @@ describe('feuille de la fiche ticket', () => {
     );
   });
 
+  it('le bouton « Acquitter » du bandeau se tient à droite, à 26 px, et prend sa teinte de survol dans la teinte suspect', () => {
+    // la rangée prend toute la largeur, sinon `margin-inline-start: auto` n'a rien à pousser
+    expect(css).toMatch(/\.ath-citation__row \{[^}]*inline-size: 100%/);
+    expect(css).toMatch(/\.ath-citation__row > \.ath-btn \{[^}]*margin-inline-start: auto/);
+    expect(css).toMatch(
+      /\.ath-citation \{[^}]*--ath-button-height-sm: var\(--ath-ticket-action-height\)/,
+    );
+    expect(css).toMatch(
+      /\.ath-citation \{[^}]*--ath-button-primary-bg-hover: var\(--ath-citation-action-bg-hover\)/,
+    );
+  });
+
   it('la description a sa largeur de lecture (jeton size.prose, ~580 px de la planche), pas celle d’un message d’état', () => {
     expect(css).toMatch(/max-inline-size: var\(--ath-size-prose\)/);
     expect(css).not.toContain('size-state-message');

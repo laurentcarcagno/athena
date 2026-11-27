@@ -11,10 +11,14 @@ import { useSession } from '../session/session';
 import { useShortcut, useShortcutAria, useShortcutLabel } from '../shell/keys/registry';
 import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
+import { DevelopmentBlock, TimeBlock } from './AsideBlocks';
+import { BackportDialog } from './BackportDialog';
+import { CodeDialog, type CodeAction } from './CodeDialog';
 import { FieldRow, InPlaceText } from './FieldRow';
 import { LinkDialog } from './LinkDialog';
 import { SuspectBanner, useAcknowledge } from './SuspectBanner';
 import { TicketTabs } from './TicketTabs';
+import { branchTypeFor } from './code-model';
 import { formatTime, relativeTime } from './format';
 import {
   EDITABLE_TYPES,
@@ -31,10 +35,13 @@ import {
   type TicketTransition,
 } from './model';
 import { DEFAULT_TAB, type TicketTab } from './tabs';
+import { figureOf } from './time-model';
+import { useTicketCode } from './use-ticket-code';
 import { useProjectPeople } from './use-project-people';
 import { useTicketEditor } from './use-ticket-editor';
 import { useTicketCitations, useTicketLinks } from './use-ticket-links';
 import { useTicketMeta, useTrackerTypeName } from './use-ticket-meta';
+import { useTicketTime } from './use-ticket-time';
 import './ticket.css';
 
 /**
@@ -106,6 +113,11 @@ export function TicketView({
   // — liens et citations (onglets, bandeau) ; l'onglet ouvert vient de l'adresse, sinon d'une mémoire locale
   const links = useTicketLinks(project, key);
   const citations = useTicketCitations(project, key);
+  // — code (GitLab) et temps passé : onglets Code et Temps, blocs Développement et Temps de la colonne des champs
+  const code = useTicketCode(project, key);
+  const time = useTicketTime(project, key);
+  const [codeAction, setCodeAction] = useState<CodeAction | null>(null);
+  const [backporting, setBackporting] = useState(false);
   // Après un acquittement, la citation et son bouton disparaissent : le focus va à l'onglet ouvert (nommé), pas à `body`.
   const article = useRef<HTMLElement>(null);
   const focusTab = () =>
@@ -178,7 +190,7 @@ export function TicketView({
     });
   };
 
-  // — raccourcis de la fiche : E modifie le titre, T va aux transitions, L annonce que les liens arrivent
+  // — raccourcis de la fiche : E modifie le titre, T va aux transitions, L ouvre « Lier », H saisit du temps
   const titleButton = useRef<HTMLButtonElement | null>(null);
   const transitionsBox = useRef<HTMLDivElement>(null);
   useShortcut('edit', () => titleButton.current?.click(), titleWritable);
@@ -190,6 +202,17 @@ export function TicketView({
   const [linking, setLinking] = useState(false);
   const openLink = () => setLinking(true);
   useShortcut('link', openLink, writes && !heldByOther);
+  // H : l'onglet Temps s'ouvre et le champ « Durée » prend le focus (saisir du temps vaut 2 actions : H, puis la durée et Entrée)
+  const [timeToken, setTimeToken] = useState(0);
+  const timeHandled = useRef(0);
+  useShortcut(
+    'logTime',
+    () => {
+      showTab('temps');
+      setTimeToken((n) => n + 1);
+    },
+    writes,
+  );
   const linkKey = useShortcutLabel('link');
   const linkAria = useShortcutAria('link');
   const transitionKey = useShortcutLabel('transition');
@@ -403,6 +426,7 @@ export function TicketView({
   const Heading = mode === 'page' ? 'h1' : 'h2';
   // Les intertitres se rangent sous le titre du ticket.
   const sectionLevel = mode === 'page' ? 'h2' : 'h3';
+  const AsideTag = mode === 'page' ? 'aside' : 'div';
   const SectionTitle = sectionLevel;
   const titleDisplay = (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => {
     const text = title || t.title.empty;
@@ -548,6 +572,26 @@ export function TicketView({
             onLinked={links.reload}
           />
         ) : null}
+        {writes ? (
+          <>
+            <CodeDialog
+              action={codeAction}
+              onClose={() => setCodeAction(null)}
+              project={project}
+              ticket={key}
+              repos={code.repos.status === 'ready' ? code.repos.repos : []}
+              defaultType={branchTypeFor(tracker?.typeKey)}
+              onDone={code.reload}
+            />
+            <BackportDialog
+              isOpen={backporting}
+              onOpenChange={setBackporting}
+              project={project}
+              ticket={key}
+              onDone={code.reload}
+            />
+          </>
+        ) : null}
         {editor.refusal ? (
           <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
             {t.save.refused(editor.refusal)}
@@ -626,8 +670,13 @@ export function TicketView({
             ) : null}
           </div>
         ) : null}
-        {layout.sections.length > 0 ? (
-          <aside className="ath-ticket__aside" aria-label={t.infoLabel}>
+        {
+          // En page, la colonne est un point de repère complémentaire ; dans le tiroir (un dialogue), un `aside` imbriqué
+          // violerait `landmark-complementary-is-top-level` : c'est alors une simple `div`.
+          <AsideTag
+            className="ath-ticket__aside"
+            {...(mode === 'page' ? { 'aria-label': t.infoLabel } : {})}
+          >
             {layout.sections.map((section, index) => (
               <section key={`${section.title}:${index}`} className="ath-ticket__section">
                 {layout.sections.length > 1 || section.title !== t.fields.section ? (
@@ -636,8 +685,22 @@ export function TicketView({
                 <dl className="ath-ticket__fields">{section.fields.map((f) => row(f, 'row'))}</dl>
               </section>
             ))}
-          </aside>
-        ) : null}
+            <DevelopmentBlock
+              code={code}
+              canWrite={writes}
+              titleLevel={sectionLevel}
+              onNewBranch={() => setCodeAction({ kind: 'branch' })}
+              onBackport={() => setBackporting(true)}
+            />
+            <TimeBlock
+              time={time}
+              estimate={figureOf(tracker?.fields ?? [], shown.values, 'estimate', roles)}
+              remaining={figureOf(tracker?.fields ?? [], shown.values, 'remaining', roles)}
+              locale={locale}
+              titleLevel={sectionLevel}
+            />
+          </AsideTag>
+        }
         <div className="ath-ticket__tabs">
           <TicketTabs
             project={project}
@@ -655,6 +718,16 @@ export function TicketView({
             canWrite={writes && !heldByOther}
             onLocked={lock.noteRefused}
             onFocusTab={focusTab}
+            code={code}
+            canAct={writes}
+            isAdmin={roles.includes('athena-admin')}
+            onNewBranch={() => setCodeAction({ kind: 'branch' })}
+            onNewMr={(branch) => setCodeAction({ kind: 'mr', branch })}
+            onBackport={() => setBackporting(true)}
+            time={time}
+            user={{ id: user?.id ?? '', username, roles }}
+            onStartTimer={startTimer}
+            timeFocus={{ token: timeToken, handled: timeHandled }}
           />
         </div>
       </div>

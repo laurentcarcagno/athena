@@ -259,6 +259,9 @@
 }
 
 .ath-ticket__block {
+  /* Dans la colonne des champs (grille à deux pistes), le bloc occupe toute la rangée : posé dans une seule piste, son contenu
+   * `max-content` (la référence de branche) écraserait la piste des libellés. */
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   gap: var(--ath-gap-sm);
@@ -566,4 +569,148 @@
   margin: 0;
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-secondary-size);
+}
+
+/* — onglets Code et Temps, blocs Développement et Temps de la colonne des champs ——————————— */
+
+.ath-code,
+.ath-time {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+  padding-block-start: var(--ath-gap-lg);
+}
+
+.ath-code__actions,
+.ath-development__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-sm);
+}
+
+/* Les petits boutons d'action ont la hauteur de la planche Ticket (26 px). */
+.ath-code__actions,
+.ath-development,
+.ath-time__chrono {
+  --ath-button-height-sm: var(--ath-ticket-action-height);
+}
+
+.ath-code__ref {
+  font-family: var(--ath-text-cell-id-family);
+  font-size: var(--ath-text-cell-id-size);
+  color: var(--ath-color-text-default);
+  overflow-wrap: anywhere;
+}
+
+.ath-code__plain {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-code__backports {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-development {
+  gap: var(--ath-gap-sm);
+}
+
+.ath-development__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-figures__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  text-align: center;
+}
+
+.ath-figures__tile {
+  padding: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-sunken);
+}
+
+.ath-figures__tile dt {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-figures__tile dd {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-time__chrono {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-time__chrono > .ath-ticket__hint {
+  flex: 1 1 var(--ath-size-col-lg);
+}
+
+.ath-time__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ath-gap-md);
+}
+
+.ath-time__duration {
+  flex: 0 1 var(--ath-size-col-lg);
+}
+
+.ath-time__comment {
+  flex: 1 1 var(--ath-size-col-lg);
+}
+
+/* Le bouton s'aligne sur les champs (leur libellé est au-dessus). */
+.ath-time__form > .ath-btn {
+  align-self: flex-start;
+  margin-block-start: var(--ath-text-label-line-height);
+}
+
+.ath-time__failure {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.ath-time__total {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-time__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs) var(--ath-gap-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-time__amount {
+  font-family: var(--ath-text-mono-family);
+  font-variant-numeric: tabular-nums;
+}
+
+.ath-time__person {
+  color: var(--ath-color-text-muted);
 }

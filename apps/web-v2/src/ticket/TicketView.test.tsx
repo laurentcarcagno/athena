@@ -512,7 +512,7 @@ describe('champs selon la disposition du tracker', () => {
     mount();
     const aside = await screen.findByRole('complementary', { name: t.infoLabel });
     expect(within(aside).getByRole('heading', { level: 2, name: 'Suivi' })).toBeTruthy();
-    const labels = [...aside.querySelectorAll('dt')].map((n) => n.textContent);
+    const labels = [...aside.querySelectorAll('.ath-ticket__fields dt')].map((n) => n.textContent);
     expect(labels).toEqual([
       'Responsable',
       'Priorité',
@@ -1049,7 +1049,11 @@ describe('tiroir : titres et accessibilité', () => {
     const levels = [...container.querySelectorAll('h1, h2, h3, h4')].map(
       (h) => `${h.tagName}:${h.textContent}`,
     );
-    expect(levels.filter((l) => l.startsWith('H3'))).toEqual(['H3:Description', 'H3:Suivi']);
+    expect(levels.filter((l) => l.startsWith('H3'))).toEqual([
+      'H3:Description',
+      'H3:Suivi',
+      'H3:Temps',
+    ]);
     expect(levels.some((l) => l.startsWith('H1'))).toBe(false);
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(result.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
@@ -2203,7 +2207,12 @@ describe('onglets Liens et Tests', () => {
     expect((await tab(/^Liens/)).getAttribute('aria-selected')).toBe('true');
     await waitFor(() => expect(screen.getByRole('tab', { name: /^Liens.*4/ })).toBeTruthy());
     await waitFor(() => expect(screen.getByRole('tab', { name: /^Tests.*2/ })).toBeTruthy());
-    expect(screen.getAllByRole('tab')).toHaveLength(2);
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent?.split(/[ 0-9]/)[0])).toEqual([
+      'Liens',
+      'Tests',
+      'Code',
+      'Temps',
+    ]);
   });
 
   it('la liste dit la relation, la clé, le titre, le statut et la suspicion de chaque lien ; un ticket illisible garde sa place', async () => {
@@ -2624,6 +2633,31 @@ describe('focus après une écriture sur un lien ou une citation', () => {
     await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('tab'));
     expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('le focus n’est pas repris quand la personne est passée ailleurs pendant la relecture', async () => {
+    let gate: Promise<void> | undefined;
+    let open: () => void = () => undefined;
+    stubApi({
+      ...WORLD,
+      linksGate: () => gate,
+      write: () => {
+        gate = new Promise<void>((resolve) => (open = resolve));
+        return new Response(null, { status: 204 });
+      },
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    );
+    // pendant la relecture retenue, la personne va sur la clé du ticket, hors de l'onglet
+    const key = await screen.findByRole('button', { name: t.copyKey('SAT1-REQ-0042') });
+    await act(async () => key.focus());
+    expect(document.activeElement).toBe(key);
+    await act(async () => open());
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 100))));
+    expect(document.activeElement).toBe(key);
   });
 
   it('« Acquitter » dans le bandeau : le focus va à l’onglet ouvert, pas à body', async () => {

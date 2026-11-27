@@ -10,6 +10,7 @@ import {
 import { useLocale, useT } from '../../i18n';
 import { notify } from '../toasts';
 import { clearTimer, localDay, readTimer, type StoredTimer } from './timer-store';
+import { notifyWorklogChanged } from './worklog-signal';
 
 /**
  * « Terminer le chronomètre » : la durée écoulée, le jour et un commentaire, puis `Worklog_add` (temps passé, en minutes entières, un
@@ -141,6 +142,8 @@ function StopForm({
         { day, minutes, comment: comment.trim() },
       );
       clearTimer(user);
+      // le temps passé du ticket change : la fiche ouverte sur ce ticket le relit (onglet Temps, bloc Temps)
+      notifyWorklogChanged({ project: timer.project, ticket: timer.ticket });
       notify({ message: t.saved(formatDuration(minutes), timer.ticket) });
       onDone();
     } catch (error) {

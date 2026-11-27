@@ -1,9 +1,9 @@
 /**
  * Les onglets de la fiche d'un ticket que l'interface livre, et leur place dans l'adresse (`?onglet=`, contrat d'URL `urls.md`). Les autres
- * onglets du contrat (Code, Temps, Discussion, Historique, Approbation, plugins) arrivent avec leurs lots : tant qu'ils ne sont pas
+ * onglets du contrat (Discussion, Historique, Approbation, plugins) arrivent avec leurs lots : tant qu'ils ne sont pas
  * livrés, une valeur qu'on ne connaît pas ouvre l'onglet par défaut sans rien dire (l'adresse est gardée telle quelle).
  */
-export const TICKET_TABS = ['liens', 'tests'] as const;
+export const TICKET_TABS = ['liens', 'tests', 'code', 'temps'] as const;
 export type TicketTab = (typeof TICKET_TABS)[number];
 
 export const DEFAULT_TAB: TicketTab = 'liens';

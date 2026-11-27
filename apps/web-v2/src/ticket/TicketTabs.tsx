@@ -1,19 +1,24 @@
 import { TabPanel, Tabs, type GraphStatus, type TabItem } from '@athena/ui-v2';
 import type { LockInfo } from '@athena/web-core';
 import { useT } from '../i18n';
+import { CodeTab } from './CodeTab';
 import { LinksTab } from './LinksTab';
 import { testEntries } from './links-model';
 import type { Acknowledge } from './SuspectBanner';
 import { TestsTab } from './TestsTab';
+import { TimeTab, type FocusRequest } from './TimeTab';
 import { tabOf, type TicketTab } from './tabs';
+import type { TicketCode } from './use-ticket-code';
 import type { TicketCitations, TicketLinks } from './use-ticket-links';
+import type { TicketTime } from './use-ticket-time';
 
 /**
- * Les onglets de la fiche (planche Ticket, sous le contenu) : Liens et Tests, avec leur nombre. Les autres onglets du contrat d'URL
- * viennent avec les lots L26 à L28 ; ils ne sont pas annoncés avant (aucune entrée ne mène à un écran vide).
+ * Les onglets de la fiche (planche Ticket, sous le contenu) : Liens, Tests, Code et Temps, avec leur nombre quand il y en a un. Les autres
+ * onglets du contrat d'URL viennent avec les lots L27 et L28 ; ils ne sont pas annoncés avant (aucune entrée ne mène à un écran vide).
  *
  * Le nombre de liens s'écrit dès que les liens sont lus ; celui des tests attend que tous les tickets reliés soient lus (il faut connaître
- * le type de leur tracker).
+ * le type de leur tracker) ; celui du code compte les références GitLab (branches, merge requests, commits). Le temps n'a pas de nombre
+ * (planche Ticket).
  */
 export interface TicketTabsProps {
   project: string;
@@ -24,9 +29,21 @@ export interface TicketTabsProps {
   links: TicketLinks;
   citations: TicketCitations;
   acknowledge: Acknowledge;
+  /** Le ticket s'écrit : rôle d'écriture, et personne d'autre ne tient le verrou d'édition. */
   canWrite: boolean;
   onLocked: (info: LockInfo) => void;
   onFocusTab: () => void;
+  code: TicketCode;
+  /** Rôle d'écriture du ticket, sans le verrou : le code et le temps ne sont pas des écritures du ticket. */
+  canAct: boolean;
+  isAdmin: boolean;
+  onNewBranch: () => void;
+  onNewMr: (branch: string) => void;
+  onBackport: () => void;
+  time: TicketTime;
+  user: { id: string; username: string; roles: readonly string[] };
+  onStartTimer: () => void;
+  timeFocus: FocusRequest;
 }
 
 export function TicketTabs({
@@ -41,10 +58,21 @@ export function TicketTabs({
   canWrite,
   onLocked,
   onFocusTab,
+  code,
+  canAct,
+  isAdmin,
+  onNewBranch,
+  onNewMr,
+  onBackport,
+  time,
+  user,
+  onStartTimer,
+  timeFocus,
 }: TicketTabsProps) {
   const t = useT().ticket.tabs;
   const linkCount = links.load.status === 'ready' ? links.load.rows.length : undefined;
   const testCount = links.settled ? testEntries(links.entries).length : undefined;
+  const codeCount = code.load.status === 'ready' ? code.load.refs.length : undefined;
   const items: TabItem[] = [
     {
       id: 'liens',
@@ -56,6 +84,12 @@ export function TicketTabs({
       label: t.tests,
       ...(testCount !== undefined ? { count: testCount, countLabel: t.testsCount(testCount) } : {}),
     },
+    {
+      id: 'code',
+      label: t.code,
+      ...(codeCount !== undefined ? { count: codeCount, countLabel: t.codeCount(codeCount) } : {}),
+    },
+    { id: 'temps', label: t.time },
   ];
   return (
     <Tabs
@@ -79,6 +113,29 @@ export function TicketTabs({
       </TabPanel>
       <TabPanel id="tests">
         <TestsTab links={links} canWrite={canWrite} />
+      </TabPanel>
+      <TabPanel id="code">
+        <CodeTab
+          project={project}
+          ticketKey={ticket.key}
+          code={code}
+          canWrite={canAct}
+          canCancel={isAdmin}
+          onNewBranch={onNewBranch}
+          onNewMr={onNewMr}
+          onBackport={onBackport}
+        />
+      </TabPanel>
+      <TabPanel id="temps">
+        <TimeTab
+          project={project}
+          ticketKey={ticket.key}
+          time={time}
+          canLog={canAct}
+          user={user}
+          onStartTimer={onStartTimer}
+          focus={timeFocus}
+        />
       </TabPanel>
     </Tabs>
   );

@@ -139,6 +139,10 @@ async function stubTicket(page: Page): Promise<Sim> {
     sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
     return json(route, { lock: lockView(), previousHolder: 'u-alice' });
   });
+  // le code et le temps de la fiche (onglet Code, onglet Temps, blocs de la colonne des champs) : aucun
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/worklog$/, (route) => json(route, { rows: [] }));
+  await page.route(/\/v1\/projects\/SAT1\/code-repos$/, (route) => json(route, []));
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/links$/, (route) => json(route, sim.links));
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) => json(route, sim.docLinks));
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links\/[^/]+\/[^/]+\/acknowledge$/, (route) => {
