@@ -421,7 +421,7 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
   - bandeau de citation StrictDoc suspecte ;
   - résultats de test.
 
-#### L26 [ ] Onglets Code et Temps
+#### L26 [x] Onglets Code et Temps
 - **Livrables** :
   - Code : références, branche et merge request depuis le ticket, rétroportages (créer, suivre, annuler) ;
   - Temps : saisie, estimé, passé, reste, lien avec le chronomètre.
