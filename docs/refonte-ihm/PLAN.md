@@ -404,7 +404,7 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
   - effet sur la v1 : ses écritures sous verrou d'autrui reçoivent le refus (aucune autre modification de la v1, noté comme écart).
 - **Critères** : tests d'intégration du refus, de l'expiration et de la reprise forcée ; e2e live de deux sessions concurrentes.
 
-#### L24c [ ] Verrou d'édition d'un ticket (v2)
+#### L24c [x] Verrou d'édition d'un ticket (v2)
 - **Reprend** la remarque reportée de la revue L24 (message de secours de la saisie) et les puces « Pour L24c ».
 - **Livrables** :
   - la première modification d'un champ prend le verrou ; renouvellement pendant l'édition ; rendu à la fermeture du ticket, du tiroir ou de l'onglet, et après 5 minutes d'inactivité ;
