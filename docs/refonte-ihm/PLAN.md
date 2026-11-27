@@ -414,7 +414,7 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
   - D-37 et D-38 mises à jour (l'édition optimiste reste, sous verrou).
 - **Critères** : e2e live de deux sessions (prise, refus, lecture seule, libération, reprise forcée, expiration).
 
-#### L25 [ ] Onglets Liens et Tests
+#### L25 [x] Onglets Liens et Tests
 - **Livrables** :
   - liens typés : créer, retirer, acquitter un suspect ;
   - mini-graphe ;
