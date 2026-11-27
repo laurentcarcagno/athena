@@ -417,6 +417,8 @@
   --ath-button-primary-bg-hover: var(--ath-citation-action-bg-hover);
   --ath-button-primary-bg-active: var(--ath-citation-action-bg-hover);
   --ath-button-primary-fg: var(--ath-citation-action-fg);
+  /* et il a la hauteur de la planche (26 px) */
+  --ath-button-height-sm: var(--ath-ticket-action-height);
 }
 
 .ath-citation__title {
@@ -425,6 +427,7 @@
 
 .ath-citation__row {
   display: flex;
+  inline-size: 100%;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ath-gap-sm) var(--ath-gap-md);
@@ -433,6 +436,11 @@
 .ath-citation__text {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+/* « Acquitter » se tient à droite de la rangée (planche Ticket) ; quand la phrase passe à la ligne, il la suit à droite. */
+.ath-citation__row > .ath-btn {
+  margin-inline-start: auto;
 }
 
 .ath-links {

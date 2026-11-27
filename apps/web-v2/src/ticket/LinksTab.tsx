@@ -83,6 +83,7 @@ export function LinksTab({
       links.reload();
       return true;
     } catch (error) {
+      closing.current = false;
       if (error instanceof ApiError && error.status === 423 && error.lock) {
         // Le serveur contrôle le verrou du ticket source : seul un verrou de CE ticket met la fiche en lecture seule.
         if (error.lock.key === ticket.key) {
@@ -105,9 +106,23 @@ export function LinksTab({
    * l'effet ci-dessous quand `links.load` change : la liste (nommée) si elle reste, sinon l'onglet ouvert (nommé), jamais `body`.
    */
   const wantFocus = useRef(false);
+  const closing = useRef(false);
   useEffect(() => {
     if (!wantFocus.current) return;
     wantFocus.current = false;
+    // Le focus n'est repris que s'il se serait perdu : sur `body` (le bouton a disparu) ou encore dans l'onglet (la ligne a changé). Si la
+    // personne est passée ailleurs pendant la relecture (un champ, la barre haute, une fenêtre), on ne le lui prend pas.
+    const active = document.activeElement;
+    // la fenêtre de confirmation du retrait, qui se ferme, a pu garder le focus : il retourne au bouton qui disparaît
+    const leaving =
+      closing.current && active !== null && active.closest('[role="alertdialog"]') !== null;
+    closing.current = false;
+    const lost =
+      active === null ||
+      active === document.body ||
+      root.current?.contains(active) === true ||
+      leaving;
+    if (!lost) return;
     if (list.current) list.current.focus();
     else onFocusTab();
     // la demande se traite à chaque nouvelle lecture des liens ; `onFocusTab` est recréée à chaque rendu de la fiche
@@ -225,6 +240,7 @@ export function LinksTab({
               onPress={() => {
                 const target = removing;
                 // la fenêtre se ferme tout de suite (elle rend le focus au bouton « Retirer », encore là) ; le focus suit la relecture
+                closing.current = true;
                 close();
                 if (target) void remove(target);
               }}
