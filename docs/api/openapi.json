@@ -422,6 +422,9 @@
      "403": {
       "description": "Rôle insuffisant"
      },
+     "409": {
+      "description": "Le même événement (même clé d’idempotence) est en cours de traitement : le renvoyer dans quelques secondes"
+     },
      "422": {
       "description": "Validation"
      },

@@ -3,7 +3,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Body, Controller, Delete, Get, Headers, HttpCode, HttpException, Inject, Param, Post, Query, Req } from '@nestjs/common';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { BodySchema, Locked } from '../openapi/body-schema';
+import { BodySchema, Locked, Responds } from '../openapi/body-schema';
 import { ArtifactService } from '../core/artifact.service';
 import { Public, Roles, type AuthedRequest } from '../auth/auth.guard';
 import { MemberService } from '../core/member.service';
@@ -260,6 +260,7 @@ export class IntegrationsController {
 
   /** Réception d'une charge utile externe : signature HMAC sur le corps brut, idempotence, mappage déclaratif. */
   @Locked('public')
+  @Responds(409, 'Le même événement (même clé d’idempotence) est en cours de traitement : le renvoyer dans quelques secondes')
   @Public()
   @HttpCode(202)
   @Post('hooks/in/source/:org/:project/:name')

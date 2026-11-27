@@ -145,6 +145,38 @@ suite('verrou d’édition : écritures venues d’ailleurs que de l’interface
       await expect(send('conc', { id: 'evt-conc', bug: key })).resolves.toMatchObject({ duplicate: true });
     });
 
+    it('un traitement plus long qu’une minute, repris par un second : le premier ne marque pas faite la réservation du second', async () => {
+      const key = await fresh();
+      await inbound.createSource(org, 'ARI', 'long', { action: 'update', key: '$.bug', idempotencyKey: '$.id', values: { severity: 'majeure' } }, admin);
+      const gates: Array<() => void> = [];
+      const slowService = () => {
+        const wait = new Promise<void>((resolve) => { gates.push(resolve); });
+        const slowArtifacts = Object.create(artifacts, { get: { value: async (...args: Parameters<ArtifactService['get']>) => { await wait; return artifacts.get(...args); } } }) as ArtifactService;
+        return new InboundService(db, slowArtifacts, links, secrets);
+      };
+      const raw = JSON.stringify({ id: 'evt-long', bug: key });
+      const handle = (service: InboundService) => service.handle(org, 'ARI', 'long', raw, sign(secretOf('long'), raw), undefined);
+      const state = async () => (await db.tx(org, (c) => c.query("select state, claim from inbound_event where idempotency_key = 'evt-long'"))).rows[0] as { state: string; claim: string } | undefined;
+      const first = handle(slowService()).then((r) => r, (e: unknown) => e);
+      for (let i = 0; i < 100 && (await state())?.state !== 'pending'; i++) await new Promise((r) => setTimeout(r, 20));
+      const firstClaim = (await state())!.claim;
+      expect(firstClaim).toBeTruthy();
+      // plus d'une minute : le second reprend la réservation sous son propre jeton
+      await testDb.exec("update inbound_event set received_at = now() - interval '2 minutes' where idempotency_key = 'evt-long'");
+      const second = handle(slowService()).then((r) => r, (e: unknown) => e);
+      for (let i = 0; i < 100 && (await state())?.claim === firstClaim; i++) await new Promise((r) => setTimeout(r, 20));
+      const secondClaim = (await state())!.claim;
+      expect(secondClaim).not.toBe(firstClaim);
+      // le premier finit : il n'a plus la réservation, il ne la marque pas faite
+      gates[0]!();
+      expect(await first).toMatchObject({ duplicate: false });
+      expect(await state()).toMatchObject({ state: 'pending', claim: secondClaim });
+      // le second finit : c'est lui qui la marque faite
+      gates[1]!();
+      expect(await second).toMatchObject({ duplicate: false });
+      expect(await state()).toMatchObject({ state: 'done', claim: secondClaim });
+    });
+
     it('une réservation restée « en cours » depuis plus d’une minute (traitement interrompu) est reprise', async () => {
       const key = await fresh();
       await inbound.createSource(org, 'ARI', 'perime', { action: 'update', key: '$.bug', idempotencyKey: '$.id', values: { severity: 'majeure' } }, admin);

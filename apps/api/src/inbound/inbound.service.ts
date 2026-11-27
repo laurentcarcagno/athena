@@ -1,5 +1,5 @@
 import { ITEM_KEY } from '../core/key';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { ArtifactService } from '../core/artifact.service';
 import { Db, type Actor } from '../core/db';
 import { conflict, DomainError, forbidden, notFound, validation } from '../core/errors';
@@ -65,20 +65,22 @@ export class InboundService {
     const mapping = MappingSchema.parse(source.mapping);
     const idempotency = idempotencyHeader ?? (mapping.idempotencyKey ? String(pointer(payload, mapping.idempotencyKey) ?? '') : '');
     const eventKey = idempotency.slice(0, 200);
-    if (idempotency && (await this.claim(organizationId, source.id as string, eventKey)) === 'duplicate') return { duplicate: true, action: mapping.action };
+    // Jeton de cette réservation : lui seul marque l'événement fait ou rend sa clé (une réservation reprise par un autre traitement change de jeton).
+    const claim = randomUUID();
+    if (idempotency && (await this.claim(organizationId, source.id as string, eventKey, claim)) === 'duplicate') return { duplicate: true, action: mapping.action };
     const actor: Actor = { id: `inbound:${name}`, roles: ['athena-team-member'] };
     try {
       const result = { duplicate: false, ...(await this.execute(organizationId, projectKey, mapping, payload, actor)) };
-      if (idempotency) await this.settle(organizationId, source.id as string, eventKey);
+      if (idempotency) await this.settle(organizationId, source.id as string, eventKey, claim);
       return result;
     } catch (error) {
       if (idempotency && error instanceof DomainError) {
         if (error.code === 'locked') {
           // Ticket verrouillé par une personne (D-39, réponse 423) : l'événement n'a pas été appliqué, la clé est rendue pour que le renvoi de l'expéditeur passe.
-          await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2', [source.id, eventKey]));
+          await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2 and claim = $3', [source.id, eventKey, claim]));
         } else {
           // Refus qui se reproduirait à l'identique au renvoi : l'événement reste consommé.
-          await this.settle(organizationId, source.id as string, eventKey);
+          await this.settle(organizationId, source.id as string, eventKey, claim);
         }
       }
       // Une panne imprévue laisse l'événement « en cours » : il se réserve de nouveau après `PENDING_SECONDS`.
@@ -93,15 +95,15 @@ export class InboundService {
    * n'est pas un doublon : le premier peut encore échouer et rendre sa clé, donc il reçoit un 409 et l'expéditeur renvoie. Une réservation `pending`
    * plus vieille que `PENDING_SECONDS` (traitement interrompu) est reprise.
    */
-  private async claim(organizationId: string, sourceId: string, eventKey: string): Promise<'claimed' | 'duplicate'> {
+  private async claim(organizationId: string, sourceId: string, eventKey: string, claim: string): Promise<'claimed' | 'duplicate'> {
     for (let attempt = 0; attempt < 3; attempt++) {
       const outcome = await this.db.tx(organizationId, async (c) => {
         const inserted = (await c.query(
-          "insert into inbound_event (organization_id, source_id, idempotency_key, state) values ($1,$2,$3,'pending') on conflict do nothing", [organizationId, sourceId, eventKey])).rowCount;
+          "insert into inbound_event (organization_id, source_id, idempotency_key, state, claim) values ($1,$2,$3,'pending',$4) on conflict do nothing", [organizationId, sourceId, eventKey, claim])).rowCount;
         if (inserted) return 'claimed';
         const retaken = (await c.query(
-          "update inbound_event set received_at = now() where source_id = $1 and idempotency_key = $2 and state = 'pending' and received_at < now() - make_interval(secs => $3)",
-          [sourceId, eventKey, PENDING_SECONDS])).rowCount;
+          "update inbound_event set received_at = now(), claim = $4 where source_id = $1 and idempotency_key = $2 and state = 'pending' and received_at < now() - make_interval(secs => $3)",
+          [sourceId, eventKey, PENDING_SECONDS, claim])).rowCount;
         if (retaken) return 'claimed';
         const row = (await c.query('select state from inbound_event where source_id = $1 and idempotency_key = $2', [sourceId, eventKey])).rows[0] as { state: 'pending' | 'done' } | undefined;
         return row?.state ?? 'gone';
@@ -114,8 +116,9 @@ export class InboundService {
     throw conflict('Cet événement est en cours de traitement : renvoyez-le dans quelques secondes.');
   }
 
-  private async settle(organizationId: string, sourceId: string, eventKey: string): Promise<void> {
-    await this.db.tx(organizationId, (c) => c.query("update inbound_event set state = 'done' where source_id = $1 and idempotency_key = $2", [sourceId, eventKey]));
+  /** Marque l'événement fait, si la réservation est encore celle de ce traitement (sinon un autre l'a reprise : elle n'est plus à lui). */
+  private async settle(organizationId: string, sourceId: string, eventKey: string, claim: string): Promise<void> {
+    await this.db.tx(organizationId, (c) => c.query("update inbound_event set state = 'done' where source_id = $1 and idempotency_key = $2 and claim = $3", [sourceId, eventKey, claim]));
   }
 
   private async execute(org: string, project: string, mapping: Mapping, payload: unknown, actor: Actor): Promise<{ action: string; key?: string }> {

@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { RequestMethod } from '@nestjs/common';
 import { z, type ZodType } from 'zod';
 import { PUBLIC_KEY, ROLES_KEY } from '../auth/auth.guard';
-import { BODY_SCHEMA_KEY, LOCKED_KEY, RAW_BODY_KEY } from './body-schema';
+import { BODY_SCHEMA_KEY, LOCKED_KEY, RAW_BODY_KEY, RESPONSES_KEY } from './body-schema';
 
 type Ctor = new (...args: never[]) => unknown;
 
@@ -61,6 +61,7 @@ export function buildOpenApi(controllers: Ctor[], version = '0.1.0'): Record<str
       const takesBody = Object.keys((Reflect.getMetadata('__routeArguments__', controller, name) ?? {}) as Record<string, unknown>).some((k) => k.startsWith('3:'));
       const bodySchema = Reflect.getMetadata(BODY_SCHEMA_KEY, handler) as ZodType | undefined;
       const locked = Reflect.getMetadata(LOCKED_KEY, handler) as 'holder' | 'public' | undefined;
+      const extra = (Reflect.getMetadata(RESPONSES_KEY, handler) ?? {}) as Record<string, string>;
       const status = Reflect.getMetadata('__httpCode__', handler) as number | undefined ?? (verb === 'post' ? 201 : 200);
       (paths[path] ??= {})[verb] = {
         operationId: `${controller.name.replace(/Controller$/, '')}_${name}`,
@@ -72,6 +73,7 @@ export function buildOpenApi(controllers: Ctor[], version = '0.1.0'): Record<str
         ...(isPublic ? { security: [] } : { security: [{ bearer: [] }, { session: [] }] }),
         ...(roles ? { 'x-athena-roles': roles } : {}),
         responses: { [String(status)]: { description: 'Succès' }, '401': { description: 'Non authentifié' }, '403': { description: 'Rôle insuffisant' }, '422': { description: 'Validation' },
+          ...Object.fromEntries(Object.entries(extra).map(([code, description]) => [code, { description }])),
           ...(locked ? { '423': { description: locked === 'public' ? 'Ticket en cours de modification (verrou d’édition) : renvoyer l’événement plus tard' : 'Ticket en cours de modification par une autre personne (verrou d’édition)', content: { 'application/json': { schema: { $ref: `#/components/schemas/${locked === 'public' ? 'LockedPublic' : 'Locked'}` } } } } } : {}) },
       };
     }

@@ -59,6 +59,8 @@ describe('contrat OpenAPI exhaustif', () => {
       'DELETE /v1/projects/{project}/artifacts/{key}/lock Locked',
       'DELETE /v1/projects/{project}/links/{id} Locked',
     ].sort());
+    // le webhook entrant dit aussi le 409 d'un événement déjà en cours de traitement
+    expect(spec.paths['/hooks/in/source/{org}/{project}/{name}']!['post']!.responses['409']).toMatchObject({ description: expect.stringContaining('en cours de traitement') });
     // la lecture du verrou ne peut pas être refusée
     expect(spec.paths['/v1/projects/{project}/artifacts/{key}/lock']!['get']!.responses['423']).toBeUndefined();
     const { Locked, LockedPublic } = spec.components.schemas;

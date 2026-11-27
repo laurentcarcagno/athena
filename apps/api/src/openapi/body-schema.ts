@@ -17,3 +17,9 @@ export const LOCKED_KEY = 'athena:locked';
  * titulaire (routes de personnes) ; `public` : le corps ne donne que le ticket et l'échéance (webhook entrant, l'expéditeur n'est pas une personne du projet).
  */
 export const Locked = (kind: 'holder' | 'public' = 'holder') => SetMetadata(LOCKED_KEY, kind);
+
+export const RESPONSES_KEY = 'athena:responses';
+
+/** Réponse d'erreur propre à une route, ajoutée au contrat avec sa description (ex. `409` d'un webhook dont l'événement est en cours de traitement). */
+export const Responds = (status: number, description: string) =>
+  SetMetadata(RESPONSES_KEY, { [String(status)]: description });
