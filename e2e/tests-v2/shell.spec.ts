@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { BASE, expectStart, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, expectStart, stubApi, stubTrackerView, watchCsp, watchErrors } from './support';
 
 /**
  * Coque de la v2 (L17), sous les en-têtes de production : l'API est simulée dans le navigateur, aucun service n'est requis.
@@ -14,8 +14,10 @@ test.describe('coque', () => {
     await page.goto(`${BASE}p/ARI/backlog?tri=-key`);
     await expectStart(page);
     await expect(page.locator('main#content').getByRole('heading', { level: 1, name: 'Backlog' })).toBeVisible();
-    // aucun écran livré : le rail n'a que la marque, l'emplacement des plugins est là, vide
-    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link')).toHaveCount(1);
+    // écrans livrés : la marque et l'entrée « Trackers » (L29) ; le projet simulé n'a pas de tracker, pas de groupe
+    // sous l'entrée ; l'emplacement des plugins est là, vide
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Trackers' })).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link')).toHaveCount(2);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
@@ -24,6 +26,7 @@ test.describe('coque', () => {
 
   test('les anciennes adresses mènent à leur destination, requête conservée', async ({ page }) => {
     await stubApi(page);
+    await stubTrackerView(page);
     await page.goto(`${BASE}p/ARI/membres?x=1`);
     await expect(page).toHaveURL(`${BASE}p/ARI/parametres/membres?x=1`);
     await page.goto(`${BASE}p/ARI/t/SRS/inconnu?filtre=a`);

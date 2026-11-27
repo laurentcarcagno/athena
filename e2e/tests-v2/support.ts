@@ -183,6 +183,142 @@ export async function stubTicketMeta(page: Page): Promise<void> {
   );
 }
 
+/**
+ * Ce que lit la vue du tracker (L29) en plus de la coque : définition du tracker, vue d'ensemble du projet (compteurs du
+ * bandeau de workflow), types de tracker, filtres enregistrés et recherche ATQL du projet. Les réponses sont modifiables
+ * (`sim.hits`, `sim.filters`, `sim.def`) et les requêtes de recherche sont consignées (`sim.queries`).
+ */
+export async function stubTrackerView(
+  page: Page,
+  options: { project?: string; tracker?: string } = {},
+): Promise<{
+  def: Record<string, unknown>;
+  hits: Record<string, unknown>[];
+  filters: Record<string, unknown>[];
+  queries: string[];
+  writes: { method: string; url: string; body: unknown }[];
+}> {
+  const project = options.project ?? 'ARI';
+  const tracker = options.tracker ?? 'SRS';
+  const sim = {
+    def: {
+      key: tracker,
+      name: 'Exigences logicielles',
+      typeKey: 'bug',
+      fields: [
+        { id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' },
+        {
+          id: '2',
+          key: 'severity',
+          label: 'Sévérité',
+          type: 'select',
+          config: { options: ['mineure', 'majeure'] },
+          required: false,
+          semanticRole: null,
+        },
+      ],
+      statuses: [
+        { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' },
+        { id: 's2', key: 'review', name: 'En revue', category: 'doing', color: 'yellow' },
+      ],
+      transitions: [],
+    } as Record<string, unknown>,
+    hits: [
+      {
+        key: `${project}-${tracker}-0042`,
+        project,
+        tracker,
+        title: 'Délai de reprise après reset watchdog',
+        status: 'review',
+        statusName: 'En revue',
+        statusColor: 'yellow',
+        category: 'doing',
+        values: { title: 'Délai de reprise après reset watchdog', severity: 'majeure' },
+        version: 4,
+        updatedAt: '2026-11-24T10:00:00.000Z',
+      },
+      {
+        key: `${project}-${tracker}-0040`,
+        project,
+        tracker,
+        title: 'Passage en mode survie sur perte de pointage',
+        status: 'open',
+        statusName: 'Ouvert',
+        statusColor: 'blue',
+        category: 'todo',
+        values: { title: 'Passage en mode survie sur perte de pointage', severity: 'mineure' },
+        version: 1,
+        updatedAt: '2026-11-23T10:00:00.000Z',
+      },
+    ] as Record<string, unknown>[],
+    filters: [] as Record<string, unknown>[],
+    queries: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const base = `/v1/projects/${project}`;
+  // posées après `stubApi` : la dernière route posée gagne
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers$`), (route) =>
+    json(route, [
+      { key: tracker, name: 'Exigences logicielles', description: null, typeKey: 'bug', artifacts: sim.hits.length, category: 'development' },
+    ]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}$`), (route) => json(route, sim.def));
+  await page.route(new RegExp(`^${ORIGIN}${base}/overview$`), (route) =>
+    json(route, {
+      trackers: [
+        {
+          key: tracker,
+          name: 'Exigences logicielles',
+          typeKey: 'bug',
+          category: 'development',
+          artifacts: sim.hits.length,
+          mine: 0,
+          lastActivity: null,
+          statuses: [
+            { key: 'open', name: 'Ouvert', category: 'todo', color: 'blue', count: 1 },
+            { key: 'review', name: 'En revue', category: 'doing', color: 'yellow', count: 1 },
+          ],
+        },
+      ],
+    }),
+  );
+  await page.route('**/v1/tracker-types', (route) =>
+    json(route, [
+      {
+        key: 'bug',
+        name: 'Anomalie',
+        description: '',
+        category: 'development',
+        defaultViews: ['tableau', 'board'],
+        baseFields: [],
+        builtin: true,
+        modified: false,
+      },
+    ]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/filters`), (route) => {
+    const request = route.request();
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      sim.writes.push({ method: 'POST', url: request.url(), body });
+      const created = { id: `f${sim.filters.length + 1}`, view: 'tableau', columns: null, isDefault: false, owner: 'u1', trackerKey: tracker, ...body };
+      sim.filters.push(created);
+      return json(route, created);
+    }
+    if (request.method() === 'DELETE') {
+      sim.writes.push({ method: 'DELETE', url: request.url(), body: null });
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, sim.filters);
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/search\\?`), (route) => {
+    const url = new URL(route.request().url());
+    sim.queries.push(url.searchParams.get('q') ?? '');
+    return json(route, { total: sim.hits.length, totalCapped: false, hits: sim.hits });
+  });
+  return sim;
+}
+
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */
 export async function login(
   page: Page,

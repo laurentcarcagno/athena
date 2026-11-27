@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { BASE, ORIGIN, expectStart, productionCsp, stubApi, watchCsp, watchErrors, watchOrigins } from './support';
+import { BASE, ORIGIN, expectStart, productionCsp, stubApi, stubTrackerView, watchCsp, watchErrors, watchOrigins } from './support';
 
 /**
  * Smoke de la v2 servie comme en production : `vite preview` sous `/v2/`, avec les en-têtes de `deploy/docker/headers.inc`.
@@ -38,6 +38,7 @@ test.describe('v2 sous les en-têtes de production', () => {
   test('une adresse profonde retombe sur l’index de la v2, même rechargée', async ({ page }) => {
     const csp = await watchCsp(page);
     await stubApi(page);
+    await stubTrackerView(page, { tracker: 'BUG' });
     await page.goto(`${BASE}p/ARI/trackers/BUG`);
     await expectStart(page);
     await page.reload();
