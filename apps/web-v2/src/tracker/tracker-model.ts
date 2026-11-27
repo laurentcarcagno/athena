@@ -235,7 +235,7 @@ export function groupKeyOf(hit: TrackerHit, group: string): string {
   return raw === '' ? NO_GROUP : raw;
 }
 
-/** Les colonnes du tableau : la clé, le titre, l'état, la date de modification, puis les champs lisibles du tracker. */
+/** Les colonnes du tableau : la clé, le titre, l'état, la date de modification, puis les champs du tracker. */
 export interface TrackerColumnSpec {
   id: string;
   /** Champ ATQL du tri, absent pour une colonne non triable. */
@@ -250,8 +250,9 @@ export function columnSpecs(def: TrackerDefinition | null): TrackerColumnSpec[] 
     { id: 'updated', sortField: 'updated' },
   ];
   for (const field of def?.fields ?? []) {
+    // hors le champ de titre (colonne propre) et le texte riche (trop long pour une ligne dense)
     if (field.semanticRole === 'title' || field.key === 'title') continue;
-    if (field.type === 'richtext' || field.isContent) continue;
+    if (field.type === 'richtext') continue;
     specs.push({ id: `f:${field.key}`, sortField: field.key });
   }
   return specs;

@@ -111,8 +111,8 @@ export type SearchLoad =
   | { status: 'invalid'; message: string }
   | { status: 'ready'; result: SearchResult };
 
-/** Taille de page de la liste dense : assez pour un tracker usuel, la recherche est plafonnée côté serveur de toute façon. */
-export const PAGE_SIZE = 500;
+/** Taille de page de la liste dense : le maximum accepté par la recherche du projet (`search.service.ts` : 200). */
+export const PAGE_SIZE = 200;
 
 /**
  * Exécute la requête du tracker (`GET /v1/projects/:p/search?q=…`) et la rejoue quand un ticket du projet change par le

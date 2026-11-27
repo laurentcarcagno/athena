@@ -150,17 +150,21 @@ test.describe('vue du tracker : API réelle (L29)', () => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await login(page, BASE);
-    // un filtre enregistré sur le tracker BUG, posé par l'API
+    // un filtre enregistré sur le tracker BUG, posé par l'API (nom unique à chaque passage)
+    const name = `Majeures L29 ${Date.now()}`;
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const created = await page.request.post('/v1/projects/ARI/filters', {
-      data: { name: 'Majeures de démo', query: 'severity = "majeure"', trackerKey: 'BUG', shared: true },
+      data: { name, query: 'severity = "majeure"', trackerKey: 'BUG', shared: true },
+      headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
     });
+    if (!created.ok()) console.log('POST filters :', created.status(), await created.text());
     expect(created.ok()).toBeTruthy();
     const filter = (await created.json()) as { id: string };
     try {
       // index : le tracker BUG du projet ARI mène à sa vue
       await page.goto(`${BASE}p/ARI/trackers`);
       await expectStart(page);
-      const link = page.getByRole('link', { name: /Anomalies/ });
+      const link = page.locator('main#content').getByRole('link', { name: /Bugs/ });
       await expect(link).toBeVisible();
       await link.click();
       await expect(page).toHaveURL(new RegExp(`${BASE}p/ARI/t/BUG/tableau`));
@@ -187,7 +191,9 @@ test.describe('vue du tracker : API réelle (L29)', () => {
       expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
       expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
     } finally {
-      await page.request.delete(`/v1/projects/ARI/filters/${filter.id}`);
+      await page.request.delete(`/v1/projects/ARI/filters/${filter.id}`, {
+        headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
+      });
     }
   });
 });
