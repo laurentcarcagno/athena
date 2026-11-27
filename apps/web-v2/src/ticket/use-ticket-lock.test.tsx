@@ -445,3 +445,64 @@ describe('reprise forcée', () => {
     expect(result.current.state.kind).toBe('other');
   });
 });
+
+describe('rendu immédiat (annulation sans modification)', () => {
+  it('release rend le verrou tout de suite, une seule fois ; sans verrou tenu ou sans modification, rien n’est envoyé', async () => {
+    const { result } = await mount();
+    await act(async () => result.current.release());
+    expect(count('DELETE')).toBe(0);
+    await act(async () => void (await result.current.engage()));
+    await act(async () => result.current.release());
+    expect(count('DELETE')).toBe(1);
+    expect(result.current.state.kind).toBe('free');
+    await act(async () => result.current.release());
+    expect(count('DELETE')).toBe(1);
+  });
+
+  it('release attend la fin d’une prise en cours (ouvrir puis annuler aussitôt)', async () => {
+    const { result } = await mount();
+    await act(async () => {
+      void result.current.engage();
+      await result.current.release();
+    });
+    expect(count('PUT')).toBe(1);
+    expect(count('DELETE')).toBe(1);
+    expect(result.current.state.kind).toBe('free');
+  });
+
+  it('un onglet qui n’a rien modifié ne rend pas le verrou de la personne', async () => {
+    server.held = view(ME, 'Ada');
+    const { result } = await mount();
+    await act(async () => result.current.release());
+    expect(count('DELETE')).toBe(0);
+    expect(result.current.state.kind).toBe('mine');
+  });
+});
+
+describe('perte après expiration', () => {
+  it('mon verrou échoit pendant que j’édite, puis une autre personne le prend : alerte de perte, comme une reprise de force', async () => {
+    const { result } = await mount();
+    await act(async () => void (await result.current.engage()));
+    await emit('lock', change('expired', { holder: ME, holderName: 'Ada' }));
+    expect(result.current.state.kind).toBe('free');
+    expect(result.current.loss).toBeNull();
+    await emit('lock', change('taken', { holder: 'u-pm', holderName: 'Paul Manager' }));
+    expect(result.current.state).toMatchObject({ kind: 'other', holderName: 'Paul Manager' });
+    expect(result.current.loss).toEqual({ holderName: 'Paul Manager' });
+  });
+
+  it('même chose quand le verrou est pris par une autre personne alors que je le croyais encore tenu (événement d’expiration manqué)', async () => {
+    const { result } = await mount();
+    await act(async () => void (await result.current.engage()));
+    await emit('lock', change('taken', { holder: 'u-pm', holderName: 'Paul Manager' }));
+    expect(result.current.loss).toEqual({ holderName: 'Paul Manager' });
+  });
+
+  it('une personne qui n’éditait pas n’a rien perdu quand le verrou d’un autre se prend après une expiration', async () => {
+    const { result } = await mount();
+    await emit('lock', change('expired', { holder: ME, holderName: 'Ada' }));
+    await emit('lock', change('taken', { holder: 'u-pm', holderName: 'Paul Manager' }));
+    expect(result.current.state.kind).toBe('other');
+    expect(result.current.loss).toBeNull();
+  });
+});

@@ -106,6 +106,14 @@ describe('ToastRegion', () => {
     expect(rule).not.toMatch(/\d+(px|rem|em)\b|#[0-9a-f]{3,6}/i);
   });
 
+  it('le contour de focus de la zone s’écrit avec :focus (focus donné par le programme après un clic), pas seulement :focus-visible', () => {
+    const css = readFileSync(join(__dirname, 'styles/toast.css'), 'utf8');
+    const focus = /\.ath-toast__detail:focus \{([^}]*)\}/.exec(css);
+    expect(focus, 'règle :focus de la zone').not.toBeNull();
+    expect(focus![1]).toContain('outline: var(--ath-focus-width) solid var(--ath-toast-focus)');
+    expect(css).not.toContain('.ath-toast__detail:focus-visible');
+  });
+
   it('le toast est un dialogue d’alerte non modal, nommé par son message', () => {
     const { queue } = setup();
     act(() => {

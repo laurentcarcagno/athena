@@ -64,10 +64,11 @@ export interface FieldRowProps {
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
   /**
-   * Une modification commence ou continue (champ ouvert, frappe, case) : la fiche prend le verrou d'édition du ticket, ou le garde (D-40). Les
-   * choix et la case à cocher n'ont pas d'étape avant l'envoi : leur ouverture appelle `onEditing`, leur choix appelle `onCommit`.
+   * `true` : une modification commence ou continue (champ ouvert, frappe) : la fiche prend le verrou d'édition du ticket, ou le garde (D-40).
+   * `false` : le champ se referme sans rien modifier (`Échap`, clic ailleurs sans changement, sélecteur refermé sans choix) : la fiche peut rendre
+   * le verrou. Un choix fait ou une valeur saisie passe par `onCommit`, jamais par `onEditing(false)`.
    */
-  onEditing?: () => void;
+  onEditing?: (active: boolean) => void;
   /** Le champ disparaît (une valeur qui le rendait visible a changé) pendant qu'une saisie de texte est ouverte : elle est rendue, pas perdue. */
   onLostDraft?: (draft: string) => void;
   /** `block` : un champ de contenu (texte riche) sous son titre ; `row` : libellé et valeur côte à côte. */
@@ -151,7 +152,7 @@ export function InPlaceText({
   multiline: boolean;
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
-  onEditing?: () => void;
+  onEditing?: (active: boolean) => void;
   onLostDraft?: (draft: string) => void;
   /** Le contenu du bouton qui ouvre la saisie, quand elle est fermée. */
   trigger: (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => ReactNode;
@@ -187,7 +188,7 @@ export function InPlaceText({
   const open = () => {
     cancelled.current = false;
     onDismissError();
-    onEditing?.();
+    onEditing?.(true);
     setDraft(draftOf(value));
     setProblem(null);
     setEditing(true);
@@ -204,12 +205,14 @@ export function InPlaceText({
     }
     close(refocus);
     if (!sameValue(parsed.value, value)) onCommit(parsed.value);
+    else onEditing?.(false); // rien n'a changé : le champ se referme sans rien modifier
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault();
       cancelled.current = true;
       close(true);
+      onEditing?.(false);
     } else if (event.key === 'Enter' && (!multiline || event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       commit(true);
@@ -222,7 +225,7 @@ export function InPlaceText({
   const onChange = (next: string) => {
     setDraft(next);
     setProblem(null);
-    onEditing?.();
+    onEditing?.(true);
   };
 
   if (!editing) return <>{trigger(open, opener)}</>;
@@ -268,12 +271,15 @@ function InPlaceChoice({
   label,
   lead,
   onEditing,
+  chosen,
   children,
 }: {
   text: string;
   label: string;
-  /** La valeur s'ouvre : une modification commence. */
-  onEditing?: () => void;
+  /** `true` quand la valeur s'ouvre (une modification commence) ; `false` quand le sélecteur se referme sans qu'un choix ait été fait. */
+  onEditing?: (active: boolean) => void;
+  /** Un choix a été fait pendant cette ouverture (il passe par `onCommit`) : la fermeture n'est pas une annulation. */
+  chosen?: () => boolean;
   /** Devant le texte de la valeur (l'avatar d'une personne). */
   lead?: ReactNode;
   children: (done: () => void) => ReactNode;
@@ -283,6 +289,8 @@ function InPlaceChoice({
   const opener = useRef<HTMLButtonElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
   const done = () => {
+    // `done` peut être appelé plus d'une fois (choix, puis fermeture de la liste) : l'annulation n'est dite qu'à la première fermeture
+    if (editing && chosen?.() === false) onEditing?.(false);
     setEditing(false);
     requestAnimationFrame(() => {
       const active = document.activeElement;
@@ -303,7 +311,7 @@ function InPlaceChoice({
         className="ath-ticket__value"
         aria-label={`${text || t.empty}, ${t.edit(label)}`}
         onClick={() => {
-          onEditing?.();
+          onEditing?.(true);
           setEditing(true);
         }}
       >
@@ -416,6 +424,17 @@ export function FieldRow({
   const peopleFailed = field.type === 'user' && editable && people.status === 'failed';
   const peopleLoading = field.type === 'user' && editable && people.status === 'loading';
   const canEdit = editable && !plugin && (field.type !== 'user' || peopleReady !== null);
+  // Un sélecteur (choix, personne, date, cases) qui se referme sans qu'un choix soit passé par `onCommit` est une annulation : le verrou peut être rendu.
+  const chosenNow = useRef(false);
+  const begin = (active: boolean) => {
+    if (active) chosenNow.current = false;
+    onEditing?.(active);
+  };
+  const commitChoice = (next: unknown) => {
+    chosenNow.current = true;
+    onCommit(next);
+  };
+  const choiceProps = { onEditing: begin, chosen: () => chosenNow.current };
 
   const empty = <span className="ath-ticket__empty">{t.fields.empty}</span>;
   const prose = text ? (
@@ -444,7 +463,7 @@ export function FieldRow({
         text={text}
         label={label}
         lead={field.type === 'user' ? <Avatar name={text} size="sm" decorative /> : undefined}
-        {...(onEditing ? { onEditing } : {})}
+        {...choiceProps}
       >
         {(done) => (
           <Select
@@ -454,7 +473,7 @@ export function FieldRow({
             value={current}
             placeholder={t.fields.choose}
             defaultOpen
-            onChange={(id) => onCommit(id === '' ? null : id)}
+            onChange={(id) => commitChoice(id === '' ? null : id)}
             onOpenChange={(isOpen) => {
               if (!isOpen) done();
             }}
@@ -464,13 +483,15 @@ export function FieldRow({
     );
   } else if (canEdit && field.type === 'multiselect') {
     control = (
-      <InPlaceChoice text={text} label={label} {...(onEditing ? { onEditing } : {})}>
-        {(done) => <MultiplePicker field={field} value={value} onCommit={onCommit} onDone={done} />}
+      <InPlaceChoice text={text} label={label} {...choiceProps}>
+        {(done) => (
+          <MultiplePicker field={field} value={value} onCommit={commitChoice} onDone={done} />
+        )}
       </InPlaceChoice>
     );
   } else if (canEdit && field.type === 'date') {
     control = (
-      <InPlaceChoice text={text} label={label} {...(onEditing ? { onEditing } : {})}>
+      <InPlaceChoice text={text} label={label} {...choiceProps}>
         {(done) => (
           <DatePicker
             label={label}
@@ -480,7 +501,7 @@ export function FieldRow({
             locale={bcp47(locale)}
             messages={t.fields.dates}
             onChange={(next) => {
-              onCommit(next);
+              commitChoice(next);
               done();
             }}
             onOpenChange={(isOpen) => {

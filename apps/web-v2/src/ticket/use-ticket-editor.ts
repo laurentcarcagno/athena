@@ -61,6 +61,8 @@ export interface TicketEditor {
   edit: (key: string, value: unknown) => void;
   clearError: (key: string) => void;
   retry: () => void;
+  /** Rien n'est en attente ni en cours d'envoi : le verrou peut être rendu sans rien perdre. */
+  isIdle: () => boolean;
   /** Le verrou d'édition du ticket : pris à la première modification, rendu à la fermeture ; lecture seule quand une autre personne le tient. */
   lock: TicketLock;
   keepMine: () => Promise<void>;
@@ -361,6 +363,11 @@ export function useTicketEditor(
     [base, flush, refresh, update],
   );
 
+  const isIdle = useCallback(
+    () => flight.current === null && Object.keys(ref.current.pending).length === 0,
+    [],
+  );
+
   const artifact = useMemo(
     () => ({ ...state.server, values: overlay(state.server.values, state.pending) }),
     [state.server, state.pending],
@@ -380,6 +387,7 @@ export function useTicketEditor(
     edit,
     clearError,
     retry,
+    isIdle,
     lock,
     keepMine,
     keepTheirs,

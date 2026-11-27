@@ -290,6 +290,23 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     }
     setLostFields(labels);
   };
+  // Champs ouverts : le verrou se prend à la première ouverture, et se rend tout de suite quand le dernier champ ouvert se referme sans rien
+  // modifier (`Échap`, clic ailleurs sans changement), s'il ne reste ni envoi en cours ni modification en attente (D-40).
+  const openFields = useRef(new Set<string>());
+  const editing = (fieldKey: string, active: boolean) => {
+    if (active) {
+      openFields.current.add(fieldKey);
+      void lock.engage();
+      return;
+    }
+    openFields.current.delete(fieldKey);
+    if (openFields.current.size === 0 && editor.isIdle()) void lock.release();
+  };
+  // Une valeur modifiée n'est plus une annulation possible : le champ sort des champs ouverts, et le verrou reste tenu.
+  const commit = (fieldKey: string, value: unknown) => {
+    openFields.current.delete(fieldKey);
+    editor.edit(fieldKey, value);
+  };
   const manager = useProjectManager(project, state.status === 'ready' ? state.session : undefined);
   const [confirming, setConfirming] = useState(false);
   const [taking, setTaking] = useState(false);
@@ -331,9 +348,9 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       error={editor.errors[field.key]}
       userNames={names}
       people={people}
-      onCommit={(value) => editor.edit(field.key, value)}
+      onCommit={(value) => commit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
-      onEditing={() => void lock.engage()}
+      onEditing={(active) => editing(field.key, active)}
       onLostDraft={(draft) => lostDraft(field.label, draft)}
       layout={layoutKind}
       titleLevel={sectionLevel}
@@ -422,9 +439,9 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
             field={titleField}
             value={shown.values[titleField.key]}
             multiline={false}
-            onCommit={(value) => editor.edit(titleField.key, value)}
+            onCommit={(value) => commit(titleField.key, value)}
             onDismissError={() => editor.clearError(titleField.key)}
-            onEditing={() => void lock.engage()}
+            onEditing={(active) => editing(titleField.key, active)}
             trigger={titleDisplay}
           />
         ) : (

@@ -1929,3 +1929,81 @@ describe('verrou d’édition', () => {
     expect(results.violations).toEqual([]);
   });
 });
+
+describe('verrou d’édition : rendu tout de suite quand on annule sans rien modifier', () => {
+  const lockCalls = (calls: ReturnType<typeof stubApi>, method: string) =>
+    calls.filter((c) => c.method === method && /\/lock$/.test(c.url));
+  const opener = (label: string) => screen.findByRole('button', { name: edit(label) });
+
+  it('Échap sur un champ ouvert sans rien changer rend le verrou', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await opener('Points'));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('un clic ailleurs sans changement rend le verrou ; une saisie retapée à l’identique aussi', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await opener('Points'));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    await user.click(document.body);
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
+    // on rouvre, on tape une autre valeur puis la valeur d'origine : rien n'a changé
+    await user.click(await opener('Points'));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(2));
+    const input = screen.getByRole('textbox', { name: 'Points' });
+    await user.clear(input);
+    await user.type(input, '9');
+    await user.clear(input);
+    await user.type(input, '3,5{Enter}');
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(2));
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('un sélecteur refermé sans choix rend le verrou', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await opener('Priorité'));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
+    expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('une valeur modifiée garde le verrou (rien n’est rendu avant la fermeture)', async () => {
+    const calls = stubApi();
+    mount();
+    const user = userEvent.setup();
+    await user.click(await opener('Points'));
+    await user.clear(screen.getByRole('textbox', { name: 'Points' }));
+    await user.type(screen.getByRole('textbox', { name: 'Points' }), '8{Enter}');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    // la valeur a été modifiée : le verrou reste tenu jusqu'à la fermeture de la fiche ou l'inactivité
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(lockCalls(calls, 'DELETE')).toHaveLength(0);
+  });
+
+  it('un envoi en attente empêche de rendre le verrou', async () => {
+    let release: (r: Response) => void = () => undefined;
+    const calls = stubApi({ patch: () => new Promise<Response>((resolve) => (release = resolve)) });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await opener('Points'));
+    await user.clear(screen.getByRole('textbox', { name: 'Points' }));
+    await user.type(screen.getByRole('textbox', { name: 'Points' }), '8{Enter}');
+    await waitFor(() => expect(patches(calls)).toHaveLength(1));
+    // un autre champ s'ouvre et s'annule pendant que l'envoi est en cours
+    await user.click(await opener('Priorité'));
+    await user.keyboard('{Escape}');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(lockCalls(calls, 'DELETE')).toHaveLength(0);
+    await act(async () => release(json(200, { ...ARTIFACT, version: 5 })));
+  });
+});

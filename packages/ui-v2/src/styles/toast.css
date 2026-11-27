@@ -87,7 +87,8 @@
   field-sizing: content;
 }
 
-.ath-toast__detail:focus-visible {
+/* `:focus` et non `:focus-visible` : le focus est donné par le programme après un clic (« Copier la saisie »), le navigateur n'y verrait pas une navigation au clavier. */
+.ath-toast__detail:focus {
   outline: var(--ath-focus-width) solid var(--ath-toast-focus);
   outline-offset: var(--ath-focus-offset);
 }

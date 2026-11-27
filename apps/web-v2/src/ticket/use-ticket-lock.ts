@@ -59,6 +59,11 @@ export interface TicketLock {
    * une panne (le serveur contrôle chaque écriture : le verrou n'est pas le seul rempart).
    */
   engage: () => Promise<boolean>;
+  /**
+   * Rend le verrou tout de suite (une modification annulée sans rien changer : `Échap`, clic ailleurs). Sans effet si je ne le tiens pas, ou si cet
+   * onglet n'a rien modifié. À l'appelant de vérifier qu'aucun autre champ n'est ouvert et qu'aucun envoi n'est en attente.
+   */
+  release: () => Promise<void>;
   /** Une écriture a reçu `423` : le verrou d'une autre personne. */
   noteRefused: (info: LockInfo) => void;
   /** Reprise forcée (chef du projet, administrateur). */
@@ -132,6 +137,8 @@ export function useTicketLock(
   const lastChecked = useRef(0);
   const lastFailure = useRef(0);
   const acquiring = useRef<Promise<boolean> | null>(null);
+  // Mon verrou a échu pendant que j'éditais : si une autre personne le prend ensuite, c'est une perte comme une reprise de force.
+  const expiredEngaged = useRef(false);
   const settle = useRef(options.settle);
   settle.current = options.settle;
   const canEdit = useRef(options.canEdit);
@@ -144,10 +151,18 @@ export function useTicketLock(
     if (next.kind === 'other') lastChecked.current = Date.now();
     if (live.current) {
       setState(next);
-      // Un verrou que je tenais est maintenant à une autre personne : on me l'a repris (ou il a échu et on l'a pris aussitôt).
-      if (lostTo !== undefined && was.kind === 'mine' && next.kind === 'other')
+      // Un verrou que je tenais (ou qui a échu pendant que j'éditais) est maintenant à une autre personne : perte, reprise de force ou non.
+      if (
+        lostTo !== undefined &&
+        next.kind === 'other' &&
+        (was.kind === 'mine' || expiredEngaged.current)
+      ) {
+        expiredEngaged.current = false;
         setLoss({ holderName: lostTo });
-      else if (next.kind === 'mine') setLoss(null);
+      } else if (next.kind === 'mine') {
+        expiredEngaged.current = false;
+        setLoss(null);
+      }
     }
   }, []);
 
@@ -165,6 +180,9 @@ export function useTicketLock(
     try {
       const reply = await api<{ lock: LockView | null }>('GET', base);
       const next = fromView(reply.lock);
+      // mon verrou a échu pendant que j'éditais : si une autre personne le prend ensuite, c'est une perte
+      if (ref.current.kind === 'mine' && next.kind === 'free' && lastActivity.current !== 0)
+        expiredEngaged.current = true;
       set(next, next.kind === 'other' ? next.holderName : undefined);
     } catch {
       // Ni lecture ni droit de lecture : la fiche ne montre aucun verrou, et le serveur refuse de toute façon l'écriture d'autrui.
@@ -218,6 +236,15 @@ export function useTicketLock(
     }
   }, [base, set]);
 
+  const release = useCallback(async () => {
+    if (acquiring.current) await acquiring.current;
+    if (ref.current.kind !== 'mine' || lastActivity.current === 0) return;
+    ref.current = { kind: 'free' };
+    if (live.current) setState(ref.current);
+    lastActivity.current = 0;
+    await api('DELETE', base).catch(() => undefined);
+  }, [base]);
+
   // — événements du flux : pris, rendu, échu, repris de force
   useLockChanges(project, (change: LockChange) => {
     if (change.key !== ticketKey) return;
@@ -227,7 +254,7 @@ export function useTicketLock(
     switch (change.event) {
       case 'taken':
         if (isMe(change.holder)) set(mineState(change.since, change.expiresAt));
-        else set(otherFrom(change));
+        else set(otherFrom(change), change.holderName); // perte si je le tenais, ou s'il avait échu pendant que j'éditais
         break;
       case 'taken_over':
         if (isMe(change.previousHolder)) set(otherFrom(change), change.holderName);
@@ -236,6 +263,8 @@ export function useTicketLock(
         break;
       case 'released':
       case 'expired':
+        if (change.event === 'expired' && current.kind === 'mine' && isMe(change.holder))
+          expiredEngaged.current = lastActivity.current !== 0;
         if (
           (current.kind === 'other' && current.holder === change.holder) ||
           (current.kind === 'mine' && isMe(change.holder))
@@ -256,6 +285,7 @@ export function useTicketLock(
     lastActivity.current = 0;
     lastRenewed.current = 0;
     lastFailure.current = 0;
+    expiredEngaged.current = false;
     void reload();
 
     // Seul l'onglet qui a modifié (`engage`) renouvelle et rend : le verrou est par personne, un autre onglet de la même personne qui ne fait que
@@ -301,5 +331,5 @@ export function useTicketLock(
 
   const dismissLoss = useCallback(() => setLoss(null), []);
 
-  return { state, loss, dismissLoss, engage, noteRefused: refused, takeover };
+  return { state, loss, dismissLoss, engage, release, noteRefused: refused, takeover };
 }
