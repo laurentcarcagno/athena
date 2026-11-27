@@ -426,7 +426,7 @@ Motif M-Fiche, planches Ticket et Tracker (tiroir).
   - Code : références, branche et merge request depuis le ticket, rétroportages (créer, suivre, annuler) ;
   - Temps : saisie, estimé, passé, reste, lien avec le chronomètre.
 
-#### L27 [ ] Onglet Discussion et pièces jointes
+#### L27 [x] Onglet Discussion et pièces jointes
 - **Livrables** : commentaires, mentions, Markdown, pièces jointes (quotas, aperçu marqué).
 
 #### L28 [ ] Onglets Historique et Approbation
