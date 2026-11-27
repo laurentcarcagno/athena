@@ -81,7 +81,19 @@
       "fg": "citation.action-fg",
       "on": ["citation.action-bg", "citation.action-bg-hover"]
     },
-    { "kind": "ui", "fg": "citation.action-bg", "on": ["color.state.suspect.bg"] },
+    {
+      "kind": "ui",
+      "fg": "citation.action-bg",
+      "on": ["color.state.suspect.bg"]
+    },
+    {
+      "kind": "ui",
+      "fg": "citation.action-bg-hover",
+      "on": ["color.state.suspect.bg"]
+    },
+    { "kind": "text", "fg": "color.action.fg", "on": ["color.state.suspect.solid-hover"] },
+    { "kind": "ui", "fg": "color.state.suspect.solid-hover", "on": ["color.state.suspect.bg"] },
+    { "kind": "ui", "fg": "color.focus.ring", "on": ["color.state.suspect.bg"] },
     {
       "kind": "text",
       "fg": "color.hue.{h}.fg",

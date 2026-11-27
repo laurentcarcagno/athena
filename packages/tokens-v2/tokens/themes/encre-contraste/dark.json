@@ -255,6 +255,10 @@
         "solid": {
           "$value": "{core.color.purple.400}"
         },
+        "solid-hover": {
+          "$value": "{core.color.purple.50}",
+          "$description": "Fond plein de la teinte suspect au survol et à l’appui (bouton « Acquitter » du bandeau de citation) : un ton plus sombre en clair, plus clair en sombre."
+        },
         "subtle": {
           "$value": "{core.color.purple.950}"
         }

@@ -338,13 +338,21 @@
     },
     "action-bg-hover": {
       "$type": "color",
-      "$value": "{color.text.strong}",
-      "$description": "Fond du bouton au survol et à l'appui."
+      "$value": "{color.state.suspect.solid-hover}",
+      "$description": "Fond du bouton au survol et à l'appui : un autre ton de la teinte « suspect », pas le texte fort."
     },
     "action-fg": {
       "$type": "color",
       "$value": "{color.action.fg}",
       "$description": "Texte du bouton « Acquitter » du bandeau."
+    }
+  },
+  "ticket": {
+    "$description": "Fiche ticket : mesures que la planche Ticket fixe et que les composants génériques ne donnent pas.",
+    "action-height": {
+      "$type": "dimension",
+      "$value": "{size.chip}",
+      "$description": "Hauteur des petits boutons d'action de la planche Ticket (« Acquitter », « Créer une branche », « Rétroporter… ») : 26 px, comme la pastille."
     }
   }
 }

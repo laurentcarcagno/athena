@@ -121,6 +121,44 @@ describe('sources réelles', () => {
     expect(pair?.ratio).toBeGreaterThanOrEqual(3);
   });
 
+  it('mesurent le bandeau de citation suspecte : anneau de focus, texte et survol du bouton sur le fond suspect', () => {
+    for (const context of [
+      'encre/light',
+      'encre/dark',
+      'encre-contraste/light',
+      'encre-contraste/dark',
+    ]) {
+      const [theme, mode] = context.split('/');
+      for (const [fg, on] of [
+        ['color.focus.ring', 'color.state.suspect.bg'],
+        ['citation.action-bg-hover', 'color.state.suspect.bg'],
+        ['citation.action-fg', 'citation.action-bg-hover'],
+      ]) {
+        const pair = real.results.find(
+          (r) => r.theme === theme && r.mode === mode && r.fg === fg && r.on === on,
+        );
+        expect(pair, `${context} ${fg} sur ${on}`).toBeDefined();
+        expect(pair?.ratio).toBeGreaterThanOrEqual(pair?.min ?? 0);
+      }
+    }
+  });
+
+  it('prennent le survol du bouton « Acquitter » dans la teinte suspect, jamais dans le texte fort', () => {
+    for (const context of [
+      'encre/light',
+      'encre/dark',
+      'encre-contraste/light',
+      'encre-contraste/dark',
+    ]) {
+      const [theme, mode] = context.split('/');
+      const hover = table[theme][mode].normal['--ath-citation-action-bg-hover'];
+      const strong = table[theme][mode].normal['--ath-color-text-strong'];
+      const base = table[theme][mode].normal['--ath-citation-action-bg'];
+      expect(hover, context).not.toBe(strong);
+      expect(hover, context).not.toBe(base);
+    }
+  });
+
   it('ne laissent plus de paire connue sous 3:1 (trait « à risque » sur la piste, valeur « à faire »)', () => {
     for (const mode of ['light', 'dark']) {
       for (const [fg, on] of [
