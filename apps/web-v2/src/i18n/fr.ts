@@ -549,6 +549,113 @@ export const fr = {
       },
     },
   },
+  tracker: {
+    loading: 'Chargement du tracker',
+    loadError: {
+      title: 'Le tracker n’a pas pu être lu.',
+      retry: 'Réessayer',
+    },
+    notFound: {
+      title: 'Tracker introuvable',
+      message: (key: string, project: string) =>
+        `Aucun tracker ne porte la clé ${key} dans le projet ${project}, ou vous n’y avez pas accès.`,
+      back: 'Retour aux trackers',
+    },
+    workflow: {
+      label: 'Workflow',
+      count: (name: string, n: number) => `${name} ${n}`,
+      pick: (name: string) => `Filtrer sur l’état « ${name} »`,
+    },
+    views: {
+      label: 'Vues du tracker',
+      add: 'Vue',
+      addName: 'Ajouter une vue',
+      tableau: 'Liste',
+      board: 'Board',
+      arbre: 'Arbre',
+      matrice: 'Matrice',
+      document: 'Document',
+      timeline: 'Chronologie',
+      calendrier: 'Calendrier',
+      later: (view: string) =>
+        `La vue « ${view} » arrive dans un prochain lot de la nouvelle interface.`,
+    },
+    filters: {
+      add: 'Filtre',
+      addLabel: 'Ajouter un filtre',
+      statusSection: 'État',
+      mineSection: 'Responsable',
+      mine: 'Assigné à moi',
+      suspect: 'Liens suspects',
+      fieldsSection: 'Champs',
+      remove: (label: string) => `Retirer le filtre ${label}`,
+      chipStatus: (name: string) => `État : ${name}`,
+      chipMine: 'Assigné à moi',
+      chipSuspect: 'Liens suspects',
+      chipText: (value: string) => `Texte : « ${value} »`,
+      chipField: (label: string, value: string) => `${label} : ${value}`,
+      atqlLabel: 'Requête ATQL de la vue',
+      save: 'Enregistrer la vue',
+      saved: 'Filtres enregistrés',
+      savedNone: 'Aucun filtre enregistré',
+      sharedMark: 'partagé',
+      defaultMark: 'par défaut',
+      delete: 'Supprimer la vue',
+      deleteTitle: (name: string) => `Supprimer la vue « ${name} »`,
+      deleteBody:
+        'La vue enregistrée est supprimée ; s’il est partagé, le filtre disparaît pour tout le projet. La vue courante n’est pas modifiée.',
+      dialog: {
+        title: 'Enregistrer la vue',
+        description:
+          'La vue enregistrée reprend la requête ATQL et le tri courants de cette liste.',
+        name: 'Nom de la vue',
+        shared: 'Partager avec le projet',
+        default: 'Vue par défaut du tracker',
+        save: 'Enregistrer',
+        cancel: 'Annuler',
+      },
+      savedToast: (name: string) => `Vue « ${name} » enregistrée.`,
+      deletedToast: (name: string) => `Vue « ${name} » supprimée.`,
+      saveFailed: (message: string) => `La vue n’a pas été enregistrée. ${message}`,
+      deleteFailed: (message: string) => `La vue n’a pas été supprimée. ${message}`,
+    },
+    group: {
+      label: 'Regrouper par',
+      none: 'Sans regroupement',
+      status: 'État',
+    },
+    index: {
+      empty:
+        'Ce projet n’a pas encore de tracker. Un chef de projet ou un administrateur peut en créer un dans les paramètres du projet.',
+      count: (n: number) => (n === 1 ? '1 ticket' : `${n} tickets`),
+      settings: 'Paramètres des trackers',
+    },
+    table: {
+      key: 'Clé',
+      title: 'Titre',
+      status: 'État',
+      updated: 'Modifié',
+      summary: (shown: number, total: number, capped: boolean) =>
+        shown === total
+          ? `${total} ticket${total > 1 ? 's' : ''}`
+          : `${shown} sur ${total}${capped ? '+' : ''} tickets`,
+      empty: 'Aucun ticket dans ce tracker.',
+      emptyFiltered: 'Aucun ticket ne correspond à ces filtres.',
+      reset: 'Retirer les filtres',
+      invalid: (message: string) => `La requête ATQL est refusée : ${message}`,
+      open: (key: string) => `Ouvrir ${key} dans le panneau de détail`,
+      keyEnter: 'Entrée',
+      messages: {
+        selectAll: 'Sélectionner toutes les lignes',
+        selectRow: (row: string) => `Sélectionner ${row}`,
+        resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+        group: (label: string, count: number) => `${label}, ${count} lignes`,
+        selectedCount: (count: number) =>
+          count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+        hint: 'Flèches et J K pour se déplacer, X pour sélectionner, Entrée pour ouvrir, F2 pour modifier.',
+      },
+    },
+  },
   session: {
     loading: 'Chargement de votre session',
     redirecting: 'Connexion en cours. Vous allez être redirigé vers la page d’identification.',

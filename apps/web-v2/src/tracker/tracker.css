@@ -1,0 +1,225 @@
+/*
+ * L'écran des vues du tracker (planche Tracker) et l'index des trackers d'un projet. Rien d'autre que des jetons (lint-v2) ;
+ * le tableau, les onglets, les puces, les sélecteurs et les pastilles viennent de `@athena/ui-v2`.
+ */
+
+.ath-tracker {
+  min-inline-size: 0;
+}
+
+/* — en-tête : nom, clé et bandeau de workflow ————————————————————————————— */
+
+.ath-tracker__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-tracker__workflow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-tracker__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  border: var(--ath-size-border) solid transparent;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-default);
+  cursor: pointer;
+}
+
+.ath-tracker__status:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-tracker__status[aria-pressed='true'] {
+  border-color: var(--ath-color-border-strong);
+  background: var(--ath-color-bg-selected);
+}
+
+.ath-tracker__status:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-tracker__status-count {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* — barre de filtres ———————————————————————————————————————————————————————— */
+
+.ath-tracker__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-md);
+}
+
+.ath-tracker__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-tracker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-tracker__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  margin-inline-start: auto;
+}
+
+.ath-tracker__atql {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-kbd-text-family);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* Menu « + Filtre » : sections et entrées pleine largeur. */
+.ath-tracker__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  min-inline-size: var(--ath-size-menu-min);
+  padding: var(--ath-gap-xs);
+}
+
+.ath-tracker__menu-section {
+  margin: var(--ath-gap-sm) 0 var(--ath-gap-hair);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: 600;
+  letter-spacing: var(--ath-chip-text-letter-spacing);
+  text-transform: uppercase;
+}
+
+.ath-tracker__menu-item {
+  justify-content: flex-start;
+}
+
+/* — tableau ————————————————————————————————————————————————————————————————— */
+
+.ath-tracker__table-frame {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(var(--ath-table-header-height) + 6 * var(--ath-table-row-height));
+  max-block-size: calc(var(--ath-table-header-height) + 16 * var(--ath-table-row-height));
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  overflow: hidden;
+}
+
+.ath-tracker__table-frame > .ath-table-wrap {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.ath-tracker__empty {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding: var(--ath-gap-lg) var(--ath-table-row-padding-x);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-tracker__invalid {
+  margin: 0;
+  padding: var(--ath-gap-md) var(--ath-gap-lg);
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-tracker__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  color: var(--ath-table-footer-fg);
+}
+
+.ath-tracker__keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  margin-inline-start: auto;
+}
+
+.ath-tracker__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+/* — index des trackers —————————————————————————————————————————————————————— */
+
+.ath-tracker-index__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-tracker-index__heading {
+  margin: var(--ath-gap-md) 0 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: 600;
+  letter-spacing: var(--ath-chip-text-letter-spacing);
+  text-transform: uppercase;
+}
+
+.ath-tracker-index__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-tracker-index__row + .ath-tracker-index__row {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-tracker-index__link {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  color: var(--ath-color-text-default);
+  text-decoration: none;
+}
+
+.ath-tracker-index__link:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-tracker-index__name {
+  color: var(--ath-color-text-strong);
+  font-weight: 500;
+}
+
+.ath-tracker-index__count {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}

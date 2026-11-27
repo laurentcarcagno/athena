@@ -169,6 +169,16 @@ const here = () => `${window.location.pathname.replace(/^\/v2\/?/, '/')}${window
 
 /** Le titre du ticket que lit `test-world.ts` : le niveau 1 de la fiche ticket. */
 const TICKET_TITLE = 'Délai de reprise';
+/** Le nom du tracker SRS que lit `test-world.ts` : le niveau 1 de la vue du tracker livrée (L29). */
+const TRACKER_TITLE = 'Exigences logicielles';
+
+/** Le niveau 1 attendu pour un écran : celui de l'objet livré (fiche ticket L23, vue du tracker L29), sinon le nom de l'écran. */
+const headingFor = (screen: string): string =>
+  screen === fr.shell.screens.ticket
+    ? TICKET_TITLE
+    : screen === fr.shell.screens.trackerViews
+      ? TRACKER_TITLE
+      : screen;
 const heading = () => screen.queryByRole('heading', { level: 1 })?.textContent;
 
 beforeAll(() => {
@@ -212,8 +222,8 @@ describe('urls.md : chaque adresse répond', () => {
     const failures: string[] = [];
     for (const c of cases) {
       await go(c.address);
-      // La fiche ticket est livrée (L23) : son titre de niveau 1 est celui du ticket, pas le nom de l'écran (test-world.ts).
-      const expected = c.screen === fr.shell.screens.ticket ? TICKET_TITLE : c.screen;
+      // La fiche ticket (L23) et la vue du tracker (L29) sont livrées : leur titre de niveau 1 est celui de l'objet.
+      const expected = headingFor(c.screen);
       try {
         await waitFor(() => expect(heading()).toBe(expected), { timeout: 2000 });
       } catch {
@@ -274,7 +284,7 @@ describe('urls.md : chaque redirection aboutit', () => {
     const route = ROUTES.find((r) =>
       new RegExp(`^${r.path.replace(/:[\p{L}]+/gu, '[^/]+')}$`, 'u').test(target.path),
     )!;
-    await waitFor(() => expect(heading()).toBe(SCREEN_NAMES[route.screen]));
+    await waitFor(() => expect(heading()).toBe(headingFor(SCREEN_NAMES[route.screen])));
   });
 
   it.each(rows.map((r) => [r.from, r.to]))(
@@ -310,7 +320,8 @@ describe('urls.md : les valeurs de :vue', () => {
       render(<App />);
       await screen.findByRole('navigation', { name: fr.shell.rail.label });
       await go(`/p/SAT1/t/SRS/${vue}`);
-      await waitFor(() => expect(heading()).toBe(SCREEN_NAMES.trackerViews));
+      // la vue du tracker est livrée (L29) : le niveau 1 est le nom du tracker (test-world.ts)
+      await waitFor(() => expect(heading()).toBe(headingFor(SCREEN_NAMES.trackerViews)));
       expect(window.location.pathname).toBe(`/v2/p/SAT1/t/SRS/${vue}`);
     },
   );

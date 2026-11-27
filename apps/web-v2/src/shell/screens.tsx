@@ -4,6 +4,8 @@ import { ButtonLink, ErrorState, ForbiddenState, Skeleton } from '@athena/ui-v2'
 import { coreMessages } from '@athena/web-core';
 import { useT } from '../i18n';
 import { TicketPage } from '../ticket/TicketPage';
+import { TrackersIndex } from '../tracker/TrackersIndex';
+import { TrackerScreen } from '../tracker/TrackerScreen';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny, type Role } from './roles';
@@ -219,7 +221,15 @@ export function screenRoutes(): ReactElement[] {
   const routes = ROUTES.map((route) => {
     // Les écrans livrés remplacent le squelette ici (et sont dans `DELIVERED_SCREENS`).
     const skeleton =
-      route.screen === 'ticket' ? <TicketPage /> : <ScreenSkeleton screen={route.screen} />;
+      route.screen === 'ticket' ? (
+        <TicketPage />
+      ) : route.screen === 'trackerViews' ? (
+        <TrackerScreen />
+      ) : route.screen === 'trackers' ? (
+        <TrackersIndex />
+      ) : (
+        <ScreenSkeleton screen={route.screen} />
+      );
     const element =
       route.screen === 'trackerViews' ? <TrackerViewGate>{skeleton}</TrackerViewGate> : skeleton;
     return (

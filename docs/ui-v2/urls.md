@@ -171,9 +171,10 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur de tableaux de bord pour ces quatre portées |
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
-| `q`, `atql` | Recherche, Recherche du projet | texte libre ; requête avancée |
-| `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré |
-| `tri` | listes | `champ` ou `-champ` |
+| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
+| `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` |
+| `tri` | listes, Vues du tracker | `champ` ou `-champ` |
+| `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
 | `type`, `etat` | Boîte de réception | type d’événement ; `nonlues` |
 | `projet` | Finances | clé du projet |
 | `creer` | Paramètres du projet | `1` : ouvre le dialogue de création de la section |
