@@ -50,3 +50,17 @@ export function relativeTime(at: string, locale: Locale, now: number, justNow: s
 /** L'heure d'un instant, « 14:32 ». */
 export const formatTime = (at: number, locale: Locale): string =>
   new Intl.DateTimeFormat(bcp47(locale), { hour: '2-digit', minute: '2-digit' }).format(at);
+
+/** « mer. 19 nov. · 10:00 » : jour et heure d'un instant ISO (décision horodatée) ; la valeur telle quelle si illisible. */
+export function formatDateTime(value: string, locale: Locale, now: Date = new Date()): string {
+  const time = Date.parse(value);
+  if (Number.isNaN(time)) return value;
+  const sameYear = new Date(time).getFullYear() === now.getFullYear();
+  const day = new Intl.DateTimeFormat(bcp47(locale), {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  }).format(time);
+  return `${day} · ${formatTime(time, locale)}`;
+}

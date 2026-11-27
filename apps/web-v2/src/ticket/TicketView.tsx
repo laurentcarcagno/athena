@@ -20,7 +20,7 @@ import { useSession } from '../session/session';
 import { useShortcut, useShortcutAria, useShortcutLabel } from '../shell/keys/registry';
 import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
-import { DevelopmentBlock, TimeBlock } from './AsideBlocks';
+import { ApprovalBlock, DevelopmentBlock, TimeBlock } from './AsideBlocks';
 import { BackportDialog } from './BackportDialog';
 import { CodeDialog, type CodeAction } from './CodeDialog';
 import { FieldRow, InPlaceText } from './FieldRow';
@@ -49,8 +49,10 @@ import { useTicketCode } from './use-ticket-code';
 import { useTicketDiscussion, useTicketSuggestions } from './use-ticket-discussion';
 import { useProjectPeople } from './use-project-people';
 import { useTicketEditor } from './use-ticket-editor';
+import { useTicketApproval } from './use-ticket-approval';
 import { useTicketCitations, useTicketLinks } from './use-ticket-links';
-import { useTicketMeta, useTrackerTypeName } from './use-ticket-meta';
+import { useTicketHistory } from './use-ticket-history';
+import { metaOf, NO_META, useTrackerTypeName } from './use-ticket-meta';
 import { useTicketTime } from './use-ticket-time';
 import './ticket.css';
 
@@ -62,7 +64,8 @@ import './ticket.css';
  *
  * Tout se modifie sur place (`use-ticket-editor.ts`) : la modification s'affiche tout de suite, part toute seule, et l'état est annoncé
  * dans la région `status` de l'en-tête. Sous le contenu, le bandeau « Citation suspecte » (un document cité a changé) puis les onglets
- * Liens et Tests (L25), Code et Temps (L26), Discussion (L27) ; Historique et Approbation viennent avec le lot L28. « Lier » ouvre la fenêtre
+ * Liens et Tests (L25), Code et Temps (L26), Discussion (L27), Historique et Approbation (L28), puis les onglets de plugins
+ * (`artifactTab`). « Lier » ouvre la fenêtre
  * d'ajout d'un lien (`LinkDialog`) ; l'analyse d'impact transitive n'a pas d'API (B-13) et n'est pas offerte : l'onglet Liens montre les
  * liens directs, ceux qui propagent la suspicion et le mini-graphe.
  */
@@ -116,7 +119,12 @@ export function TicketView({
   const key = shown.key;
   const layout = layoutOf(tracker, shown.values, roles, t.fields.section);
   const transitions = visibleTransitions(tracker, editor.server, roles);
-  const meta = useTicketMeta(project, key, editor.server.version);
+  // — historique (onglet Historique, L28) : l'en-tête en dérive qui a créé/modifié en dernier, la fiche le relit à chaque version
+  const history = useTicketHistory(project, key, editor.server.version, {
+    engage: lock.engage,
+    onLocked: lock.noteRefused,
+  });
+  const meta = history.load.status === 'ready' ? metaOf(history.load.rows) : NO_META;
   const typeName = useTrackerTypeName(tracker?.typeKey) ?? tracker?.name ?? shown.trackerKey;
   const status = tracker?.statuses.find((s) => s.key === shown.status);
 
@@ -128,6 +136,8 @@ export function TicketView({
   const time = useTicketTime(project, key);
   // — discussion (L27) : commentaires et pièces jointes de l'onglet Discussion
   const discussion = useTicketDiscussion(project, key);
+  // — approbation (onglet Approbation, L28) : circuit nominatif et horodaté du tracker
+  const approval = useTicketApproval(project, key);
   const [codeAction, setCodeAction] = useState<CodeAction | null>(null);
   const [backporting, setBackporting] = useState(false);
   // Après un acquittement, la citation et son bouton disparaissent : le focus va à l'onglet ouvert (nommé), pas à `body`.
@@ -138,6 +148,10 @@ export function TicketView({
   const [ownTab, setOwnTab] = useState<TicketTab>(DEFAULT_TAB);
   const tab = givenTab ?? ownTab;
   const showTab = givenOnTab ?? setOwnTab;
+  // L'onglet Approbation n'existe que quand un circuit est défini sur le tracker (urls.md) : sinon l'onglet par défaut s'ouvre,
+  // l'adresse est gardée telle quelle.
+  const approvalConfigured = approval.load.status === 'ready' && approval.load.view.configured;
+  const activeTab = tab === 'approbation' && !approvalConfigured ? DEFAULT_TAB : tab;
 
   // Titre : champ du tracker s'il existe, sinon un champ texte obligatoire.
   const titleField: Field = tracker?.fields.find((f) => f.key === 'title') ?? {
@@ -275,6 +289,17 @@ export function TicketView({
     people.status === 'ready'
       ? { ...Object.fromEntries(people.people.map((p) => [p.id, p.name])), ...shown.userNames }
       : shown.userNames;
+
+  // L'arrivée d'un commentaire ou d'une pièce jointe d'autrui (flux `ticket`) est dite dans une région `status` (revue L27).
+  const remoteNotice = discussion.remote
+    ? discussion.remote.kind === 'comment'
+      ? discussion.remote.action === 'added'
+        ? t.remote.commentAdded
+        : t.remote.commentRemoved
+      : discussion.remote.action === 'added'
+        ? t.remote.attachmentAdded
+        : t.remote.attachmentRemoved
+    : '';
 
   // Un champ qui apparaît ou disparaît (une valeur modifiée en rend un autre visible, `visibleWhen`) est dit à qui ne le voit pas.
   const keysNow = shownKeys(layout);
@@ -630,6 +655,9 @@ export function TicketView({
         <p role="status" className="ath-visually-hidden ath-ticket__visibility">
           {visibilityNotice}
         </p>
+        <p role="status" className="ath-visually-hidden ath-ticket__remote">
+          {remoteNotice}
+        </p>
         {editor.conflict ? (
           <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
             <strong>{t.conflict.title}</strong>
@@ -721,6 +749,7 @@ export function TicketView({
               locale={locale}
               titleLevel={sectionLevel}
             />
+            <ApprovalBlock approval={approval} locale={locale} titleLevel={sectionLevel} />
           </AsideTag>
         }
         <div className="ath-ticket__tabs">
@@ -730,9 +759,10 @@ export function TicketView({
               key,
               title: title || t.title.empty,
               status: { label: status?.name ?? shown.status, tone: toneOf(status?.color) },
+              version: shown.version,
             }}
             mode={mode}
-            tab={tab}
+            tab={activeTab}
             onTab={showTab}
             links={links}
             citations={citations}
@@ -753,6 +783,9 @@ export function TicketView({
             discussion={discussion}
             mentionables={mentionables}
             ticketSuggestions={ticketSuggestions}
+            tracker={tracker}
+            history={history}
+            approval={approval}
           />
         </div>
       </div>

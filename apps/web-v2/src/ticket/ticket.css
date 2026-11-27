@@ -840,3 +840,262 @@
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+
+/* — onglet Historique (L28) : révisions, diff par champ − / +, restauration, comparaison ————— */
+
+.ath-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+  padding-block-start: var(--ath-gap-lg);
+}
+
+.ath-history__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  overflow: hidden;
+}
+
+.ath-history__item + .ath-history__item {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-default);
+}
+
+.ath-history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  background: var(--ath-color-bg-sunken);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-history__sha {
+  font-family: var(--ath-text-cell-id-family);
+  font-size: var(--ath-text-cell-id-size);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-history__title {
+  font-weight: var(--ath-text-body-strong-weight);
+  color: var(--ath-color-text-default);
+}
+
+.ath-history__meta,
+.ath-history__note {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-history__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs);
+  margin-inline-start: auto;
+  --ath-button-height-sm: var(--ath-ticket-action-height);
+}
+
+.ath-history__diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-default);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-history__field {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ath-size-col-lg)) minmax(0, 1fr);
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-history__field-label {
+  color: var(--ath-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ath-history__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  min-inline-size: 0;
+}
+
+.ath-history__line {
+  margin: 0;
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border-radius: var(--ath-radius-sm);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-caption-size);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ath-history__line--out {
+  background: var(--ath-color-state-blocking-bg);
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-history__line--in {
+  background: var(--ath-color-state-validated-bg);
+  color: var(--ath-color-state-validated-fg);
+}
+
+/* — onglet Approbation (L28) : circuit nominatif et horodaté ———————————————————————— */
+
+.ath-approval {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+  padding-block-start: var(--ath-gap-lg);
+}
+
+.ath-approval__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-approval__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-approval__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+}
+
+.ath-approval__step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+}
+
+.ath-approval__step-name {
+  font-weight: var(--ath-text-body-strong-weight);
+  color: var(--ath-color-text-default);
+}
+
+.ath-approval__step-kind,
+.ath-approval__step-count {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-approval__approvers,
+.ath-approval__decisions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-approval__approver {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+.ath-approval__mark {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-approval__who {
+  color: var(--ath-color-text-default);
+}
+
+.ath-approval__when {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-approval__decisions {
+  color: var(--ath-color-text-soft);
+}
+
+.ath-approval__comment {
+  margin: var(--ath-gap-xs) 0 0;
+  padding-inline-start: var(--ath-gap-md);
+  border-inline-start: var(--ath-size-marker) solid var(--ath-color-border-strong);
+  color: var(--ath-color-text-soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ath-approval__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-approval__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-sm);
+  justify-content: flex-end;
+  --ath-button-height-sm: var(--ath-ticket-action-height);
+}
+
+/* — bloc « Approbation » de la colonne des champs (planche Ticket) ————————————————————— */
+
+.ath-approval-block {
+  gap: var(--ath-gap-sm);
+}
+
+.ath-approval-block__state {
+  margin: 0;
+  color: var(--ath-color-text-soft);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-approval-block__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-approval-block__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+.ath-approval-block__mark {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-approval-block__when {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}

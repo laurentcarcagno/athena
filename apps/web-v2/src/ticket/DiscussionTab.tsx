@@ -89,6 +89,7 @@ export function DiscussionTab({
       await api('POST', `${base}/comments`, { body });
       notify({ message: L.published });
       setDraft('');
+      discussion.noteOwn('comment'); // l'événement du flux qui suit cet envoi est le nôtre : pas d'annonce `status`
       discussion.reload();
       focusComposer();
     } catch (error) {
@@ -147,6 +148,7 @@ export function DiscussionTab({
     try {
       await upload(`${base}/attachments`, file);
       notify({ message: L.uploaded(file.name) });
+      discussion.noteOwn('attachment');
       discussion.reload();
     } catch (error) {
       setUploadError(
@@ -164,6 +166,7 @@ export function DiscussionTab({
       notify({ message: L.removed(att.name) });
       if (previewId === att.id) setPreviewId(null);
       wantFocusList.current = true;
+      discussion.noteOwn('attachment');
       discussion.reload();
     } catch (error) {
       setRemoveError(

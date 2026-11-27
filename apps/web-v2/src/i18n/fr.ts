@@ -192,6 +192,96 @@ export const fr = {
       time: 'Temps',
       discussion: 'Discussion',
       discussionCount: (n: number) => (n === 1 ? '1 commentaire' : `${n} commentaires`),
+      history: 'Historique',
+      approval: 'Approbation',
+      pluginTag: 'plugin',
+    },
+    historyTab: {
+      loading: 'Chargement de l’historique',
+      failed: (message: string) => `L’historique n’a pas pu être lu. ${message}`,
+      retry: 'Réessayer',
+      empty: 'Aucune révision pour l’instant.',
+      listLabel: 'Révisions du ticket',
+      version: (v: number) => `v${v}`,
+      commitGit: 'commit GitLab',
+      fieldsChanged: (n: number) => (n === 1 ? '1 champ modifié' : `${n} champs modifiés`),
+      transition: (from: string, to: string) => `transition « ${from} » → « ${to} »`,
+      inBaseline: (name: string) => `incluse dans la baseline ${name}`,
+      statusField: 'Statut',
+      noDiff: 'Aucun champ ne diffère sur cette période.',
+      restore: 'Restaurer cette version',
+      restoreLabel: (v: number) => `Restaurer la version ${v} du ticket`,
+      restored: (v: number) => `Version ${v} restaurée : une nouvelle révision a été créée.`,
+      restoreFailed: (message: string) => `La version n’a pas été restaurée. ${message}`,
+      compare: (v: number) => `Comparer à v${v}`,
+      compareLabel: (from: number, to: number) => `Comparer la version ${from} à la version ${to}`,
+      compareHide: 'Masquer la comparaison',
+    },
+    approvalTab: {
+      loading: 'Chargement de l’approbation',
+      failed: (message: string) => `L’approbation n’a pas pu être lue. ${message}`,
+      retry: 'Réessayer',
+      notConfigured: 'Aucun circuit d’approbation n’est défini sur le tracker de ce ticket.',
+      stepsLabel: 'Étapes du circuit d’approbation',
+      state: (state: string) =>
+        state === 'approved'
+          ? 'Approuvé'
+          : state === 'rejected'
+            ? 'Refusé'
+            : state === 'pending'
+              ? 'En attente d’approbation'
+              : 'Aucune approbation requise',
+      stepState: (state: string) =>
+        state === 'done'
+          ? 'terminée'
+          : state === 'current'
+            ? 'en cours'
+            : state === 'rejected'
+              ? 'refusée'
+              : 'en attente',
+      kindReview: 'relecture',
+      kindApproval: 'approbation',
+      approvals: (have: number, need: number) => `${have} approbation sur ${need}`,
+      roleQa: 'Assurance qualité',
+      pending: 'en attente',
+      approved: 'approuvé',
+      rejected: 'refusé',
+      decidedOn: (decision: string, date: string) => `${decision} le ${date}`,
+      invalidated: (version: number | null) =>
+        version === null
+          ? 'Les décisions enregistrées avant une modification du contenu ont été invalidées.'
+          : `Les décisions enregistrées avant la version ${version} ont été invalidées par une modification du contenu.`,
+      formLabel: 'Décision d’approbation',
+      commentLabel: 'Commentaire (facultatif)',
+      approve: 'Approuver',
+      reject: 'Refuser',
+      decided: (decision: string) =>
+        decision === 'approved'
+          ? 'Décision enregistrée : approuvé.'
+          : 'Décision enregistrée : refusé.',
+      decideFailed: (message: string) => `La décision n’a pas été enregistrée. ${message}`,
+    },
+    approvalBlock: {
+      title: 'Approbation',
+      state: (state: string) =>
+        state === 'approved'
+          ? 'Approuvé'
+          : state === 'rejected'
+            ? 'Refusé'
+            : state === 'pending'
+              ? 'En attente d’approbation'
+              : 'Aucune approbation requise',
+      roleQa: 'Assurance qualité',
+      pending: 'en attente',
+      approved: 'approuvé',
+      rejected: 'refusé',
+      decidedOn: (decision: string, date: string) => `${decision} le ${date}`,
+    },
+    remote: {
+      commentAdded: 'Nouveau commentaire sur ce ticket.',
+      commentRemoved: 'Un commentaire a été supprimé de ce ticket.',
+      attachmentAdded: 'Nouvelle pièce jointe sur ce ticket.',
+      attachmentRemoved: 'Une pièce jointe a été supprimée de ce ticket.',
     },
     codeTab: {
       loading: 'Chargement du code',

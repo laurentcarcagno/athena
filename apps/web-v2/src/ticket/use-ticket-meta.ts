@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api, type Revision } from '@athena/web-core';
+import { api } from '@athena/web-core';
 
 /**
- * Ce que l'en-tête de la fiche dit en plus du ticket : qui l'a créé, qui l'a modifié en dernier et quand (l'historique, révision par
- * révision) et le nom du type de son tracker (« Exigence »). Tout est facultatif : une lecture refusée ou en panne laisse l'en-tête
- * sans cette ligne, jamais en erreur (la fiche est lisible sans elle).
+ * Ce que l'en-tête de la fiche dit en plus du ticket : qui l'a créé, qui l'a modifié en dernier et quand — lu dans l'historique
+ * (`useTicketHistory`, onglet Historique depuis L28), révision par révision. Tout est facultatif : une lecture refusée ou en
+ * panne laisse l'en-tête sans cette ligne, jamais en erreur (la fiche est lisible sans elle).
  */
 export interface TicketMeta {
   createdBy: string | null;
@@ -12,35 +12,14 @@ export interface TicketMeta {
   modifiedAt: string | null;
 }
 
-const NONE: TicketMeta = { createdBy: null, modifiedBy: null, modifiedAt: null };
+export const NO_META: TicketMeta = { createdBy: null, modifiedBy: null, modifiedAt: null };
 
 /** L'historique rend les révisions de la plus récente à la première (`Core_history`). */
-export function metaOf(revisions: readonly Revision[]): TicketMeta {
+export function metaOf(revisions: readonly { actor: string; at: string }[]): TicketMeta {
   const newest = revisions[0];
   const oldest = revisions[revisions.length - 1];
-  if (!newest || !oldest) return NONE;
+  if (!newest || !oldest) return NO_META;
   return { createdBy: oldest.actor, modifiedBy: newest.actor, modifiedAt: newest.at };
-}
-
-/** L'historique du ticket, relu quand sa version change (une modification enregistrée en ajoute une). */
-export function useTicketMeta(project: string, key: string, version: number): TicketMeta {
-  const [read, setRead] = useState<{ key: string; version: number; meta: TicketMeta } | null>(null);
-  useEffect(() => {
-    let live = true;
-    api<Revision[]>(
-      'GET',
-      `/v1/projects/${encodeURIComponent(project)}/artifacts/${encodeURIComponent(key)}/history`,
-    )
-      .then((revisions) => (Array.isArray(revisions) ? metaOf(revisions) : NONE))
-      .catch(() => NONE)
-      .then((meta) => {
-        if (live) setRead({ key, version, meta });
-      });
-    return () => {
-      live = false;
-    };
-  }, [project, key, version]);
-  return read && read.key === key ? read.meta : NONE;
 }
 
 let types: Promise<Map<string, string>> | null = null;

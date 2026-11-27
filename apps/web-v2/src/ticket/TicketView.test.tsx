@@ -2217,6 +2217,7 @@ describe('onglets Liens et Tests', () => {
       'Code',
       'Temps',
       'Discussion',
+      'Historique',
     ]);
   });
 

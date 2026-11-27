@@ -1,12 +1,24 @@
-/**
- * Les onglets de la fiche d'un ticket que l'interface livre, et leur place dans l'adresse (`?onglet=`, contrat d'URL `urls.md`). Les autres
- * onglets du contrat (Historique, Approbation, plugins) arrivent avec leurs lots : tant qu'ils ne sont pas
- * livrés, une valeur qu'on ne connaît pas ouvre l'onglet par défaut sans rien dire (l'adresse est gardée telle quelle).
- */
-export const TICKET_TABS = ['liens', 'tests', 'code', 'temps', 'discussion'] as const;
-export type TicketTab = (typeof TICKET_TABS)[number];
+import { hasArtifactTab } from './artifact-tabs';
 
-export const DEFAULT_TAB: TicketTab = 'liens';
+/**
+ * Les onglets de la fiche d'un ticket que l'interface livre, et leur place dans l'adresse (`?onglet=`, contrat d'URL `urls.md`).
+ * Les onglets de plugins (`plugin-<id>`, emplacement `artifactTab`) suivent, enregistrés par `registerArtifactTab` ; tant qu'aucun
+ * n'est enregistré, une valeur `plugin-…` inconnue ouvre l'onglet par défaut sans rien dire (l'adresse est gardée telle quelle).
+ */
+export const TICKET_TABS = [
+  'liens',
+  'tests',
+  'code',
+  'temps',
+  'discussion',
+  'historique',
+  'approbation',
+] as const;
+export type SystemTab = (typeof TICKET_TABS)[number];
+/** Onglet du système, ou onglet de plugin (`plugin-<id>` enregistré). */
+export type TicketTab = SystemTab | `plugin-${string}`;
+
+export const DEFAULT_TAB: SystemTab = 'liens';
 /** Paramètre de la page complète (`/p/:p/a/:clé?onglet=tests`). */
 export const TAB_PARAM = 'onglet';
 /**
@@ -15,8 +27,12 @@ export const TAB_PARAM = 'onglet';
  */
 export const DRAWER_TAB_PARAM = 'ticketOnglet';
 
-export const tabOf = (value: string | null | undefined): TicketTab =>
-  (TICKET_TABS as readonly string[]).includes(value ?? '') ? (value as TicketTab) : DEFAULT_TAB;
+export const tabOf = (value: string | null | undefined): TicketTab => {
+  if ((TICKET_TABS as readonly string[]).includes(value ?? '')) return value as SystemTab;
+  if (typeof value === 'string' && value.startsWith('plugin-') && hasArtifactTab(value))
+    return value as TicketTab;
+  return DEFAULT_TAB;
+};
 
 /** L'onglet nommé par la requête (`?onglet=tests`), ou l'onglet par défaut. */
 export const tabOfSearch = (search: string, param: string = TAB_PARAM): TicketTab =>

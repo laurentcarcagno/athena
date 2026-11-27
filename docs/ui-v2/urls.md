@@ -180,7 +180,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 
 ### Onglets de la fiche ticket
 
-Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a pas d’opération propre : il filtre les liens (`Core_listLinks`) vers les tickets d’un tracker de type test. Livrés en L25 : Liens et Tests ; en L26 : Code et Temps ; en L27 : Discussion ; une valeur de `onglet` non livrée ou inconnue ouvre Liens (D-41).
+Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a pas d’opération propre : il filtre les liens (`Core_listLinks`) vers les tickets d’un tracker de type test. Livrés en L25 : Liens et Tests ; en L26 : Code et Temps ; en L27 : Discussion ; en L28 : Historique et Approbation, plus l’emplacement `artifactTab` des plugins (vide tant qu’aucun plugin ne s’enregistre) ; une valeur de `onglet` non livrée ou inconnue ouvre Liens (D-41).
 
 | Onglet | Valeur de `onglet` | Condition |
 |---|---|---|

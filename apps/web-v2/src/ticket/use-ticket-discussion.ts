@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   api,
   errorMessage,
@@ -21,7 +21,17 @@ export interface TicketDiscussion {
   attachments: DiscussionLoad<Attachment>;
   /** Relit les commentaires et les pièces jointes (après un envoi, un retrait, ou un événement du flux). */
   reload: () => void;
+  /**
+   * Le dernier événement `comment.*`/`attachment.*` venu du flux pour ce ticket et causé par une autre personne (les nôtres sont
+   * écartés par `noteOwn`) : à annoncer dans une région `role="status"`. `null` au départ.
+   */
+  remote: { kind: 'comment' | 'attachment'; action: 'added' | 'removed' } | null;
+  /** Dit que la prochaine écriture de ce type vient de nous : l'événement du flux qui la suit n'est pas annoncé. */
+  noteOwn: (kind: 'comment' | 'attachment') => void;
 }
+
+/** Fenêtre pendant laquelle un événement du flux qui suit notre propre envoi est tenu pour le nôtre. */
+const OWN_WINDOW_MS = 10_000;
 
 /**
  * Le fil de discussion d'un ticket (onglet Discussion) : commentaires (`Core_comments`) et pièces jointes (`Attachment_list`), lus
@@ -32,6 +42,8 @@ export function useTicketDiscussion(project: string, ticketKey: string): TicketD
   const [run, setRun] = useState(0);
   const [comments, setComments] = useState<DiscussionLoad<Comment>>({ status: 'loading' });
   const [attachments, setAttachments] = useState<DiscussionLoad<Attachment>>({ status: 'loading' });
+  const [remote, setRemote] = useState<TicketDiscussion['remote']>(null);
+  const ownAt = useRef<Record<string, number>>({});
 
   useEffect(() => {
     let live = true;
@@ -52,13 +64,23 @@ export function useTicketDiscussion(project: string, ticketKey: string): TicketD
   }, [project, ticketKey, run]);
 
   const reload = useCallback(() => setRun((n) => n + 1), []);
-  // Un commentaire ou une pièce jointe ajouté ailleurs (autre onglet, autre personne) relit le fil de ce ticket.
+  const noteOwn = useCallback((kind: 'comment' | 'attachment') => {
+    ownAt.current[kind] = Date.now();
+  }, []);
+  // Un commentaire ou une pièce jointe ajouté ailleurs (autre onglet, autre personne) relit le fil de ce ticket, et l'arrivée d'un
+  // événement d'autrui est annoncée (région `status` de la fiche) : l'événement qui suit notre propre envoi est tenu pour le nôtre.
   useTicketChanges(project, (change) => {
-    if (change.key === ticketKey && /^(comment|attachment)\./.test(change.event)) reload();
+    if (change.key !== ticketKey) return;
+    const event = /^(comment|attachment)\.(created|added|removed)$/.exec(change.event);
+    if (!event) return;
+    reload();
+    const kind = event[1] as 'comment' | 'attachment';
+    if (Date.now() - (ownAt.current[kind] ?? 0) < OWN_WINDOW_MS) return;
+    setRemote({ kind, action: event[2] === 'removed' ? 'removed' : 'added' });
   });
   useStreamEvent('resync', reload);
 
-  return { comments, attachments, reload };
+  return { comments, attachments, reload, remote, noteOwn };
 }
 
 export type Suggestions =

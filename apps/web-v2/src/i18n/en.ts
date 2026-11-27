@@ -182,6 +182,94 @@ export const en: Dictionary = {
       time: 'Time',
       discussion: 'Discussion',
       discussionCount: (n: number) => (n === 1 ? '1 comment' : `${n} comments`),
+      history: 'History',
+      approval: 'Approval',
+      pluginTag: 'plugin',
+    },
+    historyTab: {
+      loading: 'Loading history',
+      failed: (message: string) => `The history could not be read. ${message}`,
+      retry: 'Retry',
+      empty: 'No revision yet.',
+      listLabel: 'Ticket revisions',
+      version: (v: number) => `v${v}`,
+      commitGit: 'GitLab commit',
+      fieldsChanged: (n: number) => (n === 1 ? '1 field changed' : `${n} fields changed`),
+      transition: (from: string, to: string) => `transition “${from}” → “${to}”`,
+      inBaseline: (name: string) => `included in baseline ${name}`,
+      statusField: 'Status',
+      noDiff: 'No field differs over this period.',
+      restore: 'Restore this version',
+      restoreLabel: (v: number) => `Restore version ${v} of the ticket`,
+      restored: (v: number) => `Version ${v} restored: a new revision was created.`,
+      restoreFailed: (message: string) => `The version was not restored. ${message}`,
+      compare: (v: number) => `Compare to v${v}`,
+      compareLabel: (from: number, to: number) => `Compare version ${from} to version ${to}`,
+      compareHide: 'Hide comparison',
+    },
+    approvalTab: {
+      loading: 'Loading approval',
+      failed: (message: string) => `The approval state could not be read. ${message}`,
+      retry: 'Retry',
+      notConfigured: 'No approval circuit is defined on this ticket’s tracker.',
+      stepsLabel: 'Approval circuit steps',
+      state: (state: string) =>
+        state === 'approved'
+          ? 'Approved'
+          : state === 'rejected'
+            ? 'Rejected'
+            : state === 'pending'
+              ? 'Awaiting approval'
+              : 'No approval required',
+      stepState: (state: string) =>
+        state === 'done'
+          ? 'done'
+          : state === 'current'
+            ? 'in progress'
+            : state === 'rejected'
+              ? 'rejected'
+              : 'waiting',
+      kindReview: 'review',
+      kindApproval: 'approval',
+      approvals: (have: number, need: number) => `${have} approval of ${need}`,
+      roleQa: 'Quality assurance',
+      pending: 'pending',
+      approved: 'approved',
+      rejected: 'rejected',
+      decidedOn: (decision: string, date: string) => `${decision} on ${date}`,
+      invalidated: (version: number | null) =>
+        version === null
+          ? 'Decisions recorded before a content change have been invalidated.'
+          : `Decisions recorded before version ${version} have been invalidated by a content change.`,
+      formLabel: 'Approval decision',
+      commentLabel: 'Comment (optional)',
+      approve: 'Approve',
+      reject: 'Reject',
+      decided: (decision: string) =>
+        decision === 'approved' ? 'Decision recorded: approved.' : 'Decision recorded: rejected.',
+      decideFailed: (message: string) => `The decision was not recorded. ${message}`,
+    },
+    approvalBlock: {
+      title: 'Approval',
+      state: (state: string) =>
+        state === 'approved'
+          ? 'Approved'
+          : state === 'rejected'
+            ? 'Rejected'
+            : state === 'pending'
+              ? 'Awaiting approval'
+              : 'No approval required',
+      roleQa: 'Quality assurance',
+      pending: 'pending',
+      approved: 'approved',
+      rejected: 'rejected',
+      decidedOn: (decision: string, date: string) => `${decision} on ${date}`,
+    },
+    remote: {
+      commentAdded: 'New comment on this ticket.',
+      commentRemoved: 'A comment was removed from this ticket.',
+      attachmentAdded: 'New attachment on this ticket.',
+      attachmentRemoved: 'An attachment was removed from this ticket.',
     },
     codeTab: {
       loading: 'Loading code',

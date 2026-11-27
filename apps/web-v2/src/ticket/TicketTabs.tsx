@@ -6,32 +6,38 @@ import {
   type TabItem,
   type TicketSuggestion,
 } from '@athena/ui-v2';
-import type { LockInfo } from '@athena/web-core';
+import type { LockInfo, TrackerDefinition } from '@athena/web-core';
 import { useT } from '../i18n';
+import { ApprovalTab } from './ApprovalTab';
+import { artifactTabs } from './artifact-tabs';
 import { CodeTab } from './CodeTab';
 import { DiscussionTab } from './DiscussionTab';
+import { HistoryTab } from './HistoryTab';
 import { LinksTab } from './LinksTab';
 import { testEntries } from './links-model';
 import type { Acknowledge } from './SuspectBanner';
 import { TestsTab } from './TestsTab';
 import { TimeTab, type FocusRequest } from './TimeTab';
 import { tabOf, type TicketTab } from './tabs';
+import type { TicketApproval } from './use-ticket-approval';
 import type { TicketCode } from './use-ticket-code';
 import type { TicketDiscussion } from './use-ticket-discussion';
+import type { TicketHistory } from './use-ticket-history';
 import type { TicketCitations, TicketLinks } from './use-ticket-links';
 import type { TicketTime } from './use-ticket-time';
 
 /**
- * Les onglets de la fiche (planche Ticket, sous le contenu) : Liens, Tests, Code, Temps et Discussion, avec leur nombre quand il y en a
- * un. Les autres onglets du contrat d'URL viennent avec le lot L28 ; ils ne sont pas annoncés avant (aucune entrée ne mène à un écran vide).
+ * Les onglets de la fiche (planche Ticket, sous le contenu) : Liens, Tests, Code, Temps, Discussion, Historique et Approbation,
+ * puis les onglets de plugins (`artifactTab`, après ceux du système, marqués « · plugin »). L'onglet Approbation n'apparaît que
+ * quand un circuit est défini sur le tracker ; les onglets de plugins n'apparaissent que quand un plugin s'enregistre.
  *
  * Le nombre de liens s'écrit dès que les liens sont lus ; celui des tests attend que tous les tickets reliés soient lus (il faut connaître
  * le type de leur tracker) ; celui du code compte les références GitLab (branches, merge requests, commits) ; celui de la discussion
- * compte les commentaires. Le temps n'a pas de nombre (planche Ticket).
+ * compte les commentaires. Le temps et l'historique n'ont pas de nombre (planche Ticket).
  */
 export interface TicketTabsProps {
   project: string;
-  ticket: { key: string; title: string; status: GraphStatus };
+  ticket: { key: string; title: string; status: GraphStatus; version: number };
   mode: 'page' | 'drawer';
   tab: TicketTab;
   onTab: (tab: TicketTab) => void;
@@ -58,6 +64,12 @@ export interface TicketTabsProps {
   mentionables: readonly Mentionable[];
   /** Tickets du projet, proposés quand on tape une clé dans le composer. */
   ticketSuggestions: readonly TicketSuggestion[];
+  /** Définition du tracker : libellés des champs et noms des statuts pour l'historique. */
+  tracker: TrackerDefinition | null;
+  /** Historique du ticket (onglet Historique, L28). */
+  history: TicketHistory;
+  /** Circuit d'approbation du ticket (onglet Approbation, L28). */
+  approval: TicketApproval;
 }
 
 export function TicketTabs({
@@ -85,6 +97,9 @@ export function TicketTabs({
   discussion,
   mentionables,
   ticketSuggestions,
+  tracker,
+  history,
+  approval,
 }: TicketTabsProps) {
   const t = useT().ticket.tabs;
   const linkCount = links.load.status === 'ready' ? links.load.rows.length : undefined;
@@ -92,6 +107,8 @@ export function TicketTabs({
   const codeCount = code.load.status === 'ready' ? code.load.refs.length : undefined;
   const commentCount =
     discussion.comments.status === 'ready' ? discussion.comments.rows.length : undefined;
+  const approvalShown = approval.load.status === 'ready' && approval.load.view.configured;
+  const pluginTabs = artifactTabs();
   const items: TabItem[] = [
     {
       id: 'liens',
@@ -116,6 +133,9 @@ export function TicketTabs({
         ? { count: commentCount, countLabel: t.discussionCount(commentCount) }
         : {}),
     },
+    { id: 'historique', label: t.history },
+    ...(approvalShown ? [{ id: 'approbation' as const, label: t.approval }] : []),
+    ...pluginTabs.map((spec) => ({ id: spec.id, label: spec.label, plugin: t.pluginTag })),
   ];
   return (
     <Tabs
@@ -173,6 +193,24 @@ export function TicketTabs({
           canAct={canAct}
         />
       </TabPanel>
+      <TabPanel id="historique">
+        <HistoryTab
+          project={project}
+          ticketKey={ticket.key}
+          tracker={tracker}
+          currentVersion={ticket.version}
+          history={history}
+          canWrite={canWrite}
+        />
+      </TabPanel>
+      <TabPanel id="approbation">
+        <ApprovalTab project={project} ticketKey={ticket.key} approval={approval} />
+      </TabPanel>
+      {pluginTabs.map((spec) => (
+        <TabPanel id={spec.id} key={spec.id}>
+          {spec.render({ project, ticketKey: ticket.key })}
+        </TabPanel>
+      ))}
     </Tabs>
   );
 }

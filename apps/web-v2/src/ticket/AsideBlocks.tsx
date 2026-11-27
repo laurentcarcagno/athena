@@ -3,7 +3,8 @@ import { formatDuration, type Locale } from '@athena/web-core';
 import { useT } from '../i18n';
 import { PipelineMark } from './CodeTab';
 import { latestOf } from './code-model';
-import { formatNumber } from './format';
+import { formatDateTime, formatNumber } from './format';
+import type { TicketApproval } from './use-ticket-approval';
 import type { FigureField } from './time-model';
 import type { TicketCode } from './use-ticket-code';
 import type { TicketTime } from './use-ticket-time';
@@ -152,6 +153,68 @@ export function TimeBlock({
           </div>
         ))}
       </dl>
+    </section>
+  );
+}
+
+/**
+ * Le bloc « Approbation » de la colonne des champs (planche Ticket) : l'étape courante du circuit avec chaque personne désignée,
+ * sa décision et sa date (« ✓ Chloé R. — approuvé le 19 nov. », « ○ Assurance qualité — en attente »). Le bloc n'existe que quand
+ * un circuit est défini sur le tracker ; le détail des étapes et les décisions sont dans l'onglet Approbation.
+ */
+export function ApprovalBlock({
+  approval,
+  locale,
+  titleLevel,
+}: {
+  approval: TicketApproval;
+  locale: Locale;
+  titleLevel: Level;
+}) {
+  const t = useT().ticket;
+  const B = t.approvalBlock;
+  const Title = titleLevel;
+  if (approval.load.status !== 'ready' || !approval.load.view.configured) return null;
+  const view = approval.load.view;
+  const step =
+    view.state === 'pending'
+      ? (view.steps.find((s) => s.position === view.currentStep) ?? null)
+      : (view.steps.at(-1) ?? null);
+  const rows = step
+    ? [
+        ...step.approvers.map((approver) => ({
+          name: approver.displayName,
+          decision: step.decisions.find((d) => d.approver === approver.subject) ?? null,
+        })),
+        ...(step.role ? [{ name: B.roleQa, decision: null as null }] : []),
+      ]
+    : [];
+  return (
+    <section className="ath-ticket__block ath-approval-block" aria-label={B.title}>
+      <Title className="ath-ticket__section-title">{B.title}</Title>
+      <p className="ath-approval-block__state">{B.state(view.state)}</p>
+      {rows.length > 0 ? (
+        <ul className="ath-approval-block__rows">
+          {rows.map((row) => (
+            <li className="ath-approval-block__row" key={row.name}>
+              <span aria-hidden="true" className="ath-approval-block__mark">
+                {row.decision ? (row.decision.decision === 'approved' ? '✓' : '✗') : '○'}
+              </span>
+              <span className="ath-approval-block__who">{row.name}</span>
+              <span className="ath-approval-block__when">
+                {row.decision
+                  ? B.decidedOn(
+                      row.decision.decision === 'approved' ? B.approved : B.rejected,
+                      row.decision.decidedAt !== ''
+                        ? formatDateTime(row.decision.decidedAt, locale)
+                        : '',
+                    )
+                  : B.pending}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   );
 }
