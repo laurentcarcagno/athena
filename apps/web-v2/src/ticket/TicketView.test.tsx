@@ -394,6 +394,10 @@ function stubApi(world: World = {}) {
         return world.docLinksFail
           ? json(500, { error: 'boom', message: 'Panne.' })
           : json(200, world.docLinks ?? []);
+      // la discussion (L27) : commentaires et pièces jointes vides, tickets citables du projet
+      if (url.endsWith('/comments') && method === 'GET') return json(200, []);
+      if (url.endsWith('/attachments') && method === 'GET') return json(200, []);
+      if (url.startsWith('/v1/projects/SAT1/search?')) return json(200, { total: 0, hits: [] });
       return json(404, { error: 'inconnu' });
     }),
   );
@@ -2212,6 +2216,7 @@ describe('onglets Liens et Tests', () => {
       'Tests',
       'Code',
       'Temps',
+      'Discussion',
     ]);
   });
 

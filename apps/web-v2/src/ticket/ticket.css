@@ -714,3 +714,129 @@
 .ath-time__person {
   color: var(--ath-color-text-muted);
 }
+
+/* — onglet Discussion (L27) : composer Markdown, fil de commentaires, pièces jointes ————— */
+
+.ath-discussion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+  padding-block-start: var(--ath-gap-lg);
+}
+
+.ath-discussion__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ath-gap-md);
+}
+
+.ath-discussion__form > div {
+  flex: 1 1 var(--ath-size-col-xl);
+  min-inline-size: 0;
+}
+
+/* Le bouton « Publier » s'aligne sur la zone de texte (son libellé est au-dessus). */
+.ath-discussion__form > .ath-btn {
+  align-self: flex-start;
+  margin-block-start: var(--ath-text-label-line-height);
+}
+
+.ath-discussion__error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.ath-discussion__comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-discussion__comment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-sunken);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ath-discussion__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-discussion__author {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-secondary-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-discussion__when {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-discussion__attachments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-discussion__attachments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-discussion__title {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-block-label-size);
+  font-weight: var(--ath-text-block-label-weight);
+  letter-spacing: var(--ath-text-block-label-letter-spacing);
+  line-height: var(--ath-text-block-label-line-height);
+  text-transform: uppercase;
+}
+
+.ath-discussion__quota {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-discussion__attachments-head > .ath-btn {
+  margin-inline-start: auto;
+  --ath-button-height-sm: var(--ath-ticket-action-height);
+}
+
+.ath-discussion__file {
+  align-items: baseline;
+}
+
+.ath-discussion__name {
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-secondary-size);
+  overflow-wrap: anywhere;
+}
+
+.ath-discussion__preview {
+  flex-basis: 100%;
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

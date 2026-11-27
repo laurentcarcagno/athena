@@ -2,14 +2,17 @@ import { useEffect, useState } from 'react';
 import { api } from '@athena/web-core';
 
 /**
- * Les personnes que l'on peut choisir dans un champ « personne » : les membres du projet (`Member_list`, `GET …/members`). Lues une
- * fois par fiche, et seulement quand un champ « personne » modifiable en a besoin. Une lecture refusée ou en panne laisse le champ en
- * lecture seule : la fiche dit pourquoi au lieu d'offrir une liste vide.
+ * Les personnes que l'on peut choisir dans un champ « personne » et mentionner (`@…`) dans un texte riche (L27) : les membres du
+ * projet (`Member_list`, `GET …/members`). Lues une fois par fiche, et seulement quand un champ « personne » modifiable en a besoin
+ * ou quand la personne peut écrire (éditeur de commentaire). Une lecture refusée ou en panne laisse le champ en lecture seule et
+ * les mentions sans liste : la fiche dit pourquoi au lieu d'offrir une liste vide.
  */
 export interface Person {
   /** L'identifiant du compte : c'est lui que le champ garde. */
   id: string;
   name: string;
+  /** L'identifiant de connexion (`username`) : c'est lui que la mention `@…` écrit dans un texte Markdown (L27). */
+  handle: string;
 }
 
 export type People =
@@ -34,7 +37,11 @@ export function peopleOf(rows: unknown): Person[] {
         : typeof row.username === 'string' && row.username !== ''
           ? row.username
           : row.subject;
-    people.push({ id: row.subject, name });
+    people.push({
+      id: row.subject,
+      name,
+      handle: typeof row.username === 'string' && row.username !== '' ? row.username : row.subject,
+    });
   }
   return people;
 }

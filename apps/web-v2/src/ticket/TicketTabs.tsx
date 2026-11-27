@@ -1,7 +1,15 @@
-import { TabPanel, Tabs, type GraphStatus, type TabItem } from '@athena/ui-v2';
+import {
+  TabPanel,
+  Tabs,
+  type GraphStatus,
+  type Mentionable,
+  type TabItem,
+  type TicketSuggestion,
+} from '@athena/ui-v2';
 import type { LockInfo } from '@athena/web-core';
 import { useT } from '../i18n';
 import { CodeTab } from './CodeTab';
+import { DiscussionTab } from './DiscussionTab';
 import { LinksTab } from './LinksTab';
 import { testEntries } from './links-model';
 import type { Acknowledge } from './SuspectBanner';
@@ -9,16 +17,17 @@ import { TestsTab } from './TestsTab';
 import { TimeTab, type FocusRequest } from './TimeTab';
 import { tabOf, type TicketTab } from './tabs';
 import type { TicketCode } from './use-ticket-code';
+import type { TicketDiscussion } from './use-ticket-discussion';
 import type { TicketCitations, TicketLinks } from './use-ticket-links';
 import type { TicketTime } from './use-ticket-time';
 
 /**
- * Les onglets de la fiche (planche Ticket, sous le contenu) : Liens, Tests, Code et Temps, avec leur nombre quand il y en a un. Les autres
- * onglets du contrat d'URL viennent avec les lots L27 et L28 ; ils ne sont pas annoncés avant (aucune entrée ne mène à un écran vide).
+ * Les onglets de la fiche (planche Ticket, sous le contenu) : Liens, Tests, Code, Temps et Discussion, avec leur nombre quand il y en a
+ * un. Les autres onglets du contrat d'URL viennent avec le lot L28 ; ils ne sont pas annoncés avant (aucune entrée ne mène à un écran vide).
  *
  * Le nombre de liens s'écrit dès que les liens sont lus ; celui des tests attend que tous les tickets reliés soient lus (il faut connaître
- * le type de leur tracker) ; celui du code compte les références GitLab (branches, merge requests, commits). Le temps n'a pas de nombre
- * (planche Ticket).
+ * le type de leur tracker) ; celui du code compte les références GitLab (branches, merge requests, commits) ; celui de la discussion
+ * compte les commentaires. Le temps n'a pas de nombre (planche Ticket).
  */
 export interface TicketTabsProps {
   project: string;
@@ -44,6 +53,11 @@ export interface TicketTabsProps {
   user: { id: string; username: string; roles: readonly string[] };
   onStartTimer: () => void;
   timeFocus: FocusRequest;
+  discussion: TicketDiscussion;
+  /** Personnes du projet, proposées après « @ » dans le composer de commentaire. */
+  mentionables: readonly Mentionable[];
+  /** Tickets du projet, proposés quand on tape une clé dans le composer. */
+  ticketSuggestions: readonly TicketSuggestion[];
 }
 
 export function TicketTabs({
@@ -68,11 +82,16 @@ export function TicketTabs({
   user,
   onStartTimer,
   timeFocus,
+  discussion,
+  mentionables,
+  ticketSuggestions,
 }: TicketTabsProps) {
   const t = useT().ticket.tabs;
   const linkCount = links.load.status === 'ready' ? links.load.rows.length : undefined;
   const testCount = links.settled ? testEntries(links.entries).length : undefined;
   const codeCount = code.load.status === 'ready' ? code.load.refs.length : undefined;
+  const commentCount =
+    discussion.comments.status === 'ready' ? discussion.comments.rows.length : undefined;
   const items: TabItem[] = [
     {
       id: 'liens',
@@ -90,6 +109,13 @@ export function TicketTabs({
       ...(codeCount !== undefined ? { count: codeCount, countLabel: t.codeCount(codeCount) } : {}),
     },
     { id: 'temps', label: t.time },
+    {
+      id: 'discussion',
+      label: t.discussion,
+      ...(commentCount !== undefined
+        ? { count: commentCount, countLabel: t.discussionCount(commentCount) }
+        : {}),
+    },
   ];
   return (
     <Tabs
@@ -135,6 +161,16 @@ export function TicketTabs({
           user={user}
           onStartTimer={onStartTimer}
           focus={timeFocus}
+        />
+      </TabPanel>
+      <TabPanel id="discussion">
+        <DiscussionTab
+          project={project}
+          ticketKey={ticket.key}
+          discussion={discussion}
+          mentionables={mentionables}
+          tickets={ticketSuggestions}
+          canAct={canAct}
         />
       </TabPanel>
     </Tabs>

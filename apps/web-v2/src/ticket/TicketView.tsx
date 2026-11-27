@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { Button, Icon, Kbd, KeyChip, Modal, StatusPill } from '@athena/ui-v2';
+import {
+  Button,
+  Icon,
+  Kbd,
+  KeyChip,
+  Modal,
+  StatusPill,
+  type Mentionable,
+  type TicketSuggestion,
+} from '@athena/ui-v2';
 import {
   useProjectManager,
   type Artifact,
@@ -37,6 +46,7 @@ import {
 import { DEFAULT_TAB, type TicketTab } from './tabs';
 import { figureOf } from './time-model';
 import { useTicketCode } from './use-ticket-code';
+import { useTicketDiscussion, useTicketSuggestions } from './use-ticket-discussion';
 import { useProjectPeople } from './use-project-people';
 import { useTicketEditor } from './use-ticket-editor';
 import { useTicketCitations, useTicketLinks } from './use-ticket-links';
@@ -52,7 +62,7 @@ import './ticket.css';
  *
  * Tout se modifie sur place (`use-ticket-editor.ts`) : la modification s'affiche tout de suite, part toute seule, et l'état est annoncé
  * dans la région `status` de l'en-tête. Sous le contenu, le bandeau « Citation suspecte » (un document cité a changé) puis les onglets
- * Liens et Tests (L25) ; Code, Temps, Discussion, Historique et Approbation viennent avec les lots suivants. « Lier » ouvre la fenêtre
+ * Liens et Tests (L25), Code et Temps (L26), Discussion (L27) ; Historique et Approbation viennent avec le lot L28. « Lier » ouvre la fenêtre
  * d'ajout d'un lien (`LinkDialog`) ; l'analyse d'impact transitive n'a pas d'API (B-13) et n'est pas offerte : l'onglet Liens montre les
  * liens directs, ceux qui propagent la suspicion et le mini-graphe.
  */
@@ -116,6 +126,8 @@ export function TicketView({
   // — code (GitLab) et temps passé : onglets Code et Temps, blocs Développement et Temps de la colonne des champs
   const code = useTicketCode(project, key);
   const time = useTicketTime(project, key);
+  // — discussion (L27) : commentaires et pièces jointes de l'onglet Discussion
+  const discussion = useTicketDiscussion(project, key);
   const [codeAction, setCodeAction] = useState<CodeAction | null>(null);
   const [backporting, setBackporting] = useState(false);
   // Après un acquittement, la citation et son bouton disparaissent : le focus va à l'onglet ouvert (nommé), pas à `body`.
@@ -244,12 +256,20 @@ export function TicketView({
     !heldByOther &&
     (EDITABLE_TYPES as readonly string[]).includes(field.type) &&
     canWriteField(field, roles);
-  // Les personnes à choisir ne se lisent que si un champ « personne » modifiable est montré.
+  // Les personnes à choisir ne se lisent que si un champ « personne » modifiable est montré, ou si la personne peut écrire (les
+  // mentions « @ » du texte riche et du composer de commentaire en ont besoin, L27).
   const shownFields = [...layout.content, ...layout.sections.flatMap((s) => s.fields)];
   const people = useProjectPeople(
     project,
-    shownFields.some((field) => field.type === 'user' && editable(field)),
+    shownFields.some((field) => field.type === 'user' && editable(field)) || writes,
   );
+  // Les personnes mentionnables (`@identifiant` = `username`) et les tickets citables du projet, pour l'éditeur Markdown du texte
+  // riche et celui du fil de discussion.
+  const mentionables: Mentionable[] =
+    people.status === 'ready' ? people.people.map((p) => ({ handle: p.handle, name: p.name })) : [];
+  const suggestions = useTicketSuggestions(project, writes);
+  const ticketSuggestions: TicketSuggestion[] =
+    suggestions.status === 'ready' ? [...suggestions.tickets] : [];
   // Le nom d'une personne choisie à l'instant n'est pas encore dans la réponse du serveur : la liste des membres le donne.
   const names =
     people.status === 'ready'
@@ -411,6 +431,8 @@ export function TicketView({
       error={editor.errors[field.key]}
       userNames={names}
       people={people}
+      mentionables={mentionables}
+      tickets={ticketSuggestions}
       onCommit={(value) => commit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
       onEditing={(active) => editing(field.key, active)}
@@ -728,6 +750,9 @@ export function TicketView({
             user={{ id: user?.id ?? '', username, roles }}
             onStartTimer={startTimer}
             timeFocus={{ token: timeToken, handled: timeHandled }}
+            discussion={discussion}
+            mentionables={mentionables}
+            ticketSuggestions={ticketSuggestions}
           />
         </div>
       </div>

@@ -17,7 +17,9 @@ import {
   MarkdownView,
   Select,
   TextField,
+  type Mentionable,
   type SelectOption,
+  type TicketSuggestion,
 } from '@athena/ui-v2';
 import { coreMessages, type Field } from '@athena/web-core';
 import { useLocale, useT } from '../i18n';
@@ -61,6 +63,10 @@ export interface FieldRowProps {
   userNames: Readonly<Record<string, string>> | undefined;
   /** Les personnes que l'on peut choisir (champ « personne »). */
   people: People;
+  /** Personnes proposées après « @ » dans l'éditeur Markdown d'un texte riche (L27) ; le rendu les reconnaît aussi. */
+  mentionables?: readonly Mentionable[];
+  /** Tickets proposés quand on tape une clé dans l'éditeur Markdown d'un texte riche (L27). */
+  tickets?: readonly TicketSuggestion[];
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
   /**
@@ -141,6 +147,8 @@ export function InPlaceText({
   field,
   value,
   multiline,
+  mentionables,
+  tickets,
   onCommit,
   onDismissError,
   onEditing,
@@ -150,6 +158,9 @@ export function InPlaceText({
   field: Field;
   value: unknown;
   multiline: boolean;
+  /** Mentions « @ » et citations de tickets proposées dans l'éditeur Markdown du texte riche (L27). */
+  mentionables?: readonly Mentionable[];
+  tickets?: readonly TicketSuggestion[];
   onCommit: (value: unknown) => void;
   onDismissError: () => void;
   onEditing?: (active: boolean) => void;
@@ -240,6 +251,8 @@ export function InPlaceText({
           rows={8}
           hint={t.hintLong}
           messages={t.editor}
+          mentionables={mentionables ?? []}
+          tickets={tickets ?? []}
           ticketHref={(key) => pageOf(key) ?? '/'}
           {...(problem ? { errorMessage: problem } : {})}
         />
@@ -405,6 +418,8 @@ export function FieldRow({
   error,
   userNames,
   people,
+  mentionables,
+  tickets,
   onCommit,
   onDismissError,
   onEditing,
@@ -437,8 +452,13 @@ export function FieldRow({
   const choiceProps = { onEditing: begin, chosen: () => chosenNow.current };
 
   const empty = <span className="ath-ticket__empty">{t.fields.empty}</span>;
+  // Un texte riche se rend en Markdown : mentions reconnues, clés de tickets en liens (L27).
   const prose = text ? (
-    <MarkdownView source={text} ticketHref={(key) => pageOf(key) ?? '/'} />
+    <MarkdownView
+      source={text}
+      mentionables={mentionables ?? []}
+      ticketHref={(key) => pageOf(key) ?? '/'}
+    />
   ) : (
     empty
   );
@@ -524,6 +544,8 @@ export function FieldRow({
         field={field}
         value={value}
         multiline={multiline}
+        {...(mentionables ? { mentionables } : {})}
+        {...(tickets ? { tickets } : {})}
         onCommit={onCommit}
         onDismissError={onDismissError}
         {...(onEditing ? { onEditing } : {})}

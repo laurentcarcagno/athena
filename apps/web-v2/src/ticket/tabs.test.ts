@@ -7,7 +7,8 @@ describe('onglet de la fiche dans l’adresse', () => {
     expect(tabOf('liens')).toBe('liens');
     expect(tabOf('code')).toBe('code');
     expect(tabOf('temps')).toBe('temps');
-    for (const other of ['discussion', 'plugin-x', '', null, undefined, '__proto__'])
+    expect(tabOf('discussion')).toBe('discussion');
+    for (const other of ['historique', 'approbation', 'plugin-x', '', null, undefined, '__proto__'])
       expect(tabOf(other)).toBe('liens');
   });
 

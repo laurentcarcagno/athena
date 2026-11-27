@@ -173,6 +173,11 @@ function stubApi(world: World = {}) {
       if (url.endsWith('/history')) return json(200, []);
       if (url.endsWith('/links') && method === 'GET') return json(200, []);
       if (url.endsWith('/doc-links')) return json(200, []);
+      // la discussion (L27) : commentaires et pièces jointes vides, tickets citables du projet
+      if (url.endsWith('/comments')) return json(200, []);
+      if (url.endsWith('/attachments')) return json(200, []);
+      if (url.includes('/members')) return json(200, []);
+      if (/\/projects\/[^/]+\/search\?/.test(url)) return json(200, { total: 0, hits: [] });
       if (url.endsWith('/code-refs'))
         return typeof world.refs === 'number'
           ? json(world.refs, { error: 'boom', message: 'Panne.' })

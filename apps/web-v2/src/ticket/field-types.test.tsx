@@ -164,9 +164,9 @@ describe('personnes du projet', () => {
         null,
       ]),
     ).toEqual([
-      { id: 'u-1', name: 'Laurent C.' },
-      { id: 'u-2', name: 'chloe' },
-      { id: 'u-3', name: 'u-3' },
+      { id: 'u-1', name: 'Laurent C.', handle: 'laurent' },
+      { id: 'u-2', name: 'chloe', handle: 'chloe' },
+      { id: 'u-3', name: 'u-3', handle: 'u-3' },
     ]);
     expect(peopleOf('panne')).toEqual([]);
   });
