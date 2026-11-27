@@ -166,6 +166,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | Paramètre | Écrans | Valeurs |
 |---|---|---|
 | `onglet` | Fiche ticket | `liens`, `tests`, `code`, `temps`, `discussion`, `historique`, `approbation`, `plugin-<id>` |
+| `ticketOnglet` | Tiroir de détail d’un ticket (avec `ticket`) | mêmes valeurs que `onglet` ; propre au tiroir pour ne pas écraser `onglet` de l’écran dessous, il part avec `ticket` à la fermeture |
 | `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Capacité, Portefeuilles | identifiants de la colonne Adresse des sections ci-dessous |
 | `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur de tableaux de bord pour ces quatre portées |
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
