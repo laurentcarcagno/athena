@@ -26,7 +26,9 @@ import type { TicketCitations, TicketLinks } from './use-ticket-links';
  * dans l'en-tête de la fiche (touche `L`).
  *
  * Droits : `canWrite` est vrai pour les rôles d'écriture quand personne d'autre ne tient le verrou d'édition ; sinon la liste se lit
- * seulement. Un `423` du serveur (le verrou a été pris entre-temps) est remonté à la fiche (`onLocked`), qui passe en lecture seule.
+ * seulement. Un `423` du serveur dit qu'un ticket est tenu par quelqu'un d'autre. Le serveur contrôle le ticket **source** du lien : pour un
+ * lien sortant c'est le ticket affiché (le verrou est remonté à la fiche, `onLocked`, qui passe en lecture seule) ; pour un lien entrant c'est
+ * l'autre ticket (le refus est dit sous la liste, la fiche affichée n'est pas verrouillée).
  */
 export interface LinksTabProps {
   project: string;
@@ -54,6 +56,7 @@ export function LinksTab({
   const t = useT().ticket;
   const L = t.linksTab;
   const root = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const [removing, setRemoving] = useState<LinkEntry | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -72,11 +75,18 @@ export function LinksTab({
       await send();
       notify({ message: done() });
       links.reload();
-      // la ligne disparaît ou change : le focus reste dans l'onglet
-      requestAnimationFrame(() => root.current?.focus());
       return true;
     } catch (error) {
-      if (error instanceof ApiError && error.status === 423 && error.lock) onLocked(error.lock);
+      if (error instanceof ApiError && error.status === 423 && error.lock) {
+        // Le serveur contrôle le verrou du ticket source : seul un verrou de CE ticket met la fiche en lecture seule.
+        if (error.lock.key === ticket.key) onLocked(error.lock);
+        setFailure(
+          error.lock.key === ticket.key
+            ? failed(error.readable)
+            : L.otherLocked(error.lock.key, error.lock.holderName),
+        );
+        return false;
+      }
       setFailure(failed(error instanceof ApiError ? error.readable : errorMessage(error)));
       return false;
     } finally {
@@ -84,13 +94,29 @@ export function LinksTab({
     }
   };
 
-  const clear = (entry: LinkEntry) =>
-    write(
+  /**
+   * La ligne disparaît ou change : le focus va à la liste (nommée) quand elle reste, sinon à l'onglet ouvert (nommé), jamais à `body` ni à
+   * un conteneur sans nom. Deux images d'attente : la fenêtre de confirmation rend d'abord le focus à son bouton, déjà disparu.
+   */
+  const settleFocus = () =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const tab = root.current
+          ?.closest('.ath-tabs')
+          ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+        (list.current ?? tab)?.focus();
+      }),
+    );
+
+  const clear = async (entry: LinkEntry) => {
+    const done = await write(
       entry.row.id,
       () => api('POST', `/v1/projects/${enc(project)}/links/${enc(entry.row.id)}/clear-suspect`),
       () => L.cleared(entry.row.other ?? ''),
       L.clearFailed,
     );
+    if (done) settleFocus();
+  };
   const remove = (entry: LinkEntry) =>
     write(
       entry.row.id,
@@ -132,7 +158,7 @@ export function LinksTab({
   const message = (text: string) => <p className="ath-ticket__hint">{text}</p>;
 
   return (
-    <div ref={root} tabIndex={-1} className="ath-links">
+    <div ref={root} className="ath-links">
       {entries.length === 0 ? (
         message(canWrite ? L.emptyWrite : L.empty)
       ) : (
@@ -152,7 +178,7 @@ export function LinksTab({
             />
           ) : null}
           {anySuspect ? message(L.suspectHint) : null}
-          <ul className="ath-links__list" aria-label={L.listLabel}>
+          <ul ref={list} tabIndex={-1} className="ath-links__list" aria-label={L.listLabel}>
             {entries.map((entry) => (
               <LinkItem
                 key={entry.row.id}
@@ -192,7 +218,11 @@ export function LinksTab({
               isPending={removing !== null && busy === removing.row.id}
               onPress={() => {
                 const target = removing;
-                if (target) void remove(target).then(close);
+                if (target)
+                  void remove(target).then((done) => {
+                    close();
+                    if (done) settleFocus();
+                  });
               }}
             >
               {L.removeConfirm}

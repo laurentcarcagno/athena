@@ -2515,3 +2515,137 @@ describe('bandeau « Citation suspecte »', () => {
     expect(screen.queryByRole('region', { name: t.citation.label })).toBeNull();
   });
 });
+
+// — correction de la revue L25 : 423 de l'autre ticket, focus, rendu des pastilles ———————————————————
+
+describe('écriture refusée par le verrou de l’autre ticket (lien entrant)', () => {
+  const lockOn = (key: string) => ({
+    error: 'locked',
+    message: `Le ticket ${key} est en cours de modification par Alice Martin.`,
+    details: [],
+    lock: {
+      key,
+      holder: 'u-alice',
+      holderName: 'Alice Martin',
+      since: '2026-11-26T10:00:00.000Z',
+      expiresAt: '2026-11-26T10:05:00.000Z',
+    },
+  });
+
+  it('le serveur contrôle le ticket source : un 423 qui nomme l’autre ticket est dit sous la liste, la fiche affichée reste modifiable', async () => {
+    stubApi({ ...WORLD, write: () => json(423, lockOn('SAT1-TST-0004')) });
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    );
+    expect(
+      await screen.findByText(t.linksTab.otherLocked('SAT1-TST-0004', 'Alice Martin')),
+    ).toBeTruthy();
+    // pas de bannière « En cours de modification », pas d'alerte de perte, les actions et les champs restent offerts
+    expect(screen.queryByText(/En cours de modification par/)).toBeNull();
+    expect(screen.queryByText(/a repris la main/)).toBeNull();
+    expect(
+      screen.getByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: edit('Priorité') })).toBeTruthy();
+  });
+
+  it('un 423 qui nomme le ticket affiché le met en lecture seule (lien sortant)', async () => {
+    stubApi({ ...WORLD, write: () => json(423, lockOn('SAT1-REQ-0042')) });
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    );
+    expect(await screen.findByText(/En cours de modification par Alice Martin/)).toBeTruthy();
+  });
+});
+
+describe('focus après une écriture sur un lien ou une citation', () => {
+  const nameOf = () =>
+    document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent ?? '';
+
+  it('« Acquitter » un lien : le focus va à la liste, nommée', async () => {
+    stubApi(WORLD);
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    );
+    await waitFor(() => expect(nameOf()).toBe(t.linksTab.listLabel));
+  });
+
+  it('retirer le dernier lien : le focus va à l’onglet ouvert, nommé', async () => {
+    const remaining: unknown[] = [LINKS[2]];
+    stubApi({
+      ...WORLD,
+      links: remaining,
+      write: () => {
+        remaining.length = 0;
+        return new Response(null, { status: 204 });
+      },
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t.linksTab.removeLabel('raffine', 'SAT1-REQ-0007'),
+      }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: t.linksTab.removeConfirm,
+      }),
+    );
+    await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('tab'));
+    expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('« Acquitter » dans le bandeau : le focus va à l’onglet ouvert, pas à body', async () => {
+    stubApi({
+      docLinks: [
+        {
+          source: 'urd',
+          uid: 'REQ-532',
+          title: 'Resets',
+          status: 'Active',
+          suspect: true,
+          orphan: false,
+          origin: 'athena',
+        },
+      ],
+    });
+    mount();
+    const banner = await screen.findByRole('region', { name: t.citation.label });
+    await userEvent
+      .setup()
+      .click(
+        within(banner).getByRole('button', { name: t.citation.acknowledgeLabel('urd', 'REQ-532') }),
+      );
+    await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('tab'));
+  });
+});
+
+describe('rendu des onglets : mêmes pastilles, panne dite', () => {
+  it('Liens et Tests écrivent le statut de la même façon (point de la teinte, puis le libellé)', async () => {
+    stubApi(WORLD);
+    mount();
+    const list = await linkList();
+    await waitFor(() => expect(within(list).getAllByText('Passé').length).toBeGreaterThan(0));
+    const liens = within(list).getAllByText('Passé')[0]!.closest('.ath-pill')!;
+    expect(liens.classList.contains('ath-pill--dot')).toBe(true);
+    await userEvent.setup().click(await tab(/^Tests/));
+    const tests = await screen.findByRole('list', { name: t.testsTab.listLabel });
+    const pill = within(tests).getAllByText('Passé')[0]!.closest('.ath-pill')!;
+    expect(pill.classList.contains('ath-pill--dot')).toBe(true);
+  });
+
+  it('la panne de lecture dans l’onglet Tests est une alerte', async () => {
+    stubApi({ linksFail: true });
+    mount();
+    await userEvent.setup().click(await tab(/^Tests/));
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(t.linksTab.failed('Panne.'));
+  });
+});

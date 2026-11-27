@@ -106,7 +106,11 @@ export function TicketView({
   // — liens et citations (onglets, bandeau) ; l'onglet ouvert vient de l'adresse, sinon d'une mémoire locale
   const links = useTicketLinks(project, key);
   const citations = useTicketCitations(project, key);
-  const acknowledge = useAcknowledge(project, key, citations.reload);
+  // Après un acquittement, la citation et son bouton disparaissent : le focus va à l'onglet ouvert (nommé), pas à `body`.
+  const article = useRef<HTMLElement>(null);
+  const focusTab = () =>
+    article.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+  const acknowledge = useAcknowledge(project, key, citations.reload, focusTab);
   const [ownTab, setOwnTab] = useState<TicketTab>(DEFAULT_TAB);
   const tab = givenTab ?? ownTab;
   const showTab = givenOnTab ?? setOwnTab;
@@ -424,7 +428,7 @@ export function TicketView({
   };
 
   return (
-    <article className={`ath-ticket ath-ticket--${mode}`} aria-label={t.region(key)}>
+    <article ref={article} className={`ath-ticket ath-ticket--${mode}`} aria-label={t.region(key)}>
       <header className="ath-ticket__head">
         {lock.loss ? (
           <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">

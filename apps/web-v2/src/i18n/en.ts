@@ -213,6 +213,8 @@ export const en: Dictionary = {
       removed: (key: string, label: string, other: string) =>
         `Link removed: ${key} ${label} ${other}.`,
       removeFailed: (message: string) => `The link was not removed. ${message}`,
+      otherLocked: (key: string, name: string) =>
+        `The link was not changed: ${key} is being edited by ${name}. Try again once ${name} has released it.`,
       citations: 'Document citations',
       citationsFailed: 'The document citations could not be read.',
       citationsLabel: 'Document citations of the ticket',

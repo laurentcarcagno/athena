@@ -18,7 +18,13 @@ export interface Acknowledge {
 export const citationId = (citation: Pick<DocCitation, 'source' | 'uid'>): string =>
   `${citation.source}:${citation.uid}`;
 
-export function useAcknowledge(project: string, ticket: string, reload: () => void): Acknowledge {
+export function useAcknowledge(
+  project: string,
+  ticket: string,
+  reload: () => void,
+  /** Appelé après un acquittement réussi : la citation (et son bouton) disparaît, le focus doit aller à une cible nommée. */
+  onDone?: () => void,
+): Acknowledge {
   const t = useT().ticket.citation;
   const [busy, setBusy] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -35,6 +41,7 @@ export function useAcknowledge(project: string, ticket: string, reload: () => vo
       );
       notify({ message: t.acknowledged(citation.source, citation.uid) });
       reload();
+      if (onDone) requestAnimationFrame(() => requestAnimationFrame(onDone));
     } catch (error) {
       setFailure(t.failed(error instanceof ApiError ? error.readable : errorMessage(error)));
     } finally {
@@ -52,7 +59,7 @@ const sentence = (t: ReturnType<typeof useT>['ticket']['citation'], citation: Do
 
 /**
  * Bandeau « Citation suspecte » (planche Ticket), entre le contenu et les onglets : le document cité a changé depuis que ce ticket le cite.
- * Il dit quoi, et propose d'acquitter une fois la citation relue. Au-delà de `BANNER_MAX` citations, les autres sont dans l'onglet Liens.
+ * Seul le libellé est de la teinte « suspect », la phrase garde le texte courant et « Acquitter » est un bouton plein (planche Ticket). Il dit quoi, et propose d'acquitter une fois la citation relue. Au-delà de `BANNER_MAX` citations, les autres sont dans l'onglet Liens.
  *
  * L'écart lui-même (« Voir l'écart » de la planche) n'est pas montré : l'API ne rend que le nœud actuel, pas la version qui a été citée (B-16).
  */
@@ -81,7 +88,7 @@ export function SuspectBanner({
           <span className="ath-citation__text">{sentence(t, citation)}</span>
           {canWrite ? (
             <Button
-              variant="secondary"
+              variant="primary"
               size="sm"
               isPending={acknowledge.busy === citationId(citation)}
               isDisabled={acknowledge.busy !== null}

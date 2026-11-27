@@ -223,6 +223,8 @@ export const fr = {
       removed: (key: string, label: string, other: string) =>
         `Lien retiré : ${key} ${label} ${other}.`,
       removeFailed: (message: string) => `Le lien n’a pas été retiré. ${message}`,
+      otherLocked: (key: string, name: string) =>
+        `Le lien n’a pas été modifié : ${key} est en cours de modification par ${name}. Réessayez quand ${name} aura rendu la main.`,
       citations: 'Citations de documents',
       citationsFailed: 'Les citations de documents n’ont pas pu être lues.',
       citationsLabel: 'Citations de documents du ticket',

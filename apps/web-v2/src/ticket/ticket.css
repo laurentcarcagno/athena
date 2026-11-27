@@ -400,7 +400,7 @@
   min-inline-size: 0;
 }
 
-/* Le document cité a changé : toute la phrase est de la teinte « suspect », le texte dit ce que la teinte suggère. */
+/* Le document cité a changé : le cadre est de la teinte « suspect », seul le libellé « Citation suspecte » l'est en texte (planche Ticket). */
 .ath-citation {
   display: flex;
   flex-direction: column;
@@ -410,8 +410,12 @@
   border: var(--ath-size-border) solid var(--ath-color-state-suspect-border);
   border-radius: var(--ath-radius-md);
   background: var(--ath-color-state-suspect-bg);
-  color: var(--ath-color-state-suspect-fg);
+  color: var(--ath-color-text-default);
   font-size: var(--ath-text-secondary-size);
+}
+
+.ath-citation__title {
+  color: var(--ath-color-state-suspect-fg);
 }
 
 .ath-citation__row {

@@ -17,7 +17,11 @@ export function TestsTab({ links, canWrite }: { links: TicketLinks; canWrite: bo
   if (load.status === 'loading' || (load.status === 'ready' && !settled))
     return <Skeleton label={L.loading} lines={3} />;
   if (load.status === 'error')
-    return <p className="ath-ticket__hint">{t.linksTab.failed(load.message)}</p>;
+    return (
+      <p role="alert" className="ath-ticket__hint">
+        {t.linksTab.failed(load.message)}
+      </p>
+    );
   const tests = testEntries(entries);
   if (tests.length === 0)
     return <p className="ath-ticket__hint">{canWrite ? L.emptyWrite : L.empty}</p>;
@@ -41,7 +45,7 @@ export function TestsTab({ links, canWrite }: { links: TicketLinks; canWrite: bo
                 </ButtonLink>
               )}
               <span className="ath-links__title">{neighbor.title}</span>
-              <StatusPill tone={neighbor.tone} label={neighbor.statusName} />
+              <StatusPill tone={neighbor.tone} label={neighbor.statusName} appearance="dot" />
               {row.suspect ? <StatePill state="suspect" label={t.linksTab.suspect} /> : null}
               <span className="ath-links__details">{neighbor.trackerName}</span>
             </li>

@@ -26,6 +26,14 @@ describe('ticket du tiroir dans l’adresse', () => {
     expect(projectOf('nimporte')).toBeNull();
   });
 
+  it('l’onglet du tiroir (`ticketOnglet`) suit le ticket et part avec lui ; `onglet`, celui de l’écran dessous, n’est jamais touché', () => {
+    const open = '?onglet=equipes&ticket=SAT1-REQ-0042&ticketOnglet=tests';
+    expect(searchWith(open, 'SAT1-TC-0001')).toBe(
+      '?onglet=equipes&ticket=SAT1-TC-0001&ticketOnglet=tests',
+    );
+    expect(searchWith(open, null)).toBe('?onglet=equipes');
+  });
+
   it('ajoute, remplace ou retire le ticket sans toucher au reste de la requête', () => {
     expect(searchWith('', 'SAT1-REQ-0042')).toBe('?ticket=SAT1-REQ-0042');
     expect(searchWith('?tri=-key&filtre=a', 'SAT1-REQ-0042')).toBe(
