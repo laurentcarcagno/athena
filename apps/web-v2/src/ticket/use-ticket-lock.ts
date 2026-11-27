@@ -42,6 +42,12 @@ export const LOCK_IDLE_MS = 300_000;
 export const LOCK_RECHECK_MS = 30_000;
 /** Pas du minuteur interne (les trois délais ci-dessus sont des multiples). */
 export const LOCK_TICK_MS = 5_000;
+/**
+ * Délai entre une annulation sans modification (`Échap`, clic ailleurs) et le rendu du verrou : passer d'un champ à l'autre en annulant le
+ * premier ne rend ni ne reprend rien (pas de `DELETE` puis `PUT`), et la bannière des autres sessions ne clignote pas. Une ouverture
+ * de champ dans ce délai garde le verrou tel quel.
+ */
+export const LOCK_RELEASE_DELAY_MS = 3_000;
 
 /** Qui a repris la main sur moi : la fiche le dit et rend les saisies qui n'ont pas pu partir. */
 export interface LockLoss {
@@ -60,10 +66,11 @@ export interface TicketLock {
    */
   engage: () => Promise<boolean>;
   /**
-   * Rend le verrou tout de suite (une modification annulée sans rien changer : `Échap`, clic ailleurs). Sans effet si je ne le tiens pas, ou si cet
-   * onglet n'a rien modifié. À l'appelant de vérifier qu'aucun autre champ n'est ouvert et qu'aucun envoi n'est en attente.
+   * Programme le rendu du verrou (une modification annulée sans rien changer : `Échap`, clic ailleurs), après `LOCK_RELEASE_DELAY_MS`. Le rendu
+   * est abandonné si une modification recommence dans ce délai (`engage`), et `stillIdle`, relu au moment de rendre, doit encore dire que rien
+   * n'est ouvert ni en attente. Sans effet si je ne tiens pas le verrou, ou si cet onglet n'a rien modifié.
    */
-  release: () => Promise<void>;
+  release: (stillIdle?: () => boolean) => void;
   /** Une écriture a reçu `423` : le verrou d'une autre personne. */
   noteRefused: (info: LockInfo) => void;
   /** Reprise forcée (chef du projet, administrateur). */
@@ -137,6 +144,9 @@ export function useTicketLock(
   const lastChecked = useRef(0);
   const lastFailure = useRef(0);
   const acquiring = useRef<Promise<boolean> | null>(null);
+  // Rendu différé (`release`) : le minuteur, et le nombre d'`engage` qu'il a vus (une ouverture de champ pendant l'attente l'abandonne).
+  const releaseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const engageCount = useRef(0);
   // Mon verrou a échu pendant que j'éditais : si une autre personne le prend ensuite, c'est une perte comme une reprise de force.
   const expiredEngaged = useRef(false);
   const settle = useRef(options.settle);
@@ -213,8 +223,15 @@ export function useTicketLock(
     return run;
   }, [base, refused, set]);
 
+  const cancelRelease = useCallback(() => {
+    if (releaseTimer.current !== null) clearTimeout(releaseTimer.current);
+    releaseTimer.current = null;
+  }, []);
+
   const engage = useCallback(async (): Promise<boolean> => {
     if (!canEdit.current) return false;
+    engageCount.current += 1;
+    cancelRelease();
     lastActivity.current = Date.now();
     const current = ref.current;
     if (current.kind === 'other') return false;
@@ -222,7 +239,7 @@ export function useTicketLock(
     // une prise qui vient d'échouer sur une panne n'est pas rejouée à chaque frappe
     if (Date.now() - lastFailure.current < LOCK_RENEW_MS && lastFailure.current !== 0) return true;
     return acquire();
-  }, [acquire]);
+  }, [acquire, cancelRelease]);
 
   const takeover = useCallback(async () => {
     try {
@@ -236,14 +253,28 @@ export function useTicketLock(
     }
   }, [base, set]);
 
-  const release = useCallback(async () => {
-    if (acquiring.current) await acquiring.current;
-    if (ref.current.kind !== 'mine' || lastActivity.current === 0) return;
-    ref.current = { kind: 'free' };
-    if (live.current) setState(ref.current);
-    lastActivity.current = 0;
-    await api('DELETE', base).catch(() => undefined);
-  }, [base]);
+  const release = useCallback(
+    (stillIdle?: () => boolean) => {
+      cancelRelease();
+      const seen = engageCount.current;
+      releaseTimer.current = setTimeout(() => {
+        releaseTimer.current = null;
+        void (async () => {
+          // Une prise en cours se termine d'abord : elle dit si je tiens le verrou. Pendant cette attente un champ a pu s'ouvrir (`engage`) :
+          // l'état est donc relu après l'attente, pas avant.
+          if (acquiring.current) await acquiring.current;
+          if (!live.current || engageCount.current !== seen) return;
+          if (stillIdle && !stillIdle()) return;
+          if (ref.current.kind !== 'mine' || lastActivity.current === 0) return;
+          ref.current = { kind: 'free' };
+          if (live.current) setState(ref.current);
+          lastActivity.current = 0;
+          await api('DELETE', base).catch(() => undefined);
+        })();
+      }, LOCK_RELEASE_DELAY_MS);
+    },
+    [base, cancelRelease],
+  );
 
   // — événements du flux : pris, rendu, échu, repris de force
   useLockChanges(project, (change: LockChange) => {
@@ -286,6 +317,7 @@ export function useTicketLock(
     lastRenewed.current = 0;
     lastFailure.current = 0;
     expiredEngaged.current = false;
+    engageCount.current = 0;
     void reload();
 
     // Seul l'onglet qui a modifié (`engage`) renouvelle et rend : le verrou est par personne, un autre onglet de la même personne qui ne fait que
@@ -317,6 +349,8 @@ export function useTicketLock(
     return () => {
       clearInterval(timer);
       window.removeEventListener('pagehide', onHide);
+      // un rendu différé n'a plus d'objet : la fermeture rend le verrou elle-même, ci-dessous
+      cancelRelease();
       live.current = false;
       // La fiche se ferme : le verrou est rendu une fois les envois en cours terminés (un autre ne peut pas le prendre entre deux). La
       // requête ne dépend plus de l'état du hook, qui peut déjà servir un autre ticket.
@@ -327,7 +361,7 @@ export function useTicketLock(
           .then(() => api('DELETE', base).catch(() => undefined));
       }
     };
-  }, [base, reload, acquire]);
+  }, [base, reload, acquire, cancelRelease]);
 
   const dismissLoss = useCallback(() => setLoss(null), []);
 

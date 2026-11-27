@@ -5,6 +5,7 @@ import { loadSession, resetSharedEventStream } from '@athena/web-core';
 import {
   LOCK_IDLE_MS,
   LOCK_RECHECK_MS,
+  LOCK_RELEASE_DELAY_MS,
   LOCK_RENEW_MS,
   LOCK_TICK_MS,
   useTicketLock,
@@ -446,16 +447,23 @@ describe('reprise forcée', () => {
   });
 });
 
-describe('rendu immédiat (annulation sans modification)', () => {
-  it('release rend le verrou tout de suite, une seule fois ; sans verrou tenu ou sans modification, rien n’est envoyé', async () => {
+describe('rendu différé (annulation sans modification)', () => {
+  it('release rend le verrou après le délai, une seule fois ; sans verrou tenu ou sans modification, rien n’est envoyé', async () => {
     const { result } = await mount();
-    await act(async () => result.current.release());
+    result.current.release();
+    await advance(LOCK_RELEASE_DELAY_MS);
     expect(count('DELETE')).toBe(0);
     await act(async () => void (await result.current.engage()));
-    await act(async () => result.current.release());
+    result.current.release();
+    // pas tout de suite : la fiche reste verrouillée pendant le délai
+    await advance(LOCK_RELEASE_DELAY_MS - 1);
+    expect(count('DELETE')).toBe(0);
+    expect(result.current.state.kind).toBe('mine');
+    await advance(1);
     expect(count('DELETE')).toBe(1);
     expect(result.current.state.kind).toBe('free');
-    await act(async () => result.current.release());
+    result.current.release();
+    await advance(LOCK_RELEASE_DELAY_MS);
     expect(count('DELETE')).toBe(1);
   });
 
@@ -463,17 +471,67 @@ describe('rendu immédiat (annulation sans modification)', () => {
     const { result } = await mount();
     await act(async () => {
       void result.current.engage();
-      await result.current.release();
+      result.current.release();
     });
+    await advance(LOCK_RELEASE_DELAY_MS);
     expect(count('PUT')).toBe(1);
     expect(count('DELETE')).toBe(1);
     expect(result.current.state.kind).toBe('free');
   });
 
+  it('annuler un champ puis en ouvrir un autre dans le délai ne rend ni ne reprend rien (pas de DELETE puis PUT)', async () => {
+    const { result } = await mount();
+    await act(async () => void (await result.current.engage()));
+    result.current.release();
+    await advance(LOCK_RELEASE_DELAY_MS - 1_000);
+    await act(async () => void (await result.current.engage()));
+    await advance(LOCK_RELEASE_DELAY_MS * 2);
+    expect(count('PUT')).toBe(1);
+    expect(count('DELETE')).toBe(0);
+    expect(result.current.state.kind).toBe('mine');
+  });
+
+  it('un champ ouvert pendant l’attente de la prise (course) empêche le rendu : l’état est relu après l’attente', async () => {
+    let answer: (r: Response) => void = () => undefined;
+    server.put = () => new Promise<Response>((resolve) => (answer = resolve));
+    const { result } = await mount();
+    await act(async () => {
+      void result.current.engage(); // A s'ouvre : la prise part
+      result.current.release(); // A s'annule
+    });
+    await advance(LOCK_RELEASE_DELAY_MS); // le délai passe, la prise n'a pas encore répondu
+    await act(async () => void result.current.engage()); // B s'ouvre
+    await act(async () => answer(json(200, { lock: view(ME, 'Ada') })));
+    await advance(0);
+    expect(count('DELETE')).toBe(0);
+    expect(result.current.state.kind).toBe('mine');
+  });
+
+  it('l’appelant relit « rien n’est ouvert » au moment de rendre : un envoi parti entre-temps empêche le rendu', async () => {
+    const { result } = await mount();
+    await act(async () => void (await result.current.engage()));
+    let idle = true;
+    result.current.release(() => idle);
+    idle = false;
+    await advance(LOCK_RELEASE_DELAY_MS);
+    expect(count('DELETE')).toBe(0);
+    expect(result.current.state.kind).toBe('mine');
+  });
+
+  it('la fermeture de la fiche abandonne le rendu différé (elle rend elle-même le verrou, une seule fois)', async () => {
+    const { result, unmount } = await mount();
+    await act(async () => void (await result.current.engage()));
+    result.current.release();
+    unmount();
+    await advance(LOCK_RELEASE_DELAY_MS * 2);
+    expect(count('DELETE')).toBe(1);
+  });
+
   it('un onglet qui n’a rien modifié ne rend pas le verrou de la personne', async () => {
     server.held = view(ME, 'Ada');
     const { result } = await mount();
-    await act(async () => result.current.release());
+    result.current.release();
+    await advance(LOCK_RELEASE_DELAY_MS);
     expect(count('DELETE')).toBe(0);
     expect(result.current.state.kind).toBe('mine');
   });
