@@ -21,14 +21,78 @@ const TRACKER = {
   name: 'Exigences logicielles',
   typeKey: 'requirement',
   fields: [
-    { id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' },
-    { id: '2', key: 'description', label: 'Description', type: 'richtext', config: {}, required: false, semanticRole: null },
-    { id: '3', key: 'priority', label: 'Priorité', type: 'select', config: { options: ['Basse', 'Haute'] }, required: false, semanticRole: null },
-    { id: '4', key: 'due', label: 'Échéance', type: 'date', config: {}, required: false, semanticRole: null },
-    { id: '5', key: 'tags', label: 'Étiquettes', type: 'multiselect', config: { options: ['ui', 'api', 'docs'] }, required: false, semanticRole: null },
-    { id: '6', key: 'owner', label: 'Responsable', type: 'user', config: {}, required: false, semanticRole: null },
-    { id: '7', key: 'reason', label: 'Motif', type: 'text', config: { visibleWhen: { field: 'priority', in: ['Haute'] } }, required: false, semanticRole: null },
-    { id: '8', key: 'color', label: 'Couleur', type: 'hex-color', config: {}, required: false, semanticRole: null },
+    {
+      id: '1',
+      key: 'title',
+      label: 'Titre',
+      type: 'text',
+      config: {},
+      required: true,
+      semanticRole: 'title',
+    },
+    {
+      id: '2',
+      key: 'description',
+      label: 'Description',
+      type: 'richtext',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '3',
+      key: 'priority',
+      label: 'Priorité',
+      type: 'select',
+      config: { options: ['Basse', 'Haute'] },
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '4',
+      key: 'due',
+      label: 'Échéance',
+      type: 'date',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '5',
+      key: 'tags',
+      label: 'Étiquettes',
+      type: 'multiselect',
+      config: { options: ['ui', 'api', 'docs'] },
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '6',
+      key: 'owner',
+      label: 'Responsable',
+      type: 'user',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '7',
+      key: 'reason',
+      label: 'Motif',
+      type: 'text',
+      config: { visibleWhen: { field: 'priority', in: ['Haute'] } },
+      required: false,
+      semanticRole: null,
+    },
+    {
+      id: '8',
+      key: 'color',
+      label: 'Couleur',
+      type: 'hex-color',
+      config: {},
+      required: false,
+      semanticRole: null,
+    },
   ],
   layout: {
     sections: [
@@ -54,7 +118,14 @@ const TRACKER = {
 };
 
 interface Sim {
-  artifact: { id: string; key: string; trackerKey: string; status: string; version: number; values: Record<string, unknown> };
+  artifact: {
+    id: string;
+    key: string;
+    trackerKey: string;
+    status: string;
+    version: number;
+    values: Record<string, unknown>;
+  };
   patches: { values: Record<string, unknown>; version: number }[];
   /** Quand `true`, le prochain `PATCH` répond 409 (quelqu'un a enregistré avant) et la version du serveur avance. */
   conflict: boolean;
@@ -66,20 +137,41 @@ interface Sim {
   links: unknown[];
   docLinks: unknown[];
   linkCalls: string[];
+  /** Les commentaires et pièces jointes du ticket (onglet Discussion, L27), et les écritures reçues. */
+  comments: unknown[];
+  attachments: unknown[];
+  discussionCalls: string[];
 }
 
 const TEST_TRACKER = {
   key: 'TC',
   name: 'Cas de test',
   typeKey: 'test',
-  fields: [{ id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' }],
+  fields: [
+    {
+      id: '1',
+      key: 'title',
+      label: 'Titre',
+      type: 'text',
+      config: {},
+      required: true,
+      semanticRole: 'title',
+    },
+  ],
   statuses: [
     { id: 'c1', key: 'todo', name: 'À passer', category: 'todo', color: 'gray' },
     { id: 'c2', key: 'passed', name: 'Passé', category: 'done', color: 'green' },
   ],
   transitions: [],
 };
-const neighbor = (key: string, trackerKey: string, status: string) => ({ id: key, key, trackerKey, status, version: 1, values: { title: `Titre de ${key}` } });
+const neighbor = (key: string, trackerKey: string, status: string) => ({
+  id: key,
+  key,
+  trackerKey,
+  status,
+  version: 1,
+  values: { title: `Titre de ${key}` },
+});
 const link = (id: string, extra: Record<string, unknown> = {}) => ({
   id,
   type: 'verifies',
@@ -103,7 +195,16 @@ async function stubTicket(page: Page): Promise<Sim> {
       trackerKey: 'SRS',
       status: 'review',
       version: 4,
-      values: { title: 'Délai de reprise après reset watchdog', description: 'Le logiciel **doit** reprendre en moins de 2 s.', priority: 'Haute', due: '2026-11-25', tags: ['ui'], owner: 'u-1', reason: 'Sécurité', color: '#ff8800' },
+      values: {
+        title: 'Délai de reprise après reset watchdog',
+        description: 'Le logiciel **doit** reprendre en moins de 2 s.',
+        priority: 'Haute',
+        due: '2026-11-25',
+        tags: ['ui'],
+        owner: 'u-1',
+        reason: 'Sécurité',
+        color: '#ff8800',
+      },
     },
     patches: [],
     conflict: false,
@@ -112,6 +213,9 @@ async function stubTicket(page: Page): Promise<Sim> {
     links: [],
     docLinks: [],
     linkCalls: [],
+    comments: [],
+    attachments: [],
+    discussionCalls: [],
   };
   const lockView = () =>
     sim.lock && {
@@ -130,7 +234,16 @@ async function stubTicket(page: Page): Promise<Sim> {
       return route.fulfill({ status: 204 });
     }
     if (sim.lock && sim.lock.holder !== 'u1')
-      return json(route, { error: 'locked', message: `Le ticket ${KEY} est en cours de modification par ${sim.lock.holderName}.`, details: [], lock: { key: KEY, ...lockView()! } }, 423);
+      return json(
+        route,
+        {
+          error: 'locked',
+          message: `Le ticket ${KEY} est en cours de modification par ${sim.lock.holderName}.`,
+          details: [],
+          lock: { key: KEY, ...lockView()! },
+        },
+        423,
+      );
     sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
     return json(route, { lock: lockView() });
   });
@@ -140,30 +253,117 @@ async function stubTicket(page: Page): Promise<Sim> {
     return json(route, { lock: lockView(), previousHolder: 'u-alice' });
   });
   // le code et le temps de la fiche (onglet Code, onglet Temps, blocs de la colonne des champs) : aucun
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/worklog$/, (route) => json(route, { rows: [] }));
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) =>
+    json(route, []),
+  );
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/worklog$/, (route) =>
+    json(route, { rows: [] }),
+  );
   await page.route(/\/v1\/projects\/SAT1\/code-repos$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/links$/, (route) => json(route, sim.links));
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) => json(route, sim.docLinks));
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links\/[^/]+\/[^/]+\/acknowledge$/, (route) => {
-    sim.linkCalls.push(`POST ${new URL(route.request().url()).pathname.split('/').slice(-3).join('/')}`);
-    sim.docLinks = (sim.docLinks as { suspect: boolean }[]).map((c) => ({ ...c, suspect: false }));
-    return route.fulfill({ status: 204 });
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/links$/, (route) =>
+    json(route, sim.links),
+  );
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) =>
+    json(route, sim.docLinks),
+  );
+  // la discussion (L27) : commentaires et pièces jointes, écrits par POST/DELETE simulés
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/comments$/, (route) => {
+    const method = route.request().method();
+    sim.discussionCalls.push(`${method} comments`);
+    if (method === 'GET') return json(route, sim.comments);
+    const body = route.request().postDataJSON() as { body: string };
+    const comment = {
+      id: `c${sim.comments.length + 1}`,
+      author: 'u1',
+      authorName: 'Admin Dev',
+      body: body.body,
+      createdAt: new Date().toISOString(),
+    };
+    sim.comments = [...sim.comments, comment];
+    return json(route, comment, 201);
   });
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/attachments$/, (route) => {
+    const method = route.request().method();
+    sim.discussionCalls.push(`${method} attachments`);
+    if (method === 'GET') return json(route, sim.attachments);
+    const name = new URL(route.request().url()).searchParams.get('name') ?? 'fichier';
+    const att = {
+      id: `f${sim.attachments.length + 1}`,
+      name,
+      contentType: route.request().headers()['x-file-type'] ?? 'application/octet-stream',
+      size: route.request().postData()?.length ?? 0,
+      sha256: '',
+      uploadedBy: 'u1',
+      createdAt: new Date().toISOString(),
+    };
+    sim.attachments = [...sim.attachments, att];
+    return json(route, att, 201);
+  });
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/attachments\/[^/]+$/, (route) => {
+    const id = route.request().url().split('/').pop()!;
+    sim.discussionCalls.push(`${route.request().method()} attachments/${id}`);
+    if (route.request().method() === 'DELETE') {
+      sim.attachments = sim.attachments.filter((a) => (a as { id: string }).id !== id);
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/octet-stream',
+      body: 'Contenu **en gras**',
+    });
+  });
+  await page.route(/\/v1\/projects\/SAT1\/search\?/, (route) =>
+    json(route, {
+      total: 1,
+      hits: [
+        {
+          key: 'SAT1-REQ-0043',
+          project: 'SAT1',
+          tracker: 'SRS',
+          title: 'Autre exigence',
+          status: 'review',
+          statusName: 'En revue',
+          category: 'doing',
+          values: {},
+          version: 1,
+          updatedAt: '',
+        },
+      ],
+    }),
+  );
+  await page.route(
+    /\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links\/[^/]+\/[^/]+\/acknowledge$/,
+    (route) => {
+      sim.linkCalls.push(
+        `POST ${new URL(route.request().url()).pathname.split('/').slice(-3).join('/')}`,
+      );
+      sim.docLinks = (sim.docLinks as { suspect: boolean }[]).map((c) => ({
+        ...c,
+        suspect: false,
+      }));
+      return route.fulfill({ status: 204 });
+    },
+  );
   await page.route(/\/v1\/projects\/SAT1\/links\/[^/]+(\/clear-suspect)?$/, (route) => {
     const parts = new URL(route.request().url()).pathname.split('/');
     const clearing = parts[parts.length - 1] === 'clear-suspect';
     const id = clearing ? parts[parts.length - 2] : parts[parts.length - 1];
-    sim.linkCalls.push(`${route.request().method()} links/${id}${clearing ? '/clear-suspect' : ''}`);
+    sim.linkCalls.push(
+      `${route.request().method()} links/${id}${clearing ? '/clear-suspect' : ''}`,
+    );
     sim.links = clearing
       ? (sim.links as { id: string }[]).map((l) => (l.id === id ? { ...l, suspect: false } : l))
       : (sim.links as { id: string }[]).filter((l) => l.id !== id);
     return route.fulfill({ status: 204 });
   });
   await page.route(/\/v1\/projects\/SAT1\/trackers\/TC$/, (route) => json(route, TEST_TRACKER));
-  await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
+  await page.route(/\/v1\/projects$/, (route) =>
+    json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]),
+  );
   await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) => json(route, TRACKER));
-  await page.route(/\/v1\/tracker-types$/, (route) => json(route, [{ key: 'requirement', name: 'Exigence' }]));
+  await page.route(/\/v1\/tracker-types$/, (route) =>
+    json(route, [{ key: 'requirement', name: 'Exigence' }]),
+  );
   await page.route(/\/v1\/projects\/SAT1\/members$/, (route) =>
     json(route, [
       { subject: 'u-1', username: 'laurent', displayName: 'Laurent C.', role: 'manager' },
@@ -172,7 +372,13 @@ async function stubTicket(page: Page): Promise<Sim> {
   );
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/history$/, (route) =>
     json(route, [
-      { version: 4, diff: {}, gitSha: null, at: new Date(Date.now() - 2 * 3600_000).toISOString(), actor: 'Laurent C.' },
+      {
+        version: 4,
+        diff: {},
+        gitSha: null,
+        at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+        actor: 'Laurent C.',
+      },
       { version: 1, diff: {}, gitSha: null, at: '2026-10-01T08:00:00Z', actor: 'Chloé R.' },
     ]),
   );
@@ -182,14 +388,32 @@ async function stubTicket(page: Page): Promise<Sim> {
   });
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) => {
     if (route.request().method() === 'PATCH') {
-      const body = route.request().postDataJSON() as { values: Record<string, unknown>; version: number };
+      const body = route.request().postDataJSON() as {
+        values: Record<string, unknown>;
+        version: number;
+      };
       sim.patches.push(body);
       if (sim.conflict) {
         sim.conflict = false;
-        sim.artifact = { ...sim.artifact, version: sim.artifact.version + 1, values: { ...sim.artifact.values, priority: 'Basse' } };
-        return json(route, { statusCode: 409, message: `Version attendue ${body.version}, version courante ${sim.artifact.version}.` }, 409);
+        sim.artifact = {
+          ...sim.artifact,
+          version: sim.artifact.version + 1,
+          values: { ...sim.artifact.values, priority: 'Basse' },
+        };
+        return json(
+          route,
+          {
+            statusCode: 409,
+            message: `Version attendue ${body.version}, version courante ${sim.artifact.version}.`,
+          },
+          409,
+        );
       }
-      sim.artifact = { ...sim.artifact, version: sim.artifact.version + 1, values: { ...sim.artifact.values, ...body.values } };
+      sim.artifact = {
+        ...sim.artifact,
+        version: sim.artifact.version + 1,
+        values: { ...sim.artifact.values, ...body.values },
+      };
       return json(route, sim.artifact);
     }
     return json(route, sim.artifact);
@@ -205,13 +429,34 @@ async function stubTicket(page: Page): Promise<Sim> {
 test.describe('fiche ticket : API simulée', () => {
   test.skip(!STUB, 'Mode live : la même fiche est essayée contre la vraie pile plus bas.');
 
-  test('onglets Liens et Tests, citation suspecte : lecture, acquittement, retrait avec confirmation, onglet dans l’adresse', async ({ page }) => {
+  test('onglets Liens et Tests, citation suspecte : lecture, acquittement, retrait avec confirmation, onglet dans l’adresse', async ({
+    page,
+  }) => {
     const errors = watchErrors(page);
     const csp = await watchCsp(page);
     await stubApi(page);
     const sim = await stubTicket(page);
-    sim.links = [link('l1'), link('l2', { other: 'SAT1-TST-0004', suspect: true }), link('l3', { type: 'refines', direction: 'outward', label: 'raffine', other: 'SAT1-TST-0003' })];
-    sim.docLinks = [{ source: 'urd', uid: 'REQ-532', title: 'Gestion des resets', status: 'Active', suspect: true, orphan: false, origin: 'athena' }];
+    sim.links = [
+      link('l1'),
+      link('l2', { other: 'SAT1-TST-0004', suspect: true }),
+      link('l3', {
+        type: 'refines',
+        direction: 'outward',
+        label: 'raffine',
+        other: 'SAT1-TST-0003',
+      }),
+    ];
+    sim.docLinks = [
+      {
+        source: 'urd',
+        uid: 'REQ-532',
+        title: 'Gestion des resets',
+        status: 'Active',
+        suspect: true,
+        orphan: false,
+        origin: 'athena',
+      },
+    ];
     await page.goto(`${BASE}p/SAT1/a/${KEY}`);
     await expectStart(page);
     // le bandeau, puis les onglets avec leur nombre
@@ -225,7 +470,9 @@ test.describe('fiche ticket : API simulée', () => {
     const list = page.getByRole('list', { name: 'Liens du ticket' });
     await expect(list.getByRole('listitem')).toHaveCount(3);
     // acquitter un lien suspect
-    await list.getByRole('button', { name: 'Acquitter le lien suspect vers SAT1-TST-0004' }).click();
+    await list
+      .getByRole('button', { name: 'Acquitter le lien suspect vers SAT1-TST-0004' })
+      .click();
     await expect.poll(() => sim.linkCalls).toContain('POST links/l2/clear-suspect');
     await expect(list.getByText('Suspect')).toHaveCount(0);
     // acquitter la citation depuis le bandeau
@@ -248,12 +495,85 @@ test.describe('fiche ticket : API simulée', () => {
     // recharger retrouve l'onglet
     await page.reload();
     await expectStart(page);
-    await expect(page.getByRole('tab', { name: /^Tests/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tab', { name: /^Tests/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(errors).toEqual([]);
     expect(csp).toEqual([]);
   });
 
-  test('verrou d’édition : la fiche prend le verrou à la première modification et le rend à la fermeture', async ({ page }) => {
+  test('onglet Discussion (L27) : commentaires avec mentions et citations, pièces jointes avec quotas, onglet dans l’adresse', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const csp = await watchCsp(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    sim.comments = [
+      {
+        id: 'c1',
+        author: 'u-2',
+        authorName: 'Chloé R.',
+        body: 'Vu, voir **SAT1-REQ-0043** et @chloe',
+        createdAt: new Date(Date.now() - 3600_000).toISOString(),
+      },
+    ];
+    sim.attachments = [
+      {
+        id: 'f1',
+        name: 'notes.md',
+        contentType: 'text/markdown',
+        size: 1200,
+        sha256: 'ab',
+        uploadedBy: 'u-1',
+        createdAt: new Date(Date.now() - 7200_000).toISOString(),
+      },
+    ];
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    // l’onglet porte le nombre de commentaires (planche Ticket : « Discussion 3 »)
+    await expect(page.getByRole('tab', { name: /^Discussion/ })).toContainText('1');
+    await page.getByRole('tab', { name: /^Discussion/ }).click();
+    await expect(page).toHaveURL(/onglet=discussion/);
+    // le fil rend le Markdown : la clé de ticket est un lien, la mention est reconnue
+    const comments = page.getByRole('list', { name: 'Commentaires du ticket' });
+    await expect(comments.getByRole('listitem')).toHaveCount(1);
+    await expect(comments.getByRole('link', { name: 'SAT1-REQ-0043' })).toHaveAttribute(
+      'href',
+      `/v2/p/SAT1/a/SAT1-REQ-0043`,
+    );
+    await expect(comments).toContainText('@Chloé R.');
+    // publier un commentaire : POST, relecture, champ vidé
+    const composer = page.getByRole('textbox', { name: 'Votre commentaire' });
+    await composer.fill('Ajout **en gras** de @laurent');
+    await page.getByRole('button', { name: 'Publier' }).click();
+    await expect.poll(() => sim.discussionCalls).toContain('POST comments');
+    await expect(comments.getByRole('listitem')).toHaveCount(2);
+    await expect(comments).toContainText('@Laurent C.');
+    await expect(composer).toHaveValue('');
+    // les pièces jointes : quota affiché, aperçu marqué du fichier texte
+    await expect(page.getByText(/1 \/ 50 pièces jointes · 25 Mo/)).toBeVisible();
+    const files = page.getByRole('list', { name: 'Pièces jointes du ticket' });
+    await expect(files.getByRole('listitem')).toHaveCount(1);
+    await expect(files.getByRole('link', { name: 'Télécharger notes.md' })).toHaveAttribute(
+      'download',
+      'notes.md',
+    );
+    await files.getByRole('button', { name: 'Voir l’aperçu de « notes.md »' }).click();
+    await expect(files.getByText('en gras', { exact: false })).toBeVisible();
+    // supprimer la pièce jointe : confirmation, DELETE, relecture
+    await files.getByRole('button', { name: 'Supprimer la pièce jointe « notes.md »' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click();
+    await expect.poll(() => sim.discussionCalls).toContain('DELETE attachments/f1');
+    await expect(files.getByRole('listitem')).toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(csp).toEqual([]);
+  });
+
+  test('verrou d’édition : la fiche prend le verrou à la première modification et le rend à la fermeture', async ({
+    page,
+  }) => {
     const errors = watchErrors(page);
     await stubApi(page);
     const sim = await stubTicket(page);
@@ -273,35 +593,51 @@ test.describe('fiche ticket : API simulée', () => {
     expect(errors).toEqual([]);
   });
 
-  test('verrou d’une autre personne : lecture seule, qui et depuis quand, reprise de la main par l’administrateur', async ({ page }) => {
+  test('verrou d’une autre personne : lecture seule, qui et depuis quand, reprise de la main par l’administrateur', async ({
+    page,
+  }) => {
     const errors = watchErrors(page);
     await stubApi(page);
     const sim = await stubTicket(page);
     sim.lock = { holder: 'u-alice', holderName: 'Alice Martin' };
     await page.goto(`${BASE}p/SAT1/a/${KEY}`);
     await expectStart(page);
-    await expect(page.getByText(/En cours de modification par Alice Martin depuis \d\d:\d\d\./)).toBeVisible();
-    await expect(page.getByRole('button', { name: /Délai de reprise après reset watchdog/ })).toHaveCount(0);
+    await expect(
+      page.getByText(/En cours de modification par Alice Martin depuis \d\d:\d\d\./),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Délai de reprise après reset watchdog/ }),
+    ).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Valider/ })).toBeDisabled();
     await page.getByRole('button', { name: 'Reprendre la main' }).click();
     const dialog = page.getByRole('alertdialog', { name: `Reprendre la main sur ${KEY} ?` });
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: 'Reprendre la main' }).click();
     await expect(page.getByText(/En cours de modification par/)).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /Délai de reprise après reset watchdog/ })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /Délai de reprise après reset watchdog/ }),
+    ).toBeVisible();
     expect(sim.lockCalls).toEqual(['POST']);
     expect(errors).toEqual([]);
   });
 
-  test('page complète : en-tête, champs par sections, édition en place avec la version lue, sans violation de CSP', async ({ page }) => {
+  test('page complète : en-tête, champs par sections, édition en place avec la version lue, sans violation de CSP', async ({
+    page,
+  }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await stubApi(page);
     const sim = await stubTicket(page);
     await page.goto(`${BASE}p/SAT1/a/${KEY}`);
     await expectStart(page);
-    await expect(page.getByRole('heading', { level: 1, name: 'Délai de reprise après reset watchdog' })).toBeVisible();
-    await expect(page.getByText(/Exigence · version 4 · modifiée il y a 2\s?h par Laurent C\. · créée par Chloé R\./)).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Délai de reprise après reset watchdog' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        /Exigence · version 4 · modifiée il y a 2\s?h par Laurent C\. · créée par Chloé R\./,
+      ),
+    ).toBeVisible();
     await expect(page.getByText('Non protégé')).toBeVisible();
     await expect(page.getByRole('button', { name: `Copier la clé ${KEY}` })).toBeVisible();
     await expect(page.getByRole('button', { name: /^Valider/ })).toBeVisible();
@@ -321,7 +657,9 @@ test.describe('fiche ticket : API simulée', () => {
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('types de champ : choix multiple, personne, texte riche en éditeur Markdown, règle de visibilité, type de plugin', async ({ page }) => {
+  test('types de champ : choix multiple, personne, texte riche en éditeur Markdown, règle de visibilité, type de plugin', async ({
+    page,
+  }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await stubApi(page);
@@ -354,7 +692,9 @@ test.describe('fiche ticket : API simulée', () => {
     await aside.getByRole('button', { name: /Modifier Priorité/ }).click();
     await page.getByRole('option', { name: 'Basse' }).click();
     await expect(aside.getByText('Motif', { exact: true })).toHaveCount(0);
-    await expect(page.locator('.ath-ticket__visibility')).toHaveText('Le champ « Motif » n’est plus affiché.');
+    await expect(page.locator('.ath-ticket__visibility')).toHaveText(
+      'Le champ « Motif » n’est plus affiché.',
+    );
 
     // texte riche : l'éditeur Markdown, sa barre d'outils, Ctrl Entrée enregistre
     await page.getByRole('button', { name: 'Modifier Description' }).click();
@@ -368,12 +708,16 @@ test.describe('fiche ticket : API simulée', () => {
     await page.getByRole('button', { name: 'Aperçu' }).click();
     await area.click();
     await area.press('Control+Enter');
-    await expect.poll(() => sim.patches.at(-1)?.values).toEqual({ description: 'Le logiciel **doit** reprendre en moins de 2 s. Ajout.' });
+    await expect
+      .poll(() => sim.patches.at(-1)?.values)
+      .toEqual({ description: 'Le logiciel **doit** reprendre en moins de 2 s. Ajout.' });
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('conflit : la saisie est gardée, « Appliquer ma saisie » l’envoie sur la version du serveur', async ({ page }) => {
+  test('conflit : la saisie est gardée, « Appliquer ma saisie » l’envoie sur la version du serveur', async ({
+    page,
+  }) => {
     await stubApi(page);
     const sim = await stubTicket(page);
     sim.conflict = true;
@@ -382,7 +726,9 @@ test.describe('fiche ticket : API simulée', () => {
     const input = page.getByRole('textbox', { name: 'Titre' });
     await input.fill('Ma saisie');
     await input.press('Enter');
-    const alert = page.getByRole('alert').filter({ hasText: 'Ce ticket a changé pendant que vous le modifiiez' });
+    const alert = page
+      .getByRole('alert')
+      .filter({ hasText: 'Ce ticket a changé pendant que vous le modifiiez' });
     await expect(alert).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ma saisie');
     await alert.getByRole('button', { name: 'Appliquer ma saisie' }).click();
@@ -391,27 +737,41 @@ test.describe('fiche ticket : API simulée', () => {
     expect(sim.patches[1]!.values).toEqual({ title: 'Ma saisie' });
   });
 
-  test('tiroir : même fiche, titre de niveau 2 ; une transition met le statut à jour', async ({ page }) => {
+  test('tiroir : même fiche, titre de niveau 2 ; une transition met le statut à jour', async ({
+    page,
+  }) => {
     await stubApi(page);
     await stubTicket(page);
     await page.goto(`${BASE}projets?ticket=${KEY}`);
     const drawer = page.getByRole('complementary', { name: `Détail de ${KEY}` });
-    await expect(drawer.getByRole('heading', { level: 2, name: 'Délai de reprise après reset watchdog' })).toBeVisible();
+    await expect(
+      drawer.getByRole('heading', { level: 2, name: 'Délai de reprise après reset watchdog' }),
+    ).toBeVisible();
     await drawer.getByRole('button', { name: /^Valider/ }).click();
     await expect(drawer.getByText('Validée', { exact: true })).toBeVisible();
     await expect(drawer.getByRole('button', { name: /^Valider/ })).toHaveCount(0);
   });
 
-  test('à 390 px : pas de défilement horizontal, la colonne des champs passe sous le contenu', async ({ page }) => {
+  test('à 390 px : pas de défilement horizontal, la colonne des champs passe sous le contenu', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await stubApi(page);
     await stubTicket(page);
     await page.goto(`${BASE}p/SAT1/a/${KEY}`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Délai de reprise après reset watchdog' })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Délai de reprise après reset watchdog' }),
+    ).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
-    const content = await page.getByRole('heading', { level: 2, name: 'Description' }).boundingBox();
-    const info = await page.getByRole('complementary', { name: 'Informations du ticket' }).boundingBox();
+    const content = await page
+      .getByRole('heading', { level: 2, name: 'Description' })
+      .boundingBox();
+    const info = await page
+      .getByRole('complementary', { name: 'Informations du ticket' })
+      .boundingBox();
     expect(info!.y).toBeGreaterThan(content!.y);
   });
 });
@@ -431,8 +791,12 @@ async function createBug(page: Page, title: string): Promise<string> {
 async function ownerQuery(sql: string, params: unknown[]): Promise<void> {
   const require = createRequire(join(process.cwd(), '../apps/api/package.json'));
   const { Client } = require('pg') as typeof import('pg');
-  const password = /^POSTGRES_PASSWORD=(.+)$/m.exec(readFileSync('../deploy/dev/.env', 'utf8'))![1]!.trim();
-  const client = new Client({ connectionString: `postgres://athena:${encodeURIComponent(password)}@127.0.0.1:5432/athena_e2e` });
+  const password = /^POSTGRES_PASSWORD=(.+)$/m
+    .exec(readFileSync('../deploy/dev/.env', 'utf8'))![1]!
+    .trim();
+  const client = new Client({
+    connectionString: `postgres://athena:${encodeURIComponent(password)}@127.0.0.1:5432/athena_e2e`,
+  });
   await client.connect();
   try {
     await client.query(sql, params);
@@ -441,7 +805,10 @@ async function ownerQuery(sql: string, params: unknown[]): Promise<void> {
   }
 }
 
-async function readBug(page: Page, key: string): Promise<{ status: string; version: number; values: Record<string, unknown> }> {
+async function readBug(
+  page: Page,
+  key: string,
+): Promise<{ status: string; version: number; values: Record<string, unknown> }> {
   return (await (await page.request.get(`/v1/projects/ARI/artifacts/${key}`)).json()) as {
     status: string;
     version: number;
@@ -452,7 +819,9 @@ async function readBug(page: Page, key: string): Promise<{ status: string; versi
 test.describe('fiche ticket : API réelle', () => {
   test.skip(STUB, 'Mode stub : la fiche réelle demande l’API, la base et Keycloak.');
 
-  test('verrou d’édition, deux sessions réelles : prise, lecture seule, refus 423, libération, expiration, reprise forcée, perte', async ({ browser }) => {
+  test('verrou d’édition, deux sessions réelles : prise, lecture seule, refus 423, libération, expiration, reprise forcée, perte', async ({
+    browser,
+  }) => {
     test.setTimeout(240_000);
     const editor = await browser.newPage(); // admin.dev : prend le verrou
     const reader = await browser.newPage(); // pm.dev : chef du projet, lit puis reprend la main
@@ -461,25 +830,51 @@ test.describe('fiche ticket : API réelle', () => {
     // et rien n'est retiré si le test n'a rien ajouté.
     let pmRestore: { id: string; before: { role: string } | null } | null = null;
     /** Écriture de la session, avec son jeton CSRF (comme le fait la fiche) : renvoie le statut et le corps. */
-    const write = async (page: Page, method: 'PATCH' | 'POST' | 'PUT', path: string, data: unknown) => {
+    const write = async (
+      page: Page,
+      method: 'PATCH' | 'POST' | 'PUT',
+      path: string,
+      data: unknown,
+    ) => {
       const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
-      const response = await page.request.fetch(path, { method, data, headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN } });
-      return { status: response.status(), body: (await response.json().catch(() => ({}))) as Record<string, any> };
+      const response = await page.request.fetch(path, {
+        method,
+        data,
+        headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
+      });
+      return {
+        status: response.status(),
+        body: (await response.json().catch(() => ({}))) as Record<string, any>,
+      };
     };
-    const lockOf = async (page: Page, key: string) => ((await (await page.request.get(`/v1/projects/ARI/artifacts/${key}/lock`)).json()) as { lock: { mine: boolean; holderName: string } | null }).lock;
+    const lockOf = async (page: Page, key: string) =>
+      (
+        (await (await page.request.get(`/v1/projects/ARI/artifacts/${key}/lock`)).json()) as {
+          lock: { mine: boolean; holderName: string } | null;
+        }
+      ).lock;
     const titleButton = (page: Page) => page.getByRole('button', { name: TITLE });
-    const banner = (page: Page) => page.getByText(/En cours de modification par .+ depuis \d\d:\d\d\./);
+    const banner = (page: Page) =>
+      page.getByText(/En cours de modification par .+ depuis \d\d:\d\d\./);
     try {
       await login(editor, `${BASE}`, 'admin.dev', 'dev-only-admin');
       const key = await createBug(editor, TITLE);
       const path = `/v1/projects/ARI/artifacts/${key}`;
       await login(reader, `${BASE}`, 'pm.dev', 'dev-only-pm');
       await reader.request.get('/v1/projects'); // le compte est connu de l'API (premier appel) avant d'être ajouté au projet
-      const pmId = ((await (await reader.request.get('/auth/session')).json()) as { user: { id: string } }).user.id;
-      const members = (await (await editor.request.get('/v1/projects/ARI/members')).json()) as { subject: string; role: string }[];
+      const pmId = (
+        (await (await reader.request.get('/auth/session')).json()) as { user: { id: string } }
+      ).user.id;
+      const members = (await (await editor.request.get('/v1/projects/ARI/members')).json()) as {
+        subject: string;
+        role: string;
+      }[];
       const already = members.find((m) => m.subject === pmId);
       pmRestore = { id: pmId, before: already ? { role: already.role } : null };
-      expect((await write(editor, 'PUT', `/v1/projects/ARI/members/${pmId}`, { role: 'manager' })).status).toBeLessThan(300);
+      expect(
+        (await write(editor, 'PUT', `/v1/projects/ARI/members/${pmId}`, { role: 'manager' }))
+          .status,
+      ).toBeLessThan(300);
 
       await test.step('prise : ouvrir un champ prend le verrou, sans rien enregistrer', async () => {
         await editor.goto(`${BASE}p/ARI/a/${key}`);
@@ -498,10 +893,19 @@ test.describe('fiche ticket : API réelle', () => {
       });
 
       await test.step('refus : une écriture de la 2e session (PATCH par l’API, transition) reçoit 423 qui nomme le titulaire', async () => {
-        const patch = await write(reader, 'PATCH', path, { values: { title: 'Écrasé' }, version: 1 });
+        const patch = await write(reader, 'PATCH', path, {
+          values: { title: 'Écrasé' },
+          version: 1,
+        });
         expect(patch.status).toBe(423);
-        expect(patch.body).toMatchObject({ error: 'locked', lock: { key, holderName: expect.any(String) } });
-        const transition = await write(reader, 'POST', `${path}/transitions`, { name: 'Terminer', version: 1 });
+        expect(patch.body).toMatchObject({
+          error: 'locked',
+          lock: { key, holderName: expect.any(String) },
+        });
+        const transition = await write(reader, 'POST', `${path}/transitions`, {
+          name: 'Terminer',
+          version: 1,
+        });
         expect(transition.status).toBe(423);
         const after = await readBug(reader, key);
         expect([after.version, after.values['title'], after.status]).toEqual([1, TITLE, 'open']);
@@ -519,26 +923,43 @@ test.describe('fiche ticket : API réelle', () => {
         await titleButton(editor).click();
         await editor.getByRole('textbox', { name: 'Titre' }).fill('Brouillon avant expiration');
         // le serveur tient le verrou avant qu'on l'antidate (sinon l'échéance antidatée porterait sur une ligne qui n'existe pas encore)
-        await expect.poll(async () => (await lockOf(editor, key))?.mine, { timeout: 15_000 }).toBe(true);
+        await expect
+          .poll(async () => (await lockOf(editor, key))?.mine, { timeout: 15_000 })
+          .toBe(true);
         await expect(banner(reader)).toBeVisible({ timeout: 20_000 });
-        await ownerQuery("update artifact_lock set expires_at = now() - interval '1 second' where artifact_id = (select id from artifact where key = $1)", [key]);
+        await ownerQuery(
+          "update artifact_lock set expires_at = now() - interval '1 second' where artifact_id = (select id from artifact where key = $1)",
+          [key],
+        );
         // l'API dit d'abord que le verrou est libre ; la fiche suit par l'événement `expired` (ou, au plus tard, par sa relecture de 30 s)
         await expect.poll(async () => await lockOf(reader, key), { timeout: 15_000 }).toBeNull();
         await expect(banner(reader)).toHaveCount(0, { timeout: 40_000 });
         await expect(titleButton(reader)).toBeVisible();
         // l'autre personne prend la main pendant que la première éditait encore (verrou échu) : alerte de perte et saisie rendue
         await titleButton(reader).click();
-        await expect.poll(async () => (await lockOf(reader, key))?.mine, { timeout: 15_000 }).toBe(true);
-        await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({ timeout: 20_000 });
-        await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveValue('Brouillon avant expiration');
+        await expect
+          .poll(async () => (await lockOf(reader, key))?.mine, { timeout: 15_000 })
+          .toBe(true);
+        await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({
+          timeout: 20_000,
+        });
+        await expect(
+          editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ }),
+        ).toHaveValue('Brouillon avant expiration');
         // l'autre session rend la main ; la première referme l'alerte et le message de saisie pour que l'étape suivante parte d'un écran propre
         await reader.getByRole('textbox', { name: 'Titre' }).press('Escape');
         await expect.poll(async () => await lockOf(reader, key), { timeout: 15_000 }).toBeNull();
         // l'alerte de perte remplace la bannière « En cours de modification » : on la ferme, puis on attend que la bannière parte
         await editor.getByRole('button', { name: 'Compris' }).click();
         await expect(banner(editor)).toHaveCount(0, { timeout: 40_000 });
-        await editor.getByRole('region', { name: 'Notifications' }).getByRole('button', { name: 'Fermer' }).first().click();
-        await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveCount(0);
+        await editor
+          .getByRole('region', { name: 'Notifications' })
+          .getByRole('button', { name: 'Fermer' })
+          .first()
+          .click();
+        await expect(
+          editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ }),
+        ).toHaveCount(0);
         await expect(titleButton(editor)).toBeVisible();
       });
 
@@ -547,10 +968,17 @@ test.describe('fiche ticket : API réelle', () => {
         await editor.getByRole('textbox', { name: 'Titre' }).fill('Saisie à ne pas perdre');
         await expect(banner(reader)).toBeVisible({ timeout: 20_000 });
         await reader.getByRole('button', { name: 'Reprendre la main' }).click();
-        await reader.getByRole('alertdialog').getByRole('button', { name: 'Reprendre la main' }).click();
+        await reader
+          .getByRole('alertdialog')
+          .getByRole('button', { name: 'Reprendre la main' })
+          .click();
         await expect(banner(reader)).toHaveCount(0);
-        await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({ timeout: 20_000 });
-        await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveValue('Saisie à ne pas perdre');
+        await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({
+          timeout: 20_000,
+        });
+        await expect(
+          editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ }),
+        ).toHaveValue('Saisie à ne pas perdre');
         // la fiche dépossédée est en lecture seule : plus de champ modifiable, transition grisée
         await expect(titleButton(editor)).toHaveCount(0);
         await expect(editor.getByRole('button', { name: /^Terminer/ })).toBeDisabled();
@@ -559,24 +987,34 @@ test.describe('fiche ticket : API réelle', () => {
       });
     } finally {
       if (pmRestore) {
-        const session = (await (await editor.request.get('/auth/session')).json()) as { csrf: string };
+        const session = (await (await editor.request.get('/auth/session')).json()) as {
+          csrf: string;
+        };
         const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
         const url = `/v1/projects/ARI/members/${pmRestore.id}`;
-        if (pmRestore.before === null) await editor.request.delete(url, { headers }).catch(() => undefined);
-        else await editor.request.put(url, { data: { role: pmRestore.before.role }, headers }).catch(() => undefined);
+        if (pmRestore.before === null)
+          await editor.request.delete(url, { headers }).catch(() => undefined);
+        else
+          await editor.request
+            .put(url, { data: { role: pmRestore.before.role }, headers })
+            .catch(() => undefined);
       }
       await editor.close();
       await reader.close();
     }
   });
 
-  test('une modification est relue par l’API ; un choix, une transition et le titre passent par le serveur', async ({ page }) => {
+  test('une modification est relue par l’API ; un choix, une transition et le titre passent par le serveur', async ({
+    page,
+  }) => {
     const csp = await watchCsp(page);
     await login(page, `${BASE}`);
     const key = await createBug(page, 'Fiche : modification en place');
     await page.goto(`${BASE}p/ARI/a/${key}`);
     await expectStart(page);
-    await expect(page.getByRole('heading', { level: 1, name: 'Fiche : modification en place' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Fiche : modification en place' }),
+    ).toBeVisible();
     await expect(page.getByText(/Bugs · version 1/)).toBeVisible();
 
     // titre
@@ -585,7 +1023,9 @@ test.describe('fiche ticket : API réelle', () => {
     await input.fill('Fiche : titre révisé');
     await input.press('Enter');
     await expect(page.locator('.ath-ticket__save')).toHaveText(/^Enregistré à/);
-    await expect.poll(async () => (await readBug(page, key)).values['title']).toBe('Fiche : titre révisé');
+    await expect
+      .poll(async () => (await readBug(page, key)).values['title'])
+      .toBe('Fiche : titre révisé');
 
     // choix
     await page.getByRole('button', { name: /Sévérité/ }).click();
@@ -603,7 +1043,9 @@ test.describe('fiche ticket : API réelle', () => {
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
   });
 
-  test('conflit réel : une autre personne enregistre entre-temps, la saisie est gardée puis appliquée sur sa version', async ({ page }) => {
+  test('conflit réel : une autre personne enregistre entre-temps, la saisie est gardée puis appliquée sur sa version', async ({
+    page,
+  }) => {
     await login(page, `${BASE}`);
     const key = await createBug(page, 'Fiche : conflit');
     await page.goto(`${BASE}p/ARI/a/${key}`);
@@ -619,21 +1061,27 @@ test.describe('fiche ticket : API réelle', () => {
     const input = page.getByRole('textbox', { name: 'Titre' });
     await input.fill('Fiche : ma saisie');
     await input.press('Enter');
-    const alert = page.getByRole('alert').filter({ hasText: 'Ce ticket a changé pendant que vous le modifiiez' });
+    const alert = page
+      .getByRole('alert')
+      .filter({ hasText: 'Ce ticket a changé pendant que vous le modifiiez' });
     await expect(alert).toBeVisible();
     await expect(alert).toContainText('version 2');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fiche : ma saisie');
     await alert.getByRole('button', { name: 'Appliquer ma saisie' }).click();
     await expect(alert).toBeHidden();
     // le message de conflit se ferme dès que la saisie est reprise : l'envoi sur la version du serveur part juste après
-    await expect.poll(async () => (await readBug(page, key)).values['title']).toBe('Fiche : ma saisie');
+    await expect
+      .poll(async () => (await readBug(page, key)).values['title'])
+      .toBe('Fiche : ma saisie');
     const after = await readBug(page, key);
     expect(after.values['title']).toBe('Fiche : ma saisie');
     expect(after.values['severity']).toBe('bloquante'); // la modification de l'autre personne est gardée
     expect(after.version).toBe(3);
   });
 
-  test('Lier : type et ticket cible, le lien est écrit par l’API, la fenêtre le dit', async ({ page }) => {
+  test('Lier : type et ticket cible, le lien est écrit par l’API, la fenêtre le dit', async ({
+    page,
+  }) => {
     await login(page, `${BASE}`);
     const from = await createBug(page, 'Fiche : source du lien');
     const to = await createBug(page, 'Fiche : cible du lien');
@@ -647,21 +1095,32 @@ test.describe('fiche ticket : API réelle', () => {
     await expect(dialog).toBeHidden();
     await expect
       .poll(async () => {
-        const links = (await (await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)).json()) as unknown[];
+        const links = (await (
+          await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)
+        ).json()) as unknown[];
         return JSON.stringify(links).includes(to);
       })
       .toBe(true);
   });
 
-  test('onglet Liens : le lien est lu, un lien suspect s’acquitte, un lien se retire avec confirmation ; l’onglet Tests dit qu’aucun test n’est lié', async ({ page }) => {
+  test('onglet Liens : le lien est lu, un lien suspect s’acquitte, un lien se retire avec confirmation ; l’onglet Tests dit qu’aucun test n’est lié', async ({
+    page,
+  }) => {
     await login(page, `${BASE}`);
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const from = await createBug(page, 'Fiche : liens, origine');
     const to = await createBug(page, 'Fiche : liens, cible');
-    const made = await page.request.post(`/v1/projects/ARI/artifacts/${from}/links`, { data: { to, type: 'blocks' }, headers });
+    const made = await page.request.post(`/v1/projects/ARI/artifacts/${from}/links`, {
+      data: { to, type: 'blocks' },
+      headers,
+    });
     expect(made.ok(), `lien : ${made.status()}`).toBe(true);
-    const linksOf = async () => (await (await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)).json()) as { id: string; suspect: boolean }[];
+    const linksOf = async () =>
+      (await (await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)).json()) as {
+        id: string;
+        suspect: boolean;
+      }[];
     const linkId = (await linksOf())[0]!.id;
     await ownerQuery('update artifact_link set suspect = true where id = $1', [linkId]);
 
@@ -688,51 +1147,171 @@ test.describe('fiche ticket : API réelle', () => {
     await expect(page.getByText(/Aucun cas de test n’est lié à ce ticket/)).toBeVisible();
   });
 
-  test('types de champ : choix multiple, personne et texte riche sont écrits par l’API, la règle de visibilité suit la valeur', async ({ page }) => {
+  test('onglet Discussion (L27) : commentaire publié par la fiche et relu par l’API, pièce jointe envoyée puis supprimée, mention et citation rendues', async ({
+    page,
+  }) => {
     await login(page, `${BASE}`);
-    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string; user: { id: string } };
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+    const key = await createBug(page, 'Fiche : discussion');
+    const base = `/v1/projects/ARI/artifacts/${key}`;
+    // le compte connecté devient membre du projet (sinon la liste des membres est vide et aucune mention n'est reconnue)
+    const me = (
+      (await (await page.request.get('/auth/session')).json()) as { user: { id: string } }
+    ).user.id;
+    const joined = await page.request.put(`/v1/projects/ARI/members/${me}`, {
+      data: { role: 'manager' },
+      headers,
+    });
+    expect(joined.ok(), `membre : ${joined.status()}`).toBe(true);
+    // un membre du projet, pour la mention rendue en puce
+    const members = (await (await page.request.get('/v1/projects/ARI/members')).json()) as {
+      subject: string;
+      username: string;
+      displayName: string;
+    }[];
+    const member = members.find((m) => m.subject === me) ?? members[0]!;
+    expect(member).toBeTruthy();
+    // un commentaire posé par l’API, avec une mention et du Markdown
+    const seeded = await page.request.post(`${base}/comments`, {
+      data: { body: `Vu @${member.username}, voir **la clé** de ce ticket` },
+      headers,
+    });
+    expect(seeded.ok(), `commentaire : ${seeded.status()}`).toBe(true);
+    // une pièce jointe posée par l’API (envoi binaire brut)
+    const file = await page.request.post(`${base}/attachments?name=notes.md`, {
+      headers: {
+        ...headers,
+        'Content-Type': 'application/octet-stream',
+        'X-File-Type': 'text/markdown',
+      },
+      data: 'Contenu **en gras** de la note',
+    });
+    expect(file.ok(), `pièce jointe : ${file.status()}`).toBe(true);
+    const attachmentId = ((await file.json()) as { id: string }).id;
+    const commentsOf = async () =>
+      (await (await page.request.get(`${base}/comments`)).json()) as { id: string; body: string }[];
+    const attachmentsOf = async () =>
+      (await (await page.request.get(`${base}/attachments`)).json()) as {
+        id: string;
+        name: string;
+      }[];
+
+    await page.goto(`${BASE}p/ARI/a/${key}?onglet=discussion`);
+    await expectStart(page);
+    // l’onglet est ouvert par l’adresse et porte le nombre de commentaires
+    await expect(page.getByRole('tab', { name: /^Discussion/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.getByRole('tab', { name: /^Discussion/ })).toContainText('1');
+    const comments = page.getByRole('list', { name: 'Commentaires du ticket' });
+    await expect(comments.getByRole('listitem')).toHaveCount(1);
+    // la mention est reconnue (membre du projet), le gras est rendu
+    await expect(comments).toContainText(`@${member.displayName}`);
+    await expect(comments.getByText('la clé', { exact: false })).toBeVisible();
+    // la pièce jointe est listée avec le quota, et son aperçu se rend en Markdown
+    await expect(page.getByText(/1 \/ 50 pièces jointes · 25 Mo/)).toBeVisible();
+    const files = page.getByRole('list', { name: 'Pièces jointes du ticket' });
+    await expect(files.getByRole('listitem')).toHaveCount(1);
+    await files.getByRole('button', { name: 'Voir l’aperçu de « notes.md »' }).click();
+    await expect(files.getByText('en gras', { exact: false })).toBeVisible();
+    // publier depuis la fiche : le commentaire est relu par l’API
+    const composer = page.getByRole('textbox', { name: 'Votre commentaire' });
+    await composer.fill(`Ajout de la fiche, @${member.username}`);
+    await page.getByRole('button', { name: 'Publier' }).click();
+    await expect.poll(async () => (await commentsOf()).length).toBe(2);
+    await expect(comments.getByRole('listitem')).toHaveCount(2);
+    expect(
+      (await commentsOf()).some((c) => c.body === `Ajout de la fiche, @${member.username}`),
+    ).toBe(true);
+    // supprimer la pièce jointe avec confirmation : l’API ne la rend plus
+    await files.getByRole('button', { name: 'Supprimer la pièce jointe « notes.md »' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click();
+    await expect.poll(async () => (await attachmentsOf()).length).toBe(0);
+    await expect(files.getByRole('listitem')).toHaveCount(0);
+    expect(attachmentId).toBeTruthy();
+  });
+
+  test('types de champ : choix multiple, personne et texte riche sont écrits par l’API, la règle de visibilité suit la valeur', async ({
+    page,
+  }) => {
+    await login(page, `${BASE}`);
+    const session = (await (await page.request.get('/auth/session')).json()) as {
+      csrf: string;
+      user: { id: string };
+    };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     // champs ajoutés au tracker de développement par l'API (idempotent : un champ déjà là est refusé, sans conséquence)
     const fields = [
-      { key: 'labels', label: 'Étiquettes', type: 'multiselect', config: { options: ['ui', 'api', 'docs'] } },
+      {
+        key: 'labels',
+        label: 'Étiquettes',
+        type: 'multiselect',
+        config: { options: ['ui', 'api', 'docs'] },
+      },
       { key: 'owner', label: 'Responsable', type: 'user' },
       { key: 'notes', label: 'Notes', type: 'richtext' },
-      { key: 'cause', label: 'Cause', type: 'text', config: { visibleWhen: { field: 'severity', in: ['bloquante'] } } },
+      {
+        key: 'cause',
+        label: 'Cause',
+        type: 'text',
+        config: { visibleWhen: { field: 'severity', in: ['bloquante'] } },
+      },
     ];
     for (const field of fields) {
-      const added = await page.request.post('/v1/projects/ARI/trackers/BUG/fields', { data: field, headers });
-      expect([200, 201, 409, 422], `ajout de ${field.key} : ${added.status()}`).toContain(added.status());
+      const added = await page.request.post('/v1/projects/ARI/trackers/BUG/fields', {
+        data: field,
+        headers,
+      });
+      expect([200, 201, 409, 422], `ajout de ${field.key} : ${added.status()}`).toContain(
+        added.status(),
+      );
     }
-    const member = await page.request.put(`/v1/projects/ARI/members/${session.user.id}`, { data: { role: 'member' }, headers });
+    const member = await page.request.put(`/v1/projects/ARI/members/${session.user.id}`, {
+      data: { role: 'member' },
+      headers,
+    });
     expect(member.ok(), `membre : ${member.status()}`).toBe(true);
-    const people = (await (await page.request.get('/v1/projects/ARI/members')).json()) as { subject: string; displayName: string }[];
+    const people = (await (await page.request.get('/v1/projects/ARI/members')).json()) as {
+      subject: string;
+      displayName: string;
+    }[];
     const me = people.find((p) => p.subject === session.user.id)!;
     expect(me, 'la personne connectée est membre du projet').toBeTruthy();
 
     const key = await createBug(page, 'Fiche : types de champ');
     await page.goto(`${BASE}p/ARI/a/${key}`);
-    await expect(page.getByRole('heading', { level: 1, name: 'Fiche : types de champ' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Fiche : types de champ' }),
+    ).toBeVisible();
 
     // choix multiple
     await page.getByRole('button', { name: /Modifier Étiquettes/ }).click();
     const group = page.getByRole('group', { name: 'Étiquettes' });
     await group.getByText('docs', { exact: true }).click();
     await group.getByText('ui', { exact: true }).click();
-    await expect.poll(async () => (await readBug(page, key)).values['labels']).toEqual(['ui', 'docs']);
+    await expect
+      .poll(async () => (await readBug(page, key)).values['labels'])
+      .toEqual(['ui', 'docs']);
     await page.keyboard.press('Escape');
 
     // personne : un membre du projet
     await page.getByRole('button', { name: /Modifier Responsable/ }).click();
     await page.getByRole('option', { name: me.displayName, exact: true }).click();
     await expect.poll(async () => (await readBug(page, key)).values['owner']).toBe(session.user.id);
-    await expect(page.getByRole('button', { name: `${me.displayName}, Modifier Responsable` })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: `${me.displayName}, Modifier Responsable` }),
+    ).toBeVisible();
 
     // texte riche : éditeur Markdown, Ctrl Entrée
     await page.getByRole('button', { name: 'Modifier Notes' }).click();
     const area = page.getByRole('textbox', { name: 'Notes' });
     await area.fill('Une **note** de test');
     await area.press('Control+Enter');
-    await expect.poll(async () => (await readBug(page, key)).values['notes']).toBe('Une **note** de test');
+    await expect
+      .poll(async () => (await readBug(page, key)).values['notes'])
+      .toBe('Une **note** de test');
     await expect(page.getByText('note', { exact: true })).toBeVisible();
 
     // règle de visibilité : « Cause » n'apparaît que pour une sévérité bloquante (la valeur de départ de ce ticket est « mineure »)
@@ -740,7 +1319,9 @@ test.describe('fiche ticket : API réelle', () => {
     await page.getByRole('button', { name: /Modifier Sévérité/ }).click();
     await page.getByRole('option', { name: 'bloquante' }).click();
     await expect(page.getByText('Cause', { exact: true })).toBeVisible();
-    await expect(page.locator('.ath-ticket__visibility')).toHaveText('Le champ « Cause » est maintenant affiché.');
+    await expect(page.locator('.ath-ticket__visibility')).toHaveText(
+      'Le champ « Cause » est maintenant affiché.',
+    );
   });
 
   test('le tiroir porte la même fiche, avec ses transitions', async ({ page }) => {
@@ -752,7 +1333,9 @@ test.describe('fiche ticket : API réelle', () => {
     await expect(drawer.getByRole('button', { name: /^Terminer/ })).toBeVisible();
   });
 
-  test('compte `finance` seul : l’adresse de la fiche n’est pas ouverte à son rôle, et le dit', async ({ page }) => {
+  test('compte `finance` seul : l’adresse de la fiche n’est pas ouverte à son rôle, et le dit', async ({
+    page,
+  }) => {
     await login(page, `${BASE}p/ARI/a/ARI-BUG-0001`, 'finance.dev', 'dev-only-finance');
     await expect(page.getByText('Cet écran n’est pas ouvert à votre compte')).toBeVisible();
     await expect(page.getByRole('button', { name: /Copier la clé/ })).toHaveCount(0);

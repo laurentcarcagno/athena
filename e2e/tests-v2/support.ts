@@ -27,11 +27,17 @@ export async function watchCsp(page: Page): Promise<string[]> {
     if (location.origin !== origin) return;
     document.addEventListener('securitypolicyviolation', (e) => {
       const report = (window as unknown as { __athenaCsp: (d: string) => void }).__athenaCsp;
-      report(`${e.violatedDirective} ${e.blockedURI || 'en ligne'} (${e.sourceFile || 'page'}:${e.lineNumber})`);
+      report(
+        `${e.violatedDirective} ${e.blockedURI || 'en ligne'} (${e.sourceFile || 'page'}:${e.lineNumber})`,
+      );
     });
   }, ORIGIN);
   page.on('console', (message) => {
-    if (/Content Security Policy|Refused to (apply|load|execute|connect|frame|evaluate)/.test(message.text()))
+    if (
+      /Content Security Policy|Refused to (apply|load|execute|connect|frame|evaluate)/.test(
+        message.text(),
+      )
+    )
       found.push(`console : ${message.text()}`);
   });
   return found;
@@ -47,7 +53,8 @@ export function watchErrors(page: Page): string[] {
     const source = message.location().url || page.url();
     // L'icône du site n'existe pas encore (le logo vient avec le lot L10) : la requête automatique du navigateur est ignorée jusque-là.
     if (source === `${ORIGIN}/favicon.ico`) return;
-    if (message.type() === 'error' && source.startsWith(ORIGIN)) found.push(`console : ${message.text()} (${source})`);
+    if (message.type() === 'error' && source.startsWith(ORIGIN))
+      found.push(`console : ${message.text()} (${source})`);
   });
   page.on('pageerror', (error) => {
     if (page.url().startsWith(ORIGIN)) found.push(`exception : ${error.message}`);
@@ -72,7 +79,10 @@ const json = (route: Route, body: unknown, status = 200) =>
  * Simule l'API pour le mode `stub` (CI sans Keycloak) : la session, les préférences, l'apparence et ce que lit la coque.
  * Toute autre requête `/v1` est refusée en 501 et consignée dans la liste rendue : le test échoue si l'écran appelle autre chose.
  */
-export async function stubApi(page: Page, options: { authenticated: boolean } = { authenticated: true }): Promise<string[]> {
+export async function stubApi(
+  page: Page,
+  options: { authenticated: boolean } = { authenticated: true },
+): Promise<string[]> {
   const unexpected: string[] = [];
   // Playwright essaie les routes de la dernière à la première : le filet est posé en premier.
   await page.route('**/v1/**', (route) => {
@@ -86,24 +96,45 @@ export async function stubApi(page: Page, options: { authenticated: boolean } = 
         ? {
             authenticated: true,
             csrf: 'csrf-simule',
-            user: { id: 'u1', username: 'admin.dev', name: 'Admin Dev', email: null, roles: ['athena-admin'], groups: [] },
+            user: {
+              id: 'u1',
+              username: 'admin.dev',
+              name: 'Admin Dev',
+              email: null,
+              roles: ['athena-admin'],
+              groups: [],
+            },
           }
         : { authenticated: false },
     ),
   );
   // Verrou d'édition d'un ticket (L24c) : la fiche le lit à l'ouverture ; libre par défaut (une spec qui l'essaie pose sa propre route).
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/lock$/, (route) => (route.request().method() === 'GET' ? json(route, { lock: null }) : route.fulfill({ status: 204 })));
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/lock$/, (route) =>
+    route.request().method() === 'GET'
+      ? json(route, { lock: null })
+      : route.fulfill({ status: 204 }),
+  );
   await page.route('**/v1/me/preferences', (route) => json(route, {}));
-  await page.route('**/v1/appearance', (route) => json(route, { defaultTheme: 'encre', allowedThemes: [] }));
+  await page.route('**/v1/appearance', (route) =>
+    json(route, { defaultTheme: 'encre', allowedThemes: [] }),
+  );
   // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
   await page.route('**/v1/features', (route) => json(route, {}));
   await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
-  await page.route(/\/v1\/projects\/[^/]+\/modules$/, (route) => json(route, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] }));
+  await page.route(/\/v1\/projects\/[^/]+\/modules$/, (route) =>
+    json(route, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] }),
+  );
   await page.route(/\/v1\/projects\/[^/]+\/trackers$/, (route) => json(route, []));
   // Ce que lit la barre haute (L18) : notifications, flux en direct (un battement, puis la connexion se ferme et le gestionnaire la rouvre).
-  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) => json(route, { unread: 0, items: [] }));
+  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) =>
+    json(route, { unread: 0, items: [] }),
+  );
   await page.route('**/v1/me/events', (route) =>
-    route.fulfill({ status: 200, contentType: 'text/event-stream', body: 'event: heartbeat\ndata: {}\n\n' }),
+    route.fulfill({
+      status: 200,
+      contentType: 'text/event-stream',
+      body: 'event: heartbeat\ndata: {}\n\n',
+    }),
   );
   return unexpected;
 }
@@ -116,15 +147,37 @@ export async function stubTicketMeta(page: Page): Promise<void> {
   await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/history$/, (route) => json(route, []));
   await page.route(/\/v1\/tracker-types$/, (route) => json(route, []));
   // les liens et les citations de documents de la fiche (onglet Liens, bandeau « Citation suspecte ») : aucun
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(links|doc-links)$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(links|doc-links)$/, (route) =>
+    json(route, []),
+  );
   // le code et le temps de la fiche (onglet Code, onglet Temps, blocs de la colonne des champs) : aucun
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/worklog$/, (route) => json(route, { rows: [] }));
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) =>
+    json(route, []),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/worklog$/, (route) =>
+    json(route, { rows: [] }),
+  );
   await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
+  // la discussion de la fiche (onglet Discussion, L27) : aucun commentaire ni pièce jointe, membres et tickets citables du projet
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/comments$/, (route) =>
+    json(route, []),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/attachments$/, (route) =>
+    json(route, []),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/members$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) =>
+    json(route, { total: 0, hits: [] }),
+  );
 }
 
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */
-export async function login(page: Page, path: string, username = 'admin.dev', password = 'dev-only-admin'): Promise<void> {
+export async function login(
+  page: Page,
+  path: string,
+  username = 'admin.dev',
+  password = 'dev-only-admin',
+): Promise<void> {
   await page.goto(path);
   await page.waitForURL(/localhost:8080\/realms\/athena/);
   await page.locator('#username').fill(username);
