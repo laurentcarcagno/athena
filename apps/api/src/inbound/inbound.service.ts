@@ -77,7 +77,7 @@ export class InboundService {
       if (idempotency && error instanceof DomainError) {
         if (error.code === 'locked') {
           // Ticket verrouillé par une personne (D-39, réponse 423) : l'événement n'a pas été appliqué, la clé est rendue pour que le renvoi de l'expéditeur passe.
-          await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2 and (claim is null or claim = $3)', [source.id, eventKey, claim]));
+          await this.release(organizationId, source.id as string, eventKey, claim);
         } else {
           // Refus qui se reproduirait à l'identique au renvoi : l'événement reste consommé.
           await this.settle(organizationId, source.id as string, eventKey, claim);
@@ -122,6 +122,11 @@ export class InboundService {
    */
   private async settle(organizationId: string, sourceId: string, eventKey: string, claim: string): Promise<void> {
     await this.db.tx(organizationId, (c) => c.query("update inbound_event set state = 'done' where source_id = $1 and idempotency_key = $2 and (claim is null or claim = $3)", [sourceId, eventKey, claim]));
+  }
+
+  /** Rend la clé d'idempotence (le renvoi de l'expéditeur sera appliqué), si la réservation est encore celle de ce traitement ou d'avant la migration 098. */
+  private async release(organizationId: string, sourceId: string, eventKey: string, claim: string): Promise<void> {
+    await this.db.tx(organizationId, (c) => c.query('delete from inbound_event where source_id = $1 and idempotency_key = $2 and (claim is null or claim = $3)', [sourceId, eventKey, claim]));
   }
 
   private async execute(org: string, project: string, mapping: Mapping, payload: unknown, actor: Actor): Promise<{ action: string; key?: string }> {

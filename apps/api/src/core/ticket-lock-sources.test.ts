@@ -185,13 +185,26 @@ suite('verrou d’édition : écritures venues d’ailleurs que de l’interface
       await expect(send('perime', { id: 'evt-vieux', bug: key })).resolves.toEqual({ duplicate: false, action: 'update', key });
     });
 
-    it('une réservation d’avant la migration 098 (sans jeton) se marque faite', async () => {
+    it('une réservation d’avant la migration 098 (sans jeton) se marque faite et se rend ; celle d’un autre jeton n’est touchée ni par l’un ni par l’autre', async () => {
       await inbound.createSource(org, 'ARI', 'ancien', { action: 'update', key: '$.bug', idempotencyKey: '$.id', values: { severity: 'majeure' } }, admin);
       const source = (await db.tx(org, (c) => c.query("select id from inbound_source where name = 'ancien'"))).rows[0].id as string;
       const state = async (k: string) => (await db.tx(org, (c) => c.query('select state from inbound_event where idempotency_key = $1', [k]))).rows[0]?.state as string | undefined;
       await testDb.exec(`insert into inbound_event (organization_id, source_id, idempotency_key, state) values ('${org}', '${source}', 'evt-sans-jeton', 'pending')`);
-      await (inbound as unknown as { settle: (o: string, s: string, k: string, claim: string) => Promise<void> }).settle(org, source, 'evt-sans-jeton', 'jeton-quelconque');
+      const reserved = inbound as unknown as {
+        settle: (o: string, s: string, k: string, claim: string) => Promise<void>;
+        release: (o: string, s: string, k: string, claim: string) => Promise<void>;
+      };
+      await reserved.settle(org, source, 'evt-sans-jeton', 'jeton-quelconque');
       expect(await state('evt-sans-jeton')).toBe('done');
+      // le rendu de la clé (branche « ticket verrouillé ») suit la même règle : sans jeton, il est permis ; avec un autre jeton, il ne l'est pas
+      await testDb.exec(`insert into inbound_event (organization_id, source_id, idempotency_key, state) values ('${org}', '${source}', 'evt-sans-jeton-2', 'pending')`);
+      await reserved.release(org, source, 'evt-sans-jeton-2', 'jeton-quelconque');
+      expect(await state('evt-sans-jeton-2')).toBeUndefined();
+      await testDb.exec(`insert into inbound_event (organization_id, source_id, idempotency_key, state, claim) values ('${org}', '${source}', 'evt-autre-jeton', 'pending', 'jeton-du-second')`);
+      await reserved.release(org, source, 'evt-autre-jeton', 'jeton-du-premier');
+      expect(await state('evt-autre-jeton')).toBe('pending');
+      await reserved.settle(org, source, 'evt-autre-jeton', 'jeton-du-premier');
+      expect(await state('evt-autre-jeton')).toBe('pending');
     });
   });
 
