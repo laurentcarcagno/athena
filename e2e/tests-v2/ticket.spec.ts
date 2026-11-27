@@ -62,7 +62,37 @@ interface Sim {
   lock: { holder: string; holderName: string } | null;
   /** Les requêtes de verrou reçues, dans l'ordre (`PUT`, `DELETE`, `POST` de reprise). */
   lockCalls: string[];
+  /** Les liens et les citations de documents du ticket, et les écritures reçues sur eux. */
+  links: unknown[];
+  docLinks: unknown[];
+  linkCalls: string[];
 }
+
+const TEST_TRACKER = {
+  key: 'TC',
+  name: 'Cas de test',
+  typeKey: 'test',
+  fields: [{ id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' }],
+  statuses: [
+    { id: 'c1', key: 'todo', name: 'À passer', category: 'todo', color: 'gray' },
+    { id: 'c2', key: 'passed', name: 'Passé', category: 'done', color: 'green' },
+  ],
+  transitions: [],
+};
+const neighbor = (key: string, trackerKey: string, status: string) => ({ id: key, key, trackerKey, status, version: 1, values: { title: `Titre de ${key}` } });
+const link = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  type: 'verifies',
+  direction: 'inward',
+  label: 'est vérifié par',
+  other: 'SAT1-TST-0003',
+  suspect: false,
+  hierarchical: false,
+  propagatesSuspect: true,
+  ordered: false,
+  lagDays: 0,
+  ...extra,
+});
 
 /** Les routes de la fiche, posées après celles de `stubApi` (Playwright essaie la dernière en premier). */
 async function stubTicket(page: Page): Promise<Sim> {
@@ -79,6 +109,9 @@ async function stubTicket(page: Page): Promise<Sim> {
     conflict: false,
     lock: null,
     lockCalls: [],
+    links: [],
+    docLinks: [],
+    linkCalls: [],
   };
   const lockView = () =>
     sim.lock && {
@@ -106,6 +139,24 @@ async function stubTicket(page: Page): Promise<Sim> {
     sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
     return json(route, { lock: lockView(), previousHolder: 'u-alice' });
   });
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/links$/, (route) => json(route, sim.links));
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) => json(route, sim.docLinks));
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links\/[^/]+\/[^/]+\/acknowledge$/, (route) => {
+    sim.linkCalls.push(`POST ${new URL(route.request().url()).pathname.split('/').slice(-3).join('/')}`);
+    sim.docLinks = (sim.docLinks as { suspect: boolean }[]).map((c) => ({ ...c, suspect: false }));
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/SAT1\/links\/[^/]+(\/clear-suspect)?$/, (route) => {
+    const parts = new URL(route.request().url()).pathname.split('/');
+    const clearing = parts[parts.length - 1] === 'clear-suspect';
+    const id = clearing ? parts[parts.length - 2] : parts[parts.length - 1];
+    sim.linkCalls.push(`${route.request().method()} links/${id}${clearing ? '/clear-suspect' : ''}`);
+    sim.links = clearing
+      ? (sim.links as { id: string }[]).map((l) => (l.id === id ? { ...l, suspect: false } : l))
+      : (sim.links as { id: string }[]).filter((l) => l.id !== id);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/SAT1\/trackers\/TC$/, (route) => json(route, TEST_TRACKER));
   await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
   await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) => json(route, TRACKER));
   await page.route(/\/v1\/tracker-types$/, (route) => json(route, [{ key: 'requirement', name: 'Exigence' }]));
@@ -139,11 +190,64 @@ async function stubTicket(page: Page): Promise<Sim> {
     }
     return json(route, sim.artifact);
   });
+  // les tickets reliés (après la route générale du ticket : Playwright essaie la dernière en premier)
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/SAT1-TST-000[34]$/, (route) => {
+    const key = route.request().url().endsWith('0003') ? 'SAT1-TST-0003' : 'SAT1-TST-0004';
+    return json(route, neighbor(key, 'TC', key.endsWith('3') ? 'passed' : 'todo'));
+  });
   return sim;
 }
 
 test.describe('fiche ticket : API simulée', () => {
   test.skip(!STUB, 'Mode live : la même fiche est essayée contre la vraie pile plus bas.');
+
+  test('onglets Liens et Tests, citation suspecte : lecture, acquittement, retrait avec confirmation, onglet dans l’adresse', async ({ page }) => {
+    const errors = watchErrors(page);
+    const csp = await watchCsp(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    sim.links = [link('l1'), link('l2', { other: 'SAT1-TST-0004', suspect: true }), link('l3', { type: 'refines', direction: 'outward', label: 'raffine', other: 'SAT1-TST-0003' })];
+    sim.docLinks = [{ source: 'urd', uid: 'REQ-532', title: 'Gestion des resets', status: 'Active', suspect: true, orphan: false, origin: 'athena' }];
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    // le bandeau, puis les onglets avec leur nombre
+    const banner = page.getByRole('region', { name: 'Citations suspectes' });
+    await expect(banner).toContainText('Citation suspecte');
+    await expect(banner).toContainText('urd REQ-532');
+    await expect(page.getByRole('tab', { name: /^Liens/ })).toContainText('3');
+    await expect(page.getByRole('tab', { name: /^Tests/ })).toContainText('3');
+    // le mini-graphe et la liste disent les mêmes liens
+    await expect(page.getByRole('group', { name: `Liens de ${KEY}` })).toBeVisible();
+    const list = page.getByRole('list', { name: 'Liens du ticket' });
+    await expect(list.getByRole('listitem')).toHaveCount(3);
+    // acquitter un lien suspect
+    await list.getByRole('button', { name: 'Acquitter le lien suspect vers SAT1-TST-0004' }).click();
+    await expect.poll(() => sim.linkCalls).toContain('POST links/l2/clear-suspect');
+    await expect(list.getByText('Suspect')).toHaveCount(0);
+    // acquitter la citation depuis le bandeau
+    await banner.getByRole('button', { name: 'Acquitter la citation urd REQ-532' }).click();
+    await expect(banner).toHaveCount(0);
+    expect(sim.linkCalls.some((c) => c.endsWith('urd/REQ-532/acknowledge'))).toBe(true);
+    // retirer un lien : confirmation, puis la ligne disparaît
+    await list.getByRole('button', { name: /^Retirer le lien « raffine »/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Retirer le lien' }).click();
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    expect(sim.linkCalls).toContain('DELETE links/l3');
+    // l'onglet Tests ne montre que les cas de test, et l'onglet est dans l'adresse
+    await page.getByRole('tab', { name: /^Tests/ }).click();
+    await expect(page).toHaveURL(/onglet=tests/);
+    const tests = page.getByRole('list', { name: 'Cas de test liés' });
+    await expect(tests.getByRole('listitem')).toHaveCount(2);
+    await expect(tests).toContainText('Passé');
+    await expect(tests).toContainText('À passer');
+    await expect(page.getByText('2 cas de test : 1 terminé, 0 en cours, 1 à faire.')).toBeVisible();
+    // recharger retrouve l'onglet
+    await page.reload();
+    await expectStart(page);
+    await expect(page.getByRole('tab', { name: /^Tests/ })).toHaveAttribute('aria-selected', 'true');
+    expect(errors).toEqual([]);
+    expect(csp).toEqual([]);
+  });
 
   test('verrou d’édition : la fiche prend le verrou à la première modification et le rend à la fermeture', async ({ page }) => {
     const errors = watchErrors(page);
@@ -349,7 +453,9 @@ test.describe('fiche ticket : API réelle', () => {
     const editor = await browser.newPage(); // admin.dev : prend le verrou
     const reader = await browser.newPage(); // pm.dev : chef du projet, lit puis reprend la main
     const TITLE = 'Fiche : verrou d’édition';
-    let pmMember: string | null = null;
+    // pm.dev devient chef du projet ARI le temps du test : son état de départ (absent, ou membre avec un autre rôle) est rétabli à la fin,
+    // et rien n'est retiré si le test n'a rien ajouté.
+    let pmRestore: { id: string; before: { role: string } | null } | null = null;
     /** Écriture de la session, avec son jeton CSRF (comme le fait la fiche) : renvoie le statut et le corps. */
     const write = async (page: Page, method: 'PATCH' | 'POST' | 'PUT', path: string, data: unknown) => {
       const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
@@ -364,11 +470,12 @@ test.describe('fiche ticket : API réelle', () => {
       const key = await createBug(editor, TITLE);
       const path = `/v1/projects/ARI/artifacts/${key}`;
       await login(reader, `${BASE}`, 'pm.dev', 'dev-only-pm');
-      // pm.dev devient chef du projet ARI le temps du test (l'état de départ est rétabli à la fin)
       await reader.request.get('/v1/projects'); // le compte est connu de l'API (premier appel) avant d'être ajouté au projet
       const pmId = ((await (await reader.request.get('/auth/session')).json()) as { user: { id: string } }).user.id;
+      const members = (await (await editor.request.get('/v1/projects/ARI/members')).json()) as { subject: string; role: string }[];
+      const already = members.find((m) => m.subject === pmId);
+      pmRestore = { id: pmId, before: already ? { role: already.role } : null };
       expect((await write(editor, 'PUT', `/v1/projects/ARI/members/${pmId}`, { role: 'manager' })).status).toBeLessThan(300);
-      pmMember = pmId;
 
       await test.step('prise : ouvrir un champ prend le verrou, sans rien enregistrer', async () => {
         await editor.goto(`${BASE}p/ARI/a/${key}`);
@@ -398,19 +505,37 @@ test.describe('fiche ticket : API réelle', () => {
 
       await test.step('libération en direct : la 1re session ferme la fiche, la 2e se déverrouille sans recharger', async () => {
         await editor.getByRole('textbox', { name: 'Titre' }).press('Escape');
-        // annuler sans rien modifier rend le verrou tout de suite (D-40)
+        // annuler sans rien modifier rend le verrou après un court délai (LOCK_RELEASE_DELAY_MS, D-40)
         await expect.poll(async () => await lockOf(editor, key), { timeout: 15_000 }).toBeNull();
         await expect(banner(reader)).toHaveCount(0, { timeout: 20_000 });
         await expect(titleButton(reader)).toBeVisible();
       });
 
-      await test.step('expiration : l’échéance passe, la fiche de l’autre session se libère', async () => {
+      await test.step('expiration : l’échéance passe, la fiche de l’autre session se libère ; si elle prend la main ensuite, la session qui éditait est prévenue et garde sa saisie', async () => {
         await titleButton(editor).click();
+        await editor.getByRole('textbox', { name: 'Titre' }).fill('Brouillon avant expiration');
+        // le serveur tient le verrou avant qu'on l'antidate (sinon l'échéance antidatée porterait sur une ligne qui n'existe pas encore)
+        await expect.poll(async () => (await lockOf(editor, key))?.mine, { timeout: 15_000 }).toBe(true);
         await expect(banner(reader)).toBeVisible({ timeout: 20_000 });
         await ownerQuery("update artifact_lock set expires_at = now() - interval '1 second' where artifact_id = (select id from artifact where key = $1)", [key]);
-        await expect(banner(reader)).toHaveCount(0, { timeout: 30_000 });
+        // l'API dit d'abord que le verrou est libre ; la fiche suit par l'événement `expired` (ou, au plus tard, par sa relecture de 30 s)
+        await expect.poll(async () => await lockOf(reader, key), { timeout: 15_000 }).toBeNull();
+        await expect(banner(reader)).toHaveCount(0, { timeout: 40_000 });
         await expect(titleButton(reader)).toBeVisible();
-        await editor.getByRole('textbox', { name: 'Titre' }).press('Escape');
+        // l'autre personne prend la main pendant que la première éditait encore (verrou échu) : alerte de perte et saisie rendue
+        await titleButton(reader).click();
+        await expect.poll(async () => (await lockOf(reader, key))?.mine, { timeout: 15_000 }).toBe(true);
+        await expect(editor.getByText(/a repris la main sur ce ticket/)).toBeVisible({ timeout: 20_000 });
+        await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveValue('Brouillon avant expiration');
+        // l'autre session rend la main ; la première referme l'alerte et le message de saisie pour que l'étape suivante parte d'un écran propre
+        await reader.getByRole('textbox', { name: 'Titre' }).press('Escape');
+        await expect.poll(async () => await lockOf(reader, key), { timeout: 15_000 }).toBeNull();
+        // l'alerte de perte remplace la bannière « En cours de modification » : on la ferme, puis on attend que la bannière parte
+        await editor.getByRole('button', { name: 'Compris' }).click();
+        await expect(banner(editor)).toHaveCount(0, { timeout: 40_000 });
+        await editor.getByRole('region', { name: 'Notifications' }).getByRole('button', { name: 'Fermer' }).first().click();
+        await expect(editor.getByRole('textbox', { name: /Votre saisie dans « Titre »/ })).toHaveCount(0);
+        await expect(titleButton(editor)).toBeVisible();
       });
 
       await test.step('reprise forcée : le chef de projet reprend la main, la session dépossédée est prévenue, garde sa saisie et passe en lecture seule', async () => {
@@ -429,9 +554,12 @@ test.describe('fiche ticket : API réelle', () => {
         expect((await lockOf(reader, key))?.mine).toBe(true);
       });
     } finally {
-      if (pmMember) {
+      if (pmRestore) {
         const session = (await (await editor.request.get('/auth/session')).json()) as { csrf: string };
-        await editor.request.delete(`/v1/projects/ARI/members/${pmMember}`, { headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN } }).catch(() => undefined);
+        const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+        const url = `/v1/projects/ARI/members/${pmRestore.id}`;
+        if (pmRestore.before === null) await editor.request.delete(url, { headers }).catch(() => undefined);
+        else await editor.request.put(url, { data: { role: pmRestore.before.role }, headers }).catch(() => undefined);
       }
       await editor.close();
       await reader.close();
@@ -519,6 +647,41 @@ test.describe('fiche ticket : API réelle', () => {
         return JSON.stringify(links).includes(to);
       })
       .toBe(true);
+  });
+
+  test('onglet Liens : le lien est lu, un lien suspect s’acquitte, un lien se retire avec confirmation ; l’onglet Tests dit qu’aucun test n’est lié', async ({ page }) => {
+    await login(page, `${BASE}`);
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+    const from = await createBug(page, 'Fiche : liens, origine');
+    const to = await createBug(page, 'Fiche : liens, cible');
+    const made = await page.request.post(`/v1/projects/ARI/artifacts/${from}/links`, { data: { to, type: 'blocks' }, headers });
+    expect(made.ok(), `lien : ${made.status()}`).toBe(true);
+    const linksOf = async () => (await (await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)).json()) as { id: string; suspect: boolean }[];
+    const linkId = (await linksOf())[0]!.id;
+    await ownerQuery('update artifact_link set suspect = true where id = $1', [linkId]);
+
+    await page.goto(`${BASE}p/ARI/a/${from}`);
+    await expectStart(page);
+    const list = page.getByRole('list', { name: 'Liens du ticket' });
+    await expect(list.getByRole('listitem')).toHaveCount(1);
+    await expect(list).toContainText(to);
+    await expect(list).toContainText('Fiche : liens, cible');
+    await expect(list).toContainText('Suspect');
+    await expect(page.getByRole('tab', { name: /^Liens/ })).toContainText('1');
+    // acquitter : l'API n'a plus de lien suspect
+    await list.getByRole('button', { name: `Acquitter le lien suspect vers ${to}` }).click();
+    await expect.poll(async () => (await linksOf())[0]!.suspect).toBe(false);
+    await expect(list.getByText('Suspect')).toHaveCount(0);
+    // retirer, avec confirmation
+    await list.getByRole('button', { name: new RegExp(`^Retirer le lien .* vers ${to}`) }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Retirer le lien' }).click();
+    await expect.poll(async () => (await linksOf()).length).toBe(0);
+    await expect(page.getByText('Ce ticket n’a aucun lien.')).toBeVisible();
+    // un tracker de bugs n'est pas un tracker de tests
+    await page.getByRole('tab', { name: /^Tests/ }).click();
+    await expect(page).toHaveURL(/onglet=tests/);
+    await expect(page.getByText(/Aucun cas de test n’est lié à ce ticket/)).toBeVisible();
   });
 
   test('types de champ : choix multiple, personne et texte riche sont écrits par l’API, la règle de visibilité suit la valeur', async ({ page }) => {

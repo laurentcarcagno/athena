@@ -214,18 +214,26 @@
 }
 
 @container (min-width: 820px) {
+  /*
+   * Trois zones : le contenu et les onglets à gauche (le bandeau de citation suspecte suit le contenu), la colonne des champs à droite sur
+   * toute leur hauteur. Dans le tiroir et sous 820 px, tout s'empile dans l'ordre du document : contenu, champs, onglets.
+   */
   .ath-ticket--page .ath-ticket__body {
-    flex-direction: row;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--ath-size-aside);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: var(--ath-gap-xl);
   }
 
-  .ath-ticket--page .ath-ticket__main {
-    flex: 1 1 var(--ath-size-ticket-body);
+  .ath-ticket--page .ath-ticket__main,
+  .ath-ticket--page .ath-ticket__tabs {
+    grid-column: 1;
   }
 
   .ath-ticket--page .ath-ticket__aside {
-    flex: 0 0 var(--ath-size-aside);
-    margin-inline-start: auto;
+    grid-column: 2;
+    grid-row: 1 / span 2;
     padding-inline-start: var(--ath-gap-xl);
     border-inline-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
   }
@@ -384,6 +392,107 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--ath-gap-sm);
+}
+
+/* — bandeau « Citation suspecte », onglets Liens et Tests ———————————————————— */
+
+.ath-ticket__tabs {
+  min-inline-size: 0;
+}
+
+/* Le document cité a changé : toute la phrase est de la teinte « suspect », le texte dit ce que la teinte suggère. */
+.ath-citation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-state-suspect-border);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-state-suspect-bg);
+  color: var(--ath-color-state-suspect-fg);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-citation__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-citation__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ath-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+  padding-block-start: var(--ath-gap-lg);
+}
+
+.ath-links__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+/* Une ligne : la relation, la clé de l'autre ticket, son titre, son statut ; les actions à droite, sous le titre quand la place manque. */
+.ath-links__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  min-block-size: var(--ath-size-row);
+  padding-block: var(--ath-gap-xs);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-links__relation {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-links__title {
+  flex: 1 1 var(--ath-size-col-lg);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ath-links__restricted,
+.ath-links__details {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-links__restricted {
+  flex: 1 1 var(--ath-size-col-lg);
+}
+
+.ath-links__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  margin-inline-start: auto;
+}
+
+.ath-links__citations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-tests__summary {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
 }
 
 /* — fenêtre « Ajouter un lien » ——————————————————————————————————————————— */

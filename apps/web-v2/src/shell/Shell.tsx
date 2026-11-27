@@ -15,6 +15,7 @@ import { usePins, useProjectData, useProjectList } from './data';
 import { TicketDrawer } from './drawer/TicketDrawer';
 import { TicketSequenceProvider } from './drawer/sequence';
 import { searchWith, ticketOf } from './drawer/ticket-param';
+import { searchWithTab, tabOfSearch } from '../ticket/tabs';
 import { goTargetsOf } from './keys/go';
 import { bottomItems, projectSections, SectionPicker } from './mobile';
 import { legacyHref, legacyOffer } from './legacy';
@@ -321,6 +322,10 @@ export function Shell() {
                   onShow={(key) => withTicket(key, true)}
                   onOpenPage={(href) => navigate(href)}
                   onClose={() => withTicket(null, true)}
+                  tab={tabOfSearch(search)}
+                  onTab={(next) =>
+                    navigate({ pathname, search: searchWithTab(search, next) }, { replace: true })
+                  }
                 />
               ) : null
             }

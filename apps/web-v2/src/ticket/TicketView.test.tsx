@@ -13,6 +13,7 @@ import { resetSharedEventStream } from '@athena/web-core';
 import { ToastRegion, createToastQueue, showToast } from '@athena/ui-v2';
 import { registerFieldType } from './field-types';
 import { TicketView } from './TicketView';
+import { LOCK_RELEASE_DELAY_MS } from './use-ticket-lock';
 import { resetTrackerTypes } from './use-ticket-meta';
 
 vi.mock('../shell/toasts', () => ({ notify: vi.fn(), toastQueue: {} }));
@@ -218,6 +219,18 @@ interface World {
   members?: () => Response | Promise<Response>;
   /** Les types de lien du projet. */
   linkTypes?: unknown[];
+  /** Ce que rend `GET …/links` (les liens du ticket) ; par défaut aucun. */
+  links?: unknown;
+  /** Ce que rend `GET …/doc-links` (les citations de documents) ; par défaut aucune. */
+  docLinks?: unknown;
+  /** `GET …/links` et `GET …/doc-links` répondent 500. */
+  linksFail?: boolean;
+  docLinksFail?: boolean;
+  /** Les tickets reliés (`GET …/artifacts/:clé`) et leurs trackers (`GET …/trackers/:clé`). */
+  artifacts?: Record<string, Artifact | number>;
+  trackers?: Record<string, TrackerDefinition>;
+  /** Réponse d'un retrait de lien, d'un acquittement de lien ou d'une citation. */
+  write?: (method: string, url: string) => Response | Promise<Response>;
 }
 
 function stubApi(world: World = {}) {
@@ -274,6 +287,23 @@ function stubApi(world: World = {}) {
         return json(200, { lock: lockView(ME, 'Ada'), previousHolder: 'u-alice' });
       }
       if (/\/trackers\/SRS$/.test(url)) return json(200, world.tracker ?? TRACKER);
+      const trackerKey = /\/trackers\/([^/]+)$/.exec(url)?.[1];
+      if (trackerKey && world.trackers?.[trackerKey]) return json(200, world.trackers[trackerKey]);
+      const neighborKey = /\/artifacts\/([^/]+)$/.exec(url)?.[1];
+      const neighbor = neighborKey ? world.artifacts?.[neighborKey] : undefined;
+      if (neighbor !== undefined && method === 'GET')
+        return typeof neighbor === 'number' ? json(neighbor, { error: 'x' }) : json(200, neighbor);
+      if (
+        world.write &&
+        (method === 'DELETE' || /\/clear-suspect$|\/acknowledge$/.test(url)) &&
+        !/\/lock$/.test(url)
+      )
+        return world.write(method, url);
+      if (
+        /\/(clear-suspect|acknowledge)$/.test(url) ||
+        (method === 'DELETE' && /\/links\//.test(url))
+      )
+        return new Response(null, { status: 204 });
       if (/\/artifacts\/[^/]+$/.test(url) && method === 'GET')
         return json(200, world.server?.() ?? current);
       if (/\/artifacts\/[^/]+$/.test(url) && method === 'PATCH') {
@@ -353,6 +383,14 @@ function stubApi(world: World = {}) {
         });
       if (url.endsWith('/links') && method === 'POST')
         return world.link ? world.link(body) : json(200, { id: 'l1' });
+      if (url.endsWith('/links') && method === 'GET')
+        return world.linksFail
+          ? json(500, { error: 'boom', message: 'Panne.' })
+          : json(200, world.links ?? []);
+      if (url.endsWith('/doc-links') && method === 'GET')
+        return world.docLinksFail
+          ? json(500, { error: 'boom', message: 'Panne.' })
+          : json(200, world.docLinks ?? []);
       return json(404, { error: 'inconnu' });
     }),
   );
@@ -1930,18 +1968,26 @@ describe('verrou d’édition', () => {
   });
 });
 
-describe('verrou d’édition : rendu tout de suite quand on annule sans rien modifier', () => {
+describe('verrou d’édition : rendu (après un court délai) quand on annule sans rien modifier', () => {
   const lockCalls = (calls: ReturnType<typeof stubApi>, method: string) =>
     calls.filter((c) => c.method === method && /\/lock$/.test(c.url));
   const opener = (label: string) => screen.findByRole('button', { name: edit(label) });
+  const setup = () => userEvent.setup({ advanceTimers: (ms) => void vi.advanceTimersByTime(ms) });
+  /** Laisse passer le délai du rendu différé. */
+  const later = (ms = LOCK_RELEASE_DELAY_MS) =>
+    act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
+  beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+  afterEach(() => vi.useRealTimers());
 
   it('Échap sur un champ ouvert sans rien changer rend le verrou', async () => {
     const calls = stubApi();
     mount();
-    const user = userEvent.setup();
+    const user = setup();
     await user.click(await opener('Points'));
     await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
     await user.keyboard('{Escape}');
+    expect(lockCalls(calls, 'DELETE')).toHaveLength(0);
+    await later();
     await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
     expect(patches(calls)).toHaveLength(0);
   });
@@ -1949,10 +1995,11 @@ describe('verrou d’édition : rendu tout de suite quand on annule sans rien mo
   it('un clic ailleurs sans changement rend le verrou ; une saisie retapée à l’identique aussi', async () => {
     const calls = stubApi();
     mount();
-    const user = userEvent.setup();
+    const user = setup();
     await user.click(await opener('Points'));
     await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
     await user.click(document.body);
+    await later();
     await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
     // on rouvre, on tape une autre valeur puis la valeur d'origine : rien n'a changé
     await user.click(await opener('Points'));
@@ -1962,6 +2009,7 @@ describe('verrou d’édition : rendu tout de suite quand on annule sans rien mo
     await user.type(input, '9');
     await user.clear(input);
     await user.type(input, '3,5{Enter}');
+    await later();
     await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(2));
     expect(patches(calls)).toHaveLength(0);
   });
@@ -1969,24 +2017,59 @@ describe('verrou d’édition : rendu tout de suite quand on annule sans rien mo
   it('un sélecteur refermé sans choix rend le verrou', async () => {
     const calls = stubApi();
     mount();
-    const user = userEvent.setup();
+    const user = setup();
     await user.click(await opener('Priorité'));
     await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
     await user.keyboard('{Escape}');
+    await later();
     await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
     expect(patches(calls)).toHaveLength(0);
+  });
+
+  it('passer d’un champ à l’autre en annulant le premier garde le verrou : ni DELETE ni second PUT', async () => {
+    const calls = stubApi();
+    mount();
+    const user = setup();
+    await user.click(await opener('Points'));
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    await user.keyboard('{Escape}');
+    await user.click(await opener('Priorité'));
+    await later(LOCK_RELEASE_DELAY_MS * 2);
+    expect(lockCalls(calls, 'DELETE')).toHaveLength(0);
+    expect(lockCalls(calls, 'PUT')).toHaveLength(1);
+    // le champ ouvert empêche encore le rendu, même après le délai : Échap le referme, le rendu repart
+    await user.keyboard('{Escape}');
+    await later();
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
+  });
+
+  it('un champ qui disparaît avec sa saisie ouverte ne retient plus le verrou', async () => {
+    FakeSource.all = [];
+    vi.stubGlobal('EventSource', FakeSource);
+    const calls = stubApi({ server: () => LOWERED });
+    mount();
+    const user = setup();
+    await user.click(await opener('Motif'));
+    await user.type(screen.getByRole('textbox', { name: 'Motif' }), ' (brouillon)');
+    await waitFor(() => expect(lockCalls(calls, 'PUT')).toHaveLength(1));
+    // l'autre personne baisse la priorité : le champ « Motif » disparaît avec la saisie ouverte (elle est rendue par un toast)
+    await otherPersonChange();
+    await waitFor(() => expect(notify).toHaveBeenCalled());
+    await later();
+    await waitFor(() => expect(lockCalls(calls, 'DELETE')).toHaveLength(1));
+    resetSharedEventStream();
   });
 
   it('une valeur modifiée garde le verrou (rien n’est rendu avant la fermeture)', async () => {
     const calls = stubApi();
     mount();
-    const user = userEvent.setup();
+    const user = setup();
     await user.click(await opener('Points'));
     await user.clear(screen.getByRole('textbox', { name: 'Points' }));
     await user.type(screen.getByRole('textbox', { name: 'Points' }), '8{Enter}');
     await waitFor(() => expect(patches(calls)).toHaveLength(1));
     // la valeur a été modifiée : le verrou reste tenu jusqu'à la fermeture de la fiche ou l'inactivité
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await later(LOCK_RELEASE_DELAY_MS * 2);
     expect(lockCalls(calls, 'DELETE')).toHaveLength(0);
   });
 
@@ -1994,7 +2077,7 @@ describe('verrou d’édition : rendu tout de suite quand on annule sans rien mo
     let release: (r: Response) => void = () => undefined;
     const calls = stubApi({ patch: () => new Promise<Response>((resolve) => (release = resolve)) });
     mount();
-    const user = userEvent.setup();
+    const user = setup();
     await user.click(await opener('Points'));
     await user.clear(screen.getByRole('textbox', { name: 'Points' }));
     await user.type(screen.getByRole('textbox', { name: 'Points' }), '8{Enter}');
@@ -2002,7 +2085,7 @@ describe('verrou d’édition : rendu tout de suite quand on annule sans rien mo
     // un autre champ s'ouvre et s'annule pendant que l'envoi est en cours
     await user.click(await opener('Priorité'));
     await user.keyboard('{Escape}');
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    await later(LOCK_RELEASE_DELAY_MS * 2);
     expect(lockCalls(calls, 'DELETE')).toHaveLength(0);
     await act(async () => release(json(200, { ...ARTIFACT, version: 5 })));
   });
@@ -2037,5 +2120,398 @@ describe('verrou repris : la saisie ouverte dans le titre est rendue', () => {
     expect(toast.message).toBe(t.fields.lostDraft('Titre'));
     expect(toast.detail?.text).toBe('Titre en cours de saisie');
     resetSharedEventStream();
+  });
+});
+
+// — onglets Liens et Tests, bandeau « Citation suspecte » (L25) ———————————————————————————————————
+
+const TEST_TRACKER: TrackerDefinition = {
+  key: 'TC',
+  name: 'Cas de test',
+  typeKey: 'test',
+  fields: [
+    {
+      id: '1',
+      key: 'title',
+      label: 'Titre',
+      type: 'text',
+      config: {},
+      required: true,
+      semanticRole: 'title',
+    },
+  ],
+  statuses: [
+    status('todo', 'À passer', 'gray'),
+    { ...status('passed', 'Passé', 'green'), category: 'done' },
+  ],
+  transitions: [],
+};
+const neighborArtifact = (key: string, trackerKey: string, state: string): Artifact => ({
+  id: key,
+  key,
+  trackerKey,
+  status: state,
+  version: 1,
+  values: { title: `Titre de ${key}` },
+});
+const linkRow = (id: string, extra: Record<string, unknown> = {}) => ({
+  id,
+  type: 'verifies',
+  direction: 'inward',
+  label: 'est vérifié par',
+  other: 'SAT1-TST-0003',
+  suspect: false,
+  hierarchical: false,
+  propagatesSuspect: true,
+  ordered: false,
+  lagDays: 0,
+  ...extra,
+});
+const LINKS = [
+  linkRow('l1'),
+  linkRow('l2', { other: 'SAT1-TST-0004', suspect: true }),
+  linkRow('l3', {
+    type: 'refines',
+    direction: 'outward',
+    label: 'raffine',
+    other: 'SAT1-REQ-0007',
+    propagatesSuspect: false,
+  }),
+  linkRow('l4', { other: null, restricted: true }),
+];
+const WORLD: World = {
+  links: LINKS,
+  trackers: { TC: TEST_TRACKER },
+  artifacts: {
+    'SAT1-TST-0003': neighborArtifact('SAT1-TST-0003', 'TC', 'passed'),
+    'SAT1-TST-0004': neighborArtifact('SAT1-TST-0004', 'TC', 'todo'),
+    'SAT1-REQ-0007': neighborArtifact('SAT1-REQ-0007', 'SRS', 'review'),
+  },
+};
+const tab = (name: RegExp) => screen.findByRole('tab', { name });
+const linkList = () => screen.findByRole('list', { name: t.linksTab.listLabel });
+const urlsOf = (calls: ReturnType<typeof stubApi>, method: string, part: RegExp) =>
+  calls.filter((c) => c.method === method && part.test(c.url));
+
+describe('onglets Liens et Tests', () => {
+  it('deux onglets avec leur nombre, Liens d’abord ; le nombre de tests attend la lecture des tickets reliés', async () => {
+    stubApi(WORLD);
+    mount();
+    expect((await tab(/^Liens/)).getAttribute('aria-selected')).toBe('true');
+    await waitFor(() => expect(screen.getByRole('tab', { name: /^Liens.*4/ })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole('tab', { name: /^Tests.*2/ })).toBeTruthy());
+    expect(screen.getAllByRole('tab')).toHaveLength(2);
+  });
+
+  it('la liste dit la relation, la clé, le titre, le statut et la suspicion de chaque lien ; un ticket illisible garde sa place', async () => {
+    stubApi(WORLD);
+    mount();
+    const list = await linkList();
+    await waitFor(() => expect(within(list).getByText('Titre de SAT1-REQ-0007')).toBeTruthy());
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows).toHaveLength(4);
+    expect(within(rows[0]!).getByText('est vérifié par')).toBeTruthy();
+    expect(within(rows[0]!).getByText('Passé')).toBeTruthy();
+    expect(within(rows[0]!).getByText(t.linksTab.propagates)).toBeTruthy();
+    expect(within(rows[1]!).getByText(t.linksTab.suspect)).toBeTruthy();
+    expect(within(rows[2]!).getByText('raffine')).toBeTruthy();
+    expect(within(rows[3]!).getByText(t.linksTab.restricted)).toBeTruthy();
+    // chaque clé est un lien vers la fiche de l'autre ticket
+    expect(
+      within(rows[0]!)
+        .getByRole('link', { name: /SAT1-TST-0003/ })
+        .getAttribute('href'),
+    ).toBe('/p/SAT1/a/SAT1-TST-0003');
+    expect(screen.getByText(t.linksTab.suspectHint)).toBeTruthy();
+  });
+
+  it('un ticket relié qu’on ne peut pas lire est dit, sans bloquer les autres', async () => {
+    stubApi({ ...WORLD, artifacts: { ...WORLD.artifacts!, 'SAT1-TST-0004': 403 } });
+    mount();
+    const list = await linkList();
+    await waitFor(() => expect(within(list).getByText(t.linksTab.unreadable)).toBeTruthy());
+    expect(within(list).getByText('Titre de SAT1-TST-0003')).toBeTruthy();
+  });
+
+  it('le mini-graphe place l’aval (les tests) et l’amont, avec le ticket au centre', async () => {
+    stubApi(WORLD);
+    mount();
+    const graph = await screen.findByRole('group', {
+      name: t.linksTab.graphLabel('SAT1-REQ-0042'),
+    });
+    await waitFor(() => expect(within(graph).getByText('Titre de SAT1-TST-0003')).toBeTruthy());
+    const down = within(graph).getByRole('group', { name: t.linksTab.downstream });
+    expect(within(down).getByText('Titre de SAT1-TST-0003')).toBeTruthy();
+    const up = within(graph).getByRole('group', { name: t.linksTab.upstream });
+    expect(within(up).getByText('Titre de SAT1-REQ-0007')).toBeTruthy();
+  });
+
+  it('acquitter un lien suspect : l’API est appelée, les liens sont relus, le résultat est annoncé', async () => {
+    const calls = stubApi(WORLD);
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    );
+    await waitFor(() =>
+      expect(urlsOf(calls, 'POST', /\/links\/l2\/clear-suspect$/)).toHaveLength(1),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(notify)).toHaveBeenCalledWith({
+        message: t.linksTab.cleared('SAT1-TST-0004'),
+      }),
+    );
+    await waitFor(() =>
+      expect(urlsOf(calls, 'GET', /\/artifacts\/SAT1-REQ-0042\/links$/).length).toBeGreaterThan(1),
+    );
+  });
+
+  it('retirer un lien demande confirmation, puis l’API est appelée', async () => {
+    const calls = stubApi(WORLD);
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t.linksTab.removeLabel('raffine', 'SAT1-REQ-0007'),
+      }),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    expect(
+      within(dialog).getByText(t.linksTab.removeText('SAT1-REQ-0042', 'raffine', 'SAT1-REQ-0007')),
+    ).toBeTruthy();
+    expect(urlsOf(calls, 'DELETE', /\/links\/l3$/)).toHaveLength(0);
+    await user.click(within(dialog).getByRole('button', { name: t.linksTab.removeConfirm }));
+    await waitFor(() => expect(urlsOf(calls, 'DELETE', /\/links\/l3$/)).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  });
+
+  it('annuler la confirmation ne retire rien', async () => {
+    const calls = stubApi(WORLD);
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t.linksTab.removeLabel('raffine', 'SAT1-REQ-0007'),
+      }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: t.linksTab.removeCancel,
+      }),
+    );
+    expect(urlsOf(calls, 'DELETE', /\/links\//)).toHaveLength(0);
+  });
+
+  it('un refus du serveur à l’écriture est dit sous la liste et le lien reste', async () => {
+    stubApi({
+      ...WORLD,
+      write: () => json(422, { error: 'validation', message: 'Lien protégé.', details: [] }),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', {
+        name: t.linksTab.removeLabel('raffine', 'SAT1-REQ-0007'),
+      }),
+    );
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: t.linksTab.removeConfirm,
+      }),
+    );
+    expect(await screen.findByText(t.linksTab.removeFailed('Lien protégé.'))).toBeTruthy();
+  });
+
+  it('un 423 (le verrou a été pris entre-temps) met la fiche en lecture seule', async () => {
+    stubApi({
+      ...WORLD,
+      write: () => json(423, lockedBody('Alice Martin')),
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
+    );
+    expect(await screen.findByText(/En cours de modification par Alice Martin/)).toBeTruthy();
+    // les actions sur les liens ne sont plus offertes
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /Acquitter le lien/ })).toBeNull(),
+    );
+  });
+
+  it('un rôle en lecture seule lit les liens sans aucune action', async () => {
+    stubApi({ ...WORLD, roles: ['athena-director'] });
+    mount();
+    const list = await linkList();
+    await waitFor(() => expect(within(list).getByText('Titre de SAT1-REQ-0007')).toBeTruthy());
+    expect(within(list).queryByRole('button')).toBeNull();
+  });
+
+  it('sans lien : l’état vide explique comment en ajouter ; en lecture seule il ne le propose pas', async () => {
+    stubApi();
+    const view = mount();
+    expect(await screen.findByText(t.linksTab.emptyWrite)).toBeTruthy();
+    view.unmount();
+    stubApi({ roles: ['athena-director'] });
+    mount();
+    expect(await screen.findByText(t.linksTab.empty)).toBeTruthy();
+  });
+
+  it('une panne de lecture des liens est dite, avec de quoi réessayer', async () => {
+    const calls = stubApi({ linksFail: true });
+    mount();
+    expect(await screen.findByText(/Les liens n’ont pas pu être lus/)).toBeTruthy();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: t.linksTab.retry }));
+    await waitFor(() =>
+      expect(urlsOf(calls, 'GET', /\/artifacts\/SAT1-REQ-0042\/links$/).length).toBeGreaterThan(1),
+    );
+  });
+
+  it('l’onglet Tests ne montre que les cas de test, avec leur résultat et le résumé', async () => {
+    stubApi(WORLD);
+    mount();
+    const user = userEvent.setup();
+    await waitFor(() => expect(screen.getByRole('tab', { name: /^Tests.*2/ })).toBeTruthy());
+    await user.click(await tab(/^Tests/));
+    const list = await screen.findByRole('list', { name: t.testsTab.listLabel });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByText('Passé')).toBeTruthy();
+    expect(within(rows[1]!).getByText('À passer')).toBeTruthy();
+    expect(within(list).queryByText('Titre de SAT1-REQ-0007')).toBeNull();
+    expect(screen.getByText(t.testsTab.summary(2, 1, 0, 1))).toBeTruthy();
+  });
+
+  it('l’onglet Tests sans test lié : état vide', async () => {
+    stubApi({ ...WORLD, links: [LINKS[2]] });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await tab(/^Tests/));
+    expect(await screen.findByText(t.testsTab.emptyWrite)).toBeTruthy();
+  });
+
+  it('l’onglet demandé par la page (`tab`) est celui qui s’ouvre, et un changement d’onglet la prévient', async () => {
+    stubApi(WORLD);
+    const onTab = vi.fn();
+    render(
+      <SessionProvider>
+        <ShortcutsProvider goTargets={[]} onGo={() => undefined}>
+          <TicketView
+            project="SAT1"
+            artifact={ARTIFACT}
+            tracker={TRACKER}
+            mode="page"
+            tab="tests"
+            onTab={onTab}
+          />
+        </ShortcutsProvider>
+      </SessionProvider>,
+    );
+    expect((await tab(/^Tests/)).getAttribute('aria-selected')).toBe('true');
+    await userEvent.setup().click(await tab(/^Liens/));
+    expect(onTab).toHaveBeenCalledWith('liens');
+  });
+
+  it('sans violation axe (liste, mini-graphe, état suspect)', async () => {
+    stubApi(WORLD);
+    const view = mount();
+    const list = await linkList();
+    await waitFor(() => expect(within(list).getByText('Titre de SAT1-REQ-0007')).toBeTruthy());
+    const results = await axe.run(view.container);
+    expect(results.violations).toEqual([]);
+  });
+});
+
+describe('bandeau « Citation suspecte »', () => {
+  const citation = (extra: Record<string, unknown> = {}) => ({
+    source: 'urd',
+    uid: 'REQ-532',
+    title: 'Gestion des resets',
+    status: 'Active',
+    suspect: true,
+    orphan: false,
+    origin: 'athena',
+    ...extra,
+  });
+
+  it('dit quel document a changé et propose d’acquitter ; l’API est appelée avec la source et le nœud', async () => {
+    const calls = stubApi({ docLinks: [citation()] });
+    mount();
+    const banner = await screen.findByRole('region', { name: t.citation.label });
+    expect(within(banner).getByText(t.citation.title)).toBeTruthy();
+    expect(
+      within(banner).getByText(t.citation.text('urd', 'REQ-532', 'Gestion des resets')),
+    ).toBeTruthy();
+    const user = userEvent.setup();
+    await user.click(
+      within(banner).getByRole('button', { name: t.citation.acknowledgeLabel('urd', 'REQ-532') }),
+    );
+    await waitFor(() =>
+      expect(
+        urlsOf(calls, 'POST', /\/artifacts\/SAT1-REQ-0042\/doc-links\/urd\/REQ-532\/acknowledge$/),
+      ).toHaveLength(1),
+    );
+    await waitFor(() =>
+      expect(vi.mocked(notify)).toHaveBeenCalledWith({
+        message: t.citation.acknowledged('urd', 'REQ-532'),
+      }),
+    );
+  });
+
+  it('pas de bandeau quand aucune citation n’est suspecte ; elle reste listée dans l’onglet Liens', async () => {
+    stubApi({ docLinks: [citation({ suspect: false })] });
+    mount();
+    expect(await screen.findByRole('heading', { name: t.linksTab.citations })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: t.citation.label })).toBeNull();
+  });
+
+  it('un nœud cité qui n’existe plus est dit', async () => {
+    stubApi({ docLinks: [citation({ orphan: true })] });
+    mount();
+    const banner = await screen.findByRole('region', { name: t.citation.label });
+    expect(within(banner).getByText(t.citation.gone('urd', 'REQ-532'))).toBeTruthy();
+  });
+
+  it('au-delà de trois citations suspectes, le bandeau renvoie à l’onglet Liens', async () => {
+    stubApi({
+      docLinks: [1, 2, 3, 4, 5].map((n) => citation({ uid: `REQ-${n}` })),
+    });
+    mount();
+    const banner = await screen.findByRole('region', { name: t.citation.label });
+    expect(within(banner).getAllByRole('button', { name: /^Acquitter la citation/ })).toHaveLength(
+      3,
+    );
+    const user = userEvent.setup();
+    await user.click(within(banner).getByRole('button', { name: t.citation.more(2) }));
+    expect(screen.getByRole('tab', { name: /^Liens/ }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('un rôle en lecture seule voit le bandeau sans pouvoir acquitter', async () => {
+    stubApi({ roles: ['athena-director'], docLinks: [citation()] });
+    mount();
+    const banner = await screen.findByRole('region', { name: t.citation.label });
+    expect(within(banner).queryByRole('button')).toBeNull();
+  });
+
+  it('un échec d’acquittement est dit dans le bandeau', async () => {
+    stubApi({
+      docLinks: [citation()],
+      write: () => json(403, { error: 'forbidden', message: 'Rôle insuffisant.', details: [] }),
+    });
+    mount();
+    const banner = await screen.findByRole('region', { name: t.citation.label });
+    const user = userEvent.setup();
+    await user.click(
+      within(banner).getByRole('button', { name: t.citation.acknowledgeLabel('urd', 'REQ-532') }),
+    );
+    expect(await within(banner).findByText(t.citation.failed('Rôle insuffisant.'))).toBeTruthy();
+  });
+
+  it('une panne de lecture des citations n’empêche pas la fiche : elle est dite dans l’onglet Liens', async () => {
+    stubApi({ links: [LINKS[0]!], ...WORLD, docLinksFail: true });
+    mount();
+    expect(await screen.findByText(t.linksTab.citationsFailed)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: t.citation.label })).toBeNull();
   });
 });

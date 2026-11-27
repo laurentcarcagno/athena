@@ -12,6 +12,7 @@ import { coreMessages } from '@athena/web-core';
 import { useT } from '../../i18n';
 import { useShortcut, useShortcutAria, useShortcutLabel } from '../keys/registry';
 import { TicketView } from '../../ticket/TicketView';
+import type { TicketTab } from '../../ticket/tabs';
 import { useNeighbors } from './sequence';
 import { useTicket, type TicketState } from './ticket-data';
 import { pageOf, projectOf } from './ticket-param';
@@ -27,7 +28,8 @@ import './ticket-drawer.css';
  * déclarées au registre tant que le tiroir est monté, et chaque info-bulle écrit sa touche.
  *
  * Le corps est la fiche du ticket (`ticket/TicketView`, mode tiroir), la même que la page complète : en-tête, transitions, champs
- * modifiables sur place. Les onglets (Liens, Tests, Code…) viennent avec les lots L25 à L28.
+ * modifiables sur place, onglets Liens et Tests (L25 ; Code, Temps, Discussion, Historique, Approbation : L26 à L28). L'onglet ouvert est
+ * dans l'adresse (`?onglet=`), à côté de `?ticket=`.
  */
 export interface TicketDrawerProps {
   /** La clé du ticket ouvert (déjà validée par `ticketOf`). */
@@ -38,6 +40,9 @@ export interface TicketDrawerProps {
   onOpenPage: (href: string) => void;
   /** Ferme le tiroir : la requête perd `ticket`. */
   onClose: () => void;
+  /** L'onglet de la fiche (`?onglet=`) et son changement ; sans eux, la fiche garde l'onglet en mémoire. */
+  tab?: TicketTab;
+  onTab?: (tab: TicketTab) => void;
 }
 
 /** Le tiroir d'un ticket de l'application : il lit le ticket et l'ordre de la liste, et les montre par `TicketDrawerView`. */
@@ -66,6 +71,8 @@ export function TicketDrawerView({
   onShow,
   onOpenPage,
   onClose,
+  tab,
+  onTab,
 }: TicketDrawerViewProps) {
   const t = useT().shell.ticketDrawer;
   const panel = useRef<HTMLDivElement>(null);
@@ -112,6 +119,8 @@ export function TicketDrawerView({
           tracker={state.tracker}
           mode="drawer"
           onOpen={onOpenPage}
+          {...(tab !== undefined ? { tab } : {})}
+          {...(onTab ? { onTab } : {})}
         />
       );
       break;

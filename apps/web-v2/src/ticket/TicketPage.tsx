@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { EmptyState, ErrorState, ForbiddenState, IconButton, Skeleton } from '@athena/ui-v2';
 import { coreMessages } from '@athena/web-core';
 import { useT } from '../i18n';
@@ -6,6 +6,7 @@ import { useNeighbors } from '../shell/drawer/sequence';
 import { useTicket } from '../shell/drawer/ticket-data';
 import { projectOf } from '../shell/drawer/ticket-param';
 import { TicketView } from './TicketView';
+import { searchWithTab, tabOfSearch } from './tabs';
 
 /**
  * La fiche d'un ticket en page complète (`/p/:p/a/:clé`) : lit le ticket et son tracker, dit pourquoi elle est vide (introuvable,
@@ -16,6 +17,7 @@ export function TicketPage() {
   const t = useT();
   const { p = '', cle = '' } = useParams();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const { state, reload } = useTicket(cle);
   const { previous, next } = useNeighbors(cle);
 
@@ -90,6 +92,10 @@ export function TicketPage() {
           tracker={state.tracker}
           mode="page"
           onOpen={(href) => navigate(href)}
+          tab={tabOfSearch(search)}
+          onTab={(next) =>
+            navigate({ pathname, search: searchWithTab(search, next) }, { replace: true })
+          }
         />
       </>
     );

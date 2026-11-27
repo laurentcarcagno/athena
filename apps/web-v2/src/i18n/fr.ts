@@ -181,6 +181,79 @@ export const fr = {
       dismiss: 'Compris',
       close: 'Fermer',
     },
+    tabs: {
+      label: 'Onglets du ticket',
+      links: 'Liens',
+      tests: 'Tests',
+      linksCount: (n: number) => (n === 1 ? '1 lien' : `${n} liens`),
+      testsCount: (n: number) => (n === 1 ? '1 cas de test' : `${n} cas de test`),
+    },
+    linksTab: {
+      loading: 'Chargement des liens',
+      failed: (message: string) => `Les liens n’ont pas pu être lus. ${message}`,
+      retry: 'Réessayer',
+      empty: 'Ce ticket n’a aucun lien.',
+      emptyWrite:
+        'Ce ticket n’a aucun lien. Utilisez « Lier » pour le relier à une exigence, un test ou une tâche.',
+      graphLabel: (key: string) => `Liens de ${key}`,
+      upstream: 'En amont',
+      downstream: 'En aval',
+      current: 'Ticket affiché',
+      suspect: 'Suspect',
+      more: (count: number) => (count === 1 ? '+ 1 autre lien' : `+ ${count} autres liens`),
+      listLabel: 'Liens du ticket',
+      suspectHint:
+        'Un lien suspect demande une relecture : l’autre ticket a changé depuis que le lien a été confirmé. Acquittez-le une fois relu.',
+      restricted: 'Ticket d’un projet que vous ne pouvez pas lire',
+      unreadable: 'Ce ticket n’a pas pu être lu.',
+      propagates: 'propage la suspicion',
+      lag: (days: number) => `décalage de ${days} j`,
+      clear: 'Acquitter',
+      clearLabel: (key: string) => `Acquitter le lien suspect vers ${key}`,
+      cleared: (key: string) => `Lien vers ${key} acquitté.`,
+      clearFailed: (message: string) => `Le lien n’a pas été acquitté. ${message}`,
+      remove: 'Retirer',
+      removeLabel: (label: string, key: string) => `Retirer le lien « ${label} » vers ${key}`,
+      removeTitle: (key: string) => `Retirer le lien vers ${key} ?`,
+      removeText: (key: string, label: string, other: string) =>
+        `Le lien « ${key} ${label} ${other} » disparaît des deux tickets. Vous pourrez le recréer avec « Lier ».`,
+      removeConfirm: 'Retirer le lien',
+      removeCancel: 'Annuler',
+      close: 'Fermer',
+      removed: (key: string, label: string, other: string) =>
+        `Lien retiré : ${key} ${label} ${other}.`,
+      removeFailed: (message: string) => `Le lien n’a pas été retiré. ${message}`,
+      citations: 'Citations de documents',
+      citationsFailed: 'Les citations de documents n’ont pas pu être lues.',
+      citationsLabel: 'Citations de documents du ticket',
+      orphan: 'Le nœud cité n’existe plus dans le document.',
+    },
+    testsTab: {
+      loading: 'Chargement des tests',
+      empty: 'Aucun cas de test n’est lié à ce ticket.',
+      emptyWrite: 'Aucun cas de test n’est lié à ce ticket. Reliez-en un avec « Lier ».',
+      listLabel: 'Cas de test liés',
+      summary: (total: number, done: number, inProgress: number, todo: number) =>
+        `${total === 1 ? '1 cas de test' : `${total} cas de test`} : ${done} terminé${done > 1 ? 's' : ''}, ${inProgress} en cours, ${todo} à faire.`,
+    },
+    citation: {
+      label: 'Citations suspectes',
+      title: 'Citation suspecte',
+      text: (source: string, uid: string, title: string) =>
+        title === ''
+          ? `${source} ${uid} a changé depuis que ce ticket le cite.`
+          : `${source} ${uid} « ${title} » a changé depuis que ce ticket le cite.`,
+      gone: (source: string, uid: string) =>
+        `${source} ${uid} n’existe plus dans le document que ce ticket cite.`,
+      acknowledge: 'Acquitter',
+      acknowledgeLabel: (source: string, uid: string) => `Acquitter la citation ${source} ${uid}`,
+      acknowledged: (source: string, uid: string) => `Citation ${source} ${uid} acquittée.`,
+      failed: (message: string) => `La citation n’a pas été acquittée. ${message}`,
+      more: (count: number) =>
+        count === 1
+          ? '1 autre citation suspecte : voir l’onglet Liens.'
+          : `${count} autres citations suspectes : voir l’onglet Liens.`,
+    },
     page: {
       missing: {
         title: 'Ticket introuvable',

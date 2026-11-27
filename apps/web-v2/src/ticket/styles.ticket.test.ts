@@ -22,10 +22,11 @@ describe('feuille de la fiche ticket', () => {
     const outside = css.slice(0, css.indexOf('@container'));
     expect(outside).not.toMatch(/\.ath-ticket__aside[^}]*border-inline-start/);
     const inside = css.slice(css.indexOf('@container'));
+    // la colonne garde sa largeur (`size.aside`) et se tient à droite sur toute la hauteur, à côté du contenu et des onglets
+    expect(inside).toMatch(/grid-template-columns: minmax\(0, 1fr\) var\(--ath-size-aside\)/);
     expect(inside).toMatch(
-      /\.ath-ticket__aside \{[^}]*flex: 0 0 var\(--ath-size-aside\);[^}]*border-inline-start/,
+      /\.ath-ticket__aside \{[^}]*grid-column: 2;[^}]*grid-row: 1 \/ span 2;[^}]*border-inline-start/,
     );
-    expect(inside).toMatch(/margin-inline-start: auto/);
   });
 
   it('la description a sa largeur de lecture (jeton size.prose, ~580 px de la planche), pas celle d’un message d’état', () => {

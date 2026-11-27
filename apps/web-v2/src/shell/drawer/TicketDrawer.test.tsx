@@ -62,6 +62,8 @@ function stubApi(world: World = {}) {
         const found = world.tracker ?? DEFINITION;
         return found instanceof Response ? found.clone() : json(200, found);
       }
+      // les liens et les citations de la fiche (onglet Liens) : aucun
+      if (/\/(links|doc-links)$/.test(url)) return json(200, []);
       return json(404, { error: 'inconnu' });
     }),
   );

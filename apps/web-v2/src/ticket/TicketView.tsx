@@ -13,6 +13,8 @@ import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
 import { FieldRow, InPlaceText } from './FieldRow';
 import { LinkDialog } from './LinkDialog';
+import { SuspectBanner, useAcknowledge } from './SuspectBanner';
+import { TicketTabs } from './TicketTabs';
 import { formatTime, relativeTime } from './format';
 import {
   EDITABLE_TYPES,
@@ -28,8 +30,10 @@ import {
   visibleTransitions,
   type TicketTransition,
 } from './model';
+import { DEFAULT_TAB, type TicketTab } from './tabs';
 import { useProjectPeople } from './use-project-people';
 import { useTicketEditor } from './use-ticket-editor';
+import { useTicketCitations, useTicketLinks } from './use-ticket-links';
 import { useTicketMeta, useTrackerTypeName } from './use-ticket-meta';
 import './ticket.css';
 
@@ -40,8 +44,10 @@ import './ticket.css';
  * placent côte à côte ; dans le tiroir, ils s'empilent.
  *
  * Tout se modifie sur place (`use-ticket-editor.ts`) : la modification s'affiche tout de suite, part toute seule, et l'état est annoncé
- * dans la région `status` de l'en-tête. Les onglets (Liens, Tests, Code, Temps, Discussion, Historique, Approbation) viennent avec
- * les lots suivants. « Lier » ouvre la fenêtre d'ajout d'un lien (`LinkDialog`) ; l'analyse d'impact n'a pas d'API (B-13, L25) et n'est pas offerte.
+ * dans la région `status` de l'en-tête. Sous le contenu, le bandeau « Citation suspecte » (un document cité a changé) puis les onglets
+ * Liens et Tests (L25) ; Code, Temps, Discussion, Historique et Approbation viennent avec les lots suivants. « Lier » ouvre la fenêtre
+ * d'ajout d'un lien (`LinkDialog`) ; l'analyse d'impact transitive n'a pas d'API (B-13) et n'est pas offerte : l'onglet Liens montre les
+ * liens directs, ceux qui propagent la suspicion et le mini-graphe.
  */
 export interface TicketViewProps {
   project: string;
@@ -50,11 +56,25 @@ export interface TicketViewProps {
   mode: 'page' | 'drawer';
   /** Ouvre une adresse de l'application (toast : « Ouvrir le ticket » quand une saisie n'a pas pu être enregistrée après la fermeture). */
   onOpen?: (href: string) => void;
+  /**
+   * L'onglet ouvert et son changement : la page et le tiroir les tiennent dans l'adresse (`?onglet=`). Sans eux, la fiche garde l'onglet
+   * en mémoire (galerie, tests).
+   */
+  tab?: TicketTab;
+  onTab?: (tab: TicketTab) => void;
 }
 
 const PROTECTIONS = ['ITAR', 'EAR', 'dual_use'] as const;
 
-export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketViewProps) {
+export function TicketView({
+  project,
+  artifact,
+  tracker,
+  mode,
+  onOpen,
+  tab: givenTab,
+  onTab: givenOnTab,
+}: TicketViewProps) {
   const t = useT().ticket;
   const locale = useLocale();
   const { state } = useSession();
@@ -70,6 +90,9 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
     onLockedOut: (dropped) => lockedOut(dropped),
   });
   const lock = editor.lock;
+  // `isIdle` lit des références du hook : la version du dernier rendu est celle qui compte au moment du rendu différé du verrou.
+  const editorIdle = useRef(editor.isIdle);
+  editorIdle.current = editor.isIdle;
   // Une autre personne tient le verrou : toute la fiche est en lecture seule (ce que le serveur refuserait de toute façon).
   const heldByOther = lock.state.kind === 'other';
   const shown = editor.artifact;
@@ -79,6 +102,14 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
   const meta = useTicketMeta(project, key, editor.server.version);
   const typeName = useTrackerTypeName(tracker?.typeKey) ?? tracker?.name ?? shown.trackerKey;
   const status = tracker?.statuses.find((s) => s.key === shown.status);
+
+  // — liens et citations (onglets, bandeau) ; l'onglet ouvert vient de l'adresse, sinon d'une mémoire locale
+  const links = useTicketLinks(project, key);
+  const citations = useTicketCitations(project, key);
+  const acknowledge = useAcknowledge(project, key, citations.reload);
+  const [ownTab, setOwnTab] = useState<TicketTab>(DEFAULT_TAB);
+  const tab = givenTab ?? ownTab;
+  const showTab = givenOnTab ?? setOwnTab;
 
   // Titre : champ du tracker s'il existe, sinon un champ texte obligatoire.
   const titleField: Field = tracker?.fields.find((f) => f.key === 'title') ?? {
@@ -253,7 +284,10 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       { persistent: true },
     );
   };
-  const lostDraft = (label: string, draft: string) => {
+  const lostDraft = (fieldKey: string, label: string, draft: string) => {
+    // Le champ disparaît avec sa saisie ouverte : il ne compte plus parmi les champs ouverts, sinon le verrou ne serait jamais rendu.
+    openFields.current.delete(fieldKey);
+    if (openFields.current.size === 0 && editorIdle.current()) lock.release(idle);
     setTimeout(() => {
       if (alive.current) giveBack(label, draft);
     }, 0);
@@ -300,8 +334,10 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       return;
     }
     openFields.current.delete(fieldKey);
-    if (openFields.current.size === 0 && editor.isIdle()) void lock.release();
+    // Le rendu part après un court délai : `idle` est relu à ce moment-là (un champ a pu s'ouvrir, un envoi partir entre-temps).
+    if (openFields.current.size === 0 && editor.isIdle()) lock.release(idle);
   };
+  const idle = () => openFields.current.size === 0 && editorIdle.current();
   // Une valeur modifiée n'est plus une annulation possible : le champ sort des champs ouverts, et le verrou reste tenu.
   const commit = (fieldKey: string, value: unknown) => {
     openFields.current.delete(fieldKey);
@@ -351,12 +387,15 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
       onCommit={(value) => commit(field.key, value)}
       onDismissError={() => editor.clearError(field.key)}
       onEditing={(active) => editing(field.key, active)}
-      onLostDraft={(draft) => lostDraft(field.label, draft)}
+      onLostDraft={(draft) => lostDraft(field.key, field.label, draft)}
       layout={layoutKind}
       titleLevel={sectionLevel}
     />
   );
 
+  // Le bandeau « Citation suspecte » a sa place dans la colonne du contenu, même quand le tracker n'a aucun champ de contenu.
+  const suspected =
+    citations.load.status === 'ready' && citations.load.citations.some((c) => c.suspect);
   const Heading = mode === 'page' ? 'h1' : 'h2';
   // Les intertitres se rangent sous le titre du ticket.
   const sectionLevel = mode === 'page' ? 'h2' : 'h3';
@@ -442,7 +481,7 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
             onCommit={(value) => commit(titleField.key, value)}
             onDismissError={() => editor.clearError(titleField.key)}
             onEditing={(active) => editing(titleField.key, active)}
-            onLostDraft={(draft) => lostDraft(titleField.label, draft)}
+            onLostDraft={(draft) => lostDraft(titleField.key, titleField.label, draft)}
             trigger={titleDisplay}
           />
         ) : (
@@ -497,7 +536,13 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
           ) : null}
         </div>
         {writes ? (
-          <LinkDialog isOpen={linking} onOpenChange={setLinking} project={project} ticket={key} />
+          <LinkDialog
+            isOpen={linking}
+            onOpenChange={setLinking}
+            project={project}
+            ticket={key}
+            onLinked={links.reload}
+          />
         ) : null}
         {editor.refusal ? (
           <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
@@ -564,9 +609,17 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
         <p>{lock.state.kind === 'other' ? t.lock.takeoverText(lock.state.holderName) : ''}</p>
       </Modal>
       <div className="ath-ticket__body">
-        {layout.content.length > 0 ? (
+        {layout.content.length > 0 || suspected ? (
           <div className="ath-ticket__main">
             {layout.content.map((field) => row(field, 'block'))}
+            {citations.load.status === 'ready' ? (
+              <SuspectBanner
+                citations={citations.load.citations}
+                canWrite={writes && !heldByOther}
+                acknowledge={acknowledge}
+                onShowLinks={() => showTab('liens')}
+              />
+            ) : null}
           </div>
         ) : null}
         {layout.sections.length > 0 ? (
@@ -581,6 +634,24 @@ export function TicketView({ project, artifact, tracker, mode, onOpen }: TicketV
             ))}
           </aside>
         ) : null}
+        <div className="ath-ticket__tabs">
+          <TicketTabs
+            project={project}
+            ticket={{
+              key,
+              title: title || t.title.empty,
+              status: { label: status?.name ?? shown.status, tone: toneOf(status?.color) },
+            }}
+            mode={mode}
+            tab={tab}
+            onTab={showTab}
+            links={links}
+            citations={citations}
+            acknowledge={acknowledge}
+            canWrite={writes && !heldByOther}
+            onLocked={lock.noteRefused}
+          />
+        </div>
       </div>
     </article>
   );

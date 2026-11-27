@@ -171,6 +171,79 @@ export const en: Dictionary = {
       dismiss: 'Got it',
       close: 'Close',
     },
+    tabs: {
+      label: 'Ticket tabs',
+      links: 'Links',
+      tests: 'Tests',
+      linksCount: (n: number) => (n === 1 ? '1 link' : `${n} links`),
+      testsCount: (n: number) => (n === 1 ? '1 test case' : `${n} test cases`),
+    },
+    linksTab: {
+      loading: 'Loading links',
+      failed: (message: string) => `The links could not be read. ${message}`,
+      retry: 'Try again',
+      empty: 'This ticket has no link.',
+      emptyWrite:
+        'This ticket has no link. Use “Link” to connect it to a requirement, a test or a task.',
+      graphLabel: (key: string) => `Links of ${key}`,
+      upstream: 'Upstream',
+      downstream: 'Downstream',
+      current: 'Ticket shown',
+      suspect: 'Suspect',
+      more: (count: number) => (count === 1 ? '+ 1 more link' : `+ ${count} more links`),
+      listLabel: 'Ticket links',
+      suspectHint:
+        'A suspect link needs a review: the other ticket changed since the link was confirmed. Clear it once reviewed.',
+      restricted: 'Ticket of a project you cannot read',
+      unreadable: 'This ticket could not be read.',
+      propagates: 'propagates suspicion',
+      lag: (days: number) => `lag of ${days} d`,
+      clear: 'Clear',
+      clearLabel: (key: string) => `Clear the suspect link to ${key}`,
+      cleared: (key: string) => `Link to ${key} cleared.`,
+      clearFailed: (message: string) => `The link was not cleared. ${message}`,
+      remove: 'Remove',
+      removeLabel: (label: string, key: string) => `Remove the “${label}” link to ${key}`,
+      removeTitle: (key: string) => `Remove the link to ${key}?`,
+      removeText: (key: string, label: string, other: string) =>
+        `The link “${key} ${label} ${other}” disappears from both tickets. You can create it again with “Link”.`,
+      removeConfirm: 'Remove the link',
+      removeCancel: 'Cancel',
+      close: 'Close',
+      removed: (key: string, label: string, other: string) =>
+        `Link removed: ${key} ${label} ${other}.`,
+      removeFailed: (message: string) => `The link was not removed. ${message}`,
+      citations: 'Document citations',
+      citationsFailed: 'The document citations could not be read.',
+      citationsLabel: 'Document citations of the ticket',
+      orphan: 'The cited node no longer exists in the document.',
+    },
+    testsTab: {
+      loading: 'Loading tests',
+      empty: 'No test case is linked to this ticket.',
+      emptyWrite: 'No test case is linked to this ticket. Link one with “Link”.',
+      listLabel: 'Linked test cases',
+      summary: (total: number, done: number, inProgress: number, todo: number) =>
+        `${total === 1 ? '1 test case' : `${total} test cases`}: ${done} done, ${inProgress} in progress, ${todo} to do.`,
+    },
+    citation: {
+      label: 'Suspect citations',
+      title: 'Suspect citation',
+      text: (source: string, uid: string, title: string) =>
+        title === ''
+          ? `${source} ${uid} changed since this ticket cited it.`
+          : `${source} ${uid} “${title}” changed since this ticket cited it.`,
+      gone: (source: string, uid: string) =>
+        `${source} ${uid} no longer exists in the document this ticket cites.`,
+      acknowledge: 'Clear',
+      acknowledgeLabel: (source: string, uid: string) => `Clear the citation ${source} ${uid}`,
+      acknowledged: (source: string, uid: string) => `Citation ${source} ${uid} cleared.`,
+      failed: (message: string) => `The citation was not cleared. ${message}`,
+      more: (count: number) =>
+        count === 1
+          ? '1 more suspect citation: see the Links tab.'
+          : `${count} more suspect citations: see the Links tab.`,
+    },
     page: {
       missing: {
         title: 'Ticket not found',
