@@ -187,6 +187,152 @@ export const fr = {
       tests: 'Tests',
       linksCount: (n: number) => (n === 1 ? '1 lien' : `${n} liens`),
       testsCount: (n: number) => (n === 1 ? '1 cas de test' : `${n} cas de test`),
+      code: 'Code',
+      codeCount: (n: number) => (n === 1 ? '1 référence de code' : `${n} références de code`),
+      time: 'Temps',
+    },
+    codeTab: {
+      loading: 'Chargement du code',
+      failed: (message: string) => `Le code lié à ce ticket n’a pas pu être lu. ${message}`,
+      retry: 'Réessayer',
+      empty: 'Aucune branche, merge request ni commit n’est lié à ce ticket.',
+      emptyWrite:
+        'Aucune branche, merge request ni commit n’est lié à ce ticket. Créez une branche depuis ce ticket, ou citez sa clé dans un commit.',
+      listLabel: 'Branches, merge requests et commits du ticket',
+      kind: { branch: 'Branche', mr: 'Merge request', commit: 'Commit' },
+      mrName: (iid: string) => `MR !${iid}`,
+      mrState: (state: string) =>
+        state === 'opened'
+          ? 'ouverte'
+          : state === 'merged'
+            ? 'fusionnée'
+            : state === 'closed'
+              ? 'fermée'
+              : String(state),
+      pipeline: {
+        success: 'pipeline réussi',
+        failed: 'pipeline en échec',
+        running: 'pipeline en cours',
+        other: (status: string) => `pipeline ${status}`,
+      },
+      open: 'Ouvrir dans GitLab',
+      openLabel: (ref: string) => `Ouvrir ${ref} dans GitLab (nouvel onglet)`,
+      newBranch: 'Créer une branche',
+      newMr: 'Créer une merge request',
+      newMrLabel: (branch: string) => `Créer une merge request depuis ${branch}`,
+      noRepos:
+        'Aucun dépôt de code n’est relié à ce projet : un administrateur peut en ajouter dans les paramètres du projet.',
+      noGitlab:
+        'GitLab n’est pas relié à cette instance : les branches et les merge requests ne se créent pas d’ici.',
+      backports: 'Rétroportages',
+      backportsLabel: 'Rétroportages du ticket',
+      backportsEmpty: 'Aucun rétroportage n’est prévu pour ce ticket.',
+      backportsFailed: 'Les rétroportages n’ont pas pu être lus.',
+      backportNew: 'Rétroporter…',
+      backportState: { pending: 'en attente', done: 'fait' },
+      backportDone: (mr: string, day: string) =>
+        mr === '' ? `fait le ${day}` : `fait le ${day}, MR !${mr}`,
+      backportCancel: 'Annuler',
+      backportCancelLabel: (branch: string) => `Annuler le rétroportage vers ${branch}`,
+      backportCancelTitle: (branch: string) => `Annuler le rétroportage vers ${branch} ?`,
+      backportCancelText:
+        'Ce ticket n’est plus à rétroporter vers cette branche. L’annulation est journalisée ; vous pourrez planifier le rétroportage de nouveau.',
+      backportCancelConfirm: 'Annuler le rétroportage',
+      backportKeep: 'Garder',
+      backportCanceled: (branch: string) => `Rétroportage vers ${branch} annulé.`,
+      backportCancelFailed: (message: string) => `Le rétroportage n’a pas été annulé. ${message}`,
+      close: 'Fermer',
+    },
+    branchDialog: {
+      title: (key: string) => `Créer une branche pour ${key}`,
+      description: 'La branche part de la branche par défaut du dépôt et porte la clé du ticket.',
+      type: 'Type de branche',
+      types: { feature: 'Fonctionnalité (feature)', bugfix: 'Correction (bugfix)' },
+      repo: 'Dépôt',
+      confirm: 'Créer la branche',
+      creating: 'Création en cours…',
+      cancel: 'Annuler',
+      close: 'Fermer',
+      created: (branch: string) => `Branche ${branch} créée.`,
+      failed: (message: string) => `La branche n’a pas été créée. ${message}`,
+    },
+    mrDialog: {
+      description:
+        'La merge request s’ouvre en brouillon, vers la branche par défaut du dépôt. Marquez-la comme prête dans GitLab.',
+      created: (iid: string, branch: string) => `Merge request !${iid} créée depuis ${branch}.`,
+      failed: (message: string) => `La merge request n’a pas été créée. ${message}`,
+    },
+    backportDialog: {
+      title: (key: string) => `Rétroporter ${key}`,
+      description:
+        'Indiquez les branches de maintenance où le correctif doit aussi arriver. Le rétroportage est fait quand une merge request vise la branche.',
+      branches: 'Branches de maintenance',
+      hint: 'Par exemple 1.2 ou release/1.3. Séparez-les par une virgule, une espace ou un retour à la ligne.',
+      empty: 'Indiquez au moins une branche, par exemple 1.2.',
+      invalid: (names: string) =>
+        `Branche non valide : ${names}. Une branche de maintenance s’écrit release/ suivi d’une version (lettres, chiffres, points, tirets).`,
+      many: (max: number) => `Indiquez ${max} branches au plus.`,
+      confirm: 'Planifier',
+      planning: 'Planification en cours…',
+      cancel: 'Annuler',
+      close: 'Fermer',
+      planned: (count: number) =>
+        count === 1 ? 'Rétroportage planifié.' : `${count} rétroportages planifiés.`,
+      failed: (message: string) => `Les rétroportages n’ont pas été planifiés. ${message}`,
+    },
+    timeTab: {
+      loading: 'Chargement du temps passé',
+      failed: (message: string) => `Le temps passé n’a pas pu être lu. ${message}`,
+      retry: 'Réessayer',
+      chronoTitle: 'Chronomètre',
+      chronoNone: 'Aucun chronomètre ne tourne.',
+      chronoHere: 'Le chronomètre tourne sur ce ticket.',
+      chronoElsewhere: (key: string) =>
+        `Un chronomètre tourne sur ${key}. Terminez-le avant d’en démarrer un autre.`,
+      chronoFinish: 'Terminer et enregistrer',
+      formTitle: 'Saisir du temps',
+      duration: 'Durée',
+      durationHint: 'Par exemple 1 h 30, 45 min ou 1,5 h.',
+      durationInvalid: 'Saisissez une durée de 1 minute à 24 heures, par exemple 1 h 30.',
+      day: 'Jour',
+      comment: 'Commentaire',
+      save: 'Enregistrer',
+      saving: 'Enregistrement…',
+      saved: (duration: string, key: string) => `${duration} enregistré sur ${key}.`,
+      saveFailed: (message: string) => `Le temps n’a pas été enregistré. ${message}`,
+      readOnly: 'Votre rôle ne permet pas de saisir du temps.',
+      listLabel: 'Temps passé sur le ticket',
+      empty: 'Personne n’a encore saisi de temps sur ce ticket.',
+      total: (duration: string, count: number) =>
+        count === 1 ? `Total : ${duration}, 1 saisie.` : `Total : ${duration}, ${count} saisies.`,
+      byPerson: 'Par personne',
+      byPersonLabel: 'Temps passé par personne',
+      remove: 'Supprimer',
+      removeLabel: (person: string, day: string, duration: string) =>
+        `Supprimer la saisie de ${person} du ${day} (${duration})`,
+      removeTitle: (duration: string, day: string) =>
+        `Supprimer la saisie de ${duration} du ${day} ?`,
+      removeText:
+        'Le temps passé de ce ticket diminue d’autant. Vous pourrez le saisir de nouveau.',
+      removeConfirm: 'Supprimer la saisie',
+      removeCancel: 'Annuler',
+      removed: (duration: string) => `Saisie de ${duration} supprimée.`,
+      removeFailed: (message: string) => `La saisie n’a pas été supprimée. ${message}`,
+      close: 'Fermer',
+    },
+    development: {
+      title: 'Développement',
+      noBranch: 'Aucune branche',
+      noMr: 'Aucune merge request',
+    },
+    figures: {
+      title: 'Temps',
+      label: 'Temps du ticket',
+      estimated: 'Estimé',
+      spent: 'Passé',
+      remaining: 'Reste',
+      none: '—',
+      fieldOf: (label: string) => `champ « ${label} »`,
     },
     linksTab: {
       loading: 'Chargement des liens',

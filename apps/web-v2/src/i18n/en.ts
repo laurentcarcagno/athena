@@ -177,6 +177,151 @@ export const en: Dictionary = {
       tests: 'Tests',
       linksCount: (n: number) => (n === 1 ? '1 link' : `${n} links`),
       testsCount: (n: number) => (n === 1 ? '1 test case' : `${n} test cases`),
+      code: 'Code',
+      codeCount: (n: number) => (n === 1 ? '1 code reference' : `${n} code references`),
+      time: 'Time',
+    },
+    codeTab: {
+      loading: 'Loading code',
+      failed: (message: string) => `The code linked to this ticket could not be read. ${message}`,
+      retry: 'Try again',
+      empty: 'No branch, merge request or commit is linked to this ticket.',
+      emptyWrite:
+        'No branch, merge request or commit is linked to this ticket. Create a branch from this ticket, or cite its key in a commit.',
+      listLabel: 'Branches, merge requests and commits of the ticket',
+      kind: { branch: 'Branch', mr: 'Merge request', commit: 'Commit' },
+      mrName: (iid: string) => `MR !${iid}`,
+      mrState: (state: string) =>
+        state === 'opened'
+          ? 'open'
+          : state === 'merged'
+            ? 'merged'
+            : state === 'closed'
+              ? 'closed'
+              : String(state),
+      pipeline: {
+        success: 'pipeline passed',
+        failed: 'pipeline failed',
+        running: 'pipeline running',
+        other: (status: string) => `pipeline ${status}`,
+      },
+      open: 'Open in GitLab',
+      openLabel: (ref: string) => `Open ${ref} in GitLab (new tab)`,
+      newBranch: 'Create a branch',
+      newMr: 'Create a merge request',
+      newMrLabel: (branch: string) => `Create a merge request from ${branch}`,
+      noRepos:
+        'No code repository is linked to this project: an administrator can add one in the project settings.',
+      noGitlab:
+        'GitLab is not linked to this instance: branches and merge requests cannot be created from here.',
+      backports: 'Backports',
+      backportsLabel: 'Backports of the ticket',
+      backportsEmpty: 'No backport is planned for this ticket.',
+      backportsFailed: 'The backports could not be read.',
+      backportNew: 'Backport…',
+      backportState: { pending: 'pending', done: 'done' },
+      backportDone: (mr: string, day: string) =>
+        mr === '' ? `done on ${day}` : `done on ${day}, MR !${mr}`,
+      backportCancel: 'Cancel',
+      backportCancelLabel: (branch: string) => `Cancel the backport to ${branch}`,
+      backportCancelTitle: (branch: string) => `Cancel the backport to ${branch}?`,
+      backportCancelText:
+        'This ticket no longer needs to be backported to this branch. The cancellation is logged; you can plan the backport again.',
+      backportCancelConfirm: 'Cancel the backport',
+      backportKeep: 'Keep',
+      backportCanceled: (branch: string) => `Backport to ${branch} canceled.`,
+      backportCancelFailed: (message: string) => `The backport was not canceled. ${message}`,
+      close: 'Close',
+    },
+    branchDialog: {
+      title: (key: string) => `Create a branch for ${key}`,
+      description:
+        'The branch starts from the default branch of the repository and carries the ticket key.',
+      type: 'Branch type',
+      types: { feature: 'Feature', bugfix: 'Bug fix' },
+      repo: 'Repository',
+      confirm: 'Create the branch',
+      creating: 'Creating…',
+      cancel: 'Cancel',
+      close: 'Close',
+      created: (branch: string) => `Branch ${branch} created.`,
+      failed: (message: string) => `The branch was not created. ${message}`,
+    },
+    mrDialog: {
+      description:
+        'The merge request opens as a draft, targeting the default branch of the repository. Mark it as ready in GitLab.',
+      created: (iid: string, branch: string) => `Merge request !${iid} created from ${branch}.`,
+      failed: (message: string) => `The merge request was not created. ${message}`,
+    },
+    backportDialog: {
+      title: (key: string) => `Backport ${key}`,
+      description:
+        'Name the maintenance branches that must also receive the fix. A backport is done once a merge request targets the branch.',
+      branches: 'Maintenance branches',
+      hint: 'For example 1.2 or release/1.3. Separate them with a comma, a space or a new line.',
+      empty: 'Name at least one branch, for example 1.2.',
+      invalid: (names: string) =>
+        `Invalid branch: ${names}. A maintenance branch is release/ followed by a version (letters, digits, dots, dashes).`,
+      many: (max: number) => `Name ${max} branches at most.`,
+      confirm: 'Plan',
+      planning: 'Planning…',
+      cancel: 'Cancel',
+      close: 'Close',
+      planned: (count: number) =>
+        count === 1 ? 'Backport planned.' : `${count} backports planned.`,
+      failed: (message: string) => `The backports were not planned. ${message}`,
+    },
+    timeTab: {
+      loading: 'Loading time spent',
+      failed: (message: string) => `The time spent could not be read. ${message}`,
+      retry: 'Try again',
+      chronoTitle: 'Timer',
+      chronoNone: 'No timer is running.',
+      chronoHere: 'The timer is running on this ticket.',
+      chronoElsewhere: (key: string) =>
+        `A timer is running on ${key}. Finish it before starting another one.`,
+      chronoFinish: 'Finish and save',
+      formTitle: 'Log time',
+      duration: 'Duration',
+      durationHint: 'For example 1 h 30, 45 min or 1.5 h.',
+      durationInvalid: 'Enter a duration from 1 minute to 24 hours, for example 1 h 30.',
+      day: 'Day',
+      comment: 'Comment',
+      save: 'Save',
+      saving: 'Saving…',
+      saved: (duration: string, key: string) => `${duration} saved on ${key}.`,
+      saveFailed: (message: string) => `The time was not saved. ${message}`,
+      readOnly: 'Your role does not allow logging time.',
+      listLabel: 'Time spent on the ticket',
+      empty: 'Nobody has logged time on this ticket yet.',
+      total: (duration: string, count: number) =>
+        count === 1 ? `Total: ${duration}, 1 entry.` : `Total: ${duration}, ${count} entries.`,
+      byPerson: 'By person',
+      byPersonLabel: 'Time spent by person',
+      remove: 'Delete',
+      removeLabel: (person: string, day: string, duration: string) =>
+        `Delete the entry of ${person} on ${day} (${duration})`,
+      removeTitle: (duration: string, day: string) => `Delete the ${duration} entry of ${day}?`,
+      removeText: 'The time spent on this ticket decreases accordingly. You can log it again.',
+      removeConfirm: 'Delete the entry',
+      removeCancel: 'Cancel',
+      removed: (duration: string) => `Entry of ${duration} deleted.`,
+      removeFailed: (message: string) => `The entry was not deleted. ${message}`,
+      close: 'Close',
+    },
+    development: {
+      title: 'Development',
+      noBranch: 'No branch',
+      noMr: 'No merge request',
+    },
+    figures: {
+      title: 'Time',
+      label: 'Time of the ticket',
+      estimated: 'Estimated',
+      spent: 'Spent',
+      remaining: 'Remaining',
+      none: '—',
+      fieldOf: (label: string) => `field “${label}”`,
     },
     linksTab: {
       loading: 'Loading links',
