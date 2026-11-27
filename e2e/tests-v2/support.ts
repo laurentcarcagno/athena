@@ -169,6 +169,18 @@ export async function stubTicketMeta(page: Page): Promise<void> {
   await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) =>
     json(route, { total: 0, hits: [] }),
   );
+  // le circuit d'approbation de la fiche (onglet Approbation, L28) : aucun circuit défini par défaut
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/approval$/, (route) =>
+    json(route, {
+      configured: false,
+      enabled: false,
+      state: 'not_required',
+      currentStep: null,
+      steps: [],
+      invalidated: null,
+      canDecide: false,
+    }),
+  );
 }
 
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */

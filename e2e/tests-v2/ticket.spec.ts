@@ -111,6 +111,7 @@ const TRACKER = {
     ],
   },
   statuses: [
+    { id: 's0', key: 'todo', name: 'Brouillon', category: 'todo', color: 'gray' },
     { id: 's1', key: 'review', name: 'En revue', category: 'doing', color: 'yellow' },
     { id: 's2', key: 'done', name: 'Validée', category: 'done', color: 'green' },
   ],
@@ -141,6 +142,14 @@ interface Sim {
   comments: unknown[];
   attachments: unknown[];
   discussionCalls: string[];
+  /** L'historique du ticket (onglet Historique, L28) : les révisions servies, et les restaurations reçues. */
+  history: unknown[];
+  restoreCalls: { version: number; expectedVersion: number }[];
+  /** Le circuit d'approbation servi (onglet Approbation, L28) ; `null` : aucun circuit défini. */
+  approval: unknown | null;
+  approvalCalls: { decision: string; comment: string }[];
+  /** Les baselines du projet servies à l'onglet Historique. */
+  baselines: unknown[];
 }
 
 const TEST_TRACKER = {
@@ -216,6 +225,50 @@ async function stubTicket(page: Page): Promise<Sim> {
     comments: [],
     attachments: [],
     discussionCalls: [],
+    history: [
+      {
+        version: 4,
+        diff: {
+          description: { from: 'reprendre en moins de 5 s', to: 'reprendre en moins de 2 s' },
+          priority: { from: 'Basse', to: 'Haute' },
+        },
+        gitSha: 'a41f9c2d4e5f6789',
+        at: new Date(Date.now() - 2 * 3600_000).toISOString(),
+        actor: 'Laurent C.',
+      },
+      {
+        version: 3,
+        diff: { status: { from: 'todo', to: 'review' } },
+        gitSha: '7be02d1aaaaaaa',
+        at: '2026-11-18T10:00:00.000Z',
+        actor: 'Chloé R.',
+      },
+      {
+        version: 2,
+        diff: { description: { from: 'reprendre en 10 s', to: 'reprendre en moins de 5 s' } },
+        gitSha: '33c81aabbbbbbb',
+        at: '2026-10-02T08:00:00.000Z',
+        actor: 'Chloé R.',
+      },
+      {
+        version: 1,
+        diff: { title: { from: null, to: 'Délai de reprise après reset watchdog' } },
+        gitSha: null,
+        at: '2026-10-01T08:00:00Z',
+        actor: 'Chloé R.',
+      },
+    ],
+    restoreCalls: [],
+    approval: null,
+    approvalCalls: [],
+    baselines: [
+      {
+        name: 'URD v1.3 — PDR',
+        gitTag: 'baseline/URD-v1.3-PDR',
+        gitSha: 'deadbeef',
+        createdAt: '2026-11-20T10:00:00.000Z',
+      },
+    ],
   };
   const lockView = () =>
     sim.lock && {
@@ -371,17 +424,78 @@ async function stubTicket(page: Page): Promise<Sim> {
     ]),
   );
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/history$/, (route) =>
-    json(route, [
-      {
-        version: 4,
-        diff: {},
-        gitSha: null,
-        at: new Date(Date.now() - 2 * 3600_000).toISOString(),
-        actor: 'Laurent C.',
-      },
-      { version: 1, diff: {}, gitSha: null, at: '2026-10-01T08:00:00Z', actor: 'Chloé R.' },
-    ]),
+    json(route, sim.history),
   );
+  // l'onglet Historique (L28) : restauration (POST …/restore, verrouillée) et baselines du projet
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/restore$/, (route) => {
+    const body = route.request().postDataJSON() as { version: number; expectedVersion: number };
+    sim.restoreCalls.push(body);
+    const target = (sim.history as { version: number }[]).find((r) => r.version === body.version);
+    sim.history = [
+      {
+        version: sim.artifact.version + 1,
+        diff: {
+          description: { from: 'reprendre en moins de 2 s', to: 'reprendre en moins de 5 s' },
+        },
+        gitSha: null,
+        at: new Date().toISOString(),
+        actor: 'Admin Dev',
+      },
+      ...(sim.history as unknown[]),
+    ];
+    sim.artifact = { ...sim.artifact, version: sim.artifact.version + 1 };
+    return json(route, sim.artifact);
+  });
+  await page.route(/\/v1\/projects\/SAT1\/baselines$/, (route) => json(route, sim.baselines));
+  // l'onglet Approbation (L28) : circuit d'approbation et décisions
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/approval$/, (route) =>
+    json(
+      route,
+      sim.approval ?? {
+        configured: false,
+        enabled: false,
+        state: 'not_required',
+        currentStep: null,
+        steps: [],
+        invalidated: null,
+        canDecide: false,
+      },
+    ),
+  );
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/approval\/decision$/, (route) => {
+    const body = route.request().postDataJSON() as { decision: string; comment: string };
+    sim.approvalCalls.push(body);
+    sim.approval = {
+      configured: true,
+      enabled: true,
+      state: 'approved',
+      currentStep: null,
+      steps: [
+        {
+          id: 's1',
+          position: 1,
+          name: 'Relecture',
+          kind: 'review',
+          approvers: [{ subject: 'u-1', displayName: 'Admin Dev' }],
+          role: null,
+          minApprovals: 1,
+          state: 'done',
+          decisions: [
+            {
+              approver: 'u-1',
+              approverName: 'Admin Dev',
+              decision: body.decision,
+              comment: body.comment,
+              decidedAt: new Date().toISOString(),
+            },
+          ],
+        },
+      ],
+      invalidated: null,
+      canDecide: false,
+    };
+    return json(route, sim.approval);
+  });
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/, (route) => {
     sim.artifact = { ...sim.artifact, status: 'done', version: sim.artifact.version + 1 };
     return json(route, sim.artifact);
@@ -567,6 +681,119 @@ test.describe('fiche ticket : API simulée', () => {
     await page.getByRole('alertdialog').getByRole('button', { name: 'Supprimer' }).click();
     await expect.poll(() => sim.discussionCalls).toContain('DELETE attachments/f1');
     await expect(files.getByRole('listitem')).toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(csp).toEqual([]);
+  });
+
+  test('onglet Historique (L28) : révisions avec diff par champ, transition, baseline, comparaison, restauration, onglet dans l’adresse', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const csp = await watchCsp(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    await page.goto(`${BASE}p/SAT1/a/${KEY}?onglet=historique`);
+    await expectStart(page);
+    // l’onglet est ouvert par l’adresse
+    const histTab = page.getByRole('tab', { name: /^Historique/ });
+    await expect(histTab).toHaveAttribute('aria-selected', 'true');
+    const list = page.getByRole('list', { name: 'Révisions du ticket' });
+    await expect(list.getByRole('listitem')).toHaveCount(4);
+    // v4 courante : sha, auteur, « 2 champs modifiés », diff − / + par champ
+    const items = await list.getByRole('listitem').all();
+    const v4 = items[0]!;
+    await expect(v4).toContainText('a41f9c2');
+    await expect(v4).toContainText('Laurent C.');
+    await expect(v4).toContainText('2 champs modifiés');
+    await expect(v4).toContainText('reprendre en moins de 5 s');
+    await expect(v4).toContainText('reprendre en moins de 2 s');
+    // v3 : transition nommée par les statuts du tracker
+    await expect(items[1]!).toContainText('transition « Brouillon » → « En revue »');
+    // v2 : incluse dans la baseline servie
+    await expect(items[2]!).toContainText('incluse dans la baseline URD v1.3 — PDR');
+    // comparaison v2 → v4 : différence composée affichée
+    const v2 = items[2]!;
+    await v2.getByRole('button', { name: 'Comparer la version 2 à la version 4' }).click();
+    await expect(v2).toContainText('Basse');
+    await expect(v2).toContainText('Haute');
+    await v2.getByRole('button', { name: 'Masquer la comparaison' }).click();
+    // restauration de v3 : POST …/restore avec la version lue, puis relecture de l’historique
+    await items[1]!.getByRole('button', { name: 'Restaurer la version 3 du ticket' }).click();
+    await expect.poll(() => sim.restoreCalls).toEqual([{ version: 3, expectedVersion: 4 }]);
+    await expect.poll(() => (sim.history as unknown[]).length).toBe(5);
+    expect(errors).toEqual([]);
+    expect(csp).toEqual([]);
+  });
+
+  test('onglet Approbation (L28) : circuit nominatif et horodaté, décision POSTée ; sans circuit l’onglet n’apparaît pas', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const csp = await watchCsp(page);
+    await stubApi(page);
+    const sim = await stubTicket(page);
+    // sans circuit : pas d’onglet Approbation
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    await expect(page.getByRole('tab', { name: /^Historique/ })).toBeVisible();
+    await expect(page.getByRole('tab', { name: /^Approbation/ })).toHaveCount(0);
+    // avec un circuit défini, demande explicitement l’onglet : il s’ouvre
+    sim.approval = {
+      configured: true,
+      enabled: true,
+      state: 'pending',
+      currentStep: 1,
+      steps: [
+        {
+          id: 's1',
+          position: 1,
+          name: 'Relecture',
+          kind: 'review',
+          approvers: [
+            { subject: 'u-1', displayName: 'Admin Dev' },
+            { subject: 'u-2', displayName: 'Chloé R.' },
+          ],
+          role: 'athena-qa',
+          minApprovals: 2,
+          state: 'current',
+          decisions: [
+            {
+              approver: 'u-2',
+              approverName: 'Chloé R.',
+              decision: 'approved',
+              comment: 'Vu, conforme.',
+              decidedAt: '2026-11-19T10:00:00.000Z',
+            },
+          ],
+        },
+      ],
+      invalidated: null,
+      canDecide: true,
+    };
+    await page.goto(`${BASE}p/SAT1/a/${KEY}?onglet=approbation`);
+    await expectStart(page);
+    const appTab = page.getByRole('tab', { name: /^Approbation/ });
+    await expect(appTab).toHaveAttribute('aria-selected', 'true');
+    // le bloc de la colonne dit l’étape courante et ses décisions (planche Ticket)
+    const aside = page.getByRole('complementary', { name: 'Informations du ticket' });
+    await expect(aside.getByRole('region', { name: 'Approbation' })).toContainText('Chloé R.');
+    // l’onglet détaille le circuit : étapes, décision nominative horodatée, personnes en attente
+    const steps = page.getByRole('list', { name: 'Étapes du circuit d’approbation' });
+    await expect(steps).toContainText('Relecture');
+    await expect(steps).toContainText('1 approbation sur 2');
+    await expect(steps).toContainText('Chloé R.');
+    await expect(steps).toContainText(/approuvé le/);
+    await expect(steps).toContainText('Vu, conforme.');
+    await expect(steps).toContainText('Assurance qualité');
+    // la personne connectée est désignée : elle approuve, la décision est POSTée avec son commentaire
+    await page.getByRole('textbox', { name: 'Commentaire (facultatif)' }).fill('OK pour moi');
+    await page.getByRole('button', { name: 'Approuver' }).click();
+    await expect
+      .poll(() => sim.approvalCalls)
+      .toEqual([{ decision: 'approved', comment: 'OK pour moi' }]);
+    // l’état relu (approuvé, plus de décision possible) s’affiche
+    await expect(page.locator('.ath-approval__state')).toContainText('Approuvé');
+    await expect(page.getByRole('button', { name: 'Approuver' })).toHaveCount(0);
     expect(errors).toEqual([]);
     expect(csp).toEqual([]);
   });
@@ -1231,6 +1458,69 @@ test.describe('fiche ticket : API réelle', () => {
     await expect.poll(async () => (await attachmentsOf()).length).toBe(0);
     await expect(files.getByRole('listitem')).toHaveCount(0);
     expect(attachmentId).toBeTruthy();
+  });
+
+  test('onglet Historique (L28) : historique réel du ticket, diff par champ, restauration relue par l’API ; Approbation selon le circuit du tracker', async ({
+    page,
+  }) => {
+    await login(page, `${BASE}`);
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+    const key = await createBug(page, 'Fiche : historique');
+    const base = `/v1/projects/ARI/artifacts/${key}`;
+    // une modification par l’API : le ticket passe en version 2 avec une révision
+    const patched = await page.request.patch(`${base}`, {
+      data: { values: { severity: 'majeure' }, version: 1 },
+      headers,
+    });
+    expect(patched.ok(), `modification : ${patched.status()}`).toBe(true);
+    await page.goto(`${BASE}p/ARI/a/${key}?onglet=historique`);
+    await expectStart(page);
+    const histTab = page.getByRole('tab', { name: /^Historique/ });
+    await expect(histTab).toHaveAttribute('aria-selected', 'true');
+    const list = page.getByRole('list', { name: 'Révisions du ticket' });
+    await expect(list.getByRole('listitem')).toHaveCount(2);
+    // v2 courante : sa diff par champ (sévérité) s’affiche en − / +
+    const items2 = await list.getByRole('listitem').all();
+    const v2 = items2[0]!;
+    await expect(v2).toContainText('v2');
+    await expect(v2).toContainText('mineure');
+    await expect(v2).toContainText('majeure');
+    // v1 : « Restaurer cette version » restaure la révision 1 (nouvelle révision créée, relue par l’API)
+    const v1 = items2[1]!;
+    await v1.getByRole('button', { name: 'Restaurer la version 1 du ticket' }).click();
+    await expect
+      .poll(async () => {
+        const history = (await (await page.request.get(`${base}/history`)).json()) as {
+          version: number;
+          diff: Record<string, { from: unknown; to: unknown }>;
+        }[];
+        return history[0]?.version;
+      })
+      .toBe(3);
+    const history = (await (await page.request.get(`${base}/history`)).json()) as {
+      version: number;
+      diff: Record<string, { from: unknown; to: unknown }>;
+    }[];
+    expect(history[0]!.diff['severity']).toEqual({ from: 'majeure', to: 'mineure' });
+    // la fiche affiche la nouvelle révision (flux) et le ticket est relu en version 3
+    await expect(list.getByRole('listitem').first()).toContainText('v3');
+    await expect.poll(async () => (await readBug(page, key)).version).toBe(3);
+    // Approbation : l’onglet n’apparaît que si un circuit est défini sur le tracker (ARI-BUG n’en a pas)
+    const approval = (await (await page.request.get(`${base}/approval`)).json()) as {
+      configured: boolean;
+    };
+    if (approval.configured) {
+      await expect(page.getByRole('tab', { name: /^Approbation/ })).toBeVisible();
+    } else {
+      await expect(page.getByRole('tab', { name: /^Approbation/ })).toHaveCount(0);
+      // l’adresse ?onglet=approbation retombe sur l’onglet par défaut
+      await page.goto(`${BASE}p/ARI/a/${key}?onglet=approbation`);
+      await expect(page.getByRole('tab', { name: /^Liens/ })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+    }
   });
 
   test('types de champ : choix multiple, personne et texte riche sont écrits par l’API, la règle de visibilité suit la valeur', async ({
