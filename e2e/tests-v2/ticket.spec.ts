@@ -493,6 +493,8 @@ test.describe('fiche ticket : API réelle', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Fiche : ma saisie');
     await alert.getByRole('button', { name: 'Appliquer ma saisie' }).click();
     await expect(alert).toBeHidden();
+    // le message de conflit se ferme dès que la saisie est reprise : l'envoi sur la version du serveur part juste après
+    await expect.poll(async () => (await readBug(page, key)).values['title']).toBe('Fiche : ma saisie');
     const after = await readBug(page, key);
     expect(after.values['title']).toBe('Fiche : ma saisie');
     expect(after.values['severity']).toBe('bloquante'); // la modification de l'autre personne est gardée

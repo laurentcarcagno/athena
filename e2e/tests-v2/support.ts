@@ -91,6 +91,8 @@ export async function stubApi(page: Page, options: { authenticated: boolean } = 
         : { authenticated: false },
     ),
   );
+  // Verrou d'édition d'un ticket (L24c) : la fiche le lit à l'ouverture ; libre par défaut (une spec qui l'essaie pose sa propre route).
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/lock$/, (route) => (route.request().method() === 'GET' ? json(route, { lock: null }) : route.fulfill({ status: 204 })));
   await page.route('**/v1/me/preferences', (route) => json(route, {}));
   await page.route('**/v1/appearance', (route) => json(route, { defaultTheme: 'encre', allowedThemes: [] }));
   // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
