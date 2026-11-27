@@ -223,6 +223,8 @@ interface World {
   links?: unknown;
   /** Ce que rend `GET …/doc-links` (les citations de documents) ; par défaut aucune. */
   docLinks?: unknown;
+  /** Retient la réponse de `GET …/links` tant que la promesse rendue n'est pas tenue (latence réseau réelle). */
+  linksGate?: () => Promise<void> | undefined;
   /** `GET …/links` et `GET …/doc-links` répondent 500. */
   linksFail?: boolean;
   docLinksFail?: boolean;
@@ -383,6 +385,7 @@ function stubApi(world: World = {}) {
         });
       if (url.endsWith('/links') && method === 'POST')
         return world.link ? world.link(body) : json(200, { id: 'l1' });
+      if (url.endsWith('/links') && method === 'GET') await world.linksGate?.();
       if (url.endsWith('/links') && method === 'GET')
         return world.linksFail
           ? json(500, { error: 'boom', message: 'Panne.' })
@@ -2559,6 +2562,8 @@ describe('écriture refusée par le verrou de l’autre ticket (lien entrant)', 
       await screen.findByRole('button', { name: t.linksTab.clearLabel('SAT1-TST-0004') }),
     );
     expect(await screen.findByText(/En cours de modification par Alice Martin/)).toBeTruthy();
+    // la bannière le dit déjà : pas de message d'échec de plus sous la liste
+    expect(screen.queryByText(/Le lien n’a pas été acquitté/)).toBeNull();
   });
 });
 
@@ -2576,13 +2581,18 @@ describe('focus après une écriture sur un lien ou une citation', () => {
     await waitFor(() => expect(nameOf()).toBe(t.linksTab.listLabel));
   });
 
-  it('retirer le dernier lien : le focus va à l’onglet ouvert, nommé', async () => {
+  it('retirer le dernier lien : le focus attend la relecture des liens (latence réelle), puis va à l’onglet ouvert, nommé', async () => {
     const remaining: unknown[] = [LINKS[2]];
-    stubApi({
+    let gate: Promise<void> | undefined;
+    let open: () => void = () => undefined;
+    const calls = stubApi({
       ...WORLD,
       links: remaining,
+      linksGate: () => gate,
       write: () => {
         remaining.length = 0;
+        // la relecture qui suit le retrait est retenue : l'ancienne liste reste affichée un moment
+        gate = new Promise<void>((resolve) => (open = resolve));
         return new Response(null, { status: 204 });
       },
     });
@@ -2598,8 +2608,22 @@ describe('focus après une écriture sur un lien ou une citation', () => {
         name: t.linksTab.removeConfirm,
       }),
     );
+    await waitFor(() =>
+      expect(calls.filter((c) => c.method === 'DELETE' && /\/links\//.test(c.url))).toHaveLength(1),
+    );
+    // l'ancienne liste est encore là, le focus ne s'est pas déplacé sur une liste qui va disparaître et n'est pas perdu
+    await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 150))));
+    expect(screen.queryByRole('list', { name: t.linksTab.listLabel })).not.toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.activeElement?.getAttribute('role')).not.toBe('tab');
+    // la relecture rend zéro lien : la liste disparaît et le focus va à l'onglet ouvert
+    await act(async () => open());
+    await waitFor(() =>
+      expect(screen.queryByRole('list', { name: t.linksTab.listLabel })).toBeNull(),
+    );
     await waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('tab'));
     expect(document.activeElement?.getAttribute('aria-selected')).toBe('true');
+    expect(document.activeElement).not.toBe(document.body);
   });
 
   it('« Acquitter » dans le bandeau : le focus va à l’onglet ouvert, pas à body', async () => {

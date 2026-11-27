@@ -328,5 +328,23 @@
       "$type": "typography",
       "$value": "{text.secondary-strong}"
     }
+  },
+  "citation": {
+    "$description": "Bandeau « Citation suspecte » de la fiche (planche Ticket) : cadre de la teinte « suspect », « Acquitter » en bouton plein de cette teinte.",
+    "action-bg": {
+      "$type": "color",
+      "$value": "{color.state.suspect.fg}",
+      "$description": "Fond du bouton « Acquitter » du bandeau."
+    },
+    "action-bg-hover": {
+      "$type": "color",
+      "$value": "{color.text.strong}",
+      "$description": "Fond du bouton au survol et à l'appui."
+    },
+    "action-fg": {
+      "$type": "color",
+      "$value": "{color.action.fg}",
+      "$description": "Texte du bouton « Acquitter » du bandeau."
+    }
   }
 }

@@ -410,8 +410,13 @@
   border: var(--ath-size-border) solid var(--ath-color-state-suspect-border);
   border-radius: var(--ath-radius-md);
   background: var(--ath-color-state-suspect-bg);
-  color: var(--ath-color-text-default);
+  color: var(--ath-color-text-soft);
   font-size: var(--ath-text-secondary-size);
+  /* « Acquitter » est un bouton plein de la teinte « suspect » (planche Ticket) : les variables du bouton principal, dans ce bandeau seulement */
+  --ath-button-primary-bg: var(--ath-citation-action-bg);
+  --ath-button-primary-bg-hover: var(--ath-citation-action-bg-hover);
+  --ath-button-primary-bg-active: var(--ath-citation-action-bg-hover);
+  --ath-button-primary-fg: var(--ath-citation-action-fg);
 }
 
 .ath-citation__title {

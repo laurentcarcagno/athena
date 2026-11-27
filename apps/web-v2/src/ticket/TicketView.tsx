@@ -654,6 +654,7 @@ export function TicketView({
             acknowledge={acknowledge}
             canWrite={writes && !heldByOther}
             onLocked={lock.noteRefused}
+            onFocusTab={focusTab}
           />
         </div>
       </div>

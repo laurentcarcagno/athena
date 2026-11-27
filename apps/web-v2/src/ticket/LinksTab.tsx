@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Button,
   ButtonLink,
@@ -40,6 +40,8 @@ export interface LinksTabProps {
   acknowledge: Acknowledge;
   canWrite: boolean;
   onLocked: (info: LockInfo) => void;
+  /** Met le focus sur l'onglet ouvert (nommé) : la cible quand la liste disparaît après une écriture. */
+  onFocusTab: () => void;
 }
 
 const enc = encodeURIComponent;
@@ -52,6 +54,7 @@ export function LinksTab({
   acknowledge,
   canWrite,
   onLocked,
+  onFocusTab,
 }: LinksTabProps) {
   const t = useT().ticket;
   const L = t.linksTab;
@@ -67,6 +70,8 @@ export function LinksTab({
     send: () => Promise<unknown>,
     done: () => string,
     failed: (message: string) => string,
+    /** Le focus doit suivre la relecture des liens (la ligne change ou disparaît). */
+    refocus = false,
   ): Promise<boolean> => {
     if (busy !== null) return false;
     setBusy(id);
@@ -74,17 +79,17 @@ export function LinksTab({
     try {
       await send();
       notify({ message: done() });
+      if (refocus) wantFocus.current = true;
       links.reload();
       return true;
     } catch (error) {
       if (error instanceof ApiError && error.status === 423 && error.lock) {
         // Le serveur contrôle le verrou du ticket source : seul un verrou de CE ticket met la fiche en lecture seule.
-        if (error.lock.key === ticket.key) onLocked(error.lock);
-        setFailure(
-          error.lock.key === ticket.key
-            ? failed(error.readable)
-            : L.otherLocked(error.lock.key, error.lock.holderName),
-        );
+        if (error.lock.key === ticket.key) {
+          // la fiche le dit déjà (bannière « En cours de modification par… ») : pas de message de plus sous la liste
+          onLocked(error.lock);
+          setFailure(null);
+        } else setFailure(L.otherLocked(error.lock.key, error.lock.holderName));
         return false;
       }
       setFailure(failed(error instanceof ApiError ? error.readable : errorMessage(error)));
@@ -95,18 +100,18 @@ export function LinksTab({
   };
 
   /**
-   * La ligne disparaît ou change : le focus va à la liste (nommée) quand elle reste, sinon à l'onglet ouvert (nommé), jamais à `body` ni à
-   * un conteneur sans nom. Deux images d'attente : la fenêtre de confirmation rend d'abord le focus à son bouton, déjà disparu.
+   * Après un acquittement ou un retrait la ligne change ou disparaît, mais la liste n'est remplacée qu'au retour de la relecture des liens
+   * (`links.reload()` ne repasse pas en chargement) : le focus attend donc ce retour. La demande est gardée dans `wantFocus`, traitée par
+   * l'effet ci-dessous quand `links.load` change : la liste (nommée) si elle reste, sinon l'onglet ouvert (nommé), jamais `body`.
    */
-  const settleFocus = () =>
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        const tab = root.current
-          ?.closest('.ath-tabs')
-          ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-        (list.current ?? tab)?.focus();
-      }),
-    );
+  const wantFocus = useRef(false);
+  useEffect(() => {
+    if (!wantFocus.current) return;
+    wantFocus.current = false;
+    if (list.current) list.current.focus();
+    else onFocusTab();
+    // la demande se traite à chaque nouvelle lecture des liens ; `onFocusTab` est recréée à chaque rendu de la fiche
+  }, [links.load]);
 
   const clear = async (entry: LinkEntry) => {
     const done = await write(
@@ -114,8 +119,9 @@ export function LinksTab({
       () => api('POST', `/v1/projects/${enc(project)}/links/${enc(entry.row.id)}/clear-suspect`),
       () => L.cleared(entry.row.other ?? ''),
       L.clearFailed,
+      true,
     );
-    if (done) settleFocus();
+    return done;
   };
   const remove = (entry: LinkEntry) =>
     write(
@@ -123,6 +129,7 @@ export function LinksTab({
       () => api('DELETE', `/v1/projects/${enc(project)}/links/${enc(entry.row.id)}`),
       () => L.removed(ticket.key, entry.row.label, entry.row.other ?? ''),
       L.removeFailed,
+      true,
     );
 
   const { load, entries } = links;
@@ -215,14 +222,11 @@ export function LinksTab({
             </Button>
             <Button
               variant="danger"
-              isPending={removing !== null && busy === removing.row.id}
               onPress={() => {
                 const target = removing;
-                if (target)
-                  void remove(target).then((done) => {
-                    close();
-                    if (done) settleFocus();
-                  });
+                // la fenêtre se ferme tout de suite (elle rend le focus au bouton « Retirer », encore là) ; le focus suit la relecture
+                close();
+                if (target) void remove(target);
               }}
             >
               {L.removeConfirm}

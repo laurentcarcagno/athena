@@ -26,6 +26,7 @@ export interface TicketTabsProps {
   acknowledge: Acknowledge;
   canWrite: boolean;
   onLocked: (info: LockInfo) => void;
+  onFocusTab: () => void;
 }
 
 export function TicketTabs({
@@ -39,6 +40,7 @@ export function TicketTabs({
   acknowledge,
   canWrite,
   onLocked,
+  onFocusTab,
 }: TicketTabsProps) {
   const t = useT().ticket.tabs;
   const linkCount = links.load.status === 'ready' ? links.load.rows.length : undefined;
@@ -72,6 +74,7 @@ export function TicketTabs({
           acknowledge={acknowledge}
           canWrite={canWrite}
           onLocked={onLocked}
+          onFocusTab={onFocusTab}
         />
       </TabPanel>
       <TabPanel id="tests">

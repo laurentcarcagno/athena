@@ -73,9 +73,15 @@
     },
     {
       "kind": "text",
-      "fg": "color.text.default",
+      "fg": "color.text.soft",
       "on": ["color.state.suspect.bg"]
     },
+    {
+      "kind": "text",
+      "fg": "citation.action-fg",
+      "on": ["citation.action-bg", "citation.action-bg-hover"]
+    },
+    { "kind": "ui", "fg": "citation.action-bg", "on": ["color.state.suspect.bg"] },
     {
       "kind": "text",
       "fg": "color.hue.{h}.fg",
