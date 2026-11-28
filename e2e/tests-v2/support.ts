@@ -538,6 +538,136 @@ export async function stubBoard(
   return sim;
 }
 
+/**
+ * Ce que lit la vue Arbre du tracker (L32) en plus de la vue du tracker (`stubTrackerView`, dont le type passe à
+ * « requirement » pour que la vue arbre soit proposée) : les niveaux de l'arbre (`GET …/trackers/:t/tree[?parent=…]`),
+ * les types de lien (avec « refines » hiérarchique), les liens d'un ticket et la recherche globale de la fenêtre
+ * « Rattacher à… ». Les liens hiérarchiques simulés dirigent les niveaux lus : un ticket sans parent dans le tracker
+ * est une racine ; un `POST …/links` qui créerait un cycle répond 409 comme le serveur. Les écritures
+ * (`POST …/links`, `DELETE …/links/:id`) sont consignées (`sim.writes`) et mettent à jour les niveaux relus ensuite.
+ */
+export async function stubTree(
+  page: Page,
+  options: { project?: string; tracker?: string } = {},
+): Promise<{
+  def: Record<string, unknown>;
+  hits: Record<string, unknown>[];
+  filters: Record<string, unknown>[];
+  queries: string[];
+  writes: { method: string; url: string; body: unknown }[];
+  treeReads: string[];
+}> {
+  const project = options.project ?? 'ARI';
+  const tracker = options.tracker ?? 'SRS';
+  const sim = await stubTrackerView(page, { project, tracker });
+  sim.def.typeKey = 'requirement';
+  const base = `/v1/projects/${project}`;
+  const K = (n: number) => `${project}-${tracker}-${String(n).padStart(4, '0')}`;
+  const nodes: Record<string, Record<string, unknown>> = {
+    [K(1)]: { key: K(1), title: 'Système de bord', status: 'open', statusName: 'Ouvert', statusColor: 'blue', category: 'todo', suspect: false },
+    [K(2)]: { key: K(2), title: 'Segment sol', status: 'open', statusName: 'Ouvert', statusColor: 'blue', category: 'todo', suspect: false },
+    [K(3)]: { key: K(3), title: 'Reprise après watchdog', status: 'review', statusName: 'En revue', statusColor: 'yellow', category: 'doing', suspect: false },
+    [K(4)]: { key: K(4), title: 'Télémesure CCSDS', status: 'open', statusName: 'Ouvert', statusColor: 'blue', category: 'todo', suspect: true },
+  };
+  // liens hiérarchiques simulés : de l'enfant vers le parent (K(3) et K(4) sont sous K(1))
+  const links: { id: string; from: string; to: string }[] = [
+    { id: 'l1', from: K(3), to: K(1) },
+    { id: 'l0', from: K(4), to: K(1) },
+  ];
+  const simTree = {
+    ...sim,
+    treeReads: [] as string[],
+  };
+  const childrenOf = (parent: string | null): string[] =>
+    Object.keys(nodes)
+      .filter((key) =>
+        parent === null
+          ? !links.some((l) => l.from === key)
+          : links.some((l) => l.from === key && l.to === parent),
+      )
+      .sort((a, b) => Number(a.split('-').pop()) - Number(b.split('-').pop()));
+  const itemOf = (key: string) => ({ ...nodes[key], childCount: childrenOf(key).length });
+  const reaches = (from: string, to: string): boolean =>
+    links.some((l) => l.from === from && l.to === to) ||
+    links.some((l) => l.from === from && reaches(l.to, to));
+  // le type « requirement » propose la vue arbre
+  await page.route('**/v1/tracker-types', (route) =>
+    json(route, [
+      {
+        key: 'requirement',
+        name: 'Exigence',
+        description: '',
+        category: 'engineering',
+        defaultViews: ['tableau', 'arbre', 'matrice', 'document'],
+        baseFields: [],
+        builtin: true,
+        modified: false,
+      },
+    ]),
+  );
+  // les niveaux de l'arbre, un par appel
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}/tree(?:\\?.*)?$`), (route) => {
+    simTree.treeReads.push(route.request().url());
+    const parent = new URL(route.request().url()).searchParams.get('parent');
+    const keys = childrenOf(parent);
+    return json(route, { total: keys.length, items: keys.map(itemOf) });
+  });
+  // types de lien : « refines » hiérarchique
+  await page.route(new RegExp(`^${ORIGIN}${base}/link-types$`), (route) =>
+    json(route, [
+      { key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par', hierarchical: false, ordered: false, scope: 'organization' },
+      { key: 'refines', outwardLabel: 'raffine', inwardLabel: 'est raffiné par', hierarchical: true, ordered: false, scope: 'organization' },
+    ]),
+  );
+  // liens d'un ticket : lecture, création (409 si cycle), et suppression par id
+  await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/links$`), (route) => {
+    const request = route.request();
+    const key = decodeURIComponent(new URL(request.url()).pathname.split('/').slice(-2, -1)[0] ?? '');
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as { to?: string; type?: string };
+      sim.writes.push({ method: 'POST', url: request.url(), body });
+      if (body.to && reaches(body.to, key))
+        return json(route, { statusCode: 409, message: 'Ce lien créerait un cycle dans la hiérarchie.', details: [] }, 409);
+      const id = `l${links.length + 1}`;
+      links.push({ id, from: key, to: body.to ?? '' });
+      return json(route, { id });
+    }
+    return json(
+      route,
+      links
+        .filter((l) => l.from === key || l.to === key)
+        .map((l) => ({
+          id: l.id,
+          type: 'refines',
+          direction: l.from === key ? 'outward' : 'inward',
+          label: l.from === key ? 'raffine' : 'est raffiné par',
+          other: l.from === key ? l.to : l.from,
+          suspect: false,
+          hierarchical: true,
+          propagatesSuspect: true,
+          ordered: false,
+          lagDays: 0,
+        })),
+    );
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/links/[^/]+$`), (route) => {
+    sim.writes.push({ method: route.request().method(), url: route.request().url(), body: null });
+    const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '');
+    const at = links.findIndex((l) => l.id === id);
+    if (at >= 0) links.splice(at, 1);
+    return route.fulfill({ status: 204 });
+  });
+  // recherche globale de la fenêtre « Rattacher à… » : les tickets du tracker
+  await page.route(/\/v1\/search\?/, (route) =>
+    json(route, {
+      total: Object.keys(nodes).length,
+      totalCapped: false,
+      hits: Object.values(nodes).map((n) => ({ ...n, project, tracker })),
+    }),
+  );
+  return simTree;
+}
+
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */
 export async function login(
   page: Page,
