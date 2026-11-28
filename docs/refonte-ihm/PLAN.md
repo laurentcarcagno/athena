@@ -465,7 +465,7 @@ Fin de phase : point d'étape.
   - cartes enrichies (merge request, pipeline, suspect, bloquant).
 - **Maquettes** : Board.
 
-#### L32 [ ] Arbre parent/enfant
+#### L32 [x] Arbre parent/enfant
 - **Livrables** : vue Arbre, avec réordonnancement et rattachement par glisser-déposer et au clavier.
 - **Motif** : M-Liste.
 
