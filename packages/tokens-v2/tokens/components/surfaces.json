@@ -1228,6 +1228,13 @@
       "$value": "{color.focus.ring-inverse}"
     }
   },
+  "board": {
+    "column-min": {
+      "$type": "dimension",
+      "$value": "{size.board-column-min}",
+      "$description": "Largeur minimale d’une colonne du board, dans la grille auto-fit (planche Board)."
+    }
+  },
   "table": {
     "row-height": {
       "$type": "dimension",

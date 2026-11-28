@@ -583,6 +583,10 @@
       "$value": "{core.size.160}",
       "$description": "Largeur minimale d’un menu : un menu à deux entrées courtes ne se réduit pas à la taille de son bouton."
     },
+    "board-column-min": {
+      "$value": "{core.size.220}",
+      "$description": "Largeur minimale d’une colonne du board (planche Board : minmax(220px, 1fr))."
+    },
     "row-rich": {
       "$value": "{core.size.48}",
       "$description": "Ligne du tableau de Portefeuille (variante riche)."
