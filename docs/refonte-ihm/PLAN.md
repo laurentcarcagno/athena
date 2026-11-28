@@ -489,7 +489,7 @@ Fin de phase : point d'étape.
 
 ### Phase F : Mon travail et tableaux de bord (R6)
 
-#### L35 [ ] Moteur de tableaux de bord
+#### L35 [x] Moteur de tableaux de bord
 - **Livrables** :
   - grille de 12 colonnes ;
   - onglets (8 par portée au plus) ;
