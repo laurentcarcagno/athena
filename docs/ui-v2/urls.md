@@ -172,7 +172,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
 | `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
-| `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` |
+| `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) |
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
 | `type`, `etat` | Boîte de réception | type d’événement ; `nonlues` |
