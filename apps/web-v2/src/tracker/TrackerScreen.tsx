@@ -68,6 +68,7 @@ import {
 import { useFilterWrites, useFilters, useTracker, useTrackerSearch } from './use-tracker-view';
 import { BoardPage } from '../board/BoardPage';
 import { MassBar } from './MassBar';
+import { TreePage } from './TreePage';
 import type { MassKind } from './mass-model';
 import './tracker.css';
 
@@ -76,9 +77,9 @@ const enc = encodeURIComponent;
 /**
  * L'écran des vues du tracker (`/p/:p/t/:tracker/:vue`, planche Tracker) : en-tête (nom, clé, bandeau de workflow avec les
  * compteurs par statut), barre de vues, barre de filtres (puces lues dans le fragment ATQL de l'adresse, filtres enregistrés,
- * regroupement, requête affichée) puis la liste dense. Seule la vue `tableau` est livrée dans ce lot : les autres vues du type
- * du tracker mènent à leur adresse et disent qu'elles arrivent. Une vue que le type du tracker n'a pas retombe sur
- * `tableau`, requête conservée (D-04).
+ * regroupement, requête affichée) puis la liste dense. Vues livrées : `tableau` (liste dense, L29), `board` (L31) et
+ * `arbre` (L32) ; les autres vues du type du tracker mènent à leur adresse et disent qu'elles arrivent. Une vue que le
+ * type du tracker n'a pas retombe sur `tableau`, requête conservée (D-04).
  *
  * L'état de la vue est dans l'adresse (`urls.md`) : `?atql=` (fragment ATQL, lu en puces par `filter-query`), `?tri=`,
  * `?filtre=` (filtre enregistré ; l'alias v1 `?v=` est accepté puis remplacé par `filtre`), `?groupe=`. La liste se met à
@@ -544,7 +545,15 @@ function TrackerScreenReady({
       <ViewBar label={t.views.label} views={viewItems} selectedKey={vue}>
         {views.map((v) => (
           <TabPanel key={v} id={v}>
-            {v !== vue ? null : vue === 'board' ? (
+            {v !== vue ? null : vue === 'arbre' ? (
+              // La vue Arbre du tracker (L32) : hiérarchie parent/enfant, rattachement par glisser-déposer et au clavier.
+              <TreePage
+                project={project}
+                trackerKey={trackerKey}
+                openKey={openKey}
+                onOpen={(key) => go(searchWith(search, key))}
+              />
+            ) : vue === 'board' ? (
               // La vue board du tracker (L31) : le board virtuel `~<tracker>`, sous la barre de vues de la page.
               <BoardPage
                 project={project}

@@ -168,6 +168,183 @@
   gap: var(--ath-gap-md);
 }
 
+/* — vue Arbre (L32) : hiérarchie parent/enfant, lignes aplaties indentées ————————— */
+
+.ath-tracker__tree {
+  display: flex;
+  flex-direction: column;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  overflow: hidden;
+}
+
+.ath-tracker__tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-hair);
+  padding-inline-start: calc(var(--ath-gap-md) + var(--tree-level, 0) * var(--ath-gap-lg));
+  padding-inline-end: var(--ath-gap-md);
+  color: var(--ath-color-text-default);
+}
+
+.ath-tracker__tree-row:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-tracker__tree-row:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-tracker__tree-row[aria-selected='true'] {
+  background: var(--ath-color-bg-selected);
+}
+
+.ath-tracker__tree-row--drag {
+  transform: var(--dnd-transform, none);
+}
+
+.ath-tracker__tree-row--drop {
+  background: var(--ath-color-bg-selected);
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: calc(-1 * var(--ath-focus-width));
+}
+
+.ath-tracker__tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: var(--ath-gap-hair);
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-muted);
+  cursor: pointer;
+}
+
+.ath-tracker__tree-toggle--leaf {
+  inline-size: calc(var(--ath-gap-sm) + var(--ath-icon-size-sm));
+}
+
+.ath-tracker__tree-toggle:hover,
+.ath-tracker__tree-toggle:focus-visible {
+  background: var(--ath-color-bg-hover);
+  color: var(--ath-color-text-default);
+  outline: none;
+}
+
+.ath-tracker__tree-toggle:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-tracker__tree-chapter {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-kbd-text-family);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.ath-tracker__tree-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  justify-content: flex-start;
+}
+
+.ath-tracker__tree-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  margin-inline-start: auto;
+}
+
+.ath-tracker__tree-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ath-gap-hair);
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-muted);
+  cursor: grab;
+}
+
+.ath-tracker__tree-handle:hover,
+.ath-tracker__tree-handle:focus-visible {
+  background: var(--ath-color-bg-hover);
+  color: var(--ath-color-text-default);
+  outline: none;
+}
+
+.ath-tracker__tree-handle:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* Fenêtre « Rattacher à… » : mêmes repères que la fenêtre « Lier » de la fiche. */
+
+.ath-tracker__tree-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-tracker__tree-root {
+  align-self: flex-start;
+}
+
+.ath-tracker__tree-candidates {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+}
+
+.ath-tracker__tree-candidates > li {
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-tracker__tree-candidate {
+  display: flex;
+  gap: var(--ath-gap-md);
+  inline-size: 100%;
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: 0;
+  background: none;
+  color: var(--ath-color-text-default);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ath-tracker__tree-candidates > li:has(.ath-tracker__tree-candidate) {
+  padding: 0;
+}
+
+.ath-tracker__tree-candidate:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-tracker__tree-candidate-key {
+  font-family: var(--ath-kbd-text-family);
+}
+
+.ath-tracker__tree-empty {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-tracker__tree-preview {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
 /* — index des trackers —————————————————————————————————————————————————————— */
 
 .ath-tracker-index__group {

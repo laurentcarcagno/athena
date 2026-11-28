@@ -27,7 +27,7 @@ export const VIEW_ALIAS_PARAM = 'v';
 /** Paramètre du regroupement (`status` ou clé d'un champ du tracker) ; absent : aucun regroupement. */
 export const GROUP_PARAM = 'groupe';
 
-/** Les sept sortes de vue du contrat ; seule `tableau` (la liste dense) est livrée dans ce lot. */
+/** Les sept sortes de vue du contrat ; livrées : `tableau` (L29), `board` (L31), `arbre` (L32). */
 export const TRACKER_VIEW_IDS = [
   'tableau',
   'board',
