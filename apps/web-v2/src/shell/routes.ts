@@ -223,6 +223,7 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'trackers',
   'trackerViews',
   'board',
+  'documents',
 ]);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */

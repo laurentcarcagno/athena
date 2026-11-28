@@ -1,0 +1,397 @@
+/*
+ * L'écran Documents (`/p/:p/documents[/:doc]`, motifs M-Liste et M-Fiche). Rien d'autre que des jetons (lint-v2) ;
+ * les boutons, champs, puces, anneaux et pastilles viennent de `@athena/ui-v2`.
+ */
+
+.ath-docs__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  text-decoration: none;
+}
+
+.ath-docs__back:hover {
+  color: var(--ath-color-text-default);
+}
+
+.ath-docs__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-docs__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__note {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__mono {
+  font-family: var(--ath-font-family-mono);
+  font-size: var(--ath-text-mono-sm-size);
+}
+
+.ath-docs__ext {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__ext:hover {
+  color: var(--ath-color-text-default);
+}
+
+/* — recherche ———————————————————————————————————————————————————————— */
+
+.ath-docs__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ath-gap-sm);
+  max-inline-size: var(--ath-size-palette);
+}
+
+.ath-docs__search > [class*='ath-field'] {
+  flex: 1 1 var(--ath-size-search-min);
+}
+
+.ath-docs__results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+/* — liste (motif M-Liste) ———————————————————————————————————————————— */
+
+.ath-docs__heading {
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  color: var(--ath-color-text-default);
+}
+
+.ath-docs__subheading {
+  font-size: var(--ath-text-label-size);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-docs__list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ath-docs__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-docs__row:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-docs__link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--ath-gap-sm);
+  color: var(--ath-color-text-default);
+  text-decoration: none;
+}
+
+.ath-docs__link:hover {
+  text-decoration: underline;
+}
+
+.ath-docs__row-title {
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-docs__row-meta {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+}
+
+/* — source : couverture et actions ———————————————————————————————————— */
+
+.ath-docs__source {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-md);
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-docs__source-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-docs__source-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  margin-inline-start: auto;
+}
+
+.ath-docs__coverage-bar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ath-docs__coverage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-muted);
+}
+
+.ath-docs__coverage-value {
+  font-size: var(--ath-text-body-size);
+  color: var(--ath-color-text-default);
+}
+
+.ath-docs__coverage-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-size-menu-min), 1fr));
+  gap: var(--ath-gap-md);
+}
+
+.ath-docs__mono-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* — page d'un document (motif M-Fiche) ———————————————————————————————— */
+
+.ath-docs__layout {
+  display: grid;
+  grid-template-columns: minmax(var(--ath-size-menu-min), var(--ath-size-aside)) minmax(0, 1fr);
+  gap: var(--ath-gap-xl);
+  align-items: start;
+}
+
+.ath-docs__outline {
+  position: sticky;
+  top: var(--ath-gap-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  max-block-size: calc(100vh - 2 * var(--ath-gap-3xl));
+  overflow: auto;
+}
+
+.ath-docs__tree {
+  display: flex;
+  flex-direction: column;
+}
+
+.ath-docs__tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  padding-inline-start: calc(var(--ath-gap-xs) + (var(--docs-depth, 1) - 1) * var(--ath-gap-md));
+  border-radius: var(--ath-radius-sm);
+  cursor: pointer;
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__tree-row:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-docs__tree-row:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-docs__tree-row[aria-selected='true'] {
+  background: var(--ath-color-bg-selected);
+}
+
+.ath-docs__tree-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ath-gap-md);
+  block-size: var(--ath-gap-md);
+  border: none;
+  border-radius: var(--ath-radius-xs);
+  background: none;
+  color: var(--ath-color-text-muted);
+  cursor: pointer;
+}
+
+.ath-docs__tree-toggle--leaf {
+  cursor: default;
+}
+
+.ath-docs__tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-docs__tree-citations {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+}
+
+.ath-docs__keys {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+}
+
+.ath-docs__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-docs__heading {
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  color: var(--ath-color-text-default);
+}
+
+.ath-docs__section .ath-docs__heading {
+  margin-block-start: var(--ath-gap-lg);
+}
+
+.ath-docs__text {
+  color: var(--ath-color-text-prose);
+  font-size: var(--ath-text-body-size);
+  white-space: pre-wrap;
+}
+
+.ath-docs__req {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-md);
+}
+
+.ath-docs__req--selected {
+  border-color: var(--ath-color-border-strong);
+  background: var(--ath-color-bg-selected);
+}
+
+.ath-docs__tag {
+  align-self: flex-start;
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-full);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+}
+
+.ath-docs__citations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-docs__citation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+/* — fiche du nœud sélectionné ————————————————————————————————————————— */
+
+.ath-docs__fiche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-docs__fiche-title {
+  margin: 0;
+}
+
+.ath-docs__fiche-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+}
+
+.ath-docs__fiche-meta > div {
+  display: flex;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-docs__fiche-meta dt {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__fiche-meta dd {
+  margin: 0;
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — modales d'administration d'une source ————————————————————————————— */
+
+.ath-docs__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-docs__dialog-error {
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-docs__dialog-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-docs__link {
+  color: var(--ath-color-text-default);
+}
