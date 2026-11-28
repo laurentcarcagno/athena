@@ -498,7 +498,7 @@ Fin de phase : point d'étape.
 - **Maquettes** : Main, MonTravail.
 - **Skills** : DV.
 
-#### L36 [ ] Cartes, première série
+#### L36 [x] Cartes, première série
 - **Livrables** : liste, KPI, anneau, barres, indicateur, activité, échéances, mentions.
 - **Skills** : DV.
 
