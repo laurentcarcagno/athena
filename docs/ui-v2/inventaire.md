@@ -199,18 +199,18 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 | `LinkType_remove` | `DELETE /v1/link-types/{key}` | Administration, Types de lien : Supprimer (confirmation) | admin | — | non |
 | `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_createLinkType` | `POST /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien : Créer | admin, pm | responsable du projet | non |
-| `Doc_list` | `GET /v1/projects/{project}/docs` | Documents : liste des documents du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Doc_tree` | `GET /v1/projects/{project}/docs/{doc}/tree` | Documents, page d’un document : arbre des nœuds | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Doc_node` | `GET /v1/projects/{project}/docs/nodes/{uid}` | Documents, page d’un document : lecture d’un nœud | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Doc_citations` | `GET /v1/projects/{project}/docs/nodes/{uid}/citations` | Documents, page d’un document : tickets qui citent le nœud | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Doc_search` | `GET /v1/projects/{project}/docs/search` | Documents : recherche dans le texte | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Doc_list` | `GET /v1/projects/{project}/docs` | Documents : liste des documents du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Doc_tree` | `GET /v1/projects/{project}/docs/{doc}/tree` | Documents, page d’un document : arbre des nœuds | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Doc_node` | `GET /v1/projects/{project}/docs/nodes/{uid}` | Documents, page d’un document : lecture d’un nœud | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Doc_citations` | `GET /v1/projects/{project}/docs/nodes/{uid}/citations` | Documents, page d’un document : tickets qui citent le nœud | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Doc_search` | `GET /v1/projects/{project}/docs/search` | Documents : recherche dans le texte | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Doc_acknowledge` | `POST /v1/projects/{project}/artifacts/{key}/doc-links/{source}/{uid}/acknowledge` | Fiche ticket, onglet Liens : acquitter une citation devenue suspecte | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Integrations_docLinks` | `GET /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : citations de documents | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Integrations_docLink` | `POST /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : Ajouter une citation de document | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Integrations_coverage` | `GET /v1/projects/{project}/docs/{source}/coverage` | Documents, page d’un document : couverture par source | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_coverage` | `GET /v1/projects/{project}/docs/{source}/coverage` | Documents, page d’un document : couverture par source | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Integrations_indexDocs` | `POST /v1/projects/{project}/docs/{source}/index` | Documents : Indexer une source | admin | — | non |
-| `Integrations_syncDocs` | `POST /v1/projects/{project}/docs/{source}/sync` | Documents : Synchroniser une source | admin | — | non |
-| `Integrations_writebackDocs` | `POST /v1/projects/{project}/docs/{source}/writeback` | Documents : Réécrire dans la source (selon les droits) | admin | — | non |
+| `Integrations_syncDocs` | `POST /v1/projects/{project}/docs/{source}/sync` | Documents : Synchroniser une source | admin | — | oui |
+| `Integrations_writebackDocs` | `POST /v1/projects/{project}/docs/{source}/writeback` | Documents : Réécrire dans la source (selon les droits) | admin | — | oui |
 
 ## Baselines
 
