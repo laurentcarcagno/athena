@@ -232,14 +232,15 @@ export function useSearchScope(project: string | null): { scope: SearchScope | n
   return { scope };
 }
 
-/** Les recherches enregistrées (`GET /v1/searches`), relues à la demande ; une panne vaut « aucune ». */
-export function useSavedSearches(): {
+/** Les recherches enregistrées (`GET /v1/searches`), relues à la demande ; une panne vaut « aucune ». `enabled: false` : aucun appel (l'écran ne les affiche pas, ex. hors édition). */
+export function useSavedSearches(enabled = true): {
   saved: SavedSearch[];
   reload: () => void;
 } {
   const [run, setRun] = useState(0);
   const [saved, setSaved] = useState<SavedSearch[]>([]);
   useEffect(() => {
+    if (!enabled) return undefined;
     let live = true;
     api<unknown>('GET', '/v1/searches')
       .then((raw) => {
@@ -251,7 +252,7 @@ export function useSavedSearches(): {
     return () => {
       live = false;
     };
-  }, [run]);
+  }, [run, enabled]);
   const reload = useCallback(() => setRun((n) => n + 1), []);
   return { saved, reload };
 }

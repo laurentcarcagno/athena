@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../App';
 import { fr } from '../i18n/fr';
 import { reloadSettings } from './keys/settings';
-import { deliver, open, stubApi } from './test-world';
+import { deliver, open, stubApi, undeliver } from './test-world';
 
 /**
  * Navigation des petits écrans (barre basse, sélecteur de section) et états globaux (bandeau hors ligne, écran interdit). jsdom n'a ni
@@ -45,10 +45,15 @@ const labelsOf = (nav: HTMLElement) =>
 
 describe('barre basse', () => {
   it('règle 7 : sans écran livré, elle n’a ni Mon travail ni Projets, seulement Chercher et Menu', async () => {
-    stubApi();
-    render(<App />);
-    const nav = await mobileBar();
-    expect(labelsOf(nav)).toEqual([fr.shell.mobile.search, fr.shell.menu]);
+    const undo = undeliver('work', 'search');
+    try {
+      stubApi();
+      render(<App />);
+      const nav = await mobileBar();
+      expect(labelsOf(nav)).toEqual([fr.shell.mobile.search, fr.shell.menu]);
+    } finally {
+      undo();
+    }
   });
 
   it('avec les écrans livrés : Mon travail, Projets, Chercher, Menu, dans cet ordre ; la page courante est dite', async () => {

@@ -47,15 +47,16 @@ describe('coque', () => {
     expect(container.querySelector('[data-slot="menuItem"]')).not.toBeNull();
   });
 
-  it('seul l’écran Recherche est livré globalement (L34) : le rail a son entrée, pas celle de Mon travail, mais le nom et le rôle de la personne', async () => {
+  it('Mon travail (L35) et Recherche (L34) sont livrés globalement : le rail a leurs entrées, mais pas celle de Boîte de réception, et le nom et le rôle de la personne', async () => {
     stubApi();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
-    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Recherche (L34) ; le lien de l’instance (logo et nom) est là aussi.
-    expect(within(nav).getAllByRole('link')).toHaveLength(2);
+    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35) et Recherche (L34) ; le lien de l’instance (logo et nom) est là aussi.
+    expect(within(nav).getAllByRole('link')).toHaveLength(3);
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.search })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.work })).toBeTruthy();
+    expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.inbox })).toBeNull();
     expect(nav.textContent).toContain(fr.shell.rail.tagline('Ada', 'Chef de projet'));
-    expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.work })).toBeNull();
   });
 
   it('le bandeau de marquage vient de la session, en haut seulement, avec son détail', async () => {

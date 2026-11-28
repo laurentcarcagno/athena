@@ -461,14 +461,19 @@ describe('« Revenir à l’ancienne interface » (L22)', () => {
 
 describe('fil d’Ariane dans la coque', () => {
   it('rien de livré : la page du projet s’écrit en texte, sans lien ni sélecteur, et ne lit pas la liste des projets', async () => {
-    open('/p/ARI');
-    const { calls } = stubApi();
-    render(<App />);
-    const crumbs = await screen.findByRole('navigation', { name: bar.crumbs });
-    expect(crumbs.textContent).toContain('ARI');
-    expect(within(crumbs).queryAllByRole('link')).toHaveLength(0);
-    expect(within(crumbs).queryByRole('button')).toBeNull();
-    expect(calls.some((c) => c.url === '/v1/projects')).toBe(false);
+    const undo = undeliver('overview');
+    try {
+      open('/p/ARI');
+      const { calls } = stubApi();
+      render(<App />);
+      const crumbs = await screen.findByRole('navigation', { name: bar.crumbs });
+      expect(crumbs.textContent).toContain('ARI');
+      expect(within(crumbs).queryAllByRole('link')).toHaveLength(0);
+      expect(within(crumbs).queryByRole('button')).toBeNull();
+      expect(calls.some((c) => c.url === '/v1/projects')).toBe(false);
+    } finally {
+      undo();
+    }
   });
 
   it('la vue d’ensemble livrée : la clé du projet est un lien et offre les autres projets', async () => {

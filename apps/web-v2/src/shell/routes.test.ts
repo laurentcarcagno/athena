@@ -80,7 +80,7 @@ describe('routes du contrat', () => {
     for (const r of ROUTES) expect(String(r.module), r.path).not.toBe('ppm.capacity');
   });
 
-  it('fiche ticket, index des trackers, vues du tracker, board, documents et recherche sont livrés (L23, L29, L31, L33, L34) : les autres routes ont un squelette', () => {
+  it('fiche ticket, index des trackers, vues du tracker, board, documents, recherche, Mon travail et Vue d’ensemble sont livrés (L23, L29, L31, L33, L34, L35) : les autres routes ont un squelette', () => {
     expect([...DELIVERED_SCREENS]).toEqual([
       'ticket',
       'trackers',
@@ -89,6 +89,8 @@ describe('routes du contrat', () => {
       'documents',
       'search',
       'projectSearch',
+      'work',
+      'overview',
     ]);
     for (const id of SCREEN_IDS)
       expect(isDeliveredScreen(id), id).toBe(
@@ -100,6 +102,8 @@ describe('routes du contrat', () => {
           'documents',
           'search',
           'projectSearch',
+          'work',
+          'overview',
         ].includes(id),
       );
   });
