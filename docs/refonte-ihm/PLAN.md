@@ -469,7 +469,7 @@ Fin de phase : point d'étape.
 - **Livrables** : vue Arbre, avec réordonnancement et rattachement par glisser-déposer et au clavier.
 - **Motif** : M-Liste.
 
-#### L33 [ ] Documents StrictDoc
+#### L33 [x] Documents StrictDoc
 - **Livrables** :
   - `/p/:p/documents[/:doc]` : arbre, nœud, citations ;
   - recherche, couverture par source ;
