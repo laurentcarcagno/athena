@@ -216,12 +216,16 @@ export async function stubTrackerView(
           required: false,
           semanticRole: null,
         },
+        { id: '3', key: 'assignee', label: 'Responsable', type: 'user', config: {}, required: false, semanticRole: 'assignee' },
       ],
       statuses: [
         { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' },
         { id: 's2', key: 'review', name: 'En revue', category: 'doing', color: 'yellow' },
       ],
-      transitions: [],
+      transitions: [
+        { id: 't1', name: 'Mettre en revue', fromStatusId: 's1', toStatusId: 's2' },
+        { id: 't2', name: 'Reprendre', fromStatusId: 's2', toStatusId: 's1' },
+      ],
     } as Record<string, unknown>,
     hits: [
       {
@@ -315,6 +319,90 @@ export async function stubTrackerView(
     const url = new URL(route.request().url());
     sim.queries.push(url.searchParams.get('q') ?? '');
     return json(route, { total: sim.hits.length, totalCapped: false, hits: sim.hits });
+  });
+  // — création contextuelle (L30) : POST …/trackers/:t/artifacts —
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}/artifacts$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    const body = route.request().postDataJSON() as { values?: Record<string, unknown> };
+    sim.writes.push({ method: 'POST', url: route.request().url(), body });
+    const key = `${project}-${tracker}-0100`;
+    return json(route, {
+      id: `a-${key}`,
+      key,
+      trackerKey: tracker,
+      status: 'open',
+      version: 1,
+      values: body.values ?? {},
+    });
+  });
+  // — actions de masse (L30) —
+  await page.route(new RegExp(`^${ORIGIN}${base}/members$`), (route) =>
+    json(route, [
+      { subject: 'u1', displayName: 'Admin Dev', username: 'admin.dev' },
+      { subject: 'u2', displayName: 'Bob', username: 'bob.dev' },
+    ]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/link-types$`), (route) =>
+    json(route, [{ key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par' }]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/sprints$`), (route) =>
+    json(route, [
+      { id: 'sp1', name: 'Sprint 14', state: 'active' },
+      { id: 'sp2', name: 'Sprint 15', state: 'planned' },
+    ]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/sprint$`), (route) =>
+    json(route, { sprint: null }),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+$`), (route) => {
+    const request = route.request();
+    const key = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() ?? '');
+    const hit = sim.hits.find((h) => h.key === key);
+    if (request.method() === 'GET')
+      return json(route, {
+        id: `a-${key}`,
+        key,
+        trackerKey: tracker,
+        status: (hit?.status as string) ?? 'open',
+        version: (hit?.version as number) ?? 1,
+        values: (hit?.values as Record<string, unknown>) ?? {},
+      });
+    if (request.method() === 'PATCH') {
+      const body = request.postDataJSON() as { values?: Record<string, unknown>; version?: number };
+      sim.writes.push({ method: 'PATCH', url: request.url(), body });
+      return json(route, {
+        id: `a-${key}`,
+        key,
+        trackerKey: tracker,
+        status: (hit?.status as string) ?? 'open',
+        version: ((hit?.version as number) ?? 1) + 1,
+        values: { ...((hit?.values as Record<string, unknown>) ?? {}), ...(body.values ?? {}) },
+      });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/transitions$`), (route) => {
+    const body = route.request().postDataJSON() as { name?: string; version?: number };
+    sim.writes.push({ method: 'POST', url: route.request().url(), body });
+    return json(route, { id: 'x', key: `${project}-${tracker}-0040`, trackerKey: tracker, status: 'review', version: 2, values: {} });
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/links$`), (route) => {
+    const body = route.request().postDataJSON() as { to?: string; type?: string };
+    sim.writes.push({ method: 'POST', url: route.request().url(), body });
+    return json(route, { id: `link-${sim.writes.length}` });
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/links/[^/]+$`), (route) => {
+    sim.writes.push({ method: route.request().method(), url: route.request().url(), body: null });
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/sprints/[^/]+/items$`), (route) => {
+    const body = route.request().postDataJSON() as { artifact?: string };
+    sim.writes.push({ method: route.request().method(), url: route.request().url(), body });
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/sprints/[^/]+/items/[^/]+$`), (route) => {
+    sim.writes.push({ method: route.request().method(), url: route.request().url(), body: null });
+    return route.fulfill({ status: 204 });
   });
   return sim;
 }
