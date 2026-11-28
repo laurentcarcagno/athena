@@ -111,8 +111,8 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/p/:p/fiche` | existante | Fiche projet imprimable (action de l’en-tête de la vue d’ensemble) | overview |
 | `/p/:p/backlog` | existante | Backlog | trackers |
 | `/p/:p/sprints/:id` | nouvelle | Page du sprint | trackers |
-| `/p/:p/board` | existante | Board (le board par défaut) | trackers |
-| `/p/:p/board/:board` | existante | Board | trackers |
+| `/p/:p/board` | existante | Board : index des boards du projet (configurés, plus un board virtuel `~<tracker>` par tracker) | trackers |
+| `/p/:p/board/:board` | existante | Board (`:board` = clé d’un board configuré, ou `~<tracker>` pour le board d’un tracker) | trackers |
 | `/p/:p/planning` | existante | Planning | planning |
 | `/p/:p/trackers` | existante | Trackers | trackers |
 | `/p/:p/t/:tracker/:vue` | existante | Vues du tracker (`:vue` vaut `tableau`, `board`, `arbre`, `matrice`, `document`, `timeline` ou `calendrier`, les vues du type du tracker) | trackers |
@@ -171,7 +171,9 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur de tableaux de bord pour ces quatre portées |
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
-| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
+| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
+| `moi`, `bloques` | Board | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |
+| `couloir` | Board | `assignee` ou `tracker` : couloirs du board ; absent ou `none` : aucun couloir |
 | `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) |
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |

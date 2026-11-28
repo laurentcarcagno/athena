@@ -630,3 +630,16 @@ Gabarit :
   - pas de glisser pour réordonner, pas de zoom du graphe (le graphe sert à lire) ; au-delà de cinq nœuds par côté le graphe résume (« + n autres liens »), la liste montre tout ;
   - lecture d'un ticket par lien : un ticket très relié coûte autant de requêtes (six en parallèle) ; un point d'API qui rendrait titre, statut et type avec les liens les supprimerait (B-16).
 - Alternatives écartées : onglets Code, Temps, Discussion… visibles et vides (entrées qui ne mènent à rien) ; analyse transitive faite par le client en parcourant les liens (n'était pas demandée et demande une profondeur et des droits que l'API doit trancher) ; retrait d'un lien immédiat avec « Annuler » (le lien perd son état suspect et son décalage, pas rétablis par un nouvel ajout).
+
+## D-42 : glisser-déposer du board par `dnd-kit` (lot L31)
+
+- Contexte : planche Board (lot L31) — déplacer une carte d'une colonne à l'autre déclenche la transition, avec une alternative au clavier. Le prompt § 7.3 désigne `dnd-kit` ; D-30 l'avait renvoyé à ce lot avec son contrôle de licence à écrire.
+- Décision :
+  - **`@dnd-kit/core` 6.3.1, `@dnd-kit/sortable` 10.0.0, `@dnd-kit/utilities` 3.2.2** (MIT, ajoutés à `apps/web-v2`, `pnpm add` épinglé) : `DndContext` + `PointerSensor` (souris/tactile, contrainte de distance 4 px) + `KeyboardSensor` avec un `coordinateGetter` maison qui, sur flèche gauche/droite, passe à la **colonne suivante lue dans le DOM** (`context.droppableRects`, triées par position x) — la cible de dépôt est posée sur toute la colonne (`useDroppable`, id unique par couloir `« couloir::colonne »`, nom de colonne transmis en `data`) ;
+  - **saisie** : la carte entière est draggable à la souris ; au clavier, une **poignée nommée** (« Déplacer la carte <clé> (poignée de glisser-déposer) », `aria-roledescription` de `useDraggable`) reçoit Espace (saisir) / flèches (changer de colonne) / Espace (déposer) / Échap (annuler) ;
+  - **annonces lecteur d'écran** : `accessibility.announcements` (`onDragStart`/`onDragOver`/`onDragEnd`/`onDragCancel`, textes i18n `board.dnd.*`) + `screenReaderInstructions` ; la région vive annonce « au-dessus de la colonne « Fini » » etc. ;
+  - **dépôt** : `onDragEnd` lit la colonne visée dans `over.data.current.column` et appelle le `POST …/boards/:board/cards/:key/move` existant — la transition de workflow reste appliquée par le serveur (conditions, limite WIP 409, verrou 423 nommés) ; déposer sur sa propre colonne ne déclenche rien ;
+  - **alternative au glisser** : le menu « Déplacer vers » de chaque carte (bouton nommé « Déplacer <clé> vers une autre colonne ») reste, 100 % clavier ;
+  - **licence** : `node tools/ui-v2/check-licenses-v2.mjs` — 63 dépendances livrées, **MIT 49** (+3), toutes conformes.
+- Écarts et limites : pas de réordonnancement dans une colonne (les cartes suivent l'ordre du serveur) ; pas de `DragOverlay` (la carte déplacée reste en place, translatée, pendant le glisser) ; en jsdom les rectangles des cibles sont nuls, le dépôt au clavier n'y est donc pas testé unitairement — il l'est en e2e (navigateur réel).
+- Alternatives écartées : HTML5 drag & drop natif (non accessible au clavier, `draggable` capricieux, pas d'annonces) ; réimplanter la détection de collision (hors périmètre).
