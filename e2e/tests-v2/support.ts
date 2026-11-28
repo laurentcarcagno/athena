@@ -206,7 +206,15 @@ export async function stubTrackerView(
       name: 'Exigences logicielles',
       typeKey: 'bug',
       fields: [
-        { id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' },
+        {
+          id: '1',
+          key: 'title',
+          label: 'Titre',
+          type: 'text',
+          config: {},
+          required: true,
+          semanticRole: 'title',
+        },
         {
           id: '2',
           key: 'severity',
@@ -216,7 +224,15 @@ export async function stubTrackerView(
           required: false,
           semanticRole: null,
         },
-        { id: '3', key: 'assignee', label: 'Responsable', type: 'user', config: {}, required: false, semanticRole: 'assignee' },
+        {
+          id: '3',
+          key: 'assignee',
+          label: 'Responsable',
+          type: 'user',
+          config: {},
+          required: false,
+          semanticRole: 'assignee',
+        },
       ],
       statuses: [
         { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' },
@@ -263,10 +279,19 @@ export async function stubTrackerView(
   // posées après `stubApi` : la dernière route posée gagne
   await page.route(new RegExp(`^${ORIGIN}${base}/trackers$`), (route) =>
     json(route, [
-      { key: tracker, name: 'Exigences logicielles', description: null, typeKey: 'bug', artifacts: sim.hits.length, category: 'development' },
+      {
+        key: tracker,
+        name: 'Exigences logicielles',
+        description: null,
+        typeKey: 'bug',
+        artifacts: sim.hits.length,
+        category: 'development',
+      },
     ]),
   );
-  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}$`), (route) => json(route, sim.def));
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}$`), (route) =>
+    json(route, sim.def),
+  );
   await page.route(new RegExp(`^${ORIGIN}${base}/overview$`), (route) =>
     json(route, {
       trackers: [
@@ -305,7 +330,15 @@ export async function stubTrackerView(
     if (request.method() === 'POST') {
       const body = request.postDataJSON() as Record<string, unknown>;
       sim.writes.push({ method: 'POST', url: request.url(), body });
-      const created = { id: `f${sim.filters.length + 1}`, view: 'tableau', columns: null, isDefault: false, owner: 'u1', trackerKey: tracker, ...body };
+      const created = {
+        id: `f${sim.filters.length + 1}`,
+        view: 'tableau',
+        columns: null,
+        isDefault: false,
+        owner: 'u1',
+        trackerKey: tracker,
+        ...body,
+      };
       sim.filters.push(created);
       return json(route, created);
     }
@@ -384,7 +417,14 @@ export async function stubTrackerView(
   await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/transitions$`), (route) => {
     const body = route.request().postDataJSON() as { name?: string; version?: number };
     sim.writes.push({ method: 'POST', url: route.request().url(), body });
-    return json(route, { id: 'x', key: `${project}-${tracker}-0040`, trackerKey: tracker, status: 'review', version: 2, values: {} });
+    return json(route, {
+      id: 'x',
+      key: `${project}-${tracker}-0040`,
+      trackerKey: tracker,
+      status: 'review',
+      version: 2,
+      values: {},
+    });
   });
   await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/links$`), (route) => {
     const body = route.request().postDataJSON() as { to?: string; type?: string };
@@ -516,7 +556,14 @@ export async function stubBoard(
     sim.writes.push({ method: 'POST', url: route.request().url(), body });
     if (body.column === 'Fini' && body.version === 99)
       return json(route, { message: 'Limite WIP atteinte pour « Fini » (1).' }, 409);
-    return json(route, { id: 'a1', key: 'x', trackerKey: 'SRS', status: 'done', version: 5, values: {} });
+    return json(route, {
+      id: 'a1',
+      key: 'x',
+      trackerKey: 'SRS',
+      status: 'done',
+      version: 5,
+      values: {},
+    });
   });
   // la définition du tracker du board (barre de masse, L30)
   await page.route(new RegExp(`^${ORIGIN}${base}/trackers/SRS$`), (route) =>
@@ -525,8 +572,24 @@ export async function stubBoard(
       name: 'Exigences logicielles',
       typeKey: 'bug',
       fields: [
-        { id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' },
-        { id: '3', key: 'assignee', label: 'Responsable', type: 'user', config: {}, required: false, semanticRole: 'assignee' },
+        {
+          id: '1',
+          key: 'title',
+          label: 'Titre',
+          type: 'text',
+          config: {},
+          required: true,
+          semanticRole: 'title',
+        },
+        {
+          id: '3',
+          key: 'assignee',
+          label: 'Responsable',
+          type: 'user',
+          config: {},
+          required: false,
+          semanticRole: 'assignee',
+        },
       ],
       statuses: [
         { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' },
@@ -564,10 +627,42 @@ export async function stubTree(
   const base = `/v1/projects/${project}`;
   const K = (n: number) => `${project}-${tracker}-${String(n).padStart(4, '0')}`;
   const nodes: Record<string, Record<string, unknown>> = {
-    [K(1)]: { key: K(1), title: 'Système de bord', status: 'open', statusName: 'Ouvert', statusColor: 'blue', category: 'todo', suspect: false },
-    [K(2)]: { key: K(2), title: 'Segment sol', status: 'open', statusName: 'Ouvert', statusColor: 'blue', category: 'todo', suspect: false },
-    [K(3)]: { key: K(3), title: 'Reprise après watchdog', status: 'review', statusName: 'En revue', statusColor: 'yellow', category: 'doing', suspect: false },
-    [K(4)]: { key: K(4), title: 'Télémesure CCSDS', status: 'open', statusName: 'Ouvert', statusColor: 'blue', category: 'todo', suspect: true },
+    [K(1)]: {
+      key: K(1),
+      title: 'Système de bord',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'blue',
+      category: 'todo',
+      suspect: false,
+    },
+    [K(2)]: {
+      key: K(2),
+      title: 'Segment sol',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'blue',
+      category: 'todo',
+      suspect: false,
+    },
+    [K(3)]: {
+      key: K(3),
+      title: 'Reprise après watchdog',
+      status: 'review',
+      statusName: 'En revue',
+      statusColor: 'yellow',
+      category: 'doing',
+      suspect: false,
+    },
+    [K(4)]: {
+      key: K(4),
+      title: 'Télémesure CCSDS',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'blue',
+      category: 'todo',
+      suspect: true,
+    },
   };
   // liens hiérarchiques simulés : de l'enfant vers le parent (K(3) et K(4) sont sous K(1))
   const links: { id: string; from: string; to: string }[] = [
@@ -615,19 +710,43 @@ export async function stubTree(
   // types de lien : « refines » hiérarchique
   await page.route(new RegExp(`^${ORIGIN}${base}/link-types$`), (route) =>
     json(route, [
-      { key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par', hierarchical: false, ordered: false, scope: 'organization' },
-      { key: 'refines', outwardLabel: 'raffine', inwardLabel: 'est raffiné par', hierarchical: true, ordered: false, scope: 'organization' },
+      {
+        key: 'blocks',
+        outwardLabel: 'bloque',
+        inwardLabel: 'est bloqué par',
+        hierarchical: false,
+        ordered: false,
+        scope: 'organization',
+      },
+      {
+        key: 'refines',
+        outwardLabel: 'raffine',
+        inwardLabel: 'est raffiné par',
+        hierarchical: true,
+        ordered: false,
+        scope: 'organization',
+      },
     ]),
   );
   // liens d'un ticket : lecture, création (409 si cycle), et suppression par id
   await page.route(new RegExp(`^${ORIGIN}${base}/artifacts/[^/]+/links$`), (route) => {
     const request = route.request();
-    const key = decodeURIComponent(new URL(request.url()).pathname.split('/').slice(-2, -1)[0] ?? '');
+    const key = decodeURIComponent(
+      new URL(request.url()).pathname.split('/').slice(-2, -1)[0] ?? '',
+    );
     if (request.method() === 'POST') {
       const body = request.postDataJSON() as { to?: string; type?: string };
       sim.writes.push({ method: 'POST', url: request.url(), body });
       if (body.to && reaches(body.to, key))
-        return json(route, { statusCode: 409, message: 'Ce lien créerait un cycle dans la hiérarchie.', details: [] }, 409);
+        return json(
+          route,
+          {
+            statusCode: 409,
+            message: 'Ce lien créerait un cycle dans la hiérarchie.',
+            details: [],
+          },
+          409,
+        );
       const id = `l${links.length + 1}`;
       links.push({ id, from: key, to: body.to ?? '' });
       return json(route, { id });
@@ -692,7 +811,9 @@ export async function stubDocs(
   };
   // le module documents est actif (la coque n'accepte l'adresse que si le module est là)
   await page.route(new RegExp(`^${ORIGIN}${base}/modules$`), (route) =>
-    json(route, { modules: ['overview', 'trackers', 'planning', 'documents', 'activity', 'members'] }),
+    json(route, {
+      modules: ['overview', 'trackers', 'planning', 'documents', 'activity', 'members'],
+    }),
   );
   // les trackers du projet, pour le sélecteur de couverture
   await page.route(new RegExp(`^${ORIGIN}${base}/trackers$`), (route) =>
@@ -705,7 +826,14 @@ export async function stubDocs(
         artifacts: 7,
         category: 'engineering',
       },
-      { key: 'BUG', name: 'Bugs', description: null, typeKey: 'bug', artifacts: 3, category: 'development' },
+      {
+        key: 'BUG',
+        name: 'Bugs',
+        description: null,
+        typeKey: 'bug',
+        artifacts: 3,
+        category: 'development',
+      },
     ]),
   );
   const docs = [
@@ -798,7 +926,12 @@ export async function stubDocs(
             covered: 1,
             total: 2,
           }
-        : { requirementsWithoutArtifact: [], artifactsWithoutRequirement: [], covered: 3, total: 3 },
+        : {
+            requirementsWithoutArtifact: [],
+            artifactsWithoutRequirement: [],
+            covered: 3,
+            total: 3,
+          },
     );
   });
   await page.route(new RegExp(`^${ORIGIN}${base}/docs/[^/]+/(sync|writeback)$`), (route) => {
@@ -824,7 +957,9 @@ export async function stubDocs(
   await page.route(new RegExp(`^${ORIGIN}${base}/docs/search`), (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams.get('q') ?? '';
-    sim.searches.push(`${q}${url.searchParams.get('doc') ? ` (doc=${url.searchParams.get('doc')})` : ''}`);
+    sim.searches.push(
+      `${q}${url.searchParams.get('doc') ? ` (doc=${url.searchParams.get('doc')})` : ''}`,
+    );
     if (q === 'URD-1')
       return json(route, [
         {
@@ -874,6 +1009,169 @@ export async function stubDocs(
       parents: ['~urd.docs-urd:0'],
     });
   });
+  return sim;
+}
+
+/**
+ * Ce que lit l'écran Recherche (L34) en plus de la coque : la recherche globale (`GET /v1/search`), les facettes
+ * (`GET /v1/search/facets`), les recherches enregistrées (`/v1/searches`, état simulé), la liste des projets et, dans un
+ * projet, ses trackers et leurs définitions (périmètre de l'auto-complétion ATQL). Les requêtes de recherche sont consignées
+ * (`sim.queries`), les écritures de recherches enregistrées dans `sim.writes`.
+ */
+export async function stubSearch(
+  page: Page,
+  options: { project?: string } = {},
+): Promise<{
+  queries: string[];
+  urls: string[];
+  facetCalls: string[];
+  writes: { method: string; url: string; body: unknown }[];
+  saved: Record<string, unknown>[];
+}> {
+  const project = options.project ?? 'ARI';
+  const sim = {
+    queries: [] as string[],
+    urls: [] as string[],
+    facetCalls: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+    saved: [
+      {
+        id: 's1',
+        name: 'Mes ouverts',
+        query: 'status = "open" ORDER BY updated desc',
+        projects: ['ARI'],
+      },
+    ] as Record<string, unknown>[],
+  };
+  const hits = [
+    {
+      key: `${project}-BUG-0001`,
+      project,
+      tracker: 'BUG',
+      title: 'Crash au démarrage',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'blue',
+      category: 'todo',
+      values: { title: 'Crash au démarrage' },
+      version: 3,
+      updatedAt: '2026-11-24T10:00:00.000Z',
+    },
+    {
+      key: 'NOVA-TSK-0007',
+      project: 'NOVA',
+      tracker: 'TSK',
+      title: 'Reprise après watchdog',
+      status: 'review',
+      statusName: 'En revue',
+      statusColor: 'yellow',
+      category: 'doing',
+      values: { title: 'Reprise après watchdog' },
+      version: 1,
+      updatedAt: '2026-11-23T10:00:00.000Z',
+    },
+  ];
+  await page.route(/\/v1\/search\?/, (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams.get('q') ?? '';
+    sim.queries.push(q);
+    sim.urls.push(url.search);
+    if (/=$|zzz/.test(q))
+      return json(
+        route,
+        { statusCode: 422, message: 'Valeur attendue (position 8)', details: [] },
+        422,
+      );
+    return json(route, { total: hits.length, totalCapped: false, hits });
+  });
+  await page.route(/\/v1\/search\/facets\?/, (route) => {
+    const url = new URL(route.request().url());
+    sim.facetCalls.push(url.search);
+    return json(route, {
+      field: url.searchParams.get('field') ?? 'status',
+      total: 12,
+      buckets: [
+        { value: 'open', label: 'Ouvert', count: 7 },
+        { value: 'review', label: 'En revue', count: 5 },
+      ],
+      others: 0,
+    });
+  });
+  await page.route(new RegExp(`^${ORIGIN}/v1/searches$`), (route) => {
+    const request = route.request();
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      sim.writes.push({ method: 'POST', url: request.url(), body });
+      const created = { id: `s${sim.saved.length + 1}`, ...body };
+      sim.saved.push(created);
+      return json(route, created, 201);
+    }
+    return json(route, sim.saved);
+  });
+  await page.route(new RegExp(`^${ORIGIN}/v1/searches/[^/]+$`), (route) => {
+    const request = route.request();
+    sim.writes.push({ method: request.method(), url: request.url(), body: null });
+    if (request.method() === 'DELETE') {
+      const id = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() ?? '');
+      const at = sim.saved.findIndex((s) => s.id === id);
+      if (at >= 0) sim.saved.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects$`), (route) =>
+    json(route, [
+      { key: project, name: 'Ariane' },
+      { key: 'NOVA', name: 'Nova' },
+    ]),
+  );
+  // recherche du projet (Core_search) et périmètre de l'auto-complétion
+  const base = `/v1/projects/${project}`;
+  await page.route(new RegExp(`^${ORIGIN}${base}/search\\?`), (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams.get('q') ?? '';
+    sim.queries.push(`[${project}] ${q}`);
+    sim.urls.push(url.search);
+    if (/=$|zzz/.test(q))
+      return json(
+        route,
+        { statusCode: 422, message: 'Valeur attendue (position 8)', details: [] },
+        422,
+      );
+    return json(route, { total: hits.length, totalCapped: false, hits });
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers$`), (route) =>
+    json(route, [{ key: 'BUG', name: 'Bugs', typeKey: 'bug', category: 'development' }]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/BUG$`), (route) =>
+    json(route, {
+      key: 'BUG',
+      name: 'Bugs',
+      typeKey: 'bug',
+      fields: [
+        {
+          id: '1',
+          key: 'title',
+          label: 'Titre',
+          type: 'text',
+          config: {},
+          required: true,
+          semanticRole: 'title',
+        },
+        {
+          id: '2',
+          key: 'severity',
+          label: 'Sévérité',
+          type: 'select',
+          config: { options: ['mineure', 'majeure'] },
+          required: false,
+          semanticRole: null,
+        },
+      ],
+      statuses: [{ id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' }],
+      transitions: [],
+    }),
+  );
   return sim;
 }
 

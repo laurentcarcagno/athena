@@ -7,18 +7,37 @@ import { BASE, expectStart, stubApi, stubTrackerView, watchCsp, watchErrors } fr
  * rail sous 1024 px, la CSP.
  */
 test.describe('coque', () => {
-  test('une route du contrat sans écran livré montre son squelette sous la coque, sans violation de CSP ni appel imprévu', async ({ page }) => {
+  test('une route du contrat sans écran livré montre son squelette sous la coque, sans violation de CSP ni appel imprévu', async ({
+    page,
+  }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     const unexpected = await stubApi(page);
     await page.goto(`${BASE}p/ARI/backlog?tri=-key`);
     await expectStart(page);
-    await expect(page.locator('main#content').getByRole('heading', { level: 1, name: 'Backlog' })).toBeVisible();
-    // écrans livrés : la marque et les entrées « Trackers » (L29) et « Board » (L31) ; le projet simulé n'a pas de
-    // tracker, pas de groupe sous l'entrée ; l'emplacement des plugins est là, vide
-    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Trackers' })).toHaveCount(1);
-    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Board' })).toHaveCount(1);
-    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link')).toHaveCount(3);
+    await expect(
+      page.locator('main#content').getByRole('heading', { level: 1, name: 'Backlog' }),
+    ).toBeVisible();
+    // écrans livrés : la marque et les entrées « Recherche » (L34), « Trackers » (L29) et « Board » (L31) ; le projet
+    // simulé n'a pas de tracker, pas de groupe sous l'entrée ; l'emplacement des plugins est là, vide
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .getByRole('link', { name: 'Recherche' }),
+    ).toHaveCount(1);
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .getByRole('link', { name: 'Trackers' }),
+    ).toHaveCount(1);
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .getByRole('link', { name: 'Board' }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link'),
+    ).toHaveCount(4);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
@@ -34,7 +53,9 @@ test.describe('coque', () => {
     await expect(page).toHaveURL(`${BASE}p/ARI/t/SRS/tableau?filtre=a`);
   });
 
-  test('une adresse inconnue est une page introuvable, qui ramène à Mon travail par le routeur', async ({ page }) => {
+  test('une adresse inconnue est une page introuvable, qui ramène à Mon travail par le routeur', async ({
+    page,
+  }) => {
     await stubApi(page);
     await page.goto(`${BASE}rien-ici`);
     await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
@@ -53,7 +74,9 @@ test.describe('coque', () => {
     await expect(page.getByRole('button', { name: 'Déplier le menu' })).toBeVisible();
   });
 
-  test('sous 1024 px, le rail passe en superposition : le menu l’ouvre, Échap le ferme et rend le focus', async ({ page }) => {
+  test('sous 1024 px, le rail passe en superposition : le menu l’ouvre, Échap le ferme et rend le focus', async ({
+    page,
+  }) => {
     await stubApi(page);
     // Entre 820 et 1024 px : le rail est en superposition, le bouton de menu est dans la barre haute. Sous 820 px la barre basse le
     // remplace (`urls.spec.ts`, mobile).
@@ -81,7 +104,9 @@ test.describe('coque', () => {
     await expect(page.getByRole('button', { name: 'Ouvrir le menu' })).toBeHidden();
   });
 
-  test('le lien d’évitement n’apparaît qu’au clavier et mène à la zone de la page', async ({ page }) => {
+  test('le lien d’évitement n’apparaît qu’au clavier et mène à la zone de la page', async ({
+    page,
+  }) => {
     await stubApi(page);
     await page.goto(BASE);
     await expectStart(page);
