@@ -8,6 +8,7 @@ import { TrackersIndex } from '../tracker/TrackersIndex';
 import { TrackerScreen } from '../tracker/TrackerScreen';
 import { BoardScreen } from '../board/BoardScreen';
 import { DocumentsScreen } from '../documents/DocumentsScreen';
+import { SearchScreen } from '../search/SearchScreen';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny, type Role } from './roles';
@@ -233,6 +234,8 @@ export function screenRoutes(): ReactElement[] {
         <BoardScreen />
       ) : route.screen === 'documents' ? (
         <DocumentsScreen />
+      ) : route.screen === 'search' || route.screen === 'projectSearch' ? (
+        <SearchScreen />
       ) : (
         <ScreenSkeleton screen={route.screen} />
       );

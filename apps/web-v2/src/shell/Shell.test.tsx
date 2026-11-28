@@ -47,12 +47,13 @@ describe('coque', () => {
     expect(container.querySelector('[data-slot="menuItem"]')).not.toBeNull();
   });
 
-  it('aucun écran de contenu n’est livré : le rail n’a aucune entrée, mais le nom et le rôle de la personne', async () => {
+  it('seul l’écran Recherche est livré globalement (L34) : le rail a son entrée, pas celle de Mon travail, mais le nom et le rôle de la personne', async () => {
     stubApi();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
-    // Le seul lien du rail est celui de l’instance (logo et nom) ; aucune entrée du contrat n’est visible.
-    expect(within(nav).getAllByRole('link')).toHaveLength(1);
+    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Recherche (L34) ; le lien de l’instance (logo et nom) est là aussi.
+    expect(within(nav).getAllByRole('link')).toHaveLength(2);
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.search })).toBeTruthy();
     expect(nav.textContent).toContain(fr.shell.rail.tagline('Ada', 'Chef de projet'));
     expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.work })).toBeNull();
   });
