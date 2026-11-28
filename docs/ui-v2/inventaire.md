@@ -120,12 +120,12 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits ; palette Ctrl K | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées d’organisation (barre de vues) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée) ; listes et vues de trackers ; auto-complétion ATQL | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits (L34) ; palette Ctrl K | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pm, pmo, manager, qa, team-member | — | non |
 | `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pm, pmo, manager, qa, team-member | — | non |

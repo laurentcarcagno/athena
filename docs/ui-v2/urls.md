@@ -175,6 +175,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `moi`, `bloques` | Board | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |
 | `couloir` | Board | `assignee` ou `tracker` : couloirs du board ; absent ou `none` : aucun couloir |
 | `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) |
+| `facette` | Recherche, Recherche du projet | champ du panneau de facettes (`status`, `category`, `tracker`, `project` ou clé d’un champ) ; absent : `status` (L34) |
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
 | `type`, `etat` | Boîte de réception | type d’événement ; `nonlues` |
