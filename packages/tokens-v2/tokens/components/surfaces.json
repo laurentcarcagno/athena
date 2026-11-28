@@ -99,6 +99,11 @@
       "$type": "dimension",
       "$value": "{page.grid-gap}",
       "$description": "Intervalle entre cartes, en ligne et en colonne."
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "{grid.row}",
+      "$description": "Hauteur minimale d'une ligne de la grille de cartes ; une carte posée sur plusieurs lignes occupe ce multiple (ADR-0007, T-0169)."
     }
   },
   "state-view": {

@@ -306,6 +306,10 @@
         "$value": "64px",
         "$description": "Largeur de colonne : très étroite."
       },
+      "88": {
+        "$value": "88px",
+        "$description": "Hauteur de ligne de la grille de tableau de bord (ADR-0007)."
+      },
       "96": {
         "$value": "96px",
         "$description": "Largeur de colonne : étroite."

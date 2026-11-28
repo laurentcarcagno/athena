@@ -724,6 +724,11 @@
     "columns": {
       "$value": "{core.grid.12}",
       "$description": "Colonnes de la grille d'un tableau de bord (Main : cartes de 3, 4, 6, 8 ou 12 colonnes)."
+    },
+    "row": {
+      "$type": "dimension",
+      "$value": "{core.size.88}",
+      "$description": "Hauteur de ligne de la grille d'un tableau de bord (ADR-0007, T-0169)."
     }
   },
   "layer": {
