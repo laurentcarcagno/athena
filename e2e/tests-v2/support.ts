@@ -668,6 +668,215 @@ export async function stubTree(
   return simTree;
 }
 
+/**
+ * Ce que lit l'écran Documents (L33) en plus de la coque : le module `documents` du projet, la liste des documents
+ * (`GET …/docs`), l'arbre d'un document (`GET …/docs/:doc/tree`), la recherche (`GET …/docs/search?q=&doc=`), le détail
+ * d'un nœud et ses citations (`GET …/docs/nodes/:uid[?source=]`), la couverture par source (`GET …/docs/:source/coverage`),
+ * les trackers du projet (sélecteur de couverture) et les écritures d'administration (`POST …/docs/:source/sync` et
+ * `…/writeback`), consignées dans `sim.writes`.
+ */
+export async function stubDocs(
+  page: Page,
+  options: { project?: string } = {},
+): Promise<{
+  writes: { method: string; url: string; body: unknown }[];
+  searches: string[];
+  treeReads: number;
+}> {
+  const project = options.project ?? 'ARI';
+  const base = `/v1/projects/${project}`;
+  const sim = {
+    writes: [] as { method: string; url: string; body: unknown }[],
+    searches: [] as string[],
+    treeReads: 0,
+  };
+  // le module documents est actif (la coque n'accepte l'adresse que si le module est là)
+  await page.route(new RegExp(`^${ORIGIN}${base}/modules$`), (route) =>
+    json(route, { modules: ['overview', 'trackers', 'planning', 'documents', 'activity', 'members'] }),
+  );
+  // les trackers du projet, pour le sélecteur de couverture
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers$`), (route) =>
+    json(route, [
+      {
+        key: 'REQ',
+        name: 'Exigences',
+        description: null,
+        typeKey: 'requirement',
+        artifacts: 7,
+        category: 'engineering',
+      },
+      { key: 'BUG', name: 'Bugs', description: null, typeKey: 'bug', artifacts: 3, category: 'development' },
+    ]),
+  );
+  const docs = [
+    {
+      id: 'urd.docs-urd',
+      source: 'urd',
+      path: 'docs/urd.sdoc',
+      title: 'Exigences utilisateur',
+      nodes: 4,
+      requirements: 2,
+      sourceUrl: 'https://gitlab.example/urd/-/blob/main/docs/urd.sdoc',
+      gitSha: 'a1b2c3d4e5f6a7b8',
+      indexedAt: '2026-11-06T10:00:00.000Z',
+    },
+    {
+      id: 'srs.docs-srs',
+      source: 'srs',
+      path: 'docs/srs.sdoc',
+      title: 'Exigences logicielles',
+      nodes: 3,
+      requirements: 3,
+      sourceUrl: null,
+      gitSha: null,
+      indexedAt: '2026-11-07T10:00:00.000Z',
+    },
+  ];
+  const tree = {
+    document: docs[0],
+    truncated: false,
+    nodes: [
+      {
+        uid: null,
+        type: 'SECTION',
+        title: 'Connexion',
+        statement: '',
+        status: '',
+        depth: 0,
+        parentUid: null,
+        position: 0,
+        citations: 0,
+      },
+      {
+        uid: 'URD-1',
+        type: 'REQUIREMENT',
+        title: 'Authentification',
+        statement: 'L’utilisateur doit pouvoir se connecter.',
+        status: 'validé',
+        depth: 1,
+        parentUid: '~urd.docs-urd:0',
+        position: 1,
+        citations: 2,
+      },
+      {
+        uid: 'URD-2',
+        type: 'REQUIREMENT',
+        title: 'Journalisation',
+        statement: 'Chaque connexion est journalisée.',
+        status: '',
+        depth: 1,
+        parentUid: '~urd.docs-urd:0',
+        position: 2,
+        citations: 0,
+      },
+      {
+        uid: null,
+        type: 'TEXT',
+        statement: 'Un texte introductif.',
+        status: '',
+        depth: 1,
+        parentUid: '~urd.docs-urd:0',
+        position: 3,
+        citations: 0,
+      },
+    ],
+  };
+  // posées après `stubApi` : la dernière route posée gagne
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs$`), (route) => json(route, docs));
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs/[^/]+/tree$`), (route) => {
+    sim.treeReads++;
+    return json(route, tree);
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs/[^/]+/coverage(?:\\?.*)?$`), (route) => {
+    const source = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[5] ?? '');
+    return json(
+      route,
+      source === 'urd'
+        ? {
+            requirementsWithoutArtifact: ['URD-2'],
+            artifactsWithoutRequirement: ['ARI-BUG-0001'],
+            covered: 1,
+            total: 2,
+          }
+        : { requirementsWithoutArtifact: [], artifactsWithoutRequirement: [], covered: 3, total: 3 },
+    );
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs/[^/]+/(sync|writeback)$`), (route) => {
+    const request = route.request();
+    const body = request.postDataJSON() as unknown;
+    sim.writes.push({ method: request.method(), url: request.url(), body });
+    if (request.url().endsWith('/sync'))
+      return json(route, {
+        nodes: 4,
+        linksCreated: 0,
+        linksSuspected: 0,
+        written: 4,
+        removed: 0,
+        files: 1,
+        sha: 'a1b2c3d4e5f6a7b8',
+      });
+    return json(route, {
+      files: 1,
+      updatedNodes: 2,
+      mergeRequest: { iid: 7, webUrl: 'https://gitlab.example/mr/7' },
+    });
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs/search`), (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams.get('q') ?? '';
+    sim.searches.push(`${q}${url.searchParams.get('doc') ? ` (doc=${url.searchParams.get('doc')})` : ''}`);
+    if (q === 'URD-1')
+      return json(route, [
+        {
+          uid: 'URD-1',
+          docId: 'urd.docs-urd',
+          document: 'Exigences utilisateur',
+          type: 'REQUIREMENT',
+          title: 'Authentification',
+          snippet: 'L’utilisateur doit pouvoir se connecter.',
+          match: 'uid',
+        },
+      ]);
+    return json(route, []);
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs/nodes/[^/]+/citations(?:\\?.*)?$`), (route) =>
+    json(route, [
+      {
+        key: 'ARI-BUG-0001',
+        tracker: 'BUG',
+        title: 'Crash au démarrage',
+        status: 'Ouvert',
+        category: 'todo',
+        suspect: false,
+        origin: 'athena',
+      },
+      {
+        key: 'ARI-REQ-0007',
+        tracker: 'REQ',
+        title: 'Trace horodatée',
+        status: 'Fini',
+        category: 'done',
+        suspect: true,
+        origin: 'document',
+      },
+    ]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/docs/nodes/[^/]+(?:\\?.*)?$`), (route) => {
+    const uid = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() ?? '');
+    const node = tree.nodes.find((n) => n.uid === uid);
+    if (!node) return json(route, { message: `Nœud documentaire ${uid} introuvable.` }, 404);
+    return json(route, {
+      ...node,
+      source: 'urd',
+      docId: 'urd.docs-urd',
+      document: 'Exigences utilisateur',
+      sourceUrl: 'https://gitlab.example/urd/-/blob/main/docs/urd.sdoc',
+      parents: ['~urd.docs-urd:0'],
+    });
+  });
+  return sim;
+}
+
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */
 export async function login(
   page: Page,
