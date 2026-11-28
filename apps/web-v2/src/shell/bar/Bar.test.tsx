@@ -146,8 +146,8 @@ function stubApi(world: World = {}) {
 }
 
 const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
-/** Les toasts « la création arrive » à l'écran : la file est partagée, ceux des tests précédents y restent. */
-const created = () => screen.queryAllByText(bar.create.unavailable).length;
+/** La fenêtre de création contextuelle (L30) est-elle ouverte ? */
+const createOpen = () => screen.queryByRole('dialog', { name: fr.create.title }) !== null;
 const bellButton = () => screen.getByRole('button', { name: /^Notifications/ });
 
 beforeEach(() => {
@@ -205,12 +205,14 @@ describe('barre haute', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('Créer dit que la création arrive dans la nouvelle interface (elle est branchée plus tard)', async () => {
+  it('Créer ouvre la fenêtre de création contextuelle (L30), avec la cible de la page', async () => {
     stubApi();
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: /Créer/ }));
-    expect(await screen.findByText(bar.create.unavailable)).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: fr.create.title })).toBeTruthy();
+    // la cible est déduite de l'adresse : hors d'un projet, le projet est à choisir
+    expect(screen.getByText(fr.create.project)).toBeTruthy();
   });
 
   it('la touche N fait ce que fait Créer, et le bouton écrit sa touche (annoncée, hors du nom)', async () => {
@@ -220,19 +222,18 @@ describe('barre haute', () => {
     const button = await screen.findByRole('button', { name: 'Créer' });
     expect(button.getAttribute('aria-keyshortcuts')).toBe('N');
     expect(button.querySelector('kbd')?.textContent).toBe('N');
-    const before = created();
+    expect(createOpen()).toBe(false);
     await user.keyboard('n');
-    await waitFor(() => expect(created()).toBeGreaterThan(before));
+    await waitFor(() => expect(createOpen()).toBe(true));
   });
 
-  it('N ne crée rien dans un champ de saisie : la palette reçoit la lettre', async () => {
+  it('N n’ouvre rien dans un champ de saisie : la palette reçoit la lettre', async () => {
     stubApi();
     const user = userEvent.setup();
     render(<App />);
     await user.click(await screen.findByRole('button', { name: /Rechercher ou agir/ }));
-    const before = created();
     await user.keyboard('nnn');
-    expect(created()).toBe(before);
+    expect(createOpen()).toBe(false);
     expect(((await screen.findByRole('combobox')) as HTMLInputElement).value).toBe('nnn');
   });
 
@@ -245,15 +246,14 @@ describe('barre haute', () => {
     const button = screen.getByRole('button', { name: 'Créer' });
     expect(button.hasAttribute('aria-keyshortcuts')).toBe(false);
     expect(button.querySelector('kbd')).toBeNull();
-    const before = created();
     await user.keyboard('n');
-    expect(created()).toBe(before);
+    expect(createOpen()).toBe(false);
     act(() => saveSettings(withKey(DEFAULT_SETTINGS, 'create', 'q')));
     expect(screen.getByRole('button', { name: 'Créer' }).querySelector('kbd')?.textContent).toBe(
       'Q',
     );
     await user.keyboard('q');
-    await waitFor(() => expect(created()).toBeGreaterThan(before));
+    await waitFor(() => expect(createOpen()).toBe(true));
   });
 
   it('« ? » et l’entrée « Raccourcis clavier » du menu du profil ouvrent l’aide-mémoire ; Échap la ferme', async () => {

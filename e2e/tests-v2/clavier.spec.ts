@@ -171,12 +171,14 @@ test.describe('raccourcis clavier', () => {
     const create = page.getByRole('button', { name: 'Créer', exact: true });
     await expect(create).toHaveAttribute('aria-keyshortcuts', 'N');
     await page.keyboard.press('n');
-    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(1);
+    // la fenêtre de création contextuelle (L30) s'ouvre
+    await expect(page.getByRole('dialog', { name: 'Créer un ticket' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await page.keyboard.press('Control+k');
     const field = page.getByRole('combobox');
     await field.pressSequentially('nnn');
     await expect(field).toHaveValue('nnn');
-    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(1);
+    await expect(page.getByRole('dialog', { name: 'Créer un ticket' })).toHaveCount(0);
   });
 
   test('« ? » ouvre l’aide-mémoire : désactiver les raccourcis ou en remapper un, et le réglage est gardé', async ({ page }) => {
@@ -195,11 +197,13 @@ test.describe('raccourcis clavier', () => {
     await expect(page.getByRole('button', { name: 'Créer', exact: true })).toHaveAttribute('aria-keyshortcuts', 'Q');
     // la touche d'origine n'agit plus, la nouvelle agit, et le réglage survit au rechargement
     await page.keyboard.press('n');
-    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Créer un ticket' })).toHaveCount(0);
     await page.reload();
     await expectStart(page);
     await page.keyboard.press('q');
-    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toHaveCount(1);
+    await expect(page.getByRole('dialog', { name: 'Créer un ticket' })).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Créer un ticket' })).toHaveCount(0);
     // tout éteindre par le menu du profil : plus de touche affichée, plus de « ? »
     await page.getByRole('button', { name: /Menu du profil/ }).click();
     await page.getByRole('menuitem', { name: 'Raccourcis clavier' }).click();

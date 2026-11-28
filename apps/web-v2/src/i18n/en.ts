@@ -641,6 +641,84 @@ export const en: Dictionary = {
         hint: 'Arrows and J K to move, X to select, Enter to open, F2 to edit.',
       },
     },
+    mass: {
+      bar: 'Actions on the selection',
+      count: (n: number) => (n === 1 ? '1 selected' : `${n} selected`),
+      clear: 'Remove the selection',
+      assign: 'Assign',
+      transition: 'Transition',
+      link: 'Link',
+      move: 'Move',
+      dialog: {
+        assign: (n: number) => (n === 1 ? 'Assign the ticket' : `Assign ${n} tickets`),
+        transition: (n: number) =>
+          n === 1 ? 'Transition of the ticket' : `Transition of ${n} tickets`,
+        link: (n: number) => (n === 1 ? 'Link the ticket' : `Link ${n} tickets`),
+        move: (n: number) => (n === 1 ? 'Move the ticket' : `Move ${n} tickets`),
+      },
+      assignTo: 'New assignee',
+      transitionChoice: 'Transition',
+      linkType: 'Link type',
+      linkTarget: 'Target ticket',
+      linkHint: 'Full ticket key, or a few words of its title.',
+      linkResults: 'Tickets found',
+      linkNone: 'No ticket found.',
+      linkSearchFailed: 'The project search failed.',
+      moveSprint: 'Target sprint',
+      noSprints: 'No open sprint in this project.',
+      noTransitions: 'No transition is possible from the status of these tickets.',
+      notApplicable: 'transition not applicable to this ticket’s status',
+      peopleFailed: 'The project members could not be read.',
+      choose: 'Choose…',
+      keysLabel: 'Tickets concerned:',
+      previewAssign: (name: string) => `Each ticket’s assignee becomes “${name}”.`,
+      previewTransition: (name: string, to: string) =>
+        `Each ticket will go through the transition “${name}” to “${to}”.`,
+      previewLink: (label: string, to: string) =>
+        `A “${label}” link will be set from each ticket to ${to}.`,
+      previewMove: (name: string) => `Each ticket will be moved to the sprint “${name}”.`,
+      execute: 'Run',
+      executing: 'Running…',
+      cancel: 'Cancel',
+      failed: (message: string) => `The bulk action failed. ${message}`,
+      doneAssign: (name: string, n: number) =>
+        n === 1 ? `The ticket is assigned to “${name}”.` : `${n} tickets assigned to “${name}”.`,
+      doneTransition: (name: string, n: number) =>
+        n === 1 ? `The ticket went through “${name}”.` : `${n} tickets went through “${name}”.`,
+      doneLink: (to: string, n: number) =>
+        n === 1 ? `The ticket is linked to ${to}.` : `${n} tickets linked to ${to}.`,
+      doneMove: (name: string, n: number) =>
+        n === 1 ? `The ticket was moved to “${name}”.` : `${n} tickets moved to “${name}”.`,
+      refusals: (n: number) => (n === 1 ? '1 refused:' : `${n} refused:`),
+      refusalItem: (key: string, message: string) => `${key} ${message}`,
+      undo: 'Undo',
+      undone: (n: number) =>
+        n === 1
+          ? 'Undone: the ticket is back as before.'
+          : `Undone: ${n} tickets are back as before.`,
+      lockedBy: (name: string) => `(locked by ${name})`,
+    },
+    liveUpdated: 'The list was updated.',
+  },
+  create: {
+    title: 'Create a ticket',
+    description:
+      'The ticket is created in the target of the current page (the page’s tracker, otherwise the project); you stay on this page.',
+    project: 'Project',
+    tracker: 'Tracker',
+    choose: 'Choose…',
+    none: '—',
+    me: 'Me',
+    titleHint: 'The ticket title.',
+    more: (n: number) => `More fields (${n})`,
+    less: 'Fewer fields',
+    noTracker: 'This project has no tracker.',
+    submit: 'Create',
+    creating: 'Creating…',
+    cancel: 'Cancel',
+    failed: (message: string) => `The ticket was not created. ${message}`,
+    created: (key: string) => `Ticket ${key} created.`,
+    open: (key: string) => `Open ${key}`,
   },
   session: {
     loading: 'Loading your session',
@@ -812,8 +890,6 @@ export const en: Dictionary = {
       },
       create: {
         label: 'Create',
-        unavailable:
-          'Creating a ticket is coming soon to the new interface. Meanwhile, create it in the current interface.',
       },
       timer: {
         running: (key: string) => `Timer running on ${key}, pause`,

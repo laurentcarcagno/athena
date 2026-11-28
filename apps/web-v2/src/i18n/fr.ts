@@ -655,6 +655,86 @@ export const fr = {
         hint: 'Flèches et J K pour se déplacer, X pour sélectionner, Entrée pour ouvrir, F2 pour modifier.',
       },
     },
+    mass: {
+      bar: 'Actions sur la sélection',
+      count: (n: number) => (n === 1 ? '1 sélectionnée' : `${n} sélectionnées`),
+      clear: 'Retirer la sélection',
+      assign: 'Assigner',
+      transition: 'Transition',
+      link: 'Lier',
+      move: 'Déplacer',
+      dialog: {
+        assign: (n: number) => (n === 1 ? 'Assigner le ticket' : `Assigner ${n} tickets`),
+        transition: (n: number) =>
+          n === 1 ? 'Transition du ticket' : `Transition de ${n} tickets`,
+        link: (n: number) => (n === 1 ? 'Lier le ticket' : `Lier ${n} tickets`),
+        move: (n: number) => (n === 1 ? 'Déplacer le ticket' : `Déplacer ${n} tickets`),
+      },
+      assignTo: 'Nouveau responsable',
+      transitionChoice: 'Transition',
+      linkType: 'Type de lien',
+      linkTarget: 'Ticket cible',
+      linkHint: 'Clé entière du ticket, ou quelques mots de son titre.',
+      linkResults: 'Tickets trouvés',
+      linkNone: 'Aucun ticket trouvé.',
+      linkSearchFailed: 'La recherche du projet a échoué.',
+      moveSprint: 'Sprint cible',
+      noSprints: 'Aucun sprint ouvert dans ce projet.',
+      noTransitions: 'Aucune transition n’est possible depuis l’état de ces tickets.',
+      notApplicable: 'transition non applicable à l’état de ce ticket',
+      peopleFailed: 'Les membres du projet n’ont pas pu être lus.',
+      choose: 'Choisir…',
+      keysLabel: 'Tickets concernés :',
+      previewAssign: (name: string) => `Le responsable de chaque ticket devient « ${name} ».`,
+      previewTransition: (name: string, to: string) =>
+        `Chaque ticket passera par la transition « ${name} » vers « ${to} ».`,
+      previewLink: (label: string, to: string) =>
+        `Un lien « ${label} » sera posé de chaque ticket vers ${to}.`,
+      previewMove: (name: string) => `Chaque ticket sera déplacé vers le sprint « ${name} ».`,
+      execute: 'Exécuter',
+      executing: 'Exécution…',
+      cancel: 'Annuler',
+      failed: (message: string) => `L’action de masse a échoué. ${message}`,
+      doneAssign: (name: string, n: number) =>
+        n === 1 ? `Le ticket est assigné à « ${name} ».` : `${n} tickets assignés à « ${name} ».`,
+      doneTransition: (name: string, n: number) =>
+        n === 1 ? `Le ticket est passé par « ${name} ».` : `${n} tickets passés par « ${name} ».`,
+      doneLink: (to: string, n: number) =>
+        n === 1 ? `Le ticket est lié à ${to}.` : `${n} tickets liés à ${to}.`,
+      doneMove: (name: string, n: number) =>
+        n === 1
+          ? `Le ticket est déplacé vers « ${name} ».`
+          : `${n} tickets déplacés vers « ${name} ».`,
+      refusals: (n: number) => (n === 1 ? '1 refusé :' : `${n} refusés :`),
+      refusalItem: (key: string, message: string) => `${key} ${message}`,
+      undo: 'Annuler',
+      undone: (n: number) =>
+        n === 1
+          ? 'Annulation effectuée : le ticket est remis comme avant.'
+          : `Annulation effectuée : ${n} tickets remis comme avant.`,
+      lockedBy: (name: string) => `(verrouillé par ${name})`,
+    },
+    liveUpdated: 'La liste a été mise à jour.',
+  },
+  create: {
+    title: 'Créer un ticket',
+    description:
+      'Le ticket est créé dans la cible de la page courante (le tracker de la page, sinon le projet) ; vous restez sur cette page.',
+    project: 'Projet',
+    tracker: 'Tracker',
+    choose: 'Choisir…',
+    none: '—',
+    me: 'Moi',
+    titleHint: 'Le titre du ticket.',
+    more: (n: number) => `Plus de champs (${n})`,
+    less: 'Moins de champs',
+    noTracker: 'Ce projet n’a pas de tracker.',
+    submit: 'Créer',
+    creating: 'Création…',
+    cancel: 'Annuler',
+    failed: (message: string) => `Le ticket n’a pas été créé. ${message}`,
+    created: (key: string) => `Ticket ${key} créé.`,
+    open: (key: string) => `Ouvrir ${key}`,
   },
   session: {
     loading: 'Chargement de votre session',
@@ -826,8 +906,6 @@ export const fr = {
       },
       create: {
         label: 'Créer',
-        unavailable:
-          'Créer un ticket arrive bientôt dans la nouvelle interface. En attendant, créez-le dans l’interface actuelle.',
       },
       timer: {
         running: (key: string) => `Chronomètre en cours sur ${key}, mettre en pause`,

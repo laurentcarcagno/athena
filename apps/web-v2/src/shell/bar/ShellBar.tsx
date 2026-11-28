@@ -13,13 +13,13 @@ import {
   type MenuEntry,
 } from '@athena/ui-v2';
 import { logout } from '@athena/web-core';
+import { useCreate } from '../../create/CreateContext';
 import { useT } from '../../i18n';
 import { leaveTo } from '../../session/navigate';
 import { useShortcut, useShortcutAria, useShortcutLabel, useShortcuts } from '../keys/registry';
 import { LEGACY_HREF, type LegacyOffer } from '../legacy';
 import type { ProjectData } from '../rail-model';
 import type { ScreenId } from '../routes';
-import { notify } from '../toasts';
 import { crumbsOf } from './crumbs';
 import { useHiddenCrumbs } from './fit';
 import { LegacyDialog } from './LegacyDialog';
@@ -31,8 +31,8 @@ import { changeTimer, useStoredTimer } from './timer-store';
  * La barre haute : le fil d'Ariane, le champ qui ouvre la palette, le chronomètre (s'il y en a un), Créer, la cloche et le menu du
  * profil. Présentation seule : `Shell` lui donne les données, la galerie de la coque lui en donne d'essai.
  *
- * La barre est toujours complète. Ce qui n'a pas encore de destination ne devient pas un lien : « Créer » annonce que la création
- * arrive (elle est branchée avec la création contextuelle) et le champ ouvre une palette qui n'a pas encore de résultats.
+ * La barre est toujours complète. « Créer » ouvre la création contextuelle (L30) avec la cible déduite de l'adresse ; le champ
+ * ouvre la palette.
  */
 export interface ShellBarProps {
   /** Adresse courante, sans préfixe de l'application ni requête. */
@@ -107,8 +107,10 @@ export function ShellBar({
 
   const bell = notifications;
 
-  // « Créer » : la touche N fait ce que fait le bouton, et le bouton écrit la touche courante (rien si les raccourcis sont éteints).
-  const create = () => notify({ message: bar.create.unavailable });
+  // « Créer » (L30) : la touche N fait ce que fait le bouton, et le bouton écrit la touche courante (rien si les raccourcis
+  // sont éteints) ; la fenêtre de création contextuelle s'ouvre avec la cible de la page.
+  const { open: openCreate } = useCreate();
+  const create = () => openCreate();
   useShortcut('create', create);
   const createKey = useShortcutLabel('create');
   const createAria = useShortcutAria('create');

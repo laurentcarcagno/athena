@@ -78,11 +78,12 @@ test.describe('barre haute', () => {
     expect(writes).toEqual([{ all: true, read: true }]);
   });
 
-  test('Créer annonce que la création arrive ; le menu du profil offre la déconnexion', async ({ page }) => {
+  test('Créer ouvre la fenêtre de création contextuelle (L30) ; le menu du profil offre la déconnexion', async ({ page }) => {
     await stubApi(page);
     await page.goto(BASE);
     await page.getByRole('button', { name: /Créer/ }).click();
-    await expect(page.getByText(/Créer un ticket arrive bientôt/)).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Créer un ticket' })).toBeVisible();
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Menu du profil de Admin Dev' }).click();
     await expect(page.getByRole('menuitem', { name: 'Se déconnecter' })).toBeVisible();
   });
