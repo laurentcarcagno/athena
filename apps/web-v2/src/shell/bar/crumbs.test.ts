@@ -130,7 +130,12 @@ describe('fil d’Ariane : pages de projet', () => {
     expect(last('/p/SAT1')).toBe('Vue d’ensemble');
     expect(last('/p/SAT1/backlog')).toBe('Backlog');
     expect(last('/p/SAT1/board')).toBe('Board');
-    expect(last('/p/SAT1/board/sprint-3')).toBe('Board');
+    // `/p/:p/board/:board` : le dernier segment est le board (sa clé sans la liste des boards)
+    expect(last('/p/SAT1/board/sprint-3')).toBe('sprint-3');
+    expect(crumbs('/p/SAT1/board/sprint-3').at(-1)).toMatchObject({
+      id: 'board:sprint-3',
+      mono: true,
+    });
     expect(last('/p/SAT1/planning')).toBe('Planning');
     expect(last('/p/SAT1/trackers')).toBe('Trackers');
     expect(last('/p/SAT1/recherche')).toBe('Recherche');
@@ -216,6 +221,29 @@ describe('fil d’Ariane : aucun lien ni sélecteur vers un écran qui n’est p
   it('la racine « Projets » n’est écrite que si elle est un lien', () => {
     expect(texts(crumbs('/p/SAT1/board', nothing))).toEqual(['SAT1', 'Board']);
     expect(texts(crumbs('/p/SAT1/board', only('projects')))).toEqual(['Projets', 'SAT1', 'Board']);
+  });
+
+  it('un board nommé : « Board » mène à l’index et offre les autres boards, la page courante est nommée (L31)', () => {
+    const boards = [
+      { key: 'sprint-3', name: 'Sprint 3' },
+      { key: 'backlog', name: 'Backlog V2.0' },
+    ];
+    const items = crumbs('/p/SAT1/board/sprint-3', everything, { boards });
+    expect(texts(items)).toEqual(['Projets', 'SAT1', 'Board', 'Sprint 3']);
+    const segment = items[2]!;
+    expect(segment).toMatchObject({ href: '/p/SAT1/board', siblingsLabel: 'Changer de board' });
+    expect(segment.siblings).toEqual([
+      { id: 'sprint-3', label: 'Sprint 3', href: '/p/SAT1/board/sprint-3' },
+      { id: 'backlog', label: 'Backlog V2.0', href: '/p/SAT1/board/backlog' },
+    ]);
+    expect(items[3]).not.toHaveProperty('href');
+    expect(items[3]).not.toHaveProperty('siblings');
+    // sans la liste des boards : la clé en mono, pas de sélecteur
+    const bare = crumbs('/p/SAT1/board/sprint-3');
+    expect(bare[2]).not.toHaveProperty('siblings');
+    expect(bare[3]).toMatchObject({ label: 'sprint-3', mono: true });
+    // écran board non livré : le segment « Board » n'est pas un lien
+    expect(crumbs('/p/SAT1/board/sprint-3', only('projects'))[2]).not.toHaveProperty('href');
   });
 
   it('un seul projet : pas de sélecteur (rien à choisir)', () => {

@@ -147,6 +147,47 @@ export function useProjectData(project: string | undefined): {
   return { state, reload };
 }
 
+/**
+ * Les boards configurés du projet (`GET /v1/projects/:p/boards`), pour le sélecteur du fil d'Ariane de
+ * `/p/:p/board/:board`. Lus seulement quand le sélecteur peut servir (`enabled`) ; une panne ou un refus vaut
+ * « pas de sélecteur » : le fil reste lisible sans lui.
+ */
+export function useBoardList(
+  project: string | undefined,
+  enabled: boolean,
+): { key: string; name: string }[] | null {
+  const [boards, setBoards] = useState<{ key: string; name: string }[] | null>(null);
+  useEffect(() => {
+    if (!enabled || !project) return undefined;
+    let live = true;
+    api<unknown>('GET', `/v1/projects/${encodeURIComponent(project)}/boards`).then(
+      (raw) => {
+        if (!live) return;
+        setBoards(
+          Array.isArray(raw)
+            ? raw.flatMap((row) => {
+                const r = row as Record<string, unknown> | null;
+                return r &&
+                  typeof r['key'] === 'string' &&
+                  r['key'] !== '' &&
+                  typeof r['name'] === 'string'
+                  ? [{ key: r['key'], name: r['name'] }]
+                  : [];
+              })
+            : [],
+        );
+      },
+      () => {
+        if (live) setBoards(null);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [project, enabled]);
+  return enabled ? boards : null;
+}
+
 /** Lit `GET /v1/projects` : clé et nom ; une ligne sans clé est écartée. */
 export function readProjects(raw: unknown): { key: string; name: string }[] | null {
   if (!Array.isArray(raw)) return null;

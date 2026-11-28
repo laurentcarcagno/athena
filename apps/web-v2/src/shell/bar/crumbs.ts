@@ -30,6 +30,8 @@ export interface CrumbInput {
   projects: readonly { key: string; name: string }[] | null;
   /** Les trackers du projet de l'adresse, pour le sélecteur. */
   trackers: readonly TrackerRow[] | null;
+  /** Les boards du projet de l'adresse (`GET /v1/projects/:p/boards`), pour le sélecteur de `/p/:p/board/:board`. */
+  boards?: readonly { key: string; name: string }[] | null;
 }
 
 const isView = (value: string): value is (typeof TRACKER_VIEWS)[number] =>
@@ -175,8 +177,34 @@ export function crumbsOf(input: CrumbInput): BreadcrumbItem[] {
         id: 'sprint',
         label: labels.sprint,
       });
-    case 'board':
-      return tail({ id: 'board', label: s.board });
+    case 'board': {
+      if (c === undefined) return tail({ id: 'board', label: s.board });
+      // `/p/:p/board/:board` : le segment « Board » mène à l'index et offre les autres boards du projet (sélecteur) ;
+      // la page courante est le board, nommé quand la liste est connue, sa clé sinon.
+      const boards = input.boards ?? [];
+      const found = boards.find((b) => b.key === c);
+      const boardSegment: Segment = {
+        id: 'board',
+        label: s.board,
+        href: `${base}/board`,
+        screen: 'board',
+        ...(boards.length > 1
+          ? {
+              siblings: boards.map((b) => ({
+                id: b.key,
+                label: b.name,
+                href: `${base}/board/${encodeURIComponent(b.key)}`,
+              })),
+              siblingsLabel: labels.boardSiblings,
+            }
+          : {}),
+      };
+      return tail(boardSegment, {
+        id: `board:${c}`,
+        label: found?.name ?? c,
+        mono: found === undefined,
+      });
+    }
     case 'planning':
       return tail({ id: 'planning', label: s.planning });
     case 'trackers':

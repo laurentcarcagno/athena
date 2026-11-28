@@ -11,7 +11,7 @@ import {
 import { useT } from '../i18n';
 import { useSession } from '../session/session';
 import { useRailCollapsed } from './collapse';
-import { usePins, useProjectData, useProjectList } from './data';
+import { useBoardList, usePins, useProjectData, useProjectList } from './data';
 import { TicketDrawer } from './drawer/TicketDrawer';
 import { TicketSequenceProvider } from './drawer/sequence';
 import { searchWith, ticketOf } from './drawer/ticket-param';
@@ -194,6 +194,14 @@ export function Shell() {
   const projects = useProjectList(
     hasAny(roles, PROJECT_ROLES) && project !== undefined && isDeliveredScreen('overview'),
   );
+  // Les boards du projet, pour le sélecteur du fil d'Ariane : lus seulement sur les pages board du projet.
+  const boards = useBoardList(
+    project,
+    hasAny(roles, PROJECT_ROLES) &&
+      project !== undefined &&
+      isDeliveredScreen('board') &&
+      /^\/p\/[^/]+\/board(\/|$)/.test(pathname),
+  );
   const [paletteOpen, setPaletteOpen] = usePaletteOpen();
 
   // Le réseau : un bandeau tant qu'il manque, un toast poli à son retour (le texte du bandeau change aussi : une seule annonce utile).
@@ -310,6 +318,7 @@ export function Shell() {
                   userName={session?.user?.name ?? ''}
                   roleLabel={primaryRole(session?.user?.roles ?? []).label}
                   projects={projects}
+                  boards={boards}
                   project={ready as ProjectData | null}
                   notifications={notifications}
                   onOpenPalette={() => setPaletteOpen(true)}

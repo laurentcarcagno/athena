@@ -6,6 +6,7 @@ import { useT } from '../i18n';
 import { TicketPage } from '../ticket/TicketPage';
 import { TrackersIndex } from '../tracker/TrackersIndex';
 import { TrackerScreen } from '../tracker/TrackerScreen';
+import { BoardScreen } from '../board/BoardScreen';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny, type Role } from './roles';
@@ -227,6 +228,8 @@ export function screenRoutes(): ReactElement[] {
         <TrackerScreen />
       ) : route.screen === 'trackers' ? (
         <TrackersIndex />
+      ) : route.screen === 'board' ? (
+        <BoardScreen />
       ) : (
         <ScreenSkeleton screen={route.screen} />
       );

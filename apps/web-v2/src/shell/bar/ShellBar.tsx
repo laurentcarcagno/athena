@@ -44,6 +44,8 @@ export interface ShellBarProps {
   userName: string;
   roleLabel: string;
   projects: readonly { key: string; name: string }[] | null;
+  /** Les boards du projet de l'adresse (sélecteur du fil d'Ariane sur `/p/:p/board/:board`). */
+  boards?: readonly { key: string; name: string }[] | null;
   /** Les trackers du projet de l'adresse. */
   project: ProjectData | null;
   notifications: ReturnType<typeof useNotifications>;
@@ -64,6 +66,7 @@ export function ShellBar({
   userName,
   roleLabel,
   projects,
+  boards,
   project,
   notifications,
   onOpenPalette,
@@ -80,8 +83,9 @@ export function ShellBar({
         labels: { ...bar, screens: t.shell.screens, entries: t.shell.rail.entries },
         projects,
         trackers: project?.trackers ?? null,
+        boards: boards ?? null,
       }),
-    [pathname, isDelivered, bar, t.shell.screens, t.shell.rail.entries, projects, project],
+    [pathname, isDelivered, bar, t.shell.screens, t.shell.rail.entries, projects, boards, project],
   );
 
   // La racine s'efface avant qu'un segment soit raccourci (`fit.ts`) ; elle est remise à chaque changement de fil.
