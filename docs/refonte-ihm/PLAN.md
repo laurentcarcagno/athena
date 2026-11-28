@@ -476,7 +476,7 @@ Fin de phase : point d'étape.
   - synchronisation, indexation, réécriture (`writeback`) selon les droits.
 - **Motif** : M-Liste et M-Fiche.
 
-#### L34 [ ] Recherche
+#### L34 [x] Recherche
 - **Livrables** :
   - `/recherche` et `/p/:p/recherche` (préfiltrée) ;
   - texte libre, ATQL avec auto-complétion et erreurs précises ;
