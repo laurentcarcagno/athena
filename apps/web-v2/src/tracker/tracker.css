@@ -106,7 +106,7 @@
   margin: var(--ath-gap-sm) 0 var(--ath-gap-hair);
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-caption-size);
-  font-weight: 600;
+  font-weight: var(--ath-text-body-strong-weight);
   letter-spacing: var(--ath-chip-text-letter-spacing);
   text-transform: uppercase;
 }
@@ -180,7 +180,7 @@
   margin: var(--ath-gap-md) 0 0;
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-caption-size);
-  font-weight: 600;
+  font-weight: var(--ath-text-body-strong-weight);
   letter-spacing: var(--ath-chip-text-letter-spacing);
   text-transform: uppercase;
 }
@@ -249,7 +249,7 @@
 
 .ath-mass__count {
   margin-inline-end: var(--ath-gap-sm);
-  font-weight: 600;
+  font-weight: var(--ath-text-body-strong-weight);
 }
 
 .ath-mass .ath-mass__action {
@@ -262,7 +262,8 @@
 }
 
 .ath-mass__action kbd {
-  opacity: 0.7;
+  /* atténuation de la touche sur la barre inversée : teinte de contrôle inversé (jeton), pas d'opacité (revue L30) */
+  color: var(--ath-color-inverse-control-fg);
 }
 
 .ath-mass__form {
