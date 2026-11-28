@@ -28,8 +28,33 @@ export interface Card {
   priorityLabel: string | null;
   /** Valeur du champ de rôle `due_date` (AAAA-MM-JJ). */
   due: string | null;
+  /** Valeur du champ de rôle `estimate` (points), libellé du champ dans `estimateLabel`. */
+  estimate: string | null;
+  estimateLabel: string | null;
   /** Vrai si un ticket non terminé le bloque (lien entrant `blocks`). */
   blocked: boolean;
+  /** Clé du ticket non terminé qui bloque la carte (lien entrant `blocks`), ou `null`. */
+  blockedBy: string | null;
+  /** Vrai si un lien non revu touche la carte (suspect, comme l'ATQL), dans un sens ou l'autre. */
+  suspect: boolean;
+  /** Dernière merge request liée (références de code), avec l'état de son dernier pipeline. */
+  mr: { ref: string; state: string; pipeline: string | null } | null;
+  /** Dernière branche liée (références de code), avec l'état du dernier pipeline connu. */
+  branch: { ref: string; pipeline: string | null } | null;
+}
+
+export interface BoardColumn {
+  name: string;
+  /** Clés des statuts de la colonne (ordre de la définition du board). */
+  statuses: string[];
+  /** Teinte nommée du premier statut coloré de la colonne, pour le point de l'en-tête ; nulle sinon. */
+  color: string | null;
+  wipLimit: number | null;
+  count: number;
+  overLimit: boolean;
+  /** `creatable` : la colonne contient un statut initial (catégorie « à faire ») ; on peut y créer un ticket. */
+  creatable: boolean;
+  cards: Card[];
 }
 
 export interface BoardView {
@@ -37,8 +62,7 @@ export interface BoardView {
   name: string;
   /** Trackers du board (le premier reçoit les tickets créés depuis une colonne). */
   trackers: string[];
-  /** `creatable` : la colonne contient un statut initial (catégorie « à faire ») ; on peut y créer un ticket. */
-  columns: Array<{ name: string; wipLimit: number | null; count: number; overLimit: boolean; creatable: boolean; cards: Card[] }>;
+  columns: BoardColumn[];
   unmapped: number;
 }
 
@@ -94,9 +118,12 @@ export class BoardService {
       const board = await this.load(c, projectKey, boardKey);
       const rows = (
         await c.query(
-          `select a.key, a.version, a."values" as values, t.id as tracker_id, t.key as tracker, t.name as tracker_name, s.key as status, s.name as status_name, s.color as status_color,
+          `select a.id as artifact_id, a.key, a.version, a."values" as values, t.id as tracker_id, t.key as tracker, t.name as tracker_name, s.key as status, s.name as status_name, s.color as status_color,
                   exists (select 1 from artifact_link l join link_type ty on ty.id = l.link_type_id join artifact b on b.id = l.from_artifact_id
-                          join status bs on bs.id = b.status_id where l.to_artifact_id = a.id and ty.key = 'blocks' and bs.category <> 'done') as blocked
+                          join status bs on bs.id = b.status_id where l.to_artifact_id = a.id and ty.key = 'blocks' and bs.category <> 'done') as blocked,
+                  (select b.key from artifact_link l join link_type ty on ty.id = l.link_type_id join artifact b on b.id = l.from_artifact_id
+                   join status bs on bs.id = b.status_id where l.to_artifact_id = a.id and ty.key = 'blocks' and bs.category <> 'done' limit 1) as blocked_by,
+                  exists (select 1 from artifact_link l where l.suspect and (l.from_artifact_id = a.id or l.to_artifact_id = a.id)) as suspect
            from artifact a join tracker t on t.id = a.tracker_id join status s on s.id = a.status_id join project p on p.id = a.project_id
            where p.key = $1 and t.key = any($2) order by a.created_at, a.id`,
           [projectKey, board.tracker_keys],
@@ -108,7 +135,7 @@ export class BoardService {
       const trackerIds = [...new Set(rows.map((r) => r.tracker_id as string))];
       for (const f of (await c.query(
         `select tracker_id, semantic_role, key, label, read_roles from field_definition where tracker_id = any($1::uuid[]) and semantic_role = any($2)`,
-        [trackerIds, ['title', 'assignee', 'priority', 'due_date']],
+        [trackerIds, ['title', 'assignee', 'priority', 'due_date', 'estimate']],
       )).rows) {
         const byRole = roleFields.get(f.tracker_id) ?? {};
         byRole[f.semantic_role as string] = { key: f.key, label: f.label, readRoles: f.read_roles ?? null };
@@ -118,8 +145,22 @@ export class BoardService {
         `select s.key from status s join tracker t on t.id = s.tracker_id join project p on p.id = t.project_id where p.key = $1 and t.key = $2 and s.category = 'todo'`,
         [projectKey, board.tracker_keys[0]],
       )).rows.map((r) => r.key as string));
-      const columns = (board.columns as ColumnSpec[]).map((spec) => ({
-        name: spec.name, wipLimit: spec.wipLimit ?? null, count: 0, overLimit: false, creatable: spec.statuses.some((s) => initial.has(s)), cards: [] as Card[],
+      // Teintes des statuts du board, pour le point de l'en-tête de chaque colonne.
+      const statusColors = new Map(
+        (await c.query(
+          `select s.key, s.color from status s join tracker t on t.id = s.tracker_id join project p on p.id = t.project_id where p.key = $1 and t.key = any($2)`,
+          [projectKey, board.tracker_keys],
+        )).rows.map((r) => [r.key as string, (r.color as string | null) ?? null]),
+      );
+      const columns: BoardColumn[] = (board.columns as ColumnSpec[]).map((spec) => ({
+        name: spec.name,
+        statuses: spec.statuses,
+        color: spec.statuses.map((s) => statusColors.get(s) ?? null).find((x) => x !== null) ?? null,
+        wipLimit: spec.wipLimit ?? null,
+        count: 0,
+        overLimit: false,
+        creatable: spec.statuses.some((s) => initial.has(s)),
+        cards: [] as Card[],
       }));
       const canRead = (restricted: string[] | null): boolean => !restricted || roles === undefined || roles.includes('athena-admin') || restricted.some((x) => roles.includes(x));
       const read = (r: { tracker_id: string; values: Record<string, unknown> }, role: string): string | null => {
@@ -131,6 +172,21 @@ export class BoardService {
       const subjects = [...new Set(rows.map((r) => read(r, 'assignee')).filter((s): s is string => s !== null))];
       const names = new Map(subjects.length === 0 ? [] : (await c.query('select subject, display_name from user_account where subject = any($1::text[])', [subjects])).rows
         .map((u) => [u.subject as string, (u.display_name as string | null) ?? (u.subject as string)]));
+      // Références de code (merge requests, branches) des cartes, pour les enrichir : dernière de chaque sorte par carte.
+      const refRows = (
+        await c.query(
+          `select r.artifact_id, r.kind, r.ref, r.state, r.pipeline from code_ref r where r.artifact_id = any($1::uuid[]) and r.kind in ('mr', 'branch') order by r.artifact_id, r.created_at, r.ref`,
+          [rows.map((r) => r.artifact_id as string)],
+        )
+      ).rows;
+      const refsByArtifact = new Map<string, { mr: { ref: string; state: string; pipeline: string | null } | null; branch: { ref: string; pipeline: string | null } | null }>();
+      for (const ref of refRows) {
+        const entry = refsByArtifact.get(ref.artifact_id as string) ?? { mr: null, branch: null };
+        if (ref.kind === 'mr')
+          entry.mr = { ref: ref.ref as string, state: (ref.state as string) ?? '', pipeline: (ref.pipeline as string) || null };
+        else entry.branch = { ref: ref.ref as string, pipeline: (ref.pipeline as string) || null };
+        refsByArtifact.set(ref.artifact_id as string, entry);
+      }
       let unmapped = 0;
       for (const r of rows) {
         const index = (board.columns as ColumnSpec[]).findIndex((spec) => spec.statuses.includes(r.status));
@@ -138,12 +194,16 @@ export class BoardService {
         const titleField = roleFields.get(r.tracker_id)?.['title'];
         const assignee = read(r, 'assignee');
         const priority = read(r, 'priority');
+        const estimate = read(r, 'estimate');
+        const refs = refsByArtifact.get(r.artifact_id as string) ?? { mr: null, branch: null };
         columns[index]!.cards.push({
           key: r.key, tracker: r.tracker, trackerName: r.tracker_name, status: r.status, statusName: r.status_name, statusColor: (r.status_color as string | null) ?? null, version: r.version,
           title: !titleField || canRead(titleField.readRoles) ? String(r.values[titleField?.key ?? 'title'] ?? r.key) : r.key,
           assignee, assigneeName: assignee ? names.get(assignee) ?? assignee : null,
           priority, priorityLabel: priority ? roleFields.get(r.tracker_id)?.['priority']?.label ?? null : null,
-          due: read(r, 'due_date'), blocked: r.blocked === true,
+          due: read(r, 'due_date'), estimate, estimateLabel: estimate ? roleFields.get(r.tracker_id)?.['estimate']?.label ?? null : null,
+          blocked: r.blocked === true, blockedBy: (r.blocked_by as string | null) ?? null, suspect: r.suspect === true,
+          mr: refs.mr, branch: refs.branch,
         });
       }
       for (const column of columns) {

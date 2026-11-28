@@ -112,6 +112,47 @@ suite('boards et sprints (intégration)', () => {
     expect(cards.find((c) => c.key === 'ARI-STORY-0004')).toMatchObject({ priority: null, due: null, blocked: false }); // il bloque, il n'est pas bloqué
   });
 
+  it('enrichit la carte (L31) : points, bloqueur nommé, lien suspect, merge request et branche avec pipeline ; colonne : statuts et teinte', async () => {
+    const db = new Db(testDb.pool);
+    // merge request et branche liées à ARI-STORY-0002 (webhooks GitLab -> table code_ref)
+    await db.tx(org, (c) => c.query(
+      `insert into code_ref (organization_id, artifact_id, kind, ref, title, url, state, pipeline)
+       select $1::uuid, a.id, 'branch', 'feature/ari-story-0002', 'branche', '', '', 'success' from artifact a where a.key = 'ARI-STORY-0002'
+       union all
+       select $1::uuid, a.id, 'mr', '412', 'MR de démonstration', '', 'opened', 'failed' from artifact a where a.key = 'ARI-STORY-0002'`,
+      [org],
+    ));
+    // lien suspect entrant sur ARI-STORY-0002 (un champ a changé côté source, lien non revu) — type « relates », pas « blocks »
+    await db.tx(org, (c) => c.query(
+      `with ty as (insert into link_type (organization_id, project_id, key, outward_label, inward_label) values ($1::uuid, null, 'relates', 'lié à', 'lié à') returning id)
+       insert into artifact_link (organization_id, from_artifact_id, to_artifact_id, link_type_id, suspect)
+       select $1::uuid, f.id, t.id, ty.id, true from artifact f, artifact t, ty
+       where f.key = 'ARI-STORY-0004' and t.key = 'ARI-STORY-0002'`,
+      [org],
+    ));
+    const view = await boards.view(org, 'ARI', 'kanban', ['athena-team-member']);
+    // la colonne porte ses statuts et la teinte du premier statut coloré
+    expect(view.columns[0]).toMatchObject({ name: 'À faire', statuses: ['todo'], wipLimit: null, color: null });
+    const cards = view.columns[0]!.cards;
+    const c2 = cards.find((c) => c.key === 'ARI-STORY-0002')!;
+    expect(c2).toMatchObject({
+      estimate: '3', estimateLabel: 'Points', blocked: false, blockedBy: null,
+      suspect: true, mr: { ref: '412', state: 'opened', pipeline: 'failed' },
+      branch: { ref: 'feature/ari-story-0002', pipeline: 'success' },
+    });
+    // la carte bloquée nomme son bloqueur (ARI-STORY-0004 bloque ARI-STORY-0003, posés dans le test précédent)
+    const c3 = cards.find((c) => c.key === 'ARI-STORY-0003')!;
+    expect(c3.blocked).toBe(true);
+    expect(c3.blockedBy).toBe('ARI-STORY-0004');
+    expect(c3.suspect).toBe(false);
+    expect(c3.mr).toBeNull();
+    // nettoyage pour ne pas polluer les autres tests
+    await db.tx(org, (c) => c.query(
+      `delete from artifact_link where suspect and to_artifact_id = (select id from artifact where key = 'ARI-STORY-0002')`,
+    ));
+    await db.tx(org, (c) => c.query(`delete from code_ref where artifact_id = (select id from artifact where key = 'ARI-STORY-0002')`));
+  });
+
   it('déplace une carte via les transitions du workflow et applique la limite WIP', async () => {
     const m1 = await boards.moveCard(org, 'ARI', 'kanban', 'ARI-STORY-0001', 'En cours', 1, user);
     expect(m1.status).toBe('doing');
