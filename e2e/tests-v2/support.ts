@@ -121,6 +121,10 @@ export async function stubApi(
   // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
   await page.route('**/v1/features', (route) => json(route, {}));
   await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
+  // La liste des projets, que le fil d'Ariane lit sur toute page de projet depuis que la vue d'ensemble est livrée (L35).
+  await page.route(/\/v1\/projects(\?.*)?$/, (route) =>
+    json(route, [{ key: 'ARI', name: 'Ariane' }]),
+  );
   await page.route(/\/v1\/projects\/[^/]+\/modules$/, (route) =>
     json(route, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] }),
   );
@@ -136,6 +140,21 @@ export async function stubApi(
       body: 'event: heartbeat\ndata: {}\n\n',
     }),
   );
+  // Ce que lit le moteur de tableaux de bord (L35) sur `/` et `/p/:p` : disposition vide par défaut (les specs qui
+  // l’exercent posent `stubDashboard` après `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/me\/dashboard\/tabs(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return json(route, { tabs: [{ id: '', title: null }] });
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/me\/dashboard\/catalog$/, (route) => json(route, { kinds: [] }));
+  await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT')
+      return json(route, { widgets: request.postDataJSON()?.widgets ?? [], isDefault: false });
+    if (request.method() === 'DELETE') return route.fulfill({ status: 204 });
+    return json(route, { widgets: [], isDefault: true });
+  });
   return unexpected;
 }
 
@@ -1171,6 +1190,107 @@ export async function stubSearch(
       statuses: [{ id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' }],
       transitions: [],
     }),
+  );
+  return sim;
+}
+
+/**
+ * Ce que lit le moteur de tableaux de bord (L35) en plus de la coque, avec un état qui suit les écritures :
+ * disposition de l'onglet principal (deux cartes posées) et de l'onglet `cdr`, onglets `Principal` + `cdr`,
+ * catalogue du rôle, écritures (PUT/DELETE de la disposition, POST/PATCH/DELETE des onglets) consignées.
+ * Posé après `stubApi` : la dernière route posée gagne.
+ */
+export async function stubDashboard(page: Page): Promise<{
+  writes: { method: string; url: string; body: unknown }[];
+  gets: string[];
+}> {
+  const sim = {
+    writes: [] as { method: string; url: string; body: unknown }[],
+    gets: [] as string[],
+  };
+  const tabs = [
+    { id: '', title: null },
+    { id: 'cdr', title: 'Préparation CDR' },
+  ] as { id: string; title: string | null }[];
+  const WIDGETS = [
+    {
+      id: 'assigned',
+      kind: 'search',
+      query: 'assignee = currentUser() AND category != done',
+      x: 0,
+      y: 0,
+      w: 7,
+      h: 3,
+    },
+    { id: 'approvals', kind: 'approvals', x: 7, y: 0, w: 5, h: 3 },
+  ];
+  const WIDGETS_CDR = [
+    {
+      id: 'late',
+      kind: 'search',
+      title: 'En retard',
+      query: 'late() ORDER BY dueDate',
+      x: 0,
+      y: 0,
+      w: 12,
+      h: 3,
+    },
+  ];
+  const CATALOG = {
+    kinds: [
+      { kind: 'search', project: false, size: 'M' },
+      { kind: 'mentions', project: false, size: 'S' },
+      { kind: 'health', project: true, size: 'M', h: 4 },
+    ],
+  };
+  await page.route(/\/v1\/me\/dashboard\/tabs(\?.*)?$/, (route) => {
+    const request = route.request();
+    sim.gets.push(`${request.method()} ${request.url()}`);
+    if (request.method() === 'GET') return json(route, { tabs });
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as { title: string };
+      sim.writes.push({ method: 'POST', url: request.url(), body });
+      const made = { id: 'equipe-bord', title: body.title };
+      tabs.push(made);
+      return json(route, made, 201);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/me\/dashboard\/tabs\/[^/?]+(\?.*)?$/, (route) => {
+    const request = route.request();
+    const id = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() ?? '');
+    sim.writes.push({ method: request.method(), url: request.url(), body: request.postDataJSON() });
+    if (request.method() === 'PATCH') {
+      const title = (request.postDataJSON() as { title: string }).title;
+      const at = tabs.findIndex((t) => t.id === id);
+      if (at >= 0) tabs[at] = { id, title };
+      return json(route, { id, title });
+    }
+    if (request.method() === 'DELETE') {
+      const at = tabs.findIndex((t) => t.id === id);
+      if (at >= 0) tabs.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/me\/dashboard\/catalog$/, (route) => json(route, CATALOG));
+  await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
+    const request = route.request();
+    sim.gets.push(`${request.method()} ${request.url()}`);
+    if (request.method() === 'PUT') {
+      const body = request.postDataJSON() as { widgets: unknown[] };
+      sim.writes.push({ method: 'PUT', url: request.url(), body });
+      return json(route, { widgets: body.widgets, isDefault: false });
+    }
+    if (request.method() === 'DELETE') {
+      sim.writes.push({ method: 'DELETE', url: request.url(), body: null });
+      return route.fulfill({ status: 204 });
+    }
+    const tab = new URL(request.url()).searchParams.get('tab');
+    return json(route, { widgets: tab === 'cdr' ? WIDGETS_CDR : WIDGETS, isDefault: true });
+  });
+  await page.route(/\/v1\/searches$/, (route) =>
+    json(route, [{ id: 's1', name: 'Mes ouverts', query: 'status = "open"', projects: ['ARI'] }]),
   );
   return sim;
 }
