@@ -33,6 +33,8 @@ import { ApiError } from '@athena/web-core';
 import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
 import { useSavedSearches } from '../search/use-search';
+import { searchWithParam } from '../tracker/tracker-model';
+import { WidgetBody } from './WidgetContent';
 import {
   catalogWidgetOf,
   flowOrder,
@@ -81,8 +83,9 @@ const messageOf = (error: unknown): string =>
  * explicite ; « Rétablir » revient à la disposition par défaut (`DELETE`, avec confirmation). Chaque carte mène à sa
  * recherche source (lien obligatoire, prompt § 3.3 et § 11).
  *
- * Le contenu des cartes arrive aux lots L36/L37 : ici une carte rend son titre et son lien source. La portée vient de
- * l'appelant (`scope`) : Mon travail (`/`), Vue d'ensemble (`/p/:p`), Avancement et Portefeuille à leurs lots.
+ * Le contenu des cartes est rendu par `WidgetContent` (L36 : liste, graphique, activité, mentions ; L37 : le reste du
+ * catalogue). La portée vient de l'appelant (`scope`) : Mon travail (`/`), Vue d'ensemble (`/p/:p`), Avancement et
+ * Portefeuille à leurs lots.
  */
 export function DashboardBoard({ scope }: { scope: DashboardScope }) {
   const t = useT();
@@ -364,7 +367,12 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
   );
 
   // — rendus —
-  const cardBody = <p className="ath-dashboard__soon">{D.card.soon}</p>;
+  /** Ouvre le tiroir du ticket sur la page courante (`?ticket=<clé>`), en gardant l'adresse. */
+  const linkFor = useCallback(
+    (key: string) => `${pathname}${searchWithParam(search, 'ticket', key)}`,
+    [pathname, search],
+  );
+  const bodyOf = (w: Placed) => <WidgetBody widget={w} scope={scope} linkFor={linkFor} />;
 
   const grid = editing ? (
     <DndContext
@@ -384,13 +392,13 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
         onWidth={(id, size) => setDraft(resizeTo(shown, id, SIZE_COLUMNS[size]))}
         onRemove={removeWidget}
         onMenu={widthMenuOf}
-        body={cardBody}
+        bodyOf={bodyOf}
       />
     </DndContext>
   ) : (
     <div className="ath-dashboard__grid" ref={gridRef}>
       {flowOrder(shown).map((w) => (
-        <CardShell key={w.id} widget={w} labels={labels} scope={scope} body={cardBody} />
+        <CardShell key={w.id} widget={w} labels={labels} scope={scope} body={bodyOf(w)} />
       ))}
     </div>
   );
@@ -711,7 +719,7 @@ function EditGrid({
   onWidth,
   onRemove,
   onMenu,
-  body,
+  bodyOf,
 }: {
   widgets: Placed[];
   preview: { id: string; x: number; y: number } | null;
@@ -721,7 +729,7 @@ function EditGrid({
   onWidth: (id: string, size: WidgetSize) => void;
   onRemove: (id: string) => void;
   onMenu: (w: Placed) => MenuEntry[];
-  body: ReactNode;
+  bodyOf: (w: Placed) => ReactNode;
 }) {
   const { setNodeRef } = useDroppable({ id: 'grid' });
   return (
@@ -743,7 +751,7 @@ function EditGrid({
             if (action.startsWith('w:')) onWidth(w.id, action.slice(2) as WidgetSize);
             else if (action === 'remove') onRemove(w.id);
           }}
-          body={body}
+          body={bodyOf(w)}
         />
       ))}
       {preview ? (

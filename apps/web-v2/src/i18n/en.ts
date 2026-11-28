@@ -1147,6 +1147,41 @@ export const en: Dictionary = {
     },
     card: {
       soon: 'The content of this card arrives in a later batch of the new interface.',
+      loading: 'Loading the card content',
+      error: {
+        title: 'The content of this card could not be read.',
+        retry: 'Retry',
+      },
+      due: {
+        today: 'today',
+        late: (n: number) => `D-${n}`,
+        in: (n: number) => `D+${n}`,
+      },
+      list: {
+        empty: 'No ticket for the moment.',
+        open: (key: string, title: string) => `Open ${key}: ${title}`,
+      },
+      chart: {
+        empty: 'No result for this search.',
+        others: 'Others',
+        total: (n: number) => `${n} in total`,
+        top: (label: string, count: number) => `including ${count} “${label}”`,
+        row: (label: string, count: number) => `${label}: ${count} tickets, see all`,
+      },
+      activity: {
+        empty: 'No recent activity.',
+        created: (actor: string, key: string) => `${actor} opened ${key}`,
+        updated: (actor: string, key: string, fields: number) =>
+          fields === 1
+            ? `${actor} changed 1 field of ${key}`
+            : `${actor} changed ${fields} fields of ${key}`,
+        transition: (actor: string, key: string, from: string | null, to: string | null) =>
+          `${actor} moved ${key} from “${from ?? '—'}” to “${to ?? '—'}”`,
+        comment: (actor: string, key: string) => `${actor} commented on ${key}`,
+      },
+      mentions: {
+        empty: 'No mention for the moment.',
+      },
     },
     source: {
       seeAll: 'See all',

@@ -1167,6 +1167,41 @@ export const fr = {
     },
     card: {
       soon: 'Le contenu de cette carte arrive dans un prochain lot de la nouvelle interface.',
+      loading: 'Chargement du contenu de la carte',
+      error: {
+        title: 'Le contenu de cette carte n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      due: {
+        today: 'aujourd’hui',
+        late: (n: number) => `J-${n}`,
+        in: (n: number) => `J+${n}`,
+      },
+      list: {
+        empty: 'Aucun ticket pour le moment.',
+        open: (key: string, title: string) => `Ouvrir ${key} : ${title}`,
+      },
+      chart: {
+        empty: 'Aucun résultat pour cette recherche.',
+        others: 'Autres',
+        total: (n: number) => `${n} au total`,
+        top: (label: string, count: number) => `dont ${count} « ${label} »`,
+        row: (label: string, count: number) => `${label} : ${count} tickets, tout voir`,
+      },
+      activity: {
+        empty: 'Aucune activité récente.',
+        created: (actor: string, key: string) => `${actor} a ouvert ${key}`,
+        updated: (actor: string, key: string, fields: number) =>
+          fields === 1
+            ? `${actor} a modifié 1 champ de ${key}`
+            : `${actor} a modifié ${fields} champs de ${key}`,
+        transition: (actor: string, key: string, from: string | null, to: string | null) =>
+          `${actor} a passé ${key} de « ${from ?? '—'} » à « ${to ?? '—'} »`,
+        comment: (actor: string, key: string) => `${actor} a commenté ${key}`,
+      },
+      mentions: {
+        empty: 'Aucune mention pour le moment.',
+      },
     },
     source: {
       seeAll: 'Tout voir',
