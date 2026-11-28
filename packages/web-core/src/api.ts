@@ -355,6 +355,11 @@ export interface Revision {
   at: string;
   actor: string;
 }
+export interface BoardCardRef {
+  ref: string;
+  state?: string;
+  pipeline: string | null;
+}
 export interface BoardView {
   key: string;
   name: string;
@@ -362,6 +367,10 @@ export interface BoardView {
   trackers?: string[];
   columns: Array<{
     name: string;
+    /** Clés des statuts de la colonne. */
+    statuses?: string[];
+    /** Teinte nommée du premier statut coloré de la colonne (point de l'en-tête). */
+    color?: string | null;
     wipLimit: number | null;
     count: number;
     overLimit: boolean;
@@ -375,12 +384,22 @@ export interface BoardView {
       statusColor?: string | null;
       assignee: string | null;
       version: number;
-      trackerName?: string;
+      trackerName?: string | null;
       assigneeName?: string | null;
       priority?: string | null;
       priorityLabel?: string | null;
       due?: string | null;
+      estimate?: string | null;
+      estimateLabel?: string | null;
       blocked?: boolean;
+      /** Clé du ticket non terminé qui bloque la carte. */
+      blockedBy?: string | null;
+      /** Un lien non revu touche la carte. */
+      suspect?: boolean;
+      /** Dernière merge request liée, avec l'état de son pipeline. */
+      mr?: BoardCardRef | null;
+      /** Dernière branche liée, avec l'état du dernier pipeline connu. */
+      branch?: BoardCardRef | null;
     }>;
   }>;
 }
