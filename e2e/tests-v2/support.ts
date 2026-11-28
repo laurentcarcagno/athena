@@ -407,6 +407,137 @@ export async function stubTrackerView(
   return sim;
 }
 
+/**
+ * Ce que lit l'écran Board (L31) en plus de la coque : la liste des boards du projet (`GET …/boards`), la vue d'un
+ * board (`GET …/boards/:board`), la définition de ses trackers et le déplacement d'une carte (`POST …/move`).
+ * La vue simulée a deux colonnes (« Ouvert » avec une limite WIP de 1, « Fini ») et deux cartes enrichies.
+ * Les écritures sont consignées (`sim.writes`) et le nombre de lectures de la vue est compté (`sim.reads`).
+ */
+export async function stubBoard(
+  page: Page,
+  options: { project?: string; board?: string } = {},
+): Promise<{
+  reads: number;
+  writes: { method: string; url: string; body: unknown }[];
+  board: Record<string, unknown>;
+  setBoard: (next: Record<string, unknown>) => void;
+}> {
+  const project = options.project ?? 'ARI';
+  const board = options.board ?? 'kanban';
+  const base = `/v1/projects/${project}`;
+  const sim = {
+    reads: 0,
+    writes: [] as { method: string; url: string; body: unknown }[],
+    board: {
+      key: board,
+      name: 'Sprint 14',
+      unmapped: 0,
+      trackers: ['SRS'],
+      columns: [
+        {
+          name: 'Ouvert',
+          statuses: ['open'],
+          color: 'blue',
+          wipLimit: 1,
+          count: 1,
+          overLimit: false,
+          creatable: true,
+          cards: [
+            {
+              key: `${project}-SRS-0040`,
+              tracker: 'SRS',
+              trackerName: 'Exigences logicielles',
+              title: 'Passage en mode survie sur perte de pointage',
+              status: 'open',
+              statusName: 'Ouvert',
+              statusColor: 'blue',
+              assignee: 'u1',
+              assigneeName: 'Admin Dev',
+              version: 1,
+              estimate: '3',
+              estimateLabel: 'Points',
+              blocked: false,
+              blockedBy: null,
+              suspect: true,
+              mr: { ref: '412', state: 'opened', pipeline: 'success' },
+              branch: null,
+            },
+          ],
+        },
+        {
+          name: 'Fini',
+          statuses: ['done'],
+          color: 'green',
+          wipLimit: null,
+          count: 1,
+          overLimit: false,
+          creatable: false,
+          cards: [
+            {
+              key: `${project}-SRS-0042`,
+              tracker: 'SRS',
+              trackerName: 'Exigences logicielles',
+              title: 'Délai de reprise après reset watchdog',
+              status: 'done',
+              statusName: 'Fini',
+              statusColor: 'green',
+              assignee: null,
+              assigneeName: null,
+              version: 4,
+              blocked: true,
+              blockedBy: `${project}-SRS-0040`,
+              suspect: false,
+              mr: null,
+              branch: { ref: 'develop', pipeline: 'failed' },
+            },
+          ],
+        },
+      ],
+    } as Record<string, unknown>,
+    setBoard(next: Record<string, unknown>) {
+      sim.board = next;
+    },
+  };
+  await page.route(new RegExp(`^${ORIGIN}${base}/boards$`), (route) =>
+    json(route, [{ key: board, name: 'Sprint 14', trackerKeys: ['SRS'] }]),
+  );
+  await page.route(new RegExp(`^${ORIGIN}${base}/boards/[^/]+$`), (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      sim.reads++;
+      const key = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() ?? '');
+      if (key === 'inconnu') return json(route, { error: 'introuvable' }, 404);
+      return json(route, { ...sim.board, key });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`^${ORIGIN}${base}/boards/[^/]+/cards/[^/]+/move$`), (route) => {
+    const body = route.request().postDataJSON() as { column?: string; version?: number };
+    sim.writes.push({ method: 'POST', url: route.request().url(), body });
+    if (body.column === 'Fini' && body.version === 99)
+      return json(route, { message: 'Limite WIP atteinte pour « Fini » (1).' }, 409);
+    return json(route, { id: 'a1', key: 'x', trackerKey: 'SRS', status: 'done', version: 5, values: {} });
+  });
+  // la définition du tracker du board (barre de masse, L30)
+  await page.route(new RegExp(`^${ORIGIN}${base}/trackers/SRS$`), (route) =>
+    json(route, {
+      key: 'SRS',
+      name: 'Exigences logicielles',
+      typeKey: 'bug',
+      fields: [
+        { id: '1', key: 'title', label: 'Titre', type: 'text', config: {}, required: true, semanticRole: 'title' },
+        { id: '3', key: 'assignee', label: 'Responsable', type: 'user', config: {}, required: false, semanticRole: 'assignee' },
+      ],
+      statuses: [
+        { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' },
+        { id: 's2', key: 'done', name: 'Fini', category: 'done', color: 'green' },
+      ],
+      transitions: [{ id: 't1', name: 'Terminer', fromStatusId: 's1', toStatusId: 's2' }],
+    }),
+  );
+  return sim;
+}
+
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */
 export async function login(
   page: Page,

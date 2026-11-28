@@ -14,10 +14,11 @@ test.describe('coque', () => {
     await page.goto(`${BASE}p/ARI/backlog?tri=-key`);
     await expectStart(page);
     await expect(page.locator('main#content').getByRole('heading', { level: 1, name: 'Backlog' })).toBeVisible();
-    // écrans livrés : la marque et l'entrée « Trackers » (L29) ; le projet simulé n'a pas de tracker, pas de groupe
-    // sous l'entrée ; l'emplacement des plugins est là, vide
+    // écrans livrés : la marque et les entrées « Trackers » (L29) et « Board » (L31) ; le projet simulé n'a pas de
+    // tracker, pas de groupe sous l'entrée ; l'emplacement des plugins est là, vide
     await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Trackers' })).toHaveCount(1);
-    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link')).toHaveCount(2);
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Board' })).toHaveCount(1);
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link')).toHaveCount(3);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);

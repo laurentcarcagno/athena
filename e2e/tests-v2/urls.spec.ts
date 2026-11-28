@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { BASE, stubApi, stubTicketMeta, stubTrackerView, watchCsp, watchErrors } from './support';
+import { BASE, stubApi, stubBoard, stubTicketMeta, stubTrackerView, watchCsp, watchErrors } from './support';
 
 /**
  * Contrat d'URL (`docs/ui-v2/urls.md`) dans un vrai navigateur, sous les en-têtes de production : chaque adresse profonde du document
@@ -44,6 +44,8 @@ test.describe('urls.md', () => {
     await stubTicketMeta(page);
     // la vue du tracker est livrée (L29) : définition, compteurs, types, filtres et recherche du projet
     await stubTrackerView(page);
+    // l'écran Board est livré (L31) : liste et vue des boards du projet
+    await stubBoard(page);
     await page.route(/\/v1\/projects\/ARI\/artifacts\/[^/]+$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'a1', key: 'ARI-REQ-0042', trackerKey: 'SRS', status: 'open', version: 1, values: { title: 'Un ticket' } }) }),
     );
