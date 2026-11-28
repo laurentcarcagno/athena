@@ -120,12 +120,12 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits (L34) ; palette Ctrl K | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits (L34) ; palette Ctrl K ; cartes liste du tableau de bord (L36) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes (L34) ; cartes graphiques du tableau de bord : anneau, barres, indicateur (L36) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pm, pmo, manager, qa, team-member | — | non |
 | `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -336,7 +336,7 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : Retirer le gabarit par défaut d’un type et d’un rôle | admin | — | non |
 | `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : fil d’activité ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : carte Activité récente du tableau de bord (L36) ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet ; Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
 | `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -447,7 +447,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Notify_list` | `GET /v1/me/notifications` | Boîte de réception : notifications, filtres par type et par lu ou non lu (200 au plus) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_list` | `GET /v1/me/notifications` | Cloche de la barre (L18) ; carte Mentions du tableau de bord, filtre `event=mention` (L36) ; Boîte de réception : filtres par type et par lu ou non lu (200 au plus, L39) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pm, pmo, director, manager, qa, team-member | — | non |
