@@ -75,7 +75,8 @@ export { TabPanel, Tabs, orderTabs } from './Tabs';
 export type { TabItem, TabPanelProps, TabsProps } from './Tabs';
 export { ToggleButton } from './ToggleButton';
 export type { ToggleButtonProps } from './ToggleButton';
-export { RouterProvider as LinkRouter } from 'react-aria-components';
+export { RouterProvider as LinkRouter, Link as AriaLink } from 'react-aria-components';
+export type { LinkProps as AriaLinkProps } from 'react-aria-components';
 export { Rail } from './Rail';
 export type {
   RailBrand,
