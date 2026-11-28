@@ -155,6 +155,21 @@ export async function stubApi(
     if (request.method() === 'DELETE') return route.fulfill({ status: 204 });
     return json(route, { widgets: [], isDefault: true });
   });
+  // lectures des cartes de tableau de bord (L36) : liste, graphique, activité (les specs qui les éprouvent posent leurs
+  // propres routes après `stubApi` : la dernière route posée gagne)
+  await page.route(/\/v1\/search\?/, (route) => json(route, { total: 0, hits: [] }));
+  await page.route(/\/v1\/search\/facets\?/, (route) => {
+    const url = new URL(route.request().url());
+    return json(route, {
+      field: url.searchParams.get('field') ?? 'status',
+      total: 0,
+      buckets: [],
+      others: 0,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
+    json(route, { items: [], next: null, people: [] }),
+  );
   return unexpected;
 }
 
@@ -1292,6 +1307,138 @@ export async function stubDashboard(page: Page): Promise<{
   await page.route(/\/v1\/searches$/, (route) =>
     json(route, [{ id: 's1', name: 'Mes ouverts', query: 'status = "open"', projects: ['ARI'] }]),
   );
+  return sim;
+}
+
+/**
+ * Pose une disposition de cartes au-dessus de celle de `stubDashboard` (la dernière route posée gagne), pour éprouver le
+ * contenu des cartes (L36) : `GET /v1/me/dashboard` rend ces cartes. Les lectures de contenu (`/v1/search`, facettes,
+ * activité, notifications) se posent à part, après `stubApi`.
+ */
+export async function stubWidgets(page: Page, widgets: Record<string, unknown>[]): Promise<void> {
+  await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() !== 'GET') return json(route, { error: 'méthode' }, 405);
+    return json(route, { widgets, isDefault: true });
+  });
+}
+
+/** Les lectures des cartes (L36) : une liste de tickets, des facettes, un fil d'activité et une mention. */
+export async function stubCardData(
+  page: Page,
+): Promise<{ facetCalls: string[]; searchCalls: string[] }> {
+  const sim = { facetCalls: [] as string[], searchCalls: [] as string[] };
+  await page.route(/\/v1\/search\?/, (route) => {
+    const url = new URL(route.request().url());
+    sim.searchCalls.push(url.search);
+    return json(route, {
+      total: 2,
+      totalCapped: false,
+      hits: [
+        {
+          key: 'ARI-BUG-0001',
+          project: 'ARI',
+          tracker: 'BUG',
+          title: 'Crash au démarrage',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'blue',
+          category: 'todo',
+          values: { echeance: '2999-12-10', title: 'Crash au démarrage' },
+          version: 3,
+          updatedAt: '2026-11-24T10:00:00.000Z',
+        },
+        {
+          key: 'ARI-TSK-0007',
+          project: 'ARI',
+          tracker: 'TSK',
+          title: 'Reprise après watchdog',
+          status: 'review',
+          statusName: 'En revue',
+          statusColor: 'yellow',
+          category: 'doing',
+          values: { title: 'Reprise après watchdog' },
+          version: 1,
+          updatedAt: '2026-11-23T10:00:00.000Z',
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+    const url = new URL(route.request().url());
+    sim.searchCalls.push(url.search);
+    return json(route, {
+      total: 1,
+      hits: [
+        {
+          key: 'ARI-BUG-0001',
+          project: 'ARI',
+          tracker: 'BUG',
+          title: 'Crash au démarrage',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'blue',
+          category: 'todo',
+          values: { echeance: '2999-12-10', title: 'Crash au démarrage' },
+          version: 3,
+          updatedAt: '2026-11-24T10:00:00.000Z',
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/search\/facets\?/, (route) => {
+    const url = new URL(route.request().url());
+    sim.facetCalls.push(url.search);
+    return json(route, {
+      field: url.searchParams.get('field') ?? 'status',
+      total: 12,
+      buckets: [
+        { value: 'open', label: 'Ouvert', count: 7 },
+        { value: 'review', label: 'En revue', count: 5 },
+      ],
+      others: 0,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
+    json(route, {
+      items: [
+        {
+          id: 'r1',
+          kind: 'created',
+          at: '2026-11-26T10:00:00.000Z',
+          key: 'ARI-BUG-0001',
+          tracker: 'BUG',
+          actor: 'alice',
+          actorName: 'Alice',
+          fields: [],
+          from: null,
+          to: null,
+        },
+      ],
+      next: null,
+      people: [{ subject: 'alice', name: 'Alice' }],
+    }),
+  );
+  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.get('event') !== 'mention') return json(route, { unread: 0, items: [] });
+    return json(route, {
+      unread: 1,
+      items: [
+        {
+          id: 'n1',
+          event: 'mention',
+          project: 'ARI',
+          key: 'ARI-SYS-0012',
+          actor: 'alice',
+          actorName: 'Alice',
+          payload: { commentId: 'c1' },
+          read: false,
+          createdAt: '2026-11-26T10:00:00.000Z',
+        },
+      ],
+    });
+  });
   return sim;
 }
 

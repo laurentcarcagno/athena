@@ -6,9 +6,11 @@ import {
   expectStart,
   login,
   stubApi,
+  stubCardData,
   stubDashboard,
   stubSearch,
   stubTicketMeta,
+  stubWidgets,
   watchCsp,
   watchErrors,
 } from './support';
@@ -19,8 +21,10 @@ import {
  * sur la poignée, largeur dans le menu de la carte, catalogue du rôle, retrait, PUT explicite), et lien de chaque
  * carte vers sa recherche source.
  *
- * En mode `stub`, l'API est simulée dans le navigateur (`stubDashboard`) ; en mode `live`, la disposition est écrite
- * par l'interface puis relue par l'API (`GET /v1/me/dashboard`), et un onglet est créé puis supprimé par l'interface.
+ * En mode `stub`, l'API est simulée dans le navigateur (`stubDashboard`, `stubCardData`) ; en mode `live`, la
+ * disposition est écrite par l'interface puis relue par l'API (`GET /v1/me/dashboard`), un onglet est créé puis supprimé
+ * par l'interface (L35), et une disposition écrite par l'API rend le contenu des cartes — liste, indicateur, anneau,
+ * mentions (L36).
  */
 
 const HOME = `${BASE}`;
@@ -213,7 +217,120 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
   });
 });
 
-test.describe('Tableau de bord : live (L35)', () => {
+test.describe('Tableau de bord : contenu des cartes, API simulée (L36)', () => {
+  test.skip(!STUB, 'Mode live : la même chose est essayée contre la vraie pile plus bas.');
+
+  test('liste, indicateur, anneau, barres, mentions, activité : contenus rendus, chaque carte garde son groupe nommé et son lien source (CSP propre)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    await stubTicketMeta(page);
+    await stubDashboard(page);
+    const data = await stubCardData(page);
+    await stubWidgets(page, [
+      { id: 'assigned', kind: 'search', query: 'assignee = currentUser()', x: 0, y: 0, w: 7, h: 3 },
+      {
+        id: 'kpi',
+        kind: 'chart',
+        title: 'Chiffre',
+        query: 'category != done',
+        form: 'count',
+        field: 'status',
+        x: 7,
+        y: 0,
+        w: 5,
+        h: 3,
+      },
+      {
+        id: 'ring',
+        kind: 'chart',
+        title: 'Anneau',
+        query: 'category != done',
+        form: 'donut',
+        field: 'status',
+        x: 0,
+        y: 3,
+        w: 6,
+        h: 3,
+      },
+      {
+        id: 'bars',
+        kind: 'chart',
+        title: 'Barres',
+        query: '',
+        form: 'bars',
+        field: 'tracker',
+        x: 6,
+        y: 3,
+        w: 6,
+        h: 3,
+      },
+      { id: 'mentions', kind: 'mentions', x: 0, y: 6, w: 6, h: 3 },
+      { id: 'activity', kind: 'activity', projects: ['ARI'], x: 6, y: 6, w: 6, h: 3 },
+    ]);
+    await page.goto(OVERVIEW);
+    await expectStart(page);
+
+    // liste : lignes de la recherche (clé, titre, état, échéance), lien vers le tiroir `?ticket=`
+    const list = page.locator('.ath-dashboard__card', { hasText: 'Mes tickets' });
+    await expect(list.getByText('Crash au démarrage')).toBeVisible();
+    await expect(list.getByRole('link', { name: /Ouvrir ARI-BUG-0001/ })).toHaveAttribute(
+      'href',
+      /ticket=ARI-BUG-0001/,
+    );
+    await expect(list.getByText('Ouvert')).toBeVisible();
+    await expect(list.getByText('J+')).toBeVisible(); // échéance lue dans les valeurs (2999-12-10)
+
+    // indicateur chiffré : total en grand + précision cliquable vers la facette
+    const kpi = page.locator('.ath-dashboard__card', { hasText: 'Chiffre' });
+    await expect(kpi.locator('.ath-dashboard__kpi-value')).toHaveText('12');
+    await expect(kpi.getByRole('link', { name: /dont 7 « Ouvert »/ })).toHaveAttribute(
+      'href',
+      /recherche\?atql=/,
+    );
+
+    // anneau : image nommée (total + parts) et légende dont chaque entrée mène à sa recherche
+    const ring = page.locator('.ath-dashboard__card', { hasText: 'Anneau' });
+    await expect(ring.getByRole('img', { name: /12 au total/ })).toBeVisible();
+    const legend = ring.locator('.ath-dashboard__legend-link');
+    await expect(legend).toHaveCount(2);
+    await expect(legend.first()).toHaveAttribute('href', /atql=.*status/);
+
+    // barres : une ligne par valeur du champ
+    const bars = page.locator('.ath-dashboard__card', { hasText: 'Barres' });
+    await expect(bars.locator('.ath-dashboard__bar-link')).toHaveCount(2);
+
+    // mentions : ligne nommée (acteur + clé), lien vers le ticket
+    const mentions = page.locator('.ath-dashboard__card', { hasText: 'Mentions' });
+    await expect(
+      mentions.getByRole('link', { name: 'Alice vous a mentionné sur ARI-SYS-0012' }),
+    ).toHaveAttribute('href', /ticket=ARI-SYS-0012/);
+
+    // activité du projet : phrase du fil
+    const activity = page.locator('.ath-dashboard__card', { hasText: 'Activité récente' });
+    await expect(activity.getByText('Alice a ouvert ARI-BUG-0001')).toBeVisible();
+
+    // chaque carte garde son nom accessible (role="group" nommé) et son lien source obligatoire
+    const all = await page.locator('.ath-dashboard__card').all();
+    expect(all).toHaveLength(6);
+    for (const card of all) {
+      expect(await card.getAttribute('role')).toBe('group');
+      await expect(card.locator('a.ath-card__link')).toBeVisible();
+    }
+    // lectures bornées (limit=8) et facettes du champ demandé
+    expect(data.searchCalls.some((s) => s.includes('limit=8'))).toBe(true);
+    expect(data.facetCalls.some((s) => s.includes('field=status'))).toBe(true);
+    expect(data.facetCalls.some((s) => s.includes('field=tracker'))).toBe(true);
+
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+  });
+});
+
+test.describe('Tableau de bord : live (L35, L36)', () => {
   test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
   test('la disposition écrite par l’interface est relue par l’API ; un onglet créé par l’interface est retrouvé puis supprimé', async ({
@@ -245,9 +362,10 @@ test.describe('Tableau de bord : live (L35)', () => {
     };
     expect(layout.widgets.some((w) => w.kind === 'mentions' && w.x === 0 && w.w === 4)).toBe(true);
 
-    // la carte mène à sa source : lien « Ouvrir » vers la boîte de réception
+    // la carte mène à sa source : lien « Ouvrir » de l’en-tête vers la boîte de réception
+    // (la carte Mentions affiche maintenant son contenu L36 : état vide avec sa propre action « Ouvrir »)
     await expect(
-      page.locator('.ath-dashboard__card').getByRole('link', { name: /Ouvrir/ }),
+      page.locator('.ath-dashboard__card a.ath-card__link', { hasText: 'Ouvrir' }),
     ).toHaveAttribute('href', /\/v2\/notifications$/);
 
     // un onglet créé par l'interface est retrouvé par l'API, puis supprimé par l'interface
@@ -293,6 +411,120 @@ test.describe('Tableau de bord : live (L35)', () => {
     ).toBeVisible();
     const projectLayout = await page.request.get('/v1/me/dashboard?project=ARI', { headers });
     expect(projectLayout.ok()).toBe(true);
+
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('contenu des cartes (L36) : une disposition écrite par l’API rend liste, indicateur, anneau et mentions contre la vraie pile', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await login(page, BASE);
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+
+    // un ticket créé par l’API, retrouvé par la carte liste
+    const stamp = Date.now();
+    const created = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+      data: { values: { title: `L36 carte ${stamp}` } },
+      headers,
+    });
+    expect(
+      created.ok(),
+      `POST artifacts : ${created.status()} ${await created.text()}`,
+    ).toBeTruthy();
+    const artifact = (await created.json()) as { key: string };
+
+    // disposition écrite par l’API sur la portée du projet ARI : liste, indicateur, anneau, mentions
+    const put = await page.request.put('/v1/me/dashboard?project=ARI', {
+      data: {
+        widgets: [
+          {
+            id: 'l36-liste',
+            kind: 'search',
+            title: 'L36 liste',
+            query: `key = "${artifact.key}"`,
+            projects: ['ARI'],
+            x: 0,
+            y: 0,
+            w: 6,
+            h: 3,
+          },
+          {
+            id: 'l36-chiffre',
+            kind: 'chart',
+            title: 'L36 chiffre',
+            query: 'tracker = "BUG"',
+            form: 'count',
+            field: 'status',
+            projects: ['ARI'],
+            x: 6,
+            y: 0,
+            w: 3,
+            h: 3,
+          },
+          {
+            id: 'l36-anneau',
+            kind: 'chart',
+            title: 'L36 anneau',
+            query: 'tracker = "BUG"',
+            form: 'donut',
+            field: 'status',
+            projects: ['ARI'],
+            x: 9,
+            y: 0,
+            w: 3,
+            h: 3,
+          },
+          { id: 'l36-mentions', kind: 'mentions', x: 0, y: 3, w: 6, h: 3 },
+        ],
+      },
+      headers,
+    });
+    expect(put.ok(), `PUT dashboard : ${put.status()} ${await put.text()}`).toBeTruthy();
+
+    await page.goto(OVERVIEW);
+    await expectStart(page);
+
+    // liste : le ticket créé par l’API est rendu, avec son lien vers le tiroir
+    const list = page.locator('.ath-dashboard__card', { hasText: 'L36 liste' });
+    await expect(list.getByText(artifact.key)).toBeVisible();
+    await expect(
+      list.getByRole('link', { name: new RegExp(`Ouvrir ${artifact.key}`) }),
+    ).toHaveAttribute('href', new RegExp(`ticket=${artifact.key}`));
+
+    // indicateur : le total de la recherche du projet BUG, relu par facettes
+    const chiffre = page.locator('.ath-dashboard__card', { hasText: 'L36 chiffre' });
+    const value = chiffre.locator('.ath-dashboard__kpi-value');
+    await expect(value).toBeVisible();
+    expect(Number(await value.textContent()), 'total BUG').toBeGreaterThanOrEqual(1);
+
+    // anneau : image nommée + au moins une part (le statut du ticket créé)
+    const anneau = page.locator('.ath-dashboard__card', { hasText: 'L36 anneau' });
+    await expect(anneau.getByRole('img', { name: /au total/ })).toBeVisible();
+    await expect(anneau.locator('.ath-dashboard__legend-link').first()).toHaveAttribute(
+      'href',
+      /recherche\?atql=/,
+    );
+
+    // mentions : état vide nommé (aucune mention en dev) ou une ligne — jamais une erreur
+    const mentions = page.locator('.ath-dashboard__card', { hasText: 'Mentions' });
+    await expect(
+      mentions.locator('.ath-dashboard__feed-row, .ath-state--empty').first(),
+    ).toBeVisible();
+
+    // chaque carte garde son lien source obligatoire
+    const all = await page.locator('.ath-dashboard__card').all();
+    expect(all.length).toBeGreaterThanOrEqual(4);
+    for (const card of all) {
+      await expect(card.locator('a.ath-card__link')).toBeVisible();
+    }
+
+    // remise en état : la disposition du projet revient à celle par défaut
+    const del = await page.request.delete('/v1/me/dashboard?project=ARI', { headers });
+    expect(del.ok(), `DELETE dashboard : ${del.status()}`).toBeTruthy();
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
