@@ -457,7 +457,7 @@ Fin de phase : point d'étape.
   - aperçu avant exécution, puis toast « Annuler ».
 - **Maquettes** : Board, Tracker.
 
-#### L31 [ ] Board
+#### L31 [x] Board
 - **Livrables** :
   - `/p/:p/board[/:board]`, plusieurs boards par projet ;
   - colonnes par statut, limite de travail en cours, couloirs ;
