@@ -311,14 +311,14 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Dashboard_get` | `GET /v1/me/dashboard` | Mon travail : cartes de l’onglet courant (aussi la vue d’ensemble du projet et l’avancement, même moteur) | tous | — | non |
-| `Dashboard_put` | `PUT /v1/me/dashboard` | Mon travail : enregistrer l’organisation des cartes (glisser, clavier, largeur) | tous | — | non |
-| `Dashboard_reset` | `DELETE /v1/me/dashboard` | Mon travail : Rétablir la disposition par défaut (confirmation) | tous | — | non |
-| `Dashboard_catalog` | `GET /v1/me/dashboard/catalog` | Mon travail, Ajouter une carte : catalogue des cartes selon le rôle | tous | — | non |
-| `Dashboard_tabs` | `GET /v1/me/dashboard/tabs` | Mon travail : onglets personnels (8 au plus par portée) | tous | — | non |
-| `Dashboard_createTab` | `POST /v1/me/dashboard/tabs` | Mon travail : Créer un onglet | tous | — | non |
-| `Dashboard_renameTab` | `PATCH /v1/me/dashboard/tabs/{id}` | Mon travail : renommer un onglet | tous | — | non |
-| `Dashboard_deleteTab` | `DELETE /v1/me/dashboard/tabs/{id}` | Mon travail : Supprimer un onglet (confirmation) | tous | — | non |
+| `Dashboard_get` | `GET /v1/me/dashboard` | Mon travail et Vue d’ensemble du projet (moteur L35) : cartes de l’onglet courant (aussi l’avancement et le portefeuille, même moteur) | tous | — | oui |
+| `Dashboard_put` | `PUT /v1/me/dashboard` | Mon travail et Vue d’ensemble du projet (moteur L35) : enregistrer l’organisation des cartes (glisser, clavier, largeur) | tous | — | oui |
+| `Dashboard_reset` | `DELETE /v1/me/dashboard` | Mon travail et Vue d’ensemble du projet (moteur L35) : Rétablir la disposition par défaut (confirmation) | tous | — | oui |
+| `Dashboard_catalog` | `GET /v1/me/dashboard/catalog` | Mon travail et Vue d’ensemble du projet (moteur L35), mode « Organiser » : catalogue des cartes selon le rôle | tous | — | oui |
+| `Dashboard_tabs` | `GET /v1/me/dashboard/tabs` | Mon travail et Vue d’ensemble du projet (moteur L35) : onglets personnels (8 au plus par portée) | tous | — | oui |
+| `Dashboard_createTab` | `POST /v1/me/dashboard/tabs` | Mon travail et Vue d’ensemble du projet (moteur L35) : Créer un onglet | tous | — | oui |
+| `Dashboard_renameTab` | `PATCH /v1/me/dashboard/tabs/{id}` | Mon travail et Vue d’ensemble du projet (moteur L35) : renommer un onglet | tous | — | oui |
+| `Dashboard_deleteTab` | `DELETE /v1/me/dashboard/tabs/{id}` | Mon travail et Vue d’ensemble du projet (moteur L35) : Supprimer un onglet (confirmation) | tous | — | oui |
 | `Dashboard_proposed` | `GET /v1/me/dashboard/templates` | Mon travail : gabarits proposés pour mon rôle | tous | — | non |
 | `Dashboard_apply` | `POST /v1/me/dashboard/templates/{key}/apply` | Mon travail : appliquer un gabarit proposé, aperçu avant validation | tous | — | non |
 | `Dashboard_portfolios` | `GET /v1/me/dashboard/portfolios` | Mon travail, carte Portefeuille : portefeuilles que je peux choisir | tous | — | non |
