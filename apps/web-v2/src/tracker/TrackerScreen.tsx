@@ -66,6 +66,7 @@ import {
   type TrackerViewId,
 } from './tracker-model';
 import { useFilterWrites, useFilters, useTracker, useTrackerSearch } from './use-tracker-view';
+import { BoardPage } from '../board/BoardPage';
 import { MassBar } from './MassBar';
 import type { MassKind } from './mass-model';
 import './tracker.css';
@@ -218,7 +219,10 @@ function TrackerScreenReady({
   const query = useMemo(() => queryOf(trackerKey, atql, sort), [trackerKey, atql, sort]);
   const listState = useTrackerSearch(project, query);
   const hits = listState.state.status === 'ready' ? listState.state.result.hits : [];
-  useTicketSequence(listState.state.status === 'ready' ? hits.map((h) => h.key) : null);
+  // La séquence du tiroir (J/K) n'est déclarée que pour la vue tableau : la vue board déclare la sienne (BoardPage, L31).
+  useTicketSequence(
+    vue === 'tableau' && listState.state.status === 'ready' ? hits.map((h) => h.key) : null,
+  );
 
   // Annonce polie (role="status") quand la liste change en direct (resync du flux SSE, événement ticket) : la première lecture
   // n'annonce rien.
@@ -540,7 +544,15 @@ function TrackerScreenReady({
       <ViewBar label={t.views.label} views={viewItems} selectedKey={vue}>
         {views.map((v) => (
           <TabPanel key={v} id={v}>
-            {v !== vue ? null : vue !== 'tableau' ? (
+            {v !== vue ? null : vue === 'board' ? (
+              // La vue board du tracker (L31) : le board virtuel `~<tracker>`, sous la barre de vues de la page.
+              <BoardPage
+                project={project}
+                boardKey={`~${trackerKey}`}
+                header={false}
+                defs={new Map([[trackerKey, def]])}
+              />
+            ) : vue !== 'tableau' ? (
               <p className="ath-page__lead">{t.views.later(t.views[v])}</p>
             ) : (
               <div className="ath-tracker__body">

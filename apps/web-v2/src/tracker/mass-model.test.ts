@@ -65,15 +65,39 @@ describe('mass-model', () => {
   });
 
   it('applicableTransitionsOf : depuis tout état ou depuis l’état d’un ticket sélectionné', () => {
-    const list = applicableTransitionsOf(DEF, [item('A-1', 'open')]);
+    const defOf = () => DEF;
+    const list = applicableTransitionsOf(defOf, [item('A-1', 'open')]);
     expect(list.map((t) => t.name).sort()).toEqual(['Mettre en revue', 'Réouvrir']);
-    const mixed = applicableTransitionsOf(DEF, [item('A-1', 'open'), item('A-2', 'review')]);
+    const mixed = applicableTransitionsOf(defOf, [item('A-1', 'open'), item('A-2', 'review')]);
     expect(mixed.map((t) => t.name).sort()).toEqual([
       'Mettre en revue',
       'Reprendre',
       'Réouvrir',
       'Terminer',
     ]);
+  });
+
+  it('applicableTransitionsOf : board multi-trackers, chaque ticket avec la définition de son tracker', () => {
+    const other = {
+      ...DEF,
+      key: 'TSK',
+      statuses: [
+        { id: 't1', key: 'todo', name: 'À faire', category: 'todo' },
+        { id: 't2', key: 'done', name: 'Terminé', category: 'done' },
+      ],
+      transitions: [{ id: 'tt1', name: 'Terminer', fromStatusId: 't1', toStatusId: 't2' }],
+    } as TrackerDefinition;
+    const defs = new Map([
+      ['SRS', DEF],
+      ['TSK', other],
+    ]);
+    const defOf = (i: MassItem) => defs.get(i.tracker ?? '');
+    const list = applicableTransitionsOf(defOf, [
+      { ...item('ARI-SRS-0001', 'open'), tracker: 'SRS' },
+      { ...item('ARI-TSK-0002', 'todo'), tracker: 'TSK' },
+    ]);
+    // « Terminer » du tracker TSK n'apparaît qu'à travers la définition de TSK, pas celle de SRS
+    expect(list.map((t) => t.name).sort()).toEqual(['Mettre en revue', 'Réouvrir', 'Terminer']);
   });
 
   it('transitionAppliesTo : from null s’applique à tout, sinon à l’état du ticket', () => {

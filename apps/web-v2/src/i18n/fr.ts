@@ -716,6 +716,98 @@ export const fr = {
     },
     liveUpdated: 'La liste a été mise à jour.',
   },
+  board: {
+    loading: 'Chargement du board',
+    loadError: {
+      title: 'Le board n’a pas pu être lu.',
+      retry: 'Réessayer',
+    },
+    notFound: {
+      title: 'Board introuvable',
+      message: (key: string, project: string) =>
+        `Aucun board ne porte la clé ${key} dans le projet ${project}, ou vous n’y avez pas accès.`,
+      back: 'Retour aux boards',
+    },
+    index: {
+      configured: 'Boards du projet',
+      trackerBoards: 'Boards des trackers',
+      noConfigured:
+        'Aucun board configuré pour ce projet. Un chef de projet ou un administrateur peut en créer un dans les paramètres du projet.',
+      noTrackers: 'Ce projet n’a pas de tracker, donc pas de board de tracker.',
+      configuredBoard: 'Board configuré',
+      trackerBoard: 'Board du tracker',
+      openNamed: (name: string) => `Ouvrir le board « ${name} »`,
+      tickets: (n: number) => (n === 1 ? '1 ticket' : `${n} tickets`),
+      settings: 'Paramètres des boards',
+    },
+    unmapped: (n: number) =>
+      n === 1
+        ? '1 ticket hors des colonnes de ce board.'
+        : `${n} tickets hors des colonnes de ce board.`,
+    gridLabel: 'Colonnes du board',
+    column: {
+      wipLimit: (n: number) => `limite ${n}`,
+      overLimit: (name: string, limit: number) =>
+        `La limite de travail de « ${name} » est dépassée (${limit}).`,
+      empty: 'Aucune carte dans cette colonne.',
+    },
+    lane: {
+      label: 'Couloirs',
+      none: 'aucun',
+      assignee: 'par responsable',
+      tracker: 'par tracker',
+      noAssignee: 'Sans responsable',
+      section: (name: string) => `Couloir « ${name} »`,
+    },
+    filters: {
+      add: 'Filtre',
+      addLabel: 'Ajouter un filtre',
+      textSection: 'Texte',
+      textLabel: 'Filtrer sur la clé ou le titre',
+      mineSection: 'Responsable',
+      mine: 'Assigné à moi',
+      blockedSection: 'Blocage',
+      blocked: 'Bloqués seulement',
+      chipText: (value: string) => `Texte : « ${value} »`,
+      chipMine: 'Assigné à moi',
+      chipBlocked: 'Bloqués',
+      remove: (label: string) => `Retirer le filtre ${label}`,
+    },
+    card: {
+      select: (key: string) => `Sélectionner ${key}`,
+      open: (key: string) => `Ouvrir ${key} dans le tiroir de détail`,
+      moveTo: (key: string) => `Déplacer ${key} vers une autre colonne`,
+      moveMenu: 'Colonne cible',
+      estimate: (label: string, value: string) => `${label} : ${value}`,
+      mr: (ref: string) => `MR !${ref}`,
+      branch: (ref: string) => `${ref}`,
+      pipeline: (outcome: string) => `pipeline ${outcome}`,
+      pipelineSuccess: 'réussi',
+      pipelineFailed: 'en échec',
+      pipelineRunning: 'en cours',
+      pipelineOther: 'indéterminé',
+      suspect: 'lien suspect',
+      blockedBy: (key: string) => `Bloquée par ${key}`,
+    },
+    move: {
+      done: (key: string, column: string) => `${key} est passé dans « ${column} ».`,
+      failed: (message: string) => `Le déplacement a échoué. ${message}`,
+      lockedBy: (name: string) => `verrouillé par ${name}`,
+    },
+    empty: 'Aucune carte dans ce board.',
+    noMatch: 'Aucune carte ne correspond à ces filtres.',
+    liveUpdated: 'Le board a été mis à jour.',
+    dnd: {
+      handle: (key: string) => `Déplacer la carte ${key} (poignée de glisser-déposer)`,
+      instructions:
+        'Espace pour saisir la carte, flèches pour choisir une colonne, Espace pour déposer, Échap pour annuler.',
+      lift: (key: string) => `Carte ${key} saisie.`,
+      move: (key: string, column: string) => `Carte ${key} au-dessus de la colonne « ${column} ».`,
+      drop: (key: string, column: string) => `Carte ${key} déposée dans « ${column} ».`,
+      dropNone: (key: string) => `Carte ${key} relâchée sans colonne : aucun déplacement.`,
+      cancel: (key: string) => `Déplacement de ${key} annulé.`,
+    },
+  },
   create: {
     title: 'Créer un ticket',
     description:
@@ -866,6 +958,7 @@ export const fr = {
       crumbs: 'Fil d’Ariane',
       projectSiblings: 'Changer de projet',
       trackerSiblings: 'Changer de tracker',
+      boardSiblings: 'Changer de board',
       projectOption: (key: string, name: string) => `${key} · ${name}`,
       portfolioSections: {
         roadmap: 'Feuille de route',

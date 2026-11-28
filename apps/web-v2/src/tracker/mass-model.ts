@@ -33,7 +33,15 @@ export interface MassItem {
   version: number;
   status: string;
   values: Record<string, unknown>;
+  /** Clé du tracker du ticket (board multi-trackers) : la définition à utiliser pour ses transitions. */
+  tracker?: string;
 }
+
+/**
+ * La définition du tracker d'un ticket de la sélection. Sur une vue de tracker, un seul tracker : `def` suffit ;
+ * sur un board qui en mêle plusieurs, chaque carte porte son `tracker` et la définition se lit dans `defs`.
+ */
+export type DefOf = (item: MassItem) => TrackerDefinition | undefined;
 
 /** L'annulation d'un ticket après exécution : l'inverse de ce qui a été fait. */
 export type MassUndo =
@@ -67,23 +75,25 @@ export function statusKeyOf(def: TrackerDefinition, statusId: string): string {
 
 /**
  * Les transitions applicables à au moins un ticket de la sélection : `from` nul (depuis tout état) ou égal à l'état d'un
- * ticket. Le nom suffit : l'exécution vérifie l'état de chaque ticket.
+ * ticket de ce tracker. Le nom suffit : l'exécution vérifie l'état de chaque ticket avec sa propre définition.
  */
 export function applicableTransitionsOf(
-  def: TrackerDefinition,
+  defOf: DefOf,
   items: readonly MassItem[],
 ): TrackerDefinition['transitions'] {
-  const fromIds = new Set(
-    items.map((i) => statusIdOf(def, i.status)).filter((x): x is string => !!x),
-  );
   const seen = new Set<string>();
   const list: TrackerDefinition['transitions'] = [];
-  for (const tr of def.transitions) {
-    if (tr.fromStatusId !== null && tr.fromStatusId !== undefined && !fromIds.has(tr.fromStatusId))
-      continue;
-    if (seen.has(tr.name)) continue;
-    seen.add(tr.name);
-    list.push(tr);
+  for (const item of items) {
+    const def = defOf(item);
+    if (!def) continue;
+    const fromId = statusIdOf(def, item.status);
+    for (const tr of def.transitions) {
+      if (tr.fromStatusId !== null && tr.fromStatusId !== undefined && tr.fromStatusId !== fromId)
+        continue;
+      if (seen.has(tr.name)) continue;
+      seen.add(tr.name);
+      list.push(tr);
+    }
   }
   return list;
 }

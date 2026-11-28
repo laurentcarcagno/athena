@@ -144,6 +144,74 @@ function stubApi(options: { searchStatus?: number; searchBody?: unknown } = {}) 
           },
         });
       if (/^\/v1\/projects\/SAT1\/trackers\/SRS$/.test(url)) return json(200, DEF);
+      // le board virtuel du tracker SRS (clé ~SRS), pour la vue board (L31)
+      if (url === '/v1/projects/SAT1/boards/~SRS')
+        return json(200, {
+          key: '~SRS',
+          name: 'Exigences logicielles',
+          unmapped: 0,
+          trackers: ['SRS'],
+          columns: [
+            {
+              name: 'Ouvert',
+              statuses: ['open'],
+              color: 'blue',
+              wipLimit: null,
+              count: 1,
+              overLimit: false,
+              creatable: true,
+              cards: [
+                {
+                  key: 'SAT1-REQ-0040',
+                  tracker: 'SRS',
+                  trackerName: 'Exigences logicielles',
+                  title: 'Passage en mode survie',
+                  status: 'open',
+                  statusName: 'Ouvert',
+                  statusColor: 'blue',
+                  assignee: 'u1',
+                  assigneeName: 'Ada',
+                  version: 1,
+                  estimate: '3',
+                  estimateLabel: 'Points',
+                  blocked: false,
+                  blockedBy: null,
+                  suspect: true,
+                  mr: { ref: '412', state: 'opened', pipeline: 'success' },
+                  branch: null,
+                },
+              ],
+            },
+            {
+              name: 'En revue',
+              statuses: ['review'],
+              color: 'yellow',
+              wipLimit: 2,
+              count: 1,
+              overLimit: false,
+              creatable: false,
+              cards: [
+                {
+                  key: 'SAT1-REQ-0042',
+                  tracker: 'SRS',
+                  trackerName: 'Exigences logicielles',
+                  title: 'Délai de reprise après reset watchdog',
+                  status: 'review',
+                  statusName: 'En revue',
+                  statusColor: 'yellow',
+                  assignee: null,
+                  assigneeName: null,
+                  version: 4,
+                  blocked: true,
+                  blockedBy: 'SAT1-REQ-0040',
+                  suspect: false,
+                  mr: null,
+                  branch: { ref: 'feature/x', pipeline: 'failed' },
+                },
+              ],
+            },
+          ],
+        });
       if (/^\/v1\/projects\/SAT1\/overview$/.test(url))
         return json(200, {
           trackers: [
@@ -517,15 +585,28 @@ describe('vue du tracker (L29)', () => {
     await waitFor(() => expect(screen.getByTestId('where').textContent).toContain('filtre=f2'));
   });
 
-  it('une vue que le type du tracker n’a pas retombe sur tableau ; une vue connue dit qu’elle arrive', async () => {
+  it('une vue que le type du tracker n’a pas retombe sur tableau ; la vue board rend le board virtuel du tracker (L31)', async () => {
     stubApi();
-    mount('/p/SAT1/t/SRS/arbre');
     // le type bug n’a pas la vue arbre : repli sur tableau, requête conservée
+    mount('/p/SAT1/t/SRS/arbre');
     await waitFor(() =>
       expect(screen.getByTestId('where').textContent).toBe('/p/SAT1/t/SRS/tableau'),
     );
     const second = mount('/p/SAT1/t/SRS/board?atql=status%20%3D%20%22review%22');
-    expect(await screen.findByText(T.views.later(T.views.board))).toBeTruthy();
+    // la vue board rend le board virtuel : colonnes et cartes enrichies
+    const grid = await screen.findByRole('group', { name: fr.board.gridLabel });
+    const board = within(grid);
+    expect(board.getByRole('region', { name: 'Ouvert' })).toBeTruthy();
+    expect(board.getByRole('region', { name: 'En revue' })).toBeTruthy();
+    expect(board.getByText('SAT1-REQ-0040')).toBeTruthy();
+    expect(board.getByText('Passage en mode survie')).toBeTruthy();
+    // enrichissements : lien suspect, MR avec pipeline, bloquée par, branche en échec
+    expect(board.getByText('lien suspect')).toBeTruthy();
+    expect(board.getByText(/MR !412/)).toBeTruthy();
+    expect(board.getByText(/Bloquée par SAT1-REQ-0040/)).toBeTruthy();
+    expect(board.getByText(/feature\/x/)).toBeTruthy();
+    // limite WIP affichée
+    expect(board.getByText('limite 2')).toBeTruthy();
     // l’adresse garde la vue et la requête
     expect(
       screen.getAllByTestId('where').some((w) => {
@@ -610,9 +691,12 @@ describe('actions de masse (L30)', () => {
     await user.click(box);
     const bar = await screen.findByRole('toolbar', { name: M.bar });
     expect(bar.textContent).toContain(M.count(1));
-    // T ouvre l'aperçu de transition
+    // le compteur « n sélectionnées » est annoncé (région polie role="status" dans la barre, revue L30)
+    expect(within(bar).getByRole('status').textContent).toContain(M.count(1));
+    // T ouvre l'aperçu de transition : une modale dialog, pas alertdialog (revue L30)
     await user.keyboard('t');
     expect(await screen.findByRole('dialog', { name: M.dialog.transition(1) })).toBeTruthy();
+    expect(screen.queryByRole('alertdialog')).toBeNull();
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     // A ouvre l'aperçu d'assignation

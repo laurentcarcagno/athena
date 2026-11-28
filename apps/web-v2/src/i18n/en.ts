@@ -700,6 +700,98 @@ export const en: Dictionary = {
     },
     liveUpdated: 'The list was updated.',
   },
+  board: {
+    loading: 'Loading the board',
+    loadError: {
+      title: 'The board could not be read.',
+      retry: 'Retry',
+    },
+    notFound: {
+      title: 'Board not found',
+      message: (key: string, project: string) =>
+        `No board carries the key ${key} in project ${project}, or you have no access to it.`,
+      back: 'Back to boards',
+    },
+    index: {
+      configured: 'Project boards',
+      trackerBoards: 'Tracker boards',
+      noConfigured:
+        'No board is configured for this project. A project manager or an administrator can create one in the project settings.',
+      noTrackers: 'This project has no tracker, hence no tracker board.',
+      configuredBoard: 'Configured board',
+      trackerBoard: 'Tracker board',
+      openNamed: (name: string) => `Open the “${name}” board`,
+      tickets: (n: number) => (n === 1 ? '1 ticket' : `${n} tickets`),
+      settings: 'Board settings',
+    },
+    unmapped: (n: number) =>
+      n === 1
+        ? '1 ticket outside the columns of this board.'
+        : `${n} tickets outside the columns of this board.`,
+    gridLabel: 'Board columns',
+    column: {
+      wipLimit: (n: number) => `limit ${n}`,
+      overLimit: (name: string, limit: number) =>
+        `The work in progress limit of “${name}” is exceeded (${limit}).`,
+      empty: 'No card in this column.',
+    },
+    lane: {
+      label: 'Swimlanes',
+      none: 'none',
+      assignee: 'by assignee',
+      tracker: 'by tracker',
+      noAssignee: 'No assignee',
+      section: (name: string) => `Swimlane “${name}”`,
+    },
+    filters: {
+      add: 'Filter',
+      addLabel: 'Add a filter',
+      textSection: 'Text',
+      textLabel: 'Filter on key or title',
+      mineSection: 'Assignee',
+      mine: 'Assigned to me',
+      blockedSection: 'Blocking',
+      blocked: 'Blocked only',
+      chipText: (value: string) => `Text: “${value}”`,
+      chipMine: 'Assigned to me',
+      chipBlocked: 'Blocked',
+      remove: (label: string) => `Remove the filter ${label}`,
+    },
+    card: {
+      select: (key: string) => `Select ${key}`,
+      open: (key: string) => `Open ${key} in the detail drawer`,
+      moveTo: (key: string) => `Move ${key} to another column`,
+      moveMenu: 'Target column',
+      estimate: (label: string, value: string) => `${label}: ${value}`,
+      mr: (ref: string) => `MR !${ref}`,
+      branch: (ref: string) => `${ref}`,
+      pipeline: (outcome: string) => `pipeline ${outcome}`,
+      pipelineSuccess: 'successful',
+      pipelineFailed: 'failed',
+      pipelineRunning: 'running',
+      pipelineOther: 'unknown',
+      suspect: 'suspect link',
+      blockedBy: (key: string) => `Blocked by ${key}`,
+    },
+    move: {
+      done: (key: string, column: string) => `${key} moved to “${column}”.`,
+      failed: (message: string) => `The move failed. ${message}`,
+      lockedBy: (name: string) => `locked by ${name}`,
+    },
+    empty: 'No card in this board.',
+    noMatch: 'No card matches these filters.',
+    liveUpdated: 'The board was updated.',
+    dnd: {
+      handle: (key: string) => `Move card ${key} (drag handle)`,
+      instructions:
+        'Press Space to pick up the card, arrow keys to choose a column, Space to drop, Escape to cancel.',
+      lift: (key: string) => `Card ${key} picked up.`,
+      move: (key: string, column: string) => `Card ${key} over column “${column}”.`,
+      drop: (key: string, column: string) => `Card ${key} dropped into “${column}”.`,
+      dropNone: (key: string) => `Card ${key} released over no column: no move.`,
+      cancel: (key: string) => `Move of ${key} cancelled.`,
+    },
+  },
   create: {
     title: 'Create a ticket',
     description:
@@ -850,6 +942,7 @@ export const en: Dictionary = {
       crumbs: 'Breadcrumb',
       projectSiblings: 'Switch project',
       trackerSiblings: 'Switch tracker',
+      boardSiblings: 'Switch board',
       projectOption: (key: string, name: string) => `${key} · ${name}`,
       portfolioSections: {
         roadmap: 'Roadmap',

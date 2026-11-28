@@ -1,0 +1,382 @@
+/*
+ * L'écran Board (`/p/:p/board[/:board]`, planche Board) : index des boards, colonnes par statut avec limite WIP,
+ * couloirs, cartes enrichies. Rien d'autre que des jetons (lint-v2) ; les composants (pastilles, puces, sélecteurs,
+ * modales, barre de masse) viennent de `@athena/ui-v2`.
+ */
+
+.ath-board {
+  min-inline-size: 0;
+}
+
+/* — en-tête ————————————————————————————————————————————————————————————————— */
+
+.ath-board__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-board__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-board__unmapped {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — barre d'outils : puces de filtre et couloirs ——————————————————————————— */
+
+.ath-board__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-md);
+}
+
+.ath-board__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-board__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  margin-inline-start: auto;
+}
+
+.ath-board__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  min-inline-size: var(--ath-size-menu-min);
+  padding: var(--ath-gap-xs);
+}
+
+.ath-board__menu-section {
+  margin: var(--ath-gap-sm) 0 var(--ath-gap-hair);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  letter-spacing: var(--ath-chip-text-letter-spacing);
+  text-transform: uppercase;
+}
+
+.ath-board__menu-item {
+  justify-content: flex-start;
+}
+
+.ath-board__text-filter {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-field);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-field);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-board__text-filter:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* — couloirs ———————————————————————————————————————————————————————————————— */
+
+.ath-board__lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding-block-start: var(--ath-gap-md);
+}
+
+.ath-board__lane-title {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  letter-spacing: var(--ath-chip-text-letter-spacing);
+  text-transform: uppercase;
+}
+
+/* — grille de colonnes ————————————————————————————————————————————————————— */
+
+.ath-board__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-board-column-min), 1fr));
+  gap: var(--ath-gap-md);
+  align-items: start;
+  padding-block: var(--ath-gap-md) var(--ath-gap-3xl);
+}
+
+.ath-board__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-sunken);
+}
+
+.ath-board__column--drop {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-board-card__handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ath-gap-hair);
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-muted);
+  cursor: grab;
+}
+
+.ath-board-card__handle:hover,
+.ath-board-card__handle:focus-visible {
+  background: var(--ath-color-bg-hover);
+  color: var(--ath-color-text-default);
+  outline: none;
+}
+
+.ath-board-card__handle:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-board__column-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+}
+
+.ath-board__dot {
+  flex: none;
+  inline-size: var(--ath-gap-sm);
+  block-size: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-color-text-soft);
+}
+
+/* Teinte du point de colonne : une règle par teinte de statut, comme les jauges (jetons `color.hue.*`). */
+.ath-board__dot[data-tone='gray'] {
+  background: var(--ath-color-hue-gray-solid);
+}
+.ath-board__dot[data-tone='slate'] {
+  background: var(--ath-color-hue-slate-solid);
+}
+.ath-board__dot[data-tone='blue'] {
+  background: var(--ath-color-hue-blue-solid);
+}
+.ath-board__dot[data-tone='sky'] {
+  background: var(--ath-color-hue-sky-solid);
+}
+.ath-board__dot[data-tone='teal'] {
+  background: var(--ath-color-hue-teal-solid);
+}
+.ath-board__dot[data-tone='green'] {
+  background: var(--ath-color-hue-green-solid);
+}
+.ath-board__dot[data-tone='lime'] {
+  background: var(--ath-color-hue-lime-solid);
+}
+.ath-board__dot[data-tone='yellow'] {
+  background: var(--ath-color-hue-yellow-solid);
+}
+.ath-board__dot[data-tone='orange'] {
+  background: var(--ath-color-hue-orange-solid);
+}
+.ath-board__dot[data-tone='red'] {
+  background: var(--ath-color-hue-red-solid);
+}
+.ath-board__dot[data-tone='pink'] {
+  background: var(--ath-color-hue-pink-solid);
+}
+.ath-board__dot[data-tone='purple'] {
+  background: var(--ath-color-hue-purple-solid);
+}
+
+.ath-board__column-name {
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-board__count {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-board__limit {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-board__limit--over,
+.ath-board__column--over .ath-board__count {
+  color: var(--ath-color-state-blocking-fg);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-board__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-board__column-empty {
+  margin: 0;
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — carte —————————————————————————————————————————————————————————————————— */
+
+.ath-board-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  color: var(--ath-color-text-default);
+}
+
+.ath-board-card--selected {
+  border: calc(var(--ath-size-border) * 2) solid var(--ath-color-border-strong);
+  background: var(--ath-color-bg-selected);
+}
+
+.ath-board-card--blocked {
+  border-color: var(--ath-color-state-blocking-border);
+}
+
+.ath-board-card--drag {
+  position: relative;
+  z-index: var(--ath-layer-sticky);
+  transform: var(--dnd-transform, none);
+  border-style: dashed;
+}
+
+.ath-board-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-board-card__move {
+  margin-inline-start: auto;
+}
+
+.ath-board-card__title {
+  justify-content: flex-start;
+  text-align: start;
+  font-weight: var(--ath-text-body-weight);
+  white-space: normal;
+}
+
+.ath-board-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-board__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-muted);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-board-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* — index des boards ——————————————————————————————————————————————————————— */
+
+.ath-board-index__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin-block-start: var(--ath-gap-md);
+}
+
+.ath-board-index__heading {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  letter-spacing: var(--ath-chip-text-letter-spacing);
+  text-transform: uppercase;
+}
+
+.ath-board-index__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-board-index__row + .ath-board-index__row {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-board-index__link {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  color: var(--ath-color-text-default);
+  text-decoration: none;
+}
+
+.ath-board-index__link:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-board-index__name {
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-body-weight);
+}
+
+.ath-board-index__kind {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-board-index__count {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}

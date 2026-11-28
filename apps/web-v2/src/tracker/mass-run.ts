@@ -11,6 +11,7 @@ import {
   statusIdOf,
   statusKeyOf,
   transitionAppliesTo,
+  type DefOf,
   type MassItem,
   type MassOutcome,
   type MassPlan,
@@ -124,23 +125,25 @@ async function postTransition(
 }
 
 /**
- * Exécute le plan sur les tickets sélectionnés. `lockedBy` rend le texte d'un verrou tenu par une autre personne (dictionnaire).
+ * Exécute le plan sur les tickets sélectionnés. `defOf` rend la définition du tracker de chaque ticket (un board
+ * peut en mêler plusieurs) ; `lockedBy` rend le texte d'un verrou tenu par une autre personne (dictionnaire).
  * Les tickets sans changement (déjà dans le sprint cible) réussissent sans annulation.
  */
 export async function runMass(
   project: string,
-  def: TrackerDefinition,
+  defOf: DefOf,
   plan: MassPlan,
   items: readonly MassItem[],
   lockedBy: (name: string) => string,
 ): Promise<MassOutcome[]> {
   const base = `/v1/projects/${enc(project)}`;
   if (plan.kind === 'assign') {
-    const field = assigneeFieldOf(def);
-    if (!field || plan.person === undefined)
-      return items.map((i) => ({ key: i.key, ok: false, message: '' }));
-    const person = plan.person;
     return eachLimited(items, async (item): Promise<MassOutcome> => {
+      const def = defOf(item);
+      const field = def ? assigneeFieldOf(def) : null;
+      if (!def || !field || plan.person === undefined)
+        return { key: item.key, ok: false, message: '' };
+      const person = plan.person;
       const result = await patchArtifact(
         project,
         item.key,
@@ -157,9 +160,10 @@ export async function runMass(
     });
   }
   if (plan.kind === 'transition') {
-    const transition = def.transitions.find((t) => t.name === plan.transitionName);
-    if (!transition) return items.map((i) => ({ key: i.key, ok: false, message: '' }));
     return eachLimited(items, async (item): Promise<MassOutcome> => {
+      const def = defOf(item);
+      const transition = def?.transitions.find((t) => t.name === plan.transitionName);
+      if (!def || !transition) return { key: item.key, ok: false, message: '' };
       if (!transitionAppliesTo(def, transition, item))
         return { key: item.key, ok: false, message: '' };
       const result = await postTransition(

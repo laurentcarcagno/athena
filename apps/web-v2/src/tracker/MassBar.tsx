@@ -11,6 +11,7 @@ import {
   assigneeFieldOf,
   readLinkTypes,
   readSprints,
+  type DefOf,
   type LinkTypeOption,
   type MassItem,
   type MassKind,
@@ -26,14 +27,22 @@ const FULL_KEY = /^[A-Za-z][A-Za-z0-9]{1,9}-[A-Za-z][A-Za-z0-9]{1,9}-\d+$/;
 
 /**
  * La barre de masse (L30, planche Board) : posée en bas de la vue `tableau` quand des lignes sont sélectionnées (`X`, cases),
- * elle propose « Assigner » (A), « Transition » (T), « Lier » (L) et « Déplacer » vers un sprint, plus « Effacer la sélection ».
+ * elle propose « Assigner » (A), « Transition » (T), « Lier » (L) et « Déplacer » vers un sprint, plus « Retirer la sélection ».
  * Chaque action ouvre une fenêtre d'aperçu (le choix et les tickets concernés) ; « Exécuter » lance l'action ticket par ticket,
- * la liste est rechargée, et un toast propose « Annuler » qui rejoue l'inverse de ce qui a réussi.
+ * la liste est rechargée, et un toast propose « Annuler » qui rejoue l'inverse de ce qui a réussi. La fenêtre d'aperçu est une
+ * modale `role="dialog"` (pas `alertdialog` : elle ne détruit rien, elle demande un choix puis exécute — confirmé par les tests,
+ * qui la trouvent par `role="dialog"`).
  */
 export interface MassBarProps {
   project: string;
+  /** La définition du tracker de la vue (libellés des transitions, champ responsable). */
   def: TrackerDefinition;
-  /** Les tickets sélectionnés (lignes de la liste). */
+  /**
+   * Les définitions par tracker, quand la sélection mêle plusieurs trackers (board multi-trackers, L31) :
+   * chaque item porte son `tracker` et sa définition prime sur `def`.
+   */
+  defs?: ReadonlyMap<string, TrackerDefinition>;
+  /** Les tickets sélectionnés (lignes de la liste, cartes du board). */
   items: readonly MassItem[];
   /** L'action en cours de choix, ou `null` : la fenêtre d'aperçu est fermée. */
   action: MassKind | null;
@@ -46,6 +55,7 @@ export interface MassBarProps {
 export function MassBar({
   project,
   def,
+  defs,
   items,
   action,
   onActionChange,
@@ -74,8 +84,24 @@ export function MassBar({
 
   const people = useProjectPeople(project, action === 'assign');
   const peopleReady = people.status === 'ready' ? people.people : [];
-  const transitions = useMemo(() => applicableTransitionsOf(def, items), [def, items]);
-  const hasAssignee = assigneeFieldOf(def) !== null;
+  // La définition de chaque ticket : celle de son tracker sur un board multi-trackers, sinon celle de la vue.
+  const defOf = useMemo<DefOf>(
+    () => (item) => (item.tracker ? defs?.get(item.tracker) : undefined) ?? def,
+    [def, defs],
+  );
+  const transitions = useMemo(() => applicableTransitionsOf(defOf, items), [defOf, items]);
+  const primaryDef = defOf(items[0] ?? { key: '', version: 1, status: '', values: {} }) ?? def;
+  const hasAssignee = assigneeFieldOf(primaryDef) !== null;
+  /** Le nom de l'état d'arrivée d'une transition, lu dans la définition du tracker qui la porte. */
+  const toNameOfTransition = (tr: (typeof transitions)[number]): string => {
+    for (const item of items) {
+      const d = defOf(item);
+      const found = d?.transitions.find((x) => x.name === tr.name);
+      if (d && found)
+        return d.statuses.find((s) => s.id === found.toStatusId)?.name ?? tr.toStatusId;
+    }
+    return primaryDef.statuses.find((s) => s.id === tr.toStatusId)?.name ?? tr.toStatusId;
+  };
 
   // À l'ouverture de la fenêtre, le choix repart de zéro et les données de l'action se lisent.
   useEffect(() => {
@@ -146,7 +172,7 @@ export function MassBar({
       return {
         kind: 'transition',
         transitionName,
-        transitionToName: transitionToNameOf(def, transitionName),
+        transitionToName: transitionToNameOf(primaryDef, transitionName),
       };
     }
     if (action === 'link') {
@@ -173,7 +199,7 @@ export function MassBar({
     hasAssignee,
     peopleReady,
     transitionName,
-    def,
+    primaryDef,
     linkTarget,
     linkType,
     types,
@@ -198,7 +224,7 @@ export function MassBar({
     setPending(true);
     setFailure(null);
     try {
-      const outcomes = await runMass(project, def, plan, items, t.lockedBy);
+      const outcomes = await runMass(project, defOf, plan, items, t.lockedBy);
       const applied = outcomes.filter(
         (o): o is MassOutcome & { undo: NonNullable<MassOutcome['undo']> } => o.ok && !!o.undo,
       );
@@ -258,7 +284,10 @@ export function MassBar({
   return (
     <>
       <div role="toolbar" aria-label={t.bar} className="ath-mass">
-        <b className="ath-mass__count">{t.count(items.length)}</b>
+        {/* compteur annoncé à l'apparition de la barre (revue L30) : région polie, le texte visible suffit */}
+        <span role="status">
+          <b className="ath-mass__count">{t.count(items.length)}</b>
+        </span>
         <Button
           variant="secondary"
           size="sm"
@@ -310,6 +339,7 @@ export function MassBar({
         onOpenChange={(open) => {
           if (!open) close();
         }}
+        role="dialog"
         size="sm"
         title={title}
         description={preview}
@@ -354,7 +384,7 @@ export function MassBar({
                 label={t.transitionChoice}
                 options={transitions.map((tr) => ({
                   id: tr.name,
-                  label: `${tr.name} → ${def.statuses.find((s) => s.id === tr.toStatusId)?.name ?? tr.toStatusId}`,
+                  label: `${tr.name} → ${toNameOfTransition(tr)}`,
                 }))}
                 value={transitionName}
                 onChange={setTransitionName}
