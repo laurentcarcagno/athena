@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetSharedEventStream } from '@athena/web-core';
+import { ToastRegion } from '@athena/ui-v2';
+import { toastQueue } from '../shell/toasts';
 import { fr } from '../i18n/fr';
 import { SessionProvider } from '../session/session';
 import { TicketSequenceProvider } from '../shell/drawer/sequence';
+import { ShortcutsProvider } from '../shell/keys/registry';
 import { reloadSettings } from '../shell/keys/settings';
 import { TrackerScreen } from './TrackerScreen';
 
@@ -39,12 +42,24 @@ const DEF = {
       required: false,
       semanticRole: null,
     },
+    {
+      id: '3',
+      key: 'assignee',
+      label: 'Responsable',
+      type: 'user',
+      config: {},
+      required: false,
+      semanticRole: 'assignee',
+    },
   ],
   statuses: [
     { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue' },
     { id: 's2', key: 'review', name: 'En revue', category: 'doing', color: 'yellow' },
   ],
-  transitions: [],
+  transitions: [
+    { id: 't1', name: 'Mettre en revue', fromStatusId: 's1', toStatusId: 's2' },
+    { id: 't2', name: 'Reprendre', fromStatusId: 's2', toStatusId: 's1' },
+  ],
 };
 
 const HITS = [
@@ -88,16 +103,28 @@ const FILTERS = [
     columns: null,
     isDefault: false,
   },
+  {
+    id: 'f2',
+    name: 'Toutes',
+    query: '',
+    owner: 'u1',
+    shared: false,
+    trackerKey: 'SRS',
+    view: 'tableau',
+    columns: null,
+    isDefault: false,
+  },
 ];
 
 interface Calls {
   search: string[];
   posts: { url: string; body: unknown }[];
+  writes: { method: string; url: string; body: unknown }[];
 }
 
 /** Simule l'API de la vue du tracker ; `searchResult` peut être changé entre les appels. */
 function stubApi(options: { searchStatus?: number; searchBody?: unknown } = {}) {
-  const calls: Calls = { search: [], posts: [] };
+  const calls: Calls = { search: [], posts: [], writes: [] };
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -154,6 +181,78 @@ function stubApi(options: { searchStatus?: number; searchBody?: unknown } = {}) 
           return json(200, { ...FILTERS[0]!, id: 'f2', name: JSON.parse(String(init?.body)).name });
         }
         return json(200, FILTERS);
+      }
+      if (/^\/v1\/projects\/SAT1\/members$/.test(url))
+        return json(200, [
+          { subject: 'u1', displayName: 'Ada', username: 'ada' },
+          { subject: 'u2', displayName: 'Bob', username: 'bob' },
+        ]);
+      if (/^\/v1\/projects\/SAT1\/link-types$/.test(url))
+        return json(200, [
+          { key: 'blocks', outwardLabel: 'bloque', inwardLabel: 'est bloqué par' },
+        ]);
+      if (/^\/v1\/projects\/SAT1\/sprints$/.test(url))
+        return json(200, [
+          { id: 'sp1', name: 'Sprint 14', state: 'active' },
+          { id: 'sp2', name: 'Sprint 15', state: 'planned' },
+        ]);
+      if (/^\/v1\/projects\/SAT1\/artifacts\/[^/]+\/sprint$/.test(url))
+        return json(200, { sprint: null });
+      const artifact = /^\/v1\/projects\/SAT1\/artifacts\/([^/]+)$/.exec(url);
+      if (artifact) {
+        const key = decodeURIComponent(artifact[1]!);
+        const hit = HITS.find((h) => h.key === key);
+        if (method === 'GET')
+          return json(200, {
+            id: `id-${key}`,
+            key,
+            trackerKey: 'SRS',
+            status: hit?.status ?? 'open',
+            version: hit?.version ?? 1,
+            values: hit?.values ?? {},
+          });
+        if (method === 'PATCH') {
+          const body = JSON.parse(String(init?.body));
+          calls.writes.push({ method, url, body });
+          return json(200, {
+            id: `id-${key}`,
+            key,
+            trackerKey: 'SRS',
+            status: hit?.status ?? 'open',
+            version: (hit?.version ?? 1) + 1,
+            values: { ...(hit?.values ?? {}), ...body.values },
+          });
+        }
+      }
+      if (/^\/v1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/.test(url) && method === 'POST') {
+        const body = JSON.parse(String(init?.body));
+        calls.writes.push({ method, url, body });
+        return json(200, {
+          id: 'x',
+          key: 'SAT1-REQ-0040',
+          trackerKey: 'SRS',
+          status: 'review',
+          version: 2,
+          values: {},
+        });
+      }
+      if (/^\/v1\/projects\/SAT1\/artifacts\/[^/]+\/links$/.test(url) && method === 'POST') {
+        const body = JSON.parse(String(init?.body));
+        calls.writes.push({ method, url, body });
+        return json(200, { id: `link-${calls.writes.length}` });
+      }
+      if (/^\/v1\/projects\/SAT1\/links\/[^/]+$/.test(url) && method === 'DELETE') {
+        calls.writes.push({ method, url, body: null });
+        return new Response(null, { status: 204 });
+      }
+      if (/^\/v1\/projects\/SAT1\/sprints\/[^/]+\/items$/.test(url) && method === 'POST') {
+        const body = JSON.parse(String(init?.body));
+        calls.writes.push({ method, url, body });
+        return new Response(null, { status: 204 });
+      }
+      if (/^\/v1\/projects\/SAT1\/sprints\/[^/]+\/items\/[^/]+$/.test(url) && method === 'DELETE') {
+        calls.writes.push({ method, url, body: null });
+        return new Response(null, { status: 204 });
       }
       if (/^\/v1\/projects\/SAT1\/search\?/.test(url)) {
         calls.search.push(url);
@@ -227,6 +326,11 @@ function Where() {
   return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
+/** La région de toasts de la coque, pour lire ce que `notify` annonce. */
+const toasts = (
+  <ToastRegion queue={toastQueue} label={fr.shell.toasts} closeLabel={fr.shell.closeToast} />
+);
+
 function mount(path: string) {
   return render(
     <SessionProvider>
@@ -236,15 +340,39 @@ function mount(path: string) {
             <Route path="/p/:p/t/:tracker/:vue" element={<TrackerScreen />} />
           </Routes>
           <Where />
+          {toasts}
         </MemoryRouter>
       </TicketSequenceProvider>
     </SessionProvider>,
   );
 }
 
+/** Flux SSE simulé pour le test d'annonce au resync. */
+class FakeSource {
+  static all: FakeSource[] = [];
+  readyState = 1;
+  private listeners = new Map<string, ((event: { data?: unknown }) => void)[]>();
+  constructor(readonly url: string) {
+    FakeSource.all.push(this);
+  }
+  addEventListener(type: string, listener: (event: { data?: unknown }) => void) {
+    this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+  }
+  close() {
+    this.readyState = 2;
+  }
+  emit(type: string, data?: unknown) {
+    for (const listener of this.listeners.get(type) ?? [])
+      listener({ data: data === undefined ? undefined : JSON.stringify(data) });
+  }
+}
+
 beforeEach(() => {
   localStorage.clear();
   reloadSettings();
+  // la file de toasts est partagée : on la vide entre les tests
+  for (const toast of [...toastQueue.visibleToasts]) toastQueue.close(toast.key);
+  FakeSource.all.length = 0;
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -447,5 +575,316 @@ describe('vue du tracker (L29)', () => {
     expect(screen.getByRole('link', { name: T.notFound.back }).getAttribute('href')).toBe(
       '/p/SAT1/trackers',
     );
+  });
+});
+
+/** Monte la vue avec le registre de raccourcis (pour A/T/L). */
+function mountWithKeys(path: string) {
+  return render(
+    <SessionProvider>
+      <TicketSequenceProvider>
+        <ShortcutsProvider goTargets={[]} onGo={() => undefined}>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/p/:p/t/:tracker/:vue" element={<TrackerScreen />} />
+            </Routes>
+            <Where />
+            {toasts}
+          </MemoryRouter>
+        </ShortcutsProvider>
+      </TicketSequenceProvider>
+    </SessionProvider>,
+  );
+}
+
+const M = T.mass;
+
+describe('actions de masse (L30)', () => {
+  it('la barre apparaît à la sélection ; A/T/L ouvrent l’aperçu ; la croix efface la sélection', async () => {
+    stubApi();
+    const user = userEvent.setup();
+    mountWithKeys('/p/SAT1/t/SRS/tableau');
+    const box = await screen.findByRole('checkbox', {
+      name: T.table.messages.selectRow('SAT1-REQ-0040'),
+    });
+    await user.click(box);
+    const bar = await screen.findByRole('toolbar', { name: M.bar });
+    expect(bar.textContent).toContain(M.count(1));
+    // T ouvre l'aperçu de transition
+    await user.keyboard('t');
+    expect(await screen.findByRole('dialog', { name: M.dialog.transition(1) })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // A ouvre l'aperçu d'assignation
+    await user.keyboard('a');
+    expect(await screen.findByRole('dialog', { name: M.dialog.assign(1) })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    // la croix efface la sélection et la barre part
+    await user.click(screen.getByRole('button', { name: M.clear }));
+    await waitFor(() => expect(screen.queryByRole('toolbar', { name: M.bar })).toBeNull());
+  });
+
+  it('transition de masse : aperçu, POST par ticket, toast « Annuler » qui rejoue la transition inverse', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount('/p/SAT1/t/SRS/tableau');
+    await user.click(
+      await screen.findByRole('checkbox', { name: T.table.messages.selectRow('SAT1-REQ-0040') }),
+    );
+    await user.click(await screen.findByRole('button', { name: new RegExp(M.transition) }));
+    const dialog = await screen.findByRole('dialog', { name: M.dialog.transition(1) });
+    // l'aperçu liste le ticket concerné et dit ce qui va se passer
+    expect(within(dialog).getByText('SAT1-REQ-0040')).toBeTruthy();
+    expect(dialog.textContent).toContain('Mettre en revue');
+    await user.click(within(dialog).getByRole('button', { name: M.execute }));
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'POST' &&
+            /\/artifacts\/SAT1-REQ-0040\/transitions$/.test(w.url) &&
+            (w.body as { name: string }).name === 'Mettre en revue' &&
+            (w.body as { version: number }).version === 1,
+        ),
+      ).toBe(true),
+    );
+    // toast avec l'action « Annuler »
+    const toast = await screen.findByText(M.doneTransition('Mettre en revue', 1));
+    const undo = screen.getByRole('button', { name: M.undo });
+    expect(toast).toBeTruthy();
+    const before = calls.search.length;
+    await user.click(undo);
+    // l'annulation rejoue la transition inverse « Reprendre » (relecture de la version d'abord)
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'POST' &&
+            /\/transitions$/.test(w.url) &&
+            (w.body as { name: string }).name === 'Reprendre',
+        ),
+      ).toBe(true),
+    );
+    expect(await screen.findByText(M.undone(1))).toBeTruthy();
+    // la liste a été rechargée après l'action
+    expect(calls.search.length).toBeGreaterThan(before);
+  });
+
+  it('assigner : PATCH du champ responsable, annulation qui remet l’ancienne valeur', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount('/p/SAT1/t/SRS/tableau');
+    await user.click(
+      await screen.findByRole('checkbox', { name: T.table.messages.selectRow('SAT1-REQ-0042') }),
+    );
+    await user.click(await screen.findByRole('button', { name: new RegExp(M.assign) }));
+    const dialog = await screen.findByRole('dialog', { name: M.dialog.assign(1) });
+    const select = within(dialog).getByRole('button', { name: /Nouveau responsable/ });
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'Bob' }));
+    await user.click(within(dialog).getByRole('button', { name: M.execute }));
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'PATCH' &&
+            /\/artifacts\/SAT1-REQ-0042$/.test(w.url) &&
+            (w.body as { values: Record<string, unknown> }).values['assignee'] === 'u2' &&
+            (w.body as { version: number }).version === 4,
+        ),
+      ).toBe(true),
+    );
+    expect(await screen.findByText(M.doneAssign('Bob', 1))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: M.undo }));
+    // annulation : l'ancienne valeur (null) est remise
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'PATCH' &&
+            (w.body as { values: Record<string, unknown> }).values['assignee'] === null,
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it('lier : POST d’un lien par ticket, annulation qui supprime les liens créés', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount('/p/SAT1/t/SRS/tableau');
+    await user.click(
+      await screen.findByRole('checkbox', { name: T.table.messages.selectRow('SAT1-REQ-0040') }),
+    );
+    await user.click(await screen.findByRole('button', { name: new RegExp(M.link) }));
+    const dialog = await screen.findByRole('dialog', { name: M.dialog.link(1) });
+    // la cible se tape en clé entière
+    await user.type(within(dialog).getByLabelText(M.linkTarget), 'SAT1-REQ-0042');
+    await user.click(within(dialog).getByRole('button', { name: M.execute }));
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'POST' &&
+            /\/artifacts\/SAT1-REQ-0040\/links$/.test(w.url) &&
+            (w.body as { to: string; type: string }).to === 'SAT1-REQ-0042' &&
+            (w.body as { to: string; type: string }).type === 'blocks',
+        ),
+      ).toBe(true),
+    );
+    expect(await screen.findByText(M.doneLink('SAT1-REQ-0042', 1))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: M.undo }));
+    await waitFor(() =>
+      expect(calls.writes.some((w) => w.method === 'DELETE' && /\/links\/link-/.test(w.url))).toBe(
+        true,
+      ),
+    );
+  });
+
+  it('déplacer : POST vers le sprint cible, annulation qui retire du sprint', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount('/p/SAT1/t/SRS/tableau');
+    await user.click(
+      await screen.findByRole('checkbox', { name: T.table.messages.selectRow('SAT1-REQ-0040') }),
+    );
+    await user.click(await screen.findByRole('button', { name: new RegExp(M.move) }));
+    const dialog = await screen.findByRole('dialog', { name: M.dialog.move(1) });
+    const select = within(dialog).getByRole('button', { name: /Sprint cible/ });
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'Sprint 15' }));
+    await user.click(within(dialog).getByRole('button', { name: M.execute }));
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'POST' &&
+            /\/sprints\/sp2\/items$/.test(w.url) &&
+            (w.body as { artifact: string }).artifact === 'SAT1-REQ-0040',
+        ),
+      ).toBe(true),
+    );
+    expect(await screen.findByText(M.doneMove('Sprint 15', 1))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: M.undo }));
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) => w.method === 'DELETE' && /\/sprints\/sp2\/items\/SAT1-REQ-0040$/.test(w.url),
+        ),
+      ).toBe(true),
+    );
+  });
+
+  it('un refus 423 (verrou d’autrui) est nommé dans le toast, sans annulation proposée pour ce ticket', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const method = init?.method ?? 'GET';
+        if (url === '/auth/session')
+          return json(200, {
+            authenticated: true,
+            csrf: 'x',
+            user: {
+              id: 'u1',
+              username: 'ada',
+              name: 'Ada',
+              email: null,
+              roles: ['athena-team-member'],
+              groups: [],
+            },
+          });
+        if (/^\/v1\/projects\/SAT1\/trackers\/SRS$/.test(url)) return json(200, DEF);
+        if (/^\/v1\/projects\/SAT1\/overview$/.test(url)) return json(200, { trackers: [] });
+        if (url === '/v1/tracker-types') return json(200, []);
+        if (/^\/v1\/projects\/SAT1\/filters/.test(url)) return json(200, FILTERS);
+        if (/^\/v1\/projects\/SAT1\/members$/.test(url)) return json(200, []);
+        if (/^\/v1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/.test(url) && method === 'POST')
+          return json(423, {
+            error: 'locked',
+            message: 'Ticket verrouillé.',
+            lock: {
+              key: 'SAT1-REQ-0040',
+              holder: 'u9',
+              holderName: 'Zoé',
+              since: '',
+              expiresAt: '',
+            },
+          });
+        if (/^\/v1\/projects\/SAT1\/search\?/.test(url))
+          return json(200, { total: HITS.length, totalCapped: false, hits: HITS });
+        return json(404, { error: 'inconnu' });
+      }),
+    );
+    const user = userEvent.setup();
+    mount('/p/SAT1/t/SRS/tableau');
+    await user.click(
+      await screen.findByRole('checkbox', { name: T.table.messages.selectRow('SAT1-REQ-0040') }),
+    );
+    await user.click(await screen.findByRole('button', { name: new RegExp(M.transition) }));
+    const dialog = await screen.findByRole('dialog', { name: M.dialog.transition(1) });
+    await user.click(within(dialog).getByRole('button', { name: M.execute }));
+    // le refus est nommé dans le toast, sans action « Annuler »
+    const locked = M.lockedBy('Zoé').replace(/[()]/g, (c) => '\\' + c);
+    expect(await screen.findByText(new RegExp(locked))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: M.undo })).toBeNull();
+  });
+});
+
+describe('puces L30 de la revue L29', () => {
+  it('l’alias ?v= est purgé même quand ?filtre= est déjà présent (l’alias perd)', async () => {
+    stubApi();
+    mount('/p/SAT1/t/SRS/tableau?v=f1&filtre=f2');
+    await waitFor(() => {
+      const text = screen.getByTestId('where').textContent ?? '';
+      expect(text).toContain('filtre=f2');
+      expect(text).not.toMatch(/[?&]v=/);
+    });
+  });
+
+  it('un resync du flux SSE qui change la liste est annoncé dans une région role="status"', async () => {
+    let body: unknown = { total: HITS.length, totalCapped: false, hits: HITS };
+    vi.stubGlobal('EventSource', FakeSource as unknown as typeof EventSource);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === '/auth/session')
+          return json(200, {
+            authenticated: true,
+            csrf: 'x',
+            user: {
+              id: 'u1',
+              username: 'ada',
+              name: 'Ada',
+              email: null,
+              roles: ['athena-team-member'],
+              groups: [],
+            },
+          });
+        if (/^\/v1\/projects\/SAT1\/trackers\/SRS$/.test(url)) return json(200, DEF);
+        if (/^\/v1\/projects\/SAT1\/overview$/.test(url)) return json(200, { trackers: [] });
+        if (url === '/v1/tracker-types') return json(200, []);
+        if (/^\/v1\/projects\/SAT1\/filters/.test(url)) return json(200, FILTERS);
+        if (/^\/v1\/projects\/SAT1\/search\?/.test(url)) return json(200, body);
+        return json(404, { error: 'inconnu' });
+      }),
+    );
+    mount('/p/SAT1/t/SRS/tableau');
+    await screen.findByText('SAT1-REQ-0042');
+    const status = document.querySelector('.ath-tracker > span[role="status"]') as HTMLElement;
+    expect(status.textContent).toBe('');
+    // la liste change, puis le flux resynchronise : la requête est rejouée et l'annonce est faite
+    body = {
+      total: HITS.length,
+      totalCapped: false,
+      hits: HITS.map((h) => ({ ...h, version: h.version + 1 })),
+    };
+    const source = FakeSource.all[FakeSource.all.length - 1]!;
+    // une coupure (error sans données) puis le premier message réel : le flux remet `resync` et la liste est rejouée
+    act(() => {
+      source.emit('error', undefined);
+      source.emit('heartbeat', '{}');
+    });
+    await waitFor(() => expect(status.textContent).toBe(T.liveUpdated));
   });
 });

@@ -34,6 +34,7 @@ import { useLocale, useT } from '../i18n';
 import { useSession } from '../session/session';
 import { searchWith, ticketOf } from '../shell/drawer/ticket-param';
 import { useTicketSequence } from '../shell/drawer/sequence';
+import { useShortcut } from '../shell/keys/registry';
 import { notify } from '../shell/toasts';
 import { relativeTime } from '../ticket/format';
 import { toneOf } from '../ticket/model';
@@ -65,6 +66,8 @@ import {
   type TrackerViewId,
 } from './tracker-model';
 import { useFilterWrites, useFilters, useTracker, useTrackerSearch } from './use-tracker-view';
+import { MassBar } from './MassBar';
+import type { MassKind } from './mass-model';
 import './tracker.css';
 
 const enc = encodeURIComponent;
@@ -176,11 +179,13 @@ function TrackerScreenReady({
   const atql = atqlParam !== '' ? atqlParam : (stored?.where ?? '');
   const sort = atqlParam !== '' ? sortParam : (stored?.order ?? sortParam);
 
-  // Alias v1 `?v=<id>` : accepté comme `filtre`, puis remplacé par la forme canonique.
+  // Alias v1 `?v=<id>` : accepté comme `filtre`, puis remplacé par la forme canonique — même quand `?filtre=` est déjà
+  // présent (l'alias perd, il est retiré de l'adresse dans tous les cas).
   const alias = new URLSearchParams(search).get(VIEW_ALIAS_PARAM);
   useEffect(() => {
-    if (alias !== null && new URLSearchParams(search).get(FILTER_PARAM) === null)
-      navigate({ search: searchWithFilter(search, alias) }, { replace: true });
+    if (alias === null) return;
+    const canonical = new URLSearchParams(search).get(FILTER_PARAM) ?? alias;
+    navigate({ search: searchWithFilter(search, canonical) }, { replace: true });
   }, [alias, search, navigate]);
 
   // Première visite sans filtre ni tri : la vue par défaut du tracker s'applique (une seule fois par tracker).
@@ -214,6 +219,21 @@ function TrackerScreenReady({
   const listState = useTrackerSearch(project, query);
   const hits = listState.state.status === 'ready' ? listState.state.result.hits : [];
   useTicketSequence(listState.state.status === 'ready' ? hits.map((h) => h.key) : null);
+
+  // Annonce polie (role="status") quand la liste change en direct (resync du flux SSE, événement ticket) : la première lecture
+  // n'annonce rien.
+  const [liveNote, setLiveNote] = useState('');
+  const signature =
+    listState.state.status === 'ready'
+      ? hits.map((h) => `${h.key}:${h.version}:${h.status}`).join('|')
+      : null;
+  const prevSignature = useRef<string | null>(null);
+  useEffect(() => {
+    if (signature === null) return;
+    if (prevSignature.current !== null && prevSignature.current !== signature)
+      setLiveNote(t.liveUpdated);
+    prevSignature.current = signature;
+  }, [signature, t.liveUpdated]);
 
   const model = useMemo(() => modelOf(atql, username), [atql, username]);
 
@@ -463,6 +483,16 @@ function TrackerScreenReady({
   const messages: TableMessages = t.table.messages;
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
 
+  // Barre de masse (L30) : A/T/L agissent sur la sélection quand la vue tableau en a une et que le tiroir est fermé (tiroir
+  // ouvert, ce sont les raccourcis de la fiche qui priment — ils sont déclarés après, par la fiche).
+  const [massAction, setMassAction] = useState<MassKind | null>(null);
+  const openKey = ticketOf(search);
+  const massEnabled = vue === 'tableau' && selectedIds.size > 0 && openKey === null;
+  useShortcut('assign', () => setMassAction('assign'), massEnabled);
+  useShortcut('transition', () => setMassAction('transition'), massEnabled);
+  useShortcut('link', () => setMassAction('link'), massEnabled);
+  const massItems = hits.filter((h) => selectedIds.has(h.key));
+
   const viewItems = views.map((v) => ({
     id: v,
     label: t.views[v],
@@ -470,7 +500,6 @@ function TrackerScreenReady({
   }));
 
   const result = listState.state.status === 'ready' ? listState.state.result : null;
-  const openKey = ticketOf(search);
 
   // Repli d'une vue que le type du tracker n'a pas : `tableau`, requête conservée (D-04).
   if (!(views as readonly string[]).includes(vue))
@@ -478,6 +507,9 @@ function TrackerScreenReady({
 
   return (
     <div className="ath-page ath-tracker">
+      <span role="status" className="ath-visually-hidden">
+        {liveNote}
+      </span>
       <header className="ath-tracker__head">
         <div className="ath-tracker__title-row">
           <h1 className="ath-page__title">{def.name}</h1>
@@ -694,6 +726,18 @@ function TrackerScreenReady({
           </TabPanel>
         ))}
       </ViewBar>
+
+      {vue === 'tableau' && selectedIds.size > 0 ? (
+        <MassBar
+          project={project}
+          def={def}
+          items={massItems}
+          action={massAction}
+          onActionChange={setMassAction}
+          onClear={() => setSelectedIds(new Set())}
+          onChanged={listState.reload}
+        />
+      ) : null}
 
       <Modal
         isOpen={saveOpen}

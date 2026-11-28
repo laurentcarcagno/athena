@@ -223,3 +223,107 @@
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-caption-size);
 }
+/* — barre de masse (L30, planche Board : barre flottante sombre en bas de la vue tableau, jetons `bulk-bar`) — */
+
+.ath-mass {
+  position: fixed;
+  inset-block-end: var(--ath-gap-xl);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: var(--ath-bulk-bar-layer);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-bulk-bar-gap);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border-radius: var(--ath-bulk-bar-radius);
+  background: var(--ath-bulk-bar-bg);
+  color: var(--ath-bulk-bar-fg);
+  box-shadow: var(--ath-bulk-bar-elevation);
+}
+
+.ath-mass:focus-within {
+  outline: var(--ath-focus-width) solid var(--ath-bulk-bar-focus);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-mass__count {
+  margin-inline-end: var(--ath-gap-sm);
+  font-weight: 600;
+}
+
+.ath-mass .ath-mass__action {
+  background: var(--ath-color-inverse-control-bg);
+  color: var(--ath-color-inverse-control-fg);
+}
+
+.ath-mass .ath-mass__action:hover {
+  color: var(--ath-color-inverse-fg);
+}
+
+.ath-mass__action kbd {
+  opacity: 0.7;
+}
+
+.ath-mass__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-mass__keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-mass__keys-label {
+  font-size: var(--ath-text-caption-size);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-mass__candidates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-mass__candidate {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ath-gap-sm);
+  width: 100%;
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-default);
+  text-align: start;
+  cursor: pointer;
+}
+
+.ath-mass__candidate:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-mass__candidate-key {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-caption-size);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-mass__hint {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-mass__failure {
+  margin: 0;
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-caption-size);
+}
