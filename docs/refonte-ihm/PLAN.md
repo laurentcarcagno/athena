@@ -450,7 +450,7 @@ Fin de phase : point d'étape.
   - index `/p/:p/trackers`.
 - **Maquettes** : Tracker.
 
-#### L30 [ ] Création contextuelle et actions de masse
+#### L30 [x] Création contextuelle et actions de masse
 - **Livrables** :
   - création par `N` ou « Créer » : cible déduite de l'adresse, on reste sur la page, toast « Ouvrir <clé> », ouverture dans le tiroir ;
   - barre de masse : assigner, transition, lier, déplacer ;
