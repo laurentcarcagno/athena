@@ -2442,3 +2442,160 @@ export async function stubOverview(
   });
   return calls;
 }
+
+/**
+ * Ce que lit le backlog et les sprints (L42), posé après `stubApi` (la dernière route posée gagne) : backlog ordonné,
+ * liste des sprints (un actif, un planifié, un clos), vue du sprint actif et son burndown. Les écritures (`rank`,
+ * `items`, `start`, `close`, création de sprint) sont consignées dans `writes`.
+ */
+export async function stubBacklog(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const record = (route: Route) => {
+    const request = route.request();
+    if (request.method() !== 'GET')
+      calls.writes.push({
+        method: request.method(),
+        url: new URL(request.url()).pathname,
+        body: request.postDataJSON() ?? null,
+      });
+  };
+  await page.route(/\/v1\/projects\/[^/]+\/backlog$/, (route) => {
+    record(route);
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      items: [
+        {
+          key: `${project}-TASK-0003`,
+          tracker: 'TSK',
+          title: 'Préparer le banc de test',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'blue',
+          category: 'todo',
+          points: 5,
+          assignee: 'alice',
+          version: 2,
+        },
+        {
+          key: `${project}-TASK-0001`,
+          tracker: 'TSK',
+          title: 'Corriger le reset watchdog',
+          status: 'doing',
+          statusName: 'En cours',
+          statusColor: null,
+          category: 'in_progress',
+          points: 3,
+          assignee: null,
+          version: 7,
+        },
+        {
+          key: `${project}-TASK-0002`,
+          tracker: 'TSK',
+          title: 'Documenter le protocole',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'blue',
+          category: 'todo',
+          points: null,
+          assignee: 'bob',
+          version: 1,
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/backlog\/rank$/, (route) => {
+    record(route);
+    return json(route, { items: [] });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/sprints$/, (route) => {
+    record(route);
+    if (route.request().method() === 'POST') return json(route, { id: 's-new' });
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, [
+      {
+        id: 's-active',
+        name: 'Sprint 14',
+        goal: 'Stabiliser le noyau',
+        state: 'active',
+        startsOn: '2026-11-24',
+        endsOn: '2026-12-05',
+      },
+      {
+        id: 's-next',
+        name: 'Sprint 15',
+        goal: '',
+        state: 'planned',
+        startsOn: '2026-12-08',
+        endsOn: '2026-12-19',
+      },
+      {
+        id: 's-old',
+        name: 'Sprint 13',
+        goal: '',
+        state: 'closed',
+        startsOn: '2026-11-10',
+        endsOn: '2026-11-21',
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+$/, (route) => {
+    record(route);
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      id: 's-active',
+      name: 'Sprint 14',
+      goal: 'Stabiliser le noyau',
+      state: 'active',
+      startsOn: '2026-11-24',
+      endsOn: '2026-12-05',
+      items: [
+        {
+          key: `${project}-TASK-0010`,
+          status: 'done',
+          statusName: 'Fini',
+          done: true,
+          title: 'Nettoyer le dépôt',
+          points: 2,
+        },
+        {
+          key: `${project}-TASK-0011`,
+          status: 'doing',
+          statusName: 'En cours',
+          done: false,
+          title: 'Revoir le parsing',
+          points: 8,
+        },
+      ],
+      totalPoints: 10,
+      donePoints: 2,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/burndown$/, (route) => {
+    record(route);
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, [
+      { date: '2026-11-24', remaining: 10, ideal: 10 },
+      { date: '2026-11-25', remaining: 8, ideal: 8.33 },
+      { date: '2026-11-26', remaining: 8, ideal: 6.67 },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/items$/, (route) => {
+    record(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/items\/[^/]+$/, (route) => {
+    record(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/(start|close)$/, (route) => {
+    record(route);
+    return json(route, { completed: 1, returned: [`${project}-TASK-0011`] });
+  });
+  return calls;
+}

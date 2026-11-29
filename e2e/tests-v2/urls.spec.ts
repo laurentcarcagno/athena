@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   BASE,
   stubApi,
+  stubBacklog,
   stubBoard,
   stubSearch,
   stubTicketMeta,
@@ -84,6 +85,8 @@ test.describe('urls.md', () => {
     await stubBoard(page);
     // l'écran Recherche est livré (L34) : recherche globale, facettes, recherches enregistrées, périmètre
     await stubSearch(page);
+    // les écrans Backlog et Page du sprint sont livrés (L42) : backlog, sprints, burndown
+    await stubBacklog(page);
     await page.route(/\/v1\/projects\/ARI\/artifacts\/[^/]+$/, (route) =>
       route.fulfill({
         status: 200,
@@ -154,7 +157,7 @@ test.describe('mobile (390 px)', () => {
   }) => {
     const csp = await watchCsp(page);
     await stubApi(page);
-    await page.goto(`${BASE}p/ARI/backlog`);
+    await page.goto(`${BASE}p/ARI/planning?vue=gantt`);
     const bar = page.getByRole('navigation', { name: 'Navigation mobile' });
     await expect(bar).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ouvrir le menu' })).toBeHidden();
