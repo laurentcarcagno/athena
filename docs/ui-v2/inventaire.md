@@ -125,7 +125,7 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 | `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) ; Backlog : lien « Voir dans la recherche » en ATQL figée (L42) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pm, pmo, manager, qa, team-member | — | non |
 | `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -137,16 +137,16 @@ Source : tag Agile ; Integrations (notes de version).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Agile_backlog` | `GET /v1/projects/{project}/backlog` | Backlog : tickets ordonnés | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_rankBacklog` | `POST /v1/projects/{project}/backlog/rank` | Backlog : réordonner (glisser ou clavier) | admin, pm | responsable du projet | non |
-| `Agile_sprintList` | `GET /v1/projects/{project}/sprints` | Backlog, volet Sprints ; sélecteur de sprint | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_sprint` | `GET /v1/projects/{project}/sprints/{id}` | Page du sprint : contenu et dates | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_createSprint` | `POST /v1/projects/{project}/sprints` | Backlog : Créer un sprint | admin, pm | responsable du projet | non |
-| `Agile_start` | `POST /v1/projects/{project}/sprints/{id}/start` | Page du sprint : Démarrer | admin, pm | responsable du projet | non |
-| `Agile_close` | `POST /v1/projects/{project}/sprints/{id}/close` | Page du sprint : Clôturer, avec report des tickets non terminés | admin, pm | responsable du projet | non |
-| `Agile_addItem` | `POST /v1/projects/{project}/sprints/{id}/items` | Backlog : Ajouter un ticket à un sprint (glisser ou menu) | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Agile_removeItem` | `DELETE /v1/projects/{project}/sprints/{id}/items/{key}` | Backlog, page du sprint : Retirer un ticket du sprint | admin, pm | responsable du projet | non |
-| `Agile_burndown` | `GET /v1/projects/{project}/sprints/{id}/burndown` | Page du sprint : burndown | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_backlog` | `GET /v1/projects/{project}/backlog` | Backlog : tickets ordonnés (L42) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_rankBacklog` | `POST /v1/projects/{project}/backlog/rank` | Backlog : réordonner, glisser-déposer ou menu Monter/Descendre au clavier (L42) | admin, pm | responsable du projet | oui |
+| `Agile_sprintList` | `GET /v1/projects/{project}/sprints` | Backlog, volet Sprints (L42) ; sélecteur de sprint | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_sprint` | `GET /v1/projects/{project}/sprints/{id}` | Page du sprint : contenu et dates (L42) ; colonne du sprint actif du Backlog (L42) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_createSprint` | `POST /v1/projects/{project}/sprints` | Backlog : Créer un sprint (L42) | admin, pm | responsable du projet | oui |
+| `Agile_start` | `POST /v1/projects/{project}/sprints/{id}/start` | Backlog, volet Sprints et page du sprint : Démarrer (L42) | admin, pm | responsable du projet | oui |
+| `Agile_close` | `POST /v1/projects/{project}/sprints/{id}/close` | Backlog, volet Sprints et page du sprint : Clôturer, avec report des tickets non terminés (L42) | admin, pm | responsable du projet | oui |
+| `Agile_addItem` | `POST /v1/projects/{project}/sprints/{id}/items` | Backlog : Ajouter un ticket au sprint actif, glisser-déposer ou menu (L42) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Agile_removeItem` | `DELETE /v1/projects/{project}/sprints/{id}/items/{key}` | Backlog, colonne du sprint actif et page du sprint : Retirer un ticket du sprint (L42) | admin, pm | responsable du projet | oui |
+| `Agile_burndown` | `GET /v1/projects/{project}/sprints/{id}/burndown` | Page du sprint : burndown (L42) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Agile_itemSprint` | `GET /v1/projects/{project}/artifacts/{key}/sprint` | Fiche ticket : champ Sprint | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_boardList` | `GET /v1/projects/{project}/boards` | Board : sélecteur de boards du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_board` | `GET /v1/projects/{project}/boards/{board}` | Board : colonnes et cartes | admin, pm, pmo, director, manager, qa, team-member | — | non |
