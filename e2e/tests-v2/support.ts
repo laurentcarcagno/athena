@@ -224,6 +224,22 @@ export async function stubApi(
   );
   await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => json(route, { trackers: [] }));
   await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => json(route, []));
+  // Ce que lit la vue Gantt du planning (L44) sur `/p/:p/planning?vue=gantt` : planning vide par défaut
+  // (les specs qui l'exercent posent `stubGantt` après `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) =>
+    json(route, {
+      tasks: [],
+      links: [],
+      projectEnd: null,
+      criticalPath: [],
+      moved: 0,
+      baseline: null,
+    }),
+  );
+  await page.route('**/v1/calendar', (route) =>
+    json(route, { workDays: [1, 2, 3, 4, 5], holidays: [] }),
+  );
   return unexpected;
 }
 
@@ -2693,6 +2709,143 @@ export async function stubVersions(
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       markdown: `# Notes de version — V2.0\n\n## Tâches\n\n- ${project}-TASK-0010 — Nettoyer le dépôt\n- ${project}-TASK-0011 — Revoir le parsing _(En cours)_\n`,
+    });
+  });
+  return calls;
+}
+
+/**
+ * Simule le planning du Gantt (L44) pour le mode `stub` : `GET …/schedule[?baseline=…]`,
+ * `GET …/schedule/baselines` et `GET /v1/calendar`. Les lectures sont consignées dans `gets`.
+ * `tasks` permet de poser un grand nombre de tâches (virtualisation) ; avec `baseline`, la réponse
+ * `…/schedule?baseline=…` porte le calque (dates figées et écart en jours ouvrés).
+ */
+export async function stubGantt(
+  page: Page,
+  project = 'ARI',
+  opts: { tasks?: unknown[]; baseline?: boolean } = {},
+): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const task = (over: Record<string, unknown>) => ({
+    key: 'ARI-TASK-0001',
+    title: 'Tâche',
+    parent: null,
+    summary: false,
+    milestone: false,
+    scheduled: true,
+    start: '2026-12-01',
+    end: '2026-12-08',
+    plannedStart: '2026-12-01',
+    plannedEnd: '2026-12-08',
+    duration: 6,
+    moved: false,
+    slack: 2,
+    critical: false,
+    progress: null,
+    remaining: null,
+    tracker: 'TASK',
+    version: 1,
+    status: { key: 'open', name: 'Ouvert', category: 'todo', color: null },
+    assignee: null,
+    baselineStart: null,
+    baselineEnd: null,
+    variance: null,
+    ...over,
+  });
+  const TASKS = opts.tasks ?? [
+    task({
+      key: `${project}-TASK-0100`,
+      title: 'Pilote CSP sur CAN',
+      summary: true,
+      plannedStart: '2026-12-01',
+      plannedEnd: '2026-12-18',
+      duration: 14,
+      slack: 0,
+      critical: true,
+    }),
+    task({
+      key: `${project}-TASK-0108`,
+      title: 'Gestion des fragments',
+      parent: `${project}-TASK-0100`,
+      plannedStart: '2026-12-01',
+      plannedEnd: '2026-12-10',
+      duration: 8,
+      slack: 0,
+      critical: true,
+      progress: 0.7,
+    }),
+    task({
+      key: `${project}-TASK-0131`,
+      title: 'Restauration du contexte NVM',
+      parent: `${project}-TASK-0100`,
+      plannedStart: '2026-12-03',
+      plannedEnd: '2026-12-09',
+      duration: 5,
+      slack: 4,
+      progress: 0.4,
+    }),
+    task({
+      key: `${project}-MS-0004`,
+      title: 'CDR logiciel',
+      milestone: true,
+      duration: 0,
+      start: null,
+      end: '2026-12-18',
+      plannedStart: null,
+      plannedEnd: '2026-12-18',
+      slack: 0,
+      critical: true,
+    }),
+    task({
+      key: `${project}-TASK-0150`,
+      title: 'Hors planning',
+      scheduled: false,
+      start: null,
+      end: null,
+      plannedStart: null,
+      plannedEnd: null,
+      duration: 0,
+      slack: null,
+    }),
+  ];
+  const withBaseline = (list: unknown[]) =>
+    opts.baseline
+      ? (list as Record<string, unknown>[]).map((t) => ({
+          ...t,
+          baselineStart: t['plannedStart'] ?? null,
+          baselineEnd: t['plannedEnd'] ?? null,
+          variance:
+            t['key'] === `${project}-MS-0004` || t['key'] === `${project}-TASK-0108` ? 3 : 0,
+        }))
+      : list;
+  await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, [
+      { name: 'CDR', createdAt: '2026-11-20T09:00:00.000Z', tasks: 12 },
+      { name: 'PDR', createdAt: '2026-10-02T09:00:00.000Z', tasks: 9 },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+    const baselineParam = url.searchParams.get('baseline');
+    return json(route, {
+      tasks: withBaseline(TASKS),
+      links: [{ id: 'l1', from: `${project}-TASK-0108`, to: `${project}-MS-0004`, lag: 0 }],
+      projectEnd: '2026-12-18',
+      criticalPath: [`${project}-TASK-0100`, `${project}-TASK-0108`, `${project}-MS-0004`],
+      moved: 0,
+      baseline:
+        baselineParam === null
+          ? null
+          : { name: baselineParam, createdAt: '2026-11-20T09:00:00.000Z' },
+    });
+  });
+  await page.route('**/v1/calendar', (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      workDays: [1, 2, 3, 4, 5],
+      holidays: [{ day: '2026-12-25', label: 'Noël' }],
     });
   });
   return calls;
