@@ -169,15 +169,16 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `ticketOnglet` | Tiroir de détail d’un ticket (avec `ticket`) | mêmes valeurs que `onglet` ; propre au tiroir pour ne pas écraser `onglet` de l’écran dessous, il part avec `ticket` à la fermeture |
 | `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Capacité, Portefeuilles, Administration (Gabarits de tableau de bord : `defauts`) | identifiants de la colonne Adresse des sections ci-dessous |
 | `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille ; Administration (aperçu d’un gabarit de tableau de bord) | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur pour ces quatre portées ; dans l’aperçu d’administration, nom de l’onglet résolu du gabarit |
-| `vue` | Planning | `gantt`, `board`, `liste`, `versions` ; défaut `gantt` depuis L44 (avant : `versions` tant que le Gantt n’était pas livré) |
+| `vue` | Planning | `gantt`, `board`, `liste`, `versions` ; défaut `gantt` depuis L44 (avant : `versions` tant que le Gantt n’était pas livré) ; `board` et `liste` livrées en L46 |
 | `zoom` | Planning, vue Gantt | `jours`, `semaines` (défaut), `mois` : échelle de temps du diagramme |
-| `baseline` | Planning, vue Gantt | nom d’une baseline figée (`GET …/schedule/baselines`) ; le Gantt la compare (`GET …/schedule?baseline=…`, écart en jours ouvrés) ; absent : pas de calque |
+| `baseline` | Planning, vue Gantt | nom d’une baseline figée (`GET …/schedule/baselines`) ; le Gantt la compare (`GET …/schedule?baseline=…`, écart en jours ouvrés) ; absent : pas de calque ; « Figer une baseline » (L46, responsable du projet) pose ce paramètre après `POST …/baselines` |
 | `critique` | Planning, vue Gantt | `0` : masque la mise en évidence du chemin critique (barres plus hautes + puce « Critique ») ; absent ou `1` : affichée (défaut, L45 — arbitrage revue L44 : la bascule rejoint l’adresse comme `zoom` et `baseline`) |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
-| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board et Administration (Gabarits de tableau de bord) | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
-| `moi`, `bloques` | Board | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |
+| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board, Planning (vues Gantt/Board/Liste) et Administration (Gabarits de tableau de bord) | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) ; dans le Planning, `q` cherche la clé ou le titre des tâches du périmètre (L46) |
+| `moi`, `bloques` | Board ; `moi` aussi Planning (vues Gantt/Board/Liste, L46) | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |
 | `couloir` | Board | `assignee` ou `tracker` : couloirs du board ; absent ou `none` : aucun couloir |
-| `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) |
+| `filtre` | Recherche, Recherche du projet, Vues du tracker ; Planning (vues Gantt/Board/Liste, L46) | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) ; dans le Planning, `filtre` est le **critère** du périmètre : `retard`, `critique`, `jalons` ; absent : toutes les tâches |
+| `q`, `filtre`, `moi` | Planning, vues Gantt/Board/Liste | filtres communs aux trois vues du même périmètre (L46) : gardés en passant d’un onglet à l’autre et au retour arrière ; la vue Versions ne les lit pas |
 | `facette` | Recherche, Recherche du projet | champ du panneau de facettes (`status`, `category`, `tracker`, `project` ou clé d’un champ) ; absent : `status` (L34) |
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
@@ -331,4 +332,6 @@ L’Administration est réservée à `athena-admin` : toutes ses sections le son
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
 | Planning | Gantt | `/p/:p/planning?vue=gantt` | planning | admin, pm, pmo, director, manager, qa, team-member |
+| Planning | Board | `/p/:p/planning?vue=board` | planning | admin, pm, pmo, director, manager, qa, team-member |
+| Planning | Liste | `/p/:p/planning?vue=liste` | planning | admin, pm, pmo, director, manager, qa, team-member |
 | Planning | Versions | `/p/:p/planning?vue=versions` | planning | admin, pm, pmo, director, manager, qa, team-member |

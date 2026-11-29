@@ -172,7 +172,7 @@ Source : tag Planning.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Planning_get` | `GET /v1/projects/{project}/schedule` | Planning, Gantt (L44) : tâches, liens, chemin critique, calque de baseline et écart en jours ouvrés ; vues Board, Liste, Versions sur le même périmètre | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Planning_get` | `GET /v1/projects/{project}/schedule` | Planning, Gantt (L44) ; Planning, Board (L46) ; Planning, Liste (L46) ; Planning, Versions (L43) : tâches, liens, chemin critique, calque de baseline et écart en jours ouvrés — Gantt, Board et Liste sur le même périmètre, filtres dans l’adresse (`?q=`, `?filtre=`, `?moi=1`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Planning_baselines` | `GET /v1/projects/{project}/schedule/baselines` | Planning, Gantt (L44) : sélecteur du calque de baseline comparé | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Planning_apply` | `POST /v1/projects/{project}/schedule/apply` | Planning, Gantt (L45) : replanifier en un seul commit, après une liaison | admin, pm | responsable du projet | oui |
 | `Planning_editTask` | `PATCH /v1/projects/{project}/schedule/tasks/{key}` | Planning, Gantt (L45) : modifier dates et durée (glisser, étirer, clavier) | admin, pm | responsable du projet | oui |
@@ -219,7 +219,7 @@ Source : tag Integrations (baselines du projet).
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
 | `Integrations_listBaselines` | `GET /v1/projects/{project}/baselines` | Paramètres du projet, Baselines ; sélecteurs de comparaison : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_createBaseline` | `POST /v1/projects/{project}/baselines` | Paramètres du projet, Baselines : Créer une baseline | admin, pm | responsable du projet | non |
+| `Integrations_createBaseline` | `POST /v1/projects/{project}/baselines` | Paramètres du projet, Baselines : Créer une baseline ; Planning, Gantt (L46) : « Figer une baseline » (puis `?baseline=<nom>`) | admin, pm | responsable du projet | oui |
 | `Integrations_diffBaselines` | `GET /v1/projects/{project}/baselines-diff` | Paramètres du projet, Baselines : comparer deux baselines | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_exportBaselineDiff` | `GET /v1/projects/{project}/baselines-diff/export` | Paramètres du projet, Baselines : exporter la comparaison (CSV marqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 
