@@ -174,9 +174,9 @@ Source : tag Planning.
 |---|---|---|---|---|---|
 | `Planning_get` | `GET /v1/projects/{project}/schedule` | Planning, Gantt (L44) : tâches, liens, chemin critique, calque de baseline et écart en jours ouvrés ; vues Board, Liste, Versions sur le même périmètre | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Planning_baselines` | `GET /v1/projects/{project}/schedule/baselines` | Planning, Gantt (L44) : sélecteur du calque de baseline comparé | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Planning_apply` | `POST /v1/projects/{project}/schedule/apply` | Planning : Replanifier (un seul commit), après aperçu | admin, pm | responsable du projet | non |
-| `Planning_editTask` | `PATCH /v1/projects/{project}/schedule/tasks/{key}` | Planning, Gantt : modifier dates et durée (glisser, étirer, clavier) | admin, pm | responsable du projet | non |
-| `Planning_setLag` | `PATCH /v1/projects/{project}/schedule/links/{id}` | Planning, Gantt : décalage d’une dépendance ; action Lier à… | admin, pm | responsable du projet | non |
+| `Planning_apply` | `POST /v1/projects/{project}/schedule/apply` | Planning, Gantt (L45) : replanifier en un seul commit, après une liaison | admin, pm | responsable du projet | oui |
+| `Planning_editTask` | `PATCH /v1/projects/{project}/schedule/tasks/{key}` | Planning, Gantt (L45) : modifier dates et durée (glisser, étirer, clavier) | admin, pm | responsable du projet | oui |
+| `Planning_setLag` | `PATCH /v1/projects/{project}/schedule/links/{id}` | Planning, Gantt (L45) : décalage d’une dépendance ; action « Lier à… » | admin, pm | responsable du projet | oui |
 
 ## Traçabilité
 

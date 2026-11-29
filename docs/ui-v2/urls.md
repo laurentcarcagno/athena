@@ -172,6 +172,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` ; défaut `gantt` depuis L44 (avant : `versions` tant que le Gantt n’était pas livré) |
 | `zoom` | Planning, vue Gantt | `jours`, `semaines` (défaut), `mois` : échelle de temps du diagramme |
 | `baseline` | Planning, vue Gantt | nom d’une baseline figée (`GET …/schedule/baselines`) ; le Gantt la compare (`GET …/schedule?baseline=…`, écart en jours ouvrés) ; absent : pas de calque |
+| `critique` | Planning, vue Gantt | `0` : masque la mise en évidence du chemin critique (barres plus hautes + puce « Critique ») ; absent ou `1` : affichée (défaut, L45 — arbitrage revue L44 : la bascule rejoint l’adresse comme `zoom` et `baseline`) |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
 | `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board et Administration (Gabarits de tableau de bord) | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
 | `moi`, `bloques` | Board | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |
