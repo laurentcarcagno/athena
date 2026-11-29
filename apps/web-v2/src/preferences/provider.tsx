@@ -41,6 +41,11 @@ export interface PreferencesValue {
   clearOverride: () => void;
   /** `loading` : le compte n'a pas encore répondu ; `none` : pas de session (galerie, écran de connexion). */
   account: 'none' | 'loading' | 'ready';
+  /**
+   * La préférence « accueil » (`work`, `projects`, aucune) : `null` tant que le compte n'a pas répondu, en panne de lecture,
+   * ou refusée au rôle (B-04). Servie à Mon travail pour l'arrivée sur `/` depuis l'extérieur (L38, `urls.md` « Accueil »).
+   */
+  home: 'work' | 'projects' | null;
 }
 
 const PreferencesContext = createContext<PreferencesValue | null>(null);
@@ -127,8 +132,9 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       override,
       clearOverride,
       account: !ready ? 'none' : loaded ? 'ready' : 'loading',
+      home: answered ? (loaded.preferences?.home ?? null) : null,
     }),
-    [setting, context, patch, override, clearOverride, ready, loaded],
+    [setting, context, patch, override, clearOverride, ready, loaded, answered],
   );
 
   return (

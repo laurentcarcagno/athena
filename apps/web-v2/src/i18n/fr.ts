@@ -1207,6 +1207,10 @@ export const fr = {
       approvals: {
         empty: 'Rien à approuver pour le moment.',
         open: (key: string, step: string) => `Ouvrir ${key} : ${step}`,
+        approve: 'Approuver',
+        approveItem: (key: string) => `Approuver ${key}`,
+        approved: (key: string) => `${key} approuvé.`,
+        approveFailed: (message: string) => `L’approbation a échoué. ${message}`,
       },
       pins: {
         emptyFavorites: 'Aucun favori pour le moment.',
@@ -1568,6 +1572,37 @@ export const fr = {
     rateLimited: (seconds: number) =>
       `Trop de requêtes. Réessayez dans ${seconds} ${seconds > 1 ? 'secondes' : 'seconde'}.`,
     retry: 'Réessayer',
+  },
+  work: {
+    sheet: {
+      title: 'Ma feuille de temps',
+      tableLabel: 'Feuille de temps de la semaine',
+      ticketColumn: 'Ticket',
+      totalColumn: 'Total',
+      dayTotal: 'Total du jour',
+      submit: 'Soumettre',
+      submitting: 'Envoi…',
+      subtitle: (week: string, dayLength: string) => `Semaine du ${week} · journée de ${dayLength}`,
+      cellLabel: (day: string, key: string) => `${day} ${key}`,
+      empty: 'Aucun ticket ouvert à imputer cette semaine.',
+      hint: 'Saisie au clavier : Tab, flèches entre les cases, durée en h:mm.',
+      submitted: (n: number) =>
+        n === 1
+          ? 'Feuille de temps soumise (1 case modifiée).'
+          : `Feuille de temps soumise (${n} cases modifiées).`,
+      submitFailed: (message: string) => `La feuille de temps n’a pas été soumise. ${message}`,
+      invalid: 'Certaines durées ne sont pas des h:mm valides : corrigez les cases signalées.',
+      openTicket: (key: string) => `Ouvrir ${key}`,
+    },
+    suspects: {
+      title: 'Liens suspects qui me concernent',
+      onMyTickets: (n: number) =>
+        n === 1 ? '1 lien suspect sur mes tickets' : `${n} liens suspects sur mes tickets`,
+      review: 'Revoir',
+      countLabel: (n: number) => (n === 1 ? '1 lien suspect' : `${n} liens suspects`),
+      empty: 'Aucun lien suspect sur vos tickets.',
+      open: 'Voir les liens suspects de mes tickets',
+    },
   },
   shell: {
     skip: 'Aller au contenu',

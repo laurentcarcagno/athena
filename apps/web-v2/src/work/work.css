@@ -1,0 +1,187 @@
+/**
+ * Mon travail (L38) : sections fixes sous la grille du tableau de bord — feuille de temps hebdomadaire (saisie h:mm) et
+ * liens suspects qui me concernent (maquette MonTravail). Jetons uniquement, aucune valeur en dur.
+ */
+
+.ath-work__sections {
+  margin-block-start: var(--ath-dashboard-gap);
+}
+
+.ath-work__section {
+  min-inline-size: 0;
+}
+
+.ath-work__scroll {
+  overflow-x: auto;
+}
+
+/* — feuille de temps — */
+
+.ath-work__table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  min-inline-size: 0;
+}
+
+/* chaque ligne est une grille de même gabarit : les colonnes s'alignent d'une ligne à l'autre */
+.ath-work__row {
+  display: grid;
+  grid-template-columns:
+    minmax(var(--ath-size-col-lg), 1fr)
+    repeat(5, var(--ath-size-col-xs))
+    var(--ath-size-col-sm);
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  align-items: center;
+}
+
+.ath-work__ticket-col {
+  font-size: var(--ath-text-body-size);
+  color: var(--ath-color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ath-work__row--head .ath-work__ticket-col,
+.ath-work__day,
+.ath-work__total-col {
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+  color: var(--ath-color-text-muted);
+  text-align: center;
+}
+
+.ath-work__day--today {
+  color: var(--ath-color-state-at-risk-fg);
+  font-weight: var(--ath-text-caption-strong-weight);
+}
+
+.ath-work__total-col {
+  text-align: end;
+}
+
+.ath-work__ticket {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+  color: var(--ath-card-fg);
+}
+
+.ath-work__ticket-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+
+.ath-work__cell {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: var(--ath-field-height);
+  padding: 0;
+  border: var(--ath-size-border) solid var(--ath-field-border);
+  border-radius: var(--ath-field-radius);
+  background: var(--ath-field-bg);
+  color: var(--ath-field-fg);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-sm-size);
+  font-weight: var(--ath-text-mono-sm-weight);
+  letter-spacing: var(--ath-text-mono-sm-letter-spacing);
+  line-height: var(--ath-text-mono-sm-line-height);
+  text-align: center;
+}
+
+.ath-work__cell:focus-visible {
+  outline: none;
+  border-color: var(--ath-field-border-focus);
+}
+
+.ath-work__cell--today {
+  border-color: var(--ath-color-state-at-risk-border);
+  background: var(--ath-color-state-at-risk-subtle);
+}
+
+.ath-work__cell--invalid {
+  border-color: var(--ath-field-border-invalid);
+  color: var(--ath-field-error-fg);
+}
+
+.ath-work__row-total,
+.ath-work__day-total,
+.ath-work__grand-total {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-sm-size);
+  font-weight: var(--ath-text-mono-sm-weight);
+  letter-spacing: var(--ath-text-mono-sm-letter-spacing);
+  line-height: var(--ath-text-mono-sm-line-height);
+  text-align: end;
+  color: var(--ath-card-fg);
+}
+
+.ath-work__day-total--over {
+  color: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-work__grand-total {
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-work__muted {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-work__empty {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-work__hint {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — liens suspects — */
+
+.ath-work__suspect {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  padding: var(--ath-gap-md) var(--ath-gap-lg);
+  border: var(--ath-size-border) solid var(--ath-color-state-suspect-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-color-state-suspect-bg);
+  color: var(--ath-color-state-suspect-fg);
+}
+
+.ath-work__suspect-count {
+  font-size: var(--ath-text-body-strong-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  line-height: var(--ath-text-body-strong-line-height);
+}
+
+.ath-work__suspect-text {
+  font-size: var(--ath-text-body-size);
+  color: var(--ath-color-text-default);
+}
+
+.ath-work__suspect-review {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+@media (max-width: 820px) {
+  .ath-work__section {
+    grid-column: 1 / -1;
+  }
+}

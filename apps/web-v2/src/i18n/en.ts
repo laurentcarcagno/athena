@@ -1187,6 +1187,10 @@ export const en: Dictionary = {
       approvals: {
         empty: 'Nothing to approve at the moment.',
         open: (key: string, step: string) => `Open ${key}: ${step}`,
+        approve: 'Approve',
+        approveItem: (key: string) => `Approve ${key}`,
+        approved: (key: string) => `${key} approved.`,
+        approveFailed: (message: string) => `The approval failed. ${message}`,
       },
       pins: {
         emptyFavorites: 'No favorite yet.',
@@ -1543,6 +1547,37 @@ export const en: Dictionary = {
     rateLimited: (seconds: number) =>
       `Too many requests. Try again in ${seconds} ${seconds > 1 ? 'seconds' : 'second'}.`,
     retry: 'Try again',
+  },
+  work: {
+    sheet: {
+      title: 'My timesheet',
+      tableLabel: 'Timesheet of the week',
+      ticketColumn: 'Ticket',
+      totalColumn: 'Total',
+      dayTotal: 'Day total',
+      submit: 'Submit',
+      submitting: 'Sending…',
+      subtitle: (week: string, dayLength: string) => `Week of ${week} · ${dayLength} workday`,
+      cellLabel: (day: string, key: string) => `${day} ${key}`,
+      empty: 'No open ticket to log this week.',
+      hint: 'Keyboard entry: Tab, arrow keys between cells, duration as h:mm.',
+      submitted: (n: number) =>
+        n === 1
+          ? 'Timesheet submitted (1 cell changed).'
+          : `Timesheet submitted (${n} cells changed).`,
+      submitFailed: (message: string) => `The timesheet was not submitted. ${message}`,
+      invalid: 'Some durations are not valid h:mm: fix the flagged cells.',
+      openTicket: (key: string) => `Open ${key}`,
+    },
+    suspects: {
+      title: 'Suspect links concerning me',
+      onMyTickets: (n: number) =>
+        n === 1 ? '1 suspect link on my tickets' : `${n} suspect links on my tickets`,
+      review: 'Review',
+      countLabel: (n: number) => (n === 1 ? '1 suspect link' : `${n} suspect links`),
+      empty: 'No suspect link on your tickets.',
+      open: 'See the suspect links on my tickets',
+    },
   },
   shell: {
     skip: 'Skip to content',

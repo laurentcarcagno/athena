@@ -35,6 +35,8 @@ import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
 import { useSavedSearches } from '../search/use-search';
 import { searchWithParam } from '../tracker/tracker-model';
+import { useHomeRedirect } from '../work/use-work';
+import { WorkSections } from '../work/WorkSections';
 import { WidgetBody } from './WidgetContent';
 import {
   catalogWidgetOf,
@@ -364,7 +366,8 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
         label: tabName(x),
         href: `${pathname}${searchWithTab(search, x.id === '' ? null : x.id)}`,
       })),
-    [tabs, pathname, search],
+    // `D` : le libellé de l'onglet principal suit la langue, qui peut arriver après la lecture des onglets
+    [tabs, pathname, search, D],
   );
 
   // — rendus —
@@ -869,13 +872,19 @@ function EditCard({
   );
 }
 
-/** Écran Mon travail (`/`) : le moteur de tableaux de bord, portée personnelle (maquette MonTravail). */
+/**
+ * Écran Mon travail (`/`) : le moteur de tableaux de bord, portée personnelle (maquette MonTravail), et les sections fixes
+ * de la planche que le moteur ne rend pas (L38) : feuille de temps hebdomadaire et liens suspects qui me concernent, sous la
+ * grille. L'arrivée sur `/` depuis l'extérieur suit la préférence « accueil » (`useHomeRedirect`, `urls.md` « Accueil »).
+ */
 export function WorkScreen() {
   const t = useT();
+  useHomeRedirect();
   return (
     <div className="ath-page ath-dashboard-page">
       <h1 className="ath-page__title">{t.shell.screens.work}</h1>
       <DashboardBoard scope={{}} />
+      <WorkSections />
     </div>
   );
 }
