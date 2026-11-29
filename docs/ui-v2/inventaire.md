@@ -152,13 +152,13 @@ Source : tag Agile ; Integrations (notes de version).
 | `Agile_board` | `GET /v1/projects/{project}/boards/{board}` | Board : colonnes et cartes | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_createBoard` | `POST /v1/projects/{project}/boards` | Paramètres du projet, Boards : Créer un board | admin, pm | responsable du projet | non |
 | `Agile_move` | `POST /v1/projects/{project}/boards/{board}/cards/{key}/move` | Board : déplacer une carte = transition (glisser ou clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Agile_velocity` | `GET /v1/projects/{project}/velocity` | Rapports, Avancement : vélocité | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_flow` | `GET /v1/projects/{project}/flow` | Rapports, Avancement : flux cumulé | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_kpis` | `GET /v1/projects/{project}/kpis` | Rapports, Avancement : indicateurs | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_codeQuality` | `GET /v1/projects/{project}/quality` | Rapports, Livraison : qualité du code | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_pipelineRuns` | `GET /v1/projects/{project}/pipelines` | Rapports, Livraison : pipelines | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_dashboard` | `GET /v1/projects/{project}/dashboard` | Vue d’ensemble du projet : cartes d’avancement | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_roadmap` | `GET /v1/projects/{project}/roadmap` | Planning, onglet Versions : roadmap du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_velocity` | `GET /v1/projects/{project}/velocity` | Rapports, Avancement : vélocité ; Vue d’ensemble du projet : carte Vélocité du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_flow` | `GET /v1/projects/{project}/flow` | Rapports, Avancement : flux cumulé ; Vue d’ensemble du projet : cartes Indicateurs et Flux cumulé du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_kpis` | `GET /v1/projects/{project}/kpis` | Rapports, Avancement : indicateurs ; Vue d’ensemble du projet : cartes Infos générales, Avancement, Indicateurs clés, Santé et Sprint du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_codeQuality` | `GET /v1/projects/{project}/quality` | Rapports, Livraison : qualité du code ; Vue d’ensemble du projet : cartes Qualité et Badges du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_pipelineRuns` | `GET /v1/projects/{project}/pipelines` | Rapports, Livraison : pipelines ; Vue d’ensemble du projet : cartes Pipelines et Badges du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_dashboard` | `GET /v1/projects/{project}/dashboard` | Vue d’ensemble du projet : cartes d’avancement ; carte Indicateurs du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_roadmap` | `GET /v1/projects/{project}/roadmap` | Planning, onglet Versions : roadmap du projet ; Vue d’ensemble du projet : cartes Prochaine version et Feuille de route du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Agile_createRelease` | `POST /v1/projects/{project}/releases` | Versions : Créer une version | admin, pm | responsable du projet | non |
 | `Agile_releaseItems` | `GET /v1/projects/{project}/releases/{id}/items` | Versions : contenu d’une version | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_assignRelease` | `POST /v1/projects/{project}/releases/{id}/items` | Versions ; fiche ticket : Ajouter un ticket à une version | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -262,7 +262,7 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie : Rétablir la configuration d’origine (confirmation) | admin | — | non |
 | `Lifecycle_forProject` | `GET /v1/projects/{p}/lifecycle` | Vue d’ensemble du projet : état du cycle de vie et historique des passages | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Lifecycle_transition` | `POST /v1/projects/{p}/lifecycle/transition` | Vue d’ensemble du projet : changer l’état du cycle de vie (confirmation) | admin, pm, pmo | — | non |
-| `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée ; Vue d’ensemble du projet : cartes Phase et prochaine revue et Feuille de route du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectTemplate_phaseDates` | `PUT /v1/projects/{project}/template/phases/{phase}` | Paramètres du projet, Gabarit : dates prévues d’une phase (début, fin, revue) | admin, pm | responsable du projet | non |
 | `ProjectTemplate_checkCriterion` | `PUT /v1/projects/{project}/template/phase/criteria` | Paramètres du projet, Gabarit : confirmer ou annuler un critère manuel de la phase en cours | admin, pm | — | non |
 | `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Paramètres du projet, Gabarit : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase | admin, pm, qa | responsable du projet | non |
@@ -321,8 +321,8 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `Dashboard_deleteTab` | `DELETE /v1/me/dashboard/tabs/{id}` | Mon travail et Vue d’ensemble du projet (moteur L35) : Supprimer un onglet (confirmation) | tous | — | oui |
 | `Dashboard_proposed` | `GET /v1/me/dashboard/templates` | Mon travail : gabarits proposés pour mon rôle | tous | — | non |
 | `Dashboard_apply` | `POST /v1/me/dashboard/templates/{key}/apply` | Mon travail : appliquer un gabarit proposé, aperçu avant validation | tous | — | non |
-| `Dashboard_portfolios` | `GET /v1/me/dashboard/portfolios` | Mon travail, carte Portefeuille : portefeuilles que je peux choisir | tous | — | non |
-| `Dashboard_awaiting` | `GET /v1/me/approvals` | Mon travail, carte À approuver : approbations qui m’attendent | tous | — | non |
+| `Dashboard_portfolios` | `GET /v1/me/dashboard/portfolios` | Mon travail, carte Portefeuille : portefeuilles que je peux choisir ; cartes de portefeuille du tableau de bord (finances, L37) | tous | — | oui |
+| `Dashboard_awaiting` | `GET /v1/me/approvals` | Mon travail, carte À approuver : approbations qui m’attendent (tableau de bord, L37) | tous | — | oui |
 | `DashboardTemplate_list` | `GET /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : liste des 23 gabarits | admin | — | non |
 | `DashboardTemplate_catalog` | `GET /v1/dashboard-templates/catalog` | Administration, Gabarits de tableau de bord : catalogue de cartes disponibles | admin | — | non |
 | `DashboardTemplate_one` | `GET /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : ouvrir un gabarit | admin | — | non |
@@ -334,14 +334,14 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `DashboardTemplate_preview` | `POST /v1/dashboard-templates/{key}/preview` | Administration, Gabarits de tableau de bord : aperçu sur données réelles | admin | — | non |
 | `DashboardTemplate_setDefault` | `PUT /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : définir le gabarit par défaut d’un type et d’un rôle | admin | — | non |
 | `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : Retirer le gabarit par défaut d’un type et d’un rôle | admin | — | non |
-| `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) ; cartes Trackers et Trackers par statut du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : carte Activité récente du tableau de bord (L36) ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet ; Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
 | `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `StatusNote_write` | `POST /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : Écrire une note de statut (ajout seul) | admin, pm | responsable du projet | non |
-| `ProjectRisk_matrix` | `GET /v1/projects/{p}/risk-matrix` | Rapports, Risques : matrice 5 par 5, score écrit dans chaque case, 4 paliers nommés | admin, pm, pmo, director, qa | — | non |
+| `ProjectRisk_matrix` | `GET /v1/projects/{p}/risk-matrix` | Rapports, Risques : matrice 5 par 5, score écrit dans chaque case, 4 paliers nommés ; Vue d’ensemble du projet : carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director, qa | — | oui |
 
 ## Équipes
 
@@ -357,7 +357,7 @@ Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
 | `Team_setMember` | `PUT /v1/teams/{key}/members/{subject}` | Capacité, Équipes : Ajouter un membre ou changer son rôle (manager ou membre) | admin, pmo | — | non |
 | `Team_removeMember` | `DELETE /v1/teams/{key}/members/{subject}` | Capacité, Équipes : Retirer un membre | admin, pmo | — | non |
 | `Team_load` | `GET /v1/teams/{key}/load` | Charge : charge par personne et par équipe | admin, pm, pmo, director, manager | — | non |
-| `Capacity_view` | `GET /v1/capacity` | Capacité : capacité par équipe et par période, disponibilités et absences déduites | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Capacity_view` | `GET /v1/capacity` | Capacité : capacité par équipe et par période, disponibilités et absences déduites ; Mon travail et Portefeuille : carte Charge et capacité du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Capacity_availability` | `GET /v1/capacity/availability` | Capacité : disponibilités déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Capacity_addAvailability` | `POST /v1/capacity/availability` | Capacité : Ajouter une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Capacity_removeAvailability` | `DELETE /v1/capacity/availability/{id}` | Capacité : Retirer une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -379,7 +379,7 @@ Source : tag Finance (rôle athena-finance, avec administrateur et PMO).
 | `Finance_category` | `PUT /v1/finance/categories` | Finances, Catégories : Créer ou modifier une catégorie | admin, pmo, finance | — | non |
 | `Finance_rates` | `GET /v1/finance/rates` | Finances, Taux : taux par profil | admin, pmo, finance | — | non |
 | `Finance_rate` | `POST /v1/finance/rates` | Finances, Taux : définir un taux par profil | admin, pmo, finance | — | non |
-| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances : budget, engagé, réel, prévision, EAC et alertes du projet | admin, pm, pmo, director, finance | — | non |
+| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances : budget, engagé, réel, prévision, EAC et alertes du projet ; Vue d’ensemble du projet : carte Finances du projet du tableau de bord (L37) ; Portefeuille : carte Finances du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
 | `Finance_budget` | `POST /v1/finance/budget` | Finances, Projet : saisir le budget | admin, pmo, finance | — | non |
 | `Finance_commitment` | `POST /v1/finance/commitments` | Finances, Projet : Ajouter un engagement | admin, pmo, finance | — | non |
 | `Finance_actual` | `POST /v1/finance/actuals` | Finances, Projet : Ajouter un réel | admin, pmo, finance | — | non |
@@ -401,15 +401,15 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Portfolio_setProject` | `PUT /v1/portfolios/{key}/projects/{project}` | Portefeuille : Ajouter un projet, ou forcer sa santé avec une note | admin, pm, pmo | — | non |
 | `Portfolio_removeProject` | `DELETE /v1/portfolios/{key}/projects/{project}` | Portefeuille : Retirer un projet | admin, pm, pmo | — | non |
 | `Portfolio_summaries` | `GET /v1/portfolios/summary` | Portefeuilles : synthèse de chaque portefeuille (santé, tendance) | admin, pm, pmo, director, finance | — | non |
-| `Portfolio_health` | `GET /v1/portfolios/{key}/health` | Portefeuille, Santé : météo de chaque projet | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_health` | `GET /v1/portfolios/{key}/health` | Portefeuille, Santé : météo de chaque projet ; cartes Santé et Tuiles du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
 | `Portfolio_trend` | `GET /v1/portfolios/{key}/trend` | Portefeuille, Santé : tendance dans le temps | admin, pm, pmo, director, finance | — | non |
-| `Portfolio_roadmap` | `GET /v1/portfolios/{key}/roadmap` | Portefeuille, Roadmap : phases, revues, versions, réel contre baseline | admin, pm, pmo, director | — | non |
+| `Portfolio_roadmap` | `GET /v1/portfolios/{key}/roadmap` | Portefeuille, Roadmap : phases, revues, versions, réel contre baseline ; carte Feuille de route du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_milestoneTrend` | `GET /v1/portfolios/{key}/milestone-trend/{project}` | Portefeuille, Jalons : analyse de tendance des jalons (MTA) d’un projet | admin, pm, pmo, director | — | non |
-| `Portfolio_gates` | `GET /v1/portfolios/{key}/gates` | Portefeuille, Gates : gates à venir et décisions | admin, pm, pmo, director | — | non |
-| `Portfolio_risks` | `GET /v1/portfolios/{key}/risks` | Portefeuille, Risques : risques consolidés | admin, pm, pmo, director | — | non |
+| `Portfolio_gates` | `GET /v1/portfolios/{key}/gates` | Portefeuille, Gates : gates à venir et décisions ; carte Portes et décisions du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
+| `Portfolio_risks` | `GET /v1/portfolios/{key}/risks` | Portefeuille, Risques : risques consolidés ; carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_actions` | `GET /v1/portfolios/{key}/actions` | Portefeuille, Actions : actions ouvertes de tous les projets | admin, pm, pmo, director | — | non |
 | `Portfolio_alerts` | `GET /v1/portfolios/{key}/alerts` | Portefeuille, Alertes : centre d’alertes | admin, pm, pmo, director | — | non |
-| `Portfolio_decisionList` | `GET /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : décisions prises et en attente | admin, pm, pmo, director | — | non |
+| `Portfolio_decisionList` | `GET /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : décisions prises et en attente ; carte Portes et décisions du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_decisionCreate` | `POST /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : Créer une décision | admin, pmo | — | non |
 | `Portfolio_decisionApply` | `POST /v1/portfolios/{key}/decisions/{id}/apply` | Portefeuille, Décisions : Appliquer une décision (confirmation, rôle finance compris) | admin, pmo, finance | — | non |
 | `Portfolio_snapshotList` | `GET /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés : liste | admin, pm, pmo, director | — | non |
@@ -431,7 +431,7 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Prioritization_objectiveLink` | `POST /v1/objectives/{key}/projects` | Portefeuille, Objectifs : Ajouter un projet à un objectif | admin, pmo | — | non |
 | `Prioritization_model` | `POST /v1/portfolios/{key}/scoring-model` | Portefeuille, Scoring : publier une version du modèle de scoring | admin, pmo | — | non |
 | `Prioritization_score` | `POST /v1/portfolios/{key}/scores` | Portefeuille, Scoring : noter un projet ou une demande | admin, pmo | — | non |
-| `Prioritization_ranking` | `GET /v1/portfolios/{key}/ranking` | Portefeuille, Scoring : classement | admin, pm, pmo, director | — | non |
+| `Prioritization_ranking` | `GET /v1/portfolios/{key}/ranking` | Portefeuille, Scoring : classement ; carte Demandes à instruire du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Prioritization_scenarioList` | `GET /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : liste (lecture) | admin, pm, pmo, director | — | non |
 | `Prioritization_scenarioCreate` | `POST /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : Créer un scénario | admin, pmo | — | non |
 | `Prioritization_scenarioEvaluate` | `GET /v1/portfolios/{key}/scenarios/{id}/evaluate` | Portefeuille, Scénarios : évaluer un scénario (lecture seule) | admin, pm, pmo, director | — | non |
@@ -447,7 +447,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Notify_list` | `GET /v1/me/notifications` | Cloche de la barre (L18) ; carte Mentions du tableau de bord, filtre `event=mention` (L36) ; Boîte de réception : filtres par type et par lu ou non lu (200 au plus, L39) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Notify_list` | `GET /v1/me/notifications` | Barre haute (cloche, L18) ; carte Mentions du tableau de bord, filtre `event=mention` (L36) ; Boîte de réception : filtres par type et par lu ou non lu (200 au plus, L39) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -458,7 +458,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 | `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents ; Mon travail : cartes Favoris et Récents du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -512,7 +512,7 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 | `Brand_image` | `GET /v1/brand/{theme}/{kind}` | Coque : image de marque d’un thème (logo, icône) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Brand_upload` | `PUT /v1/admin/brand/{theme}/{kind}` | Administration, Apparence : Envoyer une icône de marque | admin | — | non |
 | `Brand_remove` | `DELETE /v1/admin/brand/{theme}/{kind}` | Administration, Apparence : Retirer une icône de marque (retour à l’icône d’Athena) | admin | — | non |
-| `PlatformStatus_get` | `GET /v1/admin/platform-status` | Administration, État de la plateforme : services, files et versions | admin | — | non |
+| `PlatformStatus_get` | `GET /v1/admin/platform-status` | Administration, État de la plateforme : services, files et versions ; Mon travail : carte État de la plateforme du tableau de bord (L37) | admin | — | oui |
 | `Privacy_exportOf` | `GET /v1/admin/users/{subject}/data-export` | Administration, RGPD : Exporter les données d’un compte | admin | — | non |
 | `Privacy_erase` | `POST /v1/admin/users/{subject}/erase` | Administration, RGPD : Effacer un compte (confirmation renforcée, audité) | admin | — | non |
 
