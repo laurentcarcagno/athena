@@ -73,6 +73,8 @@ export function useTriggerToggle(
   setOpen: (open: boolean) => void,
 ): (next: boolean) => boolean {
   const skipOpen = useRef(false);
+  /** Vrai pendant tout l'appui du pointeur sur le déclencheur, jusqu'à la tâche qui suit le relâchement. */
+  const pressing = useRef(false);
   const open = useRef(isOpen);
   open.current = isOpen;
   const close = useRef(setOpen);
@@ -85,16 +87,19 @@ export function useTriggerToggle(
       document.removeEventListener('pointercancel', release, true);
       setTimeout(() => {
         skipOpen.current = false;
+        pressing.current = false;
       }, 0);
     };
     const onPointerDown = (event: Event) => {
       // Seul l'appui principal (bouton principal de la souris, doigt, stylet) bascule : un clic droit ou du milieu n'ouvre pas ce que
       // React Aria ouvre au bouton principal seulement, il ne doit donc pas non plus fermer.
-      if ((event as PointerEvent).button !== 0 || !open.current) return;
-      skipOpen.current = true;
-      close.current(false);
+      if ((event as PointerEvent).button !== 0) return;
+      pressing.current = true;
       document.addEventListener('pointerup', release, true);
       document.addEventListener('pointercancel', release, true);
+      if (!open.current) return;
+      skipOpen.current = true;
+      close.current(false);
     };
     element.addEventListener('pointerdown', onPointerDown, true);
     return () => {
@@ -104,5 +109,12 @@ export function useTriggerToggle(
     };
     // Le déclencheur est une référence stable : l'écouteur ne se recrée pas avec l'état.
   }, [trigger]);
-  return useCallback((next: boolean) => !(next && skipOpen.current), []);
+  return useCallback((next: boolean) => {
+    // Pendant l'appui qui vient d'ouvrir le panneau (le relâchement n'est pas encore passé à la tâche suivante, le `click` est
+    // encore dans la même tâche), React Aria peut demander une fermeture parasite : le panneau s'est ouvert au `pointerdown`, le
+    // focus a basculé au `mousedown` (bouton → panneau → bouton), et la perte de focus du panneau au `click` tente de le fermer.
+    // Cette fermeture est ignorée ; l'appui suivant bascule normalement.
+    if (!next && pressing.current) return false;
+    return !(next && skipOpen.current);
+  }, []);
 }
