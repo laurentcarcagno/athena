@@ -69,10 +69,10 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 | `Attachment_download` | `GET /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : télécharger (bandeau de marquage appliqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Attachment_remove` | `DELETE /v1/projects/{project}/artifacts/{key}/attachments/{id}` | Fiche ticket, section Pièces jointes : Supprimer (confirmation) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `ItemApproval_state` | `GET /v1/projects/{project}/artifacts/{key}/approval` | Fiche ticket, onglet Approbation : état, approbateurs et décisions | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `ItemApproval_decide` | `POST /v1/projects/{project}/artifacts/{key}/approval/decision` | Fiche ticket, onglet Approbation : approuver ou refuser ; Mon travail, carte À approuver | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Worklog_add` | `POST /v1/projects/{p}/artifacts/{key}/worklog` | Fiche ticket, onglet Temps : saisir ; chronomètre de la barre haute ; feuille de temps de Mon travail | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Worklog_forTicket` | `GET /v1/projects/{p}/artifacts/{key}/worklog` | Fiche ticket, onglet Temps : temps passé par personne | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Worklog_remove` | `DELETE /v1/projects/{p}/worklog/{id}` | Fiche ticket, onglet Temps ; feuille de temps : Supprimer une saisie | admin, pm, pmo, manager, qa, team-member | — | non |
+| `ItemApproval_decide` | `POST /v1/projects/{project}/artifacts/{key}/approval/decision` | Fiche ticket, onglet Approbation : approuver ou refuser ; Mon travail, carte À approuver : action « Approuver » (L38) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Worklog_add` | `POST /v1/projects/{p}/artifacts/{key}/worklog` | Fiche ticket, onglet Temps : saisir ; chronomètre de la barre haute ; feuille de temps de Mon travail : soumission des cases modifiées (L38) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Worklog_forTicket` | `GET /v1/projects/{p}/artifacts/{key}/worklog` | Fiche ticket, onglet Temps : temps passé par personne ; feuille de temps de Mon travail : saisies de la semaine (L38) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Worklog_remove` | `DELETE /v1/projects/{p}/worklog/{id}` | Fiche ticket, onglet Temps ; feuille de temps de Mon travail : retirer les saisies remplacées (L38) | admin, pm, pmo, manager, qa, team-member | — | oui |
 
 ## Trackers
 
@@ -120,7 +120,7 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits (L34) ; palette Ctrl K ; cartes liste du tableau de bord (L36) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Search_search` | `GET /v1/search` | Recherche : texte libre ou ATQL, tous projets sous les droits (L34) ; palette Ctrl K ; cartes liste du tableau de bord (L36) ; Mon travail : mes tickets de la feuille de temps et compte des liens suspects qui me concernent (L38) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_facets` | `GET /v1/search/facets` | Recherche : panneau de facettes (L34) ; cartes graphiques du tableau de bord : anneau, barres, indicateur (L36) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
@@ -438,7 +438,7 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Prioritization_earnedValue` | `GET /v1/portfolios/{key}/earned-value` | Portefeuille, Valeur acquise : valeur acquise (finance, PMO, directeur) | admin, pmo, director, finance | — | non |
 | `Prioritization_convert` | `POST /v1/requests/{ticket}/convert` | Portefeuille, Demandes : convertir une demande en projet (confirmation) | admin, pmo | — | non |
 | `Prioritization_refuse` | `POST /v1/requests/{ticket}/refuse` | Portefeuille, Demandes : refuser une demande, avec motif | admin, pmo | — | non |
-| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille ; Mon travail : durée de la journée en en-tête de la feuille de temps (L38) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `PpmSettings_put` | `PUT /v1/admin/ppm-settings` | Administration, Réglages PPM : modifier les seuils et paramètres | admin | — | non |
 
 ## Notifications
@@ -462,7 +462,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 | `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Preference_get` | `GET /v1/me/preferences` | Profil, Préférences : thème, mode, densité, accueil | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Preference_get` | `GET /v1/me/preferences` | Profil, Préférences : thème, mode, densité, accueil ; coque : apparence ; Mon travail : redirection d’accueil d’après « home » (L38) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Preference_put` | `PUT /v1/me/preferences` | Profil, Préférences : modifier thème, mode, densité et accueil (projet choisi comme accueil) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Pat_list` | `GET /v1/me/tokens` | Profil, Jetons d’accès : liste de mes jetons | tous | — | non |
 | `Pat_create` | `POST /v1/me/tokens` | Profil, Jetons d’accès : Créer un jeton (affiché une seule fois) | tous | — | non |
