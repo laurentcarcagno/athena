@@ -447,12 +447,12 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Notify_list` | `GET /v1/me/notifications` | Barre haute (cloche, L18) ; carte Mentions du tableau de bord, filtre `event=mention` (L36) ; Boîte de réception : filtres par type et par lu ou non lu (200 au plus, L39) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Notify_read` | `POST /v1/me/notifications/read` | Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_list` | `GET /v1/me/notifications` | Barre haute (cloche, L18) ; carte Mentions du tableau de bord, filtre `event=mention` (L36) ; Boîte de réception : liste filtrée par type et par lu ou non lu, 200 au plus (L39) ; l’archivage n’existe pas dans l’API (B-06) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Notify_read` | `POST /v1/me/notifications/read` | Barre haute (cloche, L18) ; Boîte de réception : marquer comme lu ou non lu, tout marquer comme lu (L39) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Notify_stream` | `GET /v1/me/events` | Barre haute : notifications en direct (cloche et compteur) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée) ; Fiche ticket, en-tête : état du suivi | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Fiche ticket, en-tête : Ne plus suivre ; Boîte de réception, Abonnements : Retirer un abonnement | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée, L39) ; Fiche ticket, en-tête : état du suivi | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : ajouter un abonnement (L39) ; Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Boîte de réception, Abonnements : retirer un abonnement (L39) ; Fiche ticket, en-tête : Ne plus suivre | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, onglet Discussion : liste des personnes mentionnables (@) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -522,7 +522,7 @@ Source : tag Core (liste et création de projets).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K ; Boîte de réception, Abonnements : sélecteur de projet (L39) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_createProject` | `POST /v1/projects` | Projets : Créer un projet (depuis un gabarit de projet) | admin | — | non |
 
 ## Bff

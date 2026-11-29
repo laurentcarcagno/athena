@@ -179,7 +179,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
 | `type`, `etat` | Boîte de réception | type d’événement ; `nonlues` |
-| `projet` | Finances | clé du projet |
+| `projet` | Finances, Boîte de réception (onglet Abonnements) | clé du projet |
 | `creer` | Paramètres du projet | `1` : ouvre le dialogue de création de la section |
 
 ### Onglets de la fiche ticket
