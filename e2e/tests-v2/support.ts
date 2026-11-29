@@ -2920,12 +2920,52 @@ export async function stubGantt(
       return json(route, { error: 'simulé' }, 501);
     });
   }
+  // Baselines du planning : la liste GET reflète les créations (L46 « Figer une baseline »).
+  let scheduleBaselines: { name: string; createdAt: string; tasks: number }[] = [
+    { name: 'CDR', createdAt: '2026-11-20T09:00:00.000Z', tasks: 12 },
+    { name: 'PDR', createdAt: '2026-10-02T09:00:00.000Z', tasks: 9 },
+  ];
   await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
-    return json(route, [
-      { name: 'CDR', createdAt: '2026-11-20T09:00:00.000Z', tasks: 12 },
-      { name: 'PDR', createdAt: '2026-10-02T09:00:00.000Z', tasks: 9 },
-    ]);
+    return json(route, scheduleBaselines);
+  });
+  // — « Figer une baseline » (L46) : POST …/baselines consigné, 409 si le nom existe déjà, 503 « sans GitLab » —
+  await page.route(/\/v1\/projects\/[^/]+\/baselines$/, (route) => {
+    const req = route.request();
+    if (req.method() !== 'POST') return json(route, { error: 'simulé' }, 501);
+    const pathname = new URL(req.url()).pathname;
+    const postData = req.postData() ?? '';
+    calls.writes.push(`${req.method()} ${pathname} ${postData}`);
+    const body = JSON.parse(postData || '{}') as { name?: string };
+    const name = body.name ?? '';
+    if (name === 'SansGitLab')
+      return json(
+        route,
+        { error: 'unavailable', message: 'Historique GitLab non configuré.', details: [] },
+        503,
+      );
+    if (scheduleBaselines.some((b) => b.name === name))
+      return json(
+        route,
+        {
+          error: 'conflict',
+          message: 'Conflit',
+          details: [`La baseline « ${name} » existe déjà.`],
+        },
+        409,
+      );
+    scheduleBaselines = [
+      { name, createdAt: '2026-12-09T10:00:00.000Z', tasks: TASKS.length },
+      ...scheduleBaselines,
+    ];
+    return json(route, {
+      name,
+      gitTag: `baseline/${name}`,
+      gitSha: 'abc123',
+      docShas: {},
+      createdBy: 'u1',
+      createdAt: '2026-12-09T10:00:00.000Z',
+    });
   });
   await page.route(/\/v1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) => {
     const url = new URL(route.request().url());
