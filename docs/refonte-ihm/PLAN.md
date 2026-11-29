@@ -515,7 +515,7 @@ Fin de phase : point d'étape.
   - préférence de projet comme accueil.
 - **Maquettes** : MonTravail.
 
-#### L39 [ ] Boîte de réception
+#### L39 [x] Boîte de réception
 - **Livrables** : `/notifications` (filtres par type, lu, archivage, tri au clavier) et abonnements.
 - **Motif** : M-Liste.
 
