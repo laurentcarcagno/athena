@@ -502,7 +502,7 @@ Fin de phase : point d'étape.
 - **Livrables** : liste, KPI, anneau, barres, indicateur, activité, échéances, mentions.
 - **Skills** : DV.
 
-#### L37 [ ] Cartes, deuxième série
+#### L37 [x] Cartes, deuxième série
 - **Livrables** : cartes de pilotage (risques, état de la plateforme, finances du projet, portefeuilles, etc.), soit le reste du catalogue des 23 gabarits.
 - **Skills** : DV.
 
