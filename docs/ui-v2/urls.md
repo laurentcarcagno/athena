@@ -167,19 +167,20 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 |---|---|---|
 | `onglet` | Fiche ticket | `liens`, `tests`, `code`, `temps`, `discussion`, `historique`, `approbation`, `plugin-<id>` |
 | `ticketOnglet` | Tiroir de détail d’un ticket (avec `ticket`) | mêmes valeurs que `onglet` ; propre au tiroir pour ne pas écraser `onglet` de l’écran dessous, il part avec `ticket` à la fermeture |
-| `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Capacité, Portefeuilles | identifiants de la colonne Adresse des sections ci-dessous |
-| `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur de tableaux de bord pour ces quatre portées |
+| `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Capacité, Portefeuilles, Administration (Gabarits de tableau de bord : `defauts`) | identifiants de la colonne Adresse des sections ci-dessous |
+| `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille ; Administration (aperçu d’un gabarit de tableau de bord) | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur pour ces quatre portées ; dans l’aperçu d’administration, nom de l’onglet résolu du gabarit |
 | `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
-| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
+| `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board et Administration (Gabarits de tableau de bord) | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
 | `moi`, `bloques` | Board | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |
 | `couloir` | Board | `assignee` ou `tracker` : couloirs du board ; absent ou `none` : aucun couloir |
 | `filtre` | Recherche, Recherche du projet, Vues du tracker | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) |
 | `facette` | Recherche, Recherche du projet | champ du panneau de facettes (`status`, `category`, `tracker`, `project` ou clé d’un champ) ; absent : `status` (L34) |
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
-| `type`, `etat` | Boîte de réception | type d’événement ; `nonlues` |
-| `projet` | Finances, Boîte de réception (onglet Abonnements) | clé du projet |
+| `type` | Boîte de réception, Administration (Gabarits de tableau de bord) | type d’événement ; type de tableau de bord du gabarit (`home`, `project`, `progress`, `portfolio`) |
+| `etat` | Boîte de réception | `nonlues` |
+| `projet` | Finances, Boîte de réception (onglet Abonnements), Administration (aperçu d’un gabarit de projet) | clé du projet |
 | `creer` | Paramètres du projet | `1` : ouvre le dialogue de création de la section |
 
 ### Onglets de la fiche ticket

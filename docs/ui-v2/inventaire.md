@@ -323,17 +323,17 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `Dashboard_apply` | `POST /v1/me/dashboard/templates/{key}/apply` | Mon travail : appliquer un gabarit proposé, aperçu avant validation | tous | — | non |
 | `Dashboard_portfolios` | `GET /v1/me/dashboard/portfolios` | Mon travail, carte Portefeuille : portefeuilles que je peux choisir ; cartes de portefeuille du tableau de bord (finances, L37) | tous | — | oui |
 | `Dashboard_awaiting` | `GET /v1/me/approvals` | Mon travail, carte À approuver : approbations qui m’attendent (tableau de bord, L37) | tous | — | oui |
-| `DashboardTemplate_list` | `GET /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : liste des 23 gabarits | admin | — | non |
+| `DashboardTemplate_list` | `GET /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : liste des gabarits livrés et d’organisation, avec les défauts (L40) | admin | — | oui |
 | `DashboardTemplate_catalog` | `GET /v1/dashboard-templates/catalog` | Administration, Gabarits de tableau de bord : catalogue de cartes disponibles | admin | — | non |
 | `DashboardTemplate_one` | `GET /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : ouvrir un gabarit | admin | — | non |
-| `DashboardTemplate_create` | `POST /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : Créer un gabarit | admin | — | non |
+| `DashboardTemplate_create` | `POST /v1/dashboard-templates` | Administration, Gabarits de tableau de bord : Créer un gabarit (un onglet vide ; L40) | admin | — | oui |
 | `DashboardTemplate_update` | `PUT /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : modifier un gabarit | admin | — | non |
-| `DashboardTemplate_duplicate` | `POST /v1/dashboard-templates/{key}/duplicate` | Administration, Gabarits de tableau de bord : Dupliquer un gabarit | admin | — | non |
-| `DashboardTemplate_remove` | `DELETE /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : Supprimer (confirmation) | admin | — | non |
-| `DashboardTemplate_hidden` | `PUT /v1/dashboard-templates/{key}/hidden` | Administration, Gabarits de tableau de bord : masquer ou afficher un gabarit | admin | — | non |
-| `DashboardTemplate_preview` | `POST /v1/dashboard-templates/{key}/preview` | Administration, Gabarits de tableau de bord : aperçu sur données réelles | admin | — | non |
-| `DashboardTemplate_setDefault` | `PUT /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : définir le gabarit par défaut d’un type et d’un rôle | admin | — | non |
-| `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : Retirer le gabarit par défaut d’un type et d’un rôle | admin | — | non |
+| `DashboardTemplate_duplicate` | `POST /v1/dashboard-templates/{key}/duplicate` | Administration, Gabarits de tableau de bord : Dupliquer un gabarit (L40) | admin | — | oui |
+| `DashboardTemplate_remove` | `DELETE /v1/dashboard-templates/{key}` | Administration, Gabarits de tableau de bord : Supprimer un gabarit d’organisation (confirmation, L40) | admin | — | oui |
+| `DashboardTemplate_hidden` | `PUT /v1/dashboard-templates/{key}/hidden` | Administration, Gabarits de tableau de bord : masquer ou réafficher un gabarit livré (L40) | admin | — | oui |
+| `DashboardTemplate_preview` | `POST /v1/dashboard-templates/{key}/preview` | Administration, Gabarits de tableau de bord : aperçu « voir comme » résolu sur un projet ou un portefeuille (L40) | admin | — | oui |
+| `DashboardTemplate_setDefault` | `PUT /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : définir le gabarit par défaut d’un type et d’un rôle, onglet « Par défaut » (L40) | admin | — | oui |
+| `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : retirer le gabarit par défaut d’un type et d’un rôle, onglet « Par défaut » (L40) | admin | — | oui |
 | `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) ; cartes Trackers et Trackers par statut du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : carte Activité récente du tableau de bord (L36) ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
