@@ -235,7 +235,9 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
     const after = (await (
       await page.request.get('/v1/dashboard-templates', { headers })
     ).json()) as typeof listed;
-    const copy = after.templates.find((t) => !t.builtin && t.key.startsWith('home-essentiel'));
+    const copy = after.templates.find(
+      (t) => !t.builtin && t.name === 'Copie e2e L40' && t.derivedFrom === 'home-essentiel',
+    );
     expect(
       copy,
       `copie relue par l'API : ${JSON.stringify(after.templates.filter((t) => !t.builtin))}`,
@@ -259,17 +261,19 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
     await page.goto(`${SECTION}?onglet=defauts`);
     const grid = page.getByRole('treegrid', { name: 'Gabarits par défaut par type et par rôle' });
     await expect(grid).toBeVisible();
-    const rows = await grid.getByRole('row').all();
-    const texts = await Promise.all(rows.map((r) => r.textContent()));
-    const groupAt = texts.findIndex((t) => (t ?? '').includes('Mon travail'));
-    const rowMember =
-      rows[
-        texts.findIndex(
-          (t, i) => i > groupAt && i < groupAt + 9 && (t ?? '').includes('Membre d’équipe'),
-        )
-      ]!;
-    await rowMember.getByRole('button', { name: /Choisir un gabarit/ }).click();
-    await page.getByRole('option', { name: 'Essentiel (home-essentiel)' }).click();
+    // ligne « Mon travail × Membre d’équipe » : déclencheur ciblé par son nom complet (handle frais, la matrice peut
+    // se re-rendre après le chargement), liste attendue explicitement, et un second appui si besoin
+    const trigger = grid.getByRole('button', {
+      name: 'Choisir un gabarit… Choisir le gabarit par défaut Mon travail pour Membre d’équipe',
+    });
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const listbox = page.getByRole('listbox');
+    if (!(await listbox.isVisible().catch(() => false))) {
+      await trigger.click();
+    }
+    await expect(listbox).toBeVisible();
+    await listbox.getByRole('option', { name: 'Essentiel (home-essentiel)' }).click();
     await expect(page.getByText('est le défaut Mon travail pour Membre d’équipe.')).toBeVisible();
     const withDefault = (await (
       await page.request.get('/v1/dashboard-templates', { headers })
