@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -110,7 +110,79 @@ const ACTIVITY = {
   people: [],
 };
 
-/** Disposition de l’onglet principal : une carte de chaque genre de la première série (L36) + un placeholder. */
+const KPIS = {
+  project: {
+    key: 'ARI',
+    name: 'Ariane',
+    createdAt: '2026-01-05T00:00:00.000Z',
+    members: 6,
+    managers: ['Pierre'],
+  },
+  progress: { total: 10, done: 4, inProgress: 3, todo: 3, percent: 40 },
+  late: 1,
+  blocked: 2,
+  dueSoon: 3,
+  open: 6,
+  workload: [{ assignee: 'Ada', count: 3 }],
+  velocity: { average: 5, forecast: 6, sprints: 3 },
+  sprint: null,
+  health: { state: 'attention', reasons: ['retards'] },
+};
+
+const OVERVIEW = {
+  trackers: [
+    {
+      key: 'BUG',
+      name: 'Anomalies',
+      artifacts: 5,
+      statuses: [
+        { category: 'todo', count: 2 },
+        { category: 'in_progress', count: 1 },
+        { category: 'done', count: 2 },
+      ],
+    },
+  ],
+};
+
+const FINANCE = {
+  project: 'ARI',
+  lines: [
+    {
+      category: 'dev',
+      budget: 100000,
+      committed: 80000,
+      actual: 70000,
+      forecast: 90000,
+      eac: 95000,
+      variance: -5000,
+    },
+  ],
+  totals: {
+    budget: 100000,
+    committed: 80000,
+    actual: 70000,
+    forecast: 90000,
+    eac: 95000,
+    variance: -5000,
+  },
+  alerts: [],
+  curve: [],
+};
+
+const RISK_MATRIX = {
+  cells: [{ probability: 5, impact: 4, count: 2 }],
+  top: [{ key: 'ARI-RSK-0004', project: 'ARI', probability: 5, impact: 4, criticality: 20 }],
+  total: 2,
+};
+
+const PLATFORM = {
+  history: { pending: 3, oldestMinutes: 42, reconcileErrors: 1 },
+  webhooks: { failed: 0, late: 0 },
+  plugins: { installed: 4, disabled: 1 },
+  tokens: { expiring: 0 },
+};
+
+/** Disposition de l’onglet principal : les genres de la première série (L36) et des cartes de pilotage (L37). */
 const LAYOUT = {
   widgets: [
     { id: 'assigned', kind: 'search', query: 'assignee = currentUser()', x: 0, y: 0, w: 6, h: 3 },
@@ -153,6 +225,12 @@ const LAYOUT = {
     { id: 'mentions', kind: 'mentions', x: 6, y: 3, w: 3, h: 3 },
     { id: 'activity', kind: 'activity', projects: ['ARI'], x: 9, y: 3, w: 3, h: 3 },
     { id: 'approvals', kind: 'approvals', x: 0, y: 6, w: 4, h: 3 },
+    { id: 'favorites', kind: 'favorites', x: 4, y: 6, w: 4, h: 3 },
+    { id: 'health', kind: 'health', projects: ['ARI'], x: 8, y: 6, w: 4, h: 3 },
+    { id: 'tracker-status', kind: 'tracker-status', projects: ['ARI'], x: 0, y: 9, w: 4, h: 3 },
+    { id: 'project-finance', kind: 'project-finance', projects: ['ARI'], x: 4, y: 9, w: 4, h: 3 },
+    { id: 'risk-matrix', kind: 'risk-matrix', projects: ['ARI'], x: 8, y: 9, w: 4, h: 3 },
+    { id: 'platform-ops', kind: 'platform-ops', x: 0, y: 12, w: 4, h: 3 },
   ],
   isDefault: true,
 };
@@ -191,6 +269,8 @@ function stubApi(
       if (url === '/v1/searches') return json(200, []);
       if (url.startsWith('/v1/me/dashboard/tabs')) return json(200, TABS);
       if (url.startsWith('/v1/me/dashboard')) return json(200, LAYOUT);
+      if (url.startsWith('/v1/projects/ARI/search'))
+        return fail.search ? json(500, { error: 'panne' }) : json(200, HITS);
       if (url.startsWith('/v1/search/facets'))
         return fail.facets ? json(500, { error: 'panne' }) : json(200, FACETS);
       if (url.startsWith('/v1/search'))
@@ -199,6 +279,29 @@ function stubApi(
         return fail.mentions ? json(500, { error: 'panne' }) : json(200, MENTIONS);
       if (url.startsWith('/v1/projects/ARI/activity'))
         return fail.activity ? json(500, { error: 'panne' }) : json(200, ACTIVITY);
+      if (url === '/v1/me/approvals')
+        return json(200, {
+          items: [{ project: 'ARI', key: 'ARI-BUG-0009', tracker: 'BUG', step: 'Revue QA' }],
+        });
+      if (url === '/v1/me/pins')
+        return json(200, {
+          favorites: [
+            {
+              id: 'p1',
+              kind: 'project',
+              project: 'ARI',
+              ref: 'ARI',
+              label: 'Ariane',
+              favorite: true,
+            },
+          ],
+          recents: [],
+        });
+      if (url === '/v1/projects/ARI/kpis') return json(200, KPIS);
+      if (url === '/v1/projects/ARI/overview') return json(200, OVERVIEW);
+      if (url === '/v1/finance/projects/ARI') return json(200, FINANCE);
+      if (url === '/v1/projects/ARI/risk-matrix') return json(200, RISK_MATRIX);
+      if (url === '/v1/admin/platform-status') return json(200, PLATFORM);
       return json(404, { error: 'inconnu' });
     }),
   );
@@ -323,9 +426,11 @@ describe('contenu des cartes (L36)', () => {
     // mentions en panne aussi
     const mentions = await cardByTitle('Mentions');
     await waitFor(() => expect(within(mentions).getByText(D.card.error.title)).toBeTruthy());
-    // genre non livré en L36 : placeholder
+    // la carte « À approuver » (L37) rend sa liste même quand la recherche est en panne
     const approvals = await cardByTitle('À approuver');
-    expect(within(approvals).getByText(D.card.soon)).toBeTruthy();
+    await waitFor(() =>
+      expect(within(approvals).getByRole('link', { name: /Ouvrir ARI-BUG-0009/ })).toBeTruthy(),
+    );
   });
 
   it('carte vide : message nommé + action vers la source', async () => {
@@ -385,5 +490,176 @@ describe('contenu des cartes (L36)', () => {
       await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })
     ).violations;
     expect(violations).toEqual([]);
+  });
+});
+
+describe('contenu des cartes de pilotage (L37)', () => {
+  it('approbations, favoris, santé, trackers, finances, risques, plateforme : contenus rendus, compteur dans l’en-tête', async () => {
+    stubApi();
+    mount('/p/ARI');
+
+    // approbations : ligne nommée (clé + étape), lien vers le tiroir, compteur « 1 » dans l’en-tête
+    const approvals = await cardByTitle('À approuver');
+    await waitFor(() =>
+      expect(within(approvals).getByRole('link', { name: /Ouvrir ARI-BUG-0009/ })).toBeTruthy(),
+    );
+    expect(approvals.querySelector('.ath-card__link')!.getAttribute('href')).toBe('/notifications');
+    await waitFor(() =>
+      expect(
+        approvals.querySelector('.ath-card__count span[aria-hidden="true"]')?.textContent,
+      ).toBe('1'),
+    );
+
+    // favoris : libellé du projet épinglé, lien vers le projet
+    const fav = await cardByTitle('Projets favoris');
+    const favLink = await within(fav).findByRole('link', { name: 'Ariane' });
+    expect(favLink.getAttribute('href')).toBe('/p/ARI');
+
+    // santé du projet : pastille nommée « Attention » et bloqués en grand
+    const health = await cardByTitle('Santé du projet');
+    await waitFor(() => expect(within(health).getByText('Attention')).toBeTruthy());
+    expect(within(health).getByText('2')).toBeTruthy();
+
+    // trackers par statut : barre nommée (image) + légende
+    const trackers = await cardByTitle('Trackers par statut');
+    await waitFor(() =>
+      expect(
+        within(trackers).getByRole('img', {
+          name: 'Anomalies : 2 à faire, 1 en cours, 2 terminés',
+        }),
+      ).toBeTruthy(),
+    );
+    await waitFor(() =>
+      expect(trackers.querySelector('.ath-card__count span[aria-hidden="true"]')?.textContent).toBe(
+        '1',
+      ),
+    );
+
+    // finances du projet : totaux en euros, écart négatif signalé
+    const finance = await cardByTitle('Finances du projet');
+    await waitFor(() => expect(within(finance).getByText(/100 000/)).toBeTruthy());
+    expect(within(finance).getByText(/dépassement/)).toBeTruthy();
+
+    // matrice des risques : tableau nommé + le plus critique en lien vers le tiroir
+    const risks = await cardByTitle('Risques consolidés');
+    await waitFor(() =>
+      expect(
+        within(risks).getByRole('table', { name: /Matrice des risques : 2 ouverts/ }),
+      ).toBeTruthy(),
+    );
+    const top = await within(risks).findByRole('link', { name: /ARI-RSK-0004/ });
+    expect(top.getAttribute('href')).toBe('/p/ARI?ticket=ARI-RSK-0004');
+
+    // état de la plateforme : lignes nommées, compteurs
+    const ops = await cardByTitle('État de la plateforme');
+    await waitFor(() => expect(within(ops).getByText(/3 en retard/)).toBeTruthy());
+    expect(within(ops).getByText(/1 en échec/)).toBeTruthy();
+
+    // compteur de la carte liste : « Mes tickets 2 » (total de la recherche)
+    const list = await cardByTitle('Mes tickets');
+    await waitFor(() =>
+      expect(list.querySelector('.ath-card__count span[aria-hidden="true"]')?.textContent).toBe(
+        '2',
+      ),
+    );
+
+    // chaque carte garde son groupe nommé et son lien source
+    for (const card of Array.from(document.querySelectorAll<HTMLElement>('.ath-dashboard__card'))) {
+      expect(card.getAttribute('role')).toBe('group');
+      expect(card.querySelector('a.ath-card__link')).toBeTruthy();
+    }
+  });
+
+  it('rechargement SSE (resync) : la carte est rejouée, l’annonce role="status" est faite, la première lecture n’annonce rien', async () => {
+    let searchBody: unknown = HITS;
+    class FakeSource {
+      static all: FakeSource[] = [];
+      readyState = 1;
+      private listeners = new Map<string, ((event: { data?: unknown }) => void)[]>();
+      constructor(readonly url: string) {
+        FakeSource.all.push(this);
+      }
+      addEventListener(type: string, listener: (event: { data?: unknown }) => void) {
+        this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
+      }
+      close() {
+        this.readyState = 2;
+      }
+      emit(type: string, data?: unknown) {
+        for (const listener of this.listeners.get(type) ?? [])
+          listener({ data: data === undefined ? undefined : JSON.stringify(data) });
+      }
+    }
+    vi.stubGlobal('EventSource', FakeSource as unknown as typeof EventSource);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === '/auth/session')
+          return json(200, {
+            authenticated: true,
+            csrf: 'x',
+            user: {
+              id: 'u1',
+              username: 'ada',
+              name: 'Ada',
+              email: null,
+              roles: ['athena-team-member'],
+              groups: [],
+            },
+          });
+        if (url === '/v1/me/dashboard/catalog') return json(200, CATALOG);
+        if (url === '/v1/searches') return json(200, []);
+        if (url.startsWith('/v1/me/dashboard/tabs')) return json(200, TABS);
+        if (url.startsWith('/v1/me/dashboard'))
+          return json(200, {
+            widgets: [
+              {
+                id: 'assigned',
+                kind: 'search',
+                query: 'assignee = currentUser()',
+                x: 0,
+                y: 0,
+                w: 6,
+                h: 3,
+              },
+            ],
+            isDefault: true,
+          });
+        if (url.startsWith('/v1/search')) return json(200, searchBody);
+        return json(404, { error: 'inconnu' });
+      }),
+    );
+    mount('/');
+    let card = await cardByTitle('Mes tickets');
+    await waitFor(() => expect(within(card).getByText('Crash au démarrage')).toBeTruthy());
+    // la première lecture n’annonce rien (pas de région de statut tant que rien n’a changé)
+    const before = card.querySelector('span[role="status"]');
+    expect(before === null || before.textContent === '').toBe(true);
+    // le contenu change puis le flux resynchronise : la lecture est rejouée et annoncée
+    searchBody = {
+      total: 1,
+      totalCapped: false,
+      hits: [{ ...HITS.hits[0]!, version: 99, title: 'Crash corrigé' }],
+    };
+    const source = FakeSource.all[FakeSource.all.length - 1]!;
+    // un changement de ticket rejoue la carte sans remonter la grille : l'annonce est faite dans la carte
+    await act(async () => {
+      source.emit('ticket', { project: 'ARI', key: 'ARI-BUG-0001', event: 'artifact.updated' });
+    });
+    await waitFor(() => expect(within(card).getByText('Crash corrigé')).toBeTruthy());
+    await waitFor(() =>
+      expect(card.querySelector('span[role="status"]')?.textContent).toBe(D.card.updated),
+    );
+    // le flux repart (resync) : le tableau de bord est rechargé et annoncé au niveau du moteur
+    await act(async () => {
+      source.emit('error', undefined);
+      source.emit('heartbeat', '{}');
+    });
+    await waitFor(() =>
+      expect(document.querySelector('.ath-dashboard > span[role="status"]')?.textContent).toBe(
+        D.liveUpdated,
+      ),
+    );
   });
 });
