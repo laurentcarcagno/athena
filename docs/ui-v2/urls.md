@@ -70,7 +70,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Backlog | `/p/:p/backlog` | Backlog |
 | Page du sprint | `/p/:p/sprints/:id` | Backlog : lien depuis le volet Sprints |
 | Board | `/p/:p/board` | Board |
-| Planning | `/p/:p/planning` | Planning |
+| Planning | `/p/:p/planning` | Planning : vue Gantt par défaut depuis L44 |
 | Versions | `/p/:p/planning?vue=versions` | Planning : vue Versions |
 | Trackers | `/p/:p/trackers` | Trackers |
 | Vues du tracker | `/p/:p/t/:tracker/:vue` | Trackers : le tracker, dans son groupe |
@@ -169,7 +169,9 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `ticketOnglet` | Tiroir de détail d’un ticket (avec `ticket`) | mêmes valeurs que `onglet` ; propre au tiroir pour ne pas écraser `onglet` de l’écran dessous, il part avec `ticket` à la fermeture |
 | `onglet` | Paramètres du tracker, Profil, Finances, Boîte de réception, Capacité, Portefeuilles, Administration (Gabarits de tableau de bord : `defauts`) | identifiants de la colonne Adresse des sections ci-dessous |
 | `tab` | Mon travail, Vue d’ensemble du projet, Rapports (Avancement), Portefeuille ; Administration (aperçu d’un gabarit de tableau de bord) | identifiant de l’onglet de tableau de bord (8 au plus par portée) ; un seul moteur pour ces quatre portées ; dans l’aperçu d’administration, nom de l’onglet résolu du gabarit |
-| `vue` | Planning | `gantt`, `board`, `liste`, `versions` |
+| `vue` | Planning | `gantt`, `board`, `liste`, `versions` ; défaut `gantt` depuis L44 (avant : `versions` tant que le Gantt n’était pas livré) |
+| `zoom` | Planning, vue Gantt | `jours`, `semaines` (défaut), `mois` : échelle de temps du diagramme |
+| `baseline` | Planning, vue Gantt | nom d’une baseline figée (`GET …/schedule/baselines`) ; le Gantt la compare (`GET …/schedule?baseline=…`, écart en jours ouvrés) ; absent : pas de calque |
 | `ticket` | listes, Board, Recherche, Backlog ; la coque l'accepte sur toute route (D-34) | clé du ticket ouvert dans le panneau de détail |
 | `q`, `atql` | Recherche, Recherche du projet ; `atql` aussi Vues du tracker ; `q` aussi Board et Administration (Gabarits de tableau de bord) | texte libre ; requête avancée (dans la vue du tracker : fragment sans la clause `tracker = …` ni `ORDER BY`, lu en puces de filtre) |
 | `moi`, `bloques` | Board | `1` : « assigné à moi », « bloqués seulement » (filtres rapides du board, comme en v1) |

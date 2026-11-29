@@ -172,8 +172,8 @@ Source : tag Planning.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Planning_get` | `GET /v1/projects/{project}/schedule` | Planning, Gantt : tâches, liens, chemin critique ; vues Board, Liste, Versions sur le même périmètre | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Planning_baselines` | `GET /v1/projects/{project}/schedule/baselines` | Planning : calque de baseline et écart en jours | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Planning_get` | `GET /v1/projects/{project}/schedule` | Planning, Gantt (L44) : tâches, liens, chemin critique, calque de baseline et écart en jours ouvrés ; vues Board, Liste, Versions sur le même périmètre | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Planning_baselines` | `GET /v1/projects/{project}/schedule/baselines` | Planning, Gantt (L44) : sélecteur du calque de baseline comparé | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Planning_apply` | `POST /v1/projects/{project}/schedule/apply` | Planning : Replanifier (un seul commit), après aperçu | admin, pm | responsable du projet | non |
 | `Planning_editTask` | `PATCH /v1/projects/{project}/schedule/tasks/{key}` | Planning, Gantt : modifier dates et durée (glisser, étirer, clavier) | admin, pm | responsable du projet | non |
 | `Planning_setLag` | `PATCH /v1/projects/{project}/schedule/links/{id}` | Planning, Gantt : décalage d’une dépendance ; action Lier à… | admin, pm | responsable du projet | non |
@@ -504,7 +504,7 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 |---|---|---|---|---|---|
 | `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs ; bascule de l'interface (clé `ui.v2`, « Revenir à l'ancienne interface », L22) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules : activer ou désactiver un module (masque rail et routes) ; « Revenir à l'ancienne interface » écrit `ui.v2` (L22, seul usage livré, d'où `non` : l'écran Modules reste à faire) | admin | — | non |
-| `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier ; Planning : calendrier ouvré, jours fériés | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier ; Planning, Gantt (L44) : légende du calendrier ouvré | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier : modifier le calendrier ouvré | admin | — | non |
 | `Appearance_get` | `GET /v1/appearance` | Profil, Préférences : thèmes autorisés et thème par défaut de l’organisation | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Appearance_put` | `PUT /v1/admin/appearance` | Administration, Apparence : choisir le thème par défaut et les thèmes autorisés | admin | — | non |
