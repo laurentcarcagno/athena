@@ -563,7 +563,7 @@ Fin de phase : point d'étape.
   - cycle refusé avec un message clair.
 - **Maquettes** : Planning.
 
-#### L46 [ ] Planning : Board, Liste et Versions
+#### L46 [x] Planning : Board, Liste et Versions
 - **Livrables** : onglets Board, Liste et Versions sur le même périmètre, filtres dans l'adresse, « Figer une baseline ».
 - **Maquettes** : Planning.
 
