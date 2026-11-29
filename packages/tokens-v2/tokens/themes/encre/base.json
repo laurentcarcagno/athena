@@ -640,6 +640,60 @@
         "$value": "{core.size.640}",
         "$description": "Largeur maximale d’une colonne redimensionnée."
       }
+    },
+    "gantt": {
+      "bar-height": {
+        "$value": "{core.size.14}",
+        "$description": "Planche Planning : hauteur d'une barre normale du Gantt."
+      },
+      "bar-height-critical": {
+        "$value": "{core.size.18}",
+        "$description": "Planche Planning : hauteur d'une barre du chemin critique (plus haute, comme la maquette)."
+      },
+      "baseline-height": {
+        "$value": "{core.size.6}",
+        "$description": "Planche Planning : hauteur du fantôme de baseline sous une barre."
+      },
+      "milestone-size": {
+        "$value": "{core.size.14}",
+        "$description": "Planche Planning : diagonale du losange d'un jalon."
+      },
+      "indent": {
+        "$value": "{core.size.14}",
+        "$description": "Planche Planning : retrait d'une ligne enfant dans le panneau des libellés."
+      },
+      "axis-label-min": {
+        "$value": "{core.size.48}",
+        "$description": "Largeur minimale d'un libellé de l'échelle de temps : l'écran en déduit le pas d'étiquetage des graduations."
+      },
+      "swatch-width": {
+        "$value": "{core.size.18}",
+        "$description": "Planche Planning : largeur d'une vignette de la légende."
+      },
+      "swatch-height": {
+        "$value": "{core.size.10}",
+        "$description": "Planche Planning : hauteur d'une vignette de la légende."
+      },
+      "title-min": {
+        "$value": "{core.size.220}",
+        "$description": "Largeur minimale de la colonne Titre du panneau des libellés du Gantt."
+      },
+      "axis-min": {
+        "$value": "{core.size.640}",
+        "$description": "Largeur minimale de la zone des barres avant défilement horizontal."
+      },
+      "day-width-jours": {
+        "$value": "{core.size.32}",
+        "$description": "Échelle « Jours » du Gantt : largeur d'un jour."
+      },
+      "day-width-semaines": {
+        "$value": "{core.size.8}",
+        "$description": "Échelle « Semaines » du Gantt (par défaut) : largeur d'un jour, soit 56 px par semaine."
+      },
+      "day-width-mois": {
+        "$value": "{core.size.2}",
+        "$description": "Échelle « Mois » du Gantt : largeur d'un jour, soit environ 60 px par mois."
+      }
     }
   },
   "breakpoint": {

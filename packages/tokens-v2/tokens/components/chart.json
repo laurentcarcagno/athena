@@ -233,5 +233,72 @@
       "$type": "dimension",
       "$value": "{gap.sm}"
     }
+  },
+  "gantt": {
+    "bar-height": {
+      "$type": "dimension",
+      "$value": "{size.gantt.bar-height}",
+      "$description": "Planche Planning : hauteur d'une barre normale du Gantt."
+    },
+    "bar-height-critical": {
+      "$type": "dimension",
+      "$value": "{size.gantt.bar-height-critical}",
+      "$description": "Planche Planning : hauteur d'une barre du chemin critique (plus haute, comme la maquette)."
+    },
+    "baseline-height": {
+      "$type": "dimension",
+      "$value": "{size.gantt.baseline-height}",
+      "$description": "Planche Planning : hauteur du fantôme de baseline sous une barre."
+    },
+    "milestone-size": {
+      "$type": "dimension",
+      "$value": "{size.gantt.milestone-size}",
+      "$description": "Planche Planning : diagonale du losange d'un jalon."
+    },
+    "indent": {
+      "$type": "dimension",
+      "$value": "{size.gantt.indent}",
+      "$description": "Planche Planning : retrait d'une ligne enfant dans le panneau des libellés."
+    },
+    "axis-label-min": {
+      "$type": "dimension",
+      "$value": "{size.gantt.axis-label-min}",
+      "$description": "Largeur minimale d'un libellé de l'échelle de temps : l'écran en déduit le pas d'étiquetage des graduations."
+    },
+    "swatch-width": {
+      "$type": "dimension",
+      "$value": "{size.gantt.swatch-width}",
+      "$description": "Planche Planning : largeur d'une vignette de la légende."
+    },
+    "swatch-height": {
+      "$type": "dimension",
+      "$value": "{size.gantt.swatch-height}",
+      "$description": "Planche Planning : hauteur d'une vignette de la légende."
+    },
+    "title-min": {
+      "$type": "dimension",
+      "$value": "{size.gantt.title-min}",
+      "$description": "Largeur minimale de la colonne Titre du panneau des libellés du Gantt."
+    },
+    "axis-min": {
+      "$type": "dimension",
+      "$value": "{size.gantt.axis-min}",
+      "$description": "Largeur minimale de la zone des barres avant défilement horizontal."
+    },
+    "day-width-jours": {
+      "$type": "dimension",
+      "$value": "{size.gantt.day-width-jours}",
+      "$description": "Échelle « Jours » du Gantt : largeur d'un jour."
+    },
+    "day-width-semaines": {
+      "$type": "dimension",
+      "$value": "{size.gantt.day-width-semaines}",
+      "$description": "Échelle « Semaines » du Gantt (par défaut) : largeur d'un jour, soit 56 px par semaine."
+    },
+    "day-width-mois": {
+      "$type": "dimension",
+      "$value": "{size.gantt.day-width-mois}",
+      "$description": "Échelle « Mois » du Gantt : largeur d'un jour, soit environ 60 px par mois."
+    }
   }
 }
