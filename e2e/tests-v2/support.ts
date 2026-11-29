@@ -123,6 +123,8 @@ export async function stubApi(
   await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
   // la carte « À approuver » d'une disposition simulée (L37) : aucune approbation en attente par défaut
   await page.route('**/v1/me/approvals', (route) => json(route, { items: [] }));
+  // la feuille de temps de Mon travail (L38) : journée de 468 min (7 h 48) par défaut
+  await page.route('**/v1/ppm-settings', (route) => json(route, { workdayMinutes: 468 }));
   // La liste des projets, que le fil d'Ariane lit sur toute page de projet depuis que la vue d'ensemble est livrée (L35).
   await page.route(/\/v1\/projects(\?.*)?$/, (route) =>
     json(route, [{ key: 'ARI', name: 'Ariane' }]),
