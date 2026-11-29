@@ -158,13 +158,13 @@ Source : tag Agile ; Integrations (notes de version).
 | `Agile_codeQuality` | `GET /v1/projects/{project}/quality` | Rapports, Livraison : qualité du code ; Vue d’ensemble du projet : cartes Qualité et Badges du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Agile_pipelineRuns` | `GET /v1/projects/{project}/pipelines` | Rapports, Livraison : pipelines ; Vue d’ensemble du projet : cartes Pipelines et Badges du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Agile_dashboard` | `GET /v1/projects/{project}/dashboard` | Vue d’ensemble du projet : cartes d’avancement ; carte Indicateurs du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Agile_roadmap` | `GET /v1/projects/{project}/roadmap` | Planning, onglet Versions : roadmap du projet ; Vue d’ensemble du projet : cartes Prochaine version et Feuille de route du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Agile_createRelease` | `POST /v1/projects/{project}/releases` | Versions : Créer une version | admin, pm | responsable du projet | non |
-| `Agile_releaseItems` | `GET /v1/projects/{project}/releases/{id}/items` | Versions : contenu d’une version | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_assignRelease` | `POST /v1/projects/{project}/releases/{id}/items` | Versions ; fiche ticket : Ajouter un ticket à une version | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Agile_unassignRelease` | `DELETE /v1/projects/{project}/releases/{id}/items/{key}` | Versions : Retirer un ticket d’une version | admin, pm | responsable du projet | non |
-| `Agile_publishRelease` | `POST /v1/projects/{project}/releases/{id}/publish` | Versions : Publier (aperçu, puis toast Annuler) | admin, pm | responsable du projet | non |
-| `Integrations_releaseNotes` | `GET /v1/projects/{project}/releases/{id}/notes` | Versions : notes de version (aperçu et export) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Agile_roadmap` | `GET /v1/projects/{project}/roadmap` | Planning, onglet Versions : frise de la roadmap (L43) ; Vue d’ensemble du projet : cartes Prochaine version et Feuille de route du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_createRelease` | `POST /v1/projects/{project}/releases` | Versions : Créer une version (L43) | admin, pm | responsable du projet | oui |
+| `Agile_releaseItems` | `GET /v1/projects/{project}/releases/{id}/items` | Versions : contenu d’une version (L43) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Agile_assignRelease` | `POST /v1/projects/{project}/releases/{id}/items` | Versions : Ajouter un ticket par sa clé (L43) ; fiche ticket : Ajouter un ticket à une version | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Agile_unassignRelease` | `DELETE /v1/projects/{project}/releases/{id}/items/{key}` | Versions : Retirer un ticket d’une version (L43) | admin, pm | responsable du projet | oui |
+| `Agile_publishRelease` | `POST /v1/projects/{project}/releases/{id}/publish` | Versions : Publier, après aperçu des notes (L43) | admin, pm | responsable du projet | oui |
+| `Integrations_releaseNotes` | `GET /v1/projects/{project}/releases/{id}/notes` | Versions : notes de version, rendues et exportées en Markdown (L43) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 
 ## Planning
 
