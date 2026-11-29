@@ -181,6 +181,49 @@ export async function stubApi(
   await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
     json(route, { items: [], next: null, people: [] }),
   );
+  // la recherche du projet (L34 et carte « à traiter par moi » de la vue d'ensemble, L41)
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) =>
+    json(route, { total: 0, hits: [] }),
+  );
+  // Ce que lit la vue d'ensemble du projet (L41) sur `/p/:p` : méta, notes de statut, KPI, avancement par tracker,
+  // versions. Les specs qui l'exercent posent `stubOverview` après `stubApi` (la dernière route posée gagne).
+  await page.route(/\/v1\/projects\/[^/]+\/meta$/, (route) =>
+    json(route, {
+      plannedStart: null,
+      plannedEnd: null,
+      sponsorSubject: null,
+      sponsorName: null,
+      description: '',
+      capacityGranularity: null,
+      updatedAt: null,
+    }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
+    if (route.request().method() === 'POST') return json(route, {}, 201);
+    return json(route, []);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) =>
+    json(route, {
+      project: {
+        key: 'ARI',
+        name: 'Ariane',
+        createdAt: '2026-01-05T09:00:00.000Z',
+        members: 18,
+        managers: [],
+      },
+      progress: { total: 0, done: 0, inProgress: 0, todo: 0, percent: 0 },
+      late: 0,
+      blocked: 0,
+      dueSoon: 0,
+      open: 0,
+      workload: [],
+      velocity: { average: 0, forecast: 0, sprints: 0 },
+      sprint: null,
+      health: { state: 'ok', reasons: [] },
+    }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => json(route, { trackers: [] }));
+  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => json(route, []));
   return unexpected;
 }
 
@@ -337,7 +380,7 @@ export async function stubTrackerView(
   await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}$`), (route) =>
     json(route, sim.def),
   );
-  await page.route(new RegExp(`^${ORIGIN}${base}/overview$`), (route) =>
+  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) =>
     json(route, {
       trackers: [
         {
@@ -2210,5 +2253,192 @@ export async function stubTemplates(page: Page): Promise<{
   await page.route(/\/v1\/me\/dashboard\/portfolios(\?.*)?$/, (route) =>
     json(route, { portfolios: [{ key: 'spatial', name: 'Spatial', projects: ['ARI'] }] }),
   );
+  return calls;
+}
+
+/**
+ * Ce que lit la vue d'ensemble du projet (L41) avec du contenu, posée après `stubApi` (la dernière route posée gagne) :
+ * méta, notes de statut (la POST est consignée et ajoutée au magasin), KPI, avancement par tracker, activité, versions,
+ * recherche « à traiter par moi ». Le nom du projet rendu en titre est « Ariane » (comme la liste des projets de `stubApi`).
+ */
+export async function stubOverview(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  let notes: Record<string, unknown>[] = [
+    {
+      id: 'n1',
+      writtenAt: '2026-11-27T16:00:00.000Z',
+      author: 'pm.dev',
+      authorName: 'Pierre',
+      schedule: 'ok',
+      scope: 'attention',
+      risk: 'ok',
+      resources: null,
+      cost: null,
+      comment: 'CDR en bonne voie.',
+    },
+  ];
+  const base = `/v1/projects/${project}`;
+  await page.route(/\/v1\/projects\/[^/]+\/meta$/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      plannedStart: '2026-01-12',
+      plannedEnd: '2026-03-03',
+      sponsorSubject: 'u2',
+      sponsorName: 'Bruno',
+      description: 'Logiciel de vol du satellite d’observation.',
+      capacityGranularity: null,
+      updatedAt: null,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      calls.writes.push({ method: 'POST', url: request.url(), body });
+      const made = {
+        id: `n${notes.length + 1}`,
+        writtenAt: '2026-11-29T10:00:00.000Z',
+        author: 'admin.dev',
+        authorName: 'Admin Dev',
+        ...body,
+      };
+      notes = [made, ...notes];
+      return json(route, made, 201);
+    }
+    calls.gets.push(`GET ${new URL(request.url()).pathname}`);
+    return json(route, notes);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      project: {
+        key: project,
+        name: 'Ariane',
+        createdAt: '2026-01-05T09:00:00.000Z',
+        members: 18,
+        managers: ['pm.dev'],
+      },
+      progress: { total: 1104, done: 412, inProgress: 300, todo: 392, percent: 37 },
+      late: 6,
+      blocked: 3,
+      dueSoon: 9,
+      open: 692,
+      workload: [{ assignee: 'ada', count: 12 }],
+      velocity: { average: 42, forecast: 45, sprints: 3 },
+      sprint: null,
+      health: { state: 'attention', reasons: ['3 tickets bloqués'] },
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      trackers: [
+        {
+          key: 'SYS',
+          name: 'Exigences logicielles',
+          typeKey: 'requirement',
+          category: 'engineering',
+          artifacts: 412,
+          mine: 2,
+          lastActivity: '2026-11-28T10:00:00.000Z',
+          statuses: [
+            { key: 'done', name: 'Validé', category: 'done', color: 'green', count: 256 },
+            { key: 'doing', name: 'En cours', category: 'in_progress', color: 'blue', count: 58 },
+            { key: 'todo', name: 'À faire', category: 'todo', color: null, count: 98 },
+          ],
+        },
+        {
+          key: 'SPR',
+          name: 'Anomalies',
+          typeKey: 'bug',
+          category: 'development',
+          artifacts: 57,
+          mine: 0,
+          lastActivity: null,
+          statuses: [
+            { key: 'done', name: 'Corrigé', category: 'done', color: 'green', count: 40 },
+            { key: 'todo', name: 'Ouvert', category: 'todo', color: null, count: 17 },
+          ],
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      items: [
+        {
+          id: 'e1',
+          kind: 'transition',
+          at: '2026-11-28T10:00:00.000Z',
+          key: `${project}-SYS-0012`,
+          tracker: 'SYS',
+          actor: 'ada',
+          actorName: 'Alice',
+          fields: [],
+          from: 'En cours',
+          to: 'Validé',
+        },
+        {
+          id: 'e2',
+          kind: 'created',
+          at: '2026-11-28T08:30:00.000Z',
+          key: `${project}-SPR-0057`,
+          tracker: 'SPR',
+          actor: 'bruno',
+          actorName: 'Bruno',
+          fields: [],
+          from: null,
+          to: null,
+        },
+      ],
+      next: null,
+      people: [{ subject: 'ada', name: 'Alice' }],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, [
+      {
+        id: 'r1',
+        name: 'V2.0',
+        startsOn: '2026-11-01',
+        endsOn: '2027-01-22',
+        state: 'planned',
+        items: 41,
+        doneItems: 18,
+        totalPoints: 120,
+        donePoints: 55,
+        progress: 0.46,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      total: 2,
+      hits: [
+        {
+          key: `${project}-REQ-0042`,
+          project,
+          tracker: 'SYS',
+          title: 'Délai de reprise après reset watchdog',
+          status: 'review',
+          statusName: 'En revue',
+          statusColor: 'yellow',
+          category: 'in_progress',
+          values: {},
+          version: 2,
+          updatedAt: '2026-11-28T09:00:00.000Z',
+        },
+      ],
+    });
+  });
   return calls;
 }

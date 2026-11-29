@@ -101,9 +101,7 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
     await stubSearch(page);
     await page.goto(OVERVIEW);
     await expectStart(page);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Vue d’ensemble du projet' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ariane' })).toBeVisible();
     await expect(page.locator('.ath-dashboard__card')).toHaveCount(2);
     expect(sim.gets.some((g) => g.includes('/v1/me/dashboard?project=ARI'))).toBe(true);
     expect(sim.gets.some((g) => g.includes('/v1/me/dashboard/tabs?project=ARI'))).toBe(true);
@@ -557,9 +555,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     // la Vue d’ensemble du projet porte le même moteur, borné au projet
     await page.goto(OVERVIEW);
     await expectStart(page);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Vue d’ensemble du projet' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Ariane' })).toBeVisible();
     const projectLayout = await page.request.get('/v1/me/dashboard?project=ARI', { headers });
     expect(projectLayout.ok()).toBe(true);
 
