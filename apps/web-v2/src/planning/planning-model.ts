@@ -48,6 +48,73 @@ export function withParam(search: string, name: string, value: string | null): s
   return text ? `?${text}` : '';
 }
 
+// — Filtres du planning dans l'adresse (L46) ———————————————————————————————————————————————————————————————————————————
+
+/** Paramètre du critère de filtrage du planning (`?filtre=…`). */
+export const FILTRE_PARAM = 'filtre';
+/** Paramètre du texte libre (`?q=…`, même nom que le Board). */
+export const Q_PARAM = 'q';
+/** Paramètre « assigné à moi » (`?moi=1`, même nom que le Board). */
+export const MINE_PARAM = 'moi';
+
+/** Les critères de filtrage du planning (`?filtre=…`) ; absent : toutes les tâches. */
+export const PLANNING_FILTRES = ['retard', 'critique', 'jalons'] as const;
+export type PlanningFiltre = (typeof PLANNING_FILTRES)[number];
+
+/** Le critère de l'adresse (`?filtre=…`) ; `null` sans paramètre ou valeur inconnue. */
+export function filtreOf(search: string): PlanningFiltre | null {
+  const value = paramOf(search, FILTRE_PARAM);
+  return (PLANNING_FILTRES as readonly string[]).includes(value ?? '')
+    ? (value as PlanningFiltre)
+    : null;
+}
+
+/** L'adresse avec `filtre` posée (ou retirée si `null`), les autres paramètres conservés. */
+export const withFiltre = (search: string, filtre: PlanningFiltre | null): string =>
+  withParam(search, FILTRE_PARAM, filtre);
+
+/** L'adresse avec ce texte libre (`?q=`) ; `null` ou vide le retire. */
+export const withQ = (search: string, q: string | null): string => withParam(search, Q_PARAM, q);
+
+/** L'adresse avec « à moi » (`?moi=1`) ; `false` le retire. */
+export const withMoi = (search: string, on: boolean): string =>
+  withParam(search, MINE_PARAM, on ? '1' : null);
+
+/** Les filtres du planning lus dans l'adresse : texte (`?q=`), critère (`?filtre=`) et « à moi » (`?moi=1`). */
+export interface PlanningFilterState {
+  q: string;
+  filtre: PlanningFiltre | null;
+  moi: boolean;
+}
+
+/** L'état des filtres de l'adresse du planning. */
+export function filterStateOf(search: string): PlanningFilterState {
+  const params = new URLSearchParams(search);
+  return {
+    q: params.get(Q_PARAM) ?? '',
+    filtre: filtreOf(search),
+    moi: params.get(MINE_PARAM) === '1',
+  };
+}
+
+/** Vrai si au moins un filtre est actif. */
+export const filteringOf = (filter: PlanningFilterState): boolean =>
+  filter.q.trim() !== '' || filter.filtre !== null || filter.moi;
+
+// — « Figer une baseline » (L46) —————————————————————————————————————————————————————————————————————————————————————————
+
+/** La forme acceptée pour un nom de baseline (celle du serveur, `baseline.service.ts` : `NAME`). */
+export const BASELINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,60}$/;
+
+/**
+ * Le corps du `POST …/baselines` (« Figer une baseline ») : le nom saisi, sans les espaces de bout ;
+ * `null` si le nom est refusé (le serveur applique la même règle).
+ */
+export function baselineBodyOf(name: string): { name: string } | null {
+  const trimmed = name.trim();
+  return BASELINE_NAME.test(trimmed) ? { name: trimmed } : null;
+}
+
 // — Roadmap (`GET /v1/projects/:p/roadmap` → tableau de versions, T-0117) ———————————————————————————————————————————
 
 /** Une version du projet, telle que la roadmap la rend (triée par date de début). */
@@ -284,8 +351,7 @@ export function roadmapGeometry(
     const iso = isoOf(ms);
     if (iso.slice(8, 10) === '01') ticks.push({ date: iso, x: xOf(iso) });
   }
-  if (ticks.length === 0 || ticks[0]!.date !== from)
-    ticks.unshift({ date: from, x: xOf(from) });
+  if (ticks.length === 0 || ticks[0]!.date !== from) ticks.unshift({ date: from, x: xOf(from) });
   return {
     from,
     to,

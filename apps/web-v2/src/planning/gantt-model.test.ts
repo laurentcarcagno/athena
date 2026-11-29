@@ -3,10 +3,13 @@ import {
   GANTT_DEFAULT_ZOOM,
   barOf,
   baselineOf,
+  boardColumnsOf,
   depthOf,
   durationLabelOf,
+  filterScheduleOf,
   ganttAxisOf,
   ghostOf,
+  matchesFilterOf,
   milestoneAtOf,
   projectVarianceOf,
   readBaselines,
@@ -20,6 +23,7 @@ import {
   zoomOf,
   type GanttSchedule,
   type GanttTask,
+  type PlanningFilterInput,
 } from './gantt-model';
 
 const task = (over: Partial<GanttTask>): GanttTask => ({
@@ -51,10 +55,48 @@ const task = (over: Partial<GanttTask>): GanttTask => ({
 
 const SCHEDULE: GanttSchedule = {
   tasks: [
-    task({ key: 'ARI-TASK-0001', title: 'Parente', summary: true, critical: true, plannedStart: '2026-12-01', plannedEnd: '2026-12-20', slack: 0 }),
-    task({ key: 'ARI-TASK-0002', title: 'Enfant A', parent: 'ARI-TASK-0001', plannedStart: '2026-12-01', plannedEnd: '2026-12-08', critical: true, slack: 0, baselineStart: '2026-12-01', baselineEnd: '2026-12-05', variance: 3 }),
-    task({ key: 'ARI-MS-0001', title: 'Jalon', milestone: true, duration: 0, plannedStart: null, plannedEnd: '2026-12-20', slack: 0, critical: true }),
-    task({ key: 'ARI-TASK-0003', title: 'Non planifiée', scheduled: false, start: null, end: null, plannedStart: null, plannedEnd: null, duration: 0, slack: null }),
+    task({
+      key: 'ARI-TASK-0001',
+      title: 'Parente',
+      summary: true,
+      critical: true,
+      plannedStart: '2026-12-01',
+      plannedEnd: '2026-12-20',
+      slack: 0,
+    }),
+    task({
+      key: 'ARI-TASK-0002',
+      title: 'Enfant A',
+      parent: 'ARI-TASK-0001',
+      plannedStart: '2026-12-01',
+      plannedEnd: '2026-12-08',
+      critical: true,
+      slack: 0,
+      baselineStart: '2026-12-01',
+      baselineEnd: '2026-12-05',
+      variance: 3,
+    }),
+    task({
+      key: 'ARI-MS-0001',
+      title: 'Jalon',
+      milestone: true,
+      duration: 0,
+      plannedStart: null,
+      plannedEnd: '2026-12-20',
+      slack: 0,
+      critical: true,
+    }),
+    task({
+      key: 'ARI-TASK-0003',
+      title: 'Non planifiée',
+      scheduled: false,
+      start: null,
+      end: null,
+      plannedStart: null,
+      plannedEnd: null,
+      duration: 0,
+      slack: null,
+    }),
   ],
   links: [{ id: 'l1', from: 'ARI-TASK-0002', to: 'ARI-MS-0001', lag: 0 }],
   projectEnd: '2026-12-20',
@@ -140,11 +182,13 @@ describe('readSchedule / readBaselines / readCalendar (lecteurs)', () => {
   });
 
   it('lit les baselines et le calendrier', () => {
-    expect(readBaselines([{ name: 'CDR', createdAt: '2026-11-01', tasks: 12 }, { nope: 1 }])).toEqual([
-      { name: 'CDR', createdAt: '2026-11-01', tasks: 12 },
-    ]);
+    expect(
+      readBaselines([{ name: 'CDR', createdAt: '2026-11-01', tasks: 12 }, { nope: 1 }]),
+    ).toEqual([{ name: 'CDR', createdAt: '2026-11-01', tasks: 12 }]);
     expect(readBaselines(null)).toBeNull();
-    expect(readCalendar({ workDays: [1, 2, 3, 4, 5], holidays: [{ day: '2026-12-25', label: 'Noël' }] })).toEqual({
+    expect(
+      readCalendar({ workDays: [1, 2, 3, 4, 5], holidays: [{ day: '2026-12-25', label: 'Noël' }] }),
+    ).toEqual({
       workDays: [1, 2, 3, 4, 5],
       holidays: [{ day: '2026-12-25', label: 'Noël' }],
     });
@@ -172,7 +216,12 @@ describe('ganttAxisOf (échelle de temps)', () => {
     expect(jours.ticks).toHaveLength(22); // un par jour du domaine
     const semaines = ganttAxisOf(tasks, '2026-12-10', 'semaines');
     // 2026-11-30 est un lundi
-    expect(semaines.ticks.map((t) => t.date)).toEqual(['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21']);
+    expect(semaines.ticks.map((t) => t.date)).toEqual([
+      '2026-11-30',
+      '2026-12-07',
+      '2026-12-14',
+      '2026-12-21',
+    ]);
     const mois = ganttAxisOf(tasks, '2026-12-10', 'mois');
     expect(mois.ticks.map((t) => t.date)).toEqual(['2026-11-30', '2026-12-01']);
   });
@@ -227,13 +276,16 @@ describe('écarts et libellés', () => {
   it('l’écart du projet est celui de la tâche qui termine le projet', () => {
     const withVar = {
       ...SCHEDULE,
-      tasks: SCHEDULE.tasks.map((t) =>
-        t.key === 'ARI-MS-0001' ? { ...t, variance: 3 } : t,
-      ),
+      tasks: SCHEDULE.tasks.map((t) => (t.key === 'ARI-MS-0001' ? { ...t, variance: 3 } : t)),
     };
     expect(projectVarianceOf(withVar)).toBe(3);
     expect(projectVarianceOf(SCHEDULE)).toBe(3); // la tâche de fin a variance 3 via enfant ? non : max des écarts
-    expect(projectVarianceOf({ ...SCHEDULE, tasks: SCHEDULE.tasks.map((t) => ({ ...t, variance: null })) })).toBeNull();
+    expect(
+      projectVarianceOf({
+        ...SCHEDULE,
+        tasks: SCHEDULE.tasks.map((t) => ({ ...t, variance: null })),
+      }),
+    ).toBeNull();
   });
 
   it('libellés de durée, marge et écart', () => {
@@ -246,5 +298,89 @@ describe('écarts et libellés', () => {
     expect(varianceLabelOf(-2)).toBe('-2 j');
     expect(varianceLabelOf(0)).toBe('0 j');
     expect(varianceLabelOf(null)).toBeNull();
+  });
+});
+
+describe('filtres du périmètre (L46 : communs au Gantt, au Board et à la Liste)', () => {
+  const base: PlanningFilterInput = {
+    q: '',
+    filtre: null,
+    moi: false,
+    me: 'admin.dev',
+    today: '2026-12-15',
+  };
+
+  it('sans filtre, le planning est rendu tel quel (même référence)', () => {
+    expect(filterScheduleOf(SCHEDULE, base)).toBe(SCHEDULE);
+  });
+
+  it('le texte cherche la clé ou le titre, insensible à la casse', () => {
+    expect(matchesFilterOf(SCHEDULE.tasks[1]!, { ...base, q: 'enfant a' })).toBe(true);
+    expect(matchesFilterOf(SCHEDULE.tasks[1]!, { ...base, q: 'ARI-TASK-0002' })).toBe(true);
+    expect(matchesFilterOf(SCHEDULE.tasks[1]!, { ...base, q: 'jalon' })).toBe(false);
+  });
+
+  it('« en retard » : échéance passée et statut non terminé ; « critique » ; « jalons » ; « à moi »', () => {
+    const late = task({
+      key: 'ARI-TASK-0010',
+      end: '2026-12-10',
+      status: { key: 'open', name: 'Ouvert', category: 'todo', color: null },
+    });
+    const lateDone = {
+      ...late,
+      status: { key: 'done', name: 'Fait', category: 'done', color: null },
+    };
+    const future = { ...late, key: 'ARI-TASK-0011', end: '2026-12-20' };
+    expect(matchesFilterOf(late, { ...base, filtre: 'retard' })).toBe(true);
+    expect(matchesFilterOf(lateDone, { ...base, filtre: 'retard' })).toBe(false);
+    expect(matchesFilterOf(future, { ...base, filtre: 'retard' })).toBe(false);
+    expect(matchesFilterOf(SCHEDULE.tasks[0]!, { ...base, filtre: 'critique' })).toBe(true);
+    expect(matchesFilterOf(SCHEDULE.tasks[3]!, { ...base, filtre: 'critique' })).toBe(false);
+    expect(matchesFilterOf(SCHEDULE.tasks[2]!, { ...base, filtre: 'jalons' })).toBe(true);
+    expect(matchesFilterOf(SCHEDULE.tasks[1]!, { ...base, filtre: 'jalons' })).toBe(false);
+    const mine = task({ key: 'ARI-TASK-0012', assignee: 'admin.dev' });
+    expect(matchesFilterOf(mine, { ...base, moi: true })).toBe(true);
+    expect(matchesFilterOf(SCHEDULE.tasks[1]!, { ...base, moi: true })).toBe(false);
+  });
+
+  it('filterScheduleOf garde les parents des tâches retenues et fait tomber les liens coupés', () => {
+    const shown = filterScheduleOf(SCHEDULE, { ...base, q: 'enfant a' });
+    // l’enfant retenu entraîne sa parente
+    expect(shown.tasks.map((t) => t.key)).toEqual(['ARI-TASK-0001', 'ARI-TASK-0002']);
+    // le lien vers le jalon (non retenu) tombe
+    expect(shown.links).toEqual([]);
+    const all = filterScheduleOf(SCHEDULE, { ...base, q: 'rien ne correspond' });
+    expect(all.tasks).toEqual([]);
+    expect(all.links).toEqual([]);
+    // le résumé du projet (fin prévue, écart) n’est pas filtré
+    expect(all.projectEnd).toBe('2026-12-20');
+  });
+});
+
+describe('boardColumnsOf (vue Board du planning, L46)', () => {
+  it('groupe les tâches planifiées non parentes par catégorie, dans l’ordre todo, en cours, terminé puis les autres', () => {
+    const tasks = [
+      task({ key: 'A', status: { key: 'done', name: 'Fait', category: 'done', color: null } }),
+      task({ key: 'B', status: { key: 'open', name: 'Ouvert', category: 'todo', color: null } }),
+      task({ key: 'C', parent: 'P', summary: true }), // parente : écartée
+      task({ key: 'D', scheduled: false }), // non planifiée : écartée
+      task({
+        key: 'E',
+        status: { key: 'wip', name: 'En cours', category: 'in_progress', color: null },
+      }),
+      task({ key: 'F', status: { key: 'x', name: 'Spécial', category: 'custom', color: null } }),
+      task({ key: 'G', status: { key: 'open2', name: 'Ouvert 2', category: 'todo', color: null } }),
+    ];
+    const columns = boardColumnsOf(tasks);
+    expect(columns.map((c) => c.category)).toEqual(['todo', 'in_progress', 'done', 'custom']);
+    expect(columns[0]!.tasks.map((t) => t.key)).toEqual(['B', 'G']);
+    expect(columns[2]!.tasks.map((t) => t.key)).toEqual(['A']);
+  });
+
+  it('une catégorie connue sans tâche n’apparaît pas', () => {
+    expect(boardColumnsOf([task({ key: 'A' })])).toEqual([
+      { category: 'todo', tasks: [expect.objectContaining({ key: 'A' })] },
+    ]);
+    expect(boardColumnsOf([])).toEqual([]);
   });
 });

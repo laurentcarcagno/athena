@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  baselineBodyOf,
   buildReleaseInput,
   defaultReleaseOf,
+  filterStateOf,
+  filteringOf,
+  filtreOf,
   notesFileName,
   progressPercentOf,
   readReleaseItems,
@@ -11,6 +15,9 @@ import {
   roadmapGeometry,
   todayIso,
   vueOf,
+  withFiltre,
+  withMoi,
+  withQ,
   withVue,
   type ReleaseView,
 } from './planning-model';
@@ -224,5 +231,54 @@ describe('todayIso', () => {
   it('rend AAAA-MM-JJ en heure locale', () => {
     expect(todayIso(new Date(2026, 11, 9))).toBe('2026-12-09');
     expect(todayIso(new Date(2027, 0, 5))).toBe('2027-01-05');
+  });
+});
+
+describe('filtres du planning dans l’adresse (L46 : `?q=`, `?filtre=`, `?moi=1`)', () => {
+  it('filtreOf lit le critère, toute autre valeur vaut null', () => {
+    expect(filtreOf('?filtre=retard')).toBe('retard');
+    expect(filtreOf('?filtre=critique')).toBe('critique');
+    expect(filtreOf('?filtre=jalons')).toBe('jalons');
+    expect(filtreOf('')).toBeNull();
+    expect(filtreOf('?filtre=tout')).toBeNull();
+  });
+
+  it('withFiltre / withQ / withMoi posent et retirent en conservant les autres paramètres', () => {
+    expect(withFiltre('?vue=board', 'critique')).toBe('?vue=board&filtre=critique');
+    expect(withFiltre('?vue=board&filtre=jalons', null)).toBe('?vue=board');
+    expect(withQ('?vue=liste', 'csp')).toBe('?vue=liste&q=csp');
+    expect(withQ('?q=csp', null)).toBe('');
+    expect(withMoi('', true)).toBe('?moi=1');
+    expect(withMoi('?moi=1', false)).toBe('');
+    // les filtres sont gardés en passant d’un onglet à l’autre (withVue conserve tout)
+    expect(withVue('?q=csp&moi=1&filtre=jalons', 'board')).toBe(
+      '?q=csp&moi=1&filtre=jalons&vue=board',
+    );
+  });
+
+  it('filterStateOf lit q, filtre et moi ; filteringOf dit si un filtre est actif', () => {
+    expect(filterStateOf('?q=csp&filtre=retard&moi=1')).toEqual({
+      q: 'csp',
+      filtre: 'retard',
+      moi: true,
+    });
+    expect(filterStateOf('?vue=gantt')).toEqual({ q: '', filtre: null, moi: false });
+    expect(filteringOf(filterStateOf('?vue=gantt'))).toBe(false);
+    expect(filteringOf(filterStateOf('?moi=1'))).toBe(true);
+    expect(filteringOf(filterStateOf('?q=%20'))).toBe(false); // espaces seuls : inactif
+  });
+});
+
+describe('baselineBodyOf (« Figer une baseline », L46)', () => {
+  it('rend le corps { name } avec le nom nettoyé, ou null si la forme est refusée (celle du serveur)', () => {
+    expect(baselineBodyOf('Preparation-CDR')).toEqual({ name: 'Preparation-CDR' });
+    expect(baselineBodyOf('  REVUE-1.2_b  ')).toEqual({ name: 'REVUE-1.2_b' });
+    expect(baselineBodyOf('Préparation-CDR')).toBeNull(); // la règle du serveur est ASCII
+    expect(baselineBodyOf('')).toBeNull();
+    expect(baselineBodyOf('  ')).toBeNull();
+    expect(baselineBodyOf('-commence-par-tiret')).toBeNull();
+    expect(baselineBodyOf('avec espace')).toBeNull();
+    expect(baselineBodyOf('a'.repeat(62))).toBeNull();
+    expect(baselineBodyOf('a'.repeat(61))).toEqual({ name: 'a'.repeat(61) });
   });
 });
