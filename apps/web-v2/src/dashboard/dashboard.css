@@ -256,6 +256,23 @@
   border-block-end: 0;
 }
 
+/* Ligne avec action à droite (L38 : « Approuver » de la carte À approuver). */
+.ath-dashboard__row--action {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-dashboard__row--action .ath-dashboard__row-link {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  border-block-end: 0;
+}
+
+.ath-dashboard__row-button {
+  flex: none;
+}
+
 .ath-dashboard__row-title {
   flex: 1 1 auto;
   min-inline-size: 0;

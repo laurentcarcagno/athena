@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react';
-import { AriaLink, KeyChip, StatePill } from '@athena/ui-v2';
+import { useState, type ReactNode } from 'react';
+import { AriaLink, Button, KeyChip, StatePill } from '@athena/ui-v2';
+import { api, errorMessage } from '@athena/web-core';
 import { useLocale, useT } from '../i18n';
 import { bcp47, formatDay } from '../ticket/format';
 import { pinTarget, type Pin } from '../shell/rail-model';
+import { notify } from '../shell/toasts';
 import {
   portfolioOf,
   projectOf,
@@ -69,7 +71,10 @@ function Facts({ rows }: { rows: Array<[string, ReactNode]> }) {
 
 // — approbations (`approvals`) —————————————————————————————————————————————————
 
-/** Les tickets qui attendent ma décision, avec l'étape du circuit ; chaque ligne ouvre le tiroir. */
+/**
+ * Les tickets qui attendent ma décision, avec l'étape du circuit ; chaque ligne ouvre le tiroir et porte une action
+ * « Approuver » (`ItemApproval_decide`, L38) qui enregistre la décision nominative et recharge la liste.
+ */
 export function ApprovalsCard({
   scope,
   linkFor,
@@ -83,6 +88,26 @@ export function ApprovalsCard({
   const c = t.dashboard.card.approvals;
   const { state, reload } = useWidgetApprovals();
   const source = sourceOf({ id: 'approvals', kind: 'approvals' }, scope);
+  const [pending, setPending] = useState<string | null>(null);
+
+  const approve = async (item: { project: string; key: string }) => {
+    if (pending) return;
+    setPending(item.key);
+    try {
+      await api(
+        'POST',
+        `/v1/projects/${encodeURIComponent(item.project)}/artifacts/${encodeURIComponent(item.key)}/approval/decision`,
+        { decision: 'approved', comment: '' },
+      );
+      notify({ message: c.approved(item.key) });
+      reload();
+    } catch (error) {
+      notify({ message: c.approveFailed(errorMessage(error)) });
+    } finally {
+      setPending(null);
+    }
+  };
+
   return (
     <CardState
       state={state}
@@ -99,7 +124,10 @@ export function ApprovalsCard({
       {({ items }) => (
         <ul className="ath-dashboard__rows">
           {items.map((item) => (
-            <li key={`${item.project}-${item.key}`} className="ath-dashboard__row">
+            <li
+              key={`${item.project}-${item.key}`}
+              className="ath-dashboard__row ath-dashboard__row--action"
+            >
               <AriaLink
                 className="ath-dashboard__row-link"
                 href={linkFor(item.key)}
@@ -111,6 +139,16 @@ export function ApprovalsCard({
                 <span className="ath-dashboard__row-title">{item.step}</span>
                 <span className="ath-dashboard__row-date">{item.project}</span>
               </AriaLink>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="ath-dashboard__row-button"
+                aria-label={c.approveItem(item.key)}
+                isDisabled={pending !== null}
+                onPress={() => void approve(item)}
+              >
+                {c.approve}
+              </Button>
             </li>
           ))}
         </ul>
