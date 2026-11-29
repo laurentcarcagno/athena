@@ -152,6 +152,13 @@ export async function stubApi(
     return json(route, { error: 'méthode' }, 405);
   });
   await page.route(/\/v1\/me\/dashboard\/catalog$/, (route) => json(route, { kinds: [] }));
+  // la section Gabarits de tableau de bord de l'Administration (L40), lue sur `/admin` : liste vide par défaut
+  // (les specs qui l'exercent posent `stubTemplates` après `stubApi`, la dernière route posée gagne)
+  await page.route(/\/v1\/dashboard-templates(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') return json(route, { templates: [], defaults: [] });
+    return json(route, { error: 'méthode' }, 405);
+  });
   await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT')
@@ -2002,5 +2009,206 @@ export async function stubInbox(page: Page): Promise<{
     subs = subs.filter((s) => !route.request().url().endsWith(`/${s.id}`));
     return route.fulfill({ status: 204 });
   });
+  return calls;
+}
+
+/**
+ * Ce que lit l'administration des gabarits de tableaux de bord (L40), posé après `stubApi` (la dernière route posée
+ * gagne) : la liste des gabarits et les défauts (`GET /v1/dashboard-templates`), les écritures (créer, dupliquer,
+ * masquer, supprimer, défauts) consignées et appliquées au magasin simulé, et l'aperçu (`POST …/:key/preview`) qui
+ * rend un onglet résolu. Les portefeuilles visibles (`GET /v1/me/dashboard/portfolios`) servent de cible d'aperçu.
+ */
+export async function stubTemplates(page: Page): Promise<{
+  gets: string[];
+  writes: { method: string; url: string; body: unknown }[];
+}> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  let templates = [
+    {
+      key: 'home-essentiel',
+      type: 'home',
+      name: 'Essentiel',
+      description: 'Le point de départ le plus simple.',
+      roles: ['athena-team-member'],
+      natures: [],
+      projectRoles: [],
+      tabs: [
+        {
+          name: 'Mon travail',
+          widgets: [
+            {
+              kind: 'search',
+              title: 'Mes tickets',
+              query: 'assignee = currentUser() AND category != done ORDER BY dueDate',
+            },
+            { kind: 'approvals' },
+          ],
+        },
+      ],
+      builtin: true,
+      hidden: false,
+      derivedFrom: null,
+    },
+    {
+      key: 'home-pmo',
+      type: 'home',
+      name: 'PMO',
+      description: '',
+      roles: ['athena-pmo'],
+      natures: [],
+      projectRoles: [],
+      tabs: [
+        { name: 'Portefeuilles', widgets: [{ kind: 'portfolio-tiles', repeat: 'portfolio' }] },
+      ],
+      builtin: true,
+      hidden: true,
+      derivedFrom: null,
+    },
+    {
+      key: 'mon-gabarit',
+      type: 'home',
+      name: 'Mon gabarit',
+      description: '',
+      roles: ['athena-pm'],
+      natures: [],
+      projectRoles: [],
+      tabs: [{ name: 'Principal', widgets: [] }],
+      builtin: false,
+      hidden: false,
+      derivedFrom: 'home-essentiel',
+    },
+  ] as Record<string, unknown>[];
+  let defaults = [{ type: 'home', role: 'athena-team-member', templateKey: 'home-essentiel' }];
+  const previews: Record<string, unknown> = {
+    'home-essentiel': {
+      scope: '',
+      truncated: 0,
+      tabs: [
+        {
+          name: 'Mon travail',
+          widgets: [
+            {
+              id: 'c1-1',
+              kind: 'search',
+              title: 'Mes tickets',
+              query: 'assignee = currentUser() AND category != done ORDER BY dueDate',
+              x: 0,
+              y: 0,
+              w: 6,
+              h: 3,
+            },
+            { id: 'c1-2', kind: 'approvals', x: 6, y: 0, w: 6, h: 3 },
+          ],
+        },
+      ],
+    },
+    'mon-gabarit': { scope: '', truncated: 0, tabs: [{ name: 'Principal', widgets: [] }] },
+  };
+  // la liste et la création (une route pour l'adresse nue)
+  await page.route(/\/v1\/dashboard-templates(\?|$)/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      calls.gets.push(`GET ${new URL(request.url()).pathname}`);
+      return json(route, { templates, defaults });
+    }
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      calls.writes.push({ method: 'POST', url: request.url(), body });
+      const made = {
+        key: `t-${templates.length + 1}`,
+        builtin: false,
+        hidden: false,
+        derivedFrom: null,
+        ...body,
+      };
+      templates = [...templates, made];
+      return json(route, made, 201);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  // les routes à un segment, de la moins à la plus spécifique (la dernière posée gagne)
+  await page.route(/\/v1\/dashboard-templates\/([^/]+)$/, (route) => {
+    const request = route.request();
+    const key = decodeURIComponent(new URL(request.url()).pathname.split('/').pop()!);
+    if (request.method() === 'DELETE') {
+      calls.writes.push({ method: 'DELETE', url: request.url(), body: null });
+      templates = templates.filter((t) => t['key'] !== key);
+      defaults = defaults.filter((d) => d.templateKey !== key);
+      return route.fulfill({ status: 204 });
+    }
+    calls.gets.push(`GET ${new URL(request.url()).pathname}`);
+    return json(
+      route,
+      templates.find((t) => t['key'] === key) ?? { error: 'notFound' },
+      templates.some((t) => t['key'] === key) ? 200 : 404,
+    );
+  });
+  await page.route(/\/v1\/dashboard-templates\/([^/]+)\/duplicate$/, (route) => {
+    const request = route.request();
+    const key = decodeURIComponent(new URL(request.url()).pathname.split('/')[3]!);
+    const body = (request.postDataJSON() ?? {}) as { name?: string };
+    calls.writes.push({ method: 'POST', url: request.url(), body });
+    const source = templates.find((t) => t['key'] === key);
+    if (!source) return json(route, { error: 'notFound', message: `Gabarit ${key}` }, 404);
+    const made = {
+      ...source,
+      key: `${key}-copie`,
+      name: (body.name ?? `${source['name']} (copie)`).slice(0, 100),
+      builtin: false,
+      hidden: false,
+      derivedFrom: key,
+    };
+    templates = [...templates, made];
+    return json(route, made, 201);
+  });
+  await page.route(/\/v1\/dashboard-templates\/([^/]+)\/hidden$/, (route) => {
+    const request = route.request();
+    const key = decodeURIComponent(new URL(request.url()).pathname.split('/')[3]!);
+    const body = request.postDataJSON() as { hidden: boolean };
+    calls.writes.push({ method: 'PUT', url: request.url(), body });
+    templates = templates.map((t) => (t['key'] === key ? { ...t, hidden: body.hidden } : t));
+    return json(
+      route,
+      templates.find((t) => t['key'] === key),
+    );
+  });
+  await page.route(/\/v1\/dashboard-templates\/([^/]+)\/preview$/, (route) => {
+    const request = route.request();
+    const key = decodeURIComponent(new URL(request.url()).pathname.split('/')[3]!);
+    const body = request.postDataJSON() ?? {};
+    calls.writes.push({ method: 'POST', url: request.url(), body });
+    if (!(key in previews))
+      return json(route, { error: 'notFound', message: `Gabarit ${key}` }, 404);
+    return json(route, previews[key]);
+  });
+  // les défauts : type × rôle (posés après, donc prioritaires sur les routes à un segment)
+  await page.route(/\/v1\/dashboard-templates\/defaults\/([^/]+)\/([^/]+)$/, (route) => {
+    const request = route.request();
+    const parts = new URL(request.url()).pathname.split('/');
+    const type = decodeURIComponent(parts[4]!);
+    const role = decodeURIComponent(parts[5]!);
+    if (request.method() === 'PUT') {
+      const body = request.postDataJSON() as { template: string };
+      calls.writes.push({ method: 'PUT', url: request.url(), body });
+      defaults = [
+        ...defaults.filter((d) => !(d.type === type && d.role === role)),
+        { type, role, templateKey: body.template },
+      ];
+      return json(route, { defaults });
+    }
+    if (request.method() === 'DELETE') {
+      calls.writes.push({ method: 'DELETE', url: request.url(), body: null });
+      defaults = defaults.filter((d) => !(d.type === type && d.role === role));
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  // la cible d'aperçu d'un portefeuille
+  await page.route(/\/v1\/me\/dashboard\/portfolios(\?.*)?$/, (route) =>
+    json(route, { portfolios: [{ key: 'spatial', name: 'Spatial', projects: ['ARI'] }] }),
+  );
   return calls;
 }
