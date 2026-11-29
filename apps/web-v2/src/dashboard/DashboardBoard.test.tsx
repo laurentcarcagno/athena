@@ -9,6 +9,7 @@ import { ToastRegion } from '@athena/ui-v2';
 import { toastQueue } from '../shell/toasts';
 import { fr } from '../i18n/fr';
 import { SessionProvider } from '../session/session';
+import { PreferencesProvider } from '../preferences/provider';
 import { AriaRouter } from '../App';
 import { ProjectOverviewScreen, WorkScreen } from './DashboardBoard';
 
@@ -94,6 +95,12 @@ function stubDashboard(): Calls {
           },
         });
       if (url === '/v1/me/dashboard/catalog') return json(200, CATALOG);
+      // préférences du compte : locale fr (sinon le fournisseur retombe sur la langue du navigateur)
+      if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
+      if (url === '/v1/appearance') return json(200, { defaultTheme: 'encre', allowedThemes: [] });
+      // lectures des sections fixes de Mon travail (L38) : aucune saisie, journée de 468 min
+      if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
+      if (url.startsWith('/v1/search?')) return json(200, { total: 0, hits: [] });
       if (url === '/v1/searches') return json(200, SAVED);
       if (url.startsWith('/v1/me/dashboard/tabs')) {
         if (method === 'POST') {
@@ -145,20 +152,22 @@ function Where() {
 function mount(path: string) {
   return render(
     <SessionProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <AriaRouter>
-          <Routes>
-            <Route path="/" element={<WorkScreen />} />
-            <Route path="/p/:p" element={<ProjectOverviewScreen />} />
-          </Routes>
-          <Where />
-          <ToastRegion
-            queue={toastQueue}
-            label={fr.shell.toasts}
-            closeLabel={fr.shell.closeToast}
-          />
-        </AriaRouter>
-      </MemoryRouter>
+      <PreferencesProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <AriaRouter>
+            <Routes>
+              <Route path="/" element={<WorkScreen />} />
+              <Route path="/p/:p" element={<ProjectOverviewScreen />} />
+            </Routes>
+            <Where />
+            <ToastRegion
+              queue={toastQueue}
+              label={fr.shell.toasts}
+              closeLabel={fr.shell.closeToast}
+            />
+          </AriaRouter>
+        </MemoryRouter>
+      </PreferencesProvider>
     </SessionProvider>,
   );
 }
@@ -168,7 +177,7 @@ const cardsOf = () =>
   [...document.querySelectorAll<HTMLElement>('.ath-dashboard__card')].map((el) => ({
     title: within(el).getByRole('heading', { level: 2 }).textContent,
     style: el.getAttribute('style') ?? '',
-    link: within(el).getByRole('link').getAttribute('href'),
+    link: el.querySelector('a.ath-card__link')?.getAttribute('href') ?? '',
   }));
 
 /** L'élément de la carte dont le titre est donné. */
@@ -179,6 +188,8 @@ const cardByTitle = (title: string) =>
 
 beforeEach(() => {
   resetSharedEventStream();
+  // langue du navigateur déterministe : le fournisseur de préférences retombe dessus avant la réponse du compte
+  Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -250,15 +261,26 @@ describe('moteur de tableaux de bord (L35) : lecture', () => {
             csrf: 'x',
             user: { id: 'u1', username: 'ada', name: 'Ada', roles: ['athena-pm'] },
           });
+        if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
+        if (url === '/v1/appearance')
+          return json(200, { defaultTheme: 'encre', allowedThemes: [] });
+        if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
+        if (url.startsWith('/v1/search?')) return json(200, { total: 0, hits: [] });
+        if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
+        if (url === '/v1/appearance')
+          return json(200, { defaultTheme: 'encre', allowedThemes: [] });
+        if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
+        if (url.startsWith('/v1/search?')) return json(200, { total: 0, hits: [] });
         if (url.startsWith('/v1/me/dashboard/tabs')) return json(200, TABS);
         if (url.startsWith('/v1/me/dashboard')) return json(500, { message: 'panne' });
         return json(404, {});
       }),
     );
     mount('/?tab=cdr');
-    const retry = await screen.findByRole('button', { name: D.loadError.retry });
+    // le « Réessayer » du moteur (les sections fixes de L38 ont le leur, dans leur propre état d'erreur)
+    const retries = await screen.findAllByRole('button', { name: D.loadError.retry });
     expect(await screen.findByText(D.loadError.title)).toBeTruthy();
-    expect(retry).toBeTruthy();
+    expect(retries.length).toBeGreaterThanOrEqual(1);
 
     // onglet vide : l'état vide propose d'organiser
     vi.stubGlobal(
@@ -271,6 +293,16 @@ describe('moteur de tableaux de bord (L35) : lecture', () => {
             csrf: 'x',
             user: { id: 'u1', username: 'ada', name: 'Ada', roles: ['athena-pm'] },
           });
+        if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
+        if (url === '/v1/appearance')
+          return json(200, { defaultTheme: 'encre', allowedThemes: [] });
+        if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
+        if (url.startsWith('/v1/search?')) return json(200, { total: 0, hits: [] });
+        if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
+        if (url === '/v1/appearance')
+          return json(200, { defaultTheme: 'encre', allowedThemes: [] });
+        if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
+        if (url.startsWith('/v1/search?')) return json(200, { total: 0, hits: [] });
         if (url.startsWith('/v1/me/dashboard/tabs')) return json(200, TABS);
         if (url.startsWith('/v1/me/dashboard')) return json(200, { widgets: [], isDefault: true });
         return json(404, {});
