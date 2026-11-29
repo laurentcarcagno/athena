@@ -60,6 +60,28 @@ function stubApi(state: { tasks?: typeof SCHEDULE_TASKS; error?: boolean } = {})
       if (url === '/v1/projects/ARI/trackers') return json(200, []);
       if (url === '/v1/projects/ARI/members') return json(200, []);
       if (url === '/v1/projects/ARI/roadmap') return json(200, []);
+      // — écritures de l'édition (L45) —
+      if (method === 'POST' && /\/v1\/projects\/ARI\/artifacts\/[^/]+\/links$/.test(url)) {
+        const body = JSON.parse(String(init?.body)) as { to?: string };
+        // le serveur refuse un cycle de dépendances (422) : simulé pour un lien depuis le jalon
+        if (url.endsWith('/artifacts/ARI-MS-0004/links'))
+          return json(422, {
+            error: 'validation',
+            message: 'Validation',
+            details: [
+              `le lien ARI-MS-0004 → ${body.to ?? '?'} créerait un cycle de dépendances (${body.to ?? '?'} précède déjà ARI-MS-0004, directement ou non)`,
+            ],
+          });
+        return json(200, { id: 'l9' });
+      }
+      if (method === 'POST' && url === '/v1/projects/ARI/schedule/apply')
+        return json(200, { moved: 2, keys: ['ARI-TASK-0131', 'ARI-MS-0004'], batch: 'b1' });
+      if (method === 'PATCH' && /\/v1\/projects\/ARI\/schedule\/tasks\/[^/]+$/.test(url))
+        return json(200, { moved: 1, keys: [url.split('/').pop()!], batch: 'b1' });
+      if (method === 'PATCH' && /\/v1\/projects\/ARI\/schedule\/links\/[^/]+$/.test(url))
+        return json(200, { moved: 1, keys: [], batch: 'b1' });
+      if (method === 'DELETE' && /\/v1\/projects\/ARI\/links\/[^/]+$/.test(url))
+        return json(204, null);
       if (state.error && /\/schedule/.test(url)) return json(500, { error: 'panne' });
       const baselineParam = /[?&]baseline=([^&]+)/.exec(url)?.[1] ?? null;
       const gantt = ganttResponse(url, {
@@ -174,9 +196,9 @@ describe('Planning, vue Gantt (L44)', () => {
     mount();
     // onglet Gantt actif par défaut (adresse sans `vue` non testée ici, voir VersionsView.test)
     const tabs = await screen.findByRole('tablist', { name: P.tabs.label });
-    expect(within(tabs).getByRole('tab', { name: P.tabs.gantt }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
+    expect(
+      within(tabs).getByRole('tab', { name: P.tabs.gantt }).getAttribute('aria-selected'),
+    ).toBe('true');
     // lectures
     expect(calls.urls.some((u) => u === 'GET /v1/projects/ARI/schedule')).toBe(true);
     expect(calls.urls.some((u) => u === 'GET /v1/projects/ARI/schedule/baselines')).toBe(true);
@@ -292,7 +314,9 @@ describe('Planning, vue Gantt (L44)', () => {
     stubApi({ tasks: manyTasks(500) });
     mount();
     const section = await screen.findByRole('region', { name: G.section });
-    await waitFor(() => expect(section.querySelectorAll('.ath-gantt__row').length).toBeGreaterThan(0));
+    await waitFor(() =>
+      expect(section.querySelectorAll('.ath-gantt__row').length).toBeGreaterThan(0),
+    );
     const rows = section.querySelectorAll('.ath-gantt__row');
     // fenêtre : (768 / 40) + 2 × 8 de dépassement ≈ 36 lignes rendues, pas 500
     expect(rows.length).toBeLessThan(60);
@@ -308,7 +332,9 @@ describe('Planning, vue Gantt (L44)', () => {
     const before = err.urls.filter((u) => u === 'GET /v1/projects/ARI/schedule').length;
     await userEvent.click(retry);
     await waitFor(() =>
-      expect(err.urls.filter((u) => u === 'GET /v1/projects/ARI/schedule').length).toBeGreaterThan(before),
+      expect(err.urls.filter((u) => u === 'GET /v1/projects/ARI/schedule').length).toBeGreaterThan(
+        before,
+      ),
     );
   });
 
@@ -317,5 +343,118 @@ describe('Planning, vue Gantt (L44)', () => {
     mount();
     expect(await screen.findByText(G.empty.title)).toBeTruthy();
     expect(screen.getByRole('link', { name: G.empty.overviewAction })).toBeTruthy();
+  });
+});
+
+describe('Planning, vue Gantt : édition (L45)', () => {
+  it('poignées nommées sur les tâches éditables (barre, étirer, lier), pas sur la parente ni la non planifiée ; aide au pied', async () => {
+    stubApi();
+    mount();
+    const section = await screen.findByRole('region', { name: G.section });
+    await waitFor(() =>
+      expect(section.querySelectorAll('.ath-gantt__row').length).toBeGreaterThan(0),
+    );
+    // la barre est la poignée de glisser-déposer nommée (souris + clavier, D-42)
+    expect(screen.getByRole('button', { name: G.edit.moveHandle('ARI-TASK-0131') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: G.edit.resizeHandle('ARI-TASK-0131') })).toBeTruthy();
+    expect(screen.getByRole('button', { name: G.edit.linkHandle('ARI-TASK-0131') })).toBeTruthy();
+    // jalon : poignée de déplacement nommée, pas d’étirement
+    expect(screen.getByRole('button', { name: G.edit.moveHandle('ARI-MS-0004') })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: G.edit.resizeHandle('ARI-MS-0004') })).toBeNull();
+    // parente et non planifiée : pas de poignées (dates calculées / pas de barre)
+    expect(screen.queryByRole('button', { name: G.edit.moveHandle('ARI-TASK-0100') })).toBeNull();
+    expect(screen.queryByRole('button', { name: G.edit.moveHandle('ARI-TASK-0150') })).toBeNull();
+    // aide de la maquette au pied
+    expect(screen.getByText(G.edit.hint)).toBeTruthy();
+    const results = await axe.run(document.body, { resultTypes: ['violations'] });
+    expect(results.violations).toEqual([]);
+  });
+
+  it('`?critique=0` éteint la mise en évidence du chemin critique dès le chargement ; la bascule la remet dans l’adresse', async () => {
+    stubApi();
+    mount('/p/ARI/planning?vue=gantt&critique=0');
+    const section = await screen.findByRole('region', { name: G.section });
+    await waitFor(() =>
+      expect(section.querySelectorAll('.ath-gantt__row').length).toBeGreaterThan(0),
+    );
+    expect(section.querySelectorAll('.ath-gantt__bar--critical')).toHaveLength(0);
+    const toggle = screen.getByRole('button', { name: G.critical });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(toggle);
+    await waitFor(() =>
+      expect(section.querySelectorAll('.ath-gantt__bar--critical').length).toBeGreaterThan(0),
+    );
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('« Lier à… » : sélection d’une ligne, fenêtre, liaison (POST link + POST apply) puis toast avec « Annuler »', async () => {
+    const calls = stubApi();
+    mount();
+    const section = await screen.findByRole('region', { name: G.section });
+    await waitFor(() =>
+      expect(section.querySelectorAll('.ath-gantt__row').length).toBeGreaterThan(0),
+    );
+    // clic sur la barre : la ligne est sélectionnée, la barre d’actions paraît
+    await userEvent.click(screen.getByRole('button', { name: G.edit.moveHandle('ARI-TASK-0131') }));
+    const linkBtn = await screen.findByRole('button', { name: G.edit.linkTo });
+    await userEvent.click(linkBtn);
+    // fenêtre « Lier à… » : cible proposée (sans cycle), décalage, bouton Lier
+    const dialog = await screen.findByRole('dialog', { name: G.link.title('ARI-TASK-0131') });
+    expect(within(dialog).getByRole('button', { name: G.link.confirm })).toBeTruthy();
+    // la cible ARI-MS-0004 créerait un cycle (0108 → MS-0004) : non proposée pour 0131 ? si, 0131 n’atteint personne ;
+    // on soumet la première cible proposée
+    await userEvent.click(within(dialog).getByRole('button', { name: G.link.confirm }));
+    await waitFor(() =>
+      expect(
+        calls.urls.some((u) => u === 'POST /v1/projects/ARI/artifacts/ARI-TASK-0131/links'),
+      ).toBe(true),
+    );
+    // le corps porte le type « précède » et le décalage
+    const linkCall = calls.urls.find((u) => u.startsWith('POST /v1/projects/ARI/artifacts/'));
+    expect(linkCall).toBeTruthy();
+    // replanification en un commit juste après
+    await waitFor(() =>
+      expect(calls.urls.some((u) => u === 'POST /v1/projects/ARI/schedule/apply')).toBe(true),
+    );
+    // la fenêtre se ferme et le toast annonce la liaison (2 tickets replanifiés) avec « Annuler »
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const undo = await screen.findByRole('button', { name: G.edit.undo });
+    expect(screen.getByText(/replanifiés en un seul commit/)).toBeTruthy();
+    // « Annuler » : retire le lien créé et rend les dates saisies des tickets déplacés
+    await userEvent.click(undo);
+    await waitFor(() =>
+      expect(calls.urls.some((u) => u === 'DELETE /v1/projects/ARI/links/l9')).toBe(true),
+    );
+    await waitFor(() =>
+      expect(
+        calls.urls.some((u) => u === 'PATCH /v1/projects/ARI/schedule/tasks/ARI-TASK-0131'),
+      ).toBe(true),
+    );
+    expect(calls.urls.some((u) => u === 'PATCH /v1/projects/ARI/schedule/tasks/ARI-MS-0004')).toBe(
+      true,
+    );
+  });
+
+  it('cycle refusé : le 422 du serveur est répété dans la fenêtre, qui reste ouverte', async () => {
+    const calls = stubApi();
+    mount();
+    const section = await screen.findByRole('region', { name: G.section });
+    await waitFor(() =>
+      expect(section.querySelectorAll('.ath-gantt__row').length).toBeGreaterThan(0),
+    );
+    // sélection du jalon (0108 → MS-0004 existe : lier MS-0004 à 0100 est refusé par le stub, comme un cycle)
+    await userEvent.click(screen.getByRole('button', { name: G.edit.moveHandle('ARI-MS-0004') }));
+    await userEvent.click(await screen.findByRole('button', { name: G.edit.linkTo }));
+    const dialog = await screen.findByRole('dialog', { name: G.link.title('ARI-MS-0004') });
+    // première cible proposée : ARI-TASK-0100 (le stub la refuse, 422 cycle)
+    await userEvent.click(within(dialog).getByRole('button', { name: G.link.confirm }));
+    // la fenêtre reste ouverte et répète le message clair du serveur
+    await expect(within(dialog).findByRole('alert')).resolves.toBeTruthy();
+    expect((await within(dialog).findByRole('alert')).textContent).toContain(
+      'créerait un cycle de dépendances',
+    );
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    // aucune replanification n’a suivi
+    expect(calls.urls.some((u) => u === 'POST /v1/projects/ARI/schedule/apply')).toBe(false);
   });
 });
