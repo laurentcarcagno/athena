@@ -11,7 +11,11 @@ import { fr } from '../i18n/fr';
 import { SessionProvider } from '../session/session';
 import { PreferencesProvider } from '../preferences/provider';
 import { AriaRouter } from '../App';
-import { ProjectOverviewScreen, WorkScreen } from './DashboardBoard';
+import { WorkScreen } from './DashboardBoard';
+import { ProjectOverviewScreen } from '../overview/OverviewScreen';
+import { overviewResponse } from '../overview/overview-test-stub';
+import { ShellContext, type ShellState } from '../shell/shell-context';
+import { rolesOf } from '../shell/roles';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -318,31 +322,53 @@ function stubApi(
       if (url === '/v1/admin/platform-status') return json(200, PLATFORM);
       if (url === '/v1/projects/ARI/artifacts/ARI-BUG-0009/approval/decision' && method === 'POST')
         return json(200, { state: 'approved' });
+      const overview = overviewResponse(url);
+      if (overview) return overview;
       return json(404, { error: 'inconnu' });
     }),
   );
   return calls;
 }
 
+/** Contexte de coque pour la vue d'ensemble : rôle pm, projet ARI connu, modules de base actifs. */
+const shell: ShellState = {
+  roles: rolesOf(['athena-pm', 'athena-team-member']),
+  features: { status: 'ready', features: {} },
+  readableFeatures: true,
+  project: {
+    status: 'ready',
+    value: {
+      project: 'ARI',
+      modules: new Set(['overview', 'trackers', 'planning', 'activity', 'members']),
+      trackers: [],
+    },
+  },
+  reloadProject: () => undefined,
+  reloadFeatures: () => undefined,
+  navigate: () => undefined,
+};
+
 function mount(path: string) {
   return render(
-    <SessionProvider>
-      <PreferencesProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <AriaRouter>
-            <Routes>
-              <Route path="/" element={<WorkScreen />} />
-              <Route path="/p/:p" element={<ProjectOverviewScreen />} />
-            </Routes>
-            <ToastRegion
-              queue={toastQueue}
-              label={fr.shell.toasts}
-              closeLabel={fr.shell.closeToast}
-            />
-          </AriaRouter>
-        </MemoryRouter>
-      </PreferencesProvider>
-    </SessionProvider>,
+    <ShellContext.Provider value={shell}>
+      <SessionProvider>
+        <PreferencesProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <AriaRouter>
+              <Routes>
+                <Route path="/" element={<WorkScreen />} />
+                <Route path="/p/:p" element={<ProjectOverviewScreen />} />
+              </Routes>
+              <ToastRegion
+                queue={toastQueue}
+                label={fr.shell.toasts}
+                closeLabel={fr.shell.closeToast}
+              />
+            </AriaRouter>
+          </MemoryRouter>
+        </PreferencesProvider>
+      </SessionProvider>
+    </ShellContext.Provider>,
   );
 }
 
@@ -431,7 +457,15 @@ describe('contenu des cartes (L36)', () => {
     });
     expect(row.getAttribute('href')).toBe('/p/ARI?ticket=ARI-SYS-0012');
 
-    const activity = await cardByTitle('Activité récente');
+    // la carte « Activité récente » de la vue d'ensemble (L41) partage le titre : on prend celle du tableau de bord
+    const activity = (
+      await screen.findAllByRole('heading', {
+        level: 2,
+        name: (name: string) => name.startsWith('Activité récente'),
+      })
+    )
+      .map((h) => h.closest('.ath-dashboard__card') as HTMLElement | null)
+      .find((c) => c !== null && !c.className.includes('ath-overview__card'))!;
     await waitFor(() =>
       expect(within(activity).getByText('Alice a ouvert ARI-BUG-0001')).toBeTruthy(),
     );
@@ -496,6 +530,8 @@ describe('contenu des cartes (L36)', () => {
             isDefault: true,
           });
         if (url.startsWith('/v1/search')) return json(200, { total: 0, hits: [] });
+        const overview = overviewResponse(url);
+        if (overview) return overview;
         return json(404, { error: 'inconnu' });
       }),
     );
@@ -683,6 +719,8 @@ describe('contenu des cartes de pilotage (L37)', () => {
             isDefault: true,
           });
         if (url.startsWith('/v1/search')) return json(200, searchBody);
+        const overview = overviewResponse(url);
+        if (overview) return overview;
         return json(404, { error: 'inconnu' });
       }),
     );

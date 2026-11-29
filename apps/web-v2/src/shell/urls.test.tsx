@@ -172,13 +172,16 @@ const TICKET_TITLE = 'Délai de reprise';
 /** Le nom du tracker SRS que lit `test-world.ts` : le niveau 1 de la vue du tracker livrée (L29). */
 const TRACKER_TITLE = 'Exigences logicielles';
 
-/** Le niveau 1 attendu pour un écran : celui de l'objet livré (fiche ticket L23, vue du tracker L29), sinon le nom de l'écran. */
+/** Le niveau 1 attendu pour un écran : celui de l'objet livré (fiche ticket L23, vue du tracker L29, vue d'ensemble L41), sinon le nom de l'écran. */
+const PROJECT_TITLE = 'Projet SAT1';
 const headingFor = (screen: string): string =>
   screen === fr.shell.screens.ticket
     ? TICKET_TITLE
     : screen === fr.shell.screens.trackerViews
       ? TRACKER_TITLE
-      : screen;
+      : screen === fr.shell.screens.overview
+        ? PROJECT_TITLE
+        : screen;
 const heading = () => screen.queryByRole('heading', { level: 1 })?.textContent;
 
 beforeAll(() => {

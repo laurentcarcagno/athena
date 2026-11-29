@@ -228,7 +228,7 @@ describe('routes : squelettes, redirections, accès', () => {
   it.each([
     ['/me', '/', fr.shell.screens.work],
     ['/org', '/admin', fr.shell.screens.admin],
-    ['/p/SAT1/dashboard', '/p/SAT1', fr.shell.screens.overview],
+    ['/p/SAT1/dashboard', '/p/SAT1', 'Projet SAT1'],
     ['/p/SAT1/membres?x=1', '/p/SAT1/parametres/membres?x=1', fr.shell.screens.projectSettings],
     ['/p/SAT1/roadmap?z=2', '/p/SAT1/planning?vue=versions&z=2', fr.shell.screens.planning],
     [

@@ -67,6 +67,43 @@ export function stubApi(world: World = {}) {
       return modules instanceof Response ? modules.clone() : json(200, { modules });
     }
     if (/^\/v1\/projects\/[^/]+\/trackers$/.test(url)) return json(200, world.trackers ?? []);
+    // la vue d'ensemble du projet (L41) : méta, notes de statut, KPI, avancement, activité, versions, recherche du projet
+    const overview =
+      /^\/v1\/projects\/([^/]+)\/(meta|status-notes|kpis|overview|activity|roadmap)(\?.*)?$/.exec(
+        url,
+      );
+    if (overview) {
+      const key = decodeURIComponent(overview[1]!);
+      const what = overview[2]!;
+      if (what === 'kpis')
+        return json(200, {
+          project: { key, name: `Projet ${key}`, createdAt: '', members: 3, managers: [] },
+          progress: { total: 0, done: 0, inProgress: 0, todo: 0, percent: 0 },
+          late: 0,
+          blocked: 0,
+          dueSoon: 0,
+          open: 0,
+          workload: [],
+          velocity: { average: 0, forecast: 0, sprints: 0 },
+          sprint: null,
+          health: { state: 'ok', reasons: [] },
+        });
+      if (what === 'meta')
+        return json(200, {
+          plannedStart: null,
+          plannedEnd: null,
+          sponsorSubject: null,
+          sponsorName: null,
+          description: '',
+          capacityGranularity: null,
+          updatedAt: null,
+        });
+      if (what === 'status-notes') return json(200, []);
+      if (what === 'overview') return json(200, { trackers: [] });
+      if (what === 'activity') return json(200, { items: [], next: null, people: [] });
+      return json(200, []);
+    }
+    if (/^\/v1\/projects\/[^/]+\/search\?/.test(url)) return json(200, { total: 0, hits: [] });
     const artifact = /^\/v1\/projects\/[^/]+\/artifacts\/([^/]+)$/.exec(url);
     if (artifact)
       return json(200, {

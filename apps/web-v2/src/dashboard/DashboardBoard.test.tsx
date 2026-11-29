@@ -11,7 +11,11 @@ import { fr } from '../i18n/fr';
 import { SessionProvider } from '../session/session';
 import { PreferencesProvider } from '../preferences/provider';
 import { AriaRouter } from '../App';
-import { ProjectOverviewScreen, WorkScreen } from './DashboardBoard';
+import { WorkScreen } from './DashboardBoard';
+import { ProjectOverviewScreen } from '../overview/OverviewScreen';
+import { overviewResponse } from '../overview/overview-test-stub';
+import { ShellContext, type ShellState } from '../shell/shell-context';
+import { rolesOf } from '../shell/roles';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -138,6 +142,8 @@ function stubDashboard(): Calls {
         const tab = new URL(`http://x${url}`).searchParams.get('tab');
         return json(200, tab === 'cdr' ? LAYOUT_CDR : LAYOUT);
       }
+      const overview = overviewResponse(url);
+      if (overview) return overview;
       return json(404, { error: 'inconnu' });
     }),
   );
@@ -149,26 +155,46 @@ function Where() {
   return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
+/** Contexte de coque pour la vue d'ensemble : rôle pm, projet ARI connu, modules de base actifs. */
+const shell: ShellState = {
+  roles: rolesOf(['athena-pm', 'athena-team-member']),
+  features: { status: 'ready', features: {} },
+  readableFeatures: true,
+  project: {
+    status: 'ready',
+    value: {
+      project: 'ARI',
+      modules: new Set(['overview', 'trackers', 'planning', 'activity', 'members']),
+      trackers: [],
+    },
+  },
+  reloadProject: () => undefined,
+  reloadFeatures: () => undefined,
+  navigate: () => undefined,
+};
+
 function mount(path: string) {
   return render(
-    <SessionProvider>
-      <PreferencesProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <AriaRouter>
-            <Routes>
-              <Route path="/" element={<WorkScreen />} />
-              <Route path="/p/:p" element={<ProjectOverviewScreen />} />
-            </Routes>
-            <Where />
-            <ToastRegion
-              queue={toastQueue}
-              label={fr.shell.toasts}
-              closeLabel={fr.shell.closeToast}
-            />
-          </AriaRouter>
-        </MemoryRouter>
-      </PreferencesProvider>
-    </SessionProvider>,
+    <ShellContext.Provider value={shell}>
+      <SessionProvider>
+        <PreferencesProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <AriaRouter>
+              <Routes>
+                <Route path="/" element={<WorkScreen />} />
+                <Route path="/p/:p" element={<ProjectOverviewScreen />} />
+              </Routes>
+              <Where />
+              <ToastRegion
+                queue={toastQueue}
+                label={fr.shell.toasts}
+                closeLabel={fr.shell.closeToast}
+              />
+            </AriaRouter>
+          </MemoryRouter>
+        </PreferencesProvider>
+      </SessionProvider>
+    </ShellContext.Provider>,
   );
 }
 
@@ -237,9 +263,9 @@ describe('moteur de tableaux de bord (L35) : lecture', () => {
   it('la Vue d’ensemble du projet monte le même moteur, borné au projet (`project=ARI`)', async () => {
     const calls = stubDashboard();
     mount('/p/ARI');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Vue d’ensemble du projet' }),
-    ).toBeTruthy();
+    // L41 : le titre est le nom du projet (lu dans les KPI), la clé est à côté
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ariane' })).toBeTruthy();
+    expect(screen.getByText('ARI')).toBeTruthy();
     await waitFor(() => expect(cardsOf()).toHaveLength(2));
     expect(calls.urls.some((u) => u.startsWith('GET /v1/me/dashboard?project=ARI'))).toBe(true);
     expect(calls.urls.some((u) => u.startsWith('GET /v1/me/dashboard/tabs?project=ARI'))).toBe(
