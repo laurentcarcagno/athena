@@ -506,7 +506,7 @@ Fin de phase : point d'étape.
 - **Livrables** : cartes de pilotage (risques, état de la plateforme, finances du projet, portefeuilles, etc.), soit le reste du catalogue des 23 gabarits.
 - **Skills** : DV.
 
-#### L38 [ ] Mon travail
+#### L38 [x] Mon travail
 - **Livrables** :
   - « À approuver » (`/v1/me/approvals`) ;
   - mentions ;
