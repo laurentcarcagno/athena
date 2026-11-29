@@ -1,0 +1,164 @@
+/*
+ * L'écran Boîte de réception (`/notifications`, motif M-Liste) : barre de filtres (puces + « + Filtre »), liste dense
+ * des notifications, onglet Abonnements. Rien d'autre que des jetons (lint-v2) ; le tableau, les puces, les onglets et
+ * les états viennent de `@athena/ui-v2`.
+ */
+
+.ath-inbox {
+  min-inline-size: 0;
+}
+
+.ath-inbox__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-inbox__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+/* — barre d'outils ——————————————————————————————————————————————————————————— */
+
+.ath-inbox__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-inbox__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-inbox__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  margin-inline-start: auto;
+}
+
+.ath-inbox__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  padding: var(--ath-gap-sm);
+  min-inline-size: var(--ath-size-menu-min);
+}
+
+.ath-inbox__menu-section {
+  margin: 0;
+  padding-inline: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-hair);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+}
+
+.ath-inbox__menu-item {
+  justify-content: flex-start;
+}
+
+/* — cellule « lue » —————————————————————————————————————————————————————————— */
+
+.ath-inbox__read {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-inbox__dot {
+  inline-size: var(--ath-size-dot-sm);
+  block-size: var(--ath-size-dot-sm);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-color-action-bg);
+}
+
+/* — pied du tableau ——————————————————————————————————————————————————————————— */
+
+.ath-inbox__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-inbox__keys {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+}
+
+/* — abonnements —————————————————————————————————————————————————————————————— */
+
+.ath-inbox__subs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  overflow: hidden;
+}
+
+.ath-inbox__sub {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  min-block-size: var(--ath-size-row);
+}
+
+.ath-inbox__sub + .ath-inbox__sub {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-default);
+}
+
+.ath-inbox__sub-scope {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  min-inline-size: var(--ath-size-col-lg);
+}
+
+.ath-inbox__sub-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-inbox__sub .ath-icon-button,
+.ath-inbox__sub button {
+  margin-inline-start: auto;
+}
+
+.ath-inbox__subs-empty {
+  padding: var(--ath-gap-md);
+}
+
+.ath-inbox__sub-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-sm);
+}
+
+.ath-inbox__failure {
+  margin: 0;
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-caption-size);
+}

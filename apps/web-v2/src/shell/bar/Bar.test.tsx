@@ -518,16 +518,19 @@ describe('cloche en direct', () => {
   });
 
   it('sans fiche livrée, les lignes ne sont pas des liens', async () => {
-    const undo = undeliver('ticket');
+    const undoTicket = undeliver('ticket');
+    const undoInbox = undeliver('inbox');
     try {
       stubApi();
       const user = userEvent.setup();
       render(<App />);
       await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
       const panel = await screen.findByRole('dialog', { name: bar.bell.panel });
+      // sans la boîte de réception livrée (L39), le pied « Ouvrir la boîte de réception » non plus n'est pas un lien
       expect(within(panel).queryAllByRole('link')).toHaveLength(0);
     } finally {
-      undo();
+      undoInbox();
+      undoTicket();
     }
   });
 

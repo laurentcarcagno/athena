@@ -47,15 +47,15 @@ describe('coque', () => {
     expect(container.querySelector('[data-slot="menuItem"]')).not.toBeNull();
   });
 
-  it('Mon travail (L35) et Recherche (L34) sont livrés globalement : le rail a leurs entrées, mais pas celle de Boîte de réception, et le nom et le rôle de la personne', async () => {
+  it('Mon travail (L35), Boîte de réception (L39) et Recherche (L34) sont livrés globalement : le rail a leurs entrées, et le nom et le rôle de la personne', async () => {
     stubApi();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
-    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35) et Recherche (L34) ; le lien de l’instance (logo et nom) est là aussi.
-    expect(within(nav).getAllByRole('link')).toHaveLength(3);
+    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35), Boîte de réception (L39) et Recherche (L34) ; le lien de l’instance (logo et nom) est là aussi.
+    expect(within(nav).getAllByRole('link')).toHaveLength(4);
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.search })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.work })).toBeTruthy();
-    expect(within(nav).queryByRole('link', { name: fr.shell.rail.entries.inbox })).toBeNull();
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.inbox })).toBeTruthy();
     expect(nav.textContent).toContain(fr.shell.rail.tagline('Ada', 'Chef de projet'));
   });
 
