@@ -1,0 +1,162 @@
+/* Vue d'ensemble du projet (`/p/:p`, L41, maquette Main) : en-tête du projet, méta, note de statut, jalons.
+   Jetons uniquement (règle du plan § 3.2) : aucune couleur, taille, espace ou rayon littéral. */
+
+.ath-overview__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  flex-wrap: wrap;
+}
+
+.ath-overview__health {
+  margin-left: auto;
+}
+
+.ath-overview__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-overview__meta-line {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-overview__meta-modules {
+  color: var(--ath-color-text-subtle);
+}
+
+.ath-overview__description {
+  margin: 0;
+  color: var(--ath-color-text-prose);
+  font-size: var(--ath-text-body-size);
+  white-space: pre-wrap;
+}
+
+.ath-overview__note {
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-card-bg);
+  padding: var(--ath-card-padding);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-overview__note-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+}
+
+.ath-overview__note-title {
+  margin: 0;
+  font-size: var(--ath-text-card-title-size);
+  font-weight: var(--ath-text-card-title-weight);
+}
+
+.ath-overview__note-head > :last-child {
+  margin-left: auto;
+}
+
+.ath-overview__note-empty {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-overview__note-author {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  flex-wrap: wrap;
+}
+
+.ath-overview__note-axes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--ath-gap-sm);
+  flex-wrap: wrap;
+}
+
+.ath-overview__note-comment {
+  margin: 0;
+  font-size: var(--ath-text-body-size);
+  color: var(--ath-color-text-prose);
+  white-space: pre-wrap;
+}
+
+/* La grille du bento (12 colonnes comme le moteur L35, placement automatique selon l’empan de chaque carte). */
+.ath-overview__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--ath-dashboard-columns), minmax(0, 1fr));
+  gap: var(--ath-dashboard-gap);
+  margin-top: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-overview__kpi-loading {
+  grid-column: 1 / -1;
+}
+
+.ath-overview__milestones {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--ath-gap-sm);
+  border-left: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-overview__milestone {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  padding-left: var(--ath-gap-md);
+  flex-wrap: wrap;
+}
+
+.ath-overview__milestone-dot {
+  position: absolute;
+  left: calc(-1 * var(--ath-gap-sm) - var(--ath-size-dot-md) / 2);
+  top: var(--ath-gap-xs);
+  width: var(--ath-size-dot-md);
+  height: var(--ath-size-dot-md);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-color-bg-strong);
+  border: var(--ath-size-border) solid var(--ath-card-bg);
+}
+
+.ath-overview__milestone-date {
+  font-weight: var(--ath-text-body-strong-weight);
+  min-width: var(--ath-size-col-xl);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-overview__milestone-name {
+  flex: 1 1 40%;
+  min-width: 0;
+}
+
+.ath-overview__milestone-state {
+  margin-left: var(--ath-gap-sm);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-overview__milestone-left {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}

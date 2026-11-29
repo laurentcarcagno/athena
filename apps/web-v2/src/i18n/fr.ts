@@ -1604,6 +1604,111 @@ export const fr = {
       open: 'Voir les liens suspects de mes tickets',
     },
   },
+  overview: {
+    loading: 'Chargement de la vue d’ensemble du projet',
+    loadError: {
+      title: 'La vue d’ensemble du projet n’a pas pu être chargée.',
+      retry: 'Réessayer',
+    },
+    meta: {
+      dates: (range: string) => `Dates prévues : ${range}`,
+      sponsor: (name: string) => `Sponsor : ${name}`,
+      members: (n: number) => (n === 1 ? '1 membre' : `${n} membres`),
+      modules: 'Modules actifs',
+      noMeta: 'Aucune date ni sponsor renseigné pour ce projet.',
+      descriptionLabel: 'Description',
+    },
+    health: {
+      label: 'Santé',
+      states: {
+        ok: 'En bonne santé',
+        attention: 'À surveiller',
+        critical: 'Critique',
+      },
+    },
+    kpis: {
+      progress: 'Avancement',
+      progressHint: (done: number, total: number) => `${done} terminés sur ${total}`,
+      late: 'En retard',
+      lateHint: (dueSoon: number) =>
+        dueSoon > 0 ? `${dueSoon} à échéance sous 7 jours` : 'Aucune échéance sous 7 jours',
+      blocked: 'Tickets bloqués',
+      blockedHint: (open: number) => `${open} tickets ouverts au total`,
+      next: 'Prochaine version',
+      daysLeft: (n: number) => (n === 0 ? 'J0' : n === 1 ? 'J-1' : `J-${n}`),
+      nextHint: (itemsLeft: number) =>
+        itemsLeft === 1 ? '1 ticket à terminer' : `${itemsLeft} tickets à terminer`,
+      noNext: 'Aucune version prévue.',
+      atqlLate: 'late()',
+      atqlBlocked: 'blocked()',
+    },
+    trackers: {
+      title: 'Avancement par tracker',
+      empty: 'Aucun tracker dans ce projet.',
+      source: 'Voir les trackers',
+      legend: 'Légende des catégories de statut',
+      cats: {
+        todo: 'À faire',
+        inProgress: 'En cours',
+        done: 'Terminés',
+      },
+      bar: (name: string, todo: number, inProgress: number, done: number) =>
+        `${name} : ${todo} à faire, ${inProgress} en cours, ${done} terminés`,
+      openOf: (open: number, total: number) => `${open} ouverts sur ${total}`,
+    },
+    activity: {
+      title: 'Activité récente',
+      empty: 'Aucune activité récente.',
+      all: 'Tout le flux d’activité',
+    },
+    mine: {
+      title: 'À traiter par moi',
+      empty: 'Rien à traiter pour le moment.',
+      all: 'Tous mes tickets ouverts',
+      open: (key: string, title: string) => `Ouvrir ${key} : ${title}`,
+      count: (n: number) => (n === 1 ? '1 ticket' : `${n} tickets`),
+    },
+    milestones: {
+      title: 'Jalons à venir',
+      empty: 'Aucune version à venir.',
+      all: 'Toutes les versions',
+      itemsLeft: (n: number) => (n === 1 ? '1 ticket à terminer' : `${n} tickets à terminer`),
+      states: {
+        planned: 'Prévue',
+        released: 'Publiée',
+      },
+    },
+    note: {
+      title: 'Note de statut',
+      latest: (author: string, date: string) => `${author} · ${date}`,
+      none: 'Aucune note de statut pour le moment.',
+      axes: {
+        schedule: 'Délai',
+        scope: 'Périmètre',
+        risk: 'Risque',
+        resources: 'Ressources',
+        cost: 'Coût',
+      },
+      levels: {
+        ok: 'OK',
+        attention: 'Attention',
+        critical: 'Critique',
+      },
+      write: 'Écrire une note de statut',
+      dialog: {
+        title: 'Nouvelle note de statut',
+        description:
+          'La météo du projet : la dernière note fait foi. Seuls le chef du projet et l’administrateur peuvent l’écrire.',
+        comment: 'Commentaire',
+        notSet: 'Non renseigné',
+        submit: 'Publier la note',
+        submitting: 'Publication…',
+        cancel: 'Annuler',
+      },
+      written: 'Note de statut publiée.',
+      writeFailed: (message: string) => `La note de statut n’a pas été publiée. ${message}`,
+    },
+  },
   inbox: {
     loading: 'Chargement des notifications',
     loadError: {

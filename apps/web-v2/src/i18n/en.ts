@@ -1579,6 +1579,111 @@ export const en: Dictionary = {
       open: 'See the suspect links on my tickets',
     },
   },
+  overview: {
+    loading: 'Loading the project overview',
+    loadError: {
+      title: 'The project overview could not be loaded.',
+      retry: 'Retry',
+    },
+    meta: {
+      dates: (range: string) => `Planned dates: ${range}`,
+      sponsor: (name: string) => `Sponsor: ${name}`,
+      members: (n: number) => (n === 1 ? '1 member' : `${n} members`),
+      modules: 'Active modules',
+      noMeta: 'No date or sponsor set for this project.',
+      descriptionLabel: 'Description',
+    },
+    health: {
+      label: 'Health',
+      states: {
+        ok: 'Healthy',
+        attention: 'Watch',
+        critical: 'Critical',
+      },
+    },
+    kpis: {
+      progress: 'Progress',
+      progressHint: (done: number, total: number) => `${done} done out of ${total}`,
+      late: 'Late',
+      lateHint: (dueSoon: number) =>
+        dueSoon > 0 ? `${dueSoon} due within 7 days` : 'Nothing due within 7 days',
+      blocked: 'Blocked tickets',
+      blockedHint: (open: number) => `${open} open tickets in total`,
+      next: 'Next release',
+      daysLeft: (n: number) => (n === 0 ? 'D0' : n === 1 ? 'D-1' : `D-${n}`),
+      nextHint: (itemsLeft: number) =>
+        itemsLeft === 1 ? '1 ticket left' : `${itemsLeft} tickets left`,
+      noNext: 'No release planned.',
+      atqlLate: 'late()',
+      atqlBlocked: 'blocked()',
+    },
+    trackers: {
+      title: 'Progress by tracker',
+      empty: 'No tracker in this project.',
+      source: 'See the trackers',
+      legend: 'Status category legend',
+      cats: {
+        todo: 'To do',
+        inProgress: 'In progress',
+        done: 'Done',
+      },
+      bar: (name: string, todo: number, inProgress: number, done: number) =>
+        `${name}: ${todo} to do, ${inProgress} in progress, ${done} done`,
+      openOf: (open: number, total: number) => `${open} open out of ${total}`,
+    },
+    activity: {
+      title: 'Recent activity',
+      empty: 'No recent activity.',
+      all: 'Full activity feed',
+    },
+    mine: {
+      title: 'Assigned to me',
+      empty: 'Nothing to handle right now.',
+      all: 'All my open tickets',
+      open: (key: string, title: string) => `Open ${key}: ${title}`,
+      count: (n: number) => (n === 1 ? '1 ticket' : `${n} tickets`),
+    },
+    milestones: {
+      title: 'Upcoming milestones',
+      empty: 'No upcoming release.',
+      all: 'All releases',
+      itemsLeft: (n: number) => (n === 1 ? '1 ticket left' : `${n} tickets left`),
+      states: {
+        planned: 'Planned',
+        released: 'Released',
+      },
+    },
+    note: {
+      title: 'Status note',
+      latest: (author: string, date: string) => `${author} · ${date}`,
+      none: 'No status note yet.',
+      axes: {
+        schedule: 'Schedule',
+        scope: 'Scope',
+        risk: 'Risk',
+        resources: 'Resources',
+        cost: 'Cost',
+      },
+      levels: {
+        ok: 'OK',
+        attention: 'Watch',
+        critical: 'Critical',
+      },
+      write: 'Write a status note',
+      dialog: {
+        title: 'New status note',
+        description:
+          'The project weather report: the latest note is the one that counts. Only the project manager and the administrator can write it.',
+        comment: 'Comment',
+        notSet: 'Not set',
+        submit: 'Publish the note',
+        submitting: 'Publishing…',
+        cancel: 'Cancel',
+      },
+      written: 'Status note published.',
+      writeFailed: (message: string) => `The status note was not published. ${message}`,
+    },
+  },
   inbox: {
     loading: 'Loading notifications',
     loadError: {

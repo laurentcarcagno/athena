@@ -889,17 +889,4 @@ export function WorkScreen() {
   );
 }
 
-/** Écran Vue d'ensemble du projet (`/p/:p`) : le même moteur, portée du projet (maquette Main). */
-export function ProjectOverviewScreen() {
-  const t = useT();
-  const { p = '' } = useParams();
-  return (
-    <div className="ath-page ath-dashboard-page">
-      <div className="ath-dashboard__title-row">
-        <h1 className="ath-page__title">{t.shell.screens.overview}</h1>
-        <span className="ath-dashboard__scope-key">{p}</span>
-      </div>
-      <DashboardBoard scope={{ project: p }} />
-    </div>
-  );
-}
+/** Écran Vue d'ensemble du projet (`/p/:p`) : livré par le lot L41 (`../overview/OverviewScreen`), qui monte ce moteur en dessous de ses sections. */
