@@ -121,6 +121,8 @@ export async function stubApi(
   // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
   await page.route('**/v1/features', (route) => json(route, {}));
   await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
+  // la carte « À approuver » d'une disposition simulée (L37) : aucune approbation en attente par défaut
+  await page.route('**/v1/me/approvals', (route) => json(route, { items: [] }));
   // La liste des projets, que le fil d'Ariane lit sur toute page de projet depuis que la vue d'ensemble est livrée (L35).
   await page.route(/\/v1\/projects(\?.*)?$/, (route) =>
     json(route, [{ key: 'ARI', name: 'Ariane' }]),
@@ -1439,7 +1441,436 @@ export async function stubCardData(
       ],
     });
   });
+  // la carte « À approuver » de la disposition simulée (L37) : aucune approbation en attente
+  await page.route(/\/v1\/me\/approvals(\?.*)?$/, (route) => json(route, { items: [] }));
   return sim;
+}
+
+/**
+ * Les lectures des cartes de pilotage (L37) : KPI du projet, trackers, flux, vélocité, versions, pipelines, qualité,
+ * phase, finances, capacité, matrice des risques, approbations, favoris, portefeuilles et état de la plateforme.
+ */
+export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
+  const calls: string[] = [];
+  const track = (route: import('@playwright/test').Route) => {
+    calls.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
+  };
+  const kpis = {
+    project: {
+      key: 'ARI',
+      name: 'Ariane',
+      createdAt: '2026-01-05T00:00:00.000Z',
+      members: 6,
+      managers: ['Pierre'],
+    },
+    progress: { total: 10, done: 4, inProgress: 3, todo: 3, percent: 40 },
+    late: 1,
+    blocked: 2,
+    dueSoon: 3,
+    open: 6,
+    workload: [{ assignee: 'Ada', count: 3 }],
+    velocity: { average: 5, forecast: 6, sprints: 3 },
+    sprint: {
+      id: 's1',
+      name: 'Sprint 12',
+      endsOn: '2999-12-01',
+      items: 5,
+      doneItems: 2,
+      totalPoints: 10,
+      donePoints: 4,
+      percent: 40,
+      daysLeft: 9,
+    },
+    health: { state: 'attention', reasons: ['retards'] },
+  };
+  await page.route(/\/v1\/me\/approvals(\?.*)?$/, (route) => {
+    track(route);
+    return json(route, {
+      items: [{ project: 'ARI', key: 'ARI-BUG-0009', tracker: 'BUG', step: 'Revue QA' }],
+    });
+  });
+  await page.route(/\/v1\/me\/pins$/, (route) => {
+    track(route);
+    return json(route, {
+      favorites: [
+        { id: 'p1', kind: 'project', project: 'ARI', ref: 'ARI', label: 'Ariane', favorite: true },
+      ],
+      recents: [
+        {
+          id: 'p2',
+          kind: 'item',
+          project: 'ARI',
+          ref: 'ARI-BUG-0001',
+          label: 'Crash au démarrage',
+          favorite: false,
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/me\/dashboard\/portfolios$/, (route) => {
+    track(route);
+    return json(route, {
+      portfolios: [{ key: 'spatial', name: 'Spatial', projects: ['ARI', 'LUMEN'] }],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+    track(route);
+    return json(route, kpis);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => {
+    track(route);
+    return json(route, {
+      trackers: [
+        {
+          key: 'BUG',
+          name: 'Anomalies',
+          artifacts: 5,
+          statuses: [
+            { category: 'todo', count: 2 },
+            { category: 'in_progress', count: 1 },
+            { category: 'done', count: 2 },
+          ],
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/flow\?/, (route) => {
+    track(route);
+    return json(route, [
+      { date: '2999-11-19', todo: 4, in_progress: 1, done: 2 },
+      { date: '2999-11-26', todo: 3, in_progress: 2, done: 5 },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/dashboard$/, (route) => {
+    track(route);
+    return json(route, {
+      byCategory: { todo: 3, in_progress: 2, done: 5 },
+      byTracker: [],
+      distribution: null,
+      recent: [],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/velocity$/, (route) => {
+    track(route);
+    return json(route, {
+      sprints: [
+        { sprint: 'S10', committed: 5, completed: 4 },
+        { sprint: 'S11', committed: 6, completed: 6 },
+      ],
+      average: 5,
+      forecast: 5,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => {
+    track(route);
+    return json(route, [
+      {
+        id: 'r1',
+        name: 'v1.0',
+        startsOn: '2999-11-01',
+        endsOn: '2999-11-10',
+        state: 'released',
+        items: 2,
+        doneItems: 2,
+        totalPoints: 4,
+        donePoints: 4,
+        progress: 1,
+      },
+      {
+        id: 'r2',
+        name: 'v2.0',
+        startsOn: '2999-11-20',
+        endsOn: '2999-12-30',
+        state: 'planned',
+        items: 4,
+        doneItems: 1,
+        totalPoints: 8,
+        donePoints: 1,
+        progress: 0.125,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/pipelines$/, (route) => {
+    track(route);
+    return json(route, {
+      configured: true,
+      successRate: 80,
+      running: false,
+      repos: [
+        {
+          repo: 'ariane',
+          successRate: 80,
+          running: false,
+          last: 'success',
+          runs: [
+            {
+              id: 1,
+              state: 'success',
+              ref: 'main',
+              url: 'https://gitlab.example/ariane/-/pipelines/1',
+            },
+            {
+              id: 2,
+              state: 'failed',
+              ref: 'main',
+              url: 'https://gitlab.example/ariane/-/pipelines/2',
+            },
+          ],
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) => {
+    track(route);
+    return json(route, {
+      connected: true,
+      provider: 'sonar',
+      measures: {
+        gate: 'passed',
+        coverage: 91,
+        bugs: 1,
+        vulnerabilities: 0,
+        smells: 3,
+        debtMinutes: null,
+        analyzedAt: null,
+      },
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) => {
+    track(route);
+    return json(route, {
+      templateKey: 'space-software',
+      version: 3,
+      latest: 3,
+      upgradable: false,
+      criticality: 'high',
+      phase: 'pdr',
+      phaseCheck: {
+        key: 'pdr',
+        name: 'PDR',
+        review: 'PDR',
+        next: 'CDR',
+        canAdvance: false,
+        criteria: [
+          { label: 'RID clos', stage: 'exit', manual: false, met: true },
+          { label: 'Revue tenue', stage: 'exit', manual: true, met: false },
+        ],
+      },
+      phases: [
+        {
+          key: 'pdr',
+          name: 'PDR',
+          review: 'pdr',
+          offTemplate: false,
+          record: { reviewPlannedOn: '2999-12-01', reviewHeldOn: null },
+        },
+      ],
+      phaseHistory: [],
+      drift: { trackersAdded: [], trackers: [], total: 0 },
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/risk-matrix$/, (route) => {
+    track(route);
+    return json(route, {
+      cells: [{ probability: 5, impact: 4, count: 2 }],
+      top: [{ key: 'ARI-RSK-0004', project: 'ARI', probability: 5, impact: 4, criticality: 20 }],
+      total: 2,
+    });
+  });
+  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
+    track(route);
+    const totals = {
+      budget: 100000,
+      committed: 80000,
+      actual: 70000,
+      forecast: 90000,
+      eac: 95000,
+      variance: -5000,
+    };
+    const project = decodeURIComponent(
+      new URL(route.request().url()).pathname.split('/').pop() ?? '',
+    );
+    return json(route, {
+      project,
+      lines: [{ category: 'dev', ...totals }],
+      totals,
+      alerts: [],
+      curve: [],
+    });
+  });
+  await page.route(/\/v1\/capacity\?/, (route) => {
+    track(route);
+    return json(route, {
+      granularity: 'week',
+      overloadPercent: 100,
+      workdayMinutes: 480,
+      periods: [{ key: '2999-W48', from: '2999-11-24', to: '2999-11-30' }],
+      people: [],
+      teams: [
+        {
+          team: 't1',
+          name: 'Plateforme',
+          cells: [
+            {
+              period: '2999-W48',
+              capacityMinutes: 2400,
+              nominativeMinutes: 1800,
+              genericMinutes: 0,
+              freeMinutes: 600,
+              level: 'overload',
+            },
+          ],
+        },
+      ],
+      bottlenecks: [
+        {
+          team: 't1',
+          name: 'Plateforme',
+          period: '2999-W48',
+          saturationPercent: 75,
+          projects: [{ project: 'ARI', minutes: 1800 }],
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/portfolios\/[^/]+\/health$/, (route) => {
+    track(route);
+    return json(route, {
+      portfolio: { key: 'spatial', name: 'Spatial', projects: 1 },
+      rows: [
+        {
+          key: 'LUMEN',
+          name: 'Lumen',
+          health: 'attention',
+          computedHealth: 'attention',
+          overridden: true,
+          declaredHealth: 'attention',
+          declaredAt: null,
+          gap: true,
+          reasons: [],
+          note: '',
+          plannedStart: null,
+          plannedEnd: null,
+          sponsor: null,
+          phase: null,
+          nextReview: null,
+          progress: 55,
+          open: 3,
+          late: 1,
+          blocked: 0,
+          dueSoon: 0,
+          maxRisk: 12,
+        },
+      ],
+      totals: {
+        projects: 1,
+        byHealth: { ok: 0, attention: 1, critical: 0 },
+        gaps: 1,
+        late: 1,
+        blocked: 0,
+        open: 3,
+        progress: 55,
+      },
+      hiddenByState: 0,
+    });
+  });
+  await page.route(/\/v1\/portfolios\/[^/]+\/gates$/, (route) => {
+    track(route);
+    return json(route, {
+      rows: [
+        {
+          project: 'LUMEN',
+          name: 'PDR',
+          phase: 'pdr',
+          phaseName: 'PDR',
+          review: 'pdr',
+          reviewPlannedOn: '2999-12-01',
+          reviewHeldOn: null,
+          decision: null,
+          canAdvance: false,
+          criteria: { total: 4, met: 2, manualPending: 1, automaticRemaining: 1 },
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/portfolios\/[^/]+\/decisions$/, (route) => {
+    track(route);
+    return json(route, [
+      {
+        id: 'd1',
+        project: 'LUMEN',
+        kind: 'scope',
+        appliedAt: null,
+        decidedAt: '2999-11-20',
+        costDelta: 5000,
+        scheduleDeltaDays: 3,
+        proposedState: null,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/portfolios\/[^/]+\/ranking$/, (route) => {
+    track(route);
+    return json(route, {
+      model: null,
+      requests: [
+        {
+          key: 'LUMEN-REQ-0042',
+          project: 'LUMEN',
+          title: 'Nouvelle antenne',
+          score: 72,
+          completeness: 90,
+          incomplete: false,
+          contributions: [],
+          converted: null,
+          decisionDays: null,
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/portfolios\/[^/]+\/risks$/, (route) => {
+    track(route);
+    return json(route, {
+      cells: [{ probability: 4, impact: 5, count: 1 }],
+      top: [
+        { key: 'LUMEN-RSK-0001', project: 'LUMEN', probability: 4, impact: 5, criticality: 20 },
+      ],
+      total: 1,
+    });
+  });
+  await page.route(/\/v1\/portfolios\/[^/]+\/roadmap$/, (route) => {
+    track(route);
+    return json(route, {
+      portfolio: { key: 'spatial', name: 'Spatial' },
+      projects: [
+        {
+          key: 'LUMEN',
+          phases: [
+            {
+              name: 'PDR',
+              review: 'pdr',
+              offTemplate: false,
+              reviewPlannedOn: '2999-12-01',
+              reviewHeldOn: null,
+              heldLate: false,
+            },
+          ],
+          releases: [{ name: 'v1', endsOn: '2999-11-30', state: 'planned' }],
+        },
+      ],
+      baselines: [],
+      hiddenByState: 0,
+    });
+  });
+  await page.route(/\/v1\/admin\/platform-status$/, (route) => {
+    track(route);
+    return json(route, {
+      history: { pending: 3, oldestMinutes: 42, reconcileErrors: 1 },
+      webhooks: { failed: 0, late: 0 },
+      plugins: { installed: 4, disabled: 1 },
+      tokens: { expiring: 0 },
+    });
+  });
+  return { calls };
 }
 
 /** Connexion par la page d'identité (Keycloak de développement), puis retour sur la v2. */

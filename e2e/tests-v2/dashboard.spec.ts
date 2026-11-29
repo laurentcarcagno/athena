@@ -8,6 +8,7 @@ import {
   stubApi,
   stubCardData,
   stubDashboard,
+  stubPilotData,
   stubSearch,
   stubTicketMeta,
   stubWidgets,
@@ -330,7 +331,157 @@ test.describe('Tableau de bord : contenu des cartes, API simulée (L36)', () => 
   });
 });
 
-test.describe('Tableau de bord : live (L35, L36)', () => {
+test.describe('Tableau de bord : cartes de pilotage, API simulée (L37)', () => {
+  test.skip(!STUB, 'Mode live : la même chose est essayée contre la vraie pile plus bas.');
+
+  test('approbations, favoris, santé, trackers, finances, risques, phase, portefeuilles, plateforme : contenus rendus, compteur d’en-tête, groupe nommé et lien source (CSP propre)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    await stubTicketMeta(page);
+    await stubDashboard(page);
+    await stubCardData(page);
+    const pilot = await stubPilotData(page);
+    await stubWidgets(page, [
+      { id: 'approvals', kind: 'approvals', x: 0, y: 0, w: 4, h: 3 },
+      { id: 'favorites', kind: 'favorites', x: 4, y: 0, w: 4, h: 3 },
+      { id: 'recents', kind: 'recents', x: 8, y: 0, w: 4, h: 3 },
+      { id: 'platform-ops', kind: 'platform-ops', x: 0, y: 3, w: 4, h: 3 },
+      { id: 'health', kind: 'health', projects: ['ARI'], x: 4, y: 3, w: 4, h: 3 },
+      { id: 'tracker-status', kind: 'tracker-status', projects: ['ARI'], x: 8, y: 3, w: 4, h: 3 },
+      { id: 'project-finance', kind: 'project-finance', projects: ['ARI'], x: 0, y: 6, w: 4, h: 3 },
+      { id: 'risk-matrix', kind: 'risk-matrix', projects: ['ARI'], x: 4, y: 6, w: 4, h: 3 },
+      { id: 'phase-gate', kind: 'phase-gate', projects: ['ARI'], x: 8, y: 6, w: 4, h: 3 },
+      {
+        id: 'portfolio-finance',
+        kind: 'portfolio-finance',
+        portfolio: 'spatial',
+        x: 0,
+        y: 9,
+        w: 4,
+        h: 3,
+      },
+      {
+        id: 'portfolio-health',
+        kind: 'portfolio-health',
+        portfolio: 'spatial',
+        x: 4,
+        y: 9,
+        w: 4,
+        h: 3,
+      },
+      {
+        id: 'portfolio-gates',
+        kind: 'portfolio-gates',
+        portfolio: 'spatial',
+        x: 8,
+        y: 9,
+        w: 4,
+        h: 3,
+      },
+    ]);
+    await page.goto(HOME);
+    await expectStart(page);
+
+    // approbations : ligne nommée (clé + étape), lien vers le tiroir, compteur « 1 » dans l’en-tête
+    const approvals = page.locator('.ath-dashboard__card', { hasText: 'À approuver' });
+    await expect(
+      approvals.getByRole('link', { name: 'Ouvrir ARI-BUG-0009 : Revue QA' }),
+    ).toHaveAttribute('href', /ticket=ARI-BUG-0009/);
+    await expect(approvals.locator('.ath-card__count span[aria-hidden="true"]')).toHaveText('1');
+
+    // favoris / récents : libellés posés, liens vers le projet et le ticket
+    const favorites = page.locator('.ath-dashboard__card', { hasText: 'Projets favoris' });
+    await expect(favorites.getByRole('link', { name: 'Ariane' })).toHaveAttribute(
+      'href',
+      /\/v2\/p\/ARI$/,
+    );
+    const recents = page.locator('.ath-dashboard__card', { hasText: 'Récents' });
+    await expect(recents.getByRole('link', { name: 'Crash au démarrage' })).toHaveAttribute(
+      'href',
+      /\/v2\/p\/ARI\/a\/ARI-BUG-0001$/,
+    );
+
+    // état de la plateforme : lignes nommées avec compteurs
+    const ops = page.locator('.ath-dashboard__card', { hasText: 'État de la plateforme' });
+    await expect(ops.getByText(/3 en retard/)).toBeVisible();
+    await expect(ops.getByText(/1 en échec/)).toBeVisible();
+    await expect(ops.getByText(/1 désactivés sur 4/)).toBeVisible();
+
+    // santé du projet : pastille nommée « Attention », bloqués en grand
+    const health = page.locator('.ath-dashboard__card', { hasText: 'Santé du projet' });
+    await expect(health.getByText('Attention')).toBeVisible();
+    await expect(health.locator('.ath-dashboard__kpi-value')).toHaveText('2');
+
+    // trackers par statut : barre nommée, compteur « 1 »
+    const trackers = page.locator('.ath-dashboard__card', { hasText: 'Trackers par statut' });
+    await expect(
+      trackers.getByRole('img', { name: 'Anomalies : 2 à faire, 1 en cours, 2 terminés' }),
+    ).toBeVisible();
+    await expect(trackers.locator('.ath-card__count span[aria-hidden="true"]')).toHaveText('1');
+
+    // finances du projet : totaux en euros, dépassement signalé
+    const finance = page.locator('.ath-dashboard__card', { hasText: 'Finances du projet' });
+    await expect(finance.getByText(/100\s000/)).toBeVisible();
+    await expect(finance.getByText(/dépassement/)).toBeVisible();
+
+    // matrice des risques : tableau nommé + le plus critique mène au tiroir
+    const risks = page.locator('.ath-dashboard__card', { hasText: 'Risques consolidés' });
+    await expect(
+      risks.getByRole('table', { name: /Matrice des risques : 2 ouverts/ }),
+    ).toBeVisible();
+    await expect(risks.getByRole('link', { name: /ARI-RSK-0004/ })).toHaveAttribute(
+      'href',
+      /ticket=ARI-RSK-0004/,
+    );
+
+    // phase et prochaine revue : phase courante, critères, pas prêt
+    const phase = page.locator('.ath-dashboard__card', { hasText: 'Phase et prochaine revue' });
+    await expect(phase.getByText('PDR', { exact: true })).toBeVisible();
+    await expect(phase.getByText(/1 sur 2 critères remplis/)).toBeVisible();
+    await expect(phase.getByText('Pas prêt')).toBeVisible();
+
+    // finances du portefeuille : une ligne par projet du portefeuille + total
+    const pfinance = page.locator('.ath-dashboard__card', { hasText: 'Finances du portefeuille' });
+    await expect(pfinance.getByText('ARI', { exact: true }).first()).toBeVisible();
+    await expect(pfinance.getByText('LUMEN', { exact: true }).first()).toBeVisible();
+    expect(pilot.calls.some((c) => c === 'GET /v1/finance/projects/ARI')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/finance/projects/LUMEN')).toBe(true);
+
+    // santé du portefeuille : tuiles + ligne par projet
+    const phealth = page.locator('.ath-dashboard__card', { hasText: 'Santé du portefeuille' });
+    await expect(phealth.getByText('Lumen', { exact: true })).toBeVisible();
+    await expect(phealth.getByText('55 %')).toBeVisible();
+
+    // portes et décisions du portefeuille : revue prévue + décision en attente
+    const gates = page.locator('.ath-dashboard__card', { hasText: 'Portes et décisions à venir' });
+    await expect(gates.getByText(/LUMEN/)).toBeVisible();
+    await expect(gates.getByText(/1 décision en attente d’application/)).toBeVisible();
+
+    // chaque carte garde son nom accessible (role="group" nommé) et son lien source obligatoire
+    const all = await page.locator('.ath-dashboard__card').all();
+    expect(all.length).toBe(12);
+    for (const card of all) {
+      expect(await card.getAttribute('role')).toBe('group');
+      await expect(card.locator('a.ath-card__link')).toBeVisible();
+    }
+
+    // lectures attendues posées, aucune autre
+    expect(pilot.calls.some((c) => c === 'GET /v1/projects/ARI/kpis')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/projects/ARI/overview')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/projects/ARI/risk-matrix')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/portfolios/spatial/health')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/admin/platform-status')).toBe(true);
+
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+  });
+});
+
+test.describe('Tableau de bord : live (L35, L36, L37)', () => {
   test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
   test('la disposition écrite par l’interface est relue par l’API ; un onglet créé par l’interface est retrouvé puis supprimé', async ({
@@ -518,6 +669,103 @@ test.describe('Tableau de bord : live (L35, L36)', () => {
     // chaque carte garde son lien source obligatoire
     const all = await page.locator('.ath-dashboard__card').all();
     expect(all.length).toBeGreaterThanOrEqual(4);
+    for (const card of all) {
+      await expect(card.locator('a.ath-card__link')).toBeVisible();
+    }
+
+    // remise en état : la disposition du projet revient à celle par défaut
+    const del = await page.request.delete('/v1/me/dashboard?project=ARI', { headers });
+    expect(del.ok(), `DELETE dashboard : ${del.status()}`).toBeTruthy();
+
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('cartes de pilotage (L37) : une disposition écrite par l’API rend santé, trackers, risques, finances, phase et liste contre la vraie pile, avec le compteur d’en-tête', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await login(page, BASE);
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+
+    // la fonctionnalité ppm.finance est éteinte par défaut dans l'environnement de test : on l'allume pour ce scénario
+    const feat = await page.request.put('/v1/admin/features/ppm.finance', {
+      data: { enabled: true },
+      headers,
+    });
+    expect(
+      feat.ok(),
+      `PUT feature ppm.finance : ${feat.status()} ${await feat.text()}`,
+    ).toBeTruthy();
+
+    // disposition écrite par l'API sur la portée du projet ARI : cartes de pilotage L37 + une liste (compteur)
+    const put = await page.request.put('/v1/me/dashboard?project=ARI', {
+      data: {
+        widgets: [
+          {
+            id: 'l37-liste',
+            kind: 'search',
+            title: 'L37 liste',
+            query: 'tracker = "BUG"',
+            projects: ['ARI'],
+            x: 0,
+            y: 0,
+            w: 6,
+            h: 3,
+          },
+          { id: 'l37-health', kind: 'health', projects: ['ARI'], x: 6, y: 0, w: 3, h: 3 },
+          { id: 'l37-trackers', kind: 'tracker-status', projects: ['ARI'], x: 9, y: 0, w: 3, h: 3 },
+          { id: 'l37-risks', kind: 'risk-matrix', projects: ['ARI'], x: 0, y: 3, w: 4, h: 3 },
+          { id: 'l37-finance', kind: 'project-finance', projects: ['ARI'], x: 4, y: 3, w: 4, h: 3 },
+          { id: 'l37-phase', kind: 'phase-gate', projects: ['ARI'], x: 8, y: 3, w: 4, h: 3 },
+        ],
+      },
+      headers,
+    });
+    expect(put.ok(), `PUT dashboard : ${put.status()} ${await put.text()}`).toBeTruthy();
+
+    await page.goto(OVERVIEW);
+    await expectStart(page);
+
+    // liste : le compteur d’en-tête porte le total de la recherche
+    const list = page.locator('.ath-dashboard__card', { hasText: 'L37 liste' });
+    await expect(list.locator('.ath-card__count span[aria-hidden="true"]')).toBeVisible();
+    const count = Number(
+      await list.locator('.ath-card__count span[aria-hidden="true"]').textContent(),
+    );
+    expect(Number.isInteger(count) && count >= 0, `compteur entier : ${count}`).toBe(true);
+
+    // santé : pastille nommée (état lisible en toutes lettres) et bloqués en grand
+    const health = page.locator('.ath-dashboard__card', { hasText: 'Santé du projet' });
+    await expect(health.locator('.ath-dashboard__kpi-value')).toBeVisible();
+    await expect(
+      health.locator('.ath-pill', { hasText: /En bonne santé|Attention|Critique/ }).first(),
+    ).toBeVisible();
+
+    // trackers par statut : au moins une barre nommée (le projet ARI a des trackers en dev)
+    const trackers = page.locator('.ath-dashboard__card', { hasText: 'Trackers par statut' });
+    await expect(
+      trackers.locator('.ath-dashboard__tracker').first(),
+      'au moins un tracker',
+    ).toBeVisible();
+
+    // risques : matrice nommée ou état vide nommé — jamais une erreur
+    const risks = page.locator('.ath-dashboard__card', { hasText: 'Risques consolidés' });
+    await expect(risks.locator('.ath-dashboard__matrix, .ath-state--empty').first()).toBeVisible();
+
+    // finances : faits (budget…) ou état vide nommé
+    const finance = page.locator('.ath-dashboard__card', { hasText: 'Finances du projet' });
+    await expect(finance.locator('.ath-dashboard__facts, .ath-state--empty').first()).toBeVisible();
+
+    // phase : faits ou état vide nommé (pas de gabarit en dev)
+    const phase = page.locator('.ath-dashboard__card', { hasText: 'Phase et prochaine revue' });
+    await expect(phase.locator('.ath-dashboard__facts, .ath-state--empty').first()).toBeVisible();
+
+    // chaque carte garde son lien source obligatoire
+    const all = await page.locator('.ath-dashboard__card').all();
+    expect(all.length).toBe(6);
     for (const card of all) {
       await expect(card.locator('a.ath-card__link')).toBeVisible();
     }
