@@ -326,6 +326,21 @@ test.describe('Backlog : API simulée (L42)', () => {
 test.describe('Backlog et sprints : API réelle (L42)', () => {
   test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
+  // Le tracker BUG d'ARI est détaché de tout type dans la graine : on le restore après chaque test pour ne pas
+  // polluer les specs suivantes (clavier/ticket/tracker lisent BUG comme tracker de bugs).
+  test.afterEach(async ({ page }) => {
+    try {
+      const session = (await (await page.request.get('/auth/session')).json()) as { csrf?: string };
+      if (!session.csrf) return;
+      await page.request.patch('/v1/projects/ARI/trackers/BUG/type', {
+        data: { typeKey: null },
+        headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
+      });
+    } catch {
+      // nettoyage au mieux : la base est recrémée avant chaque série live
+    }
+  });
+
   test('réordonnancement, ajout au sprint et retraits relus par l’API sur ARI', async ({
     page,
   }) => {
