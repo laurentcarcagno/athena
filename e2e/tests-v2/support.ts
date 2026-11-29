@@ -1896,3 +1896,111 @@ export async function expectStart(page: Page): Promise<void> {
   await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', /.+/);
 }
+
+/**
+ * Ce que lit la boîte de réception (L39), posé après `stubApi` (la dernière route posée gagne) : la liste des
+ * notifications (filtrée par `event`/`unread` comme l'API), l'écriture de lecture, et les abonnements du projet ARI
+ * (liste, ajout, retrait). Les lectures et écritures sont consignées.
+ */
+export async function stubInbox(page: Page): Promise<{
+  gets: string[];
+  writes: { method: string; url: string; body: unknown }[];
+}> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  let notes = {
+    unread: 2,
+    items: [
+      {
+        id: 'n1',
+        event: 'mention',
+        project: 'ARI',
+        key: 'ARI-BUG-0001',
+        actor: 'ada',
+        actorName: 'Ada Lovelace',
+        payload: { commentId: 'c1' },
+        read: false,
+        createdAt: '2026-11-26T10:00:00.000Z',
+      },
+      {
+        id: 'n2',
+        event: 'transition',
+        project: 'ARI',
+        key: 'ARI-REQ-0042',
+        actor: 'ada',
+        actorName: 'Ada Lovelace',
+        payload: {},
+        read: false,
+        createdAt: '2026-11-25T10:00:00.000Z',
+      },
+      {
+        id: 'n3',
+        event: 'weather',
+        project: 'ARI',
+        key: '',
+        actor: '',
+        actorName: '',
+        payload: {},
+        read: true,
+        createdAt: '2026-11-24T10:00:00.000Z',
+      },
+    ],
+  };
+  let subs = [
+    { id: 's1', scope: 'item', ref: 'ARI-BUG-0001', label: 'ARI-BUG-0001' },
+    { id: 's2', scope: 'tracker', ref: 'BUG', label: 'BUG' },
+  ] as { id: string; scope: string; ref: string; label: string }[];
+  await page.route(/\/v1\/me\/notifications(\?|$)/, (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    calls.gets.push(`${request.method()} ${url.pathname}${url.search}`);
+    let items = notes.items;
+    if (url.searchParams.get('event'))
+      items = items.filter((i) => i.event === url.searchParams.get('event'));
+    if (url.searchParams.get('unread') === '1') items = items.filter((i) => !i.read);
+    return json(route, { unread: notes.items.filter((i) => !i.read).length, items });
+  });
+  // l'écriture de lecture est posée après : la dernière route posée gagne
+  await page.route(/\/v1\/me\/notifications\/read$/, (route) => {
+    const body = route.request().postDataJSON() as {
+      ids?: string[];
+      all?: boolean;
+      read?: boolean;
+    };
+    calls.writes.push({ method: 'POST', url: route.request().url(), body });
+    const read = body.read ?? true;
+    notes = {
+      unread: notes.items.filter((i) => i.read && !(body.all === true || body.ids?.includes(i.id)))
+        .length,
+      items: notes.items.map((i) =>
+        body.all === true || body.ids?.includes(i.id) ? { ...i, read } : i,
+      ),
+    };
+    return json(route, { updated: 1 });
+  });
+  await page.route(/\/v1\/projects\/ARI\/subscriptions$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'POST') {
+      const body = request.postDataJSON() as { scope: string; ref: string };
+      calls.writes.push({ method: 'POST', url: request.url(), body });
+      const created = {
+        id: `s${subs.length + 1}`,
+        scope: body.scope,
+        ref: body.ref,
+        label: body.ref,
+      };
+      subs.push(created);
+      return json(route, created, 201);
+    }
+    calls.gets.push(`GET ${new URL(request.url()).pathname}`);
+    return json(route, subs);
+  });
+  await page.route(/\/v1\/subscriptions\/[^/]+$/, (route) => {
+    calls.writes.push({ method: route.request().method(), url: route.request().url(), body: null });
+    subs = subs.filter((s) => !route.request().url().endsWith(`/${s.id}`));
+    return route.fulfill({ status: 204 });
+  });
+  return calls;
+}
