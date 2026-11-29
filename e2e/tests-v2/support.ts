@@ -2599,3 +2599,101 @@ export async function stubBacklog(
   });
   return calls;
 }
+
+/**
+ * Ce que lit la vue Versions du planning (L43), posé après `stubApi` (la dernière route posée gagne) : la roadmap
+ * du projet (deux versions, une publiée, une planifiée), le contenu et les notes de la version `rel-2`. Les
+ * écritures (création, ajout, retrait, publication) sont consignées dans `writes`.
+ */
+export async function stubVersions(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const record = (route: Route) => {
+    const request = route.request();
+    if (request.method() !== 'GET')
+      calls.writes.push({
+        method: request.method(),
+        url: new URL(request.url()).pathname,
+        body: request.postDataJSON() ?? null,
+      });
+  };
+  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => {
+    record(route);
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, [
+      {
+        id: 'rel-1',
+        name: 'V1.0',
+        startsOn: '2026-11-02',
+        endsOn: '2026-11-28',
+        state: 'released',
+        items: 1,
+        doneItems: 1,
+        totalPoints: 3,
+        donePoints: 3,
+        progress: 1,
+      },
+      {
+        id: 'rel-2',
+        name: 'V2.0',
+        startsOn: '2026-12-01',
+        endsOn: '2027-01-22',
+        state: 'planned',
+        items: 2,
+        doneItems: 1,
+        totalPoints: 10,
+        donePoints: 2,
+        progress: 0.2,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/releases$/, (route) => {
+    record(route);
+    if (route.request().method() === 'POST') return json(route, { id: 'rel-new' });
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/items$/, (route) => {
+    record(route);
+    if (route.request().method() === 'GET') {
+      calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+      return json(route, [
+        {
+          key: `${project}-TASK-0010`,
+          statusName: 'Fini',
+          done: true,
+          title: 'Nettoyer le dépôt',
+          points: 2,
+        },
+        {
+          key: `${project}-TASK-0011`,
+          statusName: 'En cours',
+          done: false,
+          title: 'Revoir le parsing',
+          points: 8,
+        },
+      ]);
+    }
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/items\/[^/]+$/, (route) => {
+    record(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/publish$/, (route) => {
+    record(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/notes$/, (route) => {
+    record(route);
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      markdown: `# Notes de version — V2.0\n\n## Tâches\n\n- ${project}-TASK-0010 — Nettoyer le dépôt\n- ${project}-TASK-0011 — Revoir le parsing _(En cours)_\n`,
+    });
+  });
+  return calls;
+}
