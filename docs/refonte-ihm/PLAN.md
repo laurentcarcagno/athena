@@ -541,7 +541,7 @@ Fin de phase : point d'étape.
   - burndown.
 - **Motif** : M-Colonnes et M-Liste.
 
-#### L43 [ ] Versions et roadmap
+#### L43 [x] Versions et roadmap
 - **Livrables** : contenu, publication, notes de version, roadmap.
 - **Motif** : M-Temps.
 
