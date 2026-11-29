@@ -519,7 +519,7 @@ Fin de phase : point d'étape.
 - **Livrables** : `/notifications` (filtres par type, lu, archivage, tri au clavier) et abonnements.
 - **Motif** : M-Liste.
 
-#### L40 [ ] Gabarits de tableaux de bord (administration)
+#### L40 [x] Gabarits de tableaux de bord (administration)
 - **Livrables** : créer, dupliquer, masquer, aperçu, défauts par type × rôle.
 - **Motif** : M-Bento et M-Liste.
 
