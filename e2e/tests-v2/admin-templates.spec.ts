@@ -23,17 +23,13 @@ import {
 
 const SECTION = `${BASE}admin/gabarits-de-tableau-de-bord`;
 
-/** Ouvre le menu d'une ligne : survol d'abord (l'info-bulle du bouton), clic, et un second clic si besoin. */
+/** Ouvre le menu d'une ligne : un clic suffit (le quirk du premier clic du MenuButton iconOnly est corrigé, L41). */
 async function openRowMenu(
   page: import('@playwright/test').Page,
   btn: import('@playwright/test').Locator,
 ) {
-  await btn.hover();
-  await page.waitForTimeout(600);
   await btn.click();
-  const menu = page.getByRole('menu');
-  if (!(await menu.count())) await btn.click();
-  await expect(menu).toBeVisible();
+  await expect(page.getByRole('menu')).toBeVisible();
 }
 
 test.describe('Administration, gabarits de tableau de bord : API simulée (L40)', () => {
