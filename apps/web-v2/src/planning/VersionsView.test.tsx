@@ -13,6 +13,7 @@ import { ShellContext, type ShellState } from '../shell/shell-context';
 import { rolesOf } from '../shell/roles';
 import { PlanningScreen } from './PlanningScreen';
 import { versionsResponse } from './versions-test-stub';
+import { ganttResponse, SCHEDULE_TASKS } from './gantt-test-stub';
 
 const json = (status: number, body: unknown) =>
   new Response(body === null || body === undefined ? null : JSON.stringify(body), {
@@ -62,6 +63,12 @@ function stubApi(state: { empty?: boolean; roadmapError?: boolean } = {}) {
       if (url === '/v1/projects/ARI/roadmap' && state.roadmapError)
         return json(500, { error: 'panne', message: 'panne serveur' });
       if (url === '/v1/projects/ARI/roadmap' && state.empty) return json(200, []);
+      // le planning (Gantt, Board, Liste) est simulé aussi (L46)
+      const gantt = ganttResponse(url, {
+        baselineParam: /[?&]baseline=([^&]+)/.exec(url)?.[1] ?? null,
+        tasks: SCHEDULE_TASKS,
+      });
+      if (gantt) return json(gantt.status, gantt.body);
       const versions = versionsResponse(url, method, body, calls.writes);
       if (versions) return json(versions.status, versions.body);
       return json(404, { error: 'inconnu' });
@@ -348,7 +355,7 @@ describe('Planning, vue Versions (L43)', () => {
     expect(await screen.findByRole('group', { name: /Frise de 2 versions/ })).toBeTruthy();
   });
 
-  it('la vue par défaut est le Gantt depuis L44 ; `board` affiche son emplacement (L46)', async () => {
+  it('la vue par défaut est le Gantt depuis L44 ; `?vue=board` affiche le board du planning (L46)', async () => {
     stubApi();
     const first = mount('/p/ARI/planning');
     const tabs = await screen.findByRole('tablist', { name: P.tabs.label });
@@ -357,6 +364,9 @@ describe('Planning, vue Versions (L43)', () => {
     ).toBe('true');
     first.unmount();
     mount('/p/ARI/planning?vue=board');
-    expect(await screen.findByText(P.view.notYet(P.tabs.board))).toBeTruthy();
+    // le board du planning : colonnes par catégorie de statut sur le périmètre du schedule
+    expect(await screen.findByRole('region', { name: P.board.label })).toBeTruthy();
+    expect(await screen.findByText(P.board.categories.todo)).toBeTruthy();
+    expect(await screen.findByText('ARI-TASK-0108')).toBeTruthy();
   });
 });
