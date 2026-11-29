@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
   AriaLink,
   Avatar,
@@ -15,6 +15,35 @@ import { useSession } from '../session/session';
 import { ago, type NotificationList } from '../shell/bar/notifications';
 import { toneOf } from '../ticket/model';
 import { sourceOf, type DashboardScope, type Placed } from './dashboard-model';
+import {
+  ApprovalsCard,
+  CapacityCard,
+  PhaseGateCard,
+  PinsCard,
+  PlatformOpsCard,
+  PortfolioFinanceCard,
+  PortfolioGatesCard,
+  PortfolioHealthCard,
+  PortfolioRequestsCard,
+  ProjectFinanceCard,
+  RiskMatrixCard,
+  RoadmapCard,
+} from './WidgetPilot';
+import {
+  BadgesCard,
+  FlowCard,
+  GeneralInfoCard,
+  GlobalProgressCard,
+  HealthCard,
+  IndicatorsCard,
+  KeyIndicatorsCard,
+  PipelinesCard,
+  QualityCard,
+  ReleaseCard,
+  SprintProgressCard,
+  TrackersCard,
+  VelocityCard,
+} from './WidgetProject';
 import {
   activityTextOf,
   chartHrefOf,
@@ -36,44 +65,103 @@ import {
 } from './use-widgets';
 
 /**
- * Le contenu d'une carte du tableau de bord (L36) : la première série des genres — liste (`search`, avec l'échéance en
- * jours relatifs quand le ticket en a une), graphique (`chart` : anneau, barres ou indicateur chiffré), activité
- * (`activity`) et mentions (`mentions`). Les autres genres gardent le placeholder « bientôt » (L37).
+ * Le contenu d'une carte du tableau de bord : tous les genres du catalogue — la première série (L36 : liste `search`,
+ * graphique `chart`, activité `activity`, mentions `mentions`) et les cartes de pilotage (L37 : approbations, favoris,
+ * KPI du projet, trackers, flux, vélocité, versions, CI, qualité, finances, capacité, phases, portefeuilles, risques,
+ * plateforme).
  *
- * La carte elle-même (titre, groupe nommé, lien source obligatoire) est rendue par le moteur (L35) : chaque état du
- * contenu (chargement, vide, erreur) se rend dans le corps de la carte, qui garde son titre et son lien.
+ * La carte elle-même (titre, compteur, groupe nommé, lien source obligatoire) est rendue par le moteur (L35) : chaque
+ * état du contenu (chargement, vide, erreur) se rend dans le corps de la carte, qui garde son titre et son lien.
+ * `onCount` remonte au moteur le total à poser dans l'en-tête de la carte (maquette : « Mes tickets 9 »).
  */
 export function WidgetBody({
   widget,
   scope,
   linkFor,
+  onCount,
 }: {
   widget: Placed;
   scope: DashboardScope;
   /** Adresse qui ouvre le tiroir du ticket sur la page courante (`?ticket=<clé>`). */
   linkFor: (key: string) => string;
+  /** Remonte le total de la carte pour l'en-tête (« Mes tickets 9 »). */
+  onCount?: ((n: number | null) => void) | undefined;
 }) {
   switch (widget.kind) {
     case 'search':
-      return <SearchCard widget={widget} scope={scope} linkFor={linkFor} />;
+      return <SearchCard widget={widget} scope={scope} linkFor={linkFor} onCount={onCount} />;
     case 'chart':
-      return <ChartCard widget={widget} scope={scope} />;
+      return <ChartCard widget={widget} scope={scope} onCount={onCount} />;
     case 'activity':
-      return <ActivityCard widget={widget} scope={scope} linkFor={linkFor} />;
+      return <ActivityCard widget={widget} scope={scope} linkFor={linkFor} onCount={onCount} />;
     case 'mentions':
-      return <MentionsCard scope={scope} linkFor={linkFor} />;
+      return <MentionsCard scope={scope} linkFor={linkFor} onCount={onCount} />;
+    case 'approvals':
+      return <ApprovalsCard scope={scope} linkFor={linkFor} onCount={onCount} />;
+    case 'favorites':
+    case 'recents':
+      return <PinsCard kind={widget.kind} scope={scope} onCount={onCount} />;
+    case 'trackers':
+    case 'tracker-status':
+      return <TrackersCard widget={widget} scope={scope} onCount={onCount} />;
+    case 'indicators':
+      return <IndicatorsCard widget={widget} scope={scope} />;
+    case 'flow':
+      return <FlowCard widget={widget} scope={scope} />;
+    case 'velocity':
+      return <VelocityCard widget={widget} scope={scope} />;
+    case 'release':
+      return <ReleaseCard widget={widget} scope={scope} />;
+    case 'general-info':
+      return <GeneralInfoCard widget={widget} scope={scope} />;
+    case 'global-progress':
+      return <GlobalProgressCard widget={widget} scope={scope} />;
+    case 'key-indicators':
+      return <KeyIndicatorsCard widget={widget} scope={scope} />;
+    case 'health':
+      return <HealthCard widget={widget} scope={scope} />;
+    case 'sprint-progress':
+      return <SprintProgressCard widget={widget} scope={scope} />;
+    case 'pipelines':
+      return <PipelinesCard widget={widget} scope={scope} />;
+    case 'quality':
+      return <QualityCard widget={widget} scope={scope} />;
+    case 'badges':
+      return <BadgesCard widget={widget} scope={scope} />;
+    case 'project-finance':
+      return <ProjectFinanceCard widget={widget} scope={scope} />;
+    case 'portfolio-finance':
+      return <PortfolioFinanceCard widget={widget} scope={scope} />;
+    case 'capacity':
+      return <CapacityCard widget={widget} scope={scope} />;
+    case 'roadmap':
+      return <RoadmapCard widget={widget} scope={scope} />;
+    case 'phase-gate':
+      return <PhaseGateCard widget={widget} scope={scope} />;
+    case 'portfolio-health':
+    case 'portfolio-tiles':
+      return (
+        <PortfolioHealthCard
+          widget={widget}
+          scope={scope}
+          tiles={widget.kind === 'portfolio-tiles'}
+        />
+      );
+    case 'portfolio-gates':
+      return <PortfolioGatesCard widget={widget} scope={scope} />;
+    case 'portfolio-requests':
+      return <PortfolioRequestsCard widget={widget} scope={scope} />;
+    case 'risk-matrix':
+      return <RiskMatrixCard widget={widget} scope={scope} linkFor={linkFor} />;
+    case 'platform-ops':
+      return <PlatformOpsCard />;
     default:
-      return <SoonBody />;
+      return null;
   }
 }
 
-function SoonBody() {
-  const t = useT();
-  return <p className="ath-dashboard__soon">{t.dashboard.card.soon}</p>;
-}
-
 /** Le libellé des échéances en jours relatifs, plus le temps écoulé, depuis le dictionnaire. */
-function useDayLabels(): DayLabels {
+export function useDayLabels(): DayLabels {
   const t = useT();
   const bell = t.shell.bar.bell;
   return useMemo(
@@ -87,13 +175,39 @@ function useDayLabels(): DayLabels {
   );
 }
 
-/** Chargement, erreur avec « Réessayer », vide avec son action, ou contenu. */
-function CardState<T>({
+/**
+ * Annonce polie (`role="status"`) quand le contenu d'une carte change en direct (rechargement SSE `ticket`/`resync`) :
+ * la première lecture n'annonce rien (comme la liste du tracker, L30).
+ */
+function useLiveNote<T>(state: WidgetLoad<T>): string {
+  const t = useT();
+  const signature = useMemo(
+    () => (state.status === 'ready' ? JSON.stringify(state.value) : null),
+    [state],
+  );
+  const previous = useRef<string | null>(null);
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    if (signature === null) return;
+    if (previous.current !== null && previous.current !== signature)
+      setNote(t.dashboard.card.updated);
+    previous.current = signature;
+  }, [signature, t.dashboard.card.updated]);
+  return note;
+}
+
+/**
+ * Chargement, erreur avec « Réessayer », vide avec son action, ou contenu. Le total de la carte (`countOf`) est remonté
+ * à l'en-tête quand la lecture est prête ; un rechargement en direct qui change le contenu est annoncé (`role="status"`).
+ */
+export function CardState<T>({
   state,
   reload,
   skeleton,
   empty,
   isEmpty,
+  countOf,
+  onCount,
   children,
 }: {
   state: WidgetLoad<T>;
@@ -101,21 +215,48 @@ function CardState<T>({
   skeleton: string;
   empty: { title: string; action: { label: string; href: string } };
   isEmpty: (value: T) => boolean;
+  /** Le total à poser dans l'en-tête de la carte, quand le genre en a un. */
+  countOf?: ((value: T) => number) | undefined;
+  onCount?: ((n: number | null) => void) | undefined;
   children: (value: T) => ReactNode;
 }) {
   const t = useT();
+  const note = useLiveNote(state);
+  useEffect(() => {
+    if (!onCount) return;
+    if (state.status === 'ready' && countOf) onCount(countOf(state.value));
+    else onCount(null);
+  }, [state, countOf, onCount]);
+  const live = note ? (
+    <span role="status" className="ath-visually-hidden">
+      {note}
+    </span>
+  ) : null;
   if (state.status === 'loading') return <Skeleton label={skeleton} lines={4} />;
   if (state.status === 'error')
     return (
-      <ErrorState
-        compact
-        title={t.dashboard.card.error.title}
-        retry={{ label: t.dashboard.card.error.retry, onPress: reload }}
-      />
+      <>
+        {live}
+        <ErrorState
+          compact
+          title={t.dashboard.card.error.title}
+          retry={{ label: t.dashboard.card.error.retry, onPress: reload }}
+        />
+      </>
     );
   if (isEmpty(state.value))
-    return <EmptyState compact icon="inbox" title={empty.title} action={empty.action} />;
-  return <>{children(state.value)}</>;
+    return (
+      <>
+        {live}
+        <EmptyState compact icon="inbox" title={empty.title} action={empty.action} />
+      </>
+    );
+  return (
+    <>
+      {live}
+      {children(state.value)}
+    </>
+  );
 }
 
 // — liste (`search`) ————————————————————————————————————————————————————————
@@ -124,10 +265,12 @@ function SearchCard({
   widget,
   scope,
   linkFor,
+  onCount,
 }: {
   widget: Placed;
   scope: DashboardScope;
   linkFor: (key: string) => string;
+  onCount?: ((n: number | null) => void) | undefined;
 }) {
   const t = useT();
   const days = useDayLabels();
@@ -144,6 +287,8 @@ function SearchCard({
         action: { label: t.dashboard.source.seeAll, href: source.href },
       }}
       isEmpty={(result) => result.hits.length === 0}
+      countOf={(result) => result.total}
+      onCount={onCount}
     >
       {(result) => (
         <ul className="ath-dashboard__rows">
@@ -171,7 +316,15 @@ function SearchCard({
 
 // — graphique (`chart`) : anneau, barres, indicateur ————————————————————————
 
-function ChartCard({ widget, scope }: { widget: Placed; scope: DashboardScope }) {
+function ChartCard({
+  widget,
+  scope,
+  onCount,
+}: {
+  widget: Placed;
+  scope: DashboardScope;
+  onCount?: ((n: number | null) => void) | undefined;
+}) {
   const t = useT();
   const session = useSession();
   const username =
@@ -189,6 +342,8 @@ function ChartCard({ widget, scope }: { widget: Placed; scope: DashboardScope })
         action: { label: t.dashboard.source.seeAll, href: source.href },
       }}
       isEmpty={(facets) => facets.total === 0 && facets.buckets.length === 0}
+      countOf={(facets) => facets.total}
+      onCount={onCount}
     >
       {(facets) => {
         if (form === 'count')
@@ -365,10 +520,12 @@ function ActivityCard({
   widget,
   scope,
   linkFor,
+  onCount,
 }: {
   widget: Placed;
   scope: DashboardScope;
   linkFor: (key: string) => string;
+  onCount?: ((n: number | null) => void) | undefined;
 }) {
   const t = useT();
   const days = useDayLabels();
@@ -385,6 +542,8 @@ function ActivityCard({
         action: { label: t.dashboard.source.open, href: source.href },
       }}
       isEmpty={(feed) => feed.items.length === 0}
+      countOf={(feed) => feed.items.length}
+      onCount={onCount}
     >
       {(feed) => (
         <ul className="ath-dashboard__feed">
@@ -410,9 +569,11 @@ function ActivityCard({
 function MentionsCard({
   scope,
   linkFor,
+  onCount,
 }: {
   scope: DashboardScope;
   linkFor: (key: string) => string;
+  onCount?: ((n: number | null) => void) | undefined;
 }) {
   const t = useT();
   const days = useDayLabels();
@@ -430,6 +591,8 @@ function MentionsCard({
         action: { label: t.dashboard.source.open, href: source.href },
       }}
       isEmpty={(list) => list.items.length === 0}
+      countOf={(list) => list.items.length}
+      onCount={onCount}
     >
       {(list) => (
         <ul className="ath-dashboard__feed">

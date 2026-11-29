@@ -18,6 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   AriaLink,
   Button,
+  Counter,
   EmptyState,
   ErrorState,
   Icon,
@@ -29,7 +30,7 @@ import {
   ViewBar,
   type MenuEntry,
 } from '@athena/ui-v2';
-import { ApiError } from '@athena/web-core';
+import { ApiError, useStreamEvent } from '@athena/web-core';
 import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
 import { useSavedSearches } from '../search/use-search';
@@ -372,7 +373,23 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
     (key: string) => `${pathname}${searchWithParam(search, 'ticket', key)}`,
     [pathname, search],
   );
-  const bodyOf = (w: Placed) => <WidgetBody widget={w} scope={scope} linkFor={linkFor} />;
+  // Annonce polie (role="status") quand le flux repart (`resync`) : le tableau de bord est rechargé (comme la liste du
+  // tracker, L30). Les changements de ticket sont annoncés carte par carte (contenu de la carte, `WidgetContent`).
+  const [liveNote, setLiveNote] = useState('');
+  useStreamEvent(
+    'resync',
+    useCallback(() => setLiveNote(D.liveUpdated), [D.liveUpdated]),
+  );
+
+  // Le total d'une carte remonte dans son en-tête (« Mes tickets 9 », maquette MonTravail) quand son genre en a un.
+  const [counts, setCounts] = useState<Record<string, number | null>>({});
+  const countOf = useCallback(
+    (id: string) => (n: number | null) => setCounts((c) => (c[id] === n ? c : { ...c, [id]: n })),
+    [],
+  );
+  const bodyOf = (w: Placed) => (
+    <WidgetBody widget={w} scope={scope} linkFor={linkFor} onCount={countOf(w.id)} />
+  );
 
   const grid = editing ? (
     <DndContext
@@ -393,18 +410,29 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
         onRemove={removeWidget}
         onMenu={widthMenuOf}
         bodyOf={bodyOf}
+        counts={counts}
       />
     </DndContext>
   ) : (
     <div className="ath-dashboard__grid" ref={gridRef}>
       {flowOrder(shown).map((w) => (
-        <CardShell key={w.id} widget={w} labels={labels} scope={scope} body={bodyOf(w)} />
+        <CardShell
+          key={w.id}
+          widget={w}
+          labels={labels}
+          scope={scope}
+          body={bodyOf(w)}
+          count={counts[w.id] ?? null}
+        />
       ))}
     </div>
   );
 
   return (
     <section className="ath-dashboard">
+      <span role="status" className="ath-visually-hidden">
+        {liveNote}
+      </span>
       <div className="ath-dashboard__toolbar">
         {editing ? (
           <>
@@ -648,6 +676,7 @@ function CardShell({
   labels,
   scope,
   body,
+  count,
   className,
   dragTransform,
   innerRef,
@@ -658,6 +687,8 @@ function CardShell({
   labels: { kinds: Record<string, string>; defaults: Record<string, string> };
   scope: DashboardScope;
   body: ReactNode;
+  /** Total de la carte, posé à côté du titre quand le genre en produit un (« Mes tickets 9 »). */
+  count?: number | null;
   className?: string | undefined;
   /** Transform du glisser en cours, posé en `--dnd-transform` (comme la carte du board). */
   dragTransform?: string | undefined;
@@ -693,6 +724,14 @@ function CardShell({
         <h2 className="ath-card__title" id={`dash-title-${widget.id}`}>
           {title}
         </h2>
+        {count !== null && count !== undefined ? (
+          <Counter
+            className="ath-card__count"
+            tone="quiet"
+            value={count}
+            label={D.card.count(count)}
+          />
+        ) : null}
         <AriaLink
           className="ath-card__link"
           href={source.href}
@@ -720,6 +759,7 @@ function EditGrid({
   onRemove,
   onMenu,
   bodyOf,
+  counts,
 }: {
   widgets: Placed[];
   preview: { id: string; x: number; y: number } | null;
@@ -730,6 +770,7 @@ function EditGrid({
   onRemove: (id: string) => void;
   onMenu: (w: Placed) => MenuEntry[];
   bodyOf: (w: Placed) => ReactNode;
+  counts: Record<string, number | null>;
 }) {
   const { setNodeRef } = useDroppable({ id: 'grid' });
   return (
@@ -746,6 +787,7 @@ function EditGrid({
           widget={w}
           labels={labels}
           scope={scope}
+          count={counts[w.id] ?? null}
           menu={onMenu(w)}
           onAction={(action) => {
             if (action.startsWith('w:')) onWidth(w.id, action.slice(2) as WidgetSize);
@@ -773,6 +815,7 @@ function EditCard({
   menu,
   onAction,
   body,
+  count,
 }: {
   widget: Placed;
   labels: { kinds: Record<string, string>; defaults: Record<string, string> };
@@ -780,6 +823,7 @@ function EditCard({
   menu: MenuEntry[];
   onAction: (id: string) => void;
   body: ReactNode;
+  count: number | null;
 }) {
   const t = useT();
   const D = t.dashboard;
@@ -794,6 +838,7 @@ function EditCard({
       labels={labels}
       scope={scope}
       body={body}
+      count={count}
       innerRef={setNodeRef}
       dragListeners={listeners as Record<string, unknown>}
       className={isDragging ? 'ath-dashboard__card--dragging' : undefined}

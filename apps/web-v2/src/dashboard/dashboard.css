@@ -486,3 +486,363 @@
 .ath-dashboard__mention-actor {
   font-weight: var(--ath-text-body-strong-weight);
 }
+
+/* — contenu des cartes (L37) : pilotage du projet, portefeuilles, plateforme ————————————— */
+
+.ath-dashboard__hint-text {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-dashboard__text-danger {
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-dashboard__text-warning {
+  color: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-dashboard__lead {
+  margin: 0;
+  color: var(--ath-card-fg);
+  font-size: var(--ath-text-body-size);
+}
+
+/* Ligne « clé / valeur » (finances, capacité, portes, ops…) : libellé à gauche, valeur à droite. */
+.ath-dashboard__kv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-hair);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-dashboard__rows > .ath-dashboard__kv-row:last-child,
+.ath-dashboard__rows > .ath-dashboard__row-line:last-child {
+  border-block-end: 0;
+}
+
+.ath-dashboard__kv-value {
+  flex: none;
+  color: var(--ath-color-text-muted);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  text-align: end;
+}
+
+.ath-dashboard__kv-row--total {
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+/* Ligne de liste non cliquable (jalons de la feuille de route). */
+.ath-dashboard__row-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-hair);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+/* Faits (dl) des cartes de pilotage : libellé / valeur sur deux colonnes. */
+.ath-dashboard__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+}
+
+.ath-dashboard__fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-dashboard__fact dt {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-dashboard__fact dd {
+  margin: 0;
+  color: var(--ath-card-fg);
+  text-align: end;
+}
+
+/* Tuiles d'indicateurs : valeur, libellé, variation. */
+.ath-dashboard__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-dashboard__tile {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-md);
+}
+
+.ath-dashboard__tile-value {
+  color: var(--ath-card-fg);
+  font-family: var(--ath-card-kpi-family);
+  font-size: var(--ath-text-kpi-size);
+  font-weight: var(--ath-card-kpi-weight);
+  letter-spacing: var(--ath-card-kpi-letter-spacing);
+  line-height: var(--ath-card-kpi-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-dashboard__tile-label {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-dashboard__tile-delta {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-dashboard__tile-link {
+  color: var(--ath-card-link-fg);
+  text-decoration: none;
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-dashboard__tile-link[data-hovered],
+.ath-dashboard__tile-link[data-focus-visible],
+.ath-dashboard__inline-link[data-hovered],
+.ath-dashboard__inline-link[data-focus-visible],
+.ath-dashboard__tracker-link[data-hovered],
+.ath-dashboard__tracker-link[data-focus-visible] {
+  text-decoration: underline;
+}
+
+.ath-dashboard__tile-link[data-focus-visible],
+.ath-dashboard__inline-link[data-focus-visible],
+.ath-dashboard__tracker-link[data-focus-visible] {
+  outline: var(--ath-size-focus-ring) solid var(--ath-color-focus-ring);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* Trackers : une barre empilée par tracker. */
+.ath-dashboard__tracker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  padding-block: var(--ath-gap-xs);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-dashboard__tracker:last-child {
+  border-block-end: 0;
+}
+
+.ath-dashboard__tracker-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-dashboard__tracker-link {
+  color: var(--ath-card-link-fg);
+  text-decoration: none;
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-dashboard__tracker-count {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+/* Anneau + faits côte à côte (avancement, sprint). */
+.ath-dashboard__ring-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.ath-dashboard__ring-row .ath-dashboard__rows {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* Flux cumulé : aires empilées sur 7 jours. */
+.ath-dashboard__flow {
+  inline-size: 100%;
+  block-size: var(--ath-dashboard-row);
+  flex: none;
+}
+
+.ath-dashboard__flow-todo {
+  fill: var(--ath-color-data-neutral);
+}
+
+.ath-dashboard__flow-in-progress {
+  fill: var(--ath-color-state-in-progress-solid);
+}
+
+.ath-dashboard__flow-done {
+  fill: var(--ath-color-state-validated-solid);
+}
+
+.ath-dashboard__flow-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+/* Vélocité : deux barres par sprint et la ligne de la moyenne. */
+.ath-dashboard__velocity {
+  inline-size: 100%;
+  block-size: calc(var(--ath-dashboard-row) * 2);
+  flex: none;
+}
+
+.ath-dashboard__velocity-committed {
+  fill: var(--ath-color-data-neutral);
+}
+
+.ath-dashboard__velocity-completed {
+  fill: var(--ath-color-state-validated-solid);
+}
+
+.ath-dashboard__velocity-average {
+  stroke: var(--ath-color-data-5);
+  stroke-width: 1;
+}
+
+.ath-dashboard__velocity-label {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+  font-family: var(--ath-text-caption-family);
+}
+
+/* Barre de progression (prochaine version). */
+.ath-dashboard__progress {
+  flex: none;
+  display: block;
+}
+
+.ath-dashboard__progress-fill {
+  background: var(--ath-color-state-in-progress-solid);
+}
+
+/* Pipelines : dépôt puis pastilles des dernières exécutions. */
+.ath-dashboard__repo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-dashboard__repo-name {
+  color: var(--ath-card-fg);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-sm-size);
+  font-weight: var(--ath-text-mono-sm-weight);
+  letter-spacing: var(--ath-text-mono-sm-letter-spacing);
+  line-height: var(--ath-text-mono-sm-line-height);
+}
+
+.ath-dashboard__runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-dashboard__run-link {
+  display: inline-flex;
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-dashboard__run-link[data-focus-visible] {
+  outline: var(--ath-size-focus-ring) solid var(--ath-color-focus-ring);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* Badges : pastilles en ligne. */
+.ath-dashboard__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Matrice des risques : 5 x 5, bandes semantiques en fond de cellule. */
+.ath-dashboard__matrix {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-dashboard__matrix th,
+.ath-dashboard__matrix td {
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  text-align: center;
+  font-family: var(--ath-text-caption-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-caption-weight);
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-dashboard__matrix th {
+  color: var(--ath-color-text-muted);
+  font-weight: var(--ath-text-caption-strong-weight);
+}
+
+.ath-dashboard__matrix-cell--low {
+  background: var(--ath-color-state-validated-subtle);
+}
+
+.ath-dashboard__matrix-cell--moderate {
+  background: var(--ath-color-state-in-progress-subtle);
+}
+
+.ath-dashboard__matrix-cell--high {
+  background: var(--ath-color-state-at-risk-subtle);
+}
+
+.ath-dashboard__matrix-cell--critical {
+  background: var(--ath-color-state-blocking-subtle);
+}
