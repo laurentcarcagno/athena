@@ -1,0 +1,461 @@
+/*
+ * L'écran Backlog (`/p/:p/backlog`, lot L42, motifs M-Colonnes et M-Liste) et la page du sprint (`/p/:p/sprints/:id`) :
+ * deux colonnes (sprint actif, backlog ordonné), cartes de tickets, volet des sprints, liste du sprint et burndown.
+ * Rien d'autre que des jetons (lint-v2) ; les composants (pastilles, puces, modales) viennent de `@athena/ui-v2`.
+ */
+
+.ath-backlog {
+  min-inline-size: 0;
+}
+
+/* — en-tête ————————————————————————————————————————————————————————————————— */
+
+.ath-backlog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-backlog__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-backlog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-backlog__search-link {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-backlog__back {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-size);
+}
+
+/* — corps : colonnes + volet ———————————————————————————————————————————————— */
+
+.ath-backlog__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ath-size-aside);
+  gap: var(--ath-gap-lg);
+  align-items: start;
+  padding-block-start: var(--ath-gap-md);
+}
+
+@media (max-width: 1024px) {
+  .ath-backlog__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ath-backlog__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-board-column-min), 1fr));
+  gap: var(--ath-gap-md);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.ath-backlog__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-sunken);
+  min-inline-size: 0;
+}
+
+.ath-backlog__column--drop {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-backlog__column-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+}
+
+.ath-backlog__column-name {
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-backlog__count {
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-backlog__drop-top {
+  block-size: var(--ath-gap-xs);
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-backlog__drop-top--over {
+  background: var(--ath-color-bg-selected);
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-backlog__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-backlog__column-empty {
+  margin: 0;
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — carte de ticket ————————————————————————————————————————————————————————— */
+
+.ath-backlog-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  color: var(--ath-color-text-default);
+}
+
+.ath-backlog-card--drop {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-backlog-card--drag {
+  position: relative;
+  z-index: var(--ath-layer-sticky);
+  transform: var(--dnd-transform, none);
+  border-style: dashed;
+}
+
+.ath-backlog-card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-backlog-card__menu {
+  margin-inline-start: auto;
+}
+
+.ath-backlog-card__handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ath-gap-hair);
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: none;
+  color: var(--ath-color-text-muted);
+  cursor: grab;
+}
+
+.ath-backlog-card__handle:hover,
+.ath-backlog-card__handle:focus-visible {
+  background: var(--ath-color-bg-hover);
+  color: var(--ath-color-text-default);
+  outline: none;
+}
+
+.ath-backlog-card__handle:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-backlog-card__title {
+  justify-content: flex-start;
+  text-align: start;
+  font-weight: var(--ath-text-body-weight);
+  white-space: normal;
+}
+
+.ath-backlog-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-backlog__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-muted);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-backlog-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* — volet des sprints ———————————————————————————————————————————————————————— */
+
+.ath-backlog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-surface);
+  min-inline-size: 0;
+}
+
+.ath-backlog__panel-title {
+  margin: 0;
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-backlog__panel-empty {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-backlog__sprint-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-backlog__sprint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  padding: var(--ath-gap-xs);
+  border-radius: var(--ath-radius-md);
+}
+
+.ath-backlog__sprint-row:hover {
+  background: var(--ath-color-bg-hover);
+}
+
+.ath-backlog__sprint-main {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.ath-backlog__sprint-name {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-backlog__sprint-meta {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+/* — page du sprint : méta, burndown, liste —————————————————————————————————— */
+
+.ath-backlog__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-sm);
+}
+
+.ath-backlog__goal {
+  margin: 0;
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-backlog__dates,
+.ath-backlog__points {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-backlog__section-title {
+  margin: 0;
+  padding-block-start: var(--ath-gap-lg);
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-backlog__burndown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-backlog__tickets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding-block-bottom: var(--ath-gap-3xl);
+}
+
+.ath-backlog__ticket-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  overflow: hidden;
+}
+
+.ath-backlog__ticket-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-block-size: var(--ath-size-row);
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+}
+
+.ath-backlog__ticket-row + .ath-backlog__ticket-row {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+/* — burndown (SVG) ————————————————————————————————————————————————————————— */
+
+.ath-backlog__burndown-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  max-inline-size: 100%;
+}
+
+.ath-backlog__burndown-svg {
+  inline-size: 100%;
+  block-size: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-backlog__burndown-grid {
+  stroke: var(--ath-color-border-subtle);
+  stroke-width: 1;
+}
+
+.ath-backlog__burndown-axis {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-backlog__burndown-remaining {
+  stroke: var(--ath-color-text-strong);
+  stroke-width: var(--ath-chart-line-width);
+}
+
+.ath-backlog__burndown-ideal {
+  stroke: var(--ath-color-text-muted);
+  stroke-width: var(--ath-chart-line-thin);
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-backlog__burndown-point {
+  fill: var(--ath-color-text-strong);
+}
+
+.ath-backlog__burndown-label {
+  fill: var(--ath-color-text-strong);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-backlog__burndown-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-backlog__burndown-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-backlog__swatch {
+  display: inline-block;
+  inline-size: var(--ath-gap-xl);
+  block-size: 0;
+  border-block-start: var(--ath-chart-line-width) solid var(--ath-color-text-strong);
+}
+
+.ath-backlog__swatch--ideal {
+  border-block-start: var(--ath-chart-line-thin) dashed var(--ath-color-text-muted);
+}
+
+.ath-backlog__burndown-table summary {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-caption-size);
+  cursor: pointer;
+}
+
+.ath-backlog__burndown-table table {
+  margin-block-start: var(--ath-gap-xs);
+  border-collapse: collapse;
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-backlog__burndown-table th,
+.ath-backlog__burndown-table td {
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  text-align: end;
+}
+
+.ath-backlog__burndown-table th[scope='row'] {
+  text-align: start;
+  font-weight: var(--ath-text-body-weight);
+}

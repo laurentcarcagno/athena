@@ -851,6 +851,158 @@ export const fr = {
       cancel: (key: string) => `Déplacement de ${key} annulé.`,
     },
   },
+  backlog: {
+    loading: 'Chargement du backlog',
+    loadError: {
+      title: 'Le backlog n’a pas pu être lu.',
+      retry: 'Réessayer',
+    },
+    searchLink: 'Voir dans la recherche',
+    createSprint: 'Créer un sprint',
+    liveUpdated: 'Le backlog a été mis à jour.',
+    columns: {
+      label: 'Colonnes du backlog',
+      backlog: 'Backlog',
+      activeSprint: (name: string) => `Sprint actif · ${name}`,
+      noActiveSprint: 'Aucun sprint actif',
+      count: (n: number) => (n === 1 ? '1 ticket' : `${n} tickets`),
+      emptyBacklog:
+        'Le backlog est vide : tous les tickets ouverts sont dans un sprint, ou il n’y en a pas encore.',
+      emptySprint: 'Aucun ticket dans ce sprint.',
+      addHint: 'Déposez un ticket du backlog ici pour l’ajouter au sprint.',
+    },
+    card: {
+      open: (key: string, title: string) => `Ouvrir ${key} : ${title}`,
+      points: (n: number) => `${n} pts`,
+      menu: (key: string) => `Actions de ${key}`,
+      up: 'Monter',
+      down: 'Descendre',
+      addToSprint: (name: string) => `Ajouter au sprint « ${name} »`,
+      removeFromSprint: 'Retirer du sprint',
+    },
+    rank: {
+      done: (key: string, after: string | null) =>
+        after ? `${key} est placé après ${after}.` : `${key} est placé en tête du backlog.`,
+      failed: (message: string) => `Le réordonnancement a échoué. ${message}`,
+    },
+    add: {
+      done: (key: string, name: string) => `${key} a rejoint le sprint « ${name} ».`,
+      failed: (message: string) => `L’ajout au sprint a échoué. ${message}`,
+    },
+    remove: {
+      done: (key: string) => `${key} est revenu au backlog.`,
+      failed: (message: string) => `Le retrait du sprint a échoué. ${message}`,
+    },
+    sprints: {
+      title: 'Sprints',
+      empty: 'Aucun sprint pour le moment.',
+      states: {
+        planned: 'Planifié',
+        active: 'Actif',
+        closed: 'Clos',
+      },
+      dates: (from: string, to: string) => (from && to ? `${from} – ${to}` : from || to || '—'),
+      open: (name: string) => `Ouvrir le sprint « ${name} »`,
+      start: 'Démarrer',
+      close: 'Clôturer…',
+      startDone: (name: string) => `Le sprint « ${name} » est démarré.`,
+      startFailed: (message: string) => `Le démarrage a échoué. ${message}`,
+      closeDone: (name: string, reported: number) =>
+        reported > 0
+          ? `Le sprint « ${name} » est clos, ${reported} ticket${reported > 1 ? 's' : ''} non terminé${reported > 1 ? 's' : ''} reporté${reported > 1 ? 's' : ''}.`
+          : `Le sprint « ${name} » est clos.`,
+      closeFailed: (message: string) => `La clôture a échoué. ${message}`,
+    },
+    createDialog: {
+      title: 'Nouveau sprint',
+      description:
+        'Un sprint planifié : démarrez-le quand son contenu est prêt. Les tickets qui y sont ajoutés quittent le backlog.',
+      name: 'Nom',
+      nameHint: 'Par exemple « Sprint 15 ».',
+      goal: 'Objectif',
+      startsOn: 'Début',
+      endsOn: 'Fin',
+      cancel: 'Annuler',
+      submit: 'Créer le sprint',
+      submitting: 'Création…',
+      errorName: 'Le nom est obligatoire.',
+      errorDates: 'Les deux dates sont obligatoires.',
+      errorOrder: 'La date de fin doit être après la date de début.',
+      failed: (message: string) => `La création du sprint a échoué. ${message}`,
+      created: (name: string) => `Le sprint « ${name} » est créé.`,
+      dates: {
+        unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
+        beforeMin: 'Cette date est avant la date minimale.',
+        afterMax: 'Cette date est après la date maximale.',
+      },
+    },
+    closeDialog: {
+      title: (name: string) => `Clôturer « ${name} »`,
+      description:
+        'Seul un sprint actif peut être clos. Les tickets non terminés retournent au backlog, ou passent au sprint planifié choisi.',
+      moveTo: 'Reporter les tickets non terminés vers',
+      backlogOption: 'Retour au backlog',
+      cancel: 'Annuler',
+      submit: 'Clôturer le sprint',
+      submitting: 'Clôture…',
+      failed: (message: string) => `La clôture a échoué. ${message}`,
+    },
+    dnd: {
+      handle: (key: string) => `Déplacer ${key} (poignée de glisser-déposer)`,
+      instructions:
+        'Espace pour saisir le ticket, flèches pour choisir une place ou une colonne, Espace pour déposer, Échap pour annuler.',
+      lift: (key: string) => `Ticket ${key} saisi.`,
+      overCard: (key: string, after: string) => `Ticket ${key} au-dessus de ${after}.`,
+      overTop: (key: string) => `Ticket ${key} au-dessus de la tête de colonne.`,
+      overColumn: (key: string, column: string) =>
+        `Ticket ${key} au-dessus de la colonne « ${column} ».`,
+      dropCard: (key: string, after: string) => `Ticket ${key} déposé après ${after}.`,
+      dropTop: (key: string) => `Ticket ${key} déposé en tête.`,
+      dropColumn: (key: string, column: string) => `Ticket ${key} déposé dans « ${column} ».`,
+      dropNone: (key: string) => `Ticket ${key} relâché sans cible : aucun déplacement.`,
+      cancel: (key: string) => `Déplacement de ${key} annulé.`,
+    },
+    sprintPage: {
+      loading: 'Chargement du sprint',
+      loadError: {
+        title: 'Le sprint n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      notFound: {
+        title: 'Sprint introuvable',
+        message: (id: string) =>
+          `Aucun sprint ne porte l’identifiant ${id}, ou vous n’y avez pas accès.`,
+        back: 'Retour au backlog',
+      },
+      back: 'Retour au backlog',
+      goal: 'Objectif',
+      noGoal: 'Aucun objectif renseigné.',
+      dates: (from: string, to: string) => (from && to ? `${from} – ${to}` : from || to || '—'),
+      points: (done: number, total: number) => `${done} sur ${total} pts terminés`,
+      burndown: 'Burndown',
+      tickets: 'Tickets du sprint',
+      emptyTickets: 'Aucun ticket dans ce sprint. Ajoutez-en depuis le backlog.',
+      remove: (key: string) => `Retirer ${key} du sprint`,
+      start: 'Démarrer le sprint',
+      close: 'Clôturer le sprint…',
+      state: {
+        planned: 'Planifié',
+        active: 'Actif',
+        closed: 'Clos',
+      },
+      chart: {
+        title: 'Burndown',
+        remaining: 'Reste à faire',
+        ideal: 'Idéal',
+        summary: (days: number, last: number) =>
+          `Courbe du reste à faire sur ${days} jour${days > 1 ? 's' : ''} ; dernier point : ${last} pts.`,
+        empty: 'Aucune donnée à tracer.',
+        emptyHint: 'Le burndown apparaît dès que le sprint a des dates et des tickets.',
+        table: 'Données du burndown',
+        day: 'Jour',
+      },
+    },
+  },
   docs: {
     loading: 'Chargement des documents',
     loadError: {
