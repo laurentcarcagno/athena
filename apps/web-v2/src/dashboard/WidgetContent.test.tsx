@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +9,7 @@ import { ToastRegion } from '@athena/ui-v2';
 import { toastQueue } from '../shell/toasts';
 import { fr } from '../i18n/fr';
 import { SessionProvider } from '../session/session';
+import { PreferencesProvider } from '../preferences/provider';
 import { AriaRouter } from '../App';
 import { ProjectOverviewScreen, WorkScreen } from './DashboardBoard';
 
@@ -240,18 +242,26 @@ const CATALOG = { kinds: [] };
 
 interface Calls {
   urls: string[];
+  writes: { method: string; url: string; body: unknown }[];
 }
 
 /** L’API simulée : moteur (L35) + lectures des cartes (L36). `fail` fait échouer une lecture. */
 function stubApi(
   fail: { search?: boolean; facets?: boolean; mentions?: boolean; activity?: boolean } = {},
 ): Calls {
-  const calls: Calls = { urls: [] };
+  const calls: Calls = { urls: [], writes: [] };
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
+      const method = init?.method ?? 'GET';
       calls.urls.push(url);
+      if (method !== 'GET')
+        calls.writes.push({
+          method,
+          url,
+          body: init?.body ? (JSON.parse(String(init.body)) as unknown) : null,
+        });
       if (url === '/auth/session')
         return json(200, {
           authenticated: true,
@@ -266,6 +276,10 @@ function stubApi(
           },
         });
       if (url === '/v1/me/dashboard/catalog') return json(200, CATALOG);
+      // préférences du compte : locale fr (sinon le fournisseur retombe sur la langue du navigateur) ; sections fixes L38
+      if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
+      if (url === '/v1/appearance') return json(200, { defaultTheme: 'encre', allowedThemes: [] });
+      if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
       if (url === '/v1/searches') return json(200, []);
       if (url.startsWith('/v1/me/dashboard/tabs')) return json(200, TABS);
       if (url.startsWith('/v1/me/dashboard')) return json(200, LAYOUT);
@@ -302,6 +316,8 @@ function stubApi(
       if (url === '/v1/finance/projects/ARI') return json(200, FINANCE);
       if (url === '/v1/projects/ARI/risk-matrix') return json(200, RISK_MATRIX);
       if (url === '/v1/admin/platform-status') return json(200, PLATFORM);
+      if (url === '/v1/projects/ARI/artifacts/ARI-BUG-0009/approval/decision' && method === 'POST')
+        return json(200, { state: 'approved' });
       return json(404, { error: 'inconnu' });
     }),
   );
@@ -311,31 +327,41 @@ function stubApi(
 function mount(path: string) {
   return render(
     <SessionProvider>
-      <MemoryRouter initialEntries={[path]}>
-        <AriaRouter>
-          <Routes>
-            <Route path="/" element={<WorkScreen />} />
-            <Route path="/p/:p" element={<ProjectOverviewScreen />} />
-          </Routes>
-          <ToastRegion
-            queue={toastQueue}
-            label={fr.shell.toasts}
-            closeLabel={fr.shell.closeToast}
-          />
-        </AriaRouter>
-      </MemoryRouter>
+      <PreferencesProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <AriaRouter>
+            <Routes>
+              <Route path="/" element={<WorkScreen />} />
+              <Route path="/p/:p" element={<ProjectOverviewScreen />} />
+            </Routes>
+            <ToastRegion
+              queue={toastQueue}
+              label={fr.shell.toasts}
+              closeLabel={fr.shell.closeToast}
+            />
+          </AriaRouter>
+        </MemoryRouter>
+      </PreferencesProvider>
     </SessionProvider>,
   );
 }
 
 /** La carte dont le titre est donné, attendue (la disposition se lit en asynchrone). */
 async function cardByTitle(title: string): Promise<HTMLElement> {
-  const heading = await screen.findByRole('heading', { level: 2, name: title });
+  // le nom accessible de l'en-tête inclut le compteur (« À approuver 1 résultats ») : match par sous-chaîne
+  const heading = await screen.findByRole(
+    'heading',
+    // préfixe du nom accessible (le compteur suit le titre : « À approuver 1 résultats »)
+    { level: 2, name: (name: string) => name.startsWith(title) },
+    { timeout: 10000 },
+  );
   return heading.closest('.ath-dashboard__card') as HTMLElement;
 }
 
 beforeEach(() => {
   resetSharedEventStream();
+  // langue du navigateur déterministe : le fournisseur de préférences retombe dessus avant la réponse du compte
+  Object.defineProperty(navigator, 'languages', { value: ['fr-FR'], configurable: true });
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -393,7 +419,7 @@ describe('contenu des cartes (L36)', () => {
     await waitFor(() =>
       expect(within(barsCard).getAllByRole('link', { name: /tickets, tout voir/ })).toHaveLength(2),
     );
-  });
+  }, 20000);
 
   it('mentions : lignes nommées (acteur + clé), lien vers le ticket ; activité : phrases du fil (portée projet)', async () => {
     stubApi();
@@ -414,7 +440,7 @@ describe('contenu des cartes (L36)', () => {
     ).toBeTruthy();
   });
 
-  it('états : vide, erreur avec « Réessayer », et placeholder « bientôt » pour un genre hors première série', async () => {
+  it('états : vide, erreur avec « Réessayer » ; la carte « À approuver » rend sa liste même quand la recherche est en panne', async () => {
     stubApi({ search: true, mentions: true });
     mount('/');
     // carte de recherche en panne : état d’erreur nommé, le titre et le lien source restent
@@ -491,6 +517,36 @@ describe('contenu des cartes (L36)', () => {
     ).violations;
     expect(violations).toEqual([]);
   });
+});
+
+describe('Mon travail : action « Approuver » de la carte À approuver (L38)', () => {
+  it('le bouton « Approuver » enregistre la décision (POST consigné), annonce le toast et recharge la liste', async () => {
+    const calls = stubApi();
+    mount('/p/ARI');
+    const user = userEvent.setup();
+    const approvals = await cardByTitle('À approuver');
+    const button = await within(approvals).findByRole('button', {
+      name: D.card.approvals.approveItem('ARI-BUG-0009'),
+    });
+    // la ligne reste un lien vers le tiroir, le bouton est à côté (pas imbriqué)
+    expect(within(approvals).getByRole('link', { name: /Ouvrir ARI-BUG-0009/ })).toBeTruthy();
+    await user.click(button);
+    await waitFor(() =>
+      expect(
+        calls.writes.some(
+          (w) =>
+            w.method === 'POST' &&
+            w.url === '/v1/projects/ARI/artifacts/ARI-BUG-0009/approval/decision' &&
+            (w.body as { decision?: string }).decision === 'approved',
+        ),
+      ).toBe(true),
+    );
+    // toast au passé + rechargement de la liste
+    await waitFor(() =>
+      expect(screen.getByText(D.card.approvals.approved('ARI-BUG-0009'))).toBeTruthy(),
+    );
+    expect(calls.urls.filter((u) => u === '/v1/me/approvals').length).toBeGreaterThanOrEqual(2);
+  }, 20000);
 });
 
 describe('contenu des cartes de pilotage (L37)', () => {

@@ -3,10 +3,11 @@ import { splitOrderOf, toggleFacetClause, type Facets } from '../search/search-m
 import { projectOf, type DashboardScope, type Widget } from './dashboard-model';
 
 /**
- * Le modèle du contenu des cartes (L36) : fonctions pures, sans rendu ni appel. Les genres rendus ici sont la première
- * série — liste (`search`, avec la date d'échéance quand le ticket en a une), graphique (`chart` : anneau, barres ou
- * indicateur chiffré, T-0156), activité (`activity`) et mentions (`mentions`) ; les autres genres gardent le placeholder
- * « bientôt » jusqu'à L37.
+ * Le modèle du contenu des cartes : fonctions pures, sans rendu ni appel. Tous les genres du catalogue sont lus — la
+ * première série (L36 : liste `search` avec la date d'échéance quand le ticket en a une, graphique `chart` : anneau,
+ * barres ou indicateur chiffré (T-0156), activité `activity`, mentions `mentions`) et les cartes de pilotage (L37 :
+ * approbations, favoris et récents, KPI du projet, finances, charge, feuille de route, risques, portefeuilles, plateforme).
+ * Le placeholder « bientôt » a été retiré en L37.
  *
  * Sources (API figée) : `GET /v1/search?q=…&project=…` (liste), `GET /v1/search/facets?q=…&field=…&project=…`
  * (anneau, barres, indicateur), `GET /v1/projects/:p/activity?limit=…` (activité), `GET /v1/me/notifications?event=mention`.
