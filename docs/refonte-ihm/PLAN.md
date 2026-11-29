@@ -556,7 +556,7 @@ Fin de phase : point d'étape.
 - **Maquettes** : Planning.
 - **Skills** : DV.
 
-#### L45 [ ] Gantt : édition
+#### L45 [x] Gantt : édition
 - **Livrables** :
   - glisser, étirer, lier, clavier, « Lier à… » ;
   - replanification en un commit, avec toast « Annuler » ;
