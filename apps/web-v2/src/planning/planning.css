@@ -1,0 +1,317 @@
+/*
+ * L'écran Planning (`/p/:p/planning`, lot L43 pour la vue Versions, motif M-Temps) : rangée des vues, frise des
+ * versions (SVG), liste des versions et détail (contenu, notes). Rien d'autre que des jetons (lint-v2) ; les
+ * composants (pastilles, jauge, modales) viennent de `@athena/ui-v2`.
+ */
+
+.ath-planning {
+  min-inline-size: 0;
+}
+
+.ath-planning__not-yet {
+  margin: 0;
+  padding-block-start: var(--ath-gap-lg);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-planning__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  padding-block-start: var(--ath-gap-md);
+}
+
+/* — frise ————————————————————————————————————————————————————————————————————— */
+
+.ath-planning__frise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding-block-start: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-planning__frise-svg {
+  inline-size: 100%;
+  block-size: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-planning__frise-axis {
+  stroke: var(--ath-color-border-default);
+  stroke-width: 1;
+}
+
+.ath-planning__frise-tick {
+  stroke: var(--ath-color-border-default);
+  stroke-width: 1;
+}
+
+.ath-planning__frise-tick-label {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  text-anchor: middle;
+}
+
+.ath-planning__frise-today {
+  stroke: var(--ath-color-text-strong);
+  stroke-width: var(--ath-chart-line-thin);
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-planning__frise-today-label {
+  fill: var(--ath-color-text-strong);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  text-anchor: middle;
+}
+
+.ath-planning__frise-bar {
+  cursor: pointer;
+}
+
+.ath-planning__frise-bar:focus-visible {
+  outline: none;
+}
+
+.ath-planning__frise-bar:focus-visible .ath-planning__frise-track {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-planning__frise-track {
+  fill: var(--ath-color-bg-muted);
+  stroke: var(--ath-color-border-default);
+  stroke-width: 1;
+}
+
+.ath-planning__frise-fill--planned {
+  fill: var(--ath-color-state-in-progress-solid);
+}
+
+.ath-planning__frise-fill--released {
+  fill: var(--ath-color-state-validated-solid);
+}
+
+.ath-planning__frise-bar--selected .ath-planning__frise-track {
+  stroke: var(--ath-focus-color);
+}
+
+.ath-planning__frise-bar-label {
+  fill: var(--ath-color-text-strong);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-planning__frise-bar-label--inside {
+  fill: var(--ath-color-inverse-control-fg);
+}
+
+.ath-planning__frise-table summary {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-caption-size);
+  cursor: pointer;
+}
+
+.ath-planning__frise-table table {
+  margin-block-start: var(--ath-gap-xs);
+  border-collapse: collapse;
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-planning__frise-table th,
+.ath-planning__frise-table td {
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  text-align: start;
+}
+
+/* — liste des versions ————————————————————————————————————————————————————————— */
+
+.ath-planning__list {
+  padding-block-start: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-planning__release-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  overflow: hidden;
+}
+
+.ath-planning__release {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-block-size: var(--ath-size-row);
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+}
+
+.ath-planning__release + .ath-planning__release {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-planning__release--selected {
+  background: var(--ath-color-bg-selected);
+}
+
+.ath-planning__release-open {
+  justify-content: flex-start;
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-planning__release-dates,
+.ath-planning__release-counts {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-planning__release-gauge {
+  min-inline-size: var(--ath-size-progress-lg);
+}
+
+/* — détail de la version ——————————————————————————————————————————————————————— */
+
+.ath-planning__detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin-block-start: var(--ath-gap-lg);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  background: var(--ath-color-bg-surface);
+  min-inline-size: 0;
+}
+
+.ath-planning__detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+.ath-planning__detail-title {
+  margin: 0;
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-planning__detail-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  margin-inline-start: auto;
+}
+
+.ath-planning__published {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-planning__section-title {
+  margin: 0;
+  padding-block-start: var(--ath-gap-sm);
+  font-size: var(--ath-text-section-title-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-planning__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ath-gap-sm);
+  padding-block-start: var(--ath-gap-sm);
+}
+
+.ath-planning__add > :first-child {
+  min-inline-size: var(--ath-size-search-min);
+}
+
+.ath-planning__empty,
+.ath-planning__notes-error {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-planning__notes-error {
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-planning__item-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  overflow: hidden;
+}
+
+.ath-planning__item-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-block-size: var(--ath-size-row);
+  padding: var(--ath-gap-hair) var(--ath-gap-sm);
+}
+
+.ath-planning__item-row + .ath-planning__item-row {
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+}
+
+.ath-planning__item-title {
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+}
+
+.ath-planning__chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--ath-gap-hair) var(--ath-gap-xs);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-muted);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-planning__notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-planning__notes-actions {
+  display: flex;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-planning__publish-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  max-block-size: var(--ath-size-popover-max);
+  overflow: auto;
+}

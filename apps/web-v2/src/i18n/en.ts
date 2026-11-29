@@ -984,6 +984,131 @@ export const en: Dictionary = {
       },
     },
   },
+  planning: {
+    tabs: {
+      label: 'Planning views',
+      gantt: 'Gantt',
+      board: 'Board',
+      liste: 'List',
+      versions: 'Releases',
+    },
+    view: {
+      notYet: (view: string) => `The “${view}” view is coming in a later refonte batch.`,
+    },
+    versions: {
+      loading: 'Loading releases',
+      loadError: {
+        title: 'The releases could not be read.',
+        retry: 'Retry',
+      },
+      liveUpdated: 'The roadmap was updated.',
+      create: 'Create a release',
+      empty: {
+        title: 'No release yet.',
+        message: 'A release dates a delivery: create one to gather the planned tickets.',
+        createAction: 'Create a release',
+        overviewAction: 'Open the project overview',
+      },
+      frise: {
+        label: 'Release timeline',
+        summary: (n: number, today: string) =>
+          `Timeline of ${n} release${n > 1 ? 's' : ''}; today marker: ${today}.`,
+        today: 'Today',
+        bar: (name: string, from: string, to: string, state: string) =>
+          `Release ${name}, from ${from} to ${to}, ${state}.`,
+        select: (name: string) => `Select release “${name}”`,
+        table: {
+          caption: 'Releases, dates, state and progress',
+          name: 'Name',
+          startsOn: 'Start',
+          endsOn: 'End',
+          state: 'State',
+          progress: 'Progress',
+        },
+      },
+      list: {
+        label: 'Project releases',
+        dates: (from: string, to: string) => `${from} – ${to}`,
+        counts: (done: number, total: number, donePts: number, totalPts: number) =>
+          `${done}/${total} tickets · ${donePts}/${totalPts} pts`,
+        progress: (pct: number) => `${pct}% progress`,
+        states: {
+          planned: 'Planned',
+          released: 'Released',
+        },
+        open: (name: string) => `Select release “${name}”`,
+        selected: 'Selected release',
+        publish: 'Publish…',
+      },
+      detail: {
+        section: (name: string) => `Release “${name}”`,
+        publish: 'Publish…',
+        published: 'This release is published.',
+        add: {
+          label: 'Ticket key',
+          hint: 'E.g. “ARI-TASK-0042”.',
+          submit: 'Add to the release',
+          adding: 'Adding…',
+          empty: 'Enter the key of a project ticket.',
+          done: (key: string, name: string) => `${key} joined release “${name}”.`,
+          failed: (message: string) => `Adding to the release failed. ${message}`,
+        },
+        remove: {
+          menu: (key: string) => `Remove ${key} from the release`,
+          done: (key: string) => `${key} was removed from the release.`,
+          failed: (message: string) => `Removing from the release failed. ${message}`,
+        },
+        items: {
+          title: 'Release content',
+          empty: 'No ticket in this release. Add one by its key.',
+          open: (key: string, title: string) => `Open ${key}: ${title}`,
+          points: (n: number) => `${n} pts`,
+          menu: (key: string) => `Actions for ${key}`,
+        },
+        notes: {
+          title: 'Release notes',
+          export: 'Export (Markdown)',
+          exported: (file: string) => `Release notes exported: ${file}.`,
+          loadError: 'The release notes could not be read.',
+          empty: 'No notes yet.',
+        },
+        publishDone: (name: string) => `Release “${name}” is published.`,
+        publishFailed: (message: string) => `The publication failed. ${message}`,
+      },
+      createDialog: {
+        title: 'New release',
+        description:
+          'A planned release: publish it once its content is delivered. Once published, no ticket can be added to or removed from it.',
+        name: 'Name',
+        nameHint: 'E.g. “V2.0”.',
+        startsOn: 'Start',
+        endsOn: 'End',
+        cancel: 'Cancel',
+        submit: 'Create the release',
+        submitting: 'Creating…',
+        errorName: 'The name is required.',
+        errorDates: 'Both dates are required.',
+        errorOrder: 'The end date must be after the start date.',
+        failed: (message: string) => `Creating the release failed. ${message}`,
+        created: (name: string) => `Release “${name}” is created.`,
+        dates: {
+          unavailable: 'This day is not a working day. Pick a working day.',
+          beforeMin: 'This date is before the minimum date.',
+          afterMax: 'This date is after the maximum date.',
+        },
+      },
+      publishDialog: {
+        title: (name: string) => `Publish “${name}”`,
+        description:
+          'The release becomes “released”: no ticket can be added to or removed from it anymore. Here is a preview of its release notes.',
+        notesLoading: 'Loading notes…',
+        cancel: 'Cancel',
+        submit: 'Publish the release',
+        submitting: 'Publishing…',
+        failed: (message: string) => `The publication failed. ${message}`,
+      },
+    },
+  },
   docs: {
     loading: 'Loading documents',
     loadError: {

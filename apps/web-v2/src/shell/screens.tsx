@@ -13,6 +13,7 @@ import { InboxScreen } from '../inbox/InboxScreen';
 import { AdminScreen } from '../admin/AdminScreen';
 import { BacklogScreen } from '../backlog/BacklogScreen';
 import { SprintPage } from '../backlog/SprintPage';
+import { PlanningScreen } from '../planning/PlanningScreen';
 import { ProjectOverviewScreen } from '../overview/OverviewScreen';
 import { WorkScreen } from '../dashboard/DashboardBoard';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
@@ -254,6 +255,8 @@ export function screenRoutes(): ReactElement[] {
         <BacklogScreen />
       ) : route.screen === 'sprint' ? (
         <SprintPage />
+      ) : route.screen === 'planning' ? (
+        <PlanningScreen />
       ) : (
         <ScreenSkeleton screen={route.screen} />
       );

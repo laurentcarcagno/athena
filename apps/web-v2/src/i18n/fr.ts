@@ -1003,6 +1003,132 @@ export const fr = {
       },
     },
   },
+  planning: {
+    tabs: {
+      label: 'Vues du planning',
+      gantt: 'Gantt',
+      board: 'Board',
+      liste: 'Liste',
+      versions: 'Versions',
+    },
+    view: {
+      notYet: (view: string) => `La vue « ${view} » arrive dans un prochain lot de la refonte.`,
+    },
+    versions: {
+      loading: 'Chargement des versions',
+      loadError: {
+        title: 'Les versions n’ont pas pu être lues.',
+        retry: 'Réessayer',
+      },
+      liveUpdated: 'La roadmap a été mise à jour.',
+      create: 'Créer une version',
+      empty: {
+        title: 'Aucune version pour le moment.',
+        message:
+          'Une version date une livraison : créez-en une pour y rassembler les tickets prévus.',
+        createAction: 'Créer une version',
+        overviewAction: 'Voir la vue d’ensemble du projet',
+      },
+      frise: {
+        label: 'Frise des versions',
+        summary: (n: number, today: string) =>
+          `Frise de ${n} version${n > 1 ? 's' : ''} ; repère du jour : ${today}.`,
+        today: 'Aujourd’hui',
+        bar: (name: string, from: string, to: string, state: string) =>
+          `Version ${name}, du ${from} au ${to}, ${state}.`,
+        select: (name: string) => `Sélectionner la version « ${name} »`,
+        table: {
+          caption: 'Versions, dates, état et avancement',
+          name: 'Nom',
+          startsOn: 'Début',
+          endsOn: 'Fin',
+          state: 'État',
+          progress: 'Avancement',
+        },
+      },
+      list: {
+        label: 'Versions du projet',
+        dates: (from: string, to: string) => `${from} – ${to}`,
+        counts: (done: number, total: number, donePts: number, totalPts: number) =>
+          `${done}/${total} tickets · ${donePts}/${totalPts} pts`,
+        progress: (pct: number) => `${pct} % d’avancement`,
+        states: {
+          planned: 'Planifiée',
+          released: 'Publiée',
+        },
+        open: (name: string) => `Sélectionner la version « ${name} »`,
+        selected: 'Version sélectionnée',
+        publish: 'Publier…',
+      },
+      detail: {
+        section: (name: string) => `Version « ${name} »`,
+        publish: 'Publier…',
+        published: 'Cette version est publiée.',
+        add: {
+          label: 'Clé du ticket',
+          hint: 'Par exemple « ARI-TASK-0042 ».',
+          submit: 'Ajouter à la version',
+          adding: 'Ajout…',
+          empty: 'Saisissez la clé d’un ticket du projet.',
+          done: (key: string, name: string) => `${key} a rejoint la version « ${name} ».`,
+          failed: (message: string) => `L’ajout à la version a échoué. ${message}`,
+        },
+        remove: {
+          menu: (key: string) => `Retirer ${key} de la version`,
+          done: (key: string) => `${key} est retiré de la version.`,
+          failed: (message: string) => `Le retrait de la version a échoué. ${message}`,
+        },
+        items: {
+          title: 'Contenu de la version',
+          empty: 'Aucun ticket dans cette version. Ajoutez-en un par sa clé.',
+          open: (key: string, title: string) => `Ouvrir ${key} : ${title}`,
+          points: (n: number) => `${n} pts`,
+          menu: (key: string) => `Actions de ${key}`,
+        },
+        notes: {
+          title: 'Notes de version',
+          export: 'Exporter (Markdown)',
+          exported: (file: string) => `Notes de version exportées : ${file}.`,
+          loadError: 'Les notes de version n’ont pas pu être lues.',
+          empty: 'Aucune note pour le moment.',
+        },
+        publishDone: (name: string) => `La version « ${name} » est publiée.`,
+        publishFailed: (message: string) => `La publication a échoué. ${message}`,
+      },
+      createDialog: {
+        title: 'Nouvelle version',
+        description:
+          'Une version planifiée : publiez-la quand son contenu est livré. Une fois publiée, aucun ticket ne peut plus y être ajouté ni retiré.',
+        name: 'Nom',
+        nameHint: 'Par exemple « V2.0 ».',
+        startsOn: 'Début',
+        endsOn: 'Fin',
+        cancel: 'Annuler',
+        submit: 'Créer la version',
+        submitting: 'Création…',
+        errorName: 'Le nom est obligatoire.',
+        errorDates: 'Les deux dates sont obligatoires.',
+        errorOrder: 'La date de fin doit être après la date de début.',
+        failed: (message: string) => `La création de la version a échoué. ${message}`,
+        created: (name: string) => `La version « ${name} » est créée.`,
+        dates: {
+          unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
+          beforeMin: 'Cette date est avant la date minimale.',
+          afterMax: 'Cette date est après la date maximale.',
+        },
+      },
+      publishDialog: {
+        title: (name: string) => `Publier « ${name} »`,
+        description:
+          'La version passe en « publiée » : aucun ticket ne peut plus y être ajouté ni retiré. Voici l’aperçu de ses notes de version.',
+        notesLoading: 'Chargement des notes…',
+        cancel: 'Annuler',
+        submit: 'Publier la version',
+        submitting: 'Publication…',
+        failed: (message: string) => `La publication a échoué. ${message}`,
+      },
+    },
+  },
   docs: {
     loading: 'Chargement des documents',
     loadError: {
