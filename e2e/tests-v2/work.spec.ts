@@ -184,7 +184,10 @@ test.describe('Mon travail : sections fixes et actions (L38), API simulée', () 
     const mondayTsk = table.getByRole('textbox', { name: `${dayLong(days[0])} ARI-TSK-0108` });
     await expect(mondayTsk).toHaveValue('4:00');
     await expect(
-      table.getByRole('row', { name: /ARI-TSK-0108/ }).locator('[role="cell"]').last(),
+      table
+        .getByRole('row', { name: /ARI-TSK-0108/ })
+        .locator('[role="cell"]')
+        .last(),
     ).toHaveText('4:00');
 
     // saisie au clavier en h:mm : lundi TSK-0108 passe à 6:00 ; flèche droite vers mardi
@@ -302,22 +305,36 @@ test.describe('Mon travail (L38) : live', () => {
       sheet.getByRole('heading', { level: 2, name: 'Ma feuille de temps' }),
     ).toBeVisible();
     await expect(sheet.getByText(/Semaine du .*· journée de/)).toBeVisible();
+    // la grille est rendue, ou l'état vide nommé quand aucun ticket ouvert ne m'est assigné (compte de dev)
     await expect(
-      sheet.getByRole('table', { name: 'Feuille de temps de la semaine' }),
+      sheet
+        .getByRole('table', { name: 'Feuille de temps de la semaine' })
+        .or(sheet.getByText('Aucun ticket ouvert à imputer cette semaine.')),
     ).toBeVisible();
     await expect(
       page.getByRole('heading', { level: 2, name: 'Liens suspects qui me concernent' }),
     ).toBeVisible();
 
     // la préférence « accueil » écrite par l'API fait ouvrir /projets à l'arrivée sur /v2/
-    await page.request.put('/v1/me/preferences', { data: { home: 'projects' } });
-    await page.goto(BASE);
-    await expect(page).toHaveURL(`${BASE}projets`);
+    // (nouvelle page : document frais, navigation « navigate » — un rechargement de la même adresse ne redirige pas).
+    // L'écriture passe par `page.request` : il faut le jeton CSRF de la session BFF (comme le fait le navigateur).
+    const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
+    const csrfHeaders = { 'X-CSRF-Token': session.csrf };
+    await page.request.put('/v1/me/preferences', {
+      data: { home: 'projects' },
+      headers: csrfHeaders,
+    });
+    const page2 = await page.context().newPage();
+    await page2.goto(BASE);
+    await expect(page2).toHaveURL(`${BASE}projets`);
+    await page2.close();
     // restaurée : l'arrivée suivante reste sur Mon travail
-    await page.request.put('/v1/me/preferences', { data: { home: null } });
-    await page.goto(BASE);
-    await expectStart(page);
-    await expect(page.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
+    await page.request.put('/v1/me/preferences', { data: { home: null }, headers: csrfHeaders });
+    const page3 = await page.context().newPage();
+    await page3.goto(BASE);
+    await expectStart(page3);
+    await expect(page3.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
+    await page3.close();
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
