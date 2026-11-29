@@ -18,11 +18,11 @@ export type VersionsLoad<T> =
   | { status: 'notFound' };
 
 /**
- * Exécute une lecture des versions et la rejoue quand un ticket du projet change (SSE) ou quand le flux repart
- * (`resync`) — même comportement que la vue d'ensemble (L41) et le backlog (L42). `path` nul : aucune lecture,
- * `empty` est posé.
+ * Exécute une lecture du planning et la rejoue quand un ticket du projet change (SSE) ou quand le flux repart
+ * (`resync`) — même comportement que la vue d'ensemble (L41), le backlog (L42) et le Gantt (L44). `path` nul :
+ * aucune lecture, `empty` est posé.
  */
-function useVersionsData<T>(
+export function usePlanningData<T>(
   path: string | null,
   empty: T,
   read: (raw: unknown) => T | null,
@@ -71,7 +71,7 @@ export function useRoadmap(project: string): {
   state: VersionsLoad<ReleaseView[]>;
   reload: () => void;
 } {
-  return useVersionsData<ReleaseView[]>(
+  return usePlanningData<ReleaseView[]>(
     `/v1/projects/${enc(project)}/roadmap`,
     [],
     (raw) => readRoadmap(raw) ?? [],
@@ -84,7 +84,7 @@ export function useReleaseItems(
   project: string,
   id: string | null,
 ): { state: VersionsLoad<ReleaseItem[]>; reload: () => void } {
-  return useVersionsData<ReleaseItem[]>(
+  return usePlanningData<ReleaseItem[]>(
     id === null ? null : `/v1/projects/${enc(project)}/releases/${enc(id)}/items`,
     [],
     (raw) => readReleaseItems(raw) ?? [],
@@ -97,7 +97,7 @@ export function useReleaseNotes(
   project: string,
   id: string | null,
 ): { state: VersionsLoad<string>; reload: () => void } {
-  return useVersionsData<string>(
+  return usePlanningData<string>(
     id === null ? null : `/v1/projects/${enc(project)}/releases/${enc(id)}/notes`,
     '',
     (raw) => readReleaseNotes(raw) ?? '',

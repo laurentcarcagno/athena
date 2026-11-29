@@ -2,16 +2,17 @@ import { useLocation, useParams } from 'react-router-dom';
 import { TabPanel, Tabs } from '@athena/ui-v2';
 import { useT } from '../i18n';
 import { PLANNING_VIEWS, vueOf, withVue } from './planning-model';
+import { GanttView } from './GanttView';
 import { VersionsView } from './VersionsView';
 import './planning.css';
 
 const enc = encodeURIComponent;
 
 /**
- * Écran Planning (`/p/:p/planning`, lot L43 pour la vue Versions, motif M-Temps) : le titre, la rangée des quatre
- * vues du contrat (`?vue=gantt|board|liste|versions`, liens dans l'adresse) et le panneau de la vue. La vue Versions
- * est livrée (L43) : frise des versions et contenu d'une version ; les trois autres vues affichent leur
- * emplacement jusqu'à leurs lots (L44 à L46). Tant que le Gantt n'est pas livré, la vue par défaut est `versions`.
+ * Écran Planning (`/p/:p/planning`, motif M-Temps) : le titre, la rangée des quatre vues du contrat
+ * (`?vue=gantt|board|liste|versions`, liens dans l'adresse) et le panneau de la vue. La vue Gantt est livrée
+ * (L44, vue par défaut depuis L44) et la vue Versions (L43) : frise des versions et contenu d'une version ; les
+ * deux autres vues affichent leur emplacement jusqu'à leurs lots (L45-L46).
  */
 export function PlanningScreen() {
   const { p = '' } = useParams();
@@ -30,7 +31,9 @@ export function PlanningScreen() {
       <Tabs label={P.tabs.label} items={items} selectedKey={vue}>
         {PLANNING_VIEWS.map((id) => (
           <TabPanel key={id} id={id}>
-            {id === 'versions' ? (
+            {id === 'gantt' ? (
+              <GanttView project={p} />
+            ) : id === 'versions' ? (
               <VersionsView project={p} />
             ) : (
               <p className="ath-planning__not-yet">{P.view.notYet(P.tabs[id])}</p>

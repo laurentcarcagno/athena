@@ -995,6 +995,67 @@ export const en: Dictionary = {
     view: {
       notYet: (view: string) => `The “${view}” view is coming in a later refonte batch.`,
     },
+    gantt: {
+      loading: 'Loading the schedule',
+      loadError: {
+        title: 'The schedule could not be read.',
+        retry: 'Retry',
+      },
+      liveUpdated: 'The schedule was updated.',
+      section: 'Gantt chart',
+      rows: 'Schedule tasks',
+      head: {
+        key: 'Key',
+        title: 'Title',
+        duration: 'Duration',
+        slack: 'Slack',
+      },
+      summary: {
+        end: (date: string) => `Planned end ${date}`,
+        noEnd: 'No scheduled task.',
+        variance: (variance: number, name: string) =>
+          `${variance > 0 ? '+' : ''}${variance} working days against baseline “${name}”`,
+      },
+      critical: 'Critical path',
+      baseline: {
+        label: 'Compared baseline',
+        none: 'No baseline',
+        option: (name: string) => `Baseline: ${name}`,
+      },
+      zoom: {
+        label: 'Time scale',
+        jours: 'Days',
+        semaines: 'Weeks',
+        mois: 'Months',
+      },
+      axis: {
+        today: 'Today',
+      },
+      empty: {
+        title: 'No scheduled task yet.',
+        message:
+          'Tickets from trackers that carry a start and a due date appear here, computed with the organization’s working calendar.',
+        overviewAction: 'Open the project overview',
+      },
+      row: {
+        open: (key: string, title: string) => `Open ${key}: ${title}`,
+        dates: (from: string, to: string) => `from ${from} to ${to}`,
+        notScheduled: 'not scheduled',
+        at: (date: string) => `on ${date}`,
+        critical: 'critical path',
+        criticalChip: 'Critical',
+        variance: (variance: number) => `${variance > 0 ? '+' : ''}${variance} j vs baseline`,
+      },
+      legend: {
+        critical: 'Critical path',
+        baseline: 'Baseline',
+        milestone: 'Milestone',
+        calendar: (workDays: string, holidays: number) =>
+          `Organization working days (${workDays}) · ${holidays} holiday${holidays > 1 ? 's' : ''} deducted`,
+        calendarUnknown: 'Organization working calendar',
+      },
+      weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    },
     versions: {
       loading: 'Loading releases',
       loadError: {

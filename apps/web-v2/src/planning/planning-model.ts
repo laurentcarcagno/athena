@@ -14,21 +14,36 @@ import type { SemanticState } from '@athena/ui-v2';
 export const PLANNING_VIEWS = ['gantt', 'board', 'liste', 'versions'] as const;
 export type PlanningVue = (typeof PLANNING_VIEWS)[number];
 
+/** La vue du planning ouverte quand l'adresse ne dit rien : le Gantt depuis qu'il est livré (L44, revue L43). */
+export const PLANNING_DEFAULT_VUE: PlanningVue = 'gantt';
+
 /**
- * La vue demandée par l'adresse : `versions` par défaut tant que le Gantt n'est pas livré (L44), toute valeur
- * inconnue retombe sur la vue par défaut (comme `:vue` d'un tracker retombe sur `tableau`, D-04).
+ * La vue demandée par l'adresse : `gantt` par défaut (L44), toute valeur inconnue retombe sur la vue par défaut
+ * (comme `:vue` d'un tracker retombe sur `tableau`, D-04).
  */
 export function vueOf(search: string): PlanningVue {
   const value = new URLSearchParams(search).get('vue');
   return (PLANNING_VIEWS as readonly string[]).includes(value ?? '')
     ? (value as PlanningVue)
-    : 'versions';
+    : PLANNING_DEFAULT_VUE;
 }
 
 /** L'adresse du planning avec `vue` posée à `vue`, les autres paramètres conservés. */
 export function withVue(search: string, vue: PlanningVue): string {
+  return withParam(search, 'vue', vue);
+}
+
+/** Lit un paramètre réservé de l'adresse du planning (`baseline`, `zoom`…), `null` s'il est absent ou vide. */
+export function paramOf(search: string, name: string): string | null {
+  const value = new URLSearchParams(search).get(name);
+  return value && value !== '' ? value : null;
+}
+
+/** L'adresse avec le paramètre `name` posé à `value` (les autres paramètres sont conservés) ; `null` le retire. */
+export function withParam(search: string, name: string, value: string | null): string {
   const params = new URLSearchParams(search);
-  params.set('vue', vue);
+  if (value === null) params.delete(name);
+  else params.set(name, value);
   const text = params.toString();
   return text ? `?${text}` : '';
 }
@@ -162,8 +177,6 @@ export interface ReleaseInput {
   endsOn: string;
 }
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * Valide le formulaire de création et rend le corps à envoyer ; `null` si un champ obligatoire manque ou si la fin
  * précède le début. Les dates sont au format `AAAA-MM-JJ`.
@@ -188,8 +201,10 @@ export function buildReleaseInput(form: {
 // — Frise (`roadmap` datée, repère du jour) ————————————————————————————————————————————————————————————————————————
 
 /** `AAAA-MM-JJ` d'une date, en UTC (les dates de l'API sont des jours sans fuseau). */
-const dayUtc = (iso: string): number =>
+export const dayUtc = (iso: string): number =>
   Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+
+export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Le jour d'aujourd'hui au format `AAAA-MM-JJ` (heure locale). */
 export const todayIso = (now: Date = new Date()): string => {
@@ -217,8 +232,35 @@ export interface FriseGeometry {
   todayX: number | null;
 }
 
-const DAY_MS = 86_400_000;
-const isoOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+export const DAY_MS = 86_400_000;
+export const isoOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+
+/** Le jour lu dans une date `AAAA-MM-JJ`, en UTC ; `null` si la forme est illisible. */
+export const validDayMs = (d: string): number | null =>
+  ISO_DAY.test(d) && !Number.isNaN(dayUtc(d)) ? dayUtc(d) : null;
+
+/** Un domaine de jours : tous les jours donnés plus `today`, avec un jour de marge de chaque côté. */
+export interface TimeDomain {
+  fromMs: number;
+  toMs: number;
+  from: string;
+  to: string;
+}
+
+/**
+ * Le domaine de jours partagé par la frise (roadmap) et l'échelle du Gantt : du plus petit au plus grand des jours
+ * donnés (et de `today`), élargi d'un jour de chaque côté ; domaine d'un jour si aucun jour n'est valide.
+ */
+export function timeDomainOf(days: readonly string[], today: string): TimeDomain {
+  const todayMs = validDayMs(today);
+  const pool = [
+    ...days.map(validDayMs).filter((n): n is number => n !== null),
+    ...(todayMs !== null ? [todayMs] : []),
+  ];
+  const fromMs = pool.length > 0 ? Math.min(...pool) - DAY_MS : 0;
+  const toMs = pool.length > 0 ? Math.max(...pool) + DAY_MS : DAY_MS;
+  return { fromMs, toMs, from: isoOf(fromMs), to: isoOf(toMs) };
+}
 
 /**
  * La géométrie de la frise pour des versions et un jour donnés, dans un cadre SVG de `width` unités avec la marge
@@ -232,31 +274,23 @@ export function roadmapGeometry(
   pad = 8,
 ): FriseGeometry {
   const days = releases.flatMap((r) => [r.startsOn, r.endsOn]);
-  const validDay = (d: string): number | null =>
-    ISO_DAY.test(d) && !Number.isNaN(dayUtc(d)) ? dayUtc(d) : null;
-  const todayMs = validDay(today);
-  const pool = [
-    ...days.map(validDay).filter((n): n is number => n !== null),
-    ...(todayMs !== null ? [todayMs] : []),
-  ];
-  const fromMs = pool.length > 0 ? Math.min(...pool) - DAY_MS : 0;
-  const toMs = pool.length > 0 ? Math.max(...pool) + DAY_MS : DAY_MS;
+  const { fromMs, toMs, from, to } = timeDomainOf(days, today);
   const span = Math.max(1, toMs - fromMs);
   const inner = Math.max(1, width - pad * 2);
   const xOf = (date: string): number =>
-    pad + (inner * ((validDay(date) ?? fromMs) - fromMs)) / span;
+    pad + (inner * ((validDayMs(date) ?? fromMs) - fromMs)) / span;
   const ticks: FriseTick[] = [];
   for (let ms = fromMs; ms <= toMs; ms += DAY_MS) {
     const iso = isoOf(ms);
     if (iso.slice(8, 10) === '01') ticks.push({ date: iso, x: xOf(iso) });
   }
-  if (ticks.length === 0 || ticks[0]!.date !== isoOf(fromMs))
-    ticks.unshift({ date: isoOf(fromMs), x: xOf(isoOf(fromMs)) });
+  if (ticks.length === 0 || ticks[0]!.date !== from)
+    ticks.unshift({ date: from, x: xOf(from) });
   return {
-    from: isoOf(fromMs),
-    to: isoOf(toMs),
+    from,
+    to,
     xOf,
     ticks,
-    todayX: todayMs !== null ? xOf(today) : null,
+    todayX: validDayMs(today) !== null ? xOf(today) : null,
   };
 }

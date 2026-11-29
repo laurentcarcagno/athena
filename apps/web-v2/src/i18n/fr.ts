@@ -1014,6 +1014,67 @@ export const fr = {
     view: {
       notYet: (view: string) => `La vue « ${view} » arrive dans un prochain lot de la refonte.`,
     },
+    gantt: {
+      loading: 'Chargement du planning',
+      loadError: {
+        title: 'Le planning n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      liveUpdated: 'Le planning a été mis à jour.',
+      section: 'Diagramme de Gantt',
+      rows: 'Tâches du planning',
+      head: {
+        key: 'Clé',
+        title: 'Titre',
+        duration: 'Durée',
+        slack: 'Marge',
+      },
+      summary: {
+        end: (date: string) => `Fin prévue ${date}`,
+        noEnd: 'Aucune tâche planifiée.',
+        variance: (variance: number, name: string) =>
+          `${variance > 0 ? '+' : ''}${variance} j ouvrés contre la baseline « ${name} »`,
+      },
+      critical: 'Chemin critique',
+      baseline: {
+        label: 'Baseline comparée',
+        none: 'Aucune baseline',
+        option: (name: string) => `Baseline : ${name}`,
+      },
+      zoom: {
+        label: 'Échelle de temps',
+        jours: 'Jours',
+        semaines: 'Semaines',
+        mois: 'Mois',
+      },
+      axis: {
+        today: 'Aujourd’hui',
+      },
+      empty: {
+        title: 'Aucune tâche planifiée pour le moment.',
+        message:
+          'Les tickets des trackers qui portent un début et une échéance apparaissent ici, calculés avec le calendrier ouvré de l’organisation.',
+        overviewAction: 'Voir la vue d’ensemble du projet',
+      },
+      row: {
+        open: (key: string, title: string) => `Ouvrir ${key} : ${title}`,
+        dates: (from: string, to: string) => `du ${from} au ${to}`,
+        notScheduled: 'non planifiée',
+        at: (date: string) => `le ${date}`,
+        critical: 'chemin critique',
+        criticalChip: 'Critique',
+        variance: (variance: number) => `écart ${variance > 0 ? '+' : ''}${variance} j contre la baseline`,
+      },
+      legend: {
+        critical: 'Chemin critique',
+        baseline: 'Baseline',
+        milestone: 'Jalon',
+        calendar: (workDays: string, holidays: number) =>
+          `Jours ouvrés du calendrier de l’organisation (${workDays}) · ${holidays} jour${holidays > 1 ? 's' : ''} férié${holidays > 1 ? 's' : ''} déduit${holidays > 1 ? 's' : ''}`,
+        calendarUnknown: 'Jours ouvrés du calendrier de l’organisation',
+      },
+      weekdays: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
+    },
     versions: {
       loading: 'Chargement des versions',
       loadError: {
