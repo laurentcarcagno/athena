@@ -534,7 +534,7 @@ Fin de phase : point d'étape.
   - modules actifs.
 - **Maquettes** : Main.
 
-#### L42 [ ] Backlog et sprints
+#### L42 [x] Backlog et sprints
 - **Livrables** :
   - backlog ordonné au clavier ;
   - sprints : créer, démarrer, clôturer avec report ;
