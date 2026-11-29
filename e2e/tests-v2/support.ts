@@ -2723,9 +2723,9 @@ export async function stubVersions(
 export async function stubGantt(
   page: Page,
   project = 'ARI',
-  opts: { tasks?: unknown[]; baseline?: boolean } = {},
-): Promise<{ gets: string[] }> {
-  const calls = { gets: [] as string[] };
+  opts: { tasks?: unknown[]; baseline?: boolean; writes?: boolean } = {},
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
   const task = (over: Record<string, unknown>) => ({
     key: 'ARI-TASK-0001',
     title: 'Tâche',
@@ -2818,6 +2818,108 @@ export async function stubGantt(
             t['key'] === `${project}-MS-0004` || t['key'] === `${project}-TASK-0108` ? 3 : 0,
         }))
       : list;
+  // — écritures de l'édition (L45), consignées quand `opts.writes` —
+  // Liens et tâches en mémoire : la lecture reflète les écritures, l'annulation restaure.
+  let links: { id: string; from: string; to: string; lag: number }[] = [
+    { id: 'l1', from: `${project}-TASK-0108`, to: `${project}-MS-0004`, lag: 0 },
+  ];
+  const tasksState = (TASKS as Record<string, unknown>[]).map((t) => ({ ...t }));
+  let batchN = 0;
+  /** Vrai si `from` → `to` créerait un cycle (mêmes liens « précède » que le serveur). */
+  const wouldCycle = (from: string, to: string): boolean => {
+    if (from === to) return true;
+    const seen = new Set<string>();
+    const stack = [to];
+    while (stack.length > 0) {
+      const cur = stack.pop()!;
+      if (cur === from) return true;
+      if (seen.has(cur)) continue;
+      seen.add(cur);
+      for (const l of links) if (l.from === cur) stack.push(l.to);
+    }
+    return false;
+  };
+  const addDays = (iso: string, n: number) =>
+    new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  if (opts.writes) {
+    await page.route(/\/v1\/projects\/[^/]+\/schedule\/tasks\/[^/]+$/, (route) => {
+      const req = route.request();
+      const key = new URL(req.url()).pathname.split('/').pop()!;
+      const body = JSON.parse(req.postData() ?? '{}') as Record<string, unknown>;
+      calls.writes.push(`${req.method()} ${new URL(req.url()).pathname} ${req.postData() ?? ''}`);
+      const task = tasksState.find((t) => t['key'] === key);
+      if (task) {
+        const duration = Number(task['duration']) || 1;
+        if (typeof body['start'] === 'string') {
+          task['start'] = body['start'];
+          task['plannedStart'] = body['start'];
+          task['end'] = addDays(body['start'], duration - 1);
+          task['plannedEnd'] = task['end'];
+        } else if (typeof body['due'] === 'string') {
+          task['end'] = body['due'];
+          task['plannedEnd'] = body['due'];
+        } else if (typeof body['duration'] === 'number') {
+          task['duration'] = body['duration'];
+          task['end'] = addDays(String(task['plannedStart']), Number(body['duration']) - 1);
+          task['plannedEnd'] = task['end'];
+        }
+      }
+      batchN += 1;
+      return json(route, { moved: 2, keys: [key, `${project}-MS-0004`], batch: `b${batchN}` });
+    });
+    await page.route(/\/v1\/projects\/[^/]+\/schedule\/apply$/, (route) => {
+      const req = route.request();
+      calls.writes.push(`${req.method()} ${new URL(req.url()).pathname}`);
+      batchN += 1;
+      return json(route, { moved: 1, keys: [`${project}-TASK-0131`], batch: `b${batchN}` });
+    });
+    await page.route(/\/v1\/projects\/[^/]+\/schedule\/links\/[^/]+$/, (route) => {
+      const req = route.request();
+      const id = new URL(req.url()).pathname.split('/').pop()!;
+      const body = JSON.parse(req.postData() ?? '{}') as { lagDays?: number };
+      calls.writes.push(`${req.method()} ${new URL(req.url()).pathname} ${req.postData() ?? ''}`);
+      const link = links.find((l) => l.id === id);
+      if (link && typeof body['lagDays'] === 'number') link.lag = body['lagDays'];
+      batchN += 1;
+      return json(route, { moved: 1, keys: [], batch: `b${batchN}` });
+    });
+    await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/links$/, (route) => {
+      const req = route.request();
+      const from = new URL(req.url()).pathname.split('/').at(-2)!;
+      const body = JSON.parse(req.postData() ?? '{}') as {
+        to?: string;
+        type?: string;
+        lagDays?: number;
+      };
+      calls.writes.push(`${req.method()} ${new URL(req.url()).pathname} ${req.postData() ?? ''}`);
+      const to = body.to ?? '';
+      if (body.type === 'precedes' && wouldCycle(from, to))
+        return json(
+          route,
+          {
+            error: 'validation',
+            message: 'Validation',
+            details: [
+              `le lien ${from} → ${to} créerait un cycle de dépendances (${to} précède déjà ${from}, directement ou non)`,
+            ],
+          },
+          422,
+        );
+      const id = `l${links.length + 1}`;
+      links.push({ id, from, to, lag: body.lagDays ?? 0 });
+      return json(route, { id });
+    });
+    await page.route(/\/v1\/projects\/[^/]+\/links\/[^/]+$/, (route) => {
+      const req = route.request();
+      if (req.method() === 'DELETE') {
+        const id = new URL(req.url()).pathname.split('/').pop()!;
+        calls.writes.push(`DELETE ${new URL(req.url()).pathname}`);
+        links = links.filter((l) => l.id !== id);
+        return route.fulfill({ status: 204 });
+      }
+      return json(route, { error: 'simulé' }, 501);
+    });
+  }
   await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, [
@@ -2830,8 +2932,8 @@ export async function stubGantt(
     calls.gets.push(`GET ${url.pathname}${url.search}`);
     const baselineParam = url.searchParams.get('baseline');
     return json(route, {
-      tasks: withBaseline(TASKS),
-      links: [{ id: 'l1', from: `${project}-TASK-0108`, to: `${project}-MS-0004`, lag: 0 }],
+      tasks: withBaseline(opts.writes ? tasksState : (TASKS as unknown[])),
+      links,
       projectEnd: '2026-12-18',
       criticalPath: [`${project}-TASK-0100`, `${project}-TASK-0108`, `${project}-MS-0004`],
       moved: 0,
