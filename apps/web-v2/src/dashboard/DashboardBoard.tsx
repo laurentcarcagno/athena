@@ -673,8 +673,8 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
   );
 }
 
-/** La carte posée sur la grille : titre, lien source obligatoire (prompt § 3.3 et § 11), contenu. */
-function CardShell({
+/** La carte posée sur la grille : titre, lien source obligatoire (prompt § 3.3 et § 11), contenu. Exportée pour l'aperçu en lecture seule de l'administration (L40, `PreviewBoard`). */
+export function CardShell({
   widget,
   labels,
   scope,

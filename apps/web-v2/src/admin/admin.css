@@ -1,0 +1,235 @@
+/*
+ * L'Administration (`/admin/:s`, L40) : navigation de section verticale à côté du corps, liste dense des gabarits
+ * (motif M-Liste), aperçu « voir comme » en grille de cartes (motif M-Bento, rendue par le moteur de tableaux de
+ * bord). Rien d'autre que des jetons (lint-v2) ; le tableau, les onglets, les puces, la navigation et les états
+ * viennent de `@athena/ui-v2`.
+ */
+
+.ath-admin {
+  min-inline-size: 0;
+}
+
+.ath-admin__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ath-gap-xl);
+  min-inline-size: 0;
+}
+
+.ath-admin__layout > .ath-section-nav {
+  flex: 0 0 auto;
+  min-inline-size: var(--ath-size-col-xl);
+  max-inline-size: 30%;
+}
+
+.ath-admin__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-admin__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-admin__section-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-admin__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+/* — barre d'outils ——————————————————————————————————————————————————————————— */
+
+.ath-admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-admin__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-admin__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  margin-inline-start: auto;
+}
+
+.ath-admin__menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  padding: var(--ath-gap-sm);
+  min-inline-size: var(--ath-size-menu-min);
+}
+
+.ath-admin__menu-section {
+  margin: 0;
+  padding-inline: var(--ath-gap-sm);
+  padding-block: var(--ath-gap-hair);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+}
+
+.ath-admin__menu-item {
+  justify-content: flex-start;
+}
+
+/* — cellules de la liste ————————————————————————————————————————————————————— */
+
+.ath-admin__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-admin__derived {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-admin__state-hidden {
+  color: var(--ath-color-text-muted);
+}
+
+/* — pied du tableau ——————————————————————————————————————————————————————————— */
+
+.ath-admin__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — aperçu (M-Bento) —————————————————————————————————————————————————————————— */
+
+.ath-admin__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  padding: var(--ath-inset-card);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  min-inline-size: 0;
+}
+
+.ath-admin__preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-admin__preview-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-admin__preview-scope {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-sm-size);
+  font-weight: var(--ath-text-mono-sm-weight);
+  letter-spacing: var(--ath-text-mono-sm-letter-spacing);
+  line-height: var(--ath-text-mono-sm-line-height);
+}
+
+.ath-admin__preview-head .ath-btn {
+  margin-inline-start: auto;
+}
+
+.ath-admin__preview-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-admin__preview-hint {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — défauts par type × rôle ——————————————————————————————————————————————————— */
+
+.ath-admin__default-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+/* — fenêtres —————————————————————————————————————————————————————————————————— */
+
+.ath-admin__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ath-admin__choices legend {
+  padding: 0;
+  margin-block-end: var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+}
+
+.ath-admin__failure {
+  margin: 0;
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — étroit : la navigation de section passe au-dessus —————————————————————————— */
+
+@media (max-width: 820px) {
+  .ath-admin__layout {
+    flex-direction: column;
+  }
+
+  .ath-admin__layout > .ath-section-nav {
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+}

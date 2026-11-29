@@ -218,6 +218,7 @@ export const TRACKER_VIEWS = [
  * son squelette par l'écran et ajoute ici l'identifiant ; `ScreenSkeleton` n'est alors plus rendu pour lui. Vide à la fin de L17 :
  * la coque est livrée, aucun écran de contenu ne l'est encore. L23 livre la fiche ticket (page et tiroir) : `ticket`. L35 livre
  * le moteur de tableaux de bord sur ses deux portées de maquettes : `work` (Mon travail) et `overview` (Vue d'ensemble).
+ * L40 livre l'écran Administration avec sa première section, Gabarits de tableau de bord : `admin`.
  */
 export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'ticket',
@@ -230,6 +231,7 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'work',
   'overview',
   'inbox',
+  'admin',
 ]);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */
