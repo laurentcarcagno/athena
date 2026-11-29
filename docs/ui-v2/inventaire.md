@@ -337,10 +337,10 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) ; cartes Trackers et Trackers par statut du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : carte Activité récente du tableau de bord (L36) ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet ; Paramètres du projet, Général : dates de référence, sponsor, description | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet (L41) : dates de référence, sponsor, description ; Paramètres du projet, Général | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
-| `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `StatusNote_write` | `POST /v1/projects/{p}/status-notes` | Vue d’ensemble du projet : Écrire une note de statut (ajout seul) | admin, pm | responsable du projet | non |
+| `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet (L41) : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `StatusNote_write` | `POST /v1/projects/{p}/status-notes` | Vue d’ensemble du projet (L41) : Écrire une note de statut (ajout seul, POST consigné en e2e) | admin, pm | responsable du projet | oui |
 | `ProjectRisk_matrix` | `GET /v1/projects/{p}/risk-matrix` | Rapports, Risques : matrice 5 par 5, score écrit dans chaque case, 4 paliers nommés ; Vue d’ensemble du projet : carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director, qa | — | oui |
 
 ## Équipes
