@@ -479,7 +479,7 @@ describe('fil d’Ariane dans la coque', () => {
   it('la vue d’ensemble livrée : la clé du projet est un lien et offre les autres projets', async () => {
     const undo = deliver('overview');
     try {
-      open('/p/ARI/backlog');
+      open('/p/ARI');
       stubApi();
       const user = userEvent.setup();
       render(<App />);
