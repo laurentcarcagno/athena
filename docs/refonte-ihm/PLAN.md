@@ -527,7 +527,7 @@ Fin de phase : point d'étape.
 
 ### Phase G : projet (R7)
 
-#### L41 [ ] Vue d'ensemble du projet
+#### L41 [x] Vue d'ensemble du projet
 - **Livrables** :
   - `/p/:p` : méta (dates, sponsor, description), santé, KPI, avancement par tracker, activité, « à traiter », jalons ;
   - notes de statut ;
