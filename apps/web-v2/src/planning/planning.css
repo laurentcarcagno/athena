@@ -367,15 +367,15 @@
 
 /* Échelle de temps : la largeur d'un jour vient du zoom (classe `ath-gantt--…` sur la section). */
 .ath-gantt--jours {
-  --gantt-day-w: var(--gantt-day-w-jours);
+  --gantt-day-w: var(--ath-gantt-day-width-jours);
 }
 
 .ath-gantt--semaines {
-  --gantt-day-w: var(--gantt-day-w-semaines);
+  --gantt-day-w: var(--ath-gantt-day-width-semaines);
 }
 
 .ath-gantt--mois {
-  --gantt-day-w: var(--gantt-day-w-mois);
+  --gantt-day-w: var(--ath-gantt-day-width-mois);
 }
 
 .ath-gantt__scroll {
@@ -728,4 +728,142 @@
 .ath-gantt__probe [data-probe='head'] {
   display: block;
   block-size: var(--ath-table-header-height);
+}
+
+/* — Gantt : édition (lot L45) — glisser, étirer, lier, « Lier à… » ————————————————————————————————————————————— */
+
+/* Ligne sélectionnée (clic sur la barre) : liseré sémantique, jamais la couleur seule. */
+.ath-gantt__row--selected .ath-gantt__labels {
+  background: var(--ath-color-bg-selected);
+}
+
+/* Barre éditable : poignée de glisser-déposer (souris sur la barre, clavier sur la barre et les poignées). */
+.ath-gantt__bar--editable {
+  cursor: grab;
+}
+
+.ath-gantt__bar--editable:hover {
+  outline: var(--ath-size-border) solid var(--ath-color-border-strong);
+  outline-offset: var(--ath-size-border);
+}
+
+.ath-gantt__bar--editable:focus-visible,
+.ath-gantt__milestone-wrap:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+/* Pendant le glisser, la barre suit le pointeur (propriété personnalisée de géométrie, CSP). */
+.ath-gantt__bar--drag {
+  transform: translateY(-50%) translateX(var(--gantt-drag-dx, 0px));
+  cursor: grabbing;
+}
+
+.ath-gantt__milestone-wrap--drag {
+  transform: translateY(-50%) translateX(var(--gantt-drag-dx, 0px));
+}
+
+/* Poignée d'étirement à la fin de la barre. */
+.ath-gantt__resize {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inset-inline-start: calc(var(--gantt-x, 0%) - var(--ath-gap-md) / 2);
+  inline-size: var(--ath-gap-md);
+  block-size: var(--ath-gantt-bar-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ath-radius-sm);
+  background: transparent;
+  cursor: ew-resize;
+}
+
+.ath-gantt__resize:hover,
+.ath-gantt__resize:focus-visible {
+  background: var(--ath-color-bg-hover);
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-gantt__resize--drag {
+  transform: translateY(-50%) translateX(var(--gantt-drag-dx, 0px));
+  background: var(--ath-color-bg-selected);
+}
+
+/* Poignée de lien, pastille à la fin de la barre (ou du jalon). */
+.ath-gantt__link-handle {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translate(-50%, -50%);
+  inset-inline-start: calc(var(--gantt-x, 0%) + var(--ath-gap-md));
+  inline-size: calc(var(--ath-gantt-milestone-size) / 2);
+  block-size: calc(var(--ath-gantt-milestone-size) / 2);
+  padding: 0;
+  border: var(--ath-size-border) solid var(--ath-color-border-strong);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-color-bg-surface);
+  cursor: crosshair;
+}
+
+.ath-gantt__link-handle:hover,
+.ath-gantt__link-handle:focus-visible {
+  background: var(--ath-color-bg-selected);
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-gantt__link-handle--drag {
+  transform: translate(-50%, -50%) translate(var(--gantt-drag-dx, 0px), var(--gantt-drag-dy, 0px));
+}
+
+/* Ligne visée par une poignée de lien. */
+.ath-gantt__lane--over {
+  background: var(--ath-color-bg-selected);
+}
+
+/* Pied : aide de la maquette (« Glisser pour déplacer · étirer pour la durée · L lier à… »). */
+.ath-gantt__hint {
+  color: var(--ath-color-text-muted);
+}
+
+/* « Lier à… » : liste des liens de la tâche dans la fenêtre. */
+.ath-gantt__links-title {
+  margin: var(--ath-gap-md) 0 0;
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-gantt__link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-gantt__link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-gantt__link-label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-gantt__link-lag {
+  inline-size: var(--ath-size-col-md);
+  flex: none;
+}
+
+.ath-gantt__error {
+  margin: 0;
+  font-size: var(--ath-text-body-size);
+  color: var(--ath-color-state-blocking-fg);
 }

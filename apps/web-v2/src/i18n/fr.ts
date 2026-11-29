@@ -1063,7 +1063,8 @@ export const fr = {
         at: (date: string) => `le ${date}`,
         critical: 'chemin critique',
         criticalChip: 'Critique',
-        variance: (variance: number) => `écart ${variance > 0 ? '+' : ''}${variance} j contre la baseline`,
+        variance: (variance: number) =>
+          `écart ${variance > 0 ? '+' : ''}${variance} j contre la baseline`,
       },
       legend: {
         critical: 'Chemin critique',
@@ -1074,6 +1075,60 @@ export const fr = {
         calendarUnknown: 'Jours ouvrés du calendrier de l’organisation',
       },
       weekdays: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
+      edit: {
+        hint: 'Glisser pour déplacer · étirer pour la durée · L lier à…',
+        selected: 'Actions de la tâche sélectionnée',
+        selectHint: 'Sélectionnez une tâche (clic sur sa barre) pour la lier à une autre.',
+        linkTo: 'Lier à…',
+        moveHandle: (key: string) => `Déplacer ${key} (poignée de glisser-déposer)`,
+        resizeHandle: (key: string) => `Étendre la fin de ${key} (poignée de redimensionnement)`,
+        linkHandle: (key: string) => `Lier ${key} à une autre tâche (poignée de lien)`,
+        barAria: (key: string, title: string) =>
+          `Barre de ${key} : ${title}. Glisser pour déplacer, étirer pour la durée, ${'L'} pour lier.`,
+        keyboard:
+          'Espace : saisir · flèches : d’un jour ouvré (Maj + flèches : étirer) · Espace : déposer · Échap : annuler',
+        dnd: {
+          liftMove: (key: string) => `Déplacement de ${key} saisi.`,
+          liftStretch: (key: string) => `Redimensionnement de ${key} saisi.`,
+          liftLink: (key: string) => `Liaison de ${key} saisie.`,
+          over: (key: string) => `au-dessus de ${key}`,
+          cancel: (key: string) => `Opération sur ${key} annulée.`,
+          dropNone: 'Aucun dépôt : l’opération est annulée.',
+        },
+        moved: (key: string, n: number) =>
+          `${key} modifié : ${n === 0 ? 'aucun ticket déplacé' : n === 1 ? '1 ticket replanifié' : `${n} tickets replanifiés`} en un seul commit`,
+        undo: 'Annuler',
+        undone: 'Replanification annulée.',
+        undoFailed: (message: string) => `Annulation impossible : ${message}`,
+        failed: (message: string) => `Édition refusée : ${message}`,
+      },
+      link: {
+        title: (key: string) => `Lier ${key} à…`,
+        description:
+          'Crée un lien « précède » : la tâche choisie démarre après la fin de celle-ci, avec un décalage en jours ouvrés. Un cycle de dépendances est refusé.',
+        target: 'Tâche qui suit',
+        targetNone: 'Aucune tâche reliable : toutes créeraient un cycle ou ne sont pas planifiées.',
+        lag: 'Décalage (jours ouvrés)',
+        confirm: 'Lier',
+        linking: 'Liaison…',
+        cancel: 'Fermer',
+        close: 'Fermer la fenêtre',
+        created: (from: string, to: string, n: number) =>
+          `« ${from} précède ${to} » : ${n === 1 ? '1 ticket replanifié' : `${n} tickets replanifiés`} en un seul commit`,
+        failed: (message: string) => `Liaison refusée : ${message}`,
+        existing: 'Liens de la tâche',
+        none: 'Aucun lien.',
+        precedes: (to: string) => `précède ${to}`,
+        follows: (from: string) => `suit ${from}`,
+        lagOf: (label: string) => `Décalage du lien « ${label} » en jours ouvrés`,
+        lagged: (n: number) =>
+          n === 1
+            ? 'Décalage appliqué : 1 ticket replanifié en un seul commit'
+            : `Décalage appliqué : ${n} tickets replanifiés en un seul commit`,
+        unlink: (label: string) => `Retirer le lien « ${label} »`,
+        unlinked: 'Lien retiré.',
+        unlinkFailed: (message: string) => `Retrait refusé : ${message}`,
+      },
     },
     versions: {
       loading: 'Chargement des versions',

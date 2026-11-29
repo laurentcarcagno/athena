@@ -1055,6 +1055,60 @@ export const en: Dictionary = {
         calendarUnknown: 'Organization working calendar',
       },
       weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+      edit: {
+        hint: 'Drag to move · stretch for the duration · L link to…',
+        selected: 'Actions for the selected task',
+        selectHint: 'Select a task (click its bar) to link it to another one.',
+        linkTo: 'Link to…',
+        moveHandle: (key: string) => `Move ${key} (drag handle)`,
+        resizeHandle: (key: string) => `Stretch the end of ${key} (resize handle)`,
+        linkHandle: (key: string) => `Link ${key} to another task (link handle)`,
+        barAria: (key: string, title: string) =>
+          `Bar of ${key}: ${title}. Drag to move, stretch for the duration, L to link.`,
+        keyboard:
+          'Space: pick up · arrows: one working day (Shift + arrows: stretch) · Space: drop · Escape: cancel',
+        dnd: {
+          liftMove: (key: string) => `Moving ${key} picked up.`,
+          liftStretch: (key: string) => `Resizing ${key} picked up.`,
+          liftLink: (key: string) => `Linking ${key} picked up.`,
+          over: (key: string) => `over ${key}`,
+          cancel: (key: string) => `Operation on ${key} cancelled.`,
+          dropNone: 'No drop: the operation is cancelled.',
+        },
+        moved: (key: string, n: number) =>
+          `${key} changed: ${n === 0 ? 'no ticket moved' : n === 1 ? '1 ticket rescheduled' : `${n} tickets rescheduled`} in a single commit`,
+        undo: 'Undo',
+        undone: 'Rescheduling undone.',
+        undoFailed: (message: string) => `Undo failed: ${message}`,
+        failed: (message: string) => `Edit refused: ${message}`,
+      },
+      link: {
+        title: (key: string) => `Link ${key} to…`,
+        description:
+          'Creates a “precedes” link: the chosen task starts after this one ends, with a lag in working days. A dependency cycle is refused.',
+        target: 'Following task',
+        targetNone: 'No task can be linked: each would create a cycle or is not scheduled.',
+        lag: 'Lag (working days)',
+        confirm: 'Link',
+        linking: 'Linking…',
+        cancel: 'Close',
+        close: 'Close the dialog',
+        created: (from: string, to: string, n: number) =>
+          `“${from} precedes ${to}”: ${n === 1 ? '1 ticket rescheduled' : `${n} tickets rescheduled`} in a single commit`,
+        failed: (message: string) => `Link refused: ${message}`,
+        existing: 'Links of the task',
+        none: 'No link.',
+        precedes: (to: string) => `precedes ${to}`,
+        follows: (from: string) => `follows ${from}`,
+        lagOf: (label: string) => `Lag of the link “${label}” in working days`,
+        lagged: (n: number) =>
+          n === 1
+            ? 'Lag applied: 1 ticket rescheduled in a single commit'
+            : `Lag applied: ${n} tickets rescheduled in a single commit`,
+        unlink: (label: string) => `Remove the link “${label}”`,
+        unlinked: 'Link removed.',
+        unlinkFailed: (message: string) => `Removal refused: ${message}`,
+      },
     },
     versions: {
       loading: 'Loading releases',
