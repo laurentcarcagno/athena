@@ -43,14 +43,14 @@ const RELEASES: ReleaseView[] = [
 ];
 
 describe('vueOf / withVue (paramètre `vue` du planning)', () => {
-  it('les quatre valeurs connues sont lues, toute autre retombe sur la vue par défaut `versions`', () => {
+  it('les quatre valeurs connues sont lues, toute autre retombe sur la vue par défaut `gantt` (L44)', () => {
     expect(vueOf('?vue=gantt')).toBe('gantt');
     expect(vueOf('?vue=board')).toBe('board');
     expect(vueOf('?vue=liste')).toBe('liste');
     expect(vueOf('?vue=versions')).toBe('versions');
-    expect(vueOf('')).toBe('versions');
-    expect(vueOf('?vue=inconnue')).toBe('versions');
-    expect(vueOf('?ticket=ARI-TASK-0001')).toBe('versions');
+    expect(vueOf('')).toBe('gantt');
+    expect(vueOf('?vue=inconnue')).toBe('gantt');
+    expect(vueOf('?ticket=ARI-TASK-0001')).toBe('gantt');
   });
 
   it('withVue pose `vue` en conservant les autres paramètres', () => {

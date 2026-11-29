@@ -348,13 +348,15 @@ describe('Planning, vue Versions (L43)', () => {
     expect(await screen.findByRole('group', { name: /Frise de 2 versions/ })).toBeTruthy();
   });
 
-  it('les autres vues du planning affichent leur emplacement (L44 à L46)', async () => {
+  it('la vue par défaut est le Gantt depuis L44 ; `board` affiche son emplacement (L46)', async () => {
     stubApi();
-    mount('/p/ARI/planning?vue=gantt');
+    const first = mount('/p/ARI/planning');
     const tabs = await screen.findByRole('tablist', { name: P.tabs.label });
     expect(
       within(tabs).getByRole('tab', { name: P.tabs.gantt }).getAttribute('aria-selected'),
     ).toBe('true');
-    expect(await screen.findByText(P.view.notYet(P.tabs.gantt))).toBeTruthy();
+    first.unmount();
+    mount('/p/ARI/planning?vue=board');
+    expect(await screen.findByText(P.view.notYet(P.tabs.board))).toBeTruthy();
   });
 });
