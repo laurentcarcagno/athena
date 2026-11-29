@@ -178,15 +178,15 @@ describe('coque', () => {
 
 describe('routes : squelettes, redirections, accès', () => {
   it('une route du contrat sans écran livré affiche son squelette et le lien vers l’interface actuelle', async () => {
-    open('/p/SAT1/planning?vue=gantt');
+    open('/p/SAT1/rapports/avancement');
     stubApi();
     render(<App />);
     expect(
-      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.planning }),
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.reports }),
     ).toBeTruthy();
     expect(screen.getByText(fr.shell.skeleton.body)).toBeTruthy();
     const link = screen.getByRole('link', { name: fr.shell.skeleton.openCurrent });
-    expect(link.getAttribute('href')).toBe(`${window.location.origin}/p/SAT1/planning?vue=gantt`);
+    expect(link.getAttribute('href')).toBe(`${window.location.origin}/p/SAT1/rapports/avancement`);
     expect(link.getAttribute('target')).toBe('_top');
   });
 
