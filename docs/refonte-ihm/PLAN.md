@@ -545,7 +545,7 @@ Fin de phase : point d'étape.
 - **Livrables** : contenu, publication, notes de version, roadmap.
 - **Motif** : M-Temps.
 
-#### L44 [ ] Gantt : lecture
+#### L44 [x] Gantt : lecture
 - **Livrables** :
   - lignes virtualisées (fluide à 500) ;
   - échelle de temps ;
