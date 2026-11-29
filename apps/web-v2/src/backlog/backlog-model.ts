@@ -65,7 +65,7 @@ export function afterForMove(
   if (index < 0) return null;
   if (direction === 'up') {
     if (index === 0) return null;
-    // après le ticket qui précède le précédent : « A B C » → « B A C » pose A après null… non : après l'élément d'avant B.
+    // « A B C » → « B A C » : A remonte d'une place, on le pose après l'élément qui précédait B (null en tête).
     return { key, after: index >= 2 ? (items[index - 2]?.key ?? null) : null };
   }
   if (index >= items.length - 1) return null;
