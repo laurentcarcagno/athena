@@ -867,3 +867,97 @@
   font-size: var(--ath-text-body-size);
   color: var(--ath-color-state-blocking-fg);
 }
+
+/* — barre de filtres partagée (L46) : Gantt, Board et Liste sur le même périmètre ————————————————————————————————————— */
+
+.ath-planning__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  padding-block-start: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-planning__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-planning__search {
+  box-sizing: border-box;
+  inline-size: var(--ath-size-col-lg);
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-field);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-field);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-planning__search:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-planning__select {
+  flex: none;
+}
+
+.ath-planning__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  margin-inline-start: auto;
+}
+
+/* — vue Board du planning (L46) : les classes du board (`ath-board__*`, `board.css`) sont reprises telles quelles — */
+
+.ath-planning .ath-board {
+  padding-block-start: var(--ath-gap-md);
+}
+
+/* — vue Liste du planning (L46) : liste dense (tableau virtualisé, comme la vue tableau d'un tracker) ——————————————— */
+
+.ath-planning__table-frame {
+  display: flex;
+  flex-direction: column;
+  min-block-size: calc(var(--ath-table-header-height) + 6 * var(--ath-table-row-height));
+  max-block-size: calc(var(--ath-table-header-height) + 16 * var(--ath-table-row-height));
+  margin-block-start: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-lg);
+  overflow: hidden;
+}
+
+.ath-planning__table-frame > .ath-table-wrap {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.ath-planning__table-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding: var(--ath-gap-lg) var(--ath-table-row-padding-x);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-planning__table-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  color: var(--ath-table-footer-fg);
+}
+
+.ath-planning__table-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  margin-inline-start: auto;
+}

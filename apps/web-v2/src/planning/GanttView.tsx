@@ -41,13 +41,14 @@ import { searchWith } from '../shell/drawer/ticket-param';
 import { useShortcut } from '../shell/keys/registry';
 import { notify } from '../shell/toasts';
 import { formatDay } from '../ticket/format';
-import { todayIso } from './planning-model';
+import { filterStateOf, todayIso } from './planning-model';
 import {
   GANTT_ZOOMS,
   barOf,
   baselineOf,
   depthOf,
   durationLabelOf,
+  filterScheduleOf,
   ganttAxisOf,
   ghostOf,
   milestoneAtOf,
@@ -248,7 +249,22 @@ function GanttReady({
   const locale = useLocale();
   const navigate = useNavigate();
   const { search } = useLocation();
-  const tasks = schedule.tasks;
+  // — périmètre filtré, commun au Gantt, au Board et à la Liste : filtres dans l'adresse (`?q=`, `?filtre=`, `?moi=1`, L46) —
+  const session = useSession();
+  const me = session.state.status === 'ready' ? (session.state.session.user?.username ?? '') : '';
+  const filter = filterStateOf(search);
+  const shown = useMemo(
+    () =>
+      filterScheduleOf(schedule, {
+        q: filter.q,
+        filtre: filter.filtre,
+        moi: filter.moi,
+        me,
+        today: todayIso(),
+      }),
+    [schedule, filter.q, filter.filtre, filter.moi, me],
+  );
+  const tasks = shown.tasks;
 
   // — bascule « Chemin critique » : dans l'adresse comme `zoom` et `baseline` (arbitrage revue L44, L45) —
   const criticalOn = critiqueOf(search);
@@ -584,13 +600,19 @@ function GanttReady({
     return (
       <>
         {toolbar}
-        <EmptyState
-          icon="calendar"
-          title={G.empty.title}
-          message={G.empty.message}
-          action={{ label: G.empty.overviewAction, href: `/p/${enc(project)}` }}
-          headingLevel={2}
-        />
+        {schedule.tasks.length > 0 ? (
+          <p role="status" className="ath-page__lead">
+            {t.planning.filters.noMatch}
+          </p>
+        ) : (
+          <EmptyState
+            icon="calendar"
+            title={G.empty.title}
+            message={G.empty.message}
+            action={{ label: G.empty.overviewAction, href: `/p/${enc(project)}` }}
+            headingLevel={2}
+          />
+        )}
         <span role="status" className="ath-visually-hidden">
           {liveNote}
         </span>
@@ -764,7 +786,7 @@ function GanttReady({
         <GanttLinkDialog
           task={byKey.get(linking)!}
           tasks={tasks}
-          links={schedule.links}
+          links={shown.links}
           onClose={() => setLinking(null)}
           onLink={linkChecked}
           onLag={runLag}
