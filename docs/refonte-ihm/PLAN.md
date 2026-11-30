@@ -643,7 +643,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
 #### L58 [x] Demandes et journal d'usage
 - **Livrables** : demandes (conversion en projet, refus) et journal d'usage.
 
-#### L59 [ ] Charge et Capacité
+#### L59 [x] Charge et Capacité
 - **Livrables** : `/charge` et `/capacite` (équipes, disponibilités, absences, allocations en ETP).
 - **Skills** : DV.
 
