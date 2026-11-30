@@ -3,7 +3,9 @@
  * (`GET /v1/portfolios/summary`), en-tête (`GET /v1/portfolios/:clé`), tableau de santé (`…/health`),
  * tendance (`…/trend`), alertes (`…/alerts`), risques (`…/risks`), roadmap consolidée (`…/roadmap`, L54),
  * tableau de passage (`…/gates`, L54), tendance des jalons (`…/milestone-trend/:projet`, L54), instantanés
- * (`…/snapshots`, `…/snapshots/:id`, `…/snapshots/compare`, L55) et revues (`…/reviews`, `…/reviews/:id`, L55).
+ * (`…/snapshots`, `…/snapshots/:id`, `…/snapshots/compare`, L55) et revues (`…/reviews`, `…/reviews/:id`, L55),
+ * puis en L56 le suivi des actions (`…/actions`), les décisions (`…/decisions[?project=&kind=]`,
+ * `POST …/decisions`, `POST …/decisions/:id/apply`).
  * À appeler dans le `fetch` simulé avant le repli 404.
  */
 
@@ -553,11 +555,71 @@ export const DOSSIER_RESPONSE = {
   snapshot: SNAPSHOT_DETAIL_RESPONSE,
 };
 
+/** `GET /v1/portfolios/obs/actions` simulé (L56) : trois projets suivis, trois actions en retard. */
+export const ACTIONS_RESPONSE = {
+  projects: [
+    { project: 'CRY1', open: 4, late: 2, closed: 7 },
+    { project: 'SAT1', open: 3, late: 1, closed: 12 },
+    { project: 'SOL1', open: 2, late: 0, closed: 5 },
+  ],
+  overdue: [
+    { key: 'CRY1-ACT-0007', project: 'CRY1', due: '2026-11-30', assignee: 'Léa' },
+    { key: 'SAT1-ACT-0003', project: 'SAT1', due: '2026-12-05', assignee: null },
+    { key: 'CRY1-ACT-0002', project: 'CRY1', due: '2026-12-10', assignee: 'Bruno' },
+  ],
+};
+
+/** L'identifiant du changement chiffré simulé (L56), appliquable. */
+export const DECISION_CHANGE_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+/** L'identifiant de la suspension simulée (L56), à transition proposée. */
+export const DECISION_SUSPEND_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+/** L'identifiant de la décision créée par le POST simulé (L56). */
+export const DECISION_CREATED_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+
+/** `GET /v1/portfolios/obs/decisions` simulé (L56) : un changement chiffré appliquable et une suspension. */
+export const DECISIONS_RESPONSE = [
+  {
+    id: DECISION_CHANGE_ID,
+    project: 'CRY1',
+    kind: 'change',
+    rationale: 'Avenant pour recaler le fournisseur crypto',
+    conditions: 'livraison du banc avant le SRR',
+    owner: 'Bruno',
+    dueOn: '2027-01-30',
+    reviewId: null,
+    costDelta: 45000,
+    scheduleDeltaDays: 15,
+    budgetCategory: 'opex',
+    appliedAt: null,
+    decidedBy: 'Pierre',
+    decidedAt: '2026-12-18T10:00:00.000Z',
+    proposedState: null,
+  },
+  {
+    id: DECISION_SUSPEND_ID,
+    project: 'SAT1',
+    kind: 'suspend',
+    rationale: 'Suspension pendant la revue CDR',
+    conditions: '',
+    owner: null,
+    dueOn: null,
+    reviewId: REVIEW_ID,
+    costDelta: null,
+    scheduleDeltaDays: null,
+    budgetCategory: null,
+    appliedAt: null,
+    decidedBy: 'Pierre',
+    decidedAt: '2026-12-12T15:00:00.000Z',
+    proposedState: 'on_hold',
+  },
+];
+
 /**
  * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET (avec leur requête)
  * et les écritures (avec leur méthode). Les écritures simulées : `POST …/snapshots` (instantané manuel créé),
  * `POST …/reviews` (revue créée), `PATCH …/reviews/:id` (compte rendu / tenue), `PUT …/snapshot-retention`
- * (écho du corps). `roles` change le compte de la session (défaut : pm).
+ * (écho du corps), et en L56 `POST …/decisions` (décision créée) et `POST …/decisions/:id/apply` (avenant appliqué).
+ * `roles` change le compte de la session (défaut : pm).
  */
 export function portfolioResponses(
   calls: string[],
@@ -626,6 +688,49 @@ export function portfolioResponses(
               ? record['reviewMonths']
               : 120,
         });
+      }
+      if (method === 'POST' && path === `/v1/portfolios/${key}/decisions`) {
+        calls.push(`POST ${url}`);
+        return json(
+          {
+            id: DECISION_CREATED_ID,
+            project: typeof record['project'] === 'string' ? record['project'] : 'SAT1',
+            kind: typeof record['kind'] === 'string' ? record['kind'] : 'continue',
+            rationale: typeof record['rationale'] === 'string' ? record['rationale'] : '',
+            conditions: typeof record['conditions'] === 'string' ? record['conditions'] : '',
+            owner: typeof record['owner'] === 'string' ? record['owner'] : null,
+            dueOn: typeof record['dueOn'] === 'string' ? record['dueOn'] : null,
+            reviewId: null,
+            costDelta: typeof record['costDelta'] === 'number' ? record['costDelta'] : null,
+            scheduleDeltaDays:
+              typeof record['scheduleDeltaDays'] === 'number' ? record['scheduleDeltaDays'] : null,
+            budgetCategory:
+              typeof record['budgetCategory'] === 'string' ? record['budgetCategory'] : null,
+            appliedAt: null,
+            decidedBy: 'Pierre',
+            decidedAt: '2026-12-20T12:00:00.000Z',
+            proposedState:
+              record['kind'] === 'suspend'
+                ? 'on_hold'
+                : record['kind'] === 'stop'
+                  ? 'cancelled'
+                  : record['kind'] === 'close'
+                    ? 'completed'
+                    : null,
+          },
+          201,
+        );
+      }
+      if (
+        method === 'POST' &&
+        path.startsWith(`/v1/portfolios/${key}/decisions/`) &&
+        path.endsWith('/apply')
+      ) {
+        calls.push(`POST ${url}`);
+        const id = path.slice(`/v1/portfolios/${key}/decisions/`.length, -'/apply'.length);
+        if (id === DECISION_CHANGE_ID)
+          return json({ ...DECISIONS_RESPONSE[0], appliedAt: '2026-12-20T12:00:00.000Z' });
+        return json({ error: 'not found' }, 404);
       }
       return null;
     }
@@ -719,6 +824,21 @@ export function portfolioResponses(
         portfolio: { key, name: 'Observation' },
         snapshot: SNAPSHOT_DETAIL_RESPONSE,
       });
+    }
+    if (path === `/v1/portfolios/${key}/actions`) {
+      calls.push(url);
+      return json(ACTIONS_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/decisions`) {
+      calls.push(url);
+      const params = new URLSearchParams(query);
+      const project = params.get('project');
+      const kind = params.get('kind');
+      return json(
+        DECISIONS_RESPONSE.filter(
+          (d) => (project === null || d.project === project) && (kind === null || d.kind === kind),
+        ),
+      );
     }
     return null;
   };

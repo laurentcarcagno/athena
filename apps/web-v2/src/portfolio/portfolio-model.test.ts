@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import {
+  actionTotalsOf,
   compareQueryOf,
   dayNumOf,
+  decisionCreateBodyOf,
+  decisionsQueryOf,
   filterOf,
   friseScaleOf,
   HEALTH_RANK,
+  isApplicableDecision,
   isMajor,
   majorsByProjectOf,
   majorRisksOf,
   mtaGeometryOf,
+  parseActions,
   parseAlerts,
+  parseDecisions,
   parseGates,
   parseHealthTable,
   parseMilestoneTrend,
@@ -40,6 +46,7 @@ import {
   visibleChangesOf,
   withParam,
   type HealthRow,
+  type PortfolioDecision,
   type RoadmapProject,
 } from './portfolio-model';
 
@@ -864,5 +871,163 @@ describe('portfolio-model : revues et dossier (GET …/reviews, L55)', () => {
     expect(reviewIdOf('/portefeuilles/autre/revues/r1', 'obs')).toBeNull();
     expect(sectionOf('/portefeuilles/obs/revues/r1', 'obs')).toBe('revues');
     expect(sectionOf('/portefeuilles/obs/revues/r1/extra', 'obs')).toBeNull();
+  });
+});
+
+describe('portfolio-model : suivi des actions (GET /v1/portfolios/:clé/actions, L56)', () => {
+  it('lit les projets et les retards ; formes illisibles écartées, total nul', () => {
+    const tracking = parseActions({
+      projects: [
+        { project: 'CRY1', open: 4, late: 2, closed: 7 },
+        { project: 'SAT1', open: 3, late: 0, closed: 12 },
+        { project: '', open: 1, late: 1, closed: 1 },
+        'bizarre',
+      ],
+      overdue: [
+        { key: 'CRY1-ACT-0007', project: 'CRY1', due: '2026-11-30', assignee: 'Léa' },
+        { key: 'SAT1-ACT-0003', project: 'SAT1', due: 'bizarre', assignee: null },
+        { key: '', project: 'SAT1', due: '2026-12-05', assignee: null },
+      ],
+    });
+    expect(tracking).not.toBeNull();
+    expect(tracking!.projects).toHaveLength(2);
+    expect(tracking!.overdue).toHaveLength(2);
+    expect(tracking!.overdue[1]).toMatchObject({ key: 'SAT1-ACT-0003', due: '', assignee: null });
+    expect(parseActions({ projects: [] })).toBeNull();
+    expect(parseActions({ projects: [], overdue: [] })).toEqual({ projects: [], overdue: [] });
+    expect(actionTotalsOf(tracking!)).toEqual({ open: 7, late: 2, closed: 19 });
+  });
+});
+
+describe('portfolio-model : décisions (GET/POST …/decisions, L56)', () => {
+  const decision = (over: Partial<PortfolioDecision> = {}): PortfolioDecision => ({
+    id: 'd1',
+    project: 'CRY1',
+    kind: 'change',
+    rationale: 'Avenant',
+    conditions: '',
+    owner: null,
+    dueOn: '2027-01-30',
+    reviewId: null,
+    costDelta: 45000,
+    scheduleDeltaDays: 15,
+    budgetCategory: 'opex',
+    appliedAt: null,
+    decidedBy: 'Pierre',
+    decidedAt: '2026-12-18T10:00:00.000Z',
+    proposedState: null,
+    ...over,
+  });
+
+  it('lit le journal ; sorte illisible écartée, date illisible écartée', () => {
+    const list = parseDecisions([
+      decision(),
+      decision({
+        id: 'd2',
+        kind: 'suspend',
+        proposedState: 'on_hold',
+        costDelta: null,
+        budgetCategory: null,
+        dueOn: 'bizarre',
+      }),
+      decision({ id: '', kind: 'stop' }),
+      decision({ id: 'd3', kind: 'inconnu' as PortfolioDecision['kind'] }),
+    ]);
+    expect(list).not.toBeNull();
+    expect(list).toHaveLength(2);
+    expect(list![0]).toMatchObject({
+      id: 'd1',
+      kind: 'change',
+      costDelta: 45000,
+      budgetCategory: 'opex',
+    });
+    expect(list![1]).toMatchObject({
+      id: 'd2',
+      kind: 'suspend',
+      proposedState: 'on_hold',
+      dueOn: null,
+    });
+    expect(parseDecisions({})).toBeNull();
+  });
+
+  it('seul un changement chiffré avec catégorie est appliquable', () => {
+    expect(isApplicableDecision(decision())).toBe(true);
+    expect(isApplicableDecision(decision({ costDelta: null }))).toBe(false);
+    expect(isApplicableDecision(decision({ budgetCategory: null }))).toBe(false);
+    expect(
+      isApplicableDecision(decision({ kind: 'suspend', costDelta: null, budgetCategory: null })),
+    ).toBe(false);
+  });
+
+  it('la requête déduite de l’adresse : `?projet=` et `?sorte=` valides seulement', () => {
+    expect(decisionsQueryOf('')).toBe('');
+    expect(decisionsQueryOf('?projet=CRY1')).toBe('?project=CRY1');
+    expect(decisionsQueryOf('?sorte=suspend')).toBe('?kind=suspend');
+    expect(decisionsQueryOf('?sorte=inconnu')).toBe('');
+    // seuls `projet` et `sorte` sont repris, dans cet ordre
+    expect(decisionsQueryOf('?projet=CRY1&sorte=change&autre=1')).toBe('?project=CRY1&kind=change');
+    expect(decisionsQueryOf('?sorte=change&projet=CRY1')).toBe('?project=CRY1&kind=change');
+    expect(decisionsQueryOf('?projet=CRY1&sorte=change')).toBe('?project=CRY1&kind=change');
+  });
+
+  it('valide le corps de création comme l’API : motif obligatoire, bornes, catégorie exigée avec un coût', () => {
+    const base = {
+      project: 'CRY1',
+      kind: 'change',
+      rationale: 'Avenant fournisseur',
+      conditions: '',
+      owner: '',
+      dueOn: '',
+      costDelta: '45000',
+      scheduleDeltaDays: '15',
+      budgetCategory: 'opex',
+    };
+    expect(decisionCreateBodyOf(base)).toEqual({
+      project: 'CRY1',
+      kind: 'change',
+      rationale: 'Avenant fournisseur',
+      costDelta: 45000,
+      scheduleDeltaDays: 15,
+      budgetCategory: 'opex',
+    });
+    // virgule acceptée, champs facultatifs absents
+    expect(
+      decisionCreateBodyOf({
+        ...base,
+        costDelta: '-1,5',
+        conditions: '  ',
+        owner: ' Bruno ',
+        dueOn: '2027-01-30',
+      }),
+    ).toEqual({
+      project: 'CRY1',
+      kind: 'change',
+      rationale: 'Avenant fournisseur',
+      owner: 'Bruno',
+      dueOn: '2027-01-30',
+      costDelta: -1.5,
+      scheduleDeltaDays: 15,
+      budgetCategory: 'opex',
+    });
+    // coût sans catégorie → refusé ; montant hors bornes → refusé ; délai non entier → refusé
+    expect(decisionCreateBodyOf({ ...base, budgetCategory: '' })).toBeNull();
+    expect(decisionCreateBodyOf({ ...base, costDelta: '2e9' })).toBeNull();
+    expect(decisionCreateBodyOf({ ...base, scheduleDeltaDays: '1.5' })).toBeNull();
+    // motif vide ou trop long, projet invalide, sorte inconnue, date invalide → refusés
+    expect(decisionCreateBodyOf({ ...base, rationale: '   ' })).toBeNull();
+    expect(decisionCreateBodyOf({ ...base, rationale: 'x'.repeat(2001) })).toBeNull();
+    expect(decisionCreateBodyOf({ ...base, project: 'cry1' })).toBeNull();
+    expect(decisionCreateBodyOf({ ...base, kind: 'inconnu' })).toBeNull();
+    expect(decisionCreateBodyOf({ ...base, dueOn: '2027-02-30' })).toBeNull();
+    // les champs chiffrés ne sont posés que pour un changement chiffré
+    expect(
+      decisionCreateBodyOf({
+        ...base,
+        kind: 'suspend',
+        costDelta: '100',
+        budgetCategory: 'opex',
+        scheduleDeltaDays: '5',
+      }),
+    ).toEqual({ project: 'CRY1', kind: 'suspend', rationale: 'Avenant fournisseur' });
   });
 });

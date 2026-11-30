@@ -13,6 +13,9 @@ import { rolesOf, type Role } from '../shell/roles';
 import { PortfoliosScreen } from './PortfoliosScreen';
 import { PortfolioScreen } from './PortfolioScreen';
 import {
+  DECISION_CHANGE_ID,
+  DECISION_CREATED_ID,
+  DECISION_SUSPEND_ID,
   portfolioResponses,
   REVIEW_DRAFT_ID,
   REVIEW_ID,
@@ -25,6 +28,7 @@ const json = (status: number, body: unknown) =>
 
 const T = fr.portfolio;
 const TS = fr.portfolios;
+const TR = fr.reports.risques;
 
 /** L'API simulée : session, préférences, coque et lectures/écritures des écrans de portefeuille (consignées). */
 function stubApi(options: { roles?: string[]; protection?: string | null } = {}) {
@@ -371,10 +375,10 @@ describe('écran Portefeuille (L53) : la section Santé `/portefeuilles/:clé`',
     expect(calls).not.toContain('/v1/portfolios/obs/risks');
   });
 
-  it('une section connue mais pas encore livrée (risques) affiche la note de non-livraison', async () => {
+  it('une section connue mais pas encore livrée (dépendances, hors lot L56) affiche la note de non-livraison', async () => {
     stubApi();
-    mount('/portefeuilles/obs/risques');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Risques' })).toBeTruthy();
+    mount('/portefeuilles/obs/dependances');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Dépendances' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
   });
 
@@ -791,5 +795,185 @@ describe('écran Portefeuille (L55) : les actions de la section Santé (maquette
     await screen.findByRole('grid', { name: /Projets du portefeuille/ });
     expect(screen.queryByRole('button', { name: T.actions.takeSnapshot })).toBeNull();
     expect(screen.queryByRole('button', { name: T.actions.prepareReview })).toBeNull();
+  });
+});
+
+describe('écran Portefeuille (L56) : la section Risques `/portefeuilles/:clé/risques`', () => {
+  it('la matrice 5 × 5 consolidée et le registre des dix plus critiques sont rendus — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/risques');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/risks'));
+    // sous-titre : 4 risques ouverts notés, 3 majeurs
+    expect(await screen.findByText(/4 risques ouverts notés · 3 majeurs/)).toBeTruthy();
+    // la matrice : grille role="table", 25 cases avec le score écrit, 4 paliers en légende
+    const matrix = await screen.findByRole('table', { name: TR.matrix.tableLabel });
+    expect(within(matrix).getAllByRole('cell')).toHaveLength(25);
+    expect(within(matrix).getByLabelText(/Probabilité 4, impact 5, score 20/)).toBeTruthy();
+    const legend = screen.getByRole('list', { name: TR.matrix.legendLabel });
+    expect(within(legend).getByText('Critique')).toBeTruthy();
+    // le registre : 4 lignes, clé en pastille, criticité écrite
+    const grid = await screen.findByRole('grid', { name: /Dix risques les plus critiques/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(5));
+    expect(within(grid).getByText('CRY1-RSK-0004')).toBeTruthy();
+    expect(within(grid).getByText(/criticité 20 \(4 × 5\)/)).toBeTruthy();
+  });
+
+  it('un rôle finance seul voit la note « réservée » sans appeler les risques', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/risques', ['athena-finance']);
+    expect(await screen.findByText(T.risques.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/risks');
+  });
+});
+
+describe('écran Portefeuille (L56) : la section Actions `/portefeuilles/:clé/actions`', () => {
+  it('le suivi par projet et la liste des retards sont rendus — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/actions');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/actions'));
+    expect(await screen.findByText(/9 ouvertes · 3 en retard · 24 closes/)).toBeTruthy();
+    const summary = await screen.findByRole('grid', {
+      name: /Actions du portefeuille Observation, par projet/,
+    });
+    await waitFor(() => expect(within(summary).getAllByRole('row')).toHaveLength(4)); // en-tête + 3 projets
+    const cry1 = within(summary).getByRole('row', { name: /CRY1/ });
+    expect(within(cry1).getByText('4')).toBeTruthy(); // ouvertes
+    expect(within(cry1).getByText('2')).toBeTruthy(); // en retard
+    const overdue = await screen.findByRole('grid', {
+      name: /Actions en retard du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(overdue).getAllByRole('row')).toHaveLength(4)); // en-tête + 3 retards
+    expect(within(overdue).getByText('CRY1-ACT-0007')).toBeTruthy();
+    expect(within(overdue).getByText('Léa')).toBeTruthy();
+    expect(within(overdue).getByText('—')).toBeTruthy(); // SAT1-ACT-0003 sans assignée
+  });
+
+  it('un rôle finance seul voit la note « réservée » sans appeler le suivi', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/actions', ['athena-finance']);
+    expect(await screen.findByText(T.actionTracking.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/actions');
+  });
+});
+
+describe('écran Portefeuille (L56) : le centre d’alertes `/portefeuilles/:clé/alertes`', () => {
+  it('les alertes calculées sont listées avec leurs sortes nommées — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/alertes');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/alerts'));
+    expect(await screen.findByText('3 alertes actives')).toBeTruthy();
+    const panel = await screen.findByRole('region', { name: T.alertes.title });
+    expect(within(panel).getByText(/CRY1 : revue prévue le .* en retard de 24 j/)).toBeTruthy();
+    expect(within(panel).getByText(/SAT1 : réel au-delà du budget de/)).toBeTruthy();
+    expect(within(panel).getByText(/Équipe bord à 118 %/)).toBeTruthy();
+    expect(within(panel).getByText('Revue')).toBeTruthy();
+    expect(within(panel).getByText('Charge')).toBeTruthy();
+  });
+
+  it('un rôle finance seul voit la note « réservée » sans appeler les alertes', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/alertes', ['athena-finance']);
+    expect(await screen.findByText(T.alertes.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/alerts');
+  });
+});
+
+describe('écran Portefeuille (L56) : la section Décisions `/portefeuilles/:clé/decisions`', () => {
+  it('le journal est rendu avec les filtres dans l’adresse ; `?sorte=` filtre côté API', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/decisions');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/decisions'));
+    expect(await screen.findByText('2 décisions')).toBeTruthy();
+    const grid = await screen.findByRole('grid', { name: /Décisions du portefeuille Observation/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3)); // en-tête + 2
+    // le changement chiffré porte son motif et ses conditions ; la suspension sa proposition
+    expect(within(grid).getByText('Avenant pour recaler le fournisseur crypto')).toBeTruthy();
+    expect(within(grid).getByText(/conditions : livraison du banc avant le SRR/)).toBeTruthy();
+    expect(within(grid).getByText(/proposée : en pause/)).toBeTruthy();
+    expect(within(grid).getByText('Changement chiffré')).toBeTruthy();
+    expect(within(grid).getByText('Suspendre')).toBeTruthy();
+    // filtre `?sorte=suspend` : la requête part avec kind=suspend, une seule ligne rendue
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(T.decisions.filters.kind.label) }),
+    );
+    await user.click(await screen.findByRole('option', { name: 'Suspendre' }));
+    expect(screen.getByTestId('where').textContent).toBe(
+      '/portefeuilles/obs/decisions?sorte=suspend',
+    );
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/decisions?kind=suspend'));
+    // la grille est re-rendue filtrée : une seule ligne (la grille peut être remplacée au re-rendu)
+    await waitFor(() =>
+      expect(
+        within(
+          screen.getByRole('grid', { name: /Décisions du portefeuille Observation/ }),
+        ).getAllByRole('row'),
+      ).toHaveLength(2),
+    );
+    const filtered = screen.getByRole('grid', { name: /Décisions du portefeuille Observation/ });
+    expect(within(filtered).getByText('Suspendre')).toBeTruthy();
+    expect(within(filtered).queryByText('Changement chiffré')).toBeNull();
+  });
+
+  it('« Enregistrer une décision » (admin) poste la décision ; un coût sans catégorie est refusé sans appel', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/decisions', ['athena-admin']);
+    await screen.findByRole('grid', { name: /Décisions du portefeuille/ });
+    await user.click(screen.getByRole('button', { name: T.decisions.create }));
+    const dialog = await screen.findByRole('dialog', { name: T.decisions.dialog.title });
+    // sorte « Changement chiffré » : les champs chiffrés apparaissent
+    await user.click(
+      within(dialog).getByRole('button', { name: new RegExp(T.decisions.dialog.kind) }),
+    );
+    await user.click(await screen.findByRole('option', { name: 'Changement chiffré' }));
+    await user.type(within(dialog).getByLabelText(T.decisions.dialog.rationale), 'Avenant saisi');
+    await user.type(within(dialog).getByLabelText(T.decisions.dialog.costDelta), '12000');
+    // sans catégorie budgétaire : refus local, aucun POST
+    await user.click(within(dialog).getByRole('button', { name: T.decisions.dialog.confirm }));
+    expect(await within(dialog).findByText(T.decisions.dialog.categoryRequired)).toBeTruthy();
+    expect(calls.some((c) => c.startsWith('POST '))).toBe(false);
+    // avec la catégorie : POST consigné, modale fermée, toast de confirmation
+    await user.type(within(dialog).getByLabelText(T.decisions.dialog.budgetCategory), 'opex');
+    await user.click(within(dialog).getByRole('button', { name: T.decisions.dialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/decisions'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(await screen.findByText(T.decisions.created)).toBeTruthy();
+  });
+
+  it('« Appliquer l’avenant » (admin) confirme puis poste l’application sur le changement chiffré', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/decisions', ['athena-admin']);
+    const grid = await screen.findByRole('grid', { name: /Décisions du portefeuille/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3));
+    const apply = within(grid).getByRole('button', { name: T.decisions.table.apply });
+    await user.click(apply);
+    const dialog = await screen.findByRole('dialog', { name: T.decisions.applyDialog.title });
+    await user.click(within(dialog).getByRole('button', { name: T.decisions.applyDialog.confirm }));
+    await waitFor(() =>
+      expect(calls).toContain(`POST /v1/portfolios/obs/decisions/${DECISION_CHANGE_ID}/apply`),
+    );
+    expect(await screen.findByText(T.decisions.applied)).toBeTruthy();
+  });
+
+  it('un rôle pm lit le journal sans bouton d’écriture ni d’application ; un rôle finance seul voit « réservé »', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/decisions'); // pm par défaut
+    const grid = await screen.findByRole('grid', { name: /Décisions du portefeuille/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3));
+    expect(screen.queryByRole('button', { name: T.decisions.create })).toBeNull();
+    expect(within(grid).queryByRole('button', { name: T.decisions.table.apply })).toBeNull();
+
+    const callsF = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/decisions', ['athena-finance']);
+    expect(await screen.findByText(T.decisions.reserved)).toBeTruthy();
+    expect(callsF).not.toContain('/v1/portfolios/obs/decisions');
+    expect(callsF).not.toContain('/v1/portfolios/obs/health'); // pas de lecture des projets non plus
+  });
+
+  it('les identifiants simulés des décisions sont distincts', async () => {
+    expect(DECISION_CREATED_ID).toBe('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
+    expect(DECISION_SUSPEND_ID).not.toBe(DECISION_CHANGE_ID);
   });
 });
