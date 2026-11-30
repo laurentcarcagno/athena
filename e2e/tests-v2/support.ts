@@ -224,6 +224,18 @@ export async function stubApi(
   );
   await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => json(route, { trackers: [] }));
   await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => json(route, []));
+  // Ce que lit le rapport Avancement des Rapports (L47) sur `/p/:p/rapports/avancement` : vélocité, flux cumulé,
+  // répartition courante, qualité — vides par défaut (les specs qui l’exercent posent `stubReports` après `stubApi`).
+  await page.route(/\/v1\/projects\/[^/]+\/velocity(\?.*)?$/, (route) =>
+    json(route, { sprints: [], average: 0, forecast: 0 }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/flow(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/dashboard$/, (route) =>
+    json(route, { byCategory: { todo: 0, in_progress: 0, done: 0 } }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) =>
+    json(route, { connected: false, provider: null, measures: null }),
+  );
   // Ce que lit la vue Gantt du planning (L44) sur `/p/:p/planning?vue=gantt` : planning vide par défaut
   // (les specs qui l'exercent posent `stubGantt` après `stubApi`, la dernière route posée gagne).
   await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => json(route, []));
@@ -2988,6 +3000,85 @@ export async function stubGantt(
     return json(route, {
       workDays: [1, 2, 3, 4, 5],
       holidays: [{ day: '2026-12-25', label: 'Noël' }],
+    });
+  });
+  return calls;
+}
+
+/**
+ * Ce que lit le rapport Avancement des Rapports (L47), posé après `stubApi` (la dernière route posée gagne) :
+ * KPI, répartition courante, vélocité (3 sprints clos), flux cumulé (7 jours) et qualité (SonarQube relié).
+ * Les lectures sont consignées (`gets`), avec la requête (`?days=…`, `?last=…`).
+ */
+export async function stubReports(page: Page, project = 'ARI'): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: import('@playwright/test').Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+    read(route);
+    return json(route, {
+      project: {
+        key: project,
+        name: 'Ariane',
+        createdAt: '2026-01-05T09:00:00.000Z',
+        members: 18,
+        managers: ['pm.dev'],
+      },
+      progress: { total: 1104, done: 412, inProgress: 300, todo: 392, percent: 37 },
+      late: 6,
+      blocked: 3,
+      dueSoon: 9,
+      open: 692,
+      workload: [{ assignee: 'ada', count: 12 }],
+      velocity: { average: 42, forecast: 45, sprints: 3 },
+      sprint: null,
+      health: { state: 'attention', reasons: ['3 tickets bloqués'] },
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/dashboard$/, (route) => {
+    read(route);
+    return json(route, { byCategory: { todo: 392, in_progress: 300, done: 412 } });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/velocity(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, {
+      sprints: [
+        { sprint: 'Sprint 12', committed: 40, completed: 38 },
+        { sprint: 'Sprint 13', committed: 45, completed: 42 },
+        { sprint: 'Sprint 14', committed: 50, completed: 46 },
+      ],
+      average: 42,
+      forecast: 44,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/flow(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, [
+      { date: '2026-11-23', todo: 400, in_progress: 290, done: 400 },
+      { date: '2026-11-24', todo: 398, in_progress: 295, done: 402 },
+      { date: '2026-11-25', todo: 395, in_progress: 300, done: 405 },
+      { date: '2026-11-26', todo: 394, in_progress: 302, done: 408 },
+      { date: '2026-11-27', todo: 393, in_progress: 301, done: 410 },
+      { date: '2026-11-28', todo: 392, in_progress: 300, done: 412 },
+      { date: '2026-11-29', todo: 392, in_progress: 300, done: 412 },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) => {
+    read(route);
+    return json(route, {
+      connected: true,
+      provider: 'SonarQube',
+      measures: {
+        gate: 'passed',
+        coverage: 82.5,
+        bugs: 3,
+        vulnerabilities: 0,
+        smells: 41,
+        debtMinutes: 960,
+        analyzedAt: '2026-11-29T06:00:00.000Z',
+      },
     });
   });
   return calls;
