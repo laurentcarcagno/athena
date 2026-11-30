@@ -350,10 +350,10 @@ describe('écran Portefeuille (L53) : la section Santé `/portefeuilles/:clé`',
     expect(calls).not.toContain('/v1/portfolios/obs/risks');
   });
 
-  it('une section connue mais pas encore livrée (roadmap) affiche la note de non-livraison', async () => {
+  it('une section connue mais pas encore livrée (risques) affiche la note de non-livraison', async () => {
     stubApi();
-    mount('/portefeuilles/obs/roadmap');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Feuille de route' })).toBeTruthy();
+    mount('/portefeuilles/obs/risques');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Risques' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
   });
 
@@ -363,5 +363,164 @@ describe('écran Portefeuille (L53) : la section Santé `/portefeuilles/:clé`',
     expect(
       await screen.findByRole('heading', { level: 1, name: fr.shell.screens.notFound }),
     ).toBeTruthy();
+  });
+});
+
+describe('écran Portefeuille (L54) : la section Roadmap `/portefeuilles/:clé/roadmap`', () => {
+  it('la frise SVG rend les couloirs des projets, les lectures sont consignées, les vues dans l’adresse', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/roadmap');
+    // lecture de la roadmap (sans paramètre), plus l’en-tête de la page
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/roadmap'));
+    expect(calls).toContain('/v1/portfolios/obs');
+    // sous-titre : 3 projets, 1 exclu
+    expect(await screen.findByText(/3 projets · 1 exclu \(clos ou archivés\)/)).toBeTruthy();
+    // la frise : un SVG nommé, un couloir par projet (libellé en mono)
+    const frise = await screen.findByRole('img', {
+      name: /Frise de la roadmap consolidée, 3 projets/,
+    });
+    expect(frise.querySelectorAll('.ath-portfolio__lane-key')).toHaveLength(3);
+    expect(frise.querySelector('.ath-portfolio__bar')).toBeTruthy(); // barre du projet SAT1
+    expect(frise.querySelector('.ath-portfolio__ghost')).toBeTruthy(); // baseline fantôme
+    expect(frise.querySelector('.ath-portfolio__calc')).toBeTruthy(); // fin calculée au-delà de la prévue
+    expect(frise.querySelectorAll('.ath-portfolio__phase')).toHaveLength(3); // PDR + CDR + SRR (hors gabarit exclu)
+    expect(frise.querySelectorAll('.ath-portfolio__review')).toHaveLength(3); // PDR tenue, CDR et SRR prévues
+    expect(frise.querySelectorAll('.ath-portfolio__release')).toHaveLength(2); // V1.4 + V2.0
+    // les trois vues en onglets-liens dans l’adresse
+    const tabs = screen.getByRole('tablist', { name: T.roadmap.tabs.label });
+    expect(within(tabs).getByRole('tab', { name: 'Frise' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(within(tabs).getByRole('tab', { name: 'Projets' }).getAttribute('href')).toBe(
+      '/portefeuilles/obs/roadmap?vue=projets',
+    );
+    expect(within(tabs).getByRole('tab', { name: 'Jalons' }).getAttribute('href')).toBe(
+      '/portefeuilles/obs/roadmap?vue=jalons',
+    );
+    // légende nommée
+    expect(screen.getByRole('list', { name: T.roadmap.frise.legend.label })).toBeTruthy();
+  });
+
+  it('la bascule « Inclure les projets clos » pose `?clos=1` et relit avec `includeClosed=1`', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/roadmap');
+    const toggle = await screen.findByRole('button', { name: T.roadmap.includeClosed });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    await user.click(toggle);
+    expect(screen.getByTestId('where').textContent).toBe('/portefeuilles/obs/roadmap?clos=1');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/roadmap?includeClosed=1'));
+    // le projet clos rejoint la frise, l’exclusion disparaît du sous-titre
+    expect(await screen.findByText('4 projets')).toBeTruthy();
+    const frise = screen.getByRole('img', { name: /4 projets/ });
+    expect(frise.querySelectorAll('.ath-portfolio__lane-key')).toHaveLength(4);
+    expect(frise.textContent).toContain('SAT2');
+  });
+
+  it('la vue « Projets » : tableau avec fin prévue, fin calculée, baseline, écart, phase et prochaine revue', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/roadmap?vue=projets&baseline=Avant%20gel');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/roadmap?baseline=Avant+gel'));
+    const grid = await screen.findByRole('grid', { name: /Projets de la roadmap du portefeuille/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4)); // en-tête + 3
+    const sat1 = within(grid).getByRole('row', { name: /SAT1/ });
+    expect(within(sat1).getByText(/Avant gel ·/)).toBeTruthy(); // baseline demandée rendue
+    expect(within(sat1).getByText('+9 j ouvrés')).toBeTruthy(); // écart de la baseline demandée
+    expect(within(sat1).getByText('CDR')).toBeTruthy(); // phase en cours
+    expect(within(sat1).getByText(/CDR ·/)).toBeTruthy(); // prochaine revue
+    const cry1 = within(grid).getByRole('row', { name: /CRY1/ });
+    expect(within(cry1).getAllByText('—').length).toBeGreaterThan(0); // pas de baseline, pas d’écart
+    const sol1 = within(grid).getByRole('row', { name: /SOL1/ });
+    expect(within(sol1).getAllByText('non planifié').length).toBeGreaterThan(0);
+  });
+
+  it('la vue « Jalons » : revues et versions consolidées avec prévu, réalisé et écart', async () => {
+    stubApi();
+    mount('/portefeuilles/obs/roadmap?vue=jalons');
+    const grid = await screen.findByRole('grid', { name: /Jalons consolidés du portefeuille/ });
+    // PDR (tenue en retard), CDR (prévue), SRR de CRY1 (prévue), V1.4 (livrée), V2.0 (prévue) = 5 jalons
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(6));
+    expect(within(grid).getByText('PDR')).toBeTruthy();
+    expect(within(grid).getByText('V2.0 banc')).toBeTruthy();
+    expect(within(grid).getByText('tenue en retard')).toBeTruthy(); // PDR
+    expect(within(grid).getByText('à l’heure')).toBeTruthy(); // V1.4 livrée à la date prévue
+    expect(within(grid).getAllByText('non tenue').length).toBe(3); // CDR, SRR et V2.0 pas encore réalisés
+    expect(within(grid).getAllByText('Revue')).toHaveLength(3);
+    expect(within(grid).getAllByText('Version')).toHaveLength(2);
+  });
+
+  it('un rôle finance seule ne lit pas la roadmap : note « réservée », zéro appel', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/roadmap', ['athena-finance']);
+    expect(await screen.findByText(T.roadmap.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/roadmap');
+    expect(calls).toContain('/v1/portfolios/obs'); // l’en-tête reste lisible
+  });
+});
+
+describe('écran Portefeuille (L54) : la section Gates `/portefeuilles/:clé/gates`', () => {
+  it('le tableau de passage : gate en cours, revues, décision, critères et passage', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/gates');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/gates'));
+    expect(await screen.findByText(/2 projets à gabarit/)).toBeTruthy();
+    const grid = await screen.findByRole('grid', {
+      name: /Tableau de passage des gates du portefeuille/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3)); // en-tête + 2
+    const sat1 = within(grid).getByRole('row', { name: /SAT1/ });
+    expect(within(sat1).getByText('CDR (revue CDR)')).toBeTruthy();
+    expect(
+      within(sat1).getByText('3 sur 5 remplis · 1 à confirmer · 1 restante auto'),
+    ).toBeTruthy();
+    expect(within(sat1).getByText('Critères restants')).toBeTruthy();
+    const cry1 = within(grid).getByRole('row', { name: /CRY1/ });
+    expect(within(cry1).getByText('Go')).toBeTruthy(); // décision en pastille nommée
+    expect(within(cry1).getByText('4 sur 4 remplis')).toBeTruthy();
+    expect(within(cry1).getByText('Prêt à passer')).toBeTruthy();
+  });
+
+  it('un rôle finance seule ne lit pas les gates : note « réservée », zéro appel', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/gates', ['athena-finance']);
+    expect(await screen.findByText(T.gates.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/gates');
+  });
+});
+
+describe('écran Portefeuille (L54) : la section Jalons (MTA) `/portefeuilles/:clé/jalons`', () => {
+  it('le graphe MTA du premier projet : séries en légende avec le glissement en jours', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/jalons');
+    // la liste des projets vient de la roadmap, la tendance du projet par défaut (SAT1)
+    await waitFor(() => {
+      expect(calls).toContain('/v1/portfolios/obs/roadmap');
+      expect(calls).toContain('/v1/portfolios/obs/milestone-trend/SAT1');
+    });
+    const chart = await screen.findByRole('img', { name: /Tendance des jalons de SAT1/ });
+    expect(chart.querySelectorAll('.ath-portfolio__mta-line')).toHaveLength(2); // fin prévue + revue prévue
+    expect(chart.querySelectorAll('.ath-portfolio__mta-point')).toHaveLength(5); // 3 + 2 points
+    // légende : glisse de 14 j sur la fin prévue, stable sur la revue
+    const legend = screen.getByRole('list', { name: T.jalons.chart.legendLabel });
+    expect(within(legend).getByText('cdr · Fin prévue : glisse de 14 j')).toBeTruthy();
+    expect(within(legend).getByText('cdr · Revue prévue : stable')).toBeTruthy();
+    // le sélecteur de projet affiche le projet courant (bouton + option de la liste)
+    expect(screen.getAllByText('SAT1 — Logiciel de vol — observation').length).toBeGreaterThan(0);
+  });
+
+  it('`?projet=` choisit le projet dans l’adresse ; sans historique l’état vide est dit', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/jalons?projet=CRY1');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/milestone-trend/CRY1'));
+    expect(await screen.findByText(T.jalons.empty)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/milestone-trend/SAT1');
+  });
+
+  it('un rôle finance seule ne lit ni la roadmap ni la tendance : note « réservée », zéro appel', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/jalons', ['athena-finance']);
+    expect(await screen.findByText(T.jalons.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/roadmap');
+    expect(calls.some((c) => c.includes('/milestone-trend/'))).toBe(false);
   });
 });

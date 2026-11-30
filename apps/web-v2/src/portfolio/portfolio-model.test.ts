@@ -1,19 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dayNumOf,
   filterOf,
+  friseScaleOf,
   HEALTH_RANK,
   isMajor,
   majorsByProjectOf,
   majorRisksOf,
+  mtaGeometryOf,
   parseAlerts,
+  parseGates,
   parseHealthTable,
+  parseMilestoneTrend,
   parsePortfolioSummaries,
   parsePortfolioSummary,
+  parseRoadmap,
   parseTrend,
+  roadmapMilestonesOf,
+  roadmapQueryOf,
+  roadmapVueOf,
   rowsOf,
   sectionOf,
+  slipDaysOf,
   trendOf,
+  withParam,
   type HealthRow,
+  type RoadmapProject,
 } from './portfolio-model';
 
 /** Une ligne de santé de test. */
@@ -242,5 +254,304 @@ describe('portfolio-model : filtres et sections', () => {
     expect(sectionOf('/portefeuilles/obs/valeur-acquise', 'obs')).toBe('valeur-acquise');
     expect(sectionOf('/portefeuilles/obs/inconnue', 'obs')).toBeNull();
     expect(sectionOf('/portefeuilles/autre', 'obs')).toBeNull();
+  });
+});
+
+// — Roadmap consolidée (L54) ———————————————————————————————————————————————————
+
+/** Un projet de roadmap de test. */
+const roadmapProject = (over: Partial<RoadmapProject> = {}): RoadmapProject => ({
+  key: 'SAT1',
+  name: 'Logiciel de vol',
+  lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+  plannedStart: '2026-01-12',
+  plannedEnd: '2027-06-30',
+  calculatedEnd: null,
+  baseline: null,
+  phases: [],
+  releases: [],
+  unscheduled: false,
+  ...over,
+});
+
+describe('portfolio-model : roadmap consolidée (GET /v1/portfolios/:clé/roadmap, L54)', () => {
+  it('lit la réponse : projets, phases, revues, versions, baseline et exclus', () => {
+    const parsed = parseRoadmap({
+      portfolio: { key: 'obs', name: 'Observation' },
+      projects: [
+        {
+          key: 'SAT1',
+          name: 'Logiciel de vol',
+          lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+          plannedStart: '2026-01-12',
+          plannedEnd: '2027-06-30',
+          calculatedEnd: '2027-07-09',
+          baseline: { name: 'Préparation CDR', end: '2027-06-26', gapDays: 3 },
+          phases: [
+            {
+              key: 'cdr',
+              name: 'CDR',
+              review: 'CDR',
+              offTemplate: false,
+              current: true,
+              plannedStart: '2026-04-03',
+              plannedEnd: '2026-12-10',
+              reviewPlannedOn: '2026-12-10',
+              reviewHeldOn: null,
+              decision: 'go_with_reserves',
+              undated: false,
+              heldLate: false,
+            },
+          ],
+          releases: [
+            { name: 'V2.0', startsOn: '2027-03-01', endsOn: '2027-03-15', state: 'released' },
+          ],
+          unscheduled: false,
+        },
+        { key: 'X' }, // sans name : écarté
+      ],
+      baselines: ['Préparation CDR'],
+      hiddenByState: 2,
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.projects).toHaveLength(1);
+    const p = parsed!.projects[0]!;
+    expect(p.calculatedEnd).toBe('2027-07-09');
+    expect(p.baseline).toEqual({ name: 'Préparation CDR', end: '2027-06-26', gapDays: 3 });
+    expect(p.phases[0]!.decision).toBe('go_with_reserves');
+    expect(p.releases[0]!.state).toBe('released');
+    expect(parsed!.baselines).toEqual(['Préparation CDR']);
+    expect(parsed!.hiddenByState).toBe(2);
+    // formes illisibles
+    expect(parseRoadmap(null)).toBeNull();
+    expect(parseRoadmap({})).toBeNull();
+    expect(parseRoadmap({ projects: 'x' })).toBeNull();
+    expect(parseRoadmap({ projects: [{ key: 'A' }] })!.projects).toEqual([]); // sans name : écarté
+    expect(
+      parseRoadmap({
+        projects: [
+          {
+            key: 'A',
+            name: 'A',
+            plannedEnd: '30/06/2027',
+            baseline: { name: 'B', end: 'pas-une-date', gapDays: 1 },
+            phases: [{ key: 'p', decision: 'bogus' }],
+          },
+        ],
+      })!.projects[0],
+    ).toMatchObject({ plannedEnd: null, baseline: null, phases: [{ decision: null }] });
+  });
+
+  it('les jalons consolidés mêlent revues des phases au gabarit et versions, triés par date prévue', () => {
+    const projects = [
+      roadmapProject({
+        key: 'SAT1',
+        phases: [
+          {
+            key: 'pdr',
+            name: 'PDR',
+            review: 'PDR',
+            offTemplate: false,
+            current: false,
+            plannedStart: null,
+            plannedEnd: null,
+            reviewPlannedOn: '2026-04-02',
+            reviewHeldOn: '2026-04-03',
+            decision: 'go',
+            undated: false,
+            heldLate: true,
+          },
+          {
+            key: 'hors',
+            name: 'Hors',
+            review: '',
+            offTemplate: true,
+            current: false,
+            plannedStart: null,
+            plannedEnd: null,
+            reviewPlannedOn: '2026-05-01',
+            reviewHeldOn: null,
+            decision: null,
+            undated: true,
+            heldLate: false,
+          },
+        ],
+        releases: [
+          { name: 'V2.0', startsOn: '2027-03-01', endsOn: '2027-03-15', state: 'planned' },
+        ],
+      }),
+    ];
+    const ms = roadmapMilestonesOf(projects);
+    // la phase hors gabarit n'a pas de jalon ; la revue tenue en retard est marquée
+    expect(ms).toEqual([
+      {
+        project: 'SAT1',
+        kind: 'review',
+        label: 'PDR',
+        planned: '2026-04-02',
+        actual: '2026-04-03',
+        late: true,
+      },
+      {
+        project: 'SAT1',
+        kind: 'release',
+        label: 'V2.0',
+        planned: '2027-03-15',
+        actual: null,
+        late: false,
+      },
+    ]);
+    // une version livrée a sa date réelle posée
+    const livree = roadmapMilestonesOf([
+      roadmapProject({
+        releases: [{ name: 'V1', startsOn: '2026-09-01', endsOn: '2026-09-20', state: 'released' }],
+      }),
+    ]);
+    expect(livree[0]).toMatchObject({
+      kind: 'release',
+      planned: '2026-09-20',
+      actual: '2026-09-20',
+    });
+  });
+
+  it('les paramètres de l’adresse : vue, baseline et clos dans la requête de lecture', () => {
+    expect(roadmapVueOf('?vue=projets')).toBe('projets');
+    expect(roadmapVueOf('?vue=jalons')).toBe('jalons');
+    expect(roadmapVueOf('?vue=frise')).toBe('frise');
+    expect(roadmapVueOf('?vue=bogus')).toBe('frise');
+    expect(roadmapVueOf('')).toBe('frise');
+    expect(roadmapQueryOf('?clos=1&baseline=Avant%20gel')).toBe(
+      '?includeClosed=1&baseline=Avant+gel',
+    );
+    expect(roadmapQueryOf('?clos=0')).toBe('');
+    expect(roadmapQueryOf('?baseline=Avant+gel')).toBe('?baseline=Avant+gel');
+    expect(roadmapQueryOf('?vue=projets')).toBe('');
+    expect(withParam('?vue=frise', 'baseline', 'B')).toBe('?vue=frise&baseline=B');
+    expect(withParam('?vue=frise&clos=1', 'clos', null)).toBe('?vue=frise');
+  });
+
+  it('l’échelle de la frise couvre les dates des projets et aujourd’hui, graduée en mois', () => {
+    const today = new Date(Date.UTC(2026, 10, 20)); // 20 nov. 2026
+    const scale = friseScaleOf(
+      [roadmapProject({ plannedStart: '2026-01-12', plannedEnd: '2027-06-30' })],
+      today,
+      960,
+      150,
+      14,
+    );
+    expect(dayNumOf('2026-11-20')).toBe(scale.todayX > 0 ? dayNumOf('2026-11-20') : -1); // dayNumOf cohérent
+    expect(scale.min).toBeLessThan(dayNumOf('2026-01-12'));
+    expect(scale.max).toBeGreaterThan(dayNumOf('2027-06-30'));
+    expect(scale.xOf('2026-01-12')).toBeGreaterThanOrEqual(scale.labelW);
+    expect(scale.xOf('2027-06-30')).toBeGreaterThan(scale.xOf('2026-01-12'));
+    expect(scale.todayX).toBe(scale.xOfDay(dayNumOf('2026-11-20')));
+    // un début de mois dans le domaine
+    expect(scale.months.length).toBeGreaterThan(10);
+    expect(scale.months[0]).toBe(dayNumOf('2026-01-01'));
+    // domaine vide : aujourd’hui ± 14 j
+    const vide = friseScaleOf([], today);
+    expect(vide.max - vide.min).toBe(28);
+  });
+});
+
+// — Gates (L54) ————————————————————————————————————————————————————————————————
+
+describe('portfolio-model : gates (GET /v1/portfolios/:clé/gates, L54)', () => {
+  it('lit le tableau de passage : gate, revue, décision et critères', () => {
+    const parsed = parseGates({
+      rows: [
+        {
+          project: 'SAT1',
+          name: 'Logiciel de vol',
+          phase: 'cdr',
+          phaseName: 'CDR',
+          review: 'CDR',
+          reviewPlannedOn: '2026-12-10',
+          reviewHeldOn: null,
+          decision: 'go',
+          canAdvance: true,
+          criteria: { total: 5, met: 5, manualPending: 0, automaticRemaining: 0 },
+        },
+        { project: 'X' },
+      ],
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.rows).toHaveLength(2); // la ligne sans nom est gardée, avec un nom vide
+    expect(parsed!.rows[0]).toMatchObject({
+      project: 'SAT1',
+      phaseName: 'CDR',
+      decision: 'go',
+      canAdvance: true,
+      criteria: { total: 5, met: 5, manualPending: 0, automaticRemaining: 0 },
+    });
+    expect(parseGates(null)).toBeNull();
+    expect(parseGates({ rows: 'x' })).toBeNull();
+    expect(parseGates({ rows: [{ name: 'sans projet' }] })!.rows).toHaveLength(0);
+    // décision illisible → null, dates illisibles → null
+    const bad = parseGates({
+      rows: [{ project: 'A', decision: 'bogus', reviewPlannedOn: '10/12/2026', canAdvance: 'oui' }],
+    });
+    expect(bad!.rows[0]).toMatchObject({
+      decision: null,
+      reviewPlannedOn: null,
+      canAdvance: false,
+    });
+  });
+});
+
+// — MTA (L54) ——————————————————————————————————————————————————————————————————
+
+describe('portfolio-model : tendance des jalons (GET /v1/portfolios/:clé/milestone-trend/:projet, L54)', () => {
+  it('lit les séries MTA et calcule le glissement en jours', () => {
+    const parsed = parseMilestoneTrend({
+      series: [
+        {
+          phase: 'cdr',
+          field: 'planned_end',
+          points: [
+            { at: '2026-11-20', planned: '2026-12-24' },
+            { at: '2026-09-01', planned: '2026-12-10' },
+          ],
+        },
+        { phase: 'pdr', field: 'review_planned_on', points: [{ at: 'x', planned: 'y' }] },
+        { phase: 'inconnue', field: 'autre', points: [] },
+      ],
+    });
+    expect(parsed).not.toBeNull();
+    expect(parsed!.series).toHaveLength(2); // champ inconnu écarté, points illisibles écartés
+    const s = parsed!.series[0]!;
+    expect(s.points.map((p) => p.at)).toEqual(['2026-09-01', '2026-11-20']); // triés par date de relevé
+    expect(slipDaysOf(s)).toBe(14);
+    expect(slipDaysOf(parsed!.series[1]!)).toBeNull(); // aucun point
+    expect(parseMilestoneTrend(null)).toBeNull();
+    expect(parseMilestoneTrend({})).toBeNull();
+  });
+
+  it('la géométrie du graphe MTA place les points et gradue les axes', () => {
+    const g = mtaGeometryOf([
+      {
+        phase: 'cdr',
+        field: 'planned_end',
+        points: [
+          { at: '2026-09-01', planned: '2026-12-10' },
+          { at: '2026-11-20', planned: '2026-12-24' },
+        ],
+      },
+    ]);
+    expect(g).not.toBeNull();
+    expect(g!.lines).toHaveLength(1);
+    expect(g!.lines[0]!.points).toHaveLength(2);
+    const [a, b] = g!.lines[0]!.points;
+    expect(a!.x).toBeLessThan(b!.x); // le relevé le plus ancien à gauche
+    expect(a!.y).toBeGreaterThan(b!.y); // la date prévue la plus tardive en haut (y inversé)
+    expect(g!.xTicks.length).toBeGreaterThanOrEqual(2); // septembre à novembre
+    expect(g!.yTicks).toHaveLength(4);
+    expect(mtaGeometryOf([])).toBeNull();
+    expect(mtaGeometryOf([{ phase: 'p', field: 'planned_end', points: [] }])).toBeNull();
+    // domaine plat élargi de ± 7 j
+    const plat = mtaGeometryOf([
+      { phase: 'p', field: 'planned_end', points: [{ at: '2026-09-01', planned: '2026-12-10' }] },
+    ]);
+    expect(plat).not.toBeNull();
   });
 });

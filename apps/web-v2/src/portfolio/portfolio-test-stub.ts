@@ -1,8 +1,9 @@
 /**
- * Réponses simulées des écrans de portefeuille (L53), pour les tests qui les montent : liste
+ * Réponses simulées des écrans de portefeuille (L53-L54), pour les tests qui les montent : liste
  * (`GET /v1/portfolios/summary`), en-tête (`GET /v1/portfolios/:clé`), tableau de santé (`…/health`),
- * tendance (`…/trend`), alertes (`…/alerts`) et risques (`…/risks`). À appeler dans le `fetch` simulé
- * avant le repli 404.
+ * tendance (`…/trend`), alertes (`…/alerts`), risques (`…/risks`), roadmap consolidée (`…/roadmap`, L54),
+ * tableau de passage (`…/gates`, L54) et tendance des jalons (`…/milestone-trend/:projet`, L54). À appeler dans
+ * le `fetch` simulé avant le repli 404.
  */
 
 /** `GET /v1/portfolios/summary` simulé : deux portefeuilles. */
@@ -224,9 +225,183 @@ export const RISKS_RESPONSE = {
   total: 4,
 };
 
+/** `GET /v1/portfolios/obs/roadmap` simulé (L54) : trois projets — SAT1 daté avec phases, revues et versions et une
+ * baseline, CRY1 en gate à risque, SOL1 non planifié — plus un projet clos exclu (`hiddenByState`). */
+export const ROADMAP_RESPONSE = {
+  portfolio: { key: 'obs', name: 'Observation' },
+  projects: [
+    {
+      key: 'SAT1',
+      name: 'Logiciel de vol — observation',
+      lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+      plannedStart: '2026-01-12',
+      plannedEnd: '2027-06-30',
+      calculatedEnd: '2027-07-09',
+      baseline: { name: 'Préparation CDR', end: '2027-06-26', gapDays: 3 },
+      phases: [
+        {
+          key: 'pdr',
+          name: 'PDR',
+          review: 'PDR',
+          offTemplate: false,
+          current: false,
+          plannedStart: '2026-01-12',
+          plannedEnd: '2026-04-02',
+          reviewPlannedOn: '2026-04-02',
+          reviewHeldOn: '2026-04-03',
+          decision: 'go',
+          undated: false,
+          heldLate: true,
+        },
+        {
+          key: 'cdr',
+          name: 'CDR',
+          review: 'CDR',
+          offTemplate: false,
+          current: true,
+          plannedStart: '2026-04-03',
+          plannedEnd: '2026-12-10',
+          reviewPlannedOn: '2026-12-10',
+          reviewHeldOn: null,
+          decision: null,
+          undated: false,
+          heldLate: false,
+        },
+        {
+          key: 'hors',
+          name: 'Hors gabarit',
+          review: '',
+          offTemplate: true,
+          current: false,
+          plannedStart: null,
+          plannedEnd: null,
+          reviewPlannedOn: null,
+          reviewHeldOn: null,
+          decision: null,
+          undated: true,
+          heldLate: false,
+        },
+      ],
+      releases: [
+        { name: 'V1.4', startsOn: '2026-09-01', endsOn: '2026-09-20', state: 'released' },
+        { name: 'V2.0 banc', startsOn: '2027-03-01', endsOn: '2027-03-15', state: 'planned' },
+      ],
+      unscheduled: false,
+    },
+    {
+      key: 'CRY1',
+      name: 'Boîtier de coupure SDLS',
+      lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+      plannedStart: '2026-02-02',
+      plannedEnd: '2027-01-30',
+      calculatedEnd: '2027-02-20',
+      baseline: null,
+      phases: [
+        {
+          key: 'srr',
+          name: 'SRR',
+          review: 'SRR',
+          offTemplate: false,
+          current: true,
+          plannedStart: '2026-02-02',
+          plannedEnd: '2026-12-16',
+          reviewPlannedOn: '2026-12-16',
+          reviewHeldOn: null,
+          decision: null,
+          undated: false,
+          heldLate: false,
+        },
+      ],
+      releases: [],
+      unscheduled: false,
+    },
+    {
+      key: 'SOL1',
+      name: 'Segment sol — contrôle mission',
+      lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+      plannedStart: null,
+      plannedEnd: null,
+      calculatedEnd: null,
+      baseline: null,
+      phases: [],
+      releases: [],
+      unscheduled: true,
+    },
+  ],
+  baselines: ['Préparation CDR', 'Avant gel'],
+  hiddenByState: 1,
+};
+
+/** Le projet clos exclu de la roadmap simulée, rendu quand `?includeClosed=1`. */
+const ROADMAP_CLOSED_PROJECT = {
+  key: 'SAT2',
+  name: 'Charge utile — imageur',
+  lifecycle: { key: 'completed', name: 'Terminé', category: 'closed' },
+  plannedStart: '2025-01-06',
+  plannedEnd: '2026-05-29',
+  calculatedEnd: null,
+  baseline: null,
+  phases: [],
+  releases: [],
+  unscheduled: false,
+};
+
+/** `GET /v1/portfolios/obs/gates` simulé (L54) : deux gates en cours. */
+export const GATES_RESPONSE = {
+  rows: [
+    {
+      project: 'SAT1',
+      name: 'Logiciel de vol — observation',
+      phase: 'cdr',
+      phaseName: 'CDR',
+      review: 'CDR',
+      reviewPlannedOn: '2026-12-10',
+      reviewHeldOn: null,
+      decision: null,
+      canAdvance: false,
+      criteria: { total: 5, met: 3, manualPending: 1, automaticRemaining: 1 },
+    },
+    {
+      project: 'CRY1',
+      name: 'Boîtier de coupure SDLS',
+      phase: 'srr',
+      phaseName: 'SRR',
+      review: 'SRR',
+      reviewPlannedOn: '2026-12-16',
+      reviewHeldOn: '2026-12-16',
+      decision: 'go',
+      canAdvance: true,
+      criteria: { total: 4, met: 4, manualPending: 0, automaticRemaining: 0 },
+    },
+  ],
+};
+
+/** `GET /v1/portfolios/obs/milestone-trend/SAT1` simulé (L54) : deux séries, la fin prévue de la CDR glisse de 14 j. */
+export const MILESTONE_TREND_RESPONSE = {
+  series: [
+    {
+      phase: 'cdr',
+      field: 'planned_end',
+      points: [
+        { at: '2026-09-01', planned: '2026-12-10' },
+        { at: '2026-10-15', planned: '2026-12-17' },
+        { at: '2026-11-20', planned: '2026-12-24' },
+      ],
+    },
+    {
+      phase: 'cdr',
+      field: 'review_planned_on',
+      points: [
+        { at: '2026-09-01', planned: '2026-12-10' },
+        { at: '2026-11-20', planned: '2026-12-10' },
+      ],
+    },
+  ],
+};
+
 /**
- * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET. `roles` change
- * le compte de la session (défaut : pm).
+ * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET (avec leur requête).
+ * `roles` change le compte de la session (défaut : pm).
  */
 export function portfolioResponses(
   calls: string[],
@@ -239,29 +414,62 @@ export function portfolioResponses(
       headers: { 'Content-Type': 'application/json' },
     });
   return (url: string): Response | null => {
+    const path = url.split('?')[0]!;
+    const query = url.includes('?') ? url.slice(url.indexOf('?') + 1) : '';
     if (url === '/v1/portfolios/summary') {
       calls.push(url);
       return json(SUMMARIES_RESPONSE);
     }
-    if (url === `/v1/portfolios/${key}`) {
+    if (path === `/v1/portfolios/${key}`) {
       calls.push(url);
       return json(PORTFOLIO_RESPONSE);
     }
-    if (url === `/v1/portfolios/${key}/health`) {
+    if (path === `/v1/portfolios/${key}/health`) {
       calls.push(url);
       return json(HEALTH_RESPONSE);
     }
-    if (url === `/v1/portfolios/${key}/trend`) {
+    if (path === `/v1/portfolios/${key}/trend`) {
       calls.push(url);
       return json(TREND_RESPONSE);
     }
-    if (url === `/v1/portfolios/${key}/alerts`) {
+    if (path === `/v1/portfolios/${key}/alerts`) {
       calls.push(url);
       return json(ALERTS_RESPONSE);
     }
-    if (url === `/v1/portfolios/${key}/risks`) {
+    if (path === `/v1/portfolios/${key}/risks`) {
       calls.push(url);
       return json(RISKS_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/roadmap`) {
+      calls.push(url);
+      const params = new URLSearchParams(query);
+      const includeClosed =
+        params.get('includeClosed') === '1' || params.get('includeClosed') === 'true';
+      const baseline = params.get('baseline');
+      const projects = includeClosed
+        ? [...ROADMAP_RESPONSE.projects, ROADMAP_CLOSED_PROJECT]
+        : ROADMAP_RESPONSE.projects;
+      return json({
+        ...ROADMAP_RESPONSE,
+        projects: projects.map((p) =>
+          p.key === 'SAT1' && baseline !== null && ROADMAP_RESPONSE.baselines.includes(baseline)
+            ? {
+                ...p,
+                baseline: { name: baseline, end: '2027-06-19', gapDays: 9 },
+              }
+            : p,
+        ),
+        hiddenByState: includeClosed ? 0 : ROADMAP_RESPONSE.hiddenByState,
+      });
+    }
+    if (path === `/v1/portfolios/${key}/gates`) {
+      calls.push(url);
+      return json(GATES_RESPONSE);
+    }
+    if (path.startsWith(`/v1/portfolios/${key}/milestone-trend/`)) {
+      calls.push(url);
+      const project = path.slice(`/v1/portfolios/${key}/milestone-trend/`.length);
+      return json(project === 'SAT1' ? MILESTONE_TREND_RESPONSE : { series: [] });
     }
     return null;
   };
