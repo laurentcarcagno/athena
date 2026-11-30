@@ -219,7 +219,8 @@ export const TRACKER_VIEWS = [
  * la coque est livrée, aucun écran de contenu ne l'est encore. L23 livre la fiche ticket (page et tiroir) : `ticket`. L35 livre
  * le moteur de tableaux de bord sur ses deux portées de maquettes : `work` (Mon travail) et `overview` (Vue d'ensemble).
  * L40 livre l'écran Administration avec sa première section, Gabarits de tableau de bord : `admin`. L42 livre le Backlog et la
- * page du sprint : `backlog`, `sprint`. L43 livre l'écran Planning, vue Versions : `planning`.
+ * page du sprint : `backlog`, `sprint`. L43 livre l'écran Planning, vue Versions : `planning`. L47 livre l'écran Rapports,
+ * rapport Avancement : `reports`.
  */
 export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'ticket',
@@ -236,6 +237,7 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'backlog',
   'sprint',
   'planning',
+  'reports',
 ]);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */

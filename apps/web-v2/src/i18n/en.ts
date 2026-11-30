@@ -1327,6 +1327,108 @@ export const en: Dictionary = {
       },
     },
   },
+  reports: {
+    navLabel: 'Project reports',
+    lead: 'Progress, indicators and quality of the project, computed on read from tickets and closed sprints.',
+    notDelivered:
+      'This report arrives in a later batch of the new interface. Your theme, density and language are already applied.',
+    avancement: {
+      loading: 'Loading the report…',
+      loadError: {
+        title: 'The report could not be read.',
+        retry: 'Retry',
+      },
+      sections: {
+        indicateurs: 'Indicators',
+        velocite: 'Velocity',
+        flux: 'Cumulative flow',
+        qualite: 'Quality',
+      },
+      indicateurs: {
+        title: 'Indicators',
+        tiles: {
+          label: 'Current breakdown',
+          open: 'Open',
+          inProgress: 'In progress',
+          done: 'Done',
+          total: (n: number) => `${n} in total`,
+          delta: (n: number) => (n > 0 ? `+${n}` : `${n}`),
+        },
+        kpis: {
+          progress: 'Progress',
+          progressHint: (done: number, total: number) => `${done} done out of ${total}`,
+          late: 'Late',
+          blocked: 'Blocked',
+          dueSoon: 'Due within 7 days',
+          open: 'Open tickets',
+          velocity: 'Average velocity',
+          forecast: 'Forecast',
+          points: 'pts',
+          health: 'Health',
+          states: {
+            ok: 'Healthy',
+            attention: 'At risk',
+            critical: 'Critical',
+          },
+        },
+      },
+      velocite: {
+        title: 'Velocity',
+        empty: 'No closed sprint yet.',
+        emptyHint:
+          'Velocity measures the points completed in closed sprints; it appears here as soon as the first sprint is closed.',
+        summary: (average: number) =>
+          `Velocity: average of ${average} points completed per closed sprint`,
+        legend: 'Velocity legend',
+        committed: 'Committed',
+        completed: 'Completed',
+        average: (n: number) => `average ${n}`,
+        bar: (sprint: string, committed: number, completed: number) =>
+          `${sprint}: ${committed} committed, ${completed} completed`,
+        forecast: (n: number) => `Forecast (last 3 sprints): ${n} points`,
+        table: 'See the values table',
+        sprint: 'Sprint',
+        points: 'Points',
+      },
+      flux: {
+        title: 'Cumulative flow',
+        period: 'Period',
+        periodDays: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+        empty: 'No ticket in the project over the period.',
+        summary: (todo: number, inProgress: number, done: number) =>
+          `Cumulative flow on the last day: ${todo} to do, ${inProgress} in progress, ${done} done`,
+        legend: 'Cumulative flow legend',
+        todo: 'To do',
+        inProgress: 'In progress',
+        done: 'Done',
+        table: 'See the values table',
+        day: 'Day',
+        todoCol: 'To do',
+        inProgressCol: 'In progress',
+        doneCol: 'Done',
+      },
+      qualite: {
+        title: 'Quality',
+        notConnected: 'No quality measure connected to this project.',
+        notConnectedHint:
+          'Connect an analyzer (SonarQube) in the project integrations to see coverage, the quality gate and defects.',
+        provider: (p: string) => `${p} measures`,
+        analyzedAt: (date: string) => `Last analysis on ${date}`,
+        coverage: 'Coverage',
+        gate: {
+          passed: 'Gate passed',
+          failed: 'Gate failed',
+        },
+        gateOther: (gate: string) => String(gate),
+        bugs: 'Bugs',
+        vulnerabilities: 'Vulnerabilities',
+        smells: 'Code smells',
+        debt: 'Technical debt',
+        debtValue: (hm: string) => `${hm} h`,
+        none: '—',
+      },
+    },
+  },
   docs: {
     loading: 'Loading documents',
     loadError: {

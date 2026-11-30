@@ -67,14 +67,21 @@ export function stubApi(world: World = {}) {
       return modules instanceof Response ? modules.clone() : json(200, { modules });
     }
     if (/^\/v1\/projects\/[^/]+\/trackers$/.test(url)) return json(200, world.trackers ?? []);
-    // la vue d'ensemble du projet (L41) : méta, notes de statut, KPI, avancement, activité, versions, recherche du projet
+    // la vue d'ensemble du projet (L41) et le rapport Avancement (L47) : méta, notes de statut, KPI, avancement,
+    // activité, versions, vélocité, flux cumulé, répartition, qualité, recherche du projet
     const overview =
-      /^\/v1\/projects\/([^/]+)\/(meta|status-notes|kpis|overview|activity|roadmap)(\?.*)?$/.exec(
+      /^\/v1\/projects\/([^/]+)\/(meta|status-notes|kpis|overview|activity|roadmap|velocity|flow|dashboard|quality)(\?.*)?$/.exec(
         url,
       );
     if (overview) {
       const key = decodeURIComponent(overview[1]!);
       const what = overview[2]!;
+      if (what === 'velocity') return json(200, { sprints: [], average: 0, forecast: 0 });
+      if (what === 'flow') return json(200, []);
+      if (what === 'dashboard')
+        return json(200, { byCategory: { todo: 0, in_progress: 0, done: 0 } });
+      if (what === 'quality')
+        return json(200, { connected: false, provider: null, measures: null });
       if (what === 'kpis')
         return json(200, {
           project: { key, name: `Projet ${key}`, createdAt: '', members: 3, managers: [] },

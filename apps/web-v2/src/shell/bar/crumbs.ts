@@ -221,7 +221,11 @@ export function crumbsOf(input: CrumbInput): BreadcrumbItem[] {
           });
     case 'rapports': {
       const label = reportLabel(labels, c ?? '') ?? s.reports;
-      return tail({ id: 'reports', label: s.reports }, { id: `report:${c ?? ''}`, label });
+      // l'écran Rapports est livré (L47) : le segment « Rapports » mène au premier rapport accessible
+      return tail(section('reports', s.reports, '/rapports/avancement', 'reports'), {
+        id: `report:${c ?? ''}`,
+        label,
+      });
     }
     case 'parametres':
       return tail({ id: 'settings', label: e.settings });
