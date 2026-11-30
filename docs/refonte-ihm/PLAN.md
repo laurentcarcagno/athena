@@ -640,7 +640,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
   - valeur acquise.
 - **Skills** : DV.
 
-#### L58 [ ] Demandes et journal d'usage
+#### L58 [x] Demandes et journal d'usage
 - **Livrables** : demandes (conversion en projet, refus) et journal d'usage.
 
 #### L59 [ ] Charge et Capacité
