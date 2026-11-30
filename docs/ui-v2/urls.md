@@ -60,7 +60,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Recherche du projet | `/p/:p/recherche` | Recherche : même page, préfiltrée par le projet courant |
 | Projets | `/projets` | Projets |
 | Portefeuilles | `/portefeuilles` | Portefeuilles |
-| Portefeuille | `/portefeuilles/:clé` | Portefeuilles |
+| Portefeuille | `/portefeuilles/:clé` | Portefeuilles : section Santé livrée (L53), les autres sections en note de non-livraison |
 | Charge | `/charge` | Charge |
 | Capacité | `/capacite` | Capacité |
 | Finances | `/finances` | Finances |
@@ -189,6 +189,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `etat` | Boîte de réception | `nonlues` |
 | `projet` | Finances, Boîte de réception (onglet Abonnements), Administration (aperçu d’un gabarit de projet) | clé du projet |
 | `creer` | Paramètres du projet | `1` : ouvre le dialogue de création de la section |
+| `sante` | Portefeuille, Santé | `risque` : ne garde que les projets dont la santé n’est pas « nominal » (L53) ; absent ou toute autre valeur : tous les projets |
 
 ### Onglets de la fiche ticket
 
@@ -207,7 +208,7 @@ Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a 
 
 ## Sections des écrans
 
-Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L12 pour Portefeuille).
+Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L53 pour Portefeuille : Santé livrée, les autres en note de non-livraison).
 
 ### Paramètres du projet
 

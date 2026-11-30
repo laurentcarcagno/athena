@@ -395,20 +395,20 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 |---|---|---|---|---|---|
 | `Portfolio_list` | `GET /v1/portfolios` | Portefeuilles : liste des portefeuilles que je peux voir | admin, pm, pmo, director, finance | — | non |
 | `Portfolio_create` | `POST /v1/portfolios` | Portefeuilles : Créer un portefeuille | admin, pmo | — | non |
-| `Portfolio_get` | `GET /v1/portfolios/{key}` | Portefeuille : en-tête et projets rattachés, avec santé forcée et note | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_get` | `GET /v1/portfolios/{key}` | Portefeuille (L53) : en-tête de la page, avec projets rattachés, santé forcée et note | admin, pm, pmo, director, finance | — | oui |
 | `Portfolio_update` | `PATCH /v1/portfolios/{key}` | Portefeuille : modifier le portefeuille | admin, pmo | — | non |
 | `Portfolio_remove` | `DELETE /v1/portfolios/{key}` | Portefeuille : Supprimer le portefeuille (confirmation) | admin, pmo | — | non |
 | `Portfolio_setProject` | `PUT /v1/portfolios/{key}/projects/{project}` | Portefeuille : Ajouter un projet, ou forcer sa santé avec une note | admin, pm, pmo | — | non |
 | `Portfolio_removeProject` | `DELETE /v1/portfolios/{key}/projects/{project}` | Portefeuille : Retirer un projet | admin, pm, pmo | — | non |
-| `Portfolio_summaries` | `GET /v1/portfolios/summary` | Portefeuilles : synthèse de chaque portefeuille (santé, tendance) | admin, pm, pmo, director, finance | — | non |
-| `Portfolio_health` | `GET /v1/portfolios/{key}/health` | Portefeuille, Santé : météo de chaque projet ; cartes Santé et Tuiles du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
-| `Portfolio_trend` | `GET /v1/portfolios/{key}/trend` | Portefeuille, Santé : tendance dans le temps | admin, pm, pmo, director, finance | — | non |
+| `Portfolio_summaries` | `GET /v1/portfolios/summary` | Portefeuilles (L53) : liste des portefeuilles avec synthèse de chacun (santé, avancement) | admin, pm, pmo, director, finance | — | oui |
+| `Portfolio_health` | `GET /v1/portfolios/{key}/health` | Portefeuille, Santé (L53) : tableau de santé de chaque projet (forcée avec note, phase, prochaine revue, risque maximal) ; cartes Santé et Tuiles du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
+| `Portfolio_trend` | `GET /v1/portfolios/{key}/trend` | Portefeuille, Santé (L53) : instantané précédent, pour la flèche de tendance de chaque projet | admin, pm, pmo, director, finance | — | oui |
 | `Portfolio_roadmap` | `GET /v1/portfolios/{key}/roadmap` | Portefeuille, Roadmap : phases, revues, versions, réel contre baseline ; carte Feuille de route du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_milestoneTrend` | `GET /v1/portfolios/{key}/milestone-trend/{project}` | Portefeuille, Jalons : analyse de tendance des jalons (MTA) d’un projet | admin, pm, pmo, director | — | non |
 | `Portfolio_gates` | `GET /v1/portfolios/{key}/gates` | Portefeuille, Gates : gates à venir et décisions ; carte Portes et décisions du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
-| `Portfolio_risks` | `GET /v1/portfolios/{key}/risks` | Portefeuille, Risques : risques consolidés ; carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
+| `Portfolio_risks` | `GET /v1/portfolios/{key}/risks` | Portefeuille, Risques : risques consolidés ; Portefeuille, Santé (L53) : risques majeurs (palier élevé ou critique) et compte par projet ; carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_actions` | `GET /v1/portfolios/{key}/actions` | Portefeuille, Actions : actions ouvertes de tous les projets | admin, pm, pmo, director | — | non |
-| `Portfolio_alerts` | `GET /v1/portfolios/{key}/alerts` | Portefeuille, Alertes : centre d’alertes | admin, pm, pmo, director | — | non |
+| `Portfolio_alerts` | `GET /v1/portfolios/{key}/alerts` | Portefeuille, Santé (L53) : panneau Alertes ; Portefeuille, Alertes : centre d’alertes | admin, pm, pmo, director | — | oui |
 | `Portfolio_decisionList` | `GET /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : décisions prises et en attente ; carte Portes et décisions du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_decisionCreate` | `POST /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : Créer une décision | admin, pmo | — | non |
 | `Portfolio_decisionApply` | `POST /v1/portfolios/{key}/decisions/{id}/apply` | Portefeuille, Décisions : Appliquer une décision (confirmation, rôle finance compris) | admin, pmo, finance | — | non |
