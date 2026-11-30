@@ -5,7 +5,7 @@ import type { FlowDay, Velocity } from '../dashboard/widget-model';
  * Le modèle de l'écran Rapports (`/p/:p/rapports/:r`, phase H, motif M-Analyse) : fonctions pures, sans rendu
  * ni appel d'API. Le contrat des rapports est celui de `urls.md` (section « Rapports ») et de `REPORTS` dans
  * `shell/rail-model.ts` ; L47 livre le rapport Avancement, L48 la Traçabilité, L49 la Conformité, L50 les Risques
- * et l'Activité, L51 la Livraison ; les autres montrent la note de non-livraison.
+ * et l'Activité, L51 la Livraison, L52 la Charge ; les autres montrent la note de non-livraison.
  */
 
 // — Rapports du contrat ————————————————————————————————————————————————————————
@@ -13,7 +13,7 @@ import type { FlowDay, Velocity } from '../dashboard/widget-model';
 export interface ReportInfo {
   /** Segment d'adresse (`/p/:p/rapports/:r`). */
   id: string;
-  /** Livré (L47 Avancement, L48 Traçabilité, L49 Conformité, L50 Risques et Activité, L51 Livraison) : seul un rapport livré a un contenu. */
+  /** Livré (L47 Avancement, L48 Traçabilité, L49 Conformité, L50 Risques et Activité, L51 Livraison, L52 Charge) : seul un rapport livré a un contenu. */
   delivered: boolean;
 }
 
@@ -25,7 +25,7 @@ export const REPORT_INFOS: readonly ReportInfo[] = [
   { id: 'risques', delivered: true },
   { id: 'livraison', delivered: true },
   { id: 'activite', delivered: true },
-  { id: 'charge', delivered: false },
+  { id: 'charge', delivered: true },
   { id: 'finances', delivered: false },
 ];
 

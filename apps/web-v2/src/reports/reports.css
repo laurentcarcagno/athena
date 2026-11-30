@@ -258,6 +258,22 @@
   background: var(--ath-color-data-5);
 }
 
+.ath-reports__bar-planned {
+  fill: var(--ath-color-data-neutral);
+}
+
+.ath-reports__bar-consumed {
+  fill: var(--ath-color-data-1);
+}
+
+.ath-reports__swatch--planned {
+  background: var(--ath-color-data-neutral);
+}
+
+.ath-reports__swatch--consumed {
+  background: var(--ath-color-data-1);
+}
+
 .ath-reports__table {
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-caption-size);
@@ -887,6 +903,41 @@
 }
 
 .ath-reports__dora th[scope='row'] {
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+/* — rapport Charge (L52) ————————————————————————————————————————————————————— */
+
+.ath-reports__charge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-2xl);
+  min-inline-size: 0;
+}
+
+.ath-reports__charge-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  margin: 0 0 var(--ath-gap-md);
+  padding: 0;
+  list-style: none;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-reports__charge-alerts li {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-reports__table tfoot th,
+.ath-reports__table tfoot td {
+  border-block-end: none;
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-default);
   color: var(--ath-color-text-strong);
   font-weight: var(--ath-text-body-strong-weight);
 }

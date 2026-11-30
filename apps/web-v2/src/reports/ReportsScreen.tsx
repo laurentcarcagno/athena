@@ -10,6 +10,7 @@ import { ConformiteView } from './ConformiteView';
 import { RisquesView } from './RisquesView';
 import { LivraisonView } from './LivraisonView';
 import { ActiviteView } from './ActiviteView';
+import { ChargeView } from './ChargeView';
 import './reports.css';
 
 const enc = encodeURIComponent;
@@ -20,8 +21,9 @@ const enc = encodeURIComponent;
  * module du rapport) et le corps du rapport courant. Livré en L47 (Avancement : vélocité, flux cumulé, indicateurs,
  * qualité), L48 (Traçabilité : score, règles, matrice, suspects, export), L49 (Conformité : import de clauses,
  * tailoring, conformité + export, phases et gates), L50 (Risques : matrice 5 × 5 et registre ; Activité : flux
- * chronologique) et L51 (Livraison : dépôts, pipelines, DORA, rétroportages) ; les autres rapports montrent la
- * note de non-livraison, comme les sections de l'Administration.
+ * chronologique), L51 (Livraison : dépôts, pipelines, DORA, rétroportages) et L52 (Charge : allocations,
+ * planifié contre consommé, finances selon les rôles) ; les autres rapports montrent la note de non-livraison,
+ * comme les sections de l'Administration.
  */
 export function ReportsScreen() {
   const { p = '', r = '' } = useParams();
@@ -66,6 +68,8 @@ export function ReportsScreen() {
               <LivraisonView project={p} />
             ) : report.id === 'activite' ? (
               <ActiviteView project={p} />
+            ) : report.id === 'charge' ? (
+              <ChargeView project={p} />
             ) : (
               <AvancementView project={p} />
             )
