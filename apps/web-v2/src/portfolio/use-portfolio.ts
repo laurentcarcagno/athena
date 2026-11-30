@@ -9,8 +9,14 @@ import {
   parsePortfolioRisks,
   parsePortfolioSummaries,
   parsePortfolioSummary,
+  parseReviewDossier,
+  parseReviews,
   parseRoadmap,
+  parseSnapshotCompare,
+  parseSnapshotDetail,
+  parseSnapshots,
   parseTrend,
+  readPpmRetention,
   type HealthTable,
   type MilestoneTrend,
   type PortfolioAlert,
@@ -18,13 +24,22 @@ import {
   type PortfolioRoadmap,
   type PortfolioSummary,
   type PortfolioTrend,
+  type PpmRetention,
+  type ReviewDossier,
+  type ReviewView,
   type RiskMatrix,
+  type SnapshotComparison,
+  type SnapshotDetail,
+  type SnapshotView,
 } from './portfolio-model';
 
 const enc = encodeURIComponent;
 
-/** Les rôles de pilotage qui lisent les lectures réservées du portefeuille (`alerts`, `risks`, `roadmap`, `gates`, `milestone-trend` : admin, pm, pmo, director — pas la finance seule). */
+/** Les rôles de pilotage qui lisent les lectures réservées du portefeuille (`alerts`, `risks`, `roadmap`, `gates`, `milestone-trend`, `snapshots`, `reviews` : admin, pm, pmo, director — pas la finance seule). */
 export const PILOTAGE_ROLES = ['admin', 'pm', 'pmo', 'director'] as const;
+
+/** Les rôles qui écrivent sur le portefeuille (instantané manuel, revue, rétention) : admin et pmo (comme l'API). */
+export const WRITE_ROLES = ['admin', 'pmo'] as const;
 
 /** Rejoue les lectures des écrans de portefeuille sur SSE : tout changement de ticket (`ticket`, n'importe quel
  * projet — la santé d'un portefeuille en dépend) et tout `resync`, comme les rapports (L47) et les cartes (L35). */
@@ -248,5 +263,81 @@ export function useMilestoneTrend(
   return useReservedData<MilestoneTrend>(
     mode && key && project ? `/v1/portfolios/${enc(key)}/milestone-trend/${enc(project)}` : null,
     parseMilestoneTrend,
+  );
+}
+
+// — Instantanés, comparaison et rétention (L55) ————————————————————————————————
+
+/** `GET /v1/portfolios/:clé/snapshots` (L55) : la liste des instantanés, du plus récent au plus ancien. Mêmes rôles que les alertes. */
+export function useSnapshots(
+  key: string,
+  mode: boolean,
+): { state: WidgetLoad<SnapshotView[] | null>; reload: () => void } {
+  return useReservedData<SnapshotView[]>(
+    mode && key ? `/v1/portfolios/${enc(key)}/snapshots` : null,
+    parseSnapshots,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/snapshots/:id` (L55) : un instantané figé — ses lignes et ses totaux.
+ * `id` vide : aucune lecture. Mêmes rôles que les alertes.
+ */
+export function useSnapshot(
+  key: string,
+  mode: boolean,
+  id: string,
+): { state: WidgetLoad<SnapshotDetail | null>; reload: () => void } {
+  return useReservedData<SnapshotDetail>(
+    mode && key && id ? `/v1/portfolios/${enc(key)}/snapshots/${enc(id)}` : null,
+    parseSnapshotDetail,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/snapshots/compare?a=…&b=…` (L55) : la comparaison de deux instantanés.
+ * `query` nul : aucune lecture. Mêmes rôles que les alertes.
+ */
+export function useSnapshotCompare(
+  key: string,
+  mode: boolean,
+  query: string | null,
+): { state: WidgetLoad<SnapshotComparison | null>; reload: () => void } {
+  return useReservedData<SnapshotComparison>(
+    mode && key && query ? `/v1/portfolios/${enc(key)}/snapshots/compare${query}` : null,
+    parseSnapshotCompare,
+  );
+}
+
+/** `GET /v1/ppm-settings` (L55) : les durées de rétention de l'organisation, pour préremplir le réglage du portefeuille. Lecture de tous les rôles. */
+export function usePpmRetention(): { state: WidgetLoad<PpmRetention | null>; reload: () => void } {
+  return usePortfolioData<PpmRetention | null>('/v1/ppm-settings', null, readPpmRetention);
+}
+
+// — Revues et dossier de revue (L55) ——————————————————————————————————————————
+
+/** `GET /v1/portfolios/:clé/reviews` (L55) : la liste des revues, de la plus récente à la plus ancienne. Mêmes rôles que les alertes. */
+export function useReviews(
+  key: string,
+  mode: boolean,
+): { state: WidgetLoad<ReviewView[] | null>; reload: () => void } {
+  return useReservedData<ReviewView[]>(
+    mode && key ? `/v1/portfolios/${enc(key)}/reviews` : null,
+    parseReviews,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/reviews/:id` (L55) : le dossier de revue — la revue et l'instantané figé à sa création
+ * (jamais les données du jour), imprimable par le navigateur. `id` vide : aucune lecture. Mêmes rôles que les alertes.
+ */
+export function useReviewDossier(
+  key: string,
+  mode: boolean,
+  id: string,
+): { state: WidgetLoad<ReviewDossier | null>; reload: () => void } {
+  return useReservedData<ReviewDossier>(
+    mode && key && id ? `/v1/portfolios/${enc(key)}/reviews/${enc(id)}` : null,
+    parseReviewDossier,
   );
 }

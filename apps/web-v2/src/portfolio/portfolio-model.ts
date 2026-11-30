@@ -15,7 +15,9 @@ import {
  * `GET /v1/portfolios/:clé/alerts` (le centre d'alertes), `GET /v1/portfolios/:clé/risks` (les risques
  * consolidés, dont les majeurs), `GET /v1/portfolios/:clé/roadmap` (la roadmap consolidée : phases, revues,
  * versions, réel contre baseline, L54), `GET /v1/portfolios/:clé/gates` (le tableau de passage des gates, L54)
- * et `GET /v1/portfolios/:clé/milestone-trend/:projet` (l'analyse de tendance des jalons, MTA, L54).
+ * et `GET /v1/portfolios/:clé/milestone-trend/:projet` (l'analyse de tendance des jalons, MTA, L54), puis en L55
+ * les instantanés (`GET …/snapshots`, `…/snapshots/:id`, `…/snapshots/compare?a=…&b=`, `PUT …/snapshot-retention`)
+ * et les revues (`GET …/reviews`, `GET …/reviews/:id` — le dossier imprimable, `POST …/reviews`, `PATCH …/reviews/:id`).
  * Les paliers de criticité sont ceux de l'ADR-0006 § 2.4 (rapport Risques, L50).
  */
 
@@ -810,7 +812,8 @@ export function rowsOf(rows: readonly HealthRow[], filter: HealthFilter): Health
 
 /**
  * Les sections de la page Portefeuille, liste fermée de `urls.md` (« Portefeuille ») : `sante` est la racine
- * (`/portefeuilles/:clé`), les autres sont des segments. Livrées : `sante` (L53), `roadmap`, `jalons` et `gates` (L54).
+ * (`/portefeuilles/:clé`), les autres sont des segments. Livrées : `sante` (L53), `roadmap`, `jalons` et `gates`
+ * (L54), `instantanes` et `revues` (L55).
  */
 export const PORTFOLIO_SECTIONS = [
   'sante',
@@ -840,8 +843,407 @@ export function sectionOf(pathname: string, key: string): PortfolioSection | nul
   if (segments[0] !== key) return null;
   const second = segments[1];
   if (second === undefined) return 'sante';
-  if (second === 'revues') return 'revues';
+  if (second === 'revues') return segments.length <= 3 ? 'revues' : null;
   return (PORTFOLIO_SECTIONS as readonly string[]).includes(second)
     ? (second as PortfolioSection)
     : null;
+}
+
+/**
+ * L'identifiant de la revue d'une adresse `/portefeuilles/:clé/revues/:id` (le dossier imprimable, L55) ;
+ * `null` sur la liste des revues (`/portefeuilles/:clé/revues`) et hors de cette adresse.
+ */
+export function reviewIdOf(pathname: string, key: string): string | null {
+  const rest = pathname.replace(/^\/portefeuilles\//, '');
+  const segments = rest.split('/').filter(Boolean).map(decodeURIComponent);
+  if (segments[0] !== key || segments[1] !== 'revues' || segments.length !== 3) return null;
+  return segments[2] ?? null;
+}
+
+// — Instantanés (`GET /v1/portfolios/:clé/snapshots`, L55) ————————————————————
+
+/** Les sortes d'instantané de l'API (`SnapshotKind`). */
+export const SNAPSHOT_KINDS = ['weekly', 'monthly', 'review', 'manual'] as const;
+export type SnapshotKind = (typeof SNAPSHOT_KINDS)[number];
+
+const kindOf = (v: unknown): SnapshotKind =>
+  typeof v === 'string' && (SNAPSHOT_KINDS as readonly string[]).includes(v)
+    ? (v as SnapshotKind)
+    : 'manual';
+
+/** Un instantané de portefeuille (`SnapshotView`) : la liste en est rendue du plus récent au plus ancien. */
+export interface SnapshotView {
+  id: string;
+  kind: SnapshotKind;
+  /** Période ISO de l'instantané périodique (« 2026-W47 », « 2026-11 »), nulle sinon. */
+  period: string | null;
+  label: string;
+  /** Instant de la prise (ISO 8601). */
+  takenAt: string;
+  takenBy: string;
+  projects: number;
+}
+
+const readSnapshotView = (raw: Record<string, unknown>): SnapshotView | null => {
+  const id = str(raw['id']);
+  if (id === null) return null;
+  return {
+    id,
+    kind: kindOf(raw['kind']),
+    period: str(raw['period']),
+    label: str(raw['label']) ?? '',
+    takenAt: str(raw['takenAt']) ?? '',
+    takenBy: str(raw['takenBy']) ?? '',
+    projects: num(raw['projects']) ?? 0,
+  };
+};
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/snapshots` (un tableau) ; `null` si la forme est illisible. */
+export function parseSnapshots(raw: unknown): SnapshotView[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: SnapshotView[] = [];
+  for (const s of raw) {
+    if (!isRecord(s)) continue;
+    const view = readSnapshotView(s);
+    if (view !== null) out.push(view);
+  }
+  return out;
+}
+
+/** Une ligne figée d'un instantané (`SnapshotMetrics`) : le sous-ensemble de la ligne de santé. */
+export interface SnapshotLine {
+  key: string;
+  name: string;
+  lifecycle: string;
+  health: HealthState;
+  computedHealth: HealthState;
+  overridden: boolean;
+  declaredHealth: HealthState | null;
+  gap: boolean;
+  phase: string | null;
+  plannedEnd: string | null;
+  nextReview: string | null;
+  progress: number;
+  open: number;
+  late: number;
+  blocked: number;
+  maxRisk: number | null;
+}
+
+/** Les totaux d'un instantané, recalculés par l'API sur les lignes visibles du lecteur. */
+export interface SnapshotTotals {
+  projects: number;
+  byHealth: Record<HealthState, number>;
+  late: number;
+  blocked: number;
+  open: number;
+  progress: number;
+}
+
+/** Le détail d'un instantané (`SnapshotDetail`) : la vue plus ses lignes figées et ses totaux. */
+export interface SnapshotDetail extends SnapshotView {
+  lines: SnapshotLine[];
+  totals: SnapshotTotals;
+}
+
+const healthOrNull = (v: unknown): HealthState | null => {
+  const s = str(v);
+  return s !== null && HEALTH_STATES.includes(s) ? (s as HealthState) : null;
+};
+
+const readSnapshotLine = (raw: Record<string, unknown>): SnapshotLine | null => {
+  const key = str(raw['key']);
+  if (key === null) return null;
+  return {
+    key,
+    name: str(raw['name']) ?? '',
+    lifecycle: str(raw['lifecycle']) ?? '',
+    health: healthOf(raw['health']),
+    computedHealth: healthOf(raw['computedHealth']),
+    overridden: raw['overridden'] === true,
+    declaredHealth: healthOrNull(raw['declaredHealth']),
+    gap: raw['gap'] === true,
+    phase: str(raw['phase']),
+    plannedEnd: dayOf(raw['plannedEnd']),
+    nextReview: dayOf(raw['nextReview']),
+    progress: num(raw['progress']) ?? 0,
+    open: num(raw['open']) ?? 0,
+    late: num(raw['late']) ?? 0,
+    blocked: num(raw['blocked']) ?? 0,
+    maxRisk: num(raw['maxRisk']),
+  };
+};
+
+const readSnapshotTotals = (raw: unknown): SnapshotTotals => {
+  const t = isRecord(raw) ? raw : {};
+  const byHealth = isRecord(t['byHealth']) ? t['byHealth'] : {};
+  return {
+    projects: num(t['projects']) ?? 0,
+    byHealth: {
+      ok: num(byHealth['ok']) ?? 0,
+      attention: num(byHealth['attention']) ?? 0,
+      critical: num(byHealth['critical']) ?? 0,
+    },
+    late: num(t['late']) ?? 0,
+    blocked: num(t['blocked']) ?? 0,
+    open: num(t['open']) ?? 0,
+    progress: num(t['progress']) ?? 0,
+  };
+};
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/snapshots/:id` ; `null` si la forme est illisible. */
+export function parseSnapshotDetail(raw: unknown): SnapshotDetail | null {
+  if (!isRecord(raw)) return null;
+  const view = readSnapshotView(raw);
+  if (view === null || !Array.isArray(raw['lines'])) return null;
+  const lines: SnapshotLine[] = [];
+  for (const l of raw['lines']) {
+    if (!isRecord(l)) continue;
+    const line = readSnapshotLine(l);
+    if (line !== null) lines.push(line);
+  }
+  return { ...view, lines, totals: readSnapshotTotals(raw['totals']) };
+}
+
+// — Comparaison de deux instantanés (`GET …/snapshots/compare?a=…&b=…`, L55) —————
+
+/** Un écart par projet entre deux instantanés (`SnapshotChange`) : `from` est le plus ancien des deux. */
+export interface SnapshotChange {
+  key: string;
+  name: string;
+  change: 'added' | 'removed' | 'changed' | 'same';
+  health: { from: HealthState | null; to: HealthState | null };
+  phase: { from: string | null; to: string | null };
+  plannedEnd: { from: string | null; to: string | null };
+  late: { from: number | null; to: number | null };
+  progress: { from: number | null; to: number | null };
+}
+
+export interface SnapshotComparison {
+  from: SnapshotView;
+  to: SnapshotView;
+  changes: SnapshotChange[];
+}
+
+const pairOf = (raw: unknown): { from: HealthState | null; to: HealthState | null } => {
+  const p = isRecord(raw) ? raw : {};
+  return { from: healthOrNull(p['from']), to: healthOrNull(p['to']) };
+};
+
+const strPairOf = (raw: unknown): { from: string | null; to: string | null } => {
+  const p = isRecord(raw) ? raw : {};
+  return { from: str(p['from']), to: str(p['to']) };
+};
+
+const dayPairOf = (raw: unknown): { from: string | null; to: string | null } => {
+  const p = isRecord(raw) ? raw : {};
+  return { from: dayOf(p['from']), to: dayOf(p['to']) };
+};
+
+const numPairOf = (raw: unknown): { from: number | null; to: number | null } => {
+  const p = isRecord(raw) ? raw : {};
+  return { from: num(p['from']), to: num(p['to']) };
+};
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/snapshots/compare?a=…&b=…` ; `null` si illisible. */
+export function parseSnapshotCompare(raw: unknown): SnapshotComparison | null {
+  if (!isRecord(raw)) return null;
+  const from = isRecord(raw['from']) ? readSnapshotView(raw['from']) : null;
+  const to = isRecord(raw['to']) ? readSnapshotView(raw['to']) : null;
+  if (from === null || to === null || !Array.isArray(raw['changes'])) return null;
+  const changes: SnapshotChange[] = [];
+  for (const c of raw['changes']) {
+    if (!isRecord(c)) continue;
+    const key = str(c['key']);
+    if (key === null) continue;
+    const change = str(c['change']);
+    changes.push({
+      key,
+      name: str(c['name']) ?? '',
+      change:
+        change !== null && ['added', 'removed', 'changed', 'same'].includes(change)
+          ? (change as SnapshotChange['change'])
+          : 'same',
+      health: pairOf(c['health']),
+      phase: strPairOf(c['phase']),
+      plannedEnd: dayPairOf(c['plannedEnd']),
+      late: numPairOf(c['late']),
+      progress: numPairOf(c['progress']),
+    });
+  }
+  return { from, to, changes };
+}
+
+/** Les écarts à rendre : tout sauf les projets inchangés (`same`). */
+export function visibleChangesOf(changes: readonly SnapshotChange[]): SnapshotChange[] {
+  return changes.filter((c) => c.change !== 'same');
+}
+
+// — Paramètres d'adresse des instantanés (L55) ————————————————————————————————
+
+/** L'instantané ouvert dans l'adresse (`?id=`) : lu par `GET …/snapshots/:id`. */
+export const snapshotIdOf = (search: string): string | null => paramOf(search, 'id');
+
+/**
+ * La requête de comparaison déduite de l'adresse : `?a=…&b=…` posés et distincts → `?a=…&b=…` pour
+ * `GET …/snapshots/compare` ; sinon `null` (pas de lecture).
+ */
+export function compareQueryOf(search: string): string | null {
+  const a = paramOf(search, 'a');
+  const b = paramOf(search, 'b');
+  if (a === null || b === null || a === b) return null;
+  const params = new URLSearchParams();
+  params.set('a', a);
+  params.set('b', b);
+  return `?${params.toString()}`;
+}
+
+// — Corps des écritures d'instantanés (L55) ——————————————————————————————————
+
+/** `POST /v1/portfolios/:clé/snapshots` : un instantané manuel, avec un libellé facultatif (200 caractères). */
+export interface SnapshotTakeBody {
+  kind: 'manual';
+  label?: string;
+}
+
+export function snapshotTakeBodyOf(label: string): SnapshotTakeBody {
+  const trimmed = label.trim();
+  return trimmed !== '' ? { kind: 'manual', label: trimmed.slice(0, 200) } : { kind: 'manual' };
+}
+
+/** `PUT /v1/portfolios/:clé/snapshot-retention` : durées de rétention du portefeuille (null : réglage de l'organisation). */
+export interface RetentionBody {
+  weeks: number | null;
+  reviewMonths: number | null;
+}
+
+/** Valide le corps de rétention (mêmes bornes que l'API : semaines 1-520, mois de revue 1-600) ; `null` si invalide. */
+export function retentionBodyOf(
+  weeks: number | null,
+  reviewMonths: number | null,
+): RetentionBody | null {
+  if (weeks !== null && (!Number.isInteger(weeks) || weeks < 1 || weeks > 520)) return null;
+  if (
+    reviewMonths !== null &&
+    (!Number.isInteger(reviewMonths) || reviewMonths < 1 || reviewMonths > 600)
+  )
+    return null;
+  return { weeks, reviewMonths };
+}
+
+/** `GET /v1/ppm-settings` : les durées de rétention de l'organisation, pour préremplir le réglage du portefeuille. */
+export interface PpmRetention {
+  weeks: number | null;
+  reviewMonths: number | null;
+}
+
+export function readPpmRetention(raw: unknown): PpmRetention | null {
+  if (!isRecord(raw)) return null;
+  const weeks = raw['snapshotWeeklyRetentionWeeks'];
+  if (typeof weeks !== 'number' || !Number.isFinite(weeks)) return null;
+  const months = raw['snapshotReviewRetentionMonths'];
+  return {
+    weeks,
+    reviewMonths: typeof months === 'number' && Number.isFinite(months) ? months : null,
+  };
+}
+
+// — Revues (`GET /v1/portfolios/:clé/reviews`, L55) ————————————————————————————
+
+/** Les états d'une revue (`draft` « brouillon », `held` « tenue »). */
+export const REVIEW_STATES = ['draft', 'held'] as const;
+export type ReviewState = (typeof REVIEW_STATES)[number];
+
+/** Une revue de portefeuille (`ReviewView`) : elle fige l'instantané `snapshotId` à sa création. */
+export interface ReviewView {
+  id: string;
+  /** Date de tenue (AAAA-MM-JJ). */
+  heldOn: string;
+  state: ReviewState;
+  summary: string;
+  snapshotId: string;
+  createdBy: string;
+  /** Instant de création (ISO 8601). */
+  createdAt: string;
+}
+
+const readReviewView = (raw: Record<string, unknown>): ReviewView | null => {
+  const id = str(raw['id']);
+  if (id === null) return null;
+  const state = str(raw['state']);
+  return {
+    id,
+    heldOn: dayOf(raw['heldOn']) ?? '',
+    state:
+      state !== null && (REVIEW_STATES as readonly string[]).includes(state)
+        ? (state as ReviewState)
+        : 'draft',
+    summary: str(raw['summary']) ?? '',
+    snapshotId: str(raw['snapshotId']) ?? '',
+    createdBy: str(raw['createdBy']) ?? '',
+    createdAt: str(raw['createdAt']) ?? '',
+  };
+};
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/reviews` (un tableau, de la plus récente à la plus ancienne). */
+export function parseReviews(raw: unknown): ReviewView[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: ReviewView[] = [];
+  for (const r of raw) {
+    if (!isRecord(r)) continue;
+    const view = readReviewView(r);
+    if (view !== null) out.push(view);
+  }
+  return out;
+}
+
+/** Le dossier d'une revue (`ReviewDossier`) : la revue, le portefeuille et l'instantané figé (jamais les données du jour). */
+export interface ReviewDossier {
+  review: ReviewView;
+  portfolio: { key: string; name: string };
+  snapshot: SnapshotDetail;
+}
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/reviews/:id` ; `null` si la forme est illisible. */
+export function parseReviewDossier(raw: unknown): ReviewDossier | null {
+  if (!isRecord(raw)) return null;
+  const review = isRecord(raw['review']) ? readReviewView(raw['review']) : null;
+  const portfolio = isRecord(raw['portfolio']) ? raw['portfolio'] : null;
+  const snapshot = parseSnapshotDetail(raw['snapshot']);
+  if (review === null || portfolio === null || snapshot === null) return null;
+  const key = str(portfolio['key']);
+  const name = str(portfolio['name']);
+  if (key === null || name === null) return null;
+  return { review, portfolio: { key, name }, snapshot };
+}
+
+// — Corps des écritures de revues (L55) ————————————————————————————————————————
+
+/** `POST /v1/portfolios/:clé/reviews` : date de tenue requise (AAAA-MM-JJ valide), compte rendu facultatif (4000 caractères). */
+export interface ReviewCreateBody {
+  heldOn: string;
+  summary?: string;
+}
+
+/** Valide le corps de création d'une revue ; `null` si la date est illisible (même règle que l'API : `AAAA-MM-JJ` réelle). */
+export function reviewCreateBodyOf(heldOn: string, summary: string): ReviewCreateBody | null {
+  if (!DAY.test(heldOn)) return null;
+  const parsed = new Date(`${heldOn}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || !parsed.toISOString().startsWith(heldOn)) return null;
+  const trimmed = summary.trim();
+  return trimmed !== '' ? { heldOn, summary: trimmed.slice(0, 4000) } : { heldOn };
+}
+
+/** `PATCH /v1/portfolios/:clé/reviews/:id` : compte rendu et/ou tenue (une revue tenue n'est plus modifiable, 409). */
+export interface ReviewPatchBody {
+  summary?: string;
+  state?: ReviewState;
+}
+
+/** Le corps « marquer comme tenue ». */
+export const reviewHoldBodyOf = (): ReviewPatchBody => ({ state: 'held' });
+
+/** Le corps « modifier le compte rendu ». */
+export function reviewSummaryBodyOf(summary: string): ReviewPatchBody {
+  return { summary: summary.trim().slice(0, 4000) };
 }

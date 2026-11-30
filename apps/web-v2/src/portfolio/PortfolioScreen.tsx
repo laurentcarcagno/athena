@@ -4,31 +4,42 @@ import { ButtonLink, ErrorState, KeyChip, SectionNav, type SectionNavGroup } fro
 import { useT } from '../i18n';
 import { BASENAME } from '../router';
 import { NotFound } from '../shell/ScreenSkeleton';
-import { PORTFOLIO_SECTIONS, sectionOf, type PortfolioSection } from './portfolio-model';
+import {
+  PORTFOLIO_SECTIONS,
+  reviewIdOf,
+  sectionOf,
+  type PortfolioSection,
+} from './portfolio-model';
 import { usePortfolio } from './use-portfolio';
 import { SanteView } from './SanteView';
 import { RoadmapView } from './RoadmapView';
 import { GatesView } from './GatesView';
 import { JalonsView } from './JalonsView';
+import { InstantanesView } from './InstantanesView';
+import { RevuesView } from './RevuesView';
+import { ReviewDossierView } from './ReviewDossierView';
 import './portfolio.css';
 
 const enc = encodeURIComponent;
 
 /**
  * L'écran Portefeuille (`/portefeuilles/:clé`, et ses sections `/portefeuilles/:clé/:s`, `…/roadmap`,
- * `…/revues/:id`, L53-L54, phase I, maquettes « Portefeuille » et « Planning » de `design/`) : l'en-tête du
+ * `…/revues/:id`, L53-L55, phase I, maquettes « Portefeuille » et « Planning » de `design/`) : l'en-tête du
  * portefeuille lu par `GET /v1/portfolios/:clé`, la navigation verticale des seize sections du contrat
  * (`urls.md`, « Portefeuille ») et le corps de la section courante. Livrées : la section Santé (la racine, L53 :
- * tableau de santé forcée avec note et tendance, filtres, alertes et risques majeurs), et en L54 la Roadmap
- * (phases, revues, versions, réel contre baseline), les Gates (tableau de passage) et les Jalons (MTA) ; les autres
- * sections montrent la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une section du
- * contrat est une page introuvable.
+ * tableau de santé forcée avec note et tendance, filtres, alertes et risques majeurs, actions « Figer un instantané »
+ * et « Préparer la revue » en L55), en L54 la Roadmap (phases, revues, versions, réel contre baseline), les Gates
+ * (tableau de passage) et les Jalons (MTA), et en L55 les Instantanés (liste, comparaison, rétention) et les Revues
+ * (liste, préparation) avec le dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`) ; les autres sections
+ * montrent la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une section du contrat est
+ * une page introuvable.
  */
 export function PortfolioScreen() {
   const t = useT();
   const { cle = '' } = useParams();
   const { pathname } = useLocation();
   const section = sectionOf(pathname, cle);
+  const reviewId = reviewIdOf(pathname, cle);
   const { state, reload } = usePortfolio(cle);
   const summary = state.status === 'ready' ? state.value : null;
   // Tant que l'en-tête n'est pas lu (ou si le portefeuille est introuvable), le titre est celui de l'écran.
@@ -97,6 +108,14 @@ export function PortfolioScreen() {
               <GatesView clé={cle} name={name} />
             ) : section === 'jalons' ? (
               <JalonsView clé={cle} />
+            ) : section === 'instantanes' ? (
+              <InstantanesView clé={cle} name={name} />
+            ) : section === 'revues' ? (
+              reviewId !== null ? (
+                <ReviewDossierView clé={cle} id={reviewId} />
+              ) : (
+                <RevuesView clé={cle} name={name} />
+              )
             ) : (
               <NotDelivered clé={cle} section={section} />
             )}

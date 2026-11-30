@@ -1,10 +1,12 @@
 /*
- * Les écrans Portefeuilles et Portefeuille (`/portefeuilles`, `/portefeuilles/:clé`, lots L53-L54, phase I,
+ * Les écrans Portefeuilles et Portefeuille (`/portefeuilles`, `/portefeuilles/:clé`, lots L53-L55, phase I,
  * maquettes « Portefeuille » et « Planning » de `design/`) : liste des portefeuilles, navigation de section,
  * tableau de santé virtualisé (D-23), filtres en pastilles à bascule et panneau latéral (alertes, risques
  * majeurs), section Roadmap (frise SVG maison, D-43 : projets, phases, revues, versions, réel contre baseline),
- * section Gates (tableau de passage) et section Jalons (graphe MTA en SVG maison). Rien d'autre que des jetons
- * (lint-v2) ; les composants (navigation, tableau, pastilles, états) viennent de `@athena/ui-v2`.
+ * section Gates (tableau de passage), section Jalons (graphe MTA en SVG maison), sections Instantanés et Revues
+ * (L55) et le dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`, impression par le navigateur comme la
+ * fiche projet L52 : `@page A4`, coque masquée, marquage imprimé). Rien d'autre que des jetons (lint-v2) ; les
+ * composants (navigation, tableau, pastilles, états) viennent de `@athena/ui-v2`.
  */
 
 .ath-portfolios,
@@ -613,6 +615,238 @@
   inline-size: var(--ath-gap-lg);
   block-size: var(--ath-size-border);
   border-radius: 0;
+}
+
+/* — sections Instantanés et Revues (L55) —————————————————————————————————————— */
+
+.ath-portfolio__instantanes,
+.ath-portfolio__revues,
+.ath-portfolio__snapshot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__take-label {
+  min-inline-size: var(--ath-size-col-xl);
+}
+
+.ath-portfolio__compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--ath-gap-md);
+}
+
+/* — dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`, L55) — */
+
+.ath-portfolio__dossier-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__dossier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-md);
+}
+
+.ath-portfolio__dossier-head .ath-page__actions {
+  margin-inline-start: auto;
+}
+
+.ath-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  padding: var(--ath-gap-xl);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  color: var(--ath-color-text-default);
+}
+
+.ath-dossier__marking {
+  margin: calc(-1 * var(--ath-gap-xl)) calc(-1 * var(--ath-gap-xl)) 0;
+  border-radius: var(--ath-radius-md) var(--ath-radius-md) 0 0;
+}
+
+.ath-dossier__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-md);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  padding-block-end: var(--ath-gap-md);
+}
+
+.ath-dossier__portfolio {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-dossier__meta {
+  margin: 0;
+  margin-inline-start: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-dossier__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  break-inside: avoid;
+}
+
+.ath-dossier__section p {
+  margin: 0;
+}
+
+.ath-dossier__section-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-size);
+  font-weight: var(--ath-text-body-strong-weight);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-dossier__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-dossier__tile {
+  display: inline-flex;
+}
+
+.ath-dossier__actions {
+  margin: 0;
+}
+
+.ath-dossier__table {
+  overflow-x: auto;
+}
+
+.ath-dossier__table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-dossier__table caption {
+  text-align: start;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  padding-block-end: var(--ath-gap-sm);
+}
+
+.ath-dossier__table th,
+.ath-dossier__table td {
+  text-align: start;
+  padding: var(--ath-gap-sm) var(--ath-gap-md) var(--ath-gap-sm) 0;
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  vertical-align: middle;
+}
+
+.ath-dossier__table th {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-dossier__mono {
+  font-family: var(--ath-text-mono-family);
+}
+
+.ath-dossier__num {
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  text-align: end;
+}
+
+.ath-dossier__critical {
+  break-before: page;
+}
+
+/* — impression du dossier : une page A4 (puis une par projet en difficulté), la coque masquée, le marquage imprimé — */
+
+@page {
+  size: A4 portrait;
+}
+
+@media print {
+  .ath-shell {
+    display: block;
+    block-size: auto;
+  }
+
+  .ath-shell__marking,
+  .ath-shell__rail,
+  .ath-shell__bar,
+  .ath-shell__banner,
+  .ath-shell__section,
+  .ath-shell__bottom,
+  .ath-shell__drawer,
+  .ath-shell__overlay,
+  .ath-skip-link,
+  .ath-section-nav,
+  .ath-portfolio > .ath-page__title,
+  .ath-portfolio > .ath-page__lead,
+  .ath-portfolio__dossier-head {
+    display: none;
+  }
+
+  .ath-shell__column,
+  .ath-shell__body {
+    display: block;
+  }
+
+  .ath-shell__main {
+    overflow: visible;
+  }
+
+  .ath-portfolio.ath-page {
+    inline-size: 100%;
+    padding: 0;
+  }
+
+  .ath-portfolio__layout {
+    display: block;
+  }
+
+  .ath-dossier {
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    gap: var(--ath-gap-md);
+  }
+
+  .ath-dossier__marking {
+    margin: 0 0 var(--ath-gap-md);
+    border-radius: 0;
+  }
+
+  .ath-dossier__section {
+    break-inside: avoid;
+  }
+
+  .ath-dossier__critical {
+    break-before: page;
+  }
 }
 
 /* — étroit : la navigation de section passe au-dessus, le panneau sous le tableau — */

@@ -29,7 +29,14 @@ import {
   type HealthRow,
   type PreviousSnapshot,
 } from './portfolio-model';
-import { useAlerts, useHealthTable, usePortfolioRisks, useTrend } from './use-portfolio';
+import {
+  useAlerts,
+  useHealthTable,
+  usePortfolioRisks,
+  useTrend,
+  WRITE_ROLES,
+} from './use-portfolio';
+import { SanteActions } from './SanteActions';
 
 const enc = encodeURIComponent;
 
@@ -41,8 +48,9 @@ const PILOTAGE_ROLES = ['admin', 'pm', 'pmo', 'director'] as const;
  * projets (`GET …/health` — santé forcée avec sa note, phase, prochaine revue, risque maximal), la flèche de
  * tendance comparée à l'instantané précédent (`GET …/trend`), les filtres « Tous les projets » / « À risque »
  * dans l'adresse (`?sante=risque`), et le panneau latéral : alertes (`GET …/alerts`) et risques majeurs
- * (`GET …/risks`, palier élevé ou critique, ADR-0006 § 2.4). Le tableau est la liste virtualisée (D-23) : la
- * phase I se teste à 300 projets.
+ * (`GET …/risks`, palier élevé ou critique, ADR-0006 § 2.4). En L55, les actions de la maquette pour les rôles
+ * qui écrivent (admin, pmo) : « Figer un instantané » et « Préparer la revue ». Le tableau est la liste virtualisée
+ * (D-23) : la phase I se teste à 300 projets.
  */
 export function SanteView({ clé }: { clé: string }) {
   const t = useT();
@@ -55,6 +63,7 @@ export function SanteView({ clé }: { clé: string }) {
   const health = useHealthTable(clé);
   const trend = useTrend(clé);
   const canReadPanels = hasAny(shell.roles, PILOTAGE_ROLES);
+  const canWrite = hasAny(shell.roles, WRITE_ROLES);
   const alerts = useAlerts(clé, canReadPanels);
   const risks = usePortfolioRisks(clé, canReadPanels);
 
@@ -187,6 +196,7 @@ export function SanteView({ clé }: { clé: string }) {
           >
             {S.filters.atRisk}
           </ToggleButton>
+          {canWrite ? <SanteActions clé={clé} /> : null}
         </div>
       </div>
       <div className="ath-portfolio__grid">
