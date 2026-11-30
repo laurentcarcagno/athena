@@ -252,6 +252,18 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
       headers,
     });
     expect(set.ok(), `PUT …/projects/ARI : ${set.status()} ${await set.text()}`).toBeTruthy();
+    // Pour l'application de l'avenant : module ppm.finance allumé et une catégorie de dépense existante
+    // (budget_line a une clé étrangère vers expense_category), comme charge.spec.ts.
+    const feat = await page.request.put('/v1/admin/features/ppm.finance', {
+      data: { enabled: true },
+      headers,
+    });
+    expect(feat.ok(), `PUT feature ppm.finance : ${feat.status()}`).toBeTruthy();
+    const cat = await page.request.put('/v1/finance/categories', {
+      data: { key: 'dev', name: 'Développement', kind: 'internal' },
+      headers,
+    });
+    expect(cat.ok(), `PUT catégorie : ${cat.status()}`).toBeTruthy();
 
     // les références de l’API réelle
     const risks = (await (
@@ -272,7 +284,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     await expectStart(page);
     const matrix = page.getByRole('table', { name: 'Matrice des risques, probabilité fois impact' });
     if (risks.total === 0) {
-      await expect(page.getByText(/Aucun risque ouvert noté/)).toBeVisible();
+      await expect(page.getByText('Aucun risque ouvert noté pour le moment.')).toBeVisible();
     } else {
       await expect(matrix).toBeVisible();
       await expect(matrix.getByRole('cell')).toHaveCount(25);
@@ -325,7 +337,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     await page.getByRole('option', { name: 'Changement chiffré' }).click();
     await dialog.getByLabel('Motif (obligatoire)').fill('Avenant e2e L56');
     await dialog.getByLabel(/Écart de coût/).fill('5000');
-    await dialog.getByLabel('Catégorie budgétaire').fill('opex');
+    await dialog.getByLabel('Catégorie budgétaire').fill('dev');
     await dialog.getByRole('button', { name: 'Enregistrer la décision' }).click();
     await expect(page.getByText('Décision enregistrée.')).toBeVisible();
     const after = (await (
