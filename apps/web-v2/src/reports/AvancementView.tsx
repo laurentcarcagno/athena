@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ErrorState, Gauge, Select, Skeleton, StatePill, type SelectOption } from '@athena/ui-v2';
 import { useLocale, useT } from '../i18n';
@@ -50,6 +50,12 @@ export function AvancementView({ project }: { project: string }) {
   const flow = useProjectFlow(project, jours);
   const quality = useProjectQuality(project);
 
+  // « Réessayer » de la section Indicateurs : on recharge les deux lectures, comme les autres sections (plus de rechargement de page).
+  const reloadIndicateurs = useCallback(() => {
+    kpis.reload();
+    dash.reload();
+  }, [kpis, dash]);
+
   const periodOptions: SelectOption[] = FLOW_PERIODS.map((n) => ({
     id: String(n),
     label: A.flux.periodDays(n),
@@ -59,7 +65,12 @@ export function AvancementView({ project }: { project: string }) {
 
   return (
     <div className="ath-reports__avancement">
-      <IndicateursSection kpis={kpis.state} dash={dash.state} flowDays={flowDays} />
+      <IndicateursSection
+        kpis={kpis.state}
+        dash={dash.state}
+        flowDays={flowDays}
+        reload={reloadIndicateurs}
+      />
       <VelociteSection state={velocity.state} reload={velocity.reload} />
       <section className="ath-reports__section" aria-labelledby="ath-reports-flux">
         <div className="ath-reports__section-head">
@@ -120,10 +131,12 @@ function IndicateursSection({
   kpis,
   dash,
   flowDays,
+  reload,
 }: {
   kpis: ReturnType<typeof useProjectKpis>['state'];
   dash: ReturnType<typeof useProjectDash>['state'];
   flowDays: FlowDay[] | null;
+  reload: () => void;
 }) {
   const t = useT();
   const A = t.reports.avancement;
@@ -146,7 +159,7 @@ function IndicateursSection({
         <ErrorState
           compact
           title={A.loadError.title}
-          retry={{ label: A.loadError.retry, onPress: () => window.location.reload() }}
+          retry={{ label: A.loadError.retry, onPress: reload }}
         />
       ) : !k || !tilesOf || !d ? null : (
         <>
