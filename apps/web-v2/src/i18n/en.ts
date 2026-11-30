@@ -3111,6 +3111,139 @@ export const en: Dictionary = {
       },
     },
   },
+  portfolios: {
+    lead: 'The organization’s project portfolios, with their consolidated health and progress.',
+    loading: 'Loading portfolios…',
+    loadError: {
+      title: 'The portfolios could not be read.',
+      retry: 'Retry',
+    },
+    empty: 'No portfolio yet.',
+    emptyHint: 'An administrator or the PMO creates one from the current interface.',
+    journalUsage: 'Usage journal',
+    notDelivered:
+      'This section arrives in a later batch of the new interface. Your theme, density and language are already applied.',
+    percent: (n: number) => `${n}%`,
+    healthStates: { ok: 'On track', attention: 'Watch', critical: 'In trouble' },
+    table: {
+      caption: 'Portfolios',
+      columns: {
+        portfolio: 'Portfolio',
+        description: 'Description',
+        owner: 'Owner',
+        projects: 'Projects',
+        health: 'Health',
+        progress: 'Progress',
+      },
+      none: '—',
+    },
+  },
+  portfolio: {
+    navLabel: 'Portfolio sections',
+    loadError: {
+      title: 'The portfolio could not be read.',
+      retry: 'Retry',
+    },
+    unknown: {
+      title: (key: string) => `The portfolio ${key} does not exist, or it was deleted.`,
+      body: 'Check the key in the address, or go back to the portfolio list.',
+      back: 'See the portfolios',
+    },
+    notDelivered:
+      'This section arrives in a later batch of the new interface. Your theme, density and language are already applied.',
+    sante: {
+      loading: 'Loading the health table…',
+      loadError: {
+        title: 'The health table could not be read.',
+        retry: 'Retry',
+      },
+      subtitle: (n: number) => (n > 1 ? `${n} projects` : '1 project'),
+      compareReview: (date: string) => `compared with the review snapshot of ${date}`,
+      compareSnapshot: (date: string) => `compared with the snapshot of ${date}`,
+      hidden: (n: number) => `${n} hidden (closed or archived)`,
+      filters: {
+        label: 'Filter projects',
+        all: 'All projects',
+        atRisk: 'At risk',
+        shown: (shown: number, total: number) => `${shown} at risk out of ${total}`,
+      },
+      table: {
+        label: (name: string) => `Projects of portfolio ${name}`,
+        rowLabel: (key: string) => `Project ${key}`,
+        columns: {
+          project: 'Project',
+          phase: 'Phase',
+          health: 'Health',
+          nextReview: 'Next review',
+          risks: 'Risks',
+        },
+        none: '—',
+        empty: 'No project in this portfolio.',
+        emptyAtRisk: 'No project at risk.',
+        healthStates: { ok: 'On track', attention: 'Watch', critical: 'In trouble' },
+        forced: 'forced',
+        computed: (label: string) => `computed: ${label}`,
+        majors: (n: number) => (n > 1 ? `${n} majors` : n === 1 ? '1 major' : 'none'),
+        reviewOn: (phase: string, date: string) => (phase ? `${phase} · ${date}` : date),
+        trend: {
+          was: (label: string) => `was ${label}`,
+          stable: '= stable',
+        },
+        messages: {
+          selectAll: 'Select all projects',
+          selectRow: (label: string) => `Select ${label}`,
+          resizeColumn: (header: string) => `Width of column ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} projects`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No project selected' : `${count} projects selected`,
+          hint: 'Arrow keys to move, Enter opens the project, click a header to sort the column.',
+        },
+      },
+      alerts: {
+        title: 'Alerts',
+        loading: 'Loading alerts…',
+        loadError: {
+          title: 'The alerts could not be read.',
+          retry: 'Retry',
+        },
+        empty: 'No alert at the moment.',
+        reserved: 'Reserved for steering roles (admin, pm, pmo, director).',
+        kind: {
+          review_late: 'Review',
+          critical_persistent: 'Health',
+          budget_exceeded: 'Budget',
+          budget_overrun: 'Budget',
+          overload: 'Load',
+        },
+        text: {
+          reviewLate: (project: string, since: string, days: number) =>
+            `${project}: review planned on ${since}, ${days} days late`,
+          criticalPersistent: (project: string) =>
+            `${project}: critical health for two consecutive snapshots`,
+          budgetExceeded: (project: string, amount: string) =>
+            `${project}: actual beyond the budget by ${amount}`,
+          budgetOverrun: (project: string, amount: string) =>
+            `${project}: forecast beyond the budget by ${amount}`,
+          overload: (team: string, pct: string) =>
+            `Team ${team} at ${pct} over the next three months`,
+        },
+      },
+      risks: {
+        title: 'Major risks',
+        loading: 'Loading risks…',
+        loadError: {
+          title: 'The risks could not be read.',
+          retry: 'Retry',
+        },
+        empty: 'No major risk (criticality 10 or more).',
+        reserved: 'Reserved for steering roles (admin, pm, pmo, director).',
+        register: 'Portfolio risk register →',
+        criticality: (score: number, probability: number, impact: number) =>
+          `criticality ${score} (${probability} × ${impact})`,
+        bands: { low: 'low', moderate: 'moderate', high: 'high', critical: 'critical' },
+      },
+    },
+  },
   shell: {
     skip: 'Skip to content',
     openMenu: 'Open the menu',
@@ -3235,6 +3368,7 @@ export const en: Dictionary = {
       boardSiblings: 'Switch board',
       projectOption: (key: string, name: string) => `${key} · ${name}`,
       portfolioSections: {
+        sante: 'Health',
         roadmap: 'Roadmap',
         jalons: 'Milestones',
         gates: 'Gates',
@@ -3246,6 +3380,10 @@ export const en: Dictionary = {
         revues: 'Reviews',
         dependances: 'Dependencies',
         objectifs: 'Objectives',
+        scoring: 'Scoring',
+        scenarios: 'Scenarios',
+        'valeur-acquise': 'Earned value',
+        demandes: 'Requests',
       },
       sprint: 'Sprint',
       reports: {

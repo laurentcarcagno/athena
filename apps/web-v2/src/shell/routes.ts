@@ -221,7 +221,8 @@ export const TRACKER_VIEWS = [
  * L40 livre l'écran Administration avec sa première section, Gabarits de tableau de bord : `admin`. L42 livre le Backlog et la
  * page du sprint : `backlog`, `sprint`. L43 livre l'écran Planning, vue Versions : `planning`. L47 livre l'écran Rapports,
  * rapport Avancement : `reports`. L52 livre la fiche projet imprimable : `sheet` (atteinte par l'action de l'en-tête de la
- * vue d'ensemble, sans entrée de rail).
+ * vue d'ensemble, sans entrée de rail). L53 livre les écrans Portefeuilles et Portefeuille, section Santé : `portfolios`,
+ * `portfolio`.
  */
 export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'ticket',
@@ -240,6 +241,8 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'sprint',
   'planning',
   'reports',
+  'portfolios',
+  'portfolio',
 ]);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */

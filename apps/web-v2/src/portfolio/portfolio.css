@@ -1,0 +1,343 @@
+/*
+ * Les écrans Portefeuilles et Portefeuille (`/portefeuilles`, `/portefeuilles/:clé`, lot L53, phase I, maquette
+ * « Portefeuille » de `design/`) : liste des portefeuilles, navigation de section, tableau de santé virtualisé
+ * (D-23), filtres en pastilles à bascule et panneau latéral (alertes, risques majeurs). Rien d'autre que des
+ * jetons (lint-v2) ; les composants (navigation, tableau, pastilles, états) viennent de `@athena/ui-v2`.
+ */
+
+.ath-portfolios,
+.ath-portfolio {
+  min-inline-size: 0;
+}
+
+/* — écran Portefeuilles (liste) ———————————————————————————————————————————————— */
+
+.ath-portfolios__table {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolios__table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-portfolios__table caption {
+  text-align: start;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  padding-block-end: var(--ath-gap-sm);
+}
+
+.ath-portfolios__table th,
+.ath-portfolios__table td {
+  text-align: start;
+  padding: var(--ath-gap-sm) var(--ath-gap-md) var(--ath-gap-sm) 0;
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  vertical-align: middle;
+}
+
+.ath-portfolios__table th {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-portfolios__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-portfolios__link {
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-body-strong-weight);
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-portfolios__num {
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+  text-align: end;
+}
+
+.ath-portfolios__health {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-portfolios__health-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+}
+
+/* — écran Portefeuille (en-tête + sections) ———————————————————————————————————— */
+
+.ath-portfolio__title-key {
+  margin-inline-end: var(--ath-gap-sm);
+  vertical-align: middle;
+}
+
+.ath-portfolio__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ath-gap-xl);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__layout > .ath-section-nav {
+  flex: 0 0 auto;
+  min-inline-size: var(--ath-size-col-xl);
+  max-inline-size: 30%;
+}
+
+.ath-portfolio__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-2xl);
+}
+
+.ath-portfolio__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__section-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-portfolio__empty {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-body-size);
+  line-height: var(--ath-text-body-line-height);
+}
+
+/* — section Santé ——————————————————————————————————————————————————————————————— */
+
+.ath-portfolio__sante {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-md);
+}
+
+.ath-portfolio__subtitle {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-portfolio__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ath-size-aside);
+  align-items: start;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__main {
+  min-inline-size: 0;
+}
+
+.ath-portfolio__table-frame {
+  overflow-x: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-portfolio__side {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+}
+
+.ath-portfolio__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-portfolio__panel-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-portfolio__panel-note {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__alerts,
+.ath-portfolio__risks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-portfolio__alert {
+  display: flex;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__alert-kind {
+  flex: 0 0 auto;
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-label-weight);
+}
+
+.ath-portfolio__risk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-muted);
+}
+
+.ath-portfolio__risk-key {
+  min-inline-size: 0;
+}
+
+.ath-portfolio__risk-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-portfolio__register {
+  align-self: flex-start;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+/* — cellules du tableau de santé ———————————————————————————————————————————————— */
+
+.ath-portfolio__cell-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__cell-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-portfolio__cell-health {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__pill-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__forced {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__note {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+/* — étroit : la navigation de section passe au-dessus, le panneau sous le tableau — */
+
+@media (max-width: 820px) {
+  .ath-portfolio__layout {
+    flex-direction: column;
+  }
+
+  .ath-portfolio__layout > .ath-section-nav {
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+
+  .ath-portfolio__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

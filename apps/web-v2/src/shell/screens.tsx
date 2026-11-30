@@ -17,6 +17,8 @@ import { PlanningScreen } from '../planning/PlanningScreen';
 import { ReportsScreen } from '../reports/ReportsScreen';
 import { ProjectOverviewScreen } from '../overview/OverviewScreen';
 import { SheetScreen } from '../sheet/SheetScreen';
+import { PortfoliosScreen } from '../portfolio/PortfoliosScreen';
+import { PortfolioScreen } from '../portfolio/PortfolioScreen';
 import { WorkScreen } from '../dashboard/DashboardBoard';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
@@ -263,6 +265,10 @@ export function screenRoutes(): ReactElement[] {
         <PlanningScreen />
       ) : route.screen === 'reports' ? (
         <ReportsScreen />
+      ) : route.screen === 'portfolios' ? (
+        <PortfoliosScreen />
+      ) : route.screen === 'portfolio' ? (
+        <PortfolioScreen />
       ) : (
         <ScreenSkeleton screen={route.screen} />
       );

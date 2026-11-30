@@ -1,0 +1,106 @@
+import { Link, useLocation } from 'react-router-dom';
+import { ErrorState, KeyChip, Skeleton, StatePill } from '@athena/ui-v2';
+import { useT } from '../i18n';
+import { HEALTH_TONE } from './portfolio-model';
+import { usePortfolioSummaries } from './use-portfolio';
+import './portfolio.css';
+
+const enc = encodeURIComponent;
+
+/**
+ * L'écran Portefeuilles (`/portefeuilles`, L53, phase I) : la liste des portefeuilles que la personne peut voir
+ * (`GET /v1/portfolios/summary` — un portefeuille et ses totaux : santé, avancement, retards), chaque ligne
+ * menant à la page du portefeuille. Le `?onglet=journal-usage` du contrat (`urls.md`) est livré en L58 :
+ * la note de non-livraison s'affiche, comme les sections non livrées de l'Administration (L40).
+ */
+export function PortfoliosScreen() {
+  const t = useT();
+  const P = t.portfolios;
+  const { state, reload } = usePortfolioSummaries();
+  // `useSearchParams` n'est pas importé : il tirerait dans le paquet d'entrée un chunk de react-router dont le
+  // commentaire cite une adresse externe (check-dist, comme VersionsView).
+  const { search } = useLocation();
+  const onglet = new URLSearchParams(search).get('onglet');
+
+  return (
+    <div className="ath-page ath-portfolios">
+      <h1 className="ath-page__title">{t.shell.screens.portfolios}</h1>
+      <p className="ath-page__lead">{P.lead}</p>
+      {onglet === 'journal-usage' ? (
+        <section className="ath-portfolio__section" aria-labelledby="ath-portfolios-journal">
+          <h2 className="ath-portfolio__section-title" id="ath-portfolios-journal">
+            {P.journalUsage}
+          </h2>
+          <p className="ath-page__lead">{P.notDelivered}</p>
+        </section>
+      ) : state.status === 'loading' ? (
+        <Skeleton label={P.loading} lines={4} />
+      ) : state.status === 'error' ? (
+        <ErrorState
+          title={P.loadError.title}
+          retry={{ label: P.loadError.retry, onPress: reload }}
+          headingLevel={2}
+        />
+      ) : state.value.length === 0 ? (
+        <p className="ath-portfolio__empty">
+          {P.empty} {P.emptyHint}
+        </p>
+      ) : (
+        <div className="ath-portfolios__table">
+          <table>
+            <caption>{P.table.caption}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{P.table.columns.portfolio}</th>
+                <th scope="col">{P.table.columns.description}</th>
+                <th scope="col">{P.table.columns.owner}</th>
+                <th scope="col">{P.table.columns.projects}</th>
+                <th scope="col">{P.table.columns.health}</th>
+                <th scope="col">{P.table.columns.progress}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.value.map((s) => (
+                <tr key={s.portfolio.key}>
+                  <td>
+                    <span className="ath-portfolios__name">
+                      <KeyChip variant="boxed" size="sm">
+                        {s.portfolio.key}
+                      </KeyChip>
+                      <Link
+                        className="ath-portfolios__link"
+                        to={`/portefeuilles/${enc(s.portfolio.key)}`}
+                      >
+                        {s.portfolio.name}
+                      </Link>
+                    </span>
+                  </td>
+                  <td>{s.portfolio.description || P.table.none}</td>
+                  <td>{s.portfolio.owner ?? P.table.none}</td>
+                  <td className="ath-portfolios__num">{s.totals.projects}</td>
+                  <td>
+                    <span className="ath-portfolios__health">
+                      {(
+                        [
+                          ['ok', s.totals.byHealth.ok],
+                          ['attention', s.totals.byHealth.attention],
+                          ['critical', s.totals.byHealth.critical],
+                        ] as const
+                      ).map(([health, count]) => (
+                        <span key={health} className="ath-portfolios__health-item">
+                          <StatePill state={HEALTH_TONE[health]} label={P.healthStates[health]} />
+                          <span className="ath-portfolios__num">{count}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </td>
+                  <td className="ath-portfolios__num">{P.percent(s.totals.progress)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

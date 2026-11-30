@@ -1,0 +1,128 @@
+import { useMemo } from 'react';
+import { useLocation, useParams } from 'react-router-dom';
+import { ButtonLink, ErrorState, KeyChip, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
+import { useT } from '../i18n';
+import { BASENAME } from '../router';
+import { NotFound } from '../shell/ScreenSkeleton';
+import { PORTFOLIO_SECTIONS, sectionOf, type PortfolioSection } from './portfolio-model';
+import { usePortfolio } from './use-portfolio';
+import { SanteView } from './SanteView';
+import './portfolio.css';
+
+const enc = encodeURIComponent;
+
+/**
+ * L'écran Portefeuille (`/portefeuilles/:clé`, et ses sections `/portefeuilles/:clé/:s`, `…/roadmap`,
+ * `…/revues/:id`, L53, phase I, maquette « Portefeuille » de `design/`) : l'en-tête du portefeuille lu par
+ * `GET /v1/portfolios/:clé`, la navigation verticale des seize sections du contrat (`urls.md`, « Portefeuille »)
+ * et le corps de la section courante. Livrée en L53 : la section Santé (la racine), qui porte le tableau de
+ * santé (forcée, avec note, et tendance), les filtres, les alertes et les risques majeurs ; les autres sections
+ * montrent la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une section du contrat
+ * est une page introuvable.
+ */
+export function PortfolioScreen() {
+  const t = useT();
+  const { cle = '' } = useParams();
+  const { pathname } = useLocation();
+  const section = sectionOf(pathname, cle);
+  const { state, reload } = usePortfolio(cle);
+  const summary = state.status === 'ready' ? state.value : null;
+  // Tant que l'en-tête n'est pas lu (ou si le portefeuille est introuvable), le titre est celui de l'écran.
+  const name = summary?.portfolio.name ?? t.shell.screens.portfolio;
+
+  const groups = useMemo<SectionNavGroup[]>(
+    () => [
+      {
+        id: 'sections',
+        label: t.portfolio.navLabel,
+        items: PORTFOLIO_SECTIONS.map((segment) => ({
+          id: segment,
+          label: t.shell.bar.portfolioSections[segment] ?? segment,
+          href:
+            segment === 'sante'
+              ? `/portefeuilles/${enc(cle)}`
+              : `/portefeuilles/${enc(cle)}/${segment}`,
+        })),
+      },
+    ],
+    [t.portfolio.navLabel, t.shell.bar.portfolioSections, cle],
+  );
+
+  // Une adresse qui n'est pas une section du contrat est une page introuvable (comme le fil d'Ariane).
+  if (section === null) return <NotFound />;
+
+  return (
+    <div className="ath-page ath-portfolio">
+      <h1 className="ath-page__title">{name}</h1>
+      <p className="ath-page__lead">
+        <KeyChip variant="boxed" size="sm">
+          {cle}
+        </KeyChip>
+        {summary !== null && (summary.portfolio.description || summary.portfolio.owner)
+          ? ` ${[summary.portfolio.description, summary.portfolio.owner].filter(Boolean).join(' · ')}`
+          : null}
+      </p>
+      {state.status === 'error' ? (
+        <ErrorState
+          title={t.portfolio.loadError.title}
+          retry={{ label: t.portfolio.loadError.retry, onPress: reload }}
+          headingLevel={2}
+        />
+      ) : state.status === 'ready' && state.value === null ? (
+        <div className="ath-portfolio__body">
+          <ErrorState
+            title={t.portfolio.unknown.title(cle)}
+            message={t.portfolio.unknown.body}
+            headingLevel={2}
+          />
+          <div className="ath-page__actions">
+            <ButtonLink href="/portefeuilles" variant="primary">
+              {t.portfolio.unknown.back}
+            </ButtonLink>
+          </div>
+        </div>
+      ) : (
+        <div className="ath-portfolio__layout">
+          <SectionNav label={t.portfolio.navLabel} groups={groups} currentId={section} />
+          <div className="ath-portfolio__body">
+            {section === 'sante' ? (
+              <SanteView clé={cle} />
+            ) : (
+              <NotDelivered clé={cle} section={section} />
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Une section du contrat pas encore livrée : la note, et la même section dans l'interface actuelle. */
+function NotDelivered({ clé, section }: { clé: string; section: PortfolioSection }) {
+  const t = useT();
+  const label = t.shell.bar.portfolioSections[section] ?? section;
+  return (
+    <section className="ath-portfolio__section" aria-labelledby="ath-portfolio-section-title">
+      <h2 className="ath-portfolio__section-title" id="ath-portfolio-section-title">
+        {label}
+      </h2>
+      <p className="ath-page__lead">{t.portfolio.notDelivered}</p>
+      {BASENAME !== '/' ? (
+        <div className="ath-page__actions">
+          <ButtonLink
+            href={
+              new URL(
+                `/portefeuilles/${encodeURIComponent(clé)}/${section}`,
+                window.location.origin,
+              ).href
+            }
+            target="_top"
+            variant="secondary"
+          >
+            {t.shell.skeleton.openCurrent}
+          </ButtonLink>
+        </div>
+      ) : null}
+    </section>
+  );
+}

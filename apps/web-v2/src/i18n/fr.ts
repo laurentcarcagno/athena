@@ -3142,6 +3142,139 @@ export const fr = {
       },
     },
   },
+  portfolios: {
+    lead: 'Les portefeuilles de projets de l’organisation, avec leur santé consolidée et leur avancement.',
+    loading: 'Chargement des portefeuilles…',
+    loadError: {
+      title: 'Les portefeuilles n’ont pas pu être lus.',
+      retry: 'Réessayer',
+    },
+    empty: 'Aucun portefeuille pour le moment.',
+    emptyHint: 'Un administrateur ou le PMO en crée un depuis l’interface actuelle.',
+    journalUsage: 'Journal d’usage',
+    notDelivered:
+      'Cette section arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
+    percent: (n: number) => `${n}\u00a0%`,
+    healthStates: { ok: 'Nominal', attention: 'À surveiller', critical: 'En difficulté' },
+    table: {
+      caption: 'Portefeuilles',
+      columns: {
+        portfolio: 'Portefeuille',
+        description: 'Description',
+        owner: 'Responsable',
+        projects: 'Projets',
+        health: 'Santé',
+        progress: 'Avancement',
+      },
+      none: '—',
+    },
+  },
+  portfolio: {
+    navLabel: 'Sections du portefeuille',
+    loadError: {
+      title: 'Le portefeuille n’a pas pu être lu.',
+      retry: 'Réessayer',
+    },
+    unknown: {
+      title: (clé: string) => `Le portefeuille ${clé} n’existe pas, ou il a été supprimé.`,
+      body: 'Vérifiez la clé dans l’adresse, ou revenez à la liste des portefeuilles.',
+      back: 'Voir les portefeuilles',
+    },
+    notDelivered:
+      'Cette section arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
+    sante: {
+      loading: 'Chargement du tableau de santé…',
+      loadError: {
+        title: 'Le tableau de santé n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      subtitle: (n: number) => (n > 1 ? `${n} projets` : '1 projet'),
+      compareReview: (date: string) => `comparé à l’instantané de la revue du ${date}`,
+      compareSnapshot: (date: string) => `comparé à l’instantané du ${date}`,
+      hidden: (n: number) => `${n} exclu${n > 1 ? 's' : ''} (clos ou archivés)`,
+      filters: {
+        label: 'Filtrer les projets',
+        all: 'Tous les projets',
+        atRisk: 'À risque',
+        shown: (shown: number, total: number) => `${shown} à risque sur ${total}`,
+      },
+      table: {
+        label: (name: string) => `Projets du portefeuille ${name}`,
+        rowLabel: (key: string) => `Projet ${key}`,
+        columns: {
+          project: 'Projet',
+          phase: 'Phase',
+          health: 'Santé',
+          nextReview: 'Prochaine revue',
+          risks: 'Risques',
+        },
+        none: '—',
+        empty: 'Aucun projet dans ce portefeuille.',
+        emptyAtRisk: 'Aucun projet à risque.',
+        healthStates: { ok: 'Nominal', attention: 'À surveiller', critical: 'En difficulté' },
+        forced: 'forcée',
+        computed: (label: string) => `calculée : ${label}`,
+        majors: (n: number) => (n > 1 ? `${n} majeurs` : n === 1 ? '1 majeur' : 'aucun'),
+        reviewOn: (phase: string, date: string) => (phase ? `${phase} · ${date}` : date),
+        trend: {
+          was: (label: string) => `était ${label}`,
+          stable: '= stable',
+        },
+        messages: {
+          selectAll: 'Sélectionner tous les projets',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} projets`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucun projet sélectionné' : `${count} projets sélectionnés`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le projet, cliquer un en-tête trie la colonne.',
+        },
+      },
+      alerts: {
+        title: 'Alertes',
+        loading: 'Chargement des alertes…',
+        loadError: {
+          title: 'Les alertes n’ont pas pu être lues.',
+          retry: 'Réessayer',
+        },
+        empty: 'Aucune alerte pour le moment.',
+        reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+        kind: {
+          review_late: 'Revue',
+          critical_persistent: 'Santé',
+          budget_exceeded: 'Budget',
+          budget_overrun: 'Budget',
+          overload: 'Charge',
+        },
+        text: {
+          reviewLate: (project: string, since: string, days: number) =>
+            `${project} : revue prévue le ${since}, en retard de ${days} j`,
+          criticalPersistent: (project: string) =>
+            `${project} : santé critique depuis deux instantanés consécutifs`,
+          budgetExceeded: (project: string, amount: string) =>
+            `${project} : réel au-delà du budget de ${amount}`,
+          budgetOverrun: (project: string, amount: string) =>
+            `${project} : prévision au-delà du budget de ${amount}`,
+          overload: (team: string, pct: string) =>
+            `Équipe ${team} à ${pct} sur les trois prochains mois`,
+        },
+      },
+      risks: {
+        title: 'Risques majeurs',
+        loading: 'Chargement des risques…',
+        loadError: {
+          title: 'Les risques n’ont pas pu être lus.',
+          retry: 'Réessayer',
+        },
+        empty: 'Aucun risque majeur (criticité 10 ou plus).',
+        reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+        register: 'Registre des risques du portefeuille →',
+        criticality: (score: number, probability: number, impact: number) =>
+          `criticité ${score} (${probability} × ${impact})`,
+        bands: { low: 'faible', moderate: 'modéré', high: 'élevé', critical: 'critique' },
+      },
+    },
+  },
   shell: {
     skip: 'Aller au contenu',
     openMenu: 'Ouvrir le menu',
@@ -3266,6 +3399,7 @@ export const fr = {
       boardSiblings: 'Changer de board',
       projectOption: (key: string, name: string) => `${key} · ${name}`,
       portfolioSections: {
+        sante: 'Santé',
         roadmap: 'Feuille de route',
         jalons: 'Jalons',
         gates: 'Gates',
@@ -3277,6 +3411,10 @@ export const fr = {
         revues: 'Revues',
         dependances: 'Dépendances',
         objectifs: 'Objectifs',
+        scoring: 'Scoring',
+        scenarios: 'Scénarios',
+        'valeur-acquise': 'Valeur acquise',
+        demandes: 'Demandes',
       },
       sprint: 'Sprint',
       reports: {
