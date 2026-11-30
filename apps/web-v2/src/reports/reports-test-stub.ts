@@ -572,3 +572,217 @@ export function conformiteResponse(
   }
   return null;
 }
+
+// — Rapports Risques et Activité (L50) —————————————————————————————————————————
+
+/**
+ * `GET /v1/projects/:p/risk-matrix` simulé : trois risques ouverts notés — (5,5) 25 critique, (4,5) 20 critique,
+ * (3,3) 9 modéré. Seules les cases non vides sont rendues (la grille 5 × 5 est fixe côté vue).
+ */
+export const RISK_MATRIX_RESPONSE = {
+  cells: [
+    { probability: 5, impact: 5, count: 1 },
+    { probability: 4, impact: 5, count: 1 },
+    { probability: 3, impact: 3, count: 1 },
+  ],
+  top: [
+    { key: 'ARI-RSK-0001', project: 'ARI', probability: 5, impact: 5, criticality: 25 },
+    { key: 'ARI-RSK-0002', project: 'ARI', probability: 4, impact: 5, criticality: 20 },
+    { key: 'ARI-RSK-0003', project: 'ARI', probability: 3, impact: 3, criticality: 9 },
+  ],
+  total: 3,
+};
+
+/** `GET /v1/projects/:p/search?q=type = risk ORDER BY criticality DESC` simulé : le registre, dont un risque clos. */
+export const RISK_SEARCH_RESPONSE = {
+  total: 4,
+  hits: [
+    {
+      key: 'ARI-RSK-0001',
+      title: 'Panne du bus 1553',
+      tracker: 'RSK',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'red',
+      category: 'todo',
+      values: { category: 'Technique' },
+      version: 3,
+      updatedAt: '2026-11-29T12:00:00.000Z',
+      risk: { probability: 5, impact: 5, criticality: 25 },
+    },
+    {
+      key: 'ARI-RSK-0002',
+      title: 'Dérive d’horloge',
+      tracker: 'RSK',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'red',
+      category: 'in_progress',
+      values: { category: 'Sûreté' },
+      version: 1,
+      updatedAt: '2026-11-28T09:00:00.000Z',
+      risk: { probability: 4, impact: 5, criticality: 20 },
+    },
+    {
+      key: 'ARI-RSK-0003',
+      title: 'Fuite mémoire au boot',
+      tracker: 'RSK',
+      status: 'open',
+      statusName: 'Ouvert',
+      statusColor: 'orange',
+      category: 'todo',
+      values: {},
+      version: 2,
+      updatedAt: '2026-11-27T15:00:00.000Z',
+      risk: { probability: 3, impact: 3, criticality: 9 },
+    },
+    {
+      key: 'ARI-RSK-0004',
+      title: 'Risque levé',
+      tracker: 'RSK',
+      status: 'closed',
+      statusName: 'Clos',
+      statusColor: 'gray',
+      category: 'done',
+      values: {},
+      version: 5,
+      updatedAt: '2026-11-20T08:00:00.000Z',
+      risk: { probability: 2, impact: 2, criticality: 4 },
+    },
+  ],
+};
+
+/**
+ * Répond aux lectures du rapport Risques (L50) ; `fail` force une 500 sur `risk-matrix` ou la recherche du registre.
+ */
+export function risquesResponse(
+  method: string,
+  url: string,
+  opts: { fail?: 'risk-matrix' | 'search' } = {},
+): Response | null {
+  const path = url.split('?')[0] ?? url;
+  const q = new URLSearchParams(url.split('?')[1] ?? '');
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/risk-matrix$/.test(path))
+    return opts.fail === 'risk-matrix' ? json(500) : json(200, RISK_MATRIX_RESPONSE);
+  if (
+    method === 'GET' &&
+    /\/v1\/projects\/[^/]+\/search$/.test(path) &&
+    (q.get('q') ?? '').startsWith('type = risk')
+  )
+    return opts.fail === 'search' ? json(500) : json(200, RISK_SEARCH_RESPONSE);
+  return null;
+}
+
+/** `GET /v1/projects/:p/activity` simulé, première page : 4 événements, curseur vers une seconde page. */
+export const ACTIVITY_RESPONSE = {
+  items: [
+    {
+      id: 'e1',
+      kind: 'created',
+      at: '2026-11-29T12:00:00.000Z',
+      key: 'ARI-RSK-0001',
+      tracker: 'RSK',
+      actor: 'u1',
+      actorName: 'Alice',
+      fields: [],
+      from: null,
+      to: null,
+    },
+    {
+      id: 'e2',
+      kind: 'transition',
+      at: '2026-11-29T11:30:00.000Z',
+      key: 'ARI-REQ-0002',
+      tracker: 'REQ',
+      actor: 'u2',
+      actorName: 'Bob',
+      fields: [],
+      from: 'open',
+      to: 'in_progress',
+    },
+    {
+      id: 'e3',
+      kind: 'updated',
+      at: '2026-11-29T11:00:00.000Z',
+      key: 'ARI-BUG-0007',
+      tracker: 'BUG',
+      actor: 'u1',
+      actorName: 'Alice',
+      fields: ['title', 'priority'],
+      from: null,
+      to: null,
+    },
+    {
+      id: 'e4',
+      kind: 'comment',
+      at: '2026-11-29T10:00:00.000Z',
+      key: 'ARI-REQ-0002',
+      tracker: 'REQ',
+      actor: 'u2',
+      actorName: 'Bob',
+      fields: [],
+      from: null,
+      to: null,
+    },
+  ],
+  next: '2026-11-29T10:00:00.000Z|e4',
+  people: [
+    { subject: 'u1', name: 'Alice' },
+    { subject: 'u2', name: 'Bob' },
+  ],
+};
+
+/** Seconde page du flux simulé (chargée par curseur) : un événement, plus de page suivante. */
+export const ACTIVITY_PAGE2_RESPONSE = {
+  items: [
+    {
+      id: 'e5',
+      kind: 'created',
+      at: '2026-11-28T09:00:00.000Z',
+      key: 'ARI-BUG-0007',
+      tracker: 'BUG',
+      actor: 'u1',
+      actorName: 'Alice',
+      fields: [],
+      from: null,
+      to: null,
+    },
+  ],
+  next: null,
+  people: [
+    { subject: 'u1', name: 'Alice' },
+    { subject: 'u2', name: 'Bob' },
+  ],
+};
+
+/**
+ * Répond aux lectures du rapport Activité (L50) ; `fail` force une 500. La seconde page est rendue quand `before`
+ * est posé ; `tracker`, `actor` et `kind` filtrent la première page comme le fait l’API.
+ */
+export function activiteResponse(
+  method: string,
+  url: string,
+  opts: { fail?: 'activity' } = {},
+): Response | null {
+  const path = url.split('?')[0] ?? url;
+  const q = new URLSearchParams(url.split('?')[1] ?? '');
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/activity$/.test(path)) {
+    if (opts.fail === 'activity') return json(500);
+    if (q.get('before')) return json(200, ACTIVITY_PAGE2_RESPONSE);
+    const tracker = q.get('tracker');
+    const actor = q.get('actor');
+    const kind = q.get('kind');
+    const items = ACTIVITY_RESPONSE.items.filter(
+      (i) =>
+        (!tracker || i.tracker === tracker) &&
+        (!actor || i.actor === actor) &&
+        (!kind || i.kind === kind),
+    );
+    return json(200, {
+      ...ACTIVITY_RESPONSE,
+      items,
+      next: items.length > 0 ? ACTIVITY_RESPONSE.next : null,
+    });
+  }
+  return null;
+}

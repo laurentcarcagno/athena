@@ -11,7 +11,13 @@ import { SessionProvider } from '../session/session';
 import { ShellContext, type ShellState } from '../shell/shell-context';
 import { rolesOf } from '../shell/roles';
 import { ReportsScreen } from './ReportsScreen';
-import { conformiteResponse, reportsResponse, tracabiliteResponse } from './reports-test-stub';
+import {
+  activiteResponse,
+  conformiteResponse,
+  reportsResponse,
+  risquesResponse,
+  tracabiliteResponse,
+} from './reports-test-stub';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -46,6 +52,11 @@ function stubApi(options: { fail?: 'kpis' | 'velocity' | 'flow' | 'dashboard' | 
       if (url === '/v1/projects') return json(200, [{ key: 'ARI', name: 'Ariane' }]);
       if (url === '/v1/projects/ARI/modules')
         return json(200, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
+      // risques avant traçabilité : la recherche du registre (`type = risk`) ne doit pas être interceptée par le stub L48
+      const risks = risquesResponse(String(init?.method ?? 'GET'), url, {});
+      if (risks) return risks;
+      const act = activiteResponse(String(init?.method ?? 'GET'), url, {});
+      if (act) return act;
       const traca = tracabiliteResponse(String(init?.method ?? 'GET'), url, undefined, {});
       if (traca) return traca;
       const conf = conformiteResponse(String(init?.method ?? 'GET'), url, undefined, {});
@@ -244,8 +255,8 @@ describe('écran Rapports (L47) : navigation et rapport Avancement', () => {
 
   it('un rapport du contrat pas encore livré montre la note de non-livraison', async () => {
     stubApi();
-    mount('/p/ARI/rapports/risques');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Risques' })).toBeTruthy();
+    mount('/p/ARI/rapports/livraison');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Livraison' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.shell.skeleton.openCurrent })).toBeTruthy();
     // aucune lecture de rapport n’est faite
@@ -287,5 +298,57 @@ describe('écran Rapports (L47) : navigation et rapport Avancement', () => {
     ).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: T.conformite.phases.title })).toBeTruthy();
     expect(screen.getByRole('button', { name: T.conformite.actions.export })).toBeTruthy();
+  });
+
+  it('rapport Risques (L50) : matrice et registre rendus, « Risques » marqué courant dans la navigation', async () => {
+    const calls = stubApi();
+    mount('/p/ARI/rapports/risques');
+    const nav = screen.getByRole('navigation', { name: T.navLabel });
+    expect(within(nav).getByRole('link', { name: 'Risques' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    // les deux lectures du rapport
+    await waitFor(() => {
+      expect(calls.some((u) => u === '/v1/projects/ARI/risk-matrix')).toBe(true);
+      expect(calls.some((u) => u.startsWith('/v1/projects/ARI/search?q=type%20%3D%20risk'))).toBe(
+        true,
+      );
+    });
+    // matrice 5 × 5 : 25 cases avec leur score écrit, les 4 paliers nommés en légende
+    expect(
+      await screen.findByRole('heading', { level: 2, name: T.risques.matrix.title }),
+    ).toBeTruthy();
+    const table = screen.getByRole('table', { name: T.risques.matrix.tableLabel });
+    expect(within(table).getAllByRole('cell')).toHaveLength(25);
+    for (const score of ['25', '20', '9', '1'])
+      expect(within(table).getAllByText(score).length).toBeGreaterThan(0);
+    for (const band of ['Faible', 'Modéré', 'Élevé', 'Critique'])
+      expect(screen.getAllByText(band).length).toBeGreaterThan(0);
+    // registre : les risques du plus critique au moins, clé en lien vers la fiche
+    expect(
+      await screen.findByRole('heading', { level: 2, name: T.risques.list.title }),
+    ).toBeTruthy();
+    expect((await screen.findByRole('link', { name: 'ARI-RSK-0001' })).getAttribute('href')).toBe(
+      '/p/ARI/a/ARI-RSK-0001',
+    );
+    expect(await screen.findByText('Panne du bus 1553')).toBeTruthy();
+    expect(screen.getByText('Technique')).toBeTruthy();
+  });
+
+  it('rapport Activité (L50) : flux rendu avec ses filtres, « Activité » marqué courant dans la navigation', async () => {
+    const calls = stubApi();
+    mount('/p/ARI/rapports/activite');
+    const nav = screen.getByRole('navigation', { name: T.navLabel });
+    expect(within(nav).getByRole('link', { name: 'Activité' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(await screen.findByRole('heading', { level: 2, name: T.activite.title })).toBeTruthy();
+    await waitFor(() => expect(calls.some((u) => u === '/v1/projects/ARI/activity')).toBe(true));
+    // les événements du flux, du plus récent au plus ancien, ticket en lien
+    expect(screen.getByText('a créé le ticket')).toBeTruthy();
+    expect(screen.getByText('a commenté')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Ticket ARI-RSK-0001 du tracker RSK' })).toBeTruthy();
+    // les trois filtres
+    expect(screen.getByRole('search', { name: T.activite.filters.label })).toBeTruthy();
   });
 });
