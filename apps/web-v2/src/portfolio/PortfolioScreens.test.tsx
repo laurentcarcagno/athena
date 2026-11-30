@@ -12,7 +12,13 @@ import { ShellContext, type ShellState } from '../shell/shell-context';
 import { rolesOf, type Role } from '../shell/roles';
 import { PortfoliosScreen } from './PortfoliosScreen';
 import { PortfolioScreen } from './PortfolioScreen';
-import { portfolioResponses } from './portfolio-test-stub';
+import {
+  portfolioResponses,
+  REVIEW_DRAFT_ID,
+  REVIEW_ID,
+  SNAPSHOT_MANUAL_ID,
+  SNAPSHOT_REVIEW_ID,
+} from './portfolio-test-stub';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -20,20 +26,22 @@ const json = (status: number, body: unknown) =>
 const T = fr.portfolio;
 const TS = fr.portfolios;
 
-/** L'API simulée : session, préférences, coque et lectures des écrans de portefeuille (consignées). */
-function stubApi(options: { roles?: string[] } = {}) {
+/** L'API simulée : session, préférences, coque et lectures/écritures des écrans de portefeuille (consignées). */
+function stubApi(options: { roles?: string[]; protection?: string | null } = {}) {
   const calls: string[] = [];
   const roles = options.roles ?? ['athena-pm', 'athena-team-member'];
   const read = portfolioResponses(calls, { roles });
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
-      calls.push(url);
+      const method = String(init?.method ?? 'GET');
+      if (method === 'GET') calls.push(url);
       if (url === '/auth/session')
         return json(200, {
           authenticated: true,
           csrf: 'x',
+          ...(options.protection !== undefined ? { protectionLevel: options.protection } : {}),
           user: { id: 'u1', username: 'pm.dev', name: 'Pierre', email: null, roles, groups: [] },
         });
       if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
@@ -41,7 +49,20 @@ function stubApi(options: { roles?: string[] } = {}) {
       if (url === '/v1/features') return json(200, {});
       if (url === '/v1/me/pins') return json(200, { favorites: [], recents: [] });
       if (url === '/v1/projects') return json(200, [{ key: 'ARI', name: 'Ariane' }]);
-      const portfolio = read(url);
+      if (url === '/v1/ppm-settings')
+        return json(200, {
+          workdayMinutes: 468,
+          snapshotFrequency: 'weekly',
+          snapshotWeeklyRetentionWeeks: 12,
+          snapshotReviewRetentionMonths: 120,
+          overloadPercent: 110,
+          statusNoteStaleDays: 21,
+        });
+      const portfolio = read(
+        method,
+        url,
+        init?.body !== undefined ? JSON.parse(String(init.body)) : undefined,
+      );
       if (portfolio) return portfolio;
       return json(404, { error: 'inconnu' });
     }),
@@ -522,5 +543,253 @@ describe('écran Portefeuille (L54) : la section Jalons (MTA) `/portefeuilles/:c
     expect(await screen.findByText(T.jalons.reserved)).toBeTruthy();
     expect(calls).not.toContain('/v1/portfolios/obs/roadmap');
     expect(calls.some((c) => c.includes('/milestone-trend/'))).toBe(false);
+  });
+});
+
+describe('écran Portefeuille (L55) : la section Instantanés `/portefeuilles/:clé/instantanes`', () => {
+  it('la liste des instantanés est rendue et les lectures consignées ; `?id=` ouvre l’instantané figé', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/instantanes');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/snapshots'));
+    expect(await screen.findByText('3 instantanés')).toBeTruthy();
+    const grid = await screen.findByRole('grid', {
+      name: /Instantanés du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4)); // en-tête + 3
+    expect(within(grid).getByText('Revue')).toBeTruthy(); // sorte de l’instantané de revue
+    expect(within(grid).getByText('Hebdomadaire')).toBeTruthy();
+    expect(within(grid).getByText('2026-W48')).toBeTruthy(); // période
+    expect(within(grid).getByText('Avant comité')).toBeTruthy(); // libellé
+  });
+
+  it('`?id=` ouvre l’instantané figé : lignes et totaux, lecture consignées', async () => {
+    const calls = stubApi();
+    mount(`/portefeuilles/obs/instantanes?id=${SNAPSHOT_REVIEW_ID}`);
+    await waitFor(() =>
+      expect(calls).toContain(`/v1/portfolios/obs/snapshots/${SNAPSHOT_REVIEW_ID}`),
+    );
+    const detailGrid = await screen.findByRole('grid', {
+      name: /Projets figés dans l’instantané du portefeuille/,
+    });
+    await waitFor(() => expect(within(detailGrid).getAllByRole('row')).toHaveLength(6)); // en-tête + 5 lignes figées
+    expect(await screen.findByText(/5 projets ·/)).toBeTruthy(); // totaux
+    expect(screen.getByText(/avancement 72 %/)).toBeTruthy();
+    expect(within(detailGrid).getByText('À surveiller')).toBeTruthy(); // SAT1 forcée
+    expect(within(detailGrid).getByText('En difficulté')).toBeTruthy(); // CRY1
+    // retour à la liste : le paramètre `id` est retiré de l’adresse
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: T.instantanes.backToList }));
+    expect(screen.getByTestId('where').textContent).toBe('/portefeuilles/obs/instantanes');
+  });
+
+  it('la comparaison `?a=&b=` pose les sélecteurs dans l’adresse et rend les écarts (inchangés exclus)', async () => {
+    const calls = stubApi();
+    mount(`/portefeuilles/obs/instantanes?a=${SNAPSHOT_MANUAL_ID}&b=${SNAPSHOT_REVIEW_ID}`);
+    await waitFor(() =>
+      expect(calls).toContain(
+        `/v1/portfolios/obs/snapshots/compare?a=${SNAPSHOT_MANUAL_ID}&b=${SNAPSHOT_REVIEW_ID}`,
+      ),
+    );
+    const grid = await screen.findByRole('grid', { name: 'Écarts entre deux instantanés' });
+    // en-tête + SAT1 + CRY1 (modifiés) + BSP1 (retiré) — SOL1 inchangé est exclu
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4));
+    expect(within(grid).getAllByText('modifié')).toHaveLength(2);
+    expect(within(grid).getByText('retiré')).toBeTruthy();
+    const sat1 = within(grid).getByRole('row', { name: /SAT1/ });
+    expect(within(sat1).getByText('Nominal → À surveiller')).toBeTruthy(); // santé
+    expect(sat1.textContent).toContain('30 juin 2027'); // fin prévue : de …
+    expect(sat1.textContent).toContain('15 juil.'); // … à
+    const cry1 = within(grid).getByRole('row', { name: /CRY1/ });
+    expect(within(cry1).getByText('À surveiller → En difficulté')).toBeTruthy();
+    const bsp1 = within(grid).getByRole('row', { name: /BSP1/ });
+    expect(within(bsp1).getByText('À surveiller → —')).toBeTruthy(); // retiré
+    expect(within(grid).queryByText('SOL1')).toBeNull(); // inchangé : non rendu
+  });
+
+  it('« Figer un instantané » (admin) poste l’écriture et ouvre l’instantané créé ; la rétention se règle en modale', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/instantanes', ['athena-admin']);
+    const take = await screen.findByRole('button', { name: T.actions.takeSnapshot });
+    await user.click(take);
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/snapshots'));
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe(
+        '/portefeuilles/obs/instantanes?id=44444444-4444-4444-8444-444444444444',
+      ),
+    );
+    // la modale de rétention, préremplie du réglage de l’organisation (GET /v1/ppm-settings)
+    await user.click(await screen.findByRole('button', { name: T.instantanes.retention.button }));
+    const dialog = await screen.findByRole('dialog', { name: T.instantanes.retention.title });
+    expect(within(dialog).getByDisplayValue('12')).toBeTruthy();
+    expect(within(dialog).getByDisplayValue('120')).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: T.instantanes.retention.save }));
+    await waitFor(() => expect(calls).toContain('PUT /v1/portfolios/obs/snapshot-retention'));
+  });
+
+  it('un rôle finance seul voit la note « réservée » sans appeler ces lectures', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/instantanes', ['athena-finance']);
+    expect(await screen.findByText(T.instantanes.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/snapshots');
+    // les boutons d’écriture non plus ne sont pas rendus
+    expect(screen.queryByRole('button', { name: T.actions.takeSnapshot })).toBeNull();
+  });
+});
+
+describe('écran Portefeuille (L55) : la section Revues `/portefeuilles/:clé/revues`', () => {
+  it('la liste des revues est rendue ; « Préparer la revue » (admin) poste et ouvre le dossier créé', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/revues', ['athena-admin']);
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/reviews'));
+    expect(await screen.findByText('2 revues')).toBeTruthy();
+    const grid = await screen.findByRole('grid', { name: /Revues du portefeuille Observation/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3)); // en-tête + 2
+    expect(within(grid).getByText('Tenue')).toBeTruthy();
+    expect(within(grid).getByText('Brouillon')).toBeTruthy();
+    expect(within(grid).getByText('CDR tenue : go avec réserves sur SAT1.')).toBeTruthy();
+    // la modale de création : date préremplie (aujourd’hui), compte rendu saisi
+    await user.click(await screen.findByRole('button', { name: T.revues.prepare }));
+    const dialog = await screen.findByRole('dialog', { name: T.revues.dialog.title });
+    const heldOn = within(dialog).getByLabelText(T.revues.dialog.heldOn);
+    await user.clear(heldOn);
+    await user.type(heldOn, '2027-01-15');
+    await user.type(within(dialog).getByLabelText(T.revues.dialog.summary), 'CR saisi');
+    await user.click(within(dialog).getByRole('button', { name: T.revues.dialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/reviews'));
+    expect(screen.getByTestId('where').textContent).toBe(
+      `/portefeuilles/obs/revues/${REVIEW_DRAFT_ID}`,
+    );
+  });
+
+  it('une date illisible bloque la création (pas d’appel)', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/revues', ['athena-admin']);
+    await user.click(await screen.findByRole('button', { name: T.revues.prepare }));
+    const dialog = await screen.findByRole('dialog', { name: T.revues.dialog.title });
+    const heldOn = within(dialog).getByLabelText(T.revues.dialog.heldOn);
+    await user.clear(heldOn);
+    await user.type(heldOn, '30/01/2027');
+    await user.click(within(dialog).getByRole('button', { name: T.revues.dialog.confirm }));
+    expect(await within(dialog).findByText(T.revues.dialog.heldOnInvalid)).toBeTruthy();
+    expect(calls.some((c) => c.startsWith('POST '))).toBe(false);
+  });
+
+  it('un rôle pm (lecture seule) voit la liste sans le bouton « Préparer la revue »', async () => {
+    stubApi();
+    mount('/portefeuilles/obs/revues');
+    await screen.findByRole('grid', { name: /Revues du portefeuille Observation/ });
+    expect(screen.queryByRole('button', { name: T.revues.prepare })).toBeNull();
+  });
+
+  it('un rôle finance seul voit la note « réservée » sans appeler la liste', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/revues', ['athena-finance']);
+    expect(await screen.findByText(T.revues.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/reviews');
+  });
+});
+
+describe('écran Portefeuille (L55) : le dossier de revue imprimable `/portefeuilles/:clé/revues/:id`', () => {
+  it('le dossier rend le compte rendu, les tuiles, le tableau figé et le projet en difficulté, avec le marquage ; « Exporter en PDF » imprime', async () => {
+    const print = vi.fn();
+    vi.stubGlobal('print', print);
+    const calls = stubApi({ protection: 'Diffusion restreinte' });
+    mount(`/portefeuilles/obs/revues/${REVIEW_ID}`);
+    await waitFor(() => expect(calls).toContain(`/v1/portfolios/obs/reviews/${REVIEW_ID}`));
+    const article = await screen.findByLabelText(/Dossier de revue du portefeuille Observation/);
+    // marquage de l’instance en tête de la feuille
+    expect(within(article).getByText('Diffusion restreinte')).toBeTruthy();
+    // actions de l’écran : retour aux revues + export PDF
+    expect(screen.getByRole('link', { name: T.dossier.back }).getAttribute('href')).toBe(
+      '/portefeuilles/obs/revues',
+    );
+    const pdf = screen.getByRole('button', { name: T.dossier.print });
+    const user = userEvent.setup();
+    await user.click(pdf);
+    expect(print).toHaveBeenCalledTimes(1);
+    // compte rendu : état « Tenue », auteur, texte
+    expect(await screen.findByText('Tenue')).toBeTruthy();
+    expect(screen.getByText(/Préparée par Pierre/)).toBeTruthy();
+    expect(screen.getByText('CDR tenue : go avec réserves sur SAT1.')).toBeTruthy();
+    // tuiles : 5 projets, répartition, retard, bloqués, avancement
+    const tiles = screen.getByRole('region', { name: T.dossier.tiles.title });
+    expect(within(tiles).getByText(/5 projets/)).toBeTruthy();
+    expect(within(tiles).getByText(/5 en retard/)).toBeTruthy();
+    expect(within(tiles).getByText(/4 bloqués/)).toBeTruthy();
+    expect(within(tiles).getByText(/avancement 72 %/)).toBeTruthy();
+    // tableau figé : 5 lignes, liens vers les projets, santé déclarée
+    const table = within(article).getByRole('table', { name: /Tableau de santé figé/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(6);
+    expect(within(table).getByRole('link', { name: 'CRY1' }).getAttribute('href')).toBe('/p/CRY1');
+    // une section par projet en difficulté (CRY1), avec page dédiée à l’impression
+    expect(await screen.findByText(/Projet en difficulté : CRY1/)).toBeTruthy();
+    expect(screen.getByText(/Phase : srr · Prochaine revue :/)).toBeTruthy();
+  });
+
+  it('sans niveau de protection dans la session, aucun marquage n’est rendu sur le dossier', async () => {
+    stubApi({ protection: null });
+    const { container } = mount(`/portefeuilles/obs/revues/${REVIEW_ID}`);
+    expect(await screen.findByLabelText(/Dossier de revue du portefeuille/)).toBeTruthy();
+    expect(container.querySelector('.ath-dossier__marking')).toBeNull();
+  });
+
+  it('un brouillon se marque comme tenue (admin) : PATCH consigné, rechargement', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount(`/portefeuilles/obs/revues/${REVIEW_DRAFT_ID}`, ['athena-admin']);
+    const hold = await screen.findByRole('button', { name: T.dossier.summary.markHeld });
+    await user.click(hold);
+    await waitFor(() =>
+      expect(calls).toContain(`PATCH /v1/portfolios/obs/reviews/${REVIEW_DRAFT_ID}`),
+    );
+  });
+
+  it('une revue tenue n’offre plus ni édition ni « tenue » ; un rôle finance seul voit « réservé »', async () => {
+    stubApi({ roles: ['athena-finance'] });
+    mount(`/portefeuilles/obs/revues/${REVIEW_ID}`, ['athena-finance']);
+    expect(await screen.findByText(T.dossier.reserved)).toBeTruthy();
+  });
+});
+
+describe('écran Portefeuille (L55) : les actions de la section Santé (maquette « Portefeuille »)', () => {
+  it('« Figer un instantané » poste un instantané manuel et ouvre la section Instantanés dessus', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs', ['athena-admin']);
+    const take = await screen.findByRole('button', { name: T.actions.takeSnapshot });
+    await user.click(take);
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/snapshots'));
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe(
+        '/portefeuilles/obs/instantanes?id=44444444-4444-4444-8444-444444444444',
+      ),
+    );
+  });
+
+  it('« Préparer la revue » ouvre la modale, poste la revue et ouvre son dossier', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs', ['athena-admin']);
+    await user.click(await screen.findByRole('button', { name: T.actions.prepareReview }));
+    const dialog = await screen.findByRole('dialog', { name: T.revues.dialog.title });
+    const heldOn = within(dialog).getByLabelText(T.revues.dialog.heldOn);
+    await user.clear(heldOn);
+    await user.type(heldOn, '2027-02-10');
+    await user.click(within(dialog).getByRole('button', { name: T.revues.dialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/reviews'));
+    expect(screen.getByTestId('where').textContent).toBe(
+      `/portefeuilles/obs/revues/${REVIEW_DRAFT_ID}`,
+    );
+  });
+
+  it('un rôle pm ne voit pas les actions d’écriture sur la Santé', async () => {
+    stubApi();
+    mount('/portefeuilles/obs');
+    await screen.findByRole('grid', { name: /Projets du portefeuille/ });
+    expect(screen.queryByRole('button', { name: T.actions.takeSnapshot })).toBeNull();
+    expect(screen.queryByRole('button', { name: T.actions.prepareReview })).toBeNull();
   });
 });

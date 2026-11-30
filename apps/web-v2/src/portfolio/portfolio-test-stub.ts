@@ -1,9 +1,10 @@
 /**
- * Réponses simulées des écrans de portefeuille (L53-L54), pour les tests qui les montent : liste
+ * Réponses simulées des écrans de portefeuille (L53-L55), pour les tests qui les montent : liste
  * (`GET /v1/portfolios/summary`), en-tête (`GET /v1/portfolios/:clé`), tableau de santé (`…/health`),
  * tendance (`…/trend`), alertes (`…/alerts`), risques (`…/risks`), roadmap consolidée (`…/roadmap`, L54),
- * tableau de passage (`…/gates`, L54) et tendance des jalons (`…/milestone-trend/:projet`, L54). À appeler dans
- * le `fetch` simulé avant le repli 404.
+ * tableau de passage (`…/gates`, L54), tendance des jalons (`…/milestone-trend/:projet`, L54), instantanés
+ * (`…/snapshots`, `…/snapshots/:id`, `…/snapshots/compare`, L55) et revues (`…/reviews`, `…/reviews/:id`, L55).
+ * À appeler dans le `fetch` simulé avant le repli 404.
  */
 
 /** `GET /v1/portfolios/summary` simulé : deux portefeuilles. */
@@ -399,23 +400,235 @@ export const MILESTONE_TREND_RESPONSE = {
   ],
 };
 
+/** L'identifiant (forme UUID) de l'instantané de revue figé par la revue simulée (L55). */
+export const SNAPSHOT_REVIEW_ID = '11111111-1111-4111-8111-111111111111';
+/** L'identifiant de l'instantané manuel simulé (L55). */
+export const SNAPSHOT_MANUAL_ID = '22222222-2222-4222-8222-222222222222';
+/** L'identifiant de l'instantané hebdomadaire simulé (L55). */
+export const SNAPSHOT_WEEKLY_ID = '33333333-3333-4333-8333-333333333333';
+/** L'identifiant de la revue simulée (L55). */
+export const REVIEW_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+/** L'identifiant de la revue en brouillon simulée (L55). */
+export const REVIEW_DRAFT_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
+/** `GET /v1/portfolios/obs/snapshots` simulé (L55) : trois instantanés, du plus récent au plus ancien. */
+export const SNAPSHOTS_RESPONSE = [
+  {
+    id: SNAPSHOT_REVIEW_ID,
+    kind: 'review',
+    period: null,
+    label: 'Revue du 2026-12-12',
+    takenAt: '2026-12-12T14:00:00.000Z',
+    takenBy: 'Pierre',
+    projects: 5,
+  },
+  {
+    id: SNAPSHOT_MANUAL_ID,
+    kind: 'manual',
+    period: null,
+    label: 'Avant comité',
+    takenAt: '2026-11-28T09:30:00.000Z',
+    takenBy: 'Pierre',
+    projects: 5,
+  },
+  {
+    id: SNAPSHOT_WEEKLY_ID,
+    kind: 'weekly',
+    period: '2026-W48',
+    label: '',
+    takenAt: '2026-11-24T08:00:00.000Z',
+    takenBy: 'système',
+    projects: 4,
+  },
+];
+
+/** Les lignes figées d'un instantané simulé (L55) : sous-ensemble des lignes de `HEALTH_RESPONSE`. */
+const SNAPSHOT_LINES = HEALTH_RESPONSE.rows.map((r) => ({
+  key: r.key,
+  name: r.name,
+  lifecycle: r.lifecycle.key,
+  health: r.health,
+  computedHealth: r.computedHealth,
+  overridden: r.overridden,
+  declaredHealth: r.declaredHealth,
+  gap: r.gap,
+  phase: r.phase,
+  plannedEnd: r.plannedEnd,
+  nextReview: r.nextReview,
+  progress: r.progress,
+  open: r.open,
+  late: r.late,
+  blocked: r.blocked,
+  maxRisk: r.maxRisk,
+}));
+
+/** `GET /v1/portfolios/obs/snapshots/:id` simulé (L55) : l'instantané de revue, avec ses lignes et totaux figés. */
+export const SNAPSHOT_DETAIL_RESPONSE = {
+  ...SNAPSHOTS_RESPONSE[0],
+  lines: SNAPSHOT_LINES,
+  totals: {
+    projects: 5,
+    byHealth: { ok: 3, attention: 1, critical: 1 },
+    late: 5,
+    blocked: 4,
+    open: 75,
+    progress: 72,
+  },
+};
+
+/** `GET /v1/portfolios/obs/snapshots/compare?a=…&b=…` simulé (L55) : écarts entre l'instantané manuel et celui de revue. */
+export const COMPARE_RESPONSE = {
+  from: SNAPSHOTS_RESPONSE[1],
+  to: SNAPSHOTS_RESPONSE[0],
+  changes: [
+    {
+      key: 'SAT1',
+      name: 'Logiciel de vol — observation',
+      change: 'changed',
+      health: { from: 'ok', to: 'attention' },
+      phase: { from: 'cdr', to: 'cdr' },
+      plannedEnd: { from: '2027-06-30', to: '2027-07-15' },
+      late: { from: 0, to: 2 },
+      progress: { from: 84, to: 87 },
+    },
+    {
+      key: 'CRY1',
+      name: 'Boîtier de coupure SDLS',
+      change: 'changed',
+      health: { from: 'attention', to: 'critical' },
+      phase: { from: 'srr', to: 'srr' },
+      plannedEnd: { from: null, to: null },
+      late: { from: 3, to: 3 },
+      progress: { from: 38, to: 41 },
+    },
+    {
+      key: 'SOL1',
+      name: 'Segment sol — contrôle mission',
+      change: 'same',
+      health: { from: 'ok', to: 'ok' },
+      phase: { from: 'pdr', to: 'pdr' },
+      plannedEnd: { from: null, to: null },
+      late: { from: 0, to: 0 },
+      progress: { from: 72, to: 72 },
+    },
+    {
+      key: 'BSP1',
+      name: 'BSP Linux embarqué Zynq',
+      change: 'removed',
+      health: { from: 'attention', to: null },
+      phase: { from: 'qr', to: null },
+      plannedEnd: { from: null, to: null },
+      late: { from: 0, to: null },
+      progress: { from: 90, to: null },
+    },
+  ],
+};
+
+/** `GET /v1/portfolios/obs/reviews` simulé (L55) : une revue tenue et un brouillon. */
+export const REVIEWS_RESPONSE = [
+  {
+    id: REVIEW_ID,
+    heldOn: '2026-12-12',
+    state: 'held',
+    summary: 'CDR tenue : go avec réserves sur SAT1.',
+    snapshotId: SNAPSHOT_REVIEW_ID,
+    createdBy: 'Pierre',
+    createdAt: '2026-12-12T14:00:00.000Z',
+  },
+  {
+    id: REVIEW_DRAFT_ID,
+    heldOn: '2027-01-15',
+    state: 'draft',
+    summary: '',
+    snapshotId: SNAPSHOT_MANUAL_ID,
+    createdBy: 'Pierre',
+    createdAt: '2026-12-20T10:00:00.000Z',
+  },
+];
+
+/** `GET /v1/portfolios/obs/reviews/:id` simulé (L55) : le dossier de la revue tenue — la revue et son instantané figé. */
+export const DOSSIER_RESPONSE = {
+  review: REVIEWS_RESPONSE[0],
+  portfolio: { key: 'obs', name: 'Observation' },
+  snapshot: SNAPSHOT_DETAIL_RESPONSE,
+};
+
 /**
- * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET (avec leur requête).
- * `roles` change le compte de la session (défaut : pm).
+ * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET (avec leur requête)
+ * et les écritures (avec leur méthode). Les écritures simulées : `POST …/snapshots` (instantané manuel créé),
+ * `POST …/reviews` (revue créée), `PATCH …/reviews/:id` (compte rendu / tenue), `PUT …/snapshot-retention`
+ * (écho du corps). `roles` change le compte de la session (défaut : pm).
  */
 export function portfolioResponses(
   calls: string[],
   options: { roles?: string[]; key?: string } = {},
 ) {
   const key = options.key ?? 'obs';
-  const json = (body: unknown) =>
+  const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
-      status: 200,
+      status,
       headers: { 'Content-Type': 'application/json' },
     });
-  return (url: string): Response | null => {
+  return (method: string, url: string, body?: unknown): Response | null => {
     const path = url.split('?')[0]!;
     const query = url.includes('?') ? url.slice(url.indexOf('?') + 1) : '';
+    if (method !== 'GET') {
+      const record = (typeof body === 'object' && body !== null ? body : {}) as Record<
+        string,
+        unknown
+      >;
+      if (method === 'POST' && path === `/v1/portfolios/${key}/snapshots`) {
+        calls.push(`POST ${url}`);
+        return json(
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            kind: 'manual',
+            period: null,
+            label: typeof record['label'] === 'string' ? record['label'] : '',
+            takenAt: '2026-12-20T12:00:00.000Z',
+            takenBy: 'Pierre',
+            projects: 5,
+            created: true,
+          },
+          201,
+        );
+      }
+      if (method === 'POST' && path === `/v1/portfolios/${key}/reviews`) {
+        calls.push(`POST ${url}`);
+        return json(
+          {
+            ...REVIEWS_RESPONSE[1],
+            heldOn:
+              typeof record['heldOn'] === 'string' ? record['heldOn'] : REVIEWS_RESPONSE[1]!.heldOn,
+            summary: typeof record['summary'] === 'string' ? record['summary'] : '',
+          },
+          201,
+        );
+      }
+      if (method === 'PATCH' && path.startsWith(`/v1/portfolios/${key}/reviews/`)) {
+        calls.push(`PATCH ${url}`);
+        return json({
+          ...REVIEWS_RESPONSE[1],
+          state: record['state'] === 'held' ? 'held' : REVIEWS_RESPONSE[1]!.state,
+          summary:
+            typeof record['summary'] === 'string'
+              ? record['summary']
+              : REVIEWS_RESPONSE[1]!.summary,
+        });
+      }
+      if (method === 'PUT' && path === `/v1/portfolios/${key}/snapshot-retention`) {
+        calls.push(`PUT ${url}`);
+        return json({
+          weeks:
+            typeof record['weeks'] === 'number' || record['weeks'] === null ? record['weeks'] : 12,
+          reviewMonths:
+            typeof record['reviewMonths'] === 'number' || record['reviewMonths'] === null
+              ? record['reviewMonths']
+              : 120,
+        });
+      }
+      return null;
+    }
     if (url === '/v1/portfolios/summary') {
       calls.push(url);
       return json(SUMMARIES_RESPONSE);
@@ -470,6 +683,42 @@ export function portfolioResponses(
       calls.push(url);
       const project = path.slice(`/v1/portfolios/${key}/milestone-trend/`.length);
       return json(project === 'SAT1' ? MILESTONE_TREND_RESPONSE : { series: [] });
+    }
+    if (path === `/v1/portfolios/${key}/snapshots`) {
+      calls.push(url);
+      return json(SNAPSHOTS_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/snapshots/compare`) {
+      calls.push(url);
+      const params = new URLSearchParams(query);
+      const a = params.get('a');
+      const b = params.get('b');
+      if (a === SNAPSHOT_MANUAL_ID && b === SNAPSHOT_REVIEW_ID) return json(COMPARE_RESPONSE);
+      return json({ from: SNAPSHOTS_RESPONSE[2], to: SNAPSHOTS_RESPONSE[2], changes: [] });
+    }
+    if (path === `/v1/portfolios/${key}/snapshots/${SNAPSHOT_REVIEW_ID}`) {
+      calls.push(url);
+      return json(SNAPSHOT_DETAIL_RESPONSE);
+    }
+    if (path.startsWith(`/v1/portfolios/${key}/snapshots/`)) {
+      calls.push(url);
+      return json(SNAPSHOT_DETAIL_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/reviews`) {
+      calls.push(url);
+      return json(REVIEWS_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/reviews/${REVIEW_ID}`) {
+      calls.push(url);
+      return json(DOSSIER_RESPONSE);
+    }
+    if (path.startsWith(`/v1/portfolios/${key}/reviews/`)) {
+      calls.push(url);
+      return json({
+        review: REVIEWS_RESPONSE[1],
+        portfolio: { key, name: 'Observation' },
+        snapshot: SNAPSHOT_DETAIL_RESPONSE,
+      });
     }
     return null;
   };

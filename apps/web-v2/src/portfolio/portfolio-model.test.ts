@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  compareQueryOf,
   dayNumOf,
   filterOf,
   friseScaleOf,
@@ -14,15 +15,29 @@ import {
   parseMilestoneTrend,
   parsePortfolioSummaries,
   parsePortfolioSummary,
+  parseReviewDossier,
+  parseReviews,
   parseRoadmap,
+  parseSnapshotCompare,
+  parseSnapshotDetail,
+  parseSnapshots,
   parseTrend,
+  readPpmRetention,
+  retentionBodyOf,
+  reviewCreateBodyOf,
+  reviewHoldBodyOf,
+  reviewIdOf,
+  reviewSummaryBodyOf,
   roadmapMilestonesOf,
   roadmapQueryOf,
   roadmapVueOf,
   rowsOf,
   sectionOf,
   slipDaysOf,
+  snapshotIdOf,
+  snapshotTakeBodyOf,
   trendOf,
+  visibleChangesOf,
   withParam,
   type HealthRow,
   type RoadmapProject,
@@ -553,5 +568,301 @@ describe('portfolio-model : tendance des jalons (GET /v1/portfolios/:clé/milest
       { phase: 'p', field: 'planned_end', points: [{ at: '2026-09-01', planned: '2026-12-10' }] },
     ]);
     expect(plat).not.toBeNull();
+  });
+});
+
+// — Instantanés, comparaison et rétention (L55) ————————————————————————————————
+
+describe('portfolio-model : instantanés (GET …/snapshots, L55)', () => {
+  it('lit la liste : id, sorte, période, libellé, instant, auteur, projets ; sorte illisible = manuel', () => {
+    const list = parseSnapshots([
+      {
+        id: 'a',
+        kind: 'review',
+        period: null,
+        label: 'Revue',
+        takenAt: '2026-12-12T14:00:00.000Z',
+        takenBy: 'Pierre',
+        projects: 5,
+      },
+      {
+        id: 'b',
+        kind: 'weekly',
+        period: '2026-W48',
+        label: '',
+        takenAt: '2026-11-24T08:00:00.000Z',
+        takenBy: 'système',
+        projects: 4,
+      },
+      { id: 'c', kind: 'inconnue', takenAt: '2026-11-20T08:00:00.000Z' },
+      { nom: 'sans id' },
+    ]);
+    expect(list).not.toBeNull();
+    expect(list).toHaveLength(3);
+    expect(list![0]).toMatchObject({ id: 'a', kind: 'review', label: 'Revue', projects: 5 });
+    expect(list![2]).toMatchObject({
+      id: 'c',
+      kind: 'manual',
+      period: null,
+      label: '',
+      takenBy: '',
+      projects: 0,
+    });
+    expect(parseSnapshots({})).toBeNull();
+  });
+
+  it('lit le détail : lignes figées et totaux recalculés', () => {
+    const detail = parseSnapshotDetail({
+      id: 'a',
+      kind: 'review',
+      period: null,
+      label: '',
+      takenAt: '2026-12-12T14:00:00.000Z',
+      takenBy: 'Pierre',
+      projects: 2,
+      lines: [
+        {
+          key: 'SAT1',
+          name: 'Logiciel de vol',
+          lifecycle: 'in_progress',
+          health: 'attention',
+          computedHealth: 'ok',
+          overridden: true,
+          declaredHealth: null,
+          gap: false,
+          phase: 'cdr',
+          plannedEnd: '2027-06-30',
+          nextReview: '2026-12-10',
+          progress: 87,
+          open: 30,
+          late: 2,
+          blocked: 0,
+          maxRisk: 16,
+        },
+        {
+          key: 'CRY1',
+          name: 'Boîtier',
+          lifecycle: 'in_progress',
+          health: 'critical',
+          computedHealth: 'critical',
+          overridden: false,
+          declaredHealth: 'attention',
+          gap: true,
+          phase: 'srr',
+          plannedEnd: null,
+          nextReview: null,
+          progress: 41,
+          open: 20,
+          late: 3,
+          blocked: 4,
+          maxRisk: 20,
+        },
+      ],
+      totals: {
+        projects: 2,
+        byHealth: { ok: 0, attention: 1, critical: 1 },
+        late: 5,
+        blocked: 4,
+        open: 50,
+        progress: 64,
+      },
+    });
+    expect(detail).not.toBeNull();
+    expect(detail!.lines).toHaveLength(2);
+    expect(detail!.lines[0]!.plannedEnd).toBe('2027-06-30');
+    expect(detail!.lines[1]!.plannedEnd).toBeNull(); // date illisible écartée
+    expect(detail!.totals).toEqual({
+      projects: 2,
+      byHealth: { ok: 0, attention: 1, critical: 1 },
+      late: 5,
+      blocked: 4,
+      open: 50,
+      progress: 64,
+    });
+    expect(parseSnapshotDetail({ id: 'a' })).toBeNull(); // sans lignes
+    expect(parseSnapshotDetail(null)).toBeNull();
+  });
+
+  it('lit la comparaison : from/to et écarts, dates validées, changements illisibles = « same »', () => {
+    const cmp = parseSnapshotCompare({
+      from: {
+        id: 'a',
+        kind: 'manual',
+        period: null,
+        label: '',
+        takenAt: '2026-11-28T09:30:00.000Z',
+        takenBy: 'Pierre',
+        projects: 5,
+      },
+      to: {
+        id: 'b',
+        kind: 'review',
+        period: null,
+        label: '',
+        takenAt: '2026-12-12T14:00:00.000Z',
+        takenBy: 'Pierre',
+        projects: 5,
+      },
+      changes: [
+        {
+          key: 'SAT1',
+          name: 'SAT1',
+          change: 'changed',
+          health: { from: 'ok', to: 'attention' },
+          phase: { from: 'cdr', to: 'cdr' },
+          plannedEnd: { from: '2027-06-30', to: '2027-07-15' },
+          late: { from: 0, to: 2 },
+          progress: { from: 84, to: 87 },
+        },
+        {
+          key: 'BSP1',
+          name: 'BSP1',
+          change: 'removed',
+          health: { from: 'attention', to: null },
+          phase: { from: null, to: null },
+          plannedEnd: { from: 'nimp', to: null },
+          late: { from: 0, to: null },
+          progress: { from: 90, to: null },
+        },
+        {
+          key: 'SOL1',
+          name: 'SOL1',
+          change: 'bizarre',
+          health: { from: null, to: null },
+          phase: { from: null, to: null },
+          plannedEnd: { from: null, to: null },
+          late: { from: null, to: null },
+          progress: { from: null, to: null },
+        },
+      ],
+    });
+    expect(cmp).not.toBeNull();
+    expect(cmp!.from.id).toBe('a');
+    expect(cmp!.changes).toHaveLength(3);
+    expect(cmp!.changes[0]!.plannedEnd).toEqual({ from: '2027-06-30', to: '2027-07-15' });
+    expect(cmp!.changes[1]!.plannedEnd).toEqual({ from: null, to: null }); // « nimp » écarté
+    expect(cmp!.changes[2]!.change).toBe('same');
+    expect(visibleChangesOf(cmp!.changes).map((c) => c.key)).toEqual(['SAT1', 'BSP1']);
+    expect(parseSnapshotCompare({ from: {}, to: {}, changes: [] })).toBeNull();
+  });
+
+  it('les paramètres d’adresse : `?id=` ouvre un instantané, `?a=&b=` distincts donnent la requête de comparaison', () => {
+    expect(snapshotIdOf('?id=abc')).toBe('abc');
+    expect(snapshotIdOf('')).toBeNull();
+    expect(snapshotIdOf('?id=')).toBeNull();
+    expect(compareQueryOf('?a=1&b=2')).toBe('?a=1&b=2');
+    expect(compareQueryOf('?a=1&b=1')).toBeNull(); // identiques : pas de lecture
+    expect(compareQueryOf('?a=1')).toBeNull();
+    expect(compareQueryOf('')).toBeNull();
+    expect(compareQueryOf('?a=1%20x&b=2')).toBe('?a=1+x&b=2'); // encodage
+  });
+
+  it('les corps d’écriture : instantané manuel, rétention bornée, revue (date valide, compte rendu tronqué)', () => {
+    expect(snapshotTakeBodyOf('   ')).toEqual({ kind: 'manual' });
+    expect(snapshotTakeBodyOf('  Avant comité  ')).toEqual({
+      kind: 'manual',
+      label: 'Avant comité',
+    });
+    expect(snapshotTakeBodyOf('x'.repeat(300)).label).toHaveLength(200);
+    expect(retentionBodyOf(12, 120)).toEqual({ weeks: 12, reviewMonths: 120 });
+    expect(retentionBodyOf(null, null)).toEqual({ weeks: null, reviewMonths: null });
+    expect(retentionBodyOf(0, null)).toBeNull(); // bornes 1-520
+    expect(retentionBodyOf(521, null)).toBeNull();
+    expect(retentionBodyOf(null, 601)).toBeNull();
+    expect(retentionBodyOf(12.5, null)).toBeNull(); // entier exigé
+    expect(reviewCreateBodyOf('2026-12-12', '  CR  ')).toEqual({
+      heldOn: '2026-12-12',
+      summary: 'CR',
+    });
+    expect(reviewCreateBodyOf('2026-12-12', '   ')).toEqual({ heldOn: '2026-12-12' });
+    expect(reviewCreateBodyOf('12/12/2026', '')).toBeNull();
+    expect(reviewCreateBodyOf('2026-02-30', '')).toBeNull();
+    expect(reviewCreateBodyOf('2026-13-01', '')).toBeNull();
+    expect(reviewCreateBodyOf('2026-12-12', 'y'.repeat(5000))?.summary).toHaveLength(4000);
+    expect(reviewHoldBodyOf()).toEqual({ state: 'held' });
+    expect(reviewSummaryBodyOf('  CR  ')).toEqual({ summary: 'CR' });
+  });
+
+  it('lit les réglages PPM de rétention de l’organisation', () => {
+    expect(
+      readPpmRetention({ snapshotWeeklyRetentionWeeks: 12, snapshotReviewRetentionMonths: 120 }),
+    ).toEqual({ weeks: 12, reviewMonths: 120 });
+    expect(
+      readPpmRetention({ snapshotWeeklyRetentionWeeks: 12, snapshotReviewRetentionMonths: null }),
+    ).toEqual({ weeks: 12, reviewMonths: null });
+    expect(readPpmRetention({})).toBeNull();
+    expect(readPpmRetention('non')).toBeNull();
+  });
+});
+
+describe('portfolio-model : revues et dossier (GET …/reviews, L55)', () => {
+  it('lit la liste des revues ; état illisible = brouillon, date illisible écartée', () => {
+    const list = parseReviews([
+      {
+        id: 'r1',
+        heldOn: '2026-12-12',
+        state: 'held',
+        summary: 'CR',
+        snapshotId: 's1',
+        createdBy: 'Pierre',
+        createdAt: '2026-12-12T14:00:00.000Z',
+      },
+      {
+        id: 'r2',
+        heldOn: 'bizarre',
+        state: 'inconnu',
+        summary: '',
+        snapshotId: 's2',
+        createdBy: 'Pierre',
+        createdAt: '',
+      },
+    ]);
+    expect(list).not.toBeNull();
+    expect(list).toHaveLength(2);
+    expect(list![0]).toMatchObject({ id: 'r1', state: 'held', snapshotId: 's1' });
+    expect(list![1]).toMatchObject({ id: 'r2', state: 'draft', heldOn: '' });
+    expect(parseReviews({})).toBeNull();
+  });
+
+  it('lit le dossier : revue + portefeuille + instantané figé', () => {
+    const dossier = parseReviewDossier({
+      review: {
+        id: 'r1',
+        heldOn: '2026-12-12',
+        state: 'held',
+        summary: 'CR',
+        snapshotId: 's1',
+        createdBy: 'Pierre',
+        createdAt: '2026-12-12T14:00:00.000Z',
+      },
+      portfolio: { key: 'obs', name: 'Observation' },
+      snapshot: {
+        id: 's1',
+        kind: 'review',
+        period: null,
+        label: '',
+        takenAt: '2026-12-12T14:00:00.000Z',
+        takenBy: 'Pierre',
+        projects: 1,
+        lines: [{ key: 'SAT1', name: 'SAT1', health: 'ok' }],
+        totals: {},
+      },
+    });
+    expect(dossier).not.toBeNull();
+    expect(dossier!.portfolio).toEqual({ key: 'obs', name: 'Observation' });
+    expect(dossier!.review.state).toBe('held');
+    expect(dossier!.snapshot.lines).toHaveLength(1);
+    expect(dossier!.snapshot.lines[0]!.health).toBe('ok');
+    expect(parseReviewDossier({ review: {}, portfolio: {}, snapshot: {} })).toBeNull();
+  });
+
+  it('l’adresse du dossier : `reviewIdOf` lit le troisième segment de `/portefeuilles/:clé/revues/:id`', () => {
+    expect(reviewIdOf('/portefeuilles/obs/revues/r1', 'obs')).toBe('r1');
+    expect(reviewIdOf('/portefeuilles/obs/revues', 'obs')).toBeNull();
+    expect(reviewIdOf('/portefeuilles/obs/revues/r1/extra', 'obs')).toBeNull();
+    expect(reviewIdOf('/portefeuilles/obs/instantanes', 'obs')).toBeNull();
+    expect(reviewIdOf('/portefeuilles/autre/revues/r1', 'obs')).toBeNull();
+    expect(sectionOf('/portefeuilles/obs/revues/r1', 'obs')).toBe('revues');
+    expect(sectionOf('/portefeuilles/obs/revues/r1/extra', 'obs')).toBeNull();
   });
 });
