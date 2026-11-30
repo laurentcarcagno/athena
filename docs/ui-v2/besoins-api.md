@@ -145,3 +145,10 @@ Gabarit :
 - Contournement dans la v2 : le formulaire est prérempli du réglage de l'organisation (`GET /v1/ppm-settings`, `PpmSettings_get`) et l'écho du `PUT` confirme l'enregistrement (D-50).
 - Lot qui le découvre : L55.
 - Statut : à traiter
+
+## B-18 : lecture des catégories de dépenses pour le formulaire de décision de portefeuille (lot L56)
+- Écran concerné : Portefeuille, section Décisions (modale « Enregistrer une décision »).
+- Besoin : `POST /v1/portfolios/{key}/decisions/{id}/apply` écrit l'avenant dans `budget_line`, dont la catégorie a une clé étrangère vers `expense_category` : une catégorie inconnue de l'organisation fait échouer l'application (422 « Données invalides. »). Le formulaire de décision demande la catégorie en texte libre (comme la v1) et ne peut pas proposer les catégories existantes : `GET /v1/finance/categories` est réservée au module `ppm.finance` et à ses rôles, que les rôles de la décision (admin, pmo) n'ont pas forcément.
+- Contournement dans la v2 : saisie libre, comme la v1 ; en cas d'échec, l'erreur est dite dans la modale d'application.
+- Lot qui le découvre : L56.
+- Statut : à traiter
