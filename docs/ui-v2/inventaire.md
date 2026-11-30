@@ -251,12 +251,12 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Normative_importClauses` | `POST /v1/projects/{project}/clauses/import` | Rapports, Conformité : Importer des clauses (fichier), aperçu avant validation | admin, pm | — | non |
-| `Normative_conformity` | `GET /v1/projects/{project}/conformity` | Rapports, Conformité : taux de conformité par clause et par catégorie ; vue d’ensemble du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Normative_conformityExport` | `GET /v1/projects/{project}/conformity/export` | Rapports, Conformité : Exporter la conformité (fichier CSV marqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Normative_tailoring` | `GET /v1/projects/{project}/tailoring` | Rapports, Conformité : matrice de tailoring (clause par catégorie) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Normative_setTailoring` | `PUT /v1/projects/{project}/tailoring` | Rapports, Conformité : décider un tailoring sur une clause, avec sa justification | admin, pm | — | non |
-| `Normative_clearTailoring` | `DELETE /v1/projects/{project}/tailoring/{category}/{clause}` | Rapports, Conformité : Retirer un tailoring (la clause redevient applicable) | admin, pm | — | non |
+| `Normative_importClauses` | `POST /v1/projects/{project}/clauses/import` | Rapports, Conformité (L49) : Importer des clauses (fichier), rapport ligne par ligne | admin, pm | — | oui |
+| `Normative_conformity` | `GET /v1/projects/{project}/conformity` | Rapports, Conformité (L49) : taux de conformité par clause et par catégorie ; vue d’ensemble du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Normative_conformityExport` | `GET /v1/projects/{project}/conformity/export` | Rapports, Conformité (L49) : Exporter la conformité (fichier CSV marqué) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Normative_tailoring` | `GET /v1/projects/{project}/tailoring` | Rapports, Conformité (L49) : matrice de tailoring (clause par catégorie) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Normative_setTailoring` | `PUT /v1/projects/{project}/tailoring` | Rapports, Conformité (L49) : décider un tailoring sur une clause, avec sa justification | admin, pm | — | oui |
+| `Normative_clearTailoring` | `DELETE /v1/projects/{project}/tailoring/{category}/{clause}` | Rapports, Conformité (L49) : Retirer un tailoring (la clause redevient applicable) | admin, pm | — | oui |
 | `Lifecycle_config` | `GET /v1/lifecycle` | Administration, Cycle de vie : états regroupés en catégories, transitions et historique des changements ; lu aussi par Projets (état et filtre par catégorie), Vue d’ensemble du projet (libellé et couleur de l’état, transitions permises) et Portefeuille, Santé et Roadmap (catégorie : les projets en amont s’affichent en pointillés, les états masqués sont écartés) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Lifecycle_put` | `PUT /v1/admin/lifecycle` | Administration, Cycle de vie : modifier les états et les transitions, avec aperçu d’impact avant validation | admin | — | non |
 | `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie : Rétablir la configuration d’origine (confirmation) | admin | — | non |
@@ -264,8 +264,8 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `Lifecycle_transition` | `POST /v1/projects/{p}/lifecycle/transition` | Vue d’ensemble du projet : changer l’état du cycle de vie (confirmation) | admin, pm, pmo | — | non |
 | `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée ; Vue d’ensemble du projet : cartes Phase et prochaine revue et Feuille de route du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectTemplate_phaseDates` | `PUT /v1/projects/{project}/template/phases/{phase}` | Paramètres du projet, Gabarit : dates prévues d’une phase (début, fin, revue) | admin, pm | responsable du projet | non |
-| `ProjectTemplate_checkCriterion` | `PUT /v1/projects/{project}/template/phase/criteria` | Paramètres du projet, Gabarit : confirmer ou annuler un critère manuel de la phase en cours | admin, pm | — | non |
-| `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Paramètres du projet, Gabarit : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase | admin, pm, qa | responsable du projet | non |
+| `ProjectTemplate_checkCriterion` | `PUT /v1/projects/{project}/template/phase/criteria` | Rapports, Conformité (L49) : confirmer ou annuler un critère manuel de la gate en cours ; Paramètres du projet, Gabarit | admin, pm | — | oui |
+| `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Rapports, Conformité (L49) : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase ; Paramètres du projet, Gabarit | admin, pm, qa | responsable du projet | oui |
 | `ProjectTemplate_preview` | `POST /v1/projects/{project}/template/upgrade-preview` | Paramètres du projet, Gabarit : aperçu d’une montée de version du gabarit | admin | — | non |
 | `ProjectTemplate_upgrade` | `POST /v1/projects/{project}/template/upgrade` | Paramètres du projet, Gabarit : Monter de version (après l’aperçu, confirmation) | admin | — | non |
 | `Template_list` | `GET /v1/project-templates` | Administration, Gabarits de projet : liste | admin | — | non |
