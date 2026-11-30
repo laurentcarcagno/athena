@@ -613,7 +613,7 @@ Fin de phase : point d'étape.
 ### Phase I : portefeuille (R9)
 Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
 
-#### L53 [ ] Portefeuilles et page de portefeuille
+#### L53 [x] Portefeuilles et page de portefeuille
 - **Livrables** :
   - santé (forcée, avec note) et tendance ;
   - filtres ;
