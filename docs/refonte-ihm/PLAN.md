@@ -599,7 +599,7 @@ Motif M-Analyse.
   - flux d'activité.
 - **Skills** : DV.
 
-#### L51 [ ] Livraison
+#### L51 [x] Livraison
 - **Livrables** : dépôts, pipelines, DORA, rétroportages.
 - **Skills** : DV.
 
