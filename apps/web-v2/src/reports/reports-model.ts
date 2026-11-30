@@ -19,7 +19,7 @@ export interface ReportInfo {
 /** Les huit rapports du contrat, dans l'ordre de `urls.md`. */
 export const REPORT_INFOS: readonly ReportInfo[] = [
   { id: 'avancement', delivered: true },
-  { id: 'tracabilite', delivered: false },
+  { id: 'tracabilite', delivered: true },
   { id: 'conformite', delivered: false },
   { id: 'risques', delivered: false },
   { id: 'livraison', delivered: false },

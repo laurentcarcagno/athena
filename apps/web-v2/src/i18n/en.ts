@@ -1428,6 +1428,73 @@ export const en: Dictionary = {
         none: '—',
       },
     },
+    tracabilite: {
+      loading: 'Loading the report…',
+      loadError: {
+        title: 'The report could not be read.',
+        retry: 'Retry',
+      },
+      export: 'Export for the CDR',
+      exported: (file: string) => `Downloaded export: ${file}`,
+      score: {
+        title: 'Coverage score',
+        rulesTitle: 'Coverage rules',
+        percent: (n: number) => `${n}%`,
+        target: (n: number) => `Target ${n}%`,
+        gaps: (n: number) =>
+          n === 0 ? 'No ticket in default' : `${n} ticket${n > 1 ? 's' : ''} in default overall`,
+        noItems: 'No rule targets any ticket yet.',
+        none: 'No coverage rule applies to this project.',
+        noneHint:
+          'Rules are defined in the organization administration or in the project settings.',
+        scope: { organization: 'Organization', project: 'Project' },
+        sentence: (tracker: string, type: string, min: number, direction: string) =>
+          `Every ${tracker} ticket has at least ${min} “${type}” link (${
+            { in: 'inbound', out: 'outbound', any: 'in both directions' }[
+              direction as 'in' | 'out' | 'any'
+            ] ?? direction
+          })`,
+        rateLabel: (rate: number | null) =>
+          rate === null ? 'Rate not computable' : `Rule compliance rate: ${rate}%`,
+        gapsLink: (n: number) => (n === 1 ? '1 in default' : `${n} in default`),
+        suspectLink: (n: number) => (n === 1 ? '1 suspect' : `${n} suspect`),
+      },
+      matrix: {
+        title: (rows: string, cols: string) => `Matrix ${rows} × ${cols}`,
+        subtitle: (type: string) => `“${type}” link`,
+        loading: 'Loading the matrix…',
+        rowsLabel: 'Tracker in rows',
+        colsLabel: 'Tracker in columns',
+        typeLabel: 'Link type',
+        summary: (covered: number, total: number, cols: number) =>
+          `${covered} of ${total} row${covered > 1 ? 's' : ''} covered · ${cols} column${cols > 1 ? 's' : ''}`,
+        truncated: (rows: number, cols: number, totalRows: number, totalCols: number) =>
+          `— only the first ${rows} of ${totalRows} rows and the first ${cols} of ${totalCols} columns are shown (first 500 × 200 tile)`,
+        legendLabel: 'Matrix legend',
+        legend: { link: 'Link', suspect: 'Suspect', uncovered: 'Uncovered row' },
+        tableLabel: (label: string) => `Traceability matrix, “${label}” link`,
+        linkedCell: (row: string, col: string) => `Link between ${row} and ${col}`,
+        suspectCell: (row: string, col: string) => `Suspect link between ${row} and ${col}`,
+        create: (row: string, col: string) => `Create a link between ${row} and ${col}`,
+        created: (row: string, col: string) => `Link created between ${row} and ${col}`,
+        createFailed: (message: string) => `The link could not be created: ${message}`,
+        uncovered: 'uncovered',
+        empty: 'The matrix could not be read.',
+      },
+      suspects: {
+        title: 'Suspect links',
+        loading: 'Loading suspect links…',
+        count: (n: number) => `${n}`,
+        empty: 'No suspect link at the moment.',
+        emptyHint:
+          'A link becomes suspect when a ticket it connects to was changed; it is acknowledged here after review.',
+        acquit: (n: number) => `Acknowledge ${n} link${n > 1 ? 's' : ''}`,
+        acquitted: (n: number) => `${n} link${n > 1 ? 's' : ''} acknowledged`,
+        acquitFailed: (message: string) => `Incomplete acknowledgement: ${message}`,
+        rowLabel: (from: string, label: string, other: string) => `${from} ${label} ${other}`,
+        restricted: 'restricted link',
+      },
+    },
   },
   docs: {
     loading: 'Loading documents',

@@ -19,7 +19,7 @@ const enc = encodeURIComponent;
  * projet change (SSE) ou quand le flux repart (`resync`) — même comportement que la vue d'ensemble (L41) et les
  * cartes du moteur de tableaux de bord. `path` nul : aucune lecture, `empty` est posé.
  */
-function useReportData<T>(
+export function useReportData<T>(
   path: string | null,
   empty: T,
   read: (raw: unknown) => T | null,

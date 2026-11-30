@@ -1449,6 +1449,73 @@ export const fr = {
         none: '—',
       },
     },
+    tracabilite: {
+      loading: 'Chargement du rapport…',
+      loadError: {
+        title: 'Le rapport n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      export: 'Exporter pour la CDR',
+      exported: (file: string) => `Export téléchargé : ${file}`,
+      score: {
+        title: 'Score de couverture',
+        rulesTitle: 'Règles de couverture',
+        percent: (n: number) => `${n} %`,
+        target: (n: number) => `Objectif ${n} %`,
+        gaps: (n: number) =>
+          n === 0 ? 'Aucun ticket en défaut' : `${n} ticket${n > 1 ? 's' : ''} en défaut au total`,
+        noItems: 'Aucune règle ne vise de ticket pour le moment.',
+        none: 'Aucune règle de couverture ne s’applique à ce projet.',
+        noneHint:
+          'Les règles se définissent dans l’administration de l’organisation ou dans les paramètres du projet.',
+        scope: { organization: 'Organisation', project: 'Projet' },
+        sentence: (tracker: string, type: string, min: number, direction: string) =>
+          `Tout ticket de ${tracker} a au moins ${min} lien « ${type} » (${
+            { in: 'entrants', out: 'sortants', any: 'dans les deux sens' }[
+              direction as 'in' | 'out' | 'any'
+            ] ?? direction
+          })`,
+        rateLabel: (rate: number | null) =>
+          rate === null ? 'Taux non calculable' : `Taux de respect de la règle : ${rate} %`,
+        gapsLink: (n: number) => (n === 1 ? '1 en défaut' : `${n} en défaut`),
+        suspectLink: (n: number) => (n === 1 ? '1 suspect' : `${n} suspects`),
+      },
+      matrix: {
+        title: (rows: string, cols: string) => `Matrice ${rows} × ${cols}`,
+        subtitle: (type: string) => `lien « ${type} »`,
+        loading: 'Chargement de la matrice…',
+        rowsLabel: 'Tracker en lignes',
+        colsLabel: 'Tracker en colonnes',
+        typeLabel: 'Type de lien',
+        summary: (covered: number, total: number, cols: number) =>
+          `${covered} ligne${covered > 1 ? 's' : ''} sur ${total} couverte${covered > 1 ? 's' : ''} · ${cols} colonne${cols > 1 ? 's' : ''}`,
+        truncated: (rows: number, cols: number, totalRows: number, totalCols: number) =>
+          `— seules les ${rows} premières lignes sur ${totalRows} et les ${cols} premières colonnes sur ${totalCols} sont affichées (première tuile de 500 × 200)`,
+        legendLabel: 'Légende de la matrice',
+        legend: { link: 'Lien', suspect: 'Suspect', uncovered: 'Ligne non couverte' },
+        tableLabel: (label: string) => `Matrice de traçabilité, lien « ${label} »`,
+        linkedCell: (row: string, col: string) => `Lien entre ${row} et ${col}`,
+        suspectCell: (row: string, col: string) => `Lien suspect entre ${row} et ${col}`,
+        create: (row: string, col: string) => `Créer un lien entre ${row} et ${col}`,
+        created: (row: string, col: string) => `Lien créé entre ${row} et ${col}`,
+        createFailed: (message: string) => `Le lien n’a pas pu être créé : ${message}`,
+        uncovered: 'non couvert',
+        empty: 'La matrice n’a pas pu être lue.',
+      },
+      suspects: {
+        title: 'Liens suspects',
+        loading: 'Chargement des liens suspects…',
+        count: (n: number) => `${n}`,
+        empty: 'Aucun lien suspect pour le moment.',
+        emptyHint:
+          'Un lien devient suspect quand un ticket qu’il relie a été modifié ; il est acquitté ici après relecture.',
+        acquit: (n: number) => `Acquitter ${n} lien${n > 1 ? 's' : ''}`,
+        acquitted: (n: number) => `${n} lien${n > 1 ? 's' : ''} acquitté${n > 1 ? 's' : ''}`,
+        acquitFailed: (message: string) => `Acquittement incomplet : ${message}`,
+        rowLabel: (from: string, label: string, other: string) => `${from} ${label} ${other}`,
+        restricted: 'lien à lecture restreinte',
+      },
+    },
   },
   docs: {
     loading: 'Chargement des documents',
