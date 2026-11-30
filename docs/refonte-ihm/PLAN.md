@@ -576,7 +576,7 @@ Motif M-Analyse.
 - **Livrables** : `/p/:p/rapports/:r`, vélocité, flux cumulé, indicateurs, qualité.
 - **Skills** : DV.
 
-#### L48 [ ] Traçabilité
+#### L48 [x] Traçabilité
 - **Livrables** :
   - score, règles de l'organisation et du projet avec leur taux ;
   - matrice entre deux trackers (une cellule vide sert à créer un lien) ;
