@@ -236,6 +236,22 @@ export async function stubApi(
   await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) =>
     json(route, { connected: false, provider: null, measures: null }),
   );
+  // Ce que lit le rapport Livraison des Rapports (L51) sur `/p/:p/rapports/livraison` : dépôts vides, pipelines
+  // non configurés, DORA nul — vides par défaut (les specs qui l’exercent posent `stubLivraison` après `stubApi`).
+  await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/pipelines$/, (route) =>
+    json(route, { configured: false, successRate: null, running: false, repos: [] }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/dora(\?.*)?$/, (route) =>
+    json(route, {
+      windowDays: Number(new URL(route.request().url()).searchParams.get('days') ?? '30'),
+      deployments: 0,
+      deploymentFrequency: 0,
+      leadTimeHours: null,
+      changeFailureRate: null,
+      mttrHours: null,
+    }),
+  );
   // Ce que lit la vue Gantt du planning (L44) sur `/p/:p/planning?vue=gantt` : planning vide par défaut
   // (les specs qui l'exercent posent `stubGantt` après `stubApi`, la dernière route posée gagne).
   await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => json(route, []));
@@ -3786,6 +3802,126 @@ export async function stubActivite(page: Page, project = 'ARI'): Promise<{ gets:
       next: items.length > 0 ? '2026-11-29T10:00:00.000Z|e4' : null,
       people,
     });
+  });
+  return calls;
+}
+
+/**
+ * Les lectures du rapport Livraison (L51) sur `/p/:p/rapports/livraison`, pour les specs qui l’exercent : le module
+ * `code` est activé, deux dépôts reliés (`GET …/code-repos`), un dépôt de pipelines avec trois exécutions
+ * (`GET …/pipelines`), les indicateurs DORA (`GET …/dora?days=…&incident=…`, la fenêtre et le tracker d’incidents
+ * sont réfléchis), deux trackers (sélecteur d’incidents) et le balayage des rétroportages
+ * (`GET …/search?q=ORDER BY updated DESC` puis `GET …/artifacts/:key/backports` pour chaque ticket). Les lectures
+ * GET sont consignées ; la recherche est distinguée des autres recherches du projet par `route.fallback()`.
+ */
+export async function stubLivraison(page: Page, project = 'ARI'): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  // le module code est actif (comme dans stubApi, mais posé ici pour les specs qui ne passent pas par stubApi)
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+    json(route, {
+      modules: ['overview', 'trackers', 'planning', 'code', 'activity', 'members'],
+    }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => {
+    read(route);
+    return json(route, [
+      { path: 'ariane/ariane', defaultBranch: 'main' },
+      { path: 'ariane/ariane-doc', defaultBranch: 'master' },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/pipelines$/, (route) => {
+    read(route);
+    return json(route, {
+      configured: true,
+      successRate: 50,
+      running: true,
+      repos: [
+        {
+          repo: 'ariane/ariane',
+          successRate: 50,
+          running: true,
+          last: 'running',
+          runs: [
+            {
+              id: 12,
+              state: 'running',
+              status: 'running',
+              ref: 'feature/ARI-REQ-0002',
+              url: 'https://gitlab.example/ariane/ariane/-/pipelines/12',
+              at: '2026-11-30T10:00:00.000Z',
+            },
+            {
+              id: 11,
+              state: 'success',
+              status: 'success',
+              ref: 'main',
+              url: 'https://gitlab.example/ariane/ariane/-/pipelines/11',
+              at: '2026-11-29T18:00:00.000Z',
+            },
+            {
+              id: 10,
+              state: 'failed',
+              status: 'failed',
+              ref: 'main',
+              url: 'https://gitlab.example/ariane/ariane/-/pipelines/10',
+              at: '2026-11-28T09:00:00.000Z',
+            },
+          ],
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/dora(\?.*)?$/, (route) => {
+    read(route);
+    const url = new URL(route.request().url());
+    const days = Number(url.searchParams.get('days') ?? '30');
+    const incident = url.searchParams.get('incident');
+    return json(route, {
+      windowDays: days,
+      deployments: 6,
+      deploymentFrequency: 0.2,
+      leadTimeHours: 26.5,
+      changeFailureRate: 0.17,
+      mttrHours: incident ? 4.5 : null,
+    });
+  });
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/trackers$`), (route) => {
+    read(route);
+    return json(route, [
+      { key: 'REQ', name: 'Exigences' },
+      { key: 'INC', name: 'Incidents' },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, async (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams.get('q') ?? '';
+    if (q !== 'ORDER BY updated DESC') return route.fallback();
+    read(route);
+    return json(route, {
+      total: 2,
+      totalCapped: false,
+      hits: [
+        { key: `${project}-REQ-0002`, project, tracker: 'REQ' },
+        { key: `${project}-BUG-0007`, project, tracker: 'BUG' },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/backports$/, (route) => {
+    read(route);
+    const key =
+      /\/artifacts\/([^/]+)\/backports$/.exec(new URL(route.request().url()).pathname)?.[1] ?? '';
+    if (key === `${project}-REQ-0002`)
+      return json(route, [
+        { branch: 'release/1.2', state: 'pending', mr: null, doneAt: null },
+        { branch: 'release/1.1', state: 'done', mr: '42', doneAt: '2026-11-20T10:00:00.000Z' },
+      ]);
+    if (key === `${project}-BUG-0007`)
+      return json(route, [{ branch: 'release/1.2', state: 'pending', mr: null, doneAt: null }]);
+    return json(route, []);
   });
   return calls;
 }
