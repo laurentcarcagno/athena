@@ -21,8 +21,9 @@ test.describe('coque', () => {
       page.locator('main#content').getByRole('heading', { level: 1, name: 'Paramètres du projet' }),
     ).toBeVisible();
     // écrans livrés : la marque et les entrées « Mon travail » (L35), « Boîte de réception » (L39), « Recherche » (L34),
-    // « Vue d'ensemble » (L35), « Backlog » (L42), « Planning » (L43), « Trackers » (L29), « Board » (L31),
-    // « Documents » (L33), « Rapports » (L47) et « Administration » (L40, compte admin.dev simulé) ; le projet simulé
+    // « Portefeuilles » (L53, module ppm.portfolios actif par défaut en stub), « Vue d'ensemble » (L35), « Backlog » (L42),
+    // « Planning » (L43), « Trackers » (L29), « Board » (L31), « Documents » (L33), « Rapports » (L47) et
+    // « Administration » (L40, compte admin.dev simulé) ; le projet simulé
     // n'a pas de tracker, pas de groupe sous l'entrée ; l'emplacement des plugins est là, vide
     await expect(
       page
@@ -33,6 +34,11 @@ test.describe('coque', () => {
       page
         .getByRole('navigation', { name: 'Navigation principale' })
         .getByRole('link', { name: 'Recherche' }),
+    ).toHaveCount(1);
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .getByRole('link', { name: 'Portefeuilles' }),
     ).toHaveCount(1);
     await expect(
       page
@@ -61,7 +67,7 @@ test.describe('coque', () => {
     ).toHaveCount(1);
     await expect(
       page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link'),
-    ).toHaveCount(11);
+    ).toHaveCount(12);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);

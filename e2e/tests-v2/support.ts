@@ -309,6 +309,50 @@ export async function stubApi(
   await page.route('**/v1/calendar', (route) =>
     json(route, { workDays: [1, 2, 3, 4, 5], holidays: [] }),
   );
+  // Ce que lisent les écrans de portefeuille (L53) sur `/portefeuilles` et `/portefeuilles/:clé` : liste vide,
+  // portefeuille « obs » avec tableau de santé vide, pas d'instantané précédent, aucune alerte, aucune matrice
+  // de risques — vides par défaut (les specs qui les exercent posent `stubPortfolios`/`stubPortfolio` après
+  // `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/portfolios\/summary(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\/v1\/portfolios\/[^/]+$/, (route) =>
+    json(route, {
+      portfolio: { key: 'obs', name: 'Observation', description: '', owner: null, projects: 0 },
+      projects: [],
+      totals: {
+        projects: 0,
+        byHealth: { ok: 0, attention: 0, critical: 0 },
+        progress: 0,
+        open: 0,
+        late: 0,
+        blocked: 0,
+      },
+    }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/health(\?.*)?$/, (route) =>
+    json(route, {
+      portfolio: { key: 'obs', name: 'Observation', description: '', owner: null, projects: 0 },
+      rows: [],
+      totals: {
+        projects: 0,
+        byHealth: { ok: 0, attention: 0, critical: 0 },
+        gaps: 0,
+        late: 0,
+        blocked: 0,
+        open: 0,
+        progress: 0,
+      },
+      hiddenByState: 0,
+    }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/trend(\?.*)?$/, (route) =>
+    json(route, { previous: null, series: {} }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/alerts(\?.*)?$/, (route) =>
+    json(route, { alerts: [] }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/risks(\?.*)?$/, (route) =>
+    json(route, { cells: [], top: [], total: 0 }),
+  );
   return unexpected;
 }
 
@@ -4227,6 +4271,240 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
           risk: { probability: 3, impact: 3, criticality: 9 },
         },
       ],
+    });
+  });
+  return calls;
+}
+
+/**
+ * Les lectures de la liste des portefeuilles (L53) sur `/portefeuilles`, pour les specs qui l’exercent :
+ * `GET /v1/portfolios/summary` avec deux portefeuilles (santé et avancement). Les lectures GET sont consignées.
+ */
+export async function stubPortfolios(page: Page): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  await page.route(/\/v1\/portfolios\/summary(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, [
+      {
+        portfolio: {
+          key: 'obs',
+          name: 'Observation',
+          description: 'Satellites d’observation',
+          owner: 'Pierre',
+          projects: 5,
+        },
+        projects: [],
+        totals: {
+          projects: 5,
+          byHealth: { ok: 3, attention: 1, critical: 1 },
+          progress: 72,
+          open: 75,
+          late: 5,
+          blocked: 4,
+        },
+      },
+      {
+        portfolio: { key: 'spatial', name: 'Spatial', description: '', owner: null, projects: 1 },
+        projects: [],
+        totals: {
+          projects: 1,
+          byHealth: { ok: 0, attention: 1, critical: 0 },
+          progress: 37,
+          open: 9,
+          late: 0,
+          blocked: 0,
+        },
+      },
+    ]);
+  });
+  return calls;
+}
+
+/**
+ * Les lectures de la page d’un portefeuille (L53) sur `/portefeuilles/:clé` (section Santé), pour les specs qui
+ * l’exercent : en-tête (`GET /v1/portfolios/:clé`), tableau de santé (`…/health`, cinq projets comme la maquette :
+ * une santé forcée avec note, phases, prochaines revues, risques maximaux), tendance (`…/trend`, instantané de
+ * revue précédent avec d’autres santés pour les flèches), alertes (`…/alerts`, trois sortes) et risques
+ * (`…/risks`, matrice avec deux majeurs et un élevé). Les lectures GET sont consignées.
+ */
+export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const healthRow = (over: Record<string, unknown>) => ({
+    key: 'SAT1',
+    name: 'Logiciel de vol — observation',
+    lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+    health: 'ok',
+    computedHealth: 'ok',
+    overridden: false,
+    declaredHealth: null,
+    gap: false,
+    reasons: [],
+    note: '',
+    plannedStart: null,
+    plannedEnd: null,
+    sponsor: null,
+    phase: 'cdr',
+    nextReview: null,
+    progress: 0,
+    open: 0,
+    late: 0,
+    blocked: 0,
+    dueSoon: 0,
+    maxRisk: null,
+    ...over,
+  });
+  await page.route(new RegExp(`\/v1\/portfolios/${key}$`), (route) => {
+    read(route);
+    return json(route, {
+      portfolio: {
+        key,
+        name: 'Observation',
+        description: 'Satellites d’observation',
+        owner: 'Pierre',
+        projects: 5,
+      },
+      projects: [],
+      totals: {
+        projects: 5,
+        byHealth: { ok: 3, attention: 1, critical: 1 },
+        progress: 72,
+        open: 75,
+        late: 5,
+        blocked: 4,
+      },
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/health(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      portfolio: {
+        key,
+        name: 'Observation',
+        description: 'Satellites d’observation',
+        owner: 'Pierre',
+        projects: 5,
+      },
+      rows: [
+        healthRow({
+          key: 'SAT1',
+          name: 'Logiciel de vol — observation',
+          health: 'attention',
+          computedHealth: 'ok',
+          overridden: true,
+          note: 'Forcée « à surveiller » par le PMO après la revue CDR',
+          phase: 'cdr',
+          nextReview: '2026-12-10',
+          progress: 87,
+          late: 2,
+          maxRisk: 16,
+        }),
+        healthRow({
+          key: 'SOL1',
+          name: 'Segment sol — contrôle mission',
+          phase: 'pdr',
+          nextReview: '2027-01-28',
+          progress: 72,
+          open: 12,
+          maxRisk: null,
+        }),
+        healthRow({
+          key: 'CRY1',
+          name: 'Boîtier de coupure SDLS',
+          health: 'critical',
+          computedHealth: 'critical',
+          gap: true,
+          reasons: ['4 tickets bloqués'],
+          phase: 'srr',
+          nextReview: '2026-12-16',
+          progress: 41,
+          open: 20,
+          late: 3,
+          blocked: 4,
+          maxRisk: 20,
+        }),
+        healthRow({
+          key: 'BSP1',
+          name: 'BSP Linux embarqué Zynq',
+          phase: 'qr',
+          nextReview: '2027-03-03',
+          progress: 94,
+          open: 5,
+        }),
+        healthRow({
+          key: 'SAT2',
+          name: 'Charge utile — imageur',
+          phase: 'srr',
+          nextReview: '2027-04-14',
+          progress: 63,
+          open: 8,
+          maxRisk: 12,
+        }),
+      ],
+      totals: {
+        projects: 5,
+        byHealth: { ok: 3, attention: 1, critical: 1 },
+        gaps: 1,
+        late: 5,
+        blocked: 4,
+        open: 75,
+        progress: 72,
+      },
+      hiddenByState: 0,
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/trend(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      previous: {
+        id: 'snap-1',
+        takenAt: '2026-11-12T09:00:00.000Z',
+        kind: 'review',
+        totals: {},
+        lines: [
+          { key: 'SAT1', health: 'ok' },
+          { key: 'SOL1', health: 'ok' },
+          { key: 'CRY1', health: 'attention' },
+          { key: 'BSP1', health: 'attention' },
+          { key: 'SAT2', health: 'ok' },
+        ],
+      },
+      series: {},
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/alerts(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      alerts: [
+        { kind: 'review_late', project: 'CRY1', team: null, since: '2026-11-20', value: 24 },
+        { kind: 'budget_exceeded', project: 'SAT1', team: null, since: null, value: 2000 },
+        { kind: 'overload', project: null, team: 'bord', since: null, value: 118 },
+      ],
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/risks(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      cells: [
+        { probability: 4, impact: 5, count: 1 },
+        { probability: 4, impact: 4, count: 1 },
+        { probability: 3, impact: 4, count: 1 },
+        { probability: 3, impact: 3, count: 1 },
+      ],
+      top: [
+        { key: 'CRY1-RSK-0004', project: 'CRY1', probability: 4, impact: 5, criticality: 20 },
+        { key: 'SAT1-RSK-0011', project: 'SAT1', probability: 4, impact: 4, criticality: 16 },
+        { key: 'SAT2-RSK-0002', project: 'SAT2', probability: 3, impact: 4, criticality: 12 },
+        { key: 'SAT1-RSK-0009', project: 'SAT1', probability: 3, impact: 3, criticality: 9 },
+      ],
+      total: 4,
     });
   });
   return calls;
