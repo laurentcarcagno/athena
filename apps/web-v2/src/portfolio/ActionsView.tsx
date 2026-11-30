@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ErrorState,
   KeyChip,
@@ -86,9 +86,11 @@ export function ActionsView({ clé, name }: { clé: string; name?: string }) {
         accessor: (r) => r.key,
         width: 'md',
         cell: (r) => (
-          <KeyChip variant="boxed" size="sm">
-            {r.key}
-          </KeyChip>
+          <Link className="ath-portfolio__risk-key" to={`/p/${enc(r.project)}/a/${enc(r.key)}`}>
+            <KeyChip variant="boxed" size="sm">
+              {r.key}
+            </KeyChip>
+          </Link>
         ),
       },
       {
