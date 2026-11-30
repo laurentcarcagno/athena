@@ -4,6 +4,7 @@ import {
   AriaLink,
   Avatar,
   Button,
+  ButtonLink,
   DashboardCard,
   DashboardGrid,
   Gauge,
@@ -113,6 +114,14 @@ export function ProjectOverviewScreen() {
             label={`${O.health.label} : ${O.health.states[health.state]}`}
           />
         ) : null}
+        <ButtonLink
+          className="ath-overview__sheet"
+          href={`/p/${encodeURIComponent(p)}/fiche`}
+          variant="secondary"
+          size="sm"
+        >
+          {t.fiche.open}
+        </ButtonLink>
       </div>
 
       <MetaLine

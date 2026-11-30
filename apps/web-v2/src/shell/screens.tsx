@@ -16,6 +16,7 @@ import { SprintPage } from '../backlog/SprintPage';
 import { PlanningScreen } from '../planning/PlanningScreen';
 import { ReportsScreen } from '../reports/ReportsScreen';
 import { ProjectOverviewScreen } from '../overview/OverviewScreen';
+import { SheetScreen } from '../sheet/SheetScreen';
 import { WorkScreen } from '../dashboard/DashboardBoard';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
@@ -248,6 +249,8 @@ export function screenRoutes(): ReactElement[] {
         <WorkScreen />
       ) : route.screen === 'overview' ? (
         <ProjectOverviewScreen />
+      ) : route.screen === 'sheet' ? (
+        <SheetScreen />
       ) : route.screen === 'inbox' ? (
         <InboxScreen />
       ) : route.screen === 'admin' ? (

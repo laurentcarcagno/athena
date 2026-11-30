@@ -220,7 +220,8 @@ export const TRACKER_VIEWS = [
  * le moteur de tableaux de bord sur ses deux portées de maquettes : `work` (Mon travail) et `overview` (Vue d'ensemble).
  * L40 livre l'écran Administration avec sa première section, Gabarits de tableau de bord : `admin`. L42 livre le Backlog et la
  * page du sprint : `backlog`, `sprint`. L43 livre l'écran Planning, vue Versions : `planning`. L47 livre l'écran Rapports,
- * rapport Avancement : `reports`.
+ * rapport Avancement : `reports`. L52 livre la fiche projet imprimable : `sheet` (atteinte par l'action de l'en-tête de la
+ * vue d'ensemble, sans entrée de rail).
  */
 export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'ticket',
@@ -232,6 +233,7 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'projectSearch',
   'work',
   'overview',
+  'sheet',
   'inbox',
   'admin',
   'backlog',
