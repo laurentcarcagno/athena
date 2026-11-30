@@ -11,7 +11,7 @@ import { SessionProvider } from '../session/session';
 import { ShellContext, type ShellState } from '../shell/shell-context';
 import { rolesOf } from '../shell/roles';
 import { ReportsScreen } from './ReportsScreen';
-import { reportsResponse } from './reports-test-stub';
+import { reportsResponse, tracabiliteResponse } from './reports-test-stub';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -23,7 +23,7 @@ function stubApi(options: { fail?: 'kpis' | 'velocity' | 'flow' | 'dashboard' | 
   const calls: string[] = [];
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: RequestInfo | URL) => {
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       calls.push(url);
       if (url === '/auth/session')
@@ -46,6 +46,8 @@ function stubApi(options: { fail?: 'kpis' | 'velocity' | 'flow' | 'dashboard' | 
       if (url === '/v1/projects') return json(200, [{ key: 'ARI', name: 'Ariane' }]);
       if (url === '/v1/projects/ARI/modules')
         return json(200, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
+      const traca = tracabiliteResponse(String(init?.method ?? 'GET'), url, undefined, {});
+      if (traca) return traca;
       if (url === '/v1/projects/ARI/trackers') return json(200, []);
       const report = reportsResponse(url, options.fail);
       if (report) return report;
@@ -240,13 +242,30 @@ describe('écran Rapports (L47) : navigation et rapport Avancement', () => {
 
   it('un rapport du contrat pas encore livré montre la note de non-livraison', async () => {
     stubApi();
-    mount('/p/ARI/rapports/tracabilite');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Traçabilité' })).toBeTruthy();
+    mount('/p/ARI/rapports/conformite');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Conformité' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.shell.skeleton.openCurrent })).toBeTruthy();
     // aucune lecture de rapport n’est faite
     expect(
       screen.queryByRole('heading', { level: 2, name: T.avancement.sections.velocite }),
     ).toBeNull();
+  });
+
+  it('rapport Traçabilité (L48) : rendu depuis ses lectures, « Traçabilité » marqué courant dans la navigation', async () => {
+    stubApi();
+    mount('/p/ARI/rapports/tracabilite');
+    const nav = screen.getByRole('navigation', { name: T.navLabel });
+    expect(
+      within(nav).getByRole('link', { name: 'Traçabilité' }).getAttribute('aria-current'),
+    ).toBe('page');
+    // les sections du rapport
+    expect(
+      await screen.findByRole('heading', { level: 2, name: T.tracabilite.score.title }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: T.tracabilite.suspects.title }),
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: T.tracabilite.export })).toBeTruthy();
   });
 });
