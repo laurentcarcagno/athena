@@ -364,10 +364,10 @@ Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
 | `Capacity_absences` | `GET /v1/capacity/absences` | Capacité : absences déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Capacity_addAbsence` | `POST /v1/capacity/absences` | Capacité : Ajouter une absence | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Capacity_removeAbsence` | `DELETE /v1/capacity/absences/{id}` | Capacité : Retirer une absence | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Allocation_list` | `GET /v1/projects/{p}/allocations` | Rapports, Charge : allocations en ETP du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Allocation_list` | `GET /v1/projects/{p}/allocations` | Rapports, Charge (L52) : allocations en ETP du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Allocation_add` | `POST /v1/projects/{p}/allocations` | Rapports, Charge : Ajouter une allocation (personne ou besoin générique, en ETP) | admin, pm | responsable du projet | non |
 | `Allocation_remove` | `DELETE /v1/projects/{p}/allocations/{id}` | Rapports, Charge : Retirer une allocation | admin, pm | responsable du projet | non |
-| `Worklog_plannedVsConsumed` | `GET /v1/projects/{p}/planned-vs-consumed` | Rapports, Charge : temps planifié contre temps consommé du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Worklog_plannedVsConsumed` | `GET /v1/projects/{p}/planned-vs-consumed` | Rapports, Charge (L52) : temps planifié contre temps consommé du projet, par période et par personne | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 
 ## Finances
 
@@ -379,13 +379,13 @@ Source : tag Finance (rôle athena-finance, avec administrateur et PMO).
 | `Finance_category` | `PUT /v1/finance/categories` | Finances, Catégories : Créer ou modifier une catégorie | admin, pmo, finance | — | non |
 | `Finance_rates` | `GET /v1/finance/rates` | Finances, Taux : taux par profil | admin, pmo, finance | — | non |
 | `Finance_rate` | `POST /v1/finance/rates` | Finances, Taux : définir un taux par profil | admin, pmo, finance | — | non |
-| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances : budget, engagé, réel, prévision, EAC et alertes du projet ; Vue d’ensemble du projet : carte Finances du projet du tableau de bord (L37) ; Portefeuille : carte Finances du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
+| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances ; Rapports, Charge (L52, section selon les rôles) : budget, engagé, réel, prévision, EAC et alertes du projet ; Vue d’ensemble du projet : carte Finances du projet du tableau de bord (L37) ; Portefeuille : carte Finances du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
 | `Finance_budget` | `POST /v1/finance/budget` | Finances, Projet : saisir le budget | admin, pmo, finance | — | non |
 | `Finance_commitment` | `POST /v1/finance/commitments` | Finances, Projet : Ajouter un engagement | admin, pmo, finance | — | non |
 | `Finance_actual` | `POST /v1/finance/actuals` | Finances, Projet : Ajouter un réel | admin, pmo, finance | — | non |
 | `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, Projet : Importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | non |
 | `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, Projet : saisir la prévision | admin, pmo, finance | — | non |
-| `Finance_timeCost` | `GET /v1/finance/projects/{p}/time-cost` | Finances ; Rapports, Finances : coût du temps passé du projet | admin, pmo, finance | — | non |
+| `Finance_timeCost` | `GET /v1/finance/projects/{p}/time-cost` | Finances ; Rapports, Finances ; Rapports, Charge (L52, finance seule) : coût du temps passé du projet | admin, pmo, finance | — | oui |
 
 ## Portefeuille
 
