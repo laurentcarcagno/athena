@@ -360,6 +360,70 @@
   min-inline-size: 0;
 }
 
+/* — sections Dépendances, Objectifs, Scoring, Scénarios et Valeur acquise (L57) —————————————— */
+
+.ath-portfolio__dependances,
+.ath-portfolio__objectifs,
+.ath-portfolio__scoring,
+.ath-portfolio__scenarios,
+.ath-portfolio__valeur-acquise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__panel-sub {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  line-height: var(--ath-text-label-line-height);
+}
+
+.ath-portfolio__back {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--ath-color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ath-portfolio__back:hover {
+  color: var(--ath-color-text-strong);
+}
+
+.ath-portfolio__bar--score {
+  fill: var(--ath-color-data-1);
+  stroke: none;
+}
+
+.ath-portfolio__ev-point {
+  stroke: var(--ath-color-bg-surface);
+  stroke-width: 1;
+}
+
+.ath-portfolio__ev-point--on_track {
+  fill: var(--ath-color-state-validated-solid);
+}
+
+.ath-portfolio__ev-point--late_under_budget {
+  fill: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-portfolio__ev-point--early_over_budget {
+  fill: var(--ath-color-state-suspect-fg);
+}
+
+.ath-portfolio__ev-point--late_over_budget {
+  fill: var(--ath-color-state-blocking-solid);
+}
+
+.ath-portfolio__ev-point--unknown {
+  fill: var(--ath-color-state-in-progress-solid);
+}
+
 /* matrice 5 × 5 consolidée (mêmes jetons que le rapport Risques, L50) */
 
 .ath-portfolio__risk-matrix {

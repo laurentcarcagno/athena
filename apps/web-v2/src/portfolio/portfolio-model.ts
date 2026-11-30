@@ -19,7 +19,12 @@ import {
  * les instantanés (`GET …/snapshots`, `…/snapshots/:id`, `…/snapshots/compare?a=…&b=`, `PUT …/snapshot-retention`)
  * et les revues (`GET …/reviews`, `GET …/reviews/:id` — le dossier imprimable, `POST …/reviews`, `PATCH …/reviews/:id`),
  * puis en L56 le suivi des actions (`GET …/actions`) et les décisions (`GET …/decisions[?project=&kind=]`,
- * `POST …/decisions`, `POST …/decisions/:id/apply`).
+ * `POST …/decisions`, `POST …/decisions/:id/apply`), puis en L57 les dépendances entre projets
+ * (`GET …/dependencies`, `POST /v1/dependencies`, `DELETE /v1/dependencies/:id`, `POST …/dependencies/propagate`),
+ * les objectifs (`GET …/objectives`, `POST /v1/objectives`, `POST …/objectives/:key/projects`), le scoring versionné
+ * (`GET …/ranking[?version=]`, `POST …/scoring-model`, `POST …/scores`), les scénarios en lecture
+ * (`GET …/scenarios`, `GET …/scenarios/:id/evaluate`) et la valeur acquise (`GET …/earned-value`) — les quatre
+ * dernières derrière le module `ppm.demand`.
  * Les paliers de criticité sont ceux de l'ADR-0006 § 2.4 (rapport Risques, L50).
  */
 
@@ -1478,4 +1483,721 @@ export function decisionCreateBodyOf(input: DecisionFormInput): DecisionCreateBo
     }
   }
   return body;
+}
+
+// — Dépendances entre projets (`GET …/dependencies`, `POST …/dependencies/propagate`, L57) ————
+
+/** Un lien de dépendance entre deux tickets de projets différents (`DependencyLink`). */
+export interface DependencyLinkView {
+  id: string;
+  from: { key: string; project: string };
+  to: { key: string; project: string };
+  lagDays: number;
+  /** Marge en jours ouvrés ; nulle sans dates. Négative : la contrainte est violée. */
+  slackDays: number | null;
+  critical: boolean;
+}
+
+/** Une cellule de la matrice prédécesseur × successeur : nombre de liens, dont critiques. */
+export interface DependencyMatrixCell {
+  from: string;
+  to: string;
+  count: number;
+  critical: number;
+}
+
+/** Le graphe des dépendances des projets d'un portefeuille (`DependencyGraph`). */
+export interface DependencyGraphView {
+  projects: string[];
+  links: DependencyLinkView[];
+  matrix: DependencyMatrixCell[];
+}
+
+const readTicketRef = (raw: unknown): { key: string; project: string } | null => {
+  if (!isRecord(raw)) return null;
+  const key = str(raw['key']);
+  const project = str(raw['project']);
+  return key !== null && project !== null ? { key, project } : null;
+};
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/dependencies` ; `null` si la forme est illisible. */
+export function parseDependencyGraph(raw: unknown): DependencyGraphView | null {
+  if (!isRecord(raw) || !Array.isArray(raw['links'])) return null;
+  const projects = Array.isArray(raw['projects'])
+    ? raw['projects'].filter((p): p is string => typeof p === 'string' && p !== '')
+    : [];
+  const links: DependencyLinkView[] = [];
+  for (const l of raw['links']) {
+    if (!isRecord(l)) continue;
+    const id = str(l['id']);
+    const from = readTicketRef(l['from']);
+    const to = readTicketRef(l['to']);
+    if (id === null || from === null || to === null) continue;
+    const slack = num(l['slackDays']);
+    links.push({
+      id,
+      from,
+      to,
+      lagDays: num(l['lagDays']) ?? 0,
+      slackDays: slack,
+      critical: l['critical'] === true,
+    });
+  }
+  const matrix: DependencyMatrixCell[] = [];
+  for (const m of Array.isArray(raw['matrix']) ? raw['matrix'] : []) {
+    if (!isRecord(m)) continue;
+    const from = str(m['from']);
+    const to = str(m['to']);
+    if (from === null || to === null) continue;
+    matrix.push({ from, to, count: num(m['count']) ?? 0, critical: num(m['critical']) ?? 0 });
+  }
+  return { projects, links, matrix };
+}
+
+/** La cellule de la matrice pour un couple prédécesseur × successeur ; `null` sans lien. */
+export function dependencyCellOf(
+  graph: DependencyGraphView,
+  from: string,
+  to: string,
+): DependencyMatrixCell | null {
+  return graph.matrix.find((m) => m.from === from && m.to === to) ?? null;
+}
+
+/** Un impact de la propagation d'un retard (`Impact`) : un ticket touché, de combien, ses nouvelles dates. */
+export interface PropagationImpact {
+  key: string;
+  project: string;
+  shiftDays: number;
+  newStart: string | null;
+  newEnd: string | null;
+}
+
+/** Le résultat de `POST /v1/dependencies/propagate` : calcul en lecture seule, rien n'est écrit. */
+export interface PropagationView {
+  origin: string;
+  shiftDays: number;
+  impacts: PropagationImpact[];
+}
+
+/** Lit la réponse de `POST /v1/dependencies/propagate` ; `null` si la forme est illisible. */
+export function parsePropagation(raw: unknown): PropagationView | null {
+  if (!isRecord(raw) || !Array.isArray(raw['impacts'])) return null;
+  const origin = str(raw['origin']);
+  if (origin === null) return null;
+  const impacts: PropagationImpact[] = [];
+  for (const i of raw['impacts']) {
+    if (!isRecord(i)) continue;
+    const key = str(i['key']);
+    const project = str(i['project']);
+    if (key === null || project === null) continue;
+    impacts.push({
+      key,
+      project,
+      shiftDays: num(i['shiftDays']) ?? 0,
+      newStart: dayOf(i['newStart']),
+      newEnd: dayOf(i['newEnd']),
+    });
+  }
+  return { origin, shiftDays: num(raw['shiftDays']) ?? 0, impacts };
+}
+
+/** Le formulaire de création d'une dépendance, tel que saisi (champs texte). */
+export interface DependencyFormInput {
+  from: string;
+  to: string;
+  lagDays: string;
+}
+
+export interface DependencyCreateBody {
+  from: string;
+  to: string;
+  lagDays: number;
+}
+
+/**
+ * Valide le corps de `POST /v1/dependencies` (mêmes règles que l'API, `DependencyInput`) : deux tickets
+ * distincts, décalage entier entre -365 et 365 jours (0 par défaut). `null` si invalide.
+ */
+export function dependencyCreateBodyOf(input: DependencyFormInput): DependencyCreateBody | null {
+  const from = input.from.trim();
+  const to = input.to.trim();
+  if (from === '' || from.length > 60 || to === '' || to.length > 60 || from === to) return null;
+  const lag = input.lagDays.trim().replace(',', '.');
+  if (lag === '') return { from, to, lagDays: 0 };
+  const value = Number(lag);
+  if (!Number.isInteger(value) || Math.abs(value) > 365) return null;
+  return { from, to, lagDays: value };
+}
+
+/** Le formulaire de propagation d'un retard, tel que saisi (ticket, glissement en jours ouvrés). */
+export interface PropagateFormInput {
+  ticket: string;
+  shiftDays: string;
+}
+
+export interface PropagateBody {
+  ticket: string;
+  shiftDays: number;
+}
+
+/** Valide le corps de `POST /v1/dependencies/propagate` (mêmes règles que l'API, `PropagateInput`) ; `null` si invalide. */
+export function propagateBodyOf(input: PropagateFormInput): PropagateBody | null {
+  const ticket = input.ticket.trim();
+  if (ticket === '' || ticket.length > 60) return null;
+  const shift = input.shiftDays.trim().replace(',', '.');
+  if (shift === '') return null;
+  const value = Number(shift);
+  if (!Number.isInteger(value) || Math.abs(value) > 365) return null;
+  return { ticket, shiftDays: value };
+}
+
+// — Objectifs stratégiques (`GET …/objectives`, `POST /v1/objectives`, L57) —————————————
+
+/** Un objectif stratégique de l'organisation. */
+export interface ObjectiveView {
+  key: string;
+  name: string;
+}
+
+/** Le rattachement pondéré d'un projet à un objectif. */
+export interface ObjectiveLinkView {
+  objective: string;
+  project: string;
+  weight: number;
+}
+
+/** Le flux objectifs → projets d'un portefeuille (`ObjectiveFlow`). */
+export interface ObjectiveFlowView {
+  objectives: ObjectiveView[];
+  /** Projets du portefeuille rattachés à au moins un objectif. */
+  projects: string[];
+  links: ObjectiveLinkView[];
+  /** Projets du portefeuille sans objectif. */
+  unlinked: string[];
+}
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/objectives` ; `null` si la forme est illisible. */
+export function parseObjectiveFlow(raw: unknown): ObjectiveFlowView | null {
+  if (!isRecord(raw) || !Array.isArray(raw['links'])) return null;
+  const objectives: ObjectiveView[] = [];
+  for (const o of Array.isArray(raw['objectives']) ? raw['objectives'] : []) {
+    if (!isRecord(o)) continue;
+    const key = str(o['key']);
+    if (key === null) continue;
+    objectives.push({ key, name: str(o['name']) ?? key });
+  }
+  const projects = Array.isArray(raw['projects'])
+    ? raw['projects'].filter((p): p is string => typeof p === 'string' && p !== '')
+    : [];
+  const unlinked = Array.isArray(raw['unlinked'])
+    ? raw['unlinked'].filter((p): p is string => typeof p === 'string' && p !== '')
+    : [];
+  const links: ObjectiveLinkView[] = [];
+  for (const l of raw['links']) {
+    if (!isRecord(l)) continue;
+    const objective = str(l['objective']);
+    const project = str(l['project']);
+    if (objective === null || project === null) continue;
+    links.push({ objective, project, weight: num(l['weight']) ?? 1 });
+  }
+  return { objectives, projects, links, unlinked };
+}
+
+const OBJECTIVE_KEY = /^[a-z][a-z0-9_-]{1,29}$/;
+
+/** Le formulaire de création d'un objectif, tel que saisi. */
+export interface ObjectiveFormInput {
+  key: string;
+  name: string;
+}
+
+export interface ObjectiveCreateBody {
+  key: string;
+  name: string;
+}
+
+/** Valide le corps de `POST /v1/objectives` (mêmes règles que l'API, `ObjectiveInput`) ; `null` si invalide. */
+export function objectiveCreateBodyOf(input: ObjectiveFormInput): ObjectiveCreateBody | null {
+  const key = input.key.trim();
+  const name = input.name.trim();
+  if (!OBJECTIVE_KEY.test(key) || name === '' || name.length > 200) return null;
+  return { key, name };
+}
+
+/** Le formulaire de rattachement d'un projet à un objectif, tel que saisi. */
+export interface ObjectiveLinkFormInput {
+  project: string;
+  weight: string;
+}
+
+export interface ObjectiveLinkBody {
+  project: string;
+  weight: number;
+}
+
+/** Valide le corps de `POST /v1/objectives/:key/projects` (mêmes règles que l'API, `ObjectiveLinkInput`) ; `null` si invalide. */
+export function objectiveLinkBodyOf(input: ObjectiveLinkFormInput): ObjectiveLinkBody | null {
+  const project = input.project.trim();
+  if (!PROJECT_KEY.test(project)) return null;
+  const weight = input.weight.trim().replace(',', '.');
+  if (weight === '') return null;
+  const value = Number(weight);
+  if (!Number.isFinite(value) || value <= 0 || value > 1000) return null;
+  return { project, weight: value };
+}
+
+// — Scoring versionné et classement (`GET …/ranking[?version=]`, L57) —————————————————————
+
+/** La direction d'un critère de scoring : `higher` (plus c'est haut, mieux c'est), `lower` (l'inverse). */
+export const SCORING_DIRECTIONS = ['higher', 'lower'] as const;
+export type ScoringDirection = (typeof SCORING_DIRECTIONS)[number];
+
+/** Un critère du modèle de scoring (`ScoringCriterion`). */
+export interface ScoringCriterionView {
+  key: string;
+  label: string;
+  weight: number;
+  scaleMin: number;
+  scaleMax: number;
+  direction: ScoringDirection;
+}
+
+/** Une version du modèle de scoring (`ScoringModel`) : changer les critères ou les poids en publie une nouvelle. */
+export interface ScoringModelView {
+  id: string;
+  version: number;
+  criteria: ScoringCriterionView[];
+  createdAt: string;
+}
+
+/** La contribution d'un critère noté à la somme pondérée (points de score). */
+export interface ScoreContribution {
+  criterion: string;
+  points: number;
+}
+
+/** Une demande classée (`RankedRequest`) : score de 0 à 100, complétude, état de la décision. */
+export interface RankedRequestView {
+  key: string;
+  project: string;
+  title: string;
+  score: number | null;
+  completeness: number;
+  incomplete: boolean;
+  contributions: ScoreContribution[];
+  converted: 'converted' | 'refused' | null;
+  decisionDays: number | null;
+}
+
+/** Le classement des demandes d'un portefeuille pour une version du modèle. */
+export interface RankingView {
+  model: ScoringModelView | null;
+  requests: RankedRequestView[];
+}
+
+const directionOf = (v: unknown): ScoringDirection => (v === 'lower' ? 'lower' : 'higher');
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/ranking[?version=]` ; `null` si la forme est illisible. */
+export function parseRanking(raw: unknown): RankingView | null {
+  if (!isRecord(raw) || !Array.isArray(raw['requests'])) return null;
+  let model: ScoringModelView | null = null;
+  if (isRecord(raw['model'])) {
+    const id = str(raw['model']['id']);
+    const criteria: ScoringCriterionView[] = [];
+    for (const c of Array.isArray(raw['model']['criteria']) ? raw['model']['criteria'] : []) {
+      if (!isRecord(c)) continue;
+      const key = str(c['key']);
+      if (key === null) continue;
+      criteria.push({
+        key,
+        label: str(c['label']) ?? key,
+        weight: num(c['weight']) ?? 0,
+        scaleMin: num(c['scaleMin']) ?? 0,
+        scaleMax: num(c['scaleMax']) ?? 0,
+        direction: directionOf(c['direction']),
+      });
+    }
+    model = {
+      id: id ?? '',
+      version: num(raw['model']['version']) ?? 1,
+      criteria,
+      createdAt: str(raw['model']['createdAt']) ?? '',
+    };
+  }
+  const requests: RankedRequestView[] = [];
+  for (const r of raw['requests']) {
+    if (!isRecord(r)) continue;
+    const key = str(r['key']);
+    const project = str(r['project']);
+    if (key === null || project === null) continue;
+    const contributions: ScoreContribution[] = [];
+    for (const c of Array.isArray(r['contributions']) ? r['contributions'] : []) {
+      if (!isRecord(c)) continue;
+      const criterion = str(c['criterion']);
+      if (criterion === null) continue;
+      contributions.push({ criterion, points: num(c['points']) ?? 0 });
+    }
+    requests.push({
+      key,
+      project,
+      title: str(r['title']) ?? key,
+      score: num(r['score']),
+      completeness: num(r['completeness']) ?? 0,
+      incomplete: r['incomplete'] === true,
+      contributions,
+      converted:
+        r['converted'] === 'converted' || r['converted'] === 'refused' ? r['converted'] : null,
+      decisionDays: num(r['decisionDays']),
+    });
+  }
+  return { model, requests };
+}
+
+/** La version du modèle lue dans l'adresse (`?version=`) ; `null` si absente ou illisible (la dernière est lue). */
+export function versionOf(search: string): number | null {
+  const value = paramOf(search, 'version');
+  if (value === null) return null;
+  const n = Number(value);
+  return Number.isInteger(n) && n >= 1 ? n : null;
+}
+
+/** La requête de lecture du classement déduite de l'adresse : `?version=N` → `?version=N`. Chaîne vide sinon. */
+export function rankingQueryOf(search: string): string {
+  const version = versionOf(search);
+  return version !== null ? `?version=${version}` : '';
+}
+
+/** Les versions navigables d'un modèle : de 1 à la version courante (les versions sont séquentielles). */
+export function modelVersionsOf(model: ScoringModelView): number[] {
+  return Array.from({ length: Math.max(1, Math.floor(model.version)) }, (_, i) => i + 1);
+}
+
+const CRITERION_KEY = /^[a-z][a-z0-9_-]{1,29}$/;
+
+const finiteOf = (v: string): number | null => {
+  const n = Number(v.trim().replace(',', '.'));
+  return v.trim() !== '' && Number.isFinite(n) ? n : null;
+};
+
+export interface ScoringModelBody {
+  criteria: Array<{
+    key: string;
+    label: string;
+    weight: number;
+    scaleMin: number;
+    scaleMax: number;
+    direction: ScoringDirection;
+  }>;
+}
+
+/**
+ * Valide le corps de `POST /v1/portfolios/:clé/scoring-model` (publication d'une nouvelle version), saisi en
+ * texte : une ligne par critère `clé;libellé;poids;min;max;direction` (`higher` par défaut). Mêmes règles que
+ * l'API (`ModelInput`/`CriterionInput`) : clés uniques, 1 à 12 critères, poids strictement positif borné à 1000,
+ * `max` supérieur à `min`. `null` si une ligne est invalide.
+ */
+export function modelBodyOf(input: { text: string }): ScoringModelBody | null {
+  const lines = input.text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length < 1 || lines.length > 12) return null;
+  const criteria: ScoringModelBody['criteria'] = [];
+  const keys = new Set<string>();
+  for (const line of lines) {
+    const [key = '', label = '', weight = '', min = '', max = '', direction = 'higher'] = line
+      .split(';')
+      .map((x) => x.trim());
+    if (!CRITERION_KEY.test(key) || keys.has(key)) return null;
+    keys.add(key);
+    const w = finiteOf(weight);
+    const mn = finiteOf(min);
+    const mx = finiteOf(max);
+    if (label === '' || label.length > 100) return null;
+    if (w === null || w <= 0 || w > 1000 || mn === null || mx === null || mx <= mn) return null;
+    if (direction !== 'higher' && direction !== 'lower') return null;
+    criteria.push({ key, label, weight: w, scaleMin: mn, scaleMax: mx, direction });
+  }
+  return { criteria };
+}
+
+/** Le formulaire de notation d'une demande, tel que saisi. */
+export interface ScoreFormInput {
+  ticket: string;
+  criterion: string;
+  value: string;
+}
+
+export interface ScoreBody {
+  ticket: string;
+  criterion: string;
+  value: number;
+}
+
+/**
+ * Valide le corps de `POST /v1/portfolios/:clé/scores` (mêmes règles que l'API, `ScoreInput`) : le critère
+ * existe dans le modèle et la valeur reste dans son échelle. `null` si invalide.
+ */
+export function scoreBodyOf(
+  input: ScoreFormInput,
+  criteria: readonly ScoringCriterionView[],
+): ScoreBody | null {
+  const ticket = input.ticket.trim();
+  if (ticket === '' || ticket.length > 60) return null;
+  const criterion = criteria.find((c) => c.key === input.criterion.trim());
+  if (criterion === undefined) return null;
+  const value = finiteOf(input.value);
+  if (value === null || value < criterion.scaleMin || value > criterion.scaleMax) return null;
+  return { ticket, criterion: criterion.key, value };
+}
+
+// — Scénarios « et si » en lecture (`GET …/scenarios`, `GET …/scenarios/:id/evaluate`, L57) ————
+
+/** Un changement d'un scénario (`ScenarioChange`) : glissement d'un ticket, allocation, ou delta de budget. */
+export type ScenarioChangeView =
+  | { kind: 'shift_ticket'; ticket: string; shiftDays: number }
+  | { kind: 'allocate'; team: string; project: string; from: string; to: string; fte: number }
+  | { kind: 'budget_delta'; project: string; amount: number };
+
+/** Un scénario de la liste : ses changements ne sont pas lus, seul leur nombre l'est (`changeCount`). */
+export interface ScenarioListView {
+  id: string;
+  name: string;
+  author: string;
+  createdAt: string;
+  changeCount: number;
+}
+
+/** Un scénario relu avec ses changements (`ScenarioView`). */
+export interface ScenarioView extends ScenarioListView {
+  changes: ScenarioChangeView[];
+}
+
+const changeOf = (raw: unknown): ScenarioChangeView | null => {
+  if (!isRecord(raw)) return null;
+  if (raw['kind'] === 'shift_ticket') {
+    const ticket = str(raw['ticket']);
+    const shiftDays = num(raw['shiftDays']);
+    if (ticket === null || shiftDays === null) return null;
+    return { kind: 'shift_ticket', ticket, shiftDays };
+  }
+  if (raw['kind'] === 'allocate') {
+    const team = str(raw['team']);
+    const project = str(raw['project']);
+    const from = dayOf(raw['from']);
+    const to = dayOf(raw['to']);
+    const fte = num(raw['fte']);
+    if (team === null || project === null || from === null || to === null || fte === null)
+      return null;
+    return { kind: 'allocate', team, project, from, to, fte };
+  }
+  if (raw['kind'] === 'budget_delta') {
+    const project = str(raw['project']);
+    const amount = num(raw['amount']);
+    if (project === null || amount === null) return null;
+    return { kind: 'budget_delta', project, amount };
+  }
+  return null;
+};
+
+const readScenarioBase = (raw: Record<string, unknown>): ScenarioListView | null => {
+  const id = str(raw['id']);
+  if (id === null) return null;
+  return {
+    id,
+    name: str(raw['name']) ?? '',
+    author: str(raw['author']) ?? '',
+    createdAt: str(raw['createdAt']) ?? '',
+    changeCount:
+      num(raw['changeCount']) ?? (Array.isArray(raw['changes']) ? raw['changes'].length : 0),
+  };
+};
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/scenarios` (la liste) ; `null` si ce n'est pas un tableau. */
+export function parseScenarioList(raw: unknown): ScenarioListView[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: ScenarioListView[] = [];
+  for (const s of raw) {
+    if (!isRecord(s)) continue;
+    const view = readScenarioBase(s);
+    if (view !== null) out.push(view);
+  }
+  return out;
+}
+
+/** Le résultat de l'évaluation d'un scénario (`ScenarioResult`) : calculé en mémoire, rien n'est écrit. */
+export interface ScenarioResultView {
+  shifts: Array<{ ticket: string; shiftDays: number; impacts: PropagationImpact[] }>;
+  capacity: Array<{
+    team: string;
+    project: string;
+    periods: Array<{
+      period: string;
+      capacityMinutes: number;
+      before: number;
+      after: number;
+      beforeLevel: number;
+      afterLevel: number;
+    }>;
+  }>;
+  budget: Array<{
+    project: string;
+    budget: number;
+    eacBefore: number;
+    varianceBefore: number;
+    varianceAfter: number;
+    amount: number;
+  }>;
+}
+
+/** L'évaluation d'un scénario (`GET …/scenarios/:id/evaluate`) : le scénario relu et son résultat calculé. */
+export interface ScenarioEvaluationView {
+  scenario: ScenarioView;
+  result: ScenarioResultView;
+}
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/scenarios/:id/evaluate` ; `null` si la forme est illisible. */
+export function parseScenarioEvaluation(raw: unknown): ScenarioEvaluationView | null {
+  if (!isRecord(raw) || !isRecord(raw['scenario']) || !isRecord(raw['result'])) return null;
+  const base = readScenarioBase(raw['scenario']);
+  if (base === null) return null;
+  const changes: ScenarioChangeView[] = [];
+  for (const c of Array.isArray(raw['scenario']['changes']) ? raw['scenario']['changes'] : []) {
+    const change = changeOf(c);
+    if (change !== null) changes.push(change);
+  }
+  const r = raw['result'];
+  const shifts: ScenarioResultView['shifts'] = [];
+  for (const s of Array.isArray(r['shifts']) ? r['shifts'] : []) {
+    if (!isRecord(s)) continue;
+    const ticket = str(s['ticket']);
+    if (ticket === null) continue;
+    const impacts: PropagationImpact[] = [];
+    for (const i of Array.isArray(s['impacts']) ? s['impacts'] : []) {
+      if (!isRecord(i)) continue;
+      const key = str(i['key']);
+      const project = str(i['project']);
+      if (key === null || project === null) continue;
+      impacts.push({
+        key,
+        project,
+        shiftDays: num(i['shiftDays']) ?? 0,
+        newStart: dayOf(i['newStart']),
+        newEnd: dayOf(i['newEnd']),
+      });
+    }
+    shifts.push({ ticket, shiftDays: num(s['shiftDays']) ?? 0, impacts });
+  }
+  const capacity: ScenarioResultView['capacity'] = [];
+  for (const c of Array.isArray(r['capacity']) ? r['capacity'] : []) {
+    if (!isRecord(c)) continue;
+    const team = str(c['team']);
+    const project = str(c['project']);
+    if (team === null || project === null) continue;
+    const periods: ScenarioResultView['capacity'][number]['periods'] = [];
+    for (const p of Array.isArray(c['periods']) ? c['periods'] : []) {
+      if (!isRecord(p)) continue;
+      periods.push({
+        period: str(p['period']) ?? '',
+        capacityMinutes: num(p['capacityMinutes']) ?? 0,
+        before: num(p['before']) ?? 0,
+        after: num(p['after']) ?? 0,
+        beforeLevel: num(p['beforeLevel']) ?? 0,
+        afterLevel: num(p['afterLevel']) ?? 0,
+      });
+    }
+    capacity.push({ team, project, periods });
+  }
+  const budget: ScenarioResultView['budget'] = [];
+  for (const b of Array.isArray(r['budget']) ? r['budget'] : []) {
+    if (!isRecord(b)) continue;
+    const project = str(b['project']);
+    if (project === null) continue;
+    budget.push({
+      project,
+      budget: num(b['budget']) ?? 0,
+      eacBefore: num(b['eacBefore']) ?? 0,
+      varianceBefore: num(b['varianceBefore']) ?? 0,
+      varianceAfter: num(b['varianceAfter']) ?? 0,
+      amount: num(b['amount']) ?? 0,
+    });
+  }
+  return { scenario: { ...base, changes }, result: { shifts, capacity, budget } };
+}
+
+/** L'identifiant du scénario à évaluer, lu dans l'adresse (`?id=`) ; `null` sans évaluation ouverte. */
+export const scenarioIdOf = (search: string): string | null => paramOf(search, 'id');
+
+// — Valeur acquise (`GET …/earned-value`, L57) ————————————————————————————————————————————
+
+/** Les quadrants de lecture de la valeur acquise (`EvQuadrant`). */
+export const EV_QUADRANTS = [
+  'on_track',
+  'late_under_budget',
+  'early_over_budget',
+  'late_over_budget',
+  'unknown',
+] as const;
+export type EvQuadrant = (typeof EV_QUADRANTS)[number];
+
+const quadrantOf = (v: unknown): EvQuadrant =>
+  typeof v === 'string' && (EV_QUADRANTS as readonly string[]).includes(v)
+    ? (v as EvQuadrant)
+    : 'unknown';
+
+/** Une ligne de valeur acquise par projet (`EarnedValueRow`) : BAC, PV, EV, AC, CPI, SPI et le quadrant. */
+export interface EarnedValueRowView {
+  project: string;
+  name: string;
+  bac: number;
+  pv: number;
+  ev: number;
+  ac: number;
+  cpi: number | null;
+  spi: number | null;
+  quadrant: EvQuadrant;
+}
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/earned-value` (`{ rows: […] }`) ; `null` si la forme est illisible. */
+export function parseEarnedValue(raw: unknown): EarnedValueRowView[] | null {
+  if (!isRecord(raw) || !Array.isArray(raw['rows'])) return null;
+  const out: EarnedValueRowView[] = [];
+  for (const r of raw['rows']) {
+    if (!isRecord(r)) continue;
+    const project = str(r['project']);
+    if (project === null) continue;
+    out.push({
+      project,
+      name: str(r['name']) ?? project,
+      bac: num(r['bac']) ?? 0,
+      pv: num(r['pv']) ?? 0,
+      ev: num(r['ev']) ?? 0,
+      ac: num(r['ac']) ?? 0,
+      cpi: num(r['cpi']),
+      spi: num(r['spi']),
+      quadrant: quadrantOf(r['quadrant']),
+    });
+  }
+  return out;
+}
+
+/** La géométrie du nuage CPI × SPI (SVG maison, D-43) : domaine [0, 2] sur les deux axes, références à 1. */
+export function evChartGeometry(rows: readonly EarnedValueRowView[]): {
+  width: number;
+  height: number;
+  pad: number;
+  xOf: (cpi: number) => number;
+  yOf: (spi: number) => number;
+  points: Array<{ project: string; x: number; y: number; quadrant: EvQuadrant }>;
+} {
+  const width = 360;
+  const height = 260;
+  const pad = 34;
+  const clamp2 = (v: number) => Math.min(2, Math.max(0, v));
+  const xOf = (cpi: number) => pad + (clamp2(cpi) / 2) * (width - 2 * pad);
+  const yOf = (spi: number) => height - pad - (clamp2(spi) / 2) * (height - 2 * pad);
+  const points = rows
+    .filter((r) => r.cpi !== null && r.spi !== null)
+    .map((r) => ({ project: r.project, x: xOf(r.cpi!), y: yOf(r.spi!), quadrant: r.quadrant }));
+  return { width, height, pad, xOf, yOf, points };
 }

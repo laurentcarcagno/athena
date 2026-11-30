@@ -22,6 +22,11 @@ import { DecisionsView } from './DecisionsView';
 import { InstantanesView } from './InstantanesView';
 import { RevuesView } from './RevuesView';
 import { ReviewDossierView } from './ReviewDossierView';
+import { DependancesView } from './DependancesView';
+import { ObjectifsView } from './ObjectifsView';
+import { ScoringView } from './ScoringView';
+import { ScenariosView } from './ScenariosView';
+import { ValeurAcquiseView } from './ValeurAcquiseView';
 import './portfolio.css';
 
 const enc = encodeURIComponent;
@@ -34,10 +39,13 @@ const enc = encodeURIComponent;
  * tableau de santé forcée avec note et tendance, filtres, alertes et risques majeurs, actions « Figer un instantané »
  * et « Préparer la revue » en L55), en L54 la Roadmap (phases, revues, versions, réel contre baseline), les Gates
  * (tableau de passage) et les Jalons (MTA), en L55 les Instantanés (liste, comparaison, rétention) et les Revues
- * (liste, préparation) avec le dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`), et en L56 les Risques
+ * (liste, préparation) avec le dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`), en L56 les Risques
  * (matrice consolidée et registre), les Actions (suivi par projet et retards), le centre d'Alertes et les Décisions
- * (journal, enregistrement, application de l'avenant) ; les autres sections montrent la note de non-livraison, comme
- * les rapports (L47). Une adresse qui n'est pas une section du contrat est une page introuvable.
+ * (journal, enregistrement, application de l'avenant), et en L57 les Dépendances (matrice, liens, propagation d'un
+ * retard en lecture), les Objectifs (flux objectifs → projets), le Scoring (modèle versionné et classement), les
+ * Scénarios (évaluation en lecture seule, `?id=`) et la Valeur acquise ; seules les sections Demandes et le journal
+ * d'usage montrent encore la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une
+ * section du contrat est une page introuvable.
  */
 export function PortfolioScreen() {
   const t = useT();
@@ -129,6 +137,16 @@ export function PortfolioScreen() {
               ) : (
                 <RevuesView clé={cle} name={name} />
               )
+            ) : section === 'dependances' ? (
+              <DependancesView clé={cle} name={name} />
+            ) : section === 'objectifs' ? (
+              <ObjectifsView clé={cle} name={name} />
+            ) : section === 'scoring' ? (
+              <ScoringView clé={cle} name={name} />
+            ) : section === 'scenarios' ? (
+              <ScenariosView clé={cle} name={name} />
+            ) : section === 'valeur-acquise' ? (
+              <ValeurAcquiseView clé={cle} name={name} />
             ) : (
               <NotDelivered clé={cle} section={section} />
             )}

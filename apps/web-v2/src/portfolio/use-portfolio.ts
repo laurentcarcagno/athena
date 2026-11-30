@@ -1,27 +1,39 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api, useStreamEvent, useTicketChanges } from '@athena/web-core';
 import type { WidgetLoad } from '../dashboard/use-widgets';
+import { useShell } from '../shell/shell-context';
+import { canReadFeatures } from '../shell/roles';
+import { moduleResolver } from '../shell/rail-model';
 import {
   parseActions,
   parseAlerts,
   parseDecisions,
+  parseDependencyGraph,
+  parseEarnedValue,
   parseGates,
   parseHealthTable,
   parseMilestoneTrend,
+  parseObjectiveFlow,
   parsePortfolioRisks,
   parsePortfolioSummaries,
   parsePortfolioSummary,
+  parseRanking,
   parseReviewDossier,
   parseReviews,
   parseRoadmap,
+  parseScenarioEvaluation,
+  parseScenarioList,
   parseSnapshotCompare,
   parseSnapshotDetail,
   parseSnapshots,
   parseTrend,
   readPpmRetention,
   type ActionTracking,
+  type DependencyGraphView,
+  type EarnedValueRowView,
   type HealthTable,
   type MilestoneTrend,
+  type ObjectiveFlowView,
   type PortfolioAlert,
   type PortfolioDecision,
   type PortfolioGates,
@@ -29,9 +41,12 @@ import {
   type PortfolioSummary,
   type PortfolioTrend,
   type PpmRetention,
+  type RankingView,
   type ReviewDossier,
   type ReviewView,
   type RiskMatrix,
+  type ScenarioEvaluationView,
+  type ScenarioListView,
   type SnapshotComparison,
   type SnapshotDetail,
   type SnapshotView,
@@ -374,5 +389,186 @@ export function useDecisions(
   return useReservedData<PortfolioDecision[]>(
     mode && key ? `/v1/portfolios/${enc(key)}/decisions${query}` : null,
     parseDecisions,
+  );
+}
+
+// — Dépendances, objectifs, scoring, scénarios et valeur acquise (L57) —————————————————————————
+
+/** Les rôles qui lisent la valeur acquise (`earned-value` : admin, pmo, director, finance — la finance y a accès). */
+export const EV_ROLES = ['admin', 'pmo', 'director', 'finance'] as const;
+
+/**
+ * L'état du module `ppm.demand` (L57) : `null` tant que les interrupteurs ne sont pas lus (rôles qui les lisent),
+ * sinon la valeur de `moduleResolver` — un rôle qui ne peut pas lire les interrupteurs (ex. finance seule) les
+ * tient pour actifs, comme le rail.
+ */
+export function useDemandModule(): boolean | null {
+  const shell = useShell();
+  if (canReadFeatures(shell.roles) && shell.features.status !== 'ready') return null;
+  return moduleResolver(shell.features, shell.roles)('ppm.demand');
+}
+
+/**
+ * L'état d'une lecture du module `ppm.demand` (L57) : chargement, panne, module inactif (`off` — l'API répond
+ * 404, comme si la route n'existait pas), ou prêt (`value` nul = réservé à d'autres rôles, 403).
+ */
+export type DemandLoad<T> =
+  | { status: 'loading' }
+  | { status: 'error'; message: string }
+  | { status: 'off' }
+  | { status: 'ready'; value: T | null };
+
+/**
+ * Une lecture derrière le module `ppm.demand` (objectifs, scoring, scénarios, valeur acquise, L57) :
+ * `mode` faux (rôle hors contrat) → prêt avec `value` nul (« réservé », sans appel) ; `moduleOn` faux →
+ * « off » sans appel (interrupteur lu faux), `null` → chargement (interrupteurs pas encore lus) ; sinon
+ * lecture comme `useReservedData` — mais une 404 dit « off » (module inactif) et une 403 « réservé ».
+ * `path` nul : aucune lecture.
+ */
+function useDemandData<T>(
+  path: string | null,
+  mode: boolean,
+  moduleOn: boolean | null,
+  read: (raw: unknown) => T | null,
+): { state: DemandLoad<T>; reload: () => void } {
+  const [run, setRun] = useState(0);
+  const [state, setState] = useState<DemandLoad<T>>({ status: 'loading' });
+  useEffect(() => {
+    if (!mode) {
+      setState({ status: 'ready', value: null });
+      return undefined;
+    }
+    if (moduleOn === null) {
+      setState({ status: 'loading' });
+      return undefined;
+    }
+    if (moduleOn === false || path === null) {
+      setState({ status: 'off' });
+      return undefined;
+    }
+    let live = true;
+    setState({ status: 'loading' });
+    api<unknown>('GET', path)
+      .then((raw) => {
+        if (!live) return;
+        const value = read(raw);
+        setState(
+          value === null
+            ? { status: 'error', message: 'forme illisible' }
+            : { status: 'ready', value },
+        );
+      })
+      .catch((error: unknown) => {
+        if (!live) return;
+        if (error instanceof ApiError && error.status === 404) setState({ status: 'off' });
+        else if (error instanceof ApiError && error.status === 403)
+          setState({ status: 'ready', value: null });
+        else
+          setState({
+            status: 'error',
+            message: error instanceof Error ? error.message : String(error),
+          });
+      });
+    return () => {
+      live = false;
+    };
+  }, [path, mode, moduleOn, run]); // eslint-disable-line react-hooks/exhaustive-deps -- `read` est stable (module)
+  const reload = useCallback(() => setRun((n) => n + 1), []);
+  usePortfolioReload(reload);
+  return { state, reload };
+}
+
+/**
+ * `GET /v1/portfolios/:clé/dependencies` (L57) : le graphe des dépendances entre projets du portefeuille —
+ * matrice, liens avec leur marge, criticité. Module toujours actif. Mêmes rôles que les alertes.
+ */
+export function useDependencies(
+  key: string,
+  mode: boolean,
+): { state: WidgetLoad<DependencyGraphView | null>; reload: () => void } {
+  return useReservedData<DependencyGraphView>(
+    mode && key ? `/v1/portfolios/${enc(key)}/dependencies` : null,
+    parseDependencyGraph,
+  );
+}
+
+/** `GET /v1/portfolios/:clé/objectives` (L57) : le flux objectifs → projets du portefeuille. Module `ppm.demand`. */
+export function useObjectiveFlow(
+  key: string,
+  mode: boolean,
+  moduleOn: boolean | null,
+): { state: DemandLoad<ObjectiveFlowView>; reload: () => void } {
+  return useDemandData<ObjectiveFlowView>(
+    mode && key ? `/v1/portfolios/${enc(key)}/objectives` : null,
+    mode,
+    moduleOn,
+    parseObjectiveFlow,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/ranking[?version=…]` (L57) : le modèle de scoring de la version demandée et le
+ * classement des demandes. `query` est la chaîne déduite de l'adresse (`rankingQueryOf`). Module `ppm.demand`.
+ */
+export function useRanking(
+  key: string,
+  mode: boolean,
+  moduleOn: boolean | null,
+  query: string,
+): { state: DemandLoad<RankingView>; reload: () => void } {
+  return useDemandData<RankingView>(
+    mode && key ? `/v1/portfolios/${enc(key)}/ranking${query}` : null,
+    mode,
+    moduleOn,
+    parseRanking,
+  );
+}
+
+/** `GET /v1/portfolios/:clé/scenarios` (L57) : la liste des scénarios « et si ». Module `ppm.demand`. */
+export function useScenarios(
+  key: string,
+  mode: boolean,
+  moduleOn: boolean | null,
+): { state: DemandLoad<ScenarioListView[]>; reload: () => void } {
+  return useDemandData<ScenarioListView[]>(
+    mode && key ? `/v1/portfolios/${enc(key)}/scenarios` : null,
+    mode,
+    moduleOn,
+    parseScenarioList,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/scenarios/:id/evaluate` (L57) : l'évaluation d'un scénario en lecture seule (rien
+ * n'est écrit dans le plan). `id` vide : aucune lecture. Module `ppm.demand`.
+ */
+export function useScenarioEvaluate(
+  key: string,
+  mode: boolean,
+  moduleOn: boolean | null,
+  id: string,
+): { state: DemandLoad<ScenarioEvaluationView>; reload: () => void } {
+  return useDemandData<ScenarioEvaluationView>(
+    mode && key && id ? `/v1/portfolios/${enc(key)}/scenarios/${enc(id)}/evaluate` : null,
+    mode && id !== '',
+    moduleOn,
+    parseScenarioEvaluation,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/earned-value` (L57) : la valeur acquise (BAC, PV, EV, AC, CPI, SPI) par projet du
+ * portefeuille — lecture réservée à admin, pmo, director et finance. Module `ppm.demand`.
+ */
+export function useEarnedValue(
+  key: string,
+  mode: boolean,
+  moduleOn: boolean | null,
+): { state: DemandLoad<EarnedValueRowView[]>; reload: () => void } {
+  return useDemandData<EarnedValueRowView[]>(
+    mode && key ? `/v1/portfolios/${enc(key)}/earned-value` : null,
+    mode,
+    moduleOn,
+    parseEarnedValue,
   );
 }
