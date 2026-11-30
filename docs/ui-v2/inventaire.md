@@ -5,7 +5,7 @@ Chaque opération de `docs/api/openapi.json` (362) a une ligne ici, avec l’éc
 ## Lecture
 
 - **Écran ou action** : le nom suit le glossaire (Ticket, Tracker, Backlog, Board, Sprint, Version, Planning, Rapports, Documents, Paramètres du projet, Administration). Les écrans « Paramètres du projet », « Paramètres du tracker », « Rapports », « Administration », « Portefeuille », « Profil », « Finances », « Capacité » et « Planning » sont suivis de leur section, déclarée avec son adresse dans `urls.md` (section « Sections des écrans ») : le test `contract.test.ts` refuse une section absente de ce fichier.
-- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Jalons, Gates, Risques, Actions, Alertes, Décisions, Instantanés, Revues, Dépendances, Objectifs, Scoring, Scénarios, Valeur acquise et Demandes, et Journal d’usage sur la page Portefeuilles), Charge (`/charge`), Capacité (`/capacite`, avec sa section Équipes), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
+- **Écrans hors projet** : Mon travail (`/`), Boîte de réception (`/notifications`), Projets (`/projets`), Portefeuilles et Portefeuille (`/portefeuilles[/:clé]`, avec ses sections Santé, Roadmap, Jalons, Gates, Risques, Actions, Alertes, Décisions, Instantanés, Revues, Dépendances, Objectifs, Scoring, Scénarios, Valeur acquise et Demandes, et Journal d’usage sur la page Portefeuilles), Charge (`/charge`, L59), Capacité (`/capacite`, avec sa section Équipes, L59), Finances (`/finances`), Profil (`/profil`), Administration (`/admin`). « Coque » et « Connexion » désignent le cadre de l’application (rail, barre haute) et la redirection vers l’identité. « Aucun écran » : appel de machine à machine, sans interface.
 - **Rôles** : rôles Keycloak autorisés, calculés d’après `x-athena-roles` de l’OpenAPI et la règle du garde d’authentification (hypothèse de déploiement B-03 : un chef de projet a toujours aussi `athena-team-member`, donc les mêmes droits de membre d’équipe, ce que le test applique ; les trous du rôle finance seul et du directeur sont en B-04 et B-05 de `besoins-api.md`) : un rôle qualité, manager ou PMO a aussi les droits d’un membre d’équipe, et le directeur ceux d’un membre d’équipe en lecture seule (GET). `tous` désigne les huit rôles. `public` : appel sans session (webhook, authentification). Abréviations : `admin`, `pm`, `pmo`, `director`, `manager`, `qa`, `finance`, `team-member` (préfixe `athena-` omis).
 - **Droit projet** : droit complémentaire contrôlé dans le service. `responsable du projet` : rôle `manager` dans le projet (hors administrateur). `administrateur du tracker` : administrateur délégué du tracker, responsable du projet ou administrateur. `—` : aucun. Ni le module actif ni le marquage ne figurent ici : ils filtrent l’écran, pas l’opération.
 - **Implémenté** : `non` jusqu’à ce qu’un lot d’écran livre la fonction avec ses tests ; ce lot passe alors la cellule à `oui`.
@@ -287,7 +287,7 @@ Source : tags Access, Member.
 | `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres : liste des membres et de leur rôle dans le projet ; Fiche ticket, champ personne : choix d’un membre | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Ajouter un membre ou changer son rôle (responsable ou membre) | admin, pm | responsable du projet | non |
 | `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Retirer un membre (confirmation) | admin, pm | responsable du projet | non |
-| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes | admin, pm, pmo | — | non |
+| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes (L59) : sélecteur d’ajout de membre | admin, pm, pmo | — | oui |
 | `Access_list` | `GET /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : listes d’ayants droit du projet et de ses trackers | admin, pm | — | non |
 | `Access_set` | `PUT /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : définir une liste d’ayants droit (projet ou tracker) | admin, pm | — | non |
 | `Access_remove` | `DELETE /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : Retirer une liste d’ayants droit (le tracker revient aux droits du projet) | admin, pm | — | non |
@@ -349,24 +349,24 @@ Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Team_list` | `GET /v1/teams` | Capacité, Équipes : liste (le manager voit les équipes qu’il dirige) | admin, pm, pmo, director, manager | — | non |
-| `Team_get` | `GET /v1/teams/{key}` | Capacité, Équipes : fiche d’une équipe et de ses membres | admin, pm, pmo, director, manager | — | non |
-| `Team_create` | `POST /v1/teams` | Capacité, Équipes : Créer une équipe | admin, pmo | — | non |
-| `Team_update` | `PATCH /v1/teams/{key}` | Capacité, Équipes : modifier une équipe | admin, pmo | — | non |
-| `Team_remove` | `DELETE /v1/teams/{key}` | Capacité, Équipes : Supprimer une équipe (confirmation) | admin, pmo | — | non |
-| `Team_setMember` | `PUT /v1/teams/{key}/members/{subject}` | Capacité, Équipes : Ajouter un membre ou changer son rôle (manager ou membre) | admin, pmo | — | non |
-| `Team_removeMember` | `DELETE /v1/teams/{key}/members/{subject}` | Capacité, Équipes : Retirer un membre | admin, pmo | — | non |
-| `Team_load` | `GET /v1/teams/{key}/load` | Charge : charge par personne et par équipe | admin, pm, pmo, director, manager | — | non |
-| `Capacity_view` | `GET /v1/capacity` | Capacité : capacité par équipe et par période, disponibilités et absences déduites ; Mon travail et Portefeuille : carte Charge et capacité du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Capacity_availability` | `GET /v1/capacity/availability` | Capacité : disponibilités déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Capacity_addAvailability` | `POST /v1/capacity/availability` | Capacité : Ajouter une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Capacity_removeAvailability` | `DELETE /v1/capacity/availability/{id}` | Capacité : Retirer une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Capacity_absences` | `GET /v1/capacity/absences` | Capacité : absences déclarées | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Capacity_addAbsence` | `POST /v1/capacity/absences` | Capacité : Ajouter une absence | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Capacity_removeAbsence` | `DELETE /v1/capacity/absences/{id}` | Capacité : Retirer une absence | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Allocation_list` | `GET /v1/projects/{p}/allocations` | Rapports, Charge (L52) : allocations en ETP du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Allocation_add` | `POST /v1/projects/{p}/allocations` | Rapports, Charge : Ajouter une allocation (personne ou besoin générique, en ETP) | admin, pm | responsable du projet | non |
-| `Allocation_remove` | `DELETE /v1/projects/{p}/allocations/{id}` | Rapports, Charge : Retirer une allocation | admin, pm | responsable du projet | non |
+| `Team_list` | `GET /v1/teams` | Capacité, Équipes (L59) : liste (le manager voit les équipes qu’il dirige) ; Charge (L59) : sélecteur d’équipe `?equipe=` | admin, pm, pmo, director, manager | — | oui |
+| `Team_get` | `GET /v1/teams/{key}` | Capacité, Équipes (L59) : fiche d’une équipe et de ses membres | admin, pm, pmo, director, manager | — | oui |
+| `Team_create` | `POST /v1/teams` | Capacité, Équipes (L59) : Créer une équipe | admin, pmo | — | oui |
+| `Team_update` | `PATCH /v1/teams/{key}` | Capacité, Équipes (L59) : modifier une équipe | admin, pmo | — | oui |
+| `Team_remove` | `DELETE /v1/teams/{key}` | Capacité, Équipes (L59) : Supprimer une équipe (confirmation) | admin, pmo | — | oui |
+| `Team_setMember` | `PUT /v1/teams/{key}/members/{subject}` | Capacité, Équipes (L59) : Ajouter un membre ou changer son rôle (manager ou membre) | admin, pmo | — | oui |
+| `Team_removeMember` | `DELETE /v1/teams/{key}/members/{subject}` | Capacité, Équipes (L59) : Retirer un membre | admin, pmo | — | oui |
+| `Team_load` | `GET /v1/teams/{key}/load` | Charge (L59) : charge par personne et par équipe (`?equipe=`) | admin, pm, pmo, director, manager | — | oui |
+| `Capacity_view` | `GET /v1/capacity` | Capacité (L59) : capacité par équipe et par période (`?du=&au=&granularite=&equipe=`), disponibilités et absences déduites ; Mon travail et Portefeuille : carte Charge et capacité du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Capacity_availability` | `GET /v1/capacity/availability` | Capacité (L59) : disponibilités déclarées de la personne choisie (`?personne=`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Capacity_addAvailability` | `POST /v1/capacity/availability` | Capacité (L59) : Ajouter une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Capacity_removeAvailability` | `DELETE /v1/capacity/availability/{id}` | Capacité (L59) : Retirer une disponibilité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Capacity_absences` | `GET /v1/capacity/absences` | Capacité (L59) : absences déclarées de la personne choisie (`?personne=`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Capacity_addAbsence` | `POST /v1/capacity/absences` | Capacité (L59) : Ajouter une absence | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Capacity_removeAbsence` | `DELETE /v1/capacity/absences/{id}` | Capacité (L59) : Retirer une absence | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Allocation_list` | `GET /v1/projects/{p}/allocations` | Rapports, Charge (L52) : allocations en ETP du projet ; Capacité (L59) : panneau Allocations du projet choisi (`?projet=`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Allocation_add` | `POST /v1/projects/{p}/allocations` | Rapports, Charge (L52) et Capacité (L59, `?projet=`) : Ajouter une allocation (personne ou besoin générique, en ETP) | admin, pm | responsable du projet | oui |
+| `Allocation_remove` | `DELETE /v1/projects/{p}/allocations/{id}` | Rapports, Charge (L52) et Capacité (L59, `?projet=`) : Retirer une allocation | admin, pm | responsable du projet | oui |
 | `Worklog_plannedVsConsumed` | `GET /v1/projects/{p}/planned-vs-consumed` | Rapports, Charge (L52) : temps planifié contre temps consommé du projet, par période et par personne | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 
 ## Finances

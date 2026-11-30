@@ -61,8 +61,8 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Projets | `/projets` | Projets |
 | Portefeuilles | `/portefeuilles` | Portefeuilles |
 | Portefeuille | `/portefeuilles/:clé` | Portefeuilles : sections Santé (L53), Roadmap, Gates et Jalons (L54), Instantanés et Revues (L55), Risques, Actions, Alertes et Décisions (L56), Dépendances, Objectifs, Scoring, Scénarios et Valeur acquise (L57) et Demandes (L58) livrées, ainsi que le journal d’usage de la page Portefeuilles (L58) |
-| Charge | `/charge` | Charge |
-| Capacité | `/capacite` | Capacité |
+| Charge | `/charge` | Charge : équipes et charge par personne livrées (L59), équipe choisie dans l’adresse (`?equipe=`) |
+| Capacité | `/capacite` | Capacité : onglet Capacité livré (L59, fenêtre `?du=&au=`, `?granularite=`, `?equipe=`, personne `?personne=`, projet `?projet=`) et onglet Équipes (`?onglet=equipes`, L59) |
 | Finances | `/finances` | Finances |
 | Profil | `/profil` | Aucune : menu du profil de la barre haute |
 | Administration | `/admin` | Administration |
@@ -99,8 +99,8 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/help` | existante | Aide : aide-mémoire des raccourcis (touche `?`) | compte connecté |
 | `/admin` | existante | Administration | admin |
 | `/admin/:s` | nouvelle | Administration, section `:s` | rôles de la section |
-| `/charge` | existante | Charge | ppm.portfolios |
-| `/capacite` | existante | Capacité (section Équipes : `?onglet=equipes`) | compte connecté |
+| `/charge` | existante | Charge (livrée L59 : équipes, charge par personne, `?equipe=`) | ppm.portfolios |
+| `/capacite` | existante | Capacité (livrée L59 ; section Équipes : `?onglet=equipes`) | compte connecté |
 | `/finances` | existante | Finances | ppm.finance |
 | `/portefeuilles` | existante | Portefeuilles | ppm.portfolios |
 | `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53), avec les actions « Figer un instantané » et « Préparer la revue » (L55) | ppm.portfolios |
@@ -290,7 +290,7 @@ L’Administration est réservée à `athena-admin` : toutes ses sections le son
 
 ### Capacité
 
-Équipes (liste, fiche et membres des équipes) est la seule section de la page Capacité qui ait des lignes propres dans l’inventaire.
+Équipes (liste, fiche et membres des équipes, livrée L59 : écritures admin et pmo) est la seule section de la page Capacité qui ait des lignes propres dans l’inventaire.
 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
