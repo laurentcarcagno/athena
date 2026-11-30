@@ -108,7 +108,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/portefeuilles/:clé/instantanes` | nouvelle | Portefeuille, section Instantanés (L55) : liste, détail (`?id=`), comparaison (`?a=&b=`), prise d’un instantané manuel, rétention | ppm.portfolios |
 | `/portefeuilles/:clé/revues` | nouvelle | Portefeuille, section Revues (L55) : liste et préparation d’une revue, dossier à `/revues/:id` | ppm.portfolios |
 | `/portefeuilles/:clé/revues/:id` | existante | Portefeuille, dossier de revue imprimable (L55) : impression par le navigateur (A4, marquage en tête), lu par `GET …/reviews/:id` | ppm.portfolios |
-| `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` | ppm.portfolios, ou ppm.demand selon la section |
+| `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` — risques, actions, alertes et décisions livrées en L56 (D-51) | ppm.portfolios, ou ppm.demand selon la section |
 | `/p/:p` | existante | Vue d’ensemble du projet | overview |
 | `/p/:p/fiche` | existante | Fiche projet imprimable (action de l’en-tête de la vue d’ensemble) | overview |
 | `/p/:p/backlog` | existante | Backlog | trackers |
@@ -198,6 +198,8 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `projet` | Portefeuille, Jalons | clé du projet dont la tendance des jalons (MTA) est tracée (`GET …/milestone-trend/:projet`, L54) ; absent : le premier projet de la roadmap ; inconnu : retombe sur le premier |
 | `id` | Portefeuille, Instantanés | identifiant de l’instantané ouvert (`GET …/snapshots/:id`, L55) ; absent : la liste seule |
 | `a`, `b` | Portefeuille, Instantanés | les deux instantanés comparés (`GET …/snapshots/compare?a=…&b=…`, L55) ; la comparaison n’est lue que si les deux sont posés et distincts |
+| `projet` | Portefeuille, Décisions | clé du projet filtré (`GET …/decisions?project=…`, L56) ; absent : tous les projets |
+| `sorte` | Portefeuille, Décisions | sorte de décision filtrée (`continue`, `suspend`, `stop`, `close`, `change` → `GET …/decisions?kind=…`, L56) ; absent ou illisible : toutes les sortes |
 
 ### Onglets de la fiche ticket
 
