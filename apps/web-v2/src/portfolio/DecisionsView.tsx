@@ -202,9 +202,17 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
               {D.table.appliedOn(day(r.appliedAt.slice(0, 10)))}
             </span>
           ) : isApplicableDecision(r) && canApply ? (
-            <Button size="sm" variant="secondary" onPress={() => setApplyTarget(r)}>
-              {D.table.apply}
-            </Button>
+            // comme la boîte de réception : le clic sur l'action de la ligne n'ouvre pas la ligne
+            <span
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
+              }}
+            >
+              <Button size="sm" variant="secondary" onPress={() => setApplyTarget(r)}>
+                {D.table.apply}
+              </Button>
+            </span>
           ) : (
             D.table.notApplicable
           ),
