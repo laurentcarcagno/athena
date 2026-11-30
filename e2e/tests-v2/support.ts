@@ -5539,3 +5539,112 @@ export async function stubPrioritization(
   });
   return calls;
 }
+
+/**
+ * Demandes et journal d'usage (L58), posé après `stubApi` (la dernière route posée gagne) : le classement
+ * `GET /v1/portfolios/:key/ranking` (trois demandes : une ouverte, une convertie, une refusée), les écritures
+ * `POST /v1/requests/:ticket/convert` et `POST /v1/requests/:ticket/refuse` (décision rendue ; la clé de projet
+ * `DEJA` répond 409 « déjà décidée » pour exercer l'échec dans la modale), et le journal d'usage
+ * `GET /v1/portfolios/usage?days=…`. Lectures et écritures consignées.
+ */
+export async function stubDemandes(
+  page: Page,
+  key = 'obs',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const ranking = {
+    model: null,
+    requests: [
+      {
+        key: 'SAT1-DEM-0003',
+        project: 'SAT1',
+        title: 'Imageur multispectral',
+        score: 86.67,
+        completeness: 100,
+        incomplete: false,
+        contributions: [{ criterion: 'valeur', points: 60 }],
+        converted: null,
+        decisionDays: null,
+      },
+      {
+        key: 'CRY1-DEM-0001',
+        project: 'CRY1',
+        title: 'Coupure redondante SDLS',
+        score: 53.33,
+        completeness: 100,
+        incomplete: false,
+        contributions: [{ criterion: 'valeur', points: 40 }],
+        converted: 'converted',
+        decisionDays: 12,
+      },
+      {
+        key: 'SOL1-DEM-0002',
+        project: 'SOL1',
+        title: 'Station sol autonome',
+        score: null,
+        completeness: 0,
+        incomplete: true,
+        contributions: [],
+        converted: 'refused',
+        decisionDays: 30,
+      },
+    ],
+  };
+  const usage = {
+    rows: [
+      { day: '2026-12-20', role: 'pmo', route: 'health', hits: 4 },
+      { day: '2026-12-20', role: 'director', route: 'summary', hits: 2 },
+      { day: '2026-12-20', role: 'admin', route: 'list', hits: 1 },
+      { day: '2026-12-19', role: 'pmo', route: 'detail', hits: 3 },
+      { day: '2026-12-19', role: 'pm', route: 'health', hits: 5 },
+      { day: '2026-12-18', role: 'director', route: 'health_csv', hits: 1 },
+    ],
+  };
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/ranking(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, ranking);
+  });
+  await page.route(/\/v1\/requests\/[^/]+\/convert$/, (route) => {
+    write(route);
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    const ticket = new URL(route.request().url()).pathname.split('/')[3]!;
+    if (body['project'] === 'DEJA')
+      return json(
+        route,
+        { error: 'conflict', message: `La demande ${ticket} est déjà convertie.` },
+        409,
+      );
+    return json(route, {
+      ticket,
+      outcome: 'converted',
+      project: body['project'] ?? null,
+      template: body['template'] ?? null,
+      reason: '',
+    });
+  });
+  await page.route(/\/v1\/requests\/[^/]+\/refuse$/, (route) => {
+    write(route);
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    const ticket = new URL(route.request().url()).pathname.split('/')[3]!;
+    return json(route, {
+      ticket,
+      outcome: 'refused',
+      project: null,
+      template: null,
+      reason: body['reason'] ?? '',
+    });
+  });
+  await page.route(/\/v1\/portfolios\/usage(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, usage);
+  });
+  return calls;
+}

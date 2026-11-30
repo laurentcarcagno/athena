@@ -203,19 +203,15 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
 
-  test('une section connue pas encore livrée affiche la note, une adresse inconnue est une page introuvable', async ({
+  test('une adresse qui n’est pas une section du contrat est une page introuvable', async ({
     page,
   }) => {
     const unexpected = await stubApi(page);
     await stubPortfolio(page);
-    // la roadmap est livrée en L54, risques/actions/alertes/décisions en L56 (gouvernance.spec.ts),
-    // dépendances/objectifs/scoring/scénarios/valeur acquise en L57 (prioritization.spec.ts) :
-    // on prend une section encore hors lot
-    await page.goto(`${BASE}portefeuilles/obs/demandes`);
-    await expectStart(page);
-    await expect(page.getByRole('heading', { level: 2, name: 'Demandes' })).toBeVisible();
-    await expect(page.getByText(/arrive dans un prochain lot/)).toBeVisible();
+    // toutes les sections du contrat sont livrées (L53-L58, demandes.spec.ts pour Demandes) :
+    // une adresse inconnue reste une page introuvable
     await page.goto(`${BASE}portefeuilles/obs/zzz`);
+    await expectStart(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
