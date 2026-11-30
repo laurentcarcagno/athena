@@ -9,7 +9,7 @@ import { fr } from '../i18n/fr';
 import { COLLAPSE_KEY } from './collapse';
 import { reloadSettings } from './keys/settings';
 import { notify } from './toasts';
-import { deliver, json, open, stubApi } from './test-world';
+import { deliver, json, open, stubApi, undeliver } from './test-world';
 
 // jsdom n'a pas de `matchMedia` : chaque test en pose un, et le suivant ne doit pas hériter du faux du précédent.
 const originalMatchMedia = window.matchMedia;
@@ -122,12 +122,23 @@ describe('coque', () => {
   });
 
   it('sans écran livré, le rail n’attend rien : ni « Chargement du menu » ni panne, même si les interrupteurs échouent', async () => {
+    // Rapports étant livré (L47), l’entrée « Rapports » dépend des interrupteurs : on le retire le temps du test
+    onTestFinished(undeliver('reports'));
     stubApi({ features: json(500, {}) });
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(within(nav).queryByText(fr.shell.rail.loading)).toBeNull();
     expect(within(nav).queryByText(fr.shell.rail.loadError)).toBeNull();
+  });
+
+  it('Rapports livré (L47) : le rail lit les interrupteurs hors projet, et une panne se dit avec « Réessayer »', async () => {
+    const { calls } = stubApi({ features: json(500, {}) });
+    render(<App />);
+    const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
+    await waitFor(() => expect(calls).toContain('/v1/features'));
+    expect(await within(nav).findByText(fr.shell.rail.loadError)).toBeTruthy();
+    expect(within(nav).getByRole('button', { name: fr.shell.rail.retry })).toBeTruthy();
   });
 
   it('le lien de la marque annonce sa destination, et la couche du rail a un autre nom que le repère', async () => {
@@ -178,15 +189,16 @@ describe('coque', () => {
 
 describe('routes : squelettes, redirections, accès', () => {
   it('une route du contrat sans écran livré affiche son squelette et le lien vers l’interface actuelle', async () => {
-    open('/p/SAT1/rapports/avancement');
+    // les rapports étant livrés (L47), on visite une route sans écran livré : les paramètres du projet
+    open('/p/SAT1/parametres/general');
     stubApi();
     render(<App />);
     expect(
-      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.reports }),
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.projectSettings }),
     ).toBeTruthy();
     expect(screen.getByText(fr.shell.skeleton.body)).toBeTruthy();
     const link = screen.getByRole('link', { name: fr.shell.skeleton.openCurrent });
-    expect(link.getAttribute('href')).toBe(`${window.location.origin}/p/SAT1/rapports/avancement`);
+    expect(link.getAttribute('href')).toBe(`${window.location.origin}/p/SAT1/parametres/general`);
     expect(link.getAttribute('target')).toBe('_top');
   });
 

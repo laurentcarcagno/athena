@@ -154,10 +154,11 @@ describe('fil d’Ariane : pages de projet', () => {
     expect(items[3]).toMatchObject({ mono: true });
   });
 
-  it('un rapport : Rapports (texte, il n’a pas de page propre), puis le rapport', () => {
+  it('un rapport : Rapports (lien dès que l’écran est livré, L47), puis le rapport', () => {
     const items = crumbs('/p/SAT1/rapports/tracabilite');
     expect(texts(items)).toEqual(['Projets', 'SAT1', 'Rapports', 'Traçabilité']);
-    expect(items[2]).not.toHaveProperty('href');
+    expect(items[2]).toMatchObject({ href: '/p/SAT1/rapports/avancement' });
+    expect(crumbs('/p/SAT1/rapports/tracabilite', nothing)[2]).not.toHaveProperty('href');
     expect(texts(crumbs('/p/SAT1/rapports/inconnu')).at(-1)).toBe('Rapports');
   });
 
