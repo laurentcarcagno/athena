@@ -125,7 +125,7 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 | `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) ; Backlog : lien « Voir dans la recherche » en ATQL figée (L42) ; Rapports, Traçabilité (L48) : tickets à lien suspect (`suspect()`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) ; Backlog : lien « Voir dans la recherche » en ATQL figée (L42) ; Rapports, Traçabilité (L48) : tickets à lien suspect (`suspect()`) ; Rapports, Risques (L50) : registre (`type = risk ORDER BY criticality DESC`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pm, pmo, manager, qa, team-member | — | non |
 | `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -336,12 +336,12 @@ Source : tags Dashboard, DashboardTemplate, ProjectOverview, StatusNote, Project
 | `DashboardTemplate_clearDefault` | `DELETE /v1/dashboard-templates/defaults/{type}/{role}` | Administration, Gabarits de tableau de bord : retirer le gabarit par défaut d’un type et d’un rôle, onglet « Par défaut » (L40) | admin | — | oui |
 | `ProjectOverview_overviewOf` | `GET /v1/projects/{project}/overview` | Vue d’ensemble du projet : synthèse (santé, avancement, échéances) ; cartes Trackers et Trackers par statut du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectOverview_modules` | `GET /v1/projects/{project}/modules` | Vue d’ensemble du projet : modules actifs, qui filtrent le rail du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : carte Activité récente du tableau de bord (L36) ; Rapports, Activité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `ProjectOverview_activity` | `GET /v1/projects/{project}/activity` | Vue d’ensemble du projet : carte Activité récente du tableau de bord (L36) ; Rapports, Activité (L50) : flux filtrable (`?t=`/`?a=`/`?k=`) et paginé par curseur | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectMeta_get` | `GET /v1/projects/{p}/meta` | Vue d’ensemble du projet (L41) : dates de référence, sponsor, description ; Paramètres du projet, Général | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `ProjectMeta_patch` | `PATCH /v1/projects/{p}/meta` | Paramètres du projet, Général : modifier les dates de référence, le sponsor et la description | admin, pm | responsable du projet | non |
 | `StatusNote_list` | `GET /v1/projects/{p}/status-notes` | Vue d’ensemble du projet (L41) : notes de statut (météo du projet), la dernière fait foi | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `StatusNote_write` | `POST /v1/projects/{p}/status-notes` | Vue d’ensemble du projet (L41) : Écrire une note de statut (ajout seul, POST consigné en e2e) | admin, pm | responsable du projet | oui |
-| `ProjectRisk_matrix` | `GET /v1/projects/{p}/risk-matrix` | Rapports, Risques : matrice 5 par 5, score écrit dans chaque case, 4 paliers nommés ; Vue d’ensemble du projet : carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director, qa | — | oui |
+| `ProjectRisk_matrix` | `GET /v1/projects/{p}/risk-matrix` | Rapports, Risques (L50) : matrice 5 par 5, score écrit dans chaque case, 4 paliers nommés ; Vue d’ensemble du projet : carte Risques consolidés du tableau de bord (L37) | admin, pm, pmo, director, qa | — | oui |
 
 ## Équipes
 
