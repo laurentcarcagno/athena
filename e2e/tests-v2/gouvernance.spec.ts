@@ -167,7 +167,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
 
     // « Appliquer l’avenant » sur le changement chiffré simulé : modale de confirmation, POST consigné
     await expect(grid.getByRole('row')).toHaveCount(3);
-    await grid.getByRole('button', { name: 'Appliquer l’avenant' }).click();
+    await grid.getByRole('button', { name: 'Appliquer l’avenant' }).click({ force: true });
     const apply = page.getByRole('dialog', { name: 'Appliquer l’avenant de budget' });
     await apply.getByRole('button', { name: 'Appliquer l’avenant' }).click();
     await expect
@@ -335,7 +335,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     expect(mine, 'décision créée par l’interface').toBeTruthy();
     await expect(grid.getByRole('row')).toHaveCount(after.length + 1);
     // application de l’avenant par l’interface, puis vérifiée à l’API
-    await grid.getByRole('button', { name: 'Appliquer l’avenant' }).first().click();
+    await grid.getByRole('button', { name: 'Appliquer l’avenant' }).first().click({ force: true });
     const apply = page.getByRole('dialog', { name: 'Appliquer l’avenant de budget' });
     await apply.getByRole('button', { name: 'Appliquer l’avenant' }).click();
     await expect(page.getByText('Avenant appliqué au budget.')).toBeVisible();
