@@ -871,13 +871,27 @@ export const EARNED_VALUE_RESPONSE = {
   ],
 };
 
+/** `GET /v1/portfolios/usage?days=…` simulé (L58, journal d'usage) : compteurs quotidiens par rôle et route. */
+export const USAGE_RESPONSE = {
+  rows: [
+    { day: '2026-12-20', role: 'pmo', route: 'health', hits: 4 },
+    { day: '2026-12-20', role: 'director', route: 'summary', hits: 2 },
+    { day: '2026-12-20', role: 'admin', route: 'list', hits: 1 },
+    { day: '2026-12-19', role: 'pmo', route: 'detail', hits: 3 },
+    { day: '2026-12-19', role: 'pm', route: 'health', hits: 5 },
+    { day: '2026-12-18', role: 'director', route: 'health_csv', hits: 1 },
+    { day: '2026-12-18', role: 'manager', route: 'list', hits: 2 },
+  ],
+};
+
 /**
  * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET (avec leur requête)
  * et les écritures (avec leur méthode). Les écritures simulées : `POST …/snapshots` (instantané manuel créé),
  * `POST …/reviews` (revue créée), `PATCH …/reviews/:id` (compte rendu / tenue), `PUT …/snapshot-retention`
  * (écho du corps), en L56 `POST …/decisions` (décision créée) et `POST …/decisions/:id/apply` (avenant appliqué),
- * et en L57 `POST /v1/dependencies`, `DELETE /v1/dependencies/:id`, `POST /v1/dependencies/propagate`,
- * `POST /v1/objectives`, `POST …/objectives/:key/projects`, `POST …/scoring-model` et `POST …/scores`.
+ * en L57 `POST /v1/dependencies`, `DELETE /v1/dependencies/:id`, `POST /v1/dependencies/propagate`,
+ * `POST /v1/objectives`, `POST …/objectives/:key/projects`, `POST …/scoring-model` et `POST …/scores`,
+ * et en L58 `POST /v1/requests/:ticket/convert` et `POST /v1/requests/:ticket/refuse` (décision rendue).
  * `roles` change le compte de la session (défaut : pm).
  */
 export function portfolioResponses(
@@ -1035,7 +1049,34 @@ export function portfolioResponses(
         calls.push(`POST ${url}`);
         return new Response(null, { status: 204 });
       }
+      // — écritures L58 : conversion en projet et refus d'une demande —
+      if (method === 'POST' && path.startsWith('/v1/requests/') && path.endsWith('/convert')) {
+        calls.push(`POST ${url}`);
+        const ticket = path.slice('/v1/requests/'.length, -'/convert'.length);
+        return json({
+          ticket,
+          outcome: 'converted',
+          project: typeof record['project'] === 'string' ? record['project'] : null,
+          template: typeof record['template'] === 'string' ? record['template'] : null,
+          reason: '',
+        });
+      }
+      if (method === 'POST' && path.startsWith('/v1/requests/') && path.endsWith('/refuse')) {
+        calls.push(`POST ${url}`);
+        const ticket = path.slice('/v1/requests/'.length, -'/refuse'.length);
+        return json({
+          ticket,
+          outcome: 'refused',
+          project: null,
+          template: null,
+          reason: typeof record['reason'] === 'string' ? record['reason'] : '',
+        });
+      }
       return null;
+    }
+    if (path === '/v1/portfolios/usage') {
+      calls.push(url);
+      return json(USAGE_RESPONSE);
     }
     if (url === '/v1/portfolios/summary') {
       calls.push(url);

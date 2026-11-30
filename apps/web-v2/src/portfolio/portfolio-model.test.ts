@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   actionTotalsOf,
   compareQueryOf,
+  convertBodyOf,
   dayNumOf,
   decisionCreateBodyOf,
   decisionsQueryOf,
@@ -42,8 +43,15 @@ import {
   parseSnapshotDetail,
   parseSnapshots,
   parseTrend,
+  parseUsageReport,
+  parseRequestDecision,
   propagateBodyOf,
   rankingQueryOf,
+  refuseBodyOf,
+  joursOf,
+  usageChartGeometry,
+  usageQueryOf,
+  usageTotalsOf,
   readPpmRetention,
   retentionBodyOf,
   reviewCreateBodyOf,
@@ -1536,5 +1544,119 @@ describe('portfolio-model : valeur acquise (GET …/earned-value, L57)', () => {
     expect(geo.yOf(2)).toBe(geo.pad);
     expect(geo.yOf(-2)).toBe(geo.height - geo.pad); // borné à 0
     expect(geo.points[1]).toMatchObject({ project: 'C' });
+  });
+});
+
+describe('portfolio-model : demandes — conversion en projet et refus (POST /v1/requests/:ticket/convert|refuse, L58)', () => {
+  it('convertBodyOf suit ConvertInput : clé en capitales, nom 1..100, gabarit facultatif en minuscules', () => {
+    // la clé est mise en capitales avant validation, comme la v1
+    expect(convertBodyOf({ project: 'nova2', name: 'Nouveau segment', template: '' })).toEqual({
+      project: 'NOVA2',
+      name: 'Nouveau segment',
+    });
+    expect(
+      convertBodyOf({ project: 'NOVA2', name: 'Nouveau segment', template: 'spatial-project' }),
+    ).toEqual({ project: 'NOVA2', name: 'Nouveau segment', template: 'spatial-project' });
+    expect(convertBodyOf({ project: 'N', name: 'x', template: '' })).toBeNull(); // 1 caractère
+    expect(convertBodyOf({ project: 'A234567890B', name: 'x', template: '' })).toBeNull(); // 11 caractères
+    expect(convertBodyOf({ project: '1ABC', name: 'x', template: '' })).toBeNull(); // commence par un chiffre
+    expect(convertBodyOf({ project: 'NOVA2!', name: 'x', template: '' })).toBeNull();
+    expect(convertBodyOf({ project: 'NOVA2', name: '', template: '' })).toBeNull();
+    expect(convertBodyOf({ project: 'NOVA2', name: 'x'.repeat(101), template: '' })).toBeNull();
+    expect(convertBodyOf({ project: 'NOVA2', name: 'x', template: 'Spatial' })).toBeNull(); // capitale
+    expect(convertBodyOf({ project: 'NOVA2', name: 'x', template: '-spatial' })).toBeNull();
+  });
+
+  it('refuseBodyOf suit RefuseInput : motif obligatoire, 1..2000 caractères', () => {
+    expect(refuseBodyOf({ reason: '  Hors périmètre 2027  ' })).toEqual({
+      reason: 'Hors périmètre 2027',
+    });
+    expect(refuseBodyOf({ reason: '' })).toBeNull();
+    expect(refuseBodyOf({ reason: '   ' })).toBeNull();
+    expect(refuseBodyOf({ reason: 'x'.repeat(2001) })).toBeNull();
+  });
+
+  it('parseRequestDecision lit la décision rendue (convertie avec projet, ou refusée avec motif)', () => {
+    expect(
+      parseRequestDecision({
+        ticket: 'SAT1-DEM-0003',
+        outcome: 'converted',
+        project: 'NOVA2',
+        template: 'spatial-project',
+        reason: '',
+      }),
+    ).toEqual({
+      ticket: 'SAT1-DEM-0003',
+      outcome: 'converted',
+      project: 'NOVA2',
+      template: 'spatial-project',
+      reason: '',
+    });
+    expect(
+      parseRequestDecision({
+        ticket: 'SAT1-DEM-0003',
+        outcome: 'refused',
+        project: null,
+        template: null,
+        reason: 'Hors périmètre',
+      }),
+    ).toMatchObject({ outcome: 'refused', reason: 'Hors périmètre' });
+    expect(parseRequestDecision({ ticket: 'X', outcome: 'autre' })).toBeNull();
+    expect(parseRequestDecision({ outcome: 'refused' })).toBeNull();
+    expect(parseRequestDecision('non')).toBeNull();
+  });
+});
+
+describe('portfolio-model : journal d’usage (GET /v1/portfolios/usage?days=…, L58)', () => {
+  const raw = {
+    rows: [
+      { day: '2026-12-20', role: 'pmo', route: 'health', hits: 4 },
+      { day: '2026-12-20', role: 'admin', route: 'list', hits: 1 },
+      { day: '2026-12-19', role: 'pm', route: 'health', hits: 5 },
+      { day: '2026-12-18', role: 'inconnu', route: 'route-inconnue', hits: 2 },
+      { day: '', role: 'pm', route: 'list', hits: 1 }, // jour vide : ignoré
+      { day: '2026-12-17', role: 'pm', route: 'list', hits: 'x' }, // hits non numérique : ignoré
+    ],
+  };
+
+  it('parseUsageReport lit les lignes, avec repli des rôle/route inconnus', () => {
+    const rows = parseUsageReport(raw)!;
+    expect(rows).toHaveLength(4);
+    expect(rows[3]).toEqual({ day: '2026-12-18', role: 'other', route: 'list', hits: 2 });
+    expect(parseUsageReport({})).toBeNull();
+    expect(parseUsageReport('non')).toBeNull();
+  });
+
+  it('joursOf lit `?jours=` (7, 30, 90, 365) et retombe sur 30 ; usageQueryOf rend toujours `?days=N` explicite', () => {
+    expect(joursOf('')).toBe(30);
+    expect(joursOf('?jours=7')).toBe(7);
+    expect(joursOf('?jours=365')).toBe(365);
+    expect(joursOf('?jours=13')).toBe(30); // hors liste
+    expect(joursOf('?jours=abc')).toBe(30);
+    expect(joursOf('?jours=7&onglet=journal-usage')).toBe(7);
+    expect(usageQueryOf('')).toBe('?days=30');
+    expect(usageQueryOf('?jours=90')).toBe('?days=90');
+  });
+
+  it('usageTotalsOf agrège par route et par jour trié ; usageChartGeometry rend une barre par jour', () => {
+    const rows = parseUsageReport(raw)!;
+    const totals = usageTotalsOf(rows);
+    expect(totals.total).toBe(12);
+    expect(totals.byRoute['health']).toBe(9);
+    expect(totals.byRoute['list']).toBe(3);
+    expect(totals.byRoute['summary']).toBe(0);
+    expect(totals.byDay).toEqual([
+      { day: '2026-12-18', hits: 2 },
+      { day: '2026-12-19', hits: 5 },
+      { day: '2026-12-20', hits: 5 },
+    ]);
+    const geo = usageChartGeometry(rows);
+    expect(geo.bars).toHaveLength(3);
+    expect(geo.bars[2]).toMatchObject({
+      day: '2026-12-20',
+      hits: 5,
+      h: geo.height - 2 * geo.pad - 12,
+    }); // le max en pleine hauteur
+    expect(usageChartGeometry([]).bars).toHaveLength(0);
   });
 });

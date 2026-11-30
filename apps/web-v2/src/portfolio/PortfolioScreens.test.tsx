@@ -245,11 +245,54 @@ describe('écran Portefeuilles (L53) : la liste `/portefeuilles`', () => {
     expect(await screen.findByText(TS.empty, { exact: false })).toBeTruthy();
   });
 
-  it('`?onglet=journal-usage` montre la note de non-livraison (L58)', async () => {
-    stubApi();
+  it('`?onglet=journal-usage` (L58) rend le journal d’usage : onglets, synthèse, graphique SVG et tableau — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles?onglet=journal-usage', ['athena-admin']);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.portfolios }),
+    ).toBeTruthy();
+    // les deux onglets, l’actif dans l’adresse
+    const tabs = screen.getByRole('tablist', { name: TS.tabs.label });
+    expect(within(tabs).getByRole('tab', { name: TS.tabs.portefeuilles })).toBeTruthy();
+    expect(
+      within(tabs).getByRole('tab', { name: TS.tabs.journalUsage }).getAttribute('aria-selected'),
+    ).toBe('true');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/usage?days=30'));
+    // la liste n’est pas lue sur cet onglet
+    expect(calls).not.toContain('/v1/portfolios/summary');
+    // synthèse : 18 accès sur 30 jours, accès par route nommés
+    expect(await screen.findByText('18 accès journalisés sur les 30 derniers jours')).toBeTruthy();
+    expect(screen.getByText(TS.journal.routesTitle)).toBeTruthy();
+    // « Santé du portefeuille » : en synthèse par route et dans les lignes du tableau
+    expect(screen.getAllByText('Santé du portefeuille').length).toBeGreaterThanOrEqual(2);
+    // graphique SVG maison : une barre par jour avec accès (3 jours), chacune nommée (`<title>`)
+    const chart = await screen.findByRole('img', { name: /Accès journalisés par jour/ });
+    expect(chart.querySelectorAll('rect')).toHaveLength(3);
+    expect(chart.querySelectorAll('title')[0]?.textContent).toMatch(/: \d+ accès/);
+    expect(within(chart).getByText('12-20')).toBeTruthy();
+    // tableau : 7 lignes + en-tête
+    const grid = await screen.findByRole('grid', {
+      name: 'Journal d’usage des 30 derniers jours',
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(8));
+    expect(within(grid).getAllByText('2026-12-20')).toHaveLength(3); // trois lignes ce jour-là
+    expect(within(grid).getAllByText('PMO')).toHaveLength(2); // deux lignes pmo
+    expect(within(grid).getByText('Export CSV de la santé')).toBeTruthy();
+    // `?jours=7` dans l’adresse → relecture avec days=7
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: new RegExp(TS.journal.window.label) }));
+    await user.click(await screen.findByRole('option', { name: '7 jours' }));
+    expect(screen.getByTestId('where').textContent).toBe(
+      '/portefeuilles?onglet=journal-usage&jours=7',
+    );
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/usage?days=7'));
+  });
+
+  it('journal d’usage : un rôle pm voit « réservé » sans aucun appel', async () => {
+    const calls = stubApi(); // pm par défaut
     mount('/portefeuilles?onglet=journal-usage');
-    expect(await screen.findByText(TS.journalUsage)).toBeTruthy();
-    expect(screen.getByText(TS.notDelivered)).toBeTruthy();
+    expect(await screen.findByText(TS.journal.reserved)).toBeTruthy();
+    expect(calls.some((c) => c.startsWith('/v1/portfolios/usage'))).toBe(false);
   });
 });
 
@@ -381,11 +424,13 @@ describe('écran Portefeuille (L53) : la section Santé `/portefeuilles/:clé`',
     expect(calls).not.toContain('/v1/portfolios/obs/risks');
   });
 
-  it('une section connue mais pas encore livrée (demandes, hors lot L58) affiche la note de non-livraison', async () => {
+  it('la section Demandes (L58) est dans la navigation et mène à sa page', async () => {
     stubApi();
-    mount('/portefeuilles/obs/demandes');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Demandes' })).toBeTruthy();
-    expect(screen.getByText(T.notDelivered)).toBeTruthy();
+    mount('/portefeuilles/obs');
+    const nav = await screen.findByRole('navigation', { name: T.navLabel });
+    expect(within(nav).getByRole('link', { name: 'Demandes' }).getAttribute('href')).toBe(
+      '/portefeuilles/obs/demandes',
+    );
   });
 
   it('une adresse qui n’est pas une section du contrat est une page introuvable', async () => {
@@ -1343,5 +1388,94 @@ describe('écran Portefeuille (L57) : la section Valeur acquise `/portefeuilles/
     mount('/portefeuilles/obs/valeur-acquise', ['athena-finance'], { 'ppm.demand': false });
     expect(await screen.findByText(T.demandOff.title, { exact: false })).toBeTruthy();
     expect(calls).not.toContain('/v1/portfolios/obs/earned-value');
+  });
+});
+
+describe('écran Portefeuille (L58) : la section Demandes `/portefeuilles/:clé/demandes`', () => {
+  it('la liste des demandes est rendue (états nommés, lien fiche) — lecture consignée ; pm : « réservé » sans appel', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/demandes', ['athena-pmo']);
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/ranking'));
+    expect(
+      await screen.findByText('3 demandes · 1 ouverte · 1 convertie · 1 refusée'),
+    ).toBeTruthy();
+    const grid = await screen.findByRole('grid', {
+      name: /Demandes du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4));
+    expect(within(grid).getByRole('link', { name: 'SAT1-DEM-0003' }).getAttribute('href')).toBe(
+      '/p/SAT1/a/SAT1-DEM-0003',
+    );
+    expect(within(grid).getByText('86.67')).toBeTruthy();
+    expect(within(grid).getByText('non notée')).toBeTruthy();
+    expect(within(grid).getByText(/convertie · décidée en 12 j/)).toBeTruthy();
+    expect(within(grid).getByText(/refusée · décidée en 30 j/)).toBeTruthy();
+    // seules les demandes ouvertes offrent les actions
+    expect(within(grid).getAllByRole('button', { name: T.demandes.convert })).toHaveLength(1);
+    expect(within(grid).getAllByRole('button', { name: T.demandes.refuse })).toHaveLength(1);
+
+    // un rôle pm (hors admin/pmo) voit « réservé » sans appel
+    const callsPm = stubApi();
+    mount('/portefeuilles/obs/demandes'); // pm par défaut
+    expect(await screen.findByText(T.demandes.reserved)).toBeTruthy();
+    expect(callsPm).not.toContain('/v1/portfolios/obs/ranking');
+  });
+
+  it('« Convertir en projet » et « Refuser » (admin) postent — écritures consignées ; validation locale sans appel', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/demandes', ['athena-admin']);
+    const grid = await screen.findByRole('grid', { name: /Demandes du portefeuille/ });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4));
+
+    // conversion : clé invalide refusée sans appel, puis POST /v1/requests/:ticket/convert consigné
+    await user.click(within(grid).getByRole('button', { name: T.demandes.convert }));
+    const convert = await screen.findByRole('dialog', {
+      name: T.demandes.convertDialog.title,
+    });
+    await user.type(within(convert).getByLabelText(T.demandes.convertDialog.project), 'nova2!');
+    await user.type(
+      within(convert).getByLabelText(T.demandes.convertDialog.name),
+      'Nouveau segment',
+    );
+    await user.click(
+      within(convert).getByRole('button', { name: T.demandes.convertDialog.confirm }),
+    );
+    expect(await within(convert).findByText(T.demandes.convertDialog.invalid)).toBeTruthy();
+    expect(calls.some((c) => c.includes('/convert'))).toBe(false);
+    await user.clear(within(convert).getByLabelText(T.demandes.convertDialog.project));
+    await user.type(within(convert).getByLabelText(T.demandes.convertDialog.project), 'nova2');
+    await user.type(
+      within(convert).getByLabelText(T.demandes.convertDialog.template),
+      'spatial-project',
+    );
+    await user.click(
+      within(convert).getByRole('button', { name: T.demandes.convertDialog.confirm }),
+    );
+    await waitFor(() => expect(calls).toContain('POST /v1/requests/SAT1-DEM-0003/convert'));
+    expect(await screen.findByText(T.demandes.converted('NOVA2'))).toBeTruthy();
+
+    // refus : motif vide refusé sans appel, puis POST /v1/requests/:ticket/refuse consigné
+    // (le tableau a été rechargé après la conversion : on le relit)
+    const grid2 = await screen.findByRole('grid', { name: /Demandes du portefeuille/ });
+    await user.click(within(grid2).getByRole('button', { name: T.demandes.refuse }));
+    const refuse = await screen.findByRole('dialog', { name: T.demandes.refuseDialog.title });
+    await user.click(within(refuse).getByRole('button', { name: T.demandes.refuseDialog.confirm }));
+    expect(await within(refuse).findByText(T.demandes.refuseDialog.invalid)).toBeTruthy();
+    expect(calls.some((c) => c.includes('/refuse'))).toBe(false);
+    await user.type(
+      within(refuse).getByLabelText(T.demandes.refuseDialog.reason),
+      'Hors périmètre 2027',
+    );
+    await user.click(within(refuse).getByRole('button', { name: T.demandes.refuseDialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/requests/SAT1-DEM-0003/refuse'));
+    expect(await screen.findByText(T.demandes.refused)).toBeTruthy();
+  });
+
+  it('module `ppm.demand` inactif : la note du module, zéro appel', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/demandes', ['athena-admin'], { 'ppm.demand': false });
+    expect(await screen.findByText(T.demandOff.title, { exact: false })).toBeTruthy();
+    expect(calls.some((c) => c.startsWith('/v1/portfolios/obs/ranking'))).toBe(false);
   });
 });
