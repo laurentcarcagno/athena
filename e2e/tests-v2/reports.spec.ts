@@ -99,16 +99,16 @@ test.describe('Rapports — Avancement : API simulée (L47)', () => {
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('un rapport du contrat pas encore livré (risques, sans module) montre la note de non-livraison', async ({
+  test('un rapport du contrat pas encore livré (charge, sans module) montre la note de non-livraison', async ({
     page,
   }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     const unexpected = await stubApi(page);
-    // « risques » n’a pas de module de projet : le garde de route laisse passer, l’écran montre la note de non-livraison
-    await page.goto(`${RAPPORTS}/risques`);
+    // « charge » n’a pas de module de projet : le garde de route laisse passer, l’écran montre la note de non-livraison
+    await page.goto(`${RAPPORTS}/charge`);
     await expectStart(page);
-    await expect(page.getByRole('heading', { level: 2, name: 'Risques' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Charge' })).toBeVisible();
     await expect(
       page.getByText(/Ce rapport arrive dans un prochain lot/, { exact: false }),
     ).toBeVisible();

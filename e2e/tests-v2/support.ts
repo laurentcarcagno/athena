@@ -3571,3 +3571,227 @@ export async function stubConformite(
   });
   return calls;
 }
+
+/**
+ * Les lectures du rapport Risques (L50) sur `/p/:p/rapports/risques`, pour les specs qui l’exercent : la matrice
+ * 5 × 5 (`GET …/risk-matrix` : trois risques ouverts notés — (5,5) 25, (4,5) 20, (3,3) 9) et le registre
+ * (`GET …/search?q=type = risk ORDER BY criticality DESC&…` : quatre risques dont un clos). La recherche du registre
+ * est distinguée de celle de la Traçabilité (`suspect()`) : les autres requêtes passent au routeur (`route.fallback`).
+ * Les lectures GET sont consignées. Le rapport n’a pas de module de projet : le garde de route laisse passer.
+ */
+export async function stubRisques(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  await page.route(/\/v1\/projects\/[^/]+\/risk-matrix$/, (route) => {
+    read(route);
+    return json(route, {
+      cells: [
+        { probability: 5, impact: 5, count: 1 },
+        { probability: 4, impact: 5, count: 1 },
+        { probability: 3, impact: 3, count: 1 },
+      ],
+      top: [
+        { key: `${project}-RSK-0001`, project, probability: 5, impact: 5, criticality: 25 },
+        { key: `${project}-RSK-0002`, project, probability: 4, impact: 5, criticality: 20 },
+        { key: `${project}-RSK-0003`, project, probability: 3, impact: 3, criticality: 9 },
+      ],
+      total: 3,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, async (route) => {
+    const url = new URL(route.request().url());
+    const q = url.searchParams.get('q') ?? '';
+    if (!q.startsWith('type = risk')) return route.fallback();
+    read(route);
+    return json(route, {
+      total: 4,
+      totalCapped: false,
+      hits: [
+        {
+          key: `${project}-RSK-0001`,
+          project,
+          title: 'Panne du bus 1553',
+          tracker: 'RSK',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'red',
+          category: 'todo',
+          values: { category: 'Technique' },
+          version: 3,
+          updatedAt: '2026-11-29T12:00:00.000Z',
+          risk: { probability: 5, impact: 5, criticality: 25 },
+        },
+        {
+          key: `${project}-RSK-0002`,
+          project,
+          title: 'Dérive d’horloge',
+          tracker: 'RSK',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'red',
+          category: 'in_progress',
+          values: { category: 'Sûreté' },
+          version: 1,
+          updatedAt: '2026-11-28T09:00:00.000Z',
+          risk: { probability: 4, impact: 5, criticality: 20 },
+        },
+        {
+          key: `${project}-RSK-0003`,
+          project,
+          title: 'Fuite mémoire au boot',
+          tracker: 'RSK',
+          status: 'open',
+          statusName: 'Ouvert',
+          statusColor: 'orange',
+          category: 'todo',
+          values: {},
+          version: 2,
+          updatedAt: '2026-11-27T15:00:00.000Z',
+          risk: { probability: 3, impact: 3, criticality: 9 },
+        },
+        {
+          key: `${project}-RSK-0004`,
+          project,
+          title: 'Risque levé',
+          tracker: 'RSK',
+          status: 'closed',
+          statusName: 'Clos',
+          statusColor: 'gray',
+          category: 'done',
+          values: {},
+          version: 5,
+          updatedAt: '2026-11-20T08:00:00.000Z',
+          risk: { probability: 2, impact: 2, criticality: 4 },
+        },
+      ],
+    });
+  });
+  return calls;
+}
+
+/**
+ * Les lectures du rapport Activité (L50) sur `/p/:p/rapports/activite`, pour les specs qui l’exercent : le flux
+ * (`GET …/activity`) avec quatre événements (création, transition, modification, commentaire), deux personnes et
+ * un curseur vers une seconde page d’un événement ; `tracker`, `actor` et `kind` filtrent comme l’API, `before`
+ * rend la seconde page. Le module `activity` est activé (il l’est toujours). Les lectures GET sont consignées.
+ */
+export async function stubActivite(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const page1 = [
+    {
+      id: 'e1',
+      kind: 'created',
+      at: '2026-11-29T12:00:00.000Z',
+      key: `${project}-RSK-0001`,
+      tracker: 'RSK',
+      actor: 'u1',
+      actorName: 'Alice',
+      fields: [],
+      from: null,
+      to: null,
+    },
+    {
+      id: 'e2',
+      kind: 'transition',
+      at: '2026-11-29T11:30:00.000Z',
+      key: `${project}-REQ-0002`,
+      tracker: 'REQ',
+      actor: 'u2',
+      actorName: 'Bob',
+      fields: [],
+      from: 'open',
+      to: 'in_progress',
+    },
+    {
+      id: 'e3',
+      kind: 'updated',
+      at: '2026-11-29T11:00:00.000Z',
+      key: `${project}-BUG-0007`,
+      tracker: 'BUG',
+      actor: 'u1',
+      actorName: 'Alice',
+      fields: ['title', 'priority'],
+      from: null,
+      to: null,
+    },
+    {
+      id: 'e4',
+      kind: 'comment',
+      at: '2026-11-29T10:00:00.000Z',
+      key: `${project}-REQ-0002`,
+      tracker: 'REQ',
+      actor: 'u2',
+      actorName: 'Bob',
+      fields: [],
+      from: null,
+      to: null,
+    },
+  ];
+  const people = [
+    { subject: 'u1', name: 'Alice' },
+    { subject: 'u2', name: 'Bob' },
+  ];
+  // le module activity est actif (comme dans stubApi, mais posé ici pour les specs qui ne passent pas par stubApi)
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+    json(route, {
+      modules: ['overview', 'trackers', 'planning', 'activity', 'members'],
+    }),
+  );
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/trackers$`), (route) => {
+    read(route);
+    return json(route, [
+      { key: 'RSK', name: 'Risques' },
+      { key: 'REQ', name: 'Exigences' },
+      { key: 'BUG', name: 'Anomalies' },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) => {
+    read(route);
+    const url = new URL(route.request().url());
+    const q = url.searchParams;
+    if (q.get('before'))
+      return json(route, {
+        items: [
+          {
+            id: 'e5',
+            kind: 'created',
+            at: '2026-11-28T09:00:00.000Z',
+            key: `${project}-BUG-0007`,
+            tracker: 'BUG',
+            actor: 'u1',
+            actorName: 'Alice',
+            fields: [],
+            from: null,
+            to: null,
+          },
+        ],
+        next: null,
+        people,
+      });
+    const items = page1.filter(
+      (i) =>
+        (!q.get('tracker') || i.tracker === q.get('tracker')) &&
+        (!q.get('actor') || i.actor === q.get('actor')) &&
+        (!q.get('kind') || i.kind === q.get('kind')),
+    );
+    return json(route, {
+      items,
+      next: items.length > 0 ? '2026-11-29T10:00:00.000Z|e4' : null,
+      people,
+    });
+  });
+  return calls;
+}
