@@ -80,7 +80,7 @@ describe('routes du contrat', () => {
     for (const r of ROUTES) expect(String(r.module), r.path).not.toBe('ppm.capacity');
   });
 
-  it('fiche ticket, index des trackers, vues du tracker, board, documents, recherche, Mon travail, Vue d’ensemble, Fiche projet imprimable, Boîte de réception, Administration, Backlog, Page du sprint, Planning (vue Versions), Rapports (rapport Avancement) et Portefeuilles/Portefeuille (section Santé) sont livrés (L23, L29, L31, L33, L34, L35, L39, L40, L42, L43, L47, L52, L53) : les autres routes ont un squelette', () => {
+  it('fiche ticket, index des trackers, vues du tracker, board, documents, recherche, Mon travail, Vue d’ensemble, Fiche projet imprimable, Boîte de réception, Administration, Backlog, Page du sprint, Planning (vue Versions), Rapports (rapport Avancement), Portefeuilles/Portefeuille (section Santé) et Charge/Capacité sont livrés (L23, L29, L31, L33, L34, L35, L39, L40, L42, L43, L47, L52, L53, L59) : les autres routes ont un squelette', () => {
     expect([...DELIVERED_SCREENS]).toEqual([
       'ticket',
       'trackers',
@@ -100,6 +100,8 @@ describe('routes du contrat', () => {
       'reports',
       'portfolios',
       'portfolio',
+      'load',
+      'capacity',
     ]);
     for (const id of SCREEN_IDS)
       expect(isDeliveredScreen(id), id).toBe(
@@ -122,6 +124,8 @@ describe('routes du contrat', () => {
           'reports',
           'portfolios',
           'portfolio',
+          'load',
+          'capacity',
         ].includes(id),
       );
   });

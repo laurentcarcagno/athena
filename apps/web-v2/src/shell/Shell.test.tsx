@@ -47,16 +47,18 @@ describe('coque', () => {
     expect(container.querySelector('[data-slot="menuItem"]')).not.toBeNull();
   });
 
-  it('Mon travail (L35), Boîte de réception (L39), Recherche (L34) et Portefeuilles (L53) sont livrés globalement : le rail a leurs entrées, et le nom et le rôle de la personne', async () => {
+  it('Mon travail (L35), Boîte de réception (L39), Recherche (L34), Portefeuilles (L53), Charge et Capacité (L59) sont livrés globalement : le rail a leurs entrées, et le nom et le rôle de la personne', async () => {
     stubApi();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
-    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35), Boîte de réception (L39), Recherche (L34) et Portefeuilles (L53, module ppm.portfolios actif, rôle pm) ; le lien de l’instance (logo et nom) est là aussi.
-    expect(within(nav).getAllByRole('link')).toHaveLength(5);
+    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35), Boîte de réception (L39), Recherche (L34), Portefeuilles (L53, module ppm.portfolios actif, rôle pm), Charge (L59, même module, rôle pm) et Capacité (L59, aucun module) ; le lien de l’instance (logo et nom) est là aussi.
+    expect(within(nav).getAllByRole('link')).toHaveLength(7);
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.search })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.work })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.inbox })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.portfolios })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.load })).toBeTruthy();
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.capacity })).toBeTruthy();
     expect(nav.textContent).toContain(fr.shell.rail.tagline('Ada', 'Chef de projet'));
   });
 
@@ -123,8 +125,8 @@ describe('coque', () => {
   });
 
   it('sans écran livré, le rail n’attend rien : ni « Chargement du menu » ni panne, même si les interrupteurs échouent', async () => {
-    // Rapports (L47) et Portefeuilles (L53) étant livrés, leurs entrées dépendent des interrupteurs : on les retire le temps du test
-    onTestFinished(undeliver('reports', 'portfolios'));
+    // Rapports (L47), Portefeuilles (L53) et Charge (L59) étant livrés, leurs entrées dépendent des interrupteurs : on les retire le temps du test
+    onTestFinished(undeliver('reports', 'portfolios', 'load'));
     stubApi({ features: json(500, {}) });
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
