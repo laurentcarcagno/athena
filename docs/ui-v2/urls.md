@@ -77,7 +77,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Vue Arbre du tracker | `/p/:p/t/:tracker/arbre` | Trackers : le tracker, vue Arbre |
 | Barre de vues du projet | composant de `/p/:p/t/:tracker/:vue` et de `/p/:p/recherche` | Trackers : le tracker, sous le titre de la page |
 | Documents | `/p/:p/documents` | Documents |
-| Rapports | `/p/:p/rapports/:r` | Rapports |
+| Rapports | `/p/:p/rapports/:r` | Rapports : rapport Avancement livré en L47, les autres en squelette |
 | Paramètres du projet | `/p/:p/parametres/:s` | Paramètres |
 | Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Trackers, ou bouton Configurer de l’en-tête de la vue du tracker |
 | Fiche ticket | `/p/:p/a/:clé` | Aucune : on l’atteint depuis une liste, la palette ou un lien |
@@ -179,6 +179,7 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `couloir` | Board | `assignee` ou `tracker` : couloirs du board ; absent ou `none` : aucun couloir |
 | `filtre` | Recherche, Recherche du projet, Vues du tracker ; Planning (vues Gantt/Board/Liste, L46) | identifiant d’une recherche ou d’un filtre enregistré (dans la vue du tracker, une **vue enregistrée** est un filtre enregistré rattaché au tracker) ; l’alias de la v1 `v` est accepté sur les Vues du tracker (`?v=<id>`, favoris et adresses déjà citées) puis remplacé par `filtre` — retiré de l’adresse même quand `?filtre=` est déjà présent (L30) ; dans le Planning, `filtre` est le **critère** du périmètre : `retard`, `critique`, `jalons` ; absent : toutes les tâches |
 | `q`, `filtre`, `moi` | Planning, vues Gantt/Board/Liste | filtres communs aux trois vues du même périmètre (L46) : gardés en passant d’un onglet à l’autre et au retour arrière ; la vue Versions ne les lit pas |
+| `jours` | Rapports, Avancement | période du flux cumulé (L47) : `7`, `30` (défaut), `90`, `180` jours, lue par `GET …/flow?days=…` ; toute autre valeur retombe sur le défaut |
 | `facette` | Recherche, Recherche du projet | champ du panneau de facettes (`status`, `category`, `tracker`, `project` ou clé d’un champ) ; absent : `status` (L34) |
 | `tri` | listes, Vues du tracker | `champ` ou `-champ` |
 | `groupe` | Vues du tracker | `status` ou clé d’un champ du tracker ; absent : aucun regroupement |
