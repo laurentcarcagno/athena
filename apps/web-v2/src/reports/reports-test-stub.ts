@@ -320,3 +320,255 @@ export function tracabiliteResponse(
   }
   return null;
 }
+
+// — Rapport Conformité (L49) ——————————————————————————————————————————————————
+
+/** `GET /v1/projects/:p/conformity` simulé : trois clauses, catégorie « C » du gabarit (catégories C et D). */
+export const CONFORMITY_RESPONSE = {
+  category: 'C',
+  categories: ['C', 'D'],
+  totals: { clauses: 3, applicable: 2, notApplicable: 1, modified: 0, covered: 1, rate: 50 },
+  rows: [
+    {
+      key: 'ARI-NORM-0001',
+      reference: '5.2.1',
+      title: 'Gestion de configuration',
+      standard: 'ECSS-M-ST-10C',
+      applicability: 'applicable',
+      justification: '',
+      evidence: [
+        { key: 'ARI-DOC-0007', title: 'Plan de gestion de configuration', tracker: 'DOC' },
+      ],
+      covered: true,
+    },
+    {
+      key: 'ARI-NORM-0002',
+      reference: '5.2.2',
+      title: 'Vérification des exigences',
+      standard: 'ECSS-M-ST-10C',
+      applicability: 'modified',
+      justification: 'Vérification par revue seulement pour la catégorie C.',
+      evidence: [],
+      covered: false,
+    },
+    {
+      key: 'ARI-NORM-0003',
+      reference: '5.2.9',
+      title: 'Revue de conception détaillée',
+      standard: 'ECSS-M-ST-10C',
+      applicability: 'not_applicable',
+      justification: 'Hors périmètre de la catégorie C (projet interne).',
+      evidence: [],
+      covered: false,
+    },
+  ],
+};
+
+/** `GET /v1/projects/:p/tailoring` simulé : une décision par catégorie, une pour toutes. */
+export const TAILORING_RESPONSE = [
+  {
+    clause: '5.2.2',
+    category: 'C',
+    applicability: 'modified',
+    justification: 'Vérification par revue seulement pour la catégorie C.',
+    updatedBy: 'pm.dev',
+    updatedAt: '2026-11-20T10:00:00.000Z',
+  },
+  {
+    clause: '5.2.9',
+    category: '*',
+    applicability: 'not_applicable',
+    justification: 'Hors périmètre (projet interne).',
+    updatedBy: 'pm.dev',
+    updatedAt: '2026-11-21T10:00:00.000Z',
+  },
+];
+
+/** `GET /v1/projects/:p/template` simulé : gabarit « spatial » v1.0, phase « build » en cours, gate vers « acceptance ». */
+export const TEMPLATE_STATUS_RESPONSE = {
+  templateKey: 'spatial',
+  version: '1.0',
+  latest: '1.0',
+  upgradable: false,
+  criticality: 'C',
+  phase: 'build',
+  phaseCheck: {
+    key: 'build',
+    name: 'Construction',
+    review: 'gate',
+    next: 'acceptance',
+    record: {
+      plannedStart: '2026-03-02',
+      plannedEnd: '2026-06-30',
+      reviewPlannedOn: '2026-06-26',
+      reviewHeldOn: null,
+      decision: null,
+      decidedBy: null,
+      decidedAt: null,
+      note: '',
+    },
+    qaDecides: false,
+    criteria: [
+      {
+        label: 'Toutes les exigences sont vérifiées',
+        stage: 'exit',
+        phase: 'build',
+        manual: false,
+        met: false,
+        remaining: 2,
+      },
+      {
+        label: 'Revue de sécurité tenue',
+        stage: 'exit',
+        phase: 'build',
+        manual: true,
+        met: false,
+        remaining: 0,
+      },
+      {
+        label: 'Dossier de recette rédigé',
+        stage: 'entry',
+        phase: 'acceptance',
+        manual: true,
+        met: true,
+        remaining: 0,
+        checkedBy: 'qa.dev',
+        checkedAt: '2026-11-25T09:00:00.000Z',
+        note: 'Rédigé avec l’équipe recette.',
+      },
+    ],
+    canAdvance: false,
+  },
+  phases: [
+    {
+      key: 'init',
+      name: 'Initialisation',
+      review: 'kickoff',
+      offTemplate: false,
+      record: {
+        plannedStart: '2026-01-05',
+        plannedEnd: '2026-02-27',
+        reviewPlannedOn: '2026-02-27',
+        reviewHeldOn: '2026-02-27',
+        decision: 'go',
+        decidedBy: 'pm.dev',
+        decidedAt: '2026-02-27T15:00:00.000Z',
+        note: '',
+      },
+    },
+    {
+      key: 'build',
+      name: 'Construction',
+      review: 'gate',
+      offTemplate: false,
+      record: {
+        plannedStart: '2026-03-02',
+        plannedEnd: '2026-06-30',
+        reviewPlannedOn: '2026-06-26',
+        reviewHeldOn: null,
+        decision: null,
+        decidedBy: null,
+        decidedAt: null,
+        note: '',
+      },
+    },
+    {
+      key: 'legacy',
+      name: 'Recette ancienne',
+      review: '',
+      offTemplate: true,
+      record: {
+        plannedStart: null,
+        plannedEnd: null,
+        reviewPlannedOn: null,
+        reviewHeldOn: null,
+        decision: null,
+        decidedBy: null,
+        decidedAt: null,
+        note: '',
+      },
+    },
+  ],
+  phaseHistory: [
+    {
+      phase: 'build',
+      field: 'planned_end',
+      from: '2026-06-15',
+      to: '2026-06-30',
+      by: 'pm.dev',
+      at: '2026-05-30T10:00:00.000Z',
+    },
+  ],
+  drift: { trackersAdded: [], trackers: [], total: 0 },
+};
+
+/** `POST /v1/projects/:p/clauses/import` simulé : rapport ligne par ligne. */
+export const IMPORT_REPORT_RESPONSE = {
+  created: 1,
+  updated: 1,
+  unchanged: 1,
+  errors: 1,
+  lines: [
+    { line: 1, reference: '5.2.1', status: 'unchanged', key: 'ARI-NORM-0001' },
+    { line: 2, reference: '5.2.2', status: 'updated', key: 'ARI-NORM-0002' },
+    { line: 3, reference: '5.2.10', status: 'created', key: 'ARI-NORM-0004' },
+    { line: 4, reference: '', status: 'error', message: 'référence manquante' },
+  ],
+};
+
+/** `GET /v1/projects/:p/conformity/export` simulé : CSV marqué rendu par l'API. */
+export const CONFORMITY_EXPORT_RESPONSE = {
+  filename: 'conformite-ari-C.csv',
+  csv: '﻿reference,title,standard,applicability,justification,evidence,covered\n5.2.1,Gestion de configuration,ECSS-M-ST-10C,applicable,,ARI-DOC-0007,yes\n',
+};
+
+/**
+ * Répond aux lectures et écritures du rapport Conformité (L49) ; `fail` force une 500 sur `conformity` ou
+ * `template`. Retourne aussi les écritures (import, tailoring, critère, gate) dans `writes`.
+ */
+export function conformiteResponse(
+  method: string,
+  url: string,
+  body?: unknown,
+  opts: {
+    fail?: 'conformity' | 'template';
+    writes?: { method: string; url: string; body: unknown }[];
+  } = {},
+): Response | null {
+  const path = url.split('?')[0] ?? url;
+  const q = new URLSearchParams(url.split('?')[1] ?? '');
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/conformity$/.test(path))
+    return opts.fail === 'conformity' ? json(500) : json(200, CONFORMITY_RESPONSE);
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/conformity\/export$/.test(path))
+    return json(200, {
+      ...CONFORMITY_EXPORT_RESPONSE,
+      filename: q.get('category')
+        ? `conformite-ari-${q.get('category')}.csv`
+        : CONFORMITY_EXPORT_RESPONSE.filename,
+    });
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/tailoring$/.test(path))
+    return json(200, TAILORING_RESPONSE);
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/template$/.test(path))
+    return opts.fail === 'template' ? json(500) : json(200, TEMPLATE_STATUS_RESPONSE);
+  if (method === 'POST' && /\/v1\/projects\/[^/]+\/clauses\/import$/.test(path)) {
+    opts.writes?.push({ method, url, body });
+    return json(200, IMPORT_REPORT_RESPONSE);
+  }
+  if (method === 'PUT' && /\/v1\/projects\/[^/]+\/tailoring$/.test(path)) {
+    opts.writes?.push({ method, url, body });
+    return json(200, body);
+  }
+  if (method === 'DELETE' && /\/v1\/projects\/[^/]+\/tailoring\/[^/]+\/[^/]+$/.test(path)) {
+    opts.writes?.push({ method, url, body });
+    return new Response(null, { status: 204 });
+  }
+  if (method === 'PUT' && /\/v1\/projects\/[^/]+\/template\/phase\/criteria$/.test(path)) {
+    opts.writes?.push({ method, url, body });
+    return json(200, TEMPLATE_STATUS_RESPONSE.phaseCheck);
+  }
+  if (method === 'POST' && /\/v1\/projects\/[^/]+\/template\/phase\/advance$/.test(path)) {
+    opts.writes?.push({ method, url, body });
+    return json(200, { from: 'build', to: 'acceptance' });
+  }
+  return null;
+}
