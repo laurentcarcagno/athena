@@ -436,6 +436,38 @@ export async function stubApi(
     json(route, { projects: [], overdue: [] }),
   );
   await page.route(/\/v1\/portfolios\/[^/]+\/decisions(\?.*)?$/, (route) => json(route, []));
+  // Ce que lisent les écrans Charge et Capacité (L59) : équipes vides, vue de capacité vide, disponibilités,
+  // absences, comptes et allocations vides par défaut (les specs qui les exercent posent `stubCapacity` après
+  // `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/teams(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\/v1\/teams\/[^/]+\/load$/, (route) => {
+    const key = new URL(route.request().url()).pathname.split('/')[3]!;
+    return json(route, {
+      team: { key, name: key },
+      members: [],
+      totals: { open: 0, late: 0, remaining: 0 },
+      average: 0,
+    });
+  });
+  await page.route(/\/v1\/teams\/[^/]+$/, (route) => {
+    const key = new URL(route.request().url()).pathname.split('/')[3]!;
+    return json(route, { key, name: key, description: '', members: [] });
+  });
+  await page.route(/\/v1\/capacity(\?.*)?$/, (route) =>
+    json(route, {
+      granularity: 'month',
+      overloadPercent: 110,
+      workdayMinutes: 468,
+      periods: [],
+      people: [],
+      teams: [],
+      bottlenecks: [],
+    }),
+  );
+  await page.route(/\/v1\/capacity\/availability(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\/v1\/capacity\/absences(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\/v1\/users$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => json(route, []));
   return unexpected;
 }
 
@@ -5645,6 +5677,288 @@ export async function stubDemandes(
   await page.route(/\/v1\/portfolios\/usage(\?.*)?$/, (route) => {
     read(route);
     return json(route, usage);
+  });
+  return calls;
+}
+
+/**
+ * Ce que lisent et écrivent les écrans Charge et Capacité (L59), pour les specs qui les exercent :
+ * `GET /v1/teams`, `GET /v1/teams/:key`, `GET /v1/teams/:key/load`, `GET /v1/capacity?…`,
+ * `GET/POST/DELETE /v1/capacity/availability`, `GET/POST/DELETE /v1/capacity/absences`, `GET /v1/users`,
+ * `GET/POST/DELETE /v1/projects/:p/allocations`, `POST/PATCH/DELETE /v1/teams…`, `PUT/DELETE …/members/:subject`.
+ * Les lectures GET et les écritures sont consignées. Une équipe « plateforme » avec deux membres, une charge,
+ * une vue de capacité à deux périodes, une disponibilité, une absence et deux allocations (ARI).
+ */
+export async function stubCapacity(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const teams = [
+    {
+      key: 'plateforme',
+      name: 'Plateforme',
+      description: 'Équipe plateforme',
+      members: 2,
+      managers: ['Pierre'],
+    },
+    { key: 'segment-sol', name: 'Segment sol', description: '', members: 1, managers: [] },
+  ];
+  const load = {
+    team: { key: 'plateforme', name: 'Plateforme' },
+    members: [
+      {
+        subject: 'u2',
+        name: 'Ada',
+        role: 'member',
+        open: 9,
+        late: 2,
+        remaining: 21,
+        byProject: [
+          { project: 'ARI', open: 6 },
+          { project: 'NOVA', open: 3 },
+        ],
+      },
+      {
+        subject: 'u1',
+        name: 'Pierre',
+        role: 'manager',
+        open: 3,
+        late: 0,
+        remaining: 5,
+        byProject: [{ project: 'ARI', open: 3 }],
+      },
+    ],
+    totals: { open: 12, late: 2, remaining: 26 },
+    average: 6,
+  };
+  const view = {
+    granularity: 'month',
+    overloadPercent: 110,
+    workdayMinutes: 468,
+    periods: [
+      { key: '2026-01', from: '2026-01-01', to: '2026-01-31' },
+      { key: '2026-02', from: '2026-02-01', to: '2026-02-28' },
+    ],
+    people: [
+      {
+        subject: 'u1',
+        name: 'Pierre',
+        teams: ['plateforme'],
+        cells: [
+          {
+            period: '2026-01',
+            capacityMinutes: 9360,
+            loadMinutes: 4680,
+            level: 'normal',
+            projects: [{ project: 'ARI', minutes: 4680 }],
+          },
+          {
+            period: '2026-02',
+            capacityMinutes: 9360,
+            loadMinutes: 4680,
+            level: 'normal',
+            projects: [{ project: 'ARI', minutes: 4680 }],
+          },
+        ],
+      },
+      {
+        subject: 'u2',
+        name: 'Ada',
+        teams: ['plateforme'],
+        cells: [
+          {
+            period: '2026-01',
+            capacityMinutes: 9360,
+            loadMinutes: 2808,
+            level: 'free',
+            projects: [{ project: 'ARI', minutes: 2808 }],
+          },
+          {
+            period: '2026-02',
+            capacityMinutes: 9360,
+            loadMinutes: 10296,
+            level: 'tight',
+            projects: [{ project: 'ARI', minutes: 10296 }],
+          },
+        ],
+      },
+    ],
+    teams: [
+      {
+        team: 'plateforme',
+        name: 'Plateforme',
+        cells: [
+          {
+            period: '2026-01',
+            capacityMinutes: 18720,
+            nominativeMinutes: 7488,
+            genericMinutes: 0,
+            freeMinutes: 11232,
+            level: 'free',
+          },
+          {
+            period: '2026-02',
+            capacityMinutes: 18720,
+            nominativeMinutes: 10296,
+            genericMinutes: 4680,
+            freeMinutes: 3744,
+            level: 'tight',
+          },
+        ],
+        needs: [{ roleLabel: 'Développeur', minutes: [0, 4680] }],
+      },
+    ],
+    bottlenecks: [
+      {
+        team: 'plateforme',
+        name: 'Plateforme',
+        period: '2026-02',
+        saturationPercent: 80,
+        projects: [
+          { project: 'ARI', minutes: 10296 },
+          { project: 'NOVA', minutes: 4680 },
+        ],
+      },
+    ],
+  };
+  const availability = [
+    { id: 'av1', subject: 'u1', from: '2026-02-01', to: null, ratio: 0.8, workdayMinutes: 432 },
+  ];
+  const absences = [
+    {
+      id: 'ab1',
+      subject: 'u1',
+      from: '2026-03-02',
+      to: '2026-03-06',
+      halfDay: false,
+      kind: 'leave',
+    },
+  ];
+  const users = [
+    { subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' },
+    { subject: 'u2', username: 'user.dev', displayName: 'User Dev' },
+  ];
+  const allocations = [
+    {
+      id: 'a1',
+      project,
+      subject: 'u2',
+      team: null,
+      roleLabel: null,
+      from: '2026-01-05',
+      to: null,
+      fte: 0.5,
+    },
+    {
+      id: 'a2',
+      project,
+      subject: null,
+      team: 'plateforme',
+      roleLabel: 'Développeur',
+      from: '2026-02-01',
+      to: '2026-06-30',
+      fte: 2,
+    },
+  ];
+  await page.route(/\/v1\/teams\/[^/]+\/load$/, (route) => {
+    read(route);
+    return json(route, load);
+  });
+  await page.route(/\/v1\/teams\/[^/]+\/members\/[^/]+$/, (route) => {
+    write(route);
+    return route.request().method() === 'PUT'
+      ? json(route, { key: 'plateforme', name: 'Plateforme', description: '', members: [] })
+      : json(route, {});
+  });
+  await page.route(/\/v1\/teams\/[^/]+$/, (route) => {
+    const method = route.request().method();
+    const url = new URL(route.request().url());
+    if (method === 'GET') {
+      read(route);
+      const key = url.pathname.split('/')[3]!;
+      return json(route, {
+        key,
+        name: teams.find((t) => t.key === key)?.name ?? key,
+        description: '',
+        members: [
+          { subject: 'u1', name: 'Pierre', role: 'manager' },
+          { subject: 'u2', name: 'Ada', role: 'member' },
+        ],
+      });
+    }
+    write(route);
+    return method === 'DELETE'
+      ? json(route, {})
+      : json(route, { key: 'plateforme', name: 'Plateforme', description: '', members: [] });
+  });
+  await page.route(/\/v1\/teams$/, (route) => {
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as { key?: string; name?: string };
+      return json(
+        route,
+        { key: body['key'] ?? 'x', name: body['name'] ?? '', description: '', members: [] },
+        201,
+      );
+    }
+    read(route);
+    return json(route, teams);
+  });
+  await page.route(/\/v1\/capacity(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, view);
+  });
+  await page.route(/\/v1\/capacity\/availability(\?.*)?$/, (route) => {
+    const method = route.request().method();
+    if (method === 'GET') {
+      read(route);
+      return json(route, availability);
+    }
+    write(route);
+    return method === 'POST' ? json(route, availability[0], 201) : json(route, {});
+  });
+  await page.route(/\/v1\/capacity\/availability\/[^/]+$/, (route) => {
+    write(route);
+    return json(route, {});
+  });
+  await page.route(/\/v1\/capacity\/absences(\?.*)?$/, (route) => {
+    const method = route.request().method();
+    if (method === 'GET') {
+      read(route);
+      return json(route, absences);
+    }
+    write(route);
+    return method === 'POST' ? json(route, absences[0], 201) : json(route, {});
+  });
+  await page.route(/\/v1\/capacity\/absences\/[^/]+$/, (route) => {
+    write(route);
+    return json(route, {});
+  });
+  await page.route(/\/v1\/users$/, (route) => {
+    read(route);
+    return json(route, users);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => {
+    const method = route.request().method();
+    if (method === 'GET') {
+      read(route);
+      return json(route, allocations);
+    }
+    write(route);
+    return method === 'POST' ? json(route, allocations[0], 201) : json(route, {});
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/allocations\/[^/]+$/, (route) => {
+    write(route);
+    return json(route, {});
   });
   return calls;
 }
