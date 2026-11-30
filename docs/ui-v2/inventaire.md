@@ -422,20 +422,20 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Portfolio_reviewGet` | `GET /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues (L55) : dossier de revue `/portefeuilles/:clé/revues/:id`, imprimable en PDF par le navigateur (A4, marquage en tête) | admin, pm, pmo, director | — | oui |
 | `Portfolio_reviewPatch` | `PATCH /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues (L55) : modifier le compte rendu / marquer comme tenue (brouillon seulement) | admin, pmo | — | oui |
 | `Portfolio_usageReport` | `GET /v1/portfolios/usage` | Portefeuilles, Journal d’usage : journal d’usage des portefeuilles (PMO) | admin, pmo | — | non |
-| `Dependency_graph` | `GET /v1/portfolios/{key}/dependencies` | Portefeuille, Dépendances : graphe des dépendances entre projets | admin, pm, pmo, director | — | non |
-| `Dependency_add` | `POST /v1/dependencies` | Portefeuille, Dépendances : Créer une dépendance entre projets | admin, pmo | — | non |
-| `Dependency_remove` | `DELETE /v1/dependencies/{id}` | Portefeuille, Dépendances : Supprimer une dépendance (confirmation) | admin, pmo | — | non |
-| `Dependency_propagate` | `POST /v1/dependencies/propagate` | Portefeuille, Dépendances : propager un retard, aperçu avant validation | admin, pm, pmo, director | — | non |
-| `Prioritization_objectiveFlow` | `GET /v1/portfolios/{key}/objectives` | Portefeuille, Objectifs : objectifs et projets qui les servent | admin, pm, pmo, director | — | non |
-| `Prioritization_objective` | `POST /v1/objectives` | Portefeuille, Objectifs : Créer un objectif | admin, pmo | — | non |
-| `Prioritization_objectiveLink` | `POST /v1/objectives/{key}/projects` | Portefeuille, Objectifs : Ajouter un projet à un objectif | admin, pmo | — | non |
-| `Prioritization_model` | `POST /v1/portfolios/{key}/scoring-model` | Portefeuille, Scoring : publier une version du modèle de scoring | admin, pmo | — | non |
-| `Prioritization_score` | `POST /v1/portfolios/{key}/scores` | Portefeuille, Scoring : noter un projet ou une demande | admin, pmo | — | non |
+| `Dependency_graph` | `GET /v1/portfolios/{key}/dependencies` | Portefeuille, Dépendances (L57) : section livrée — graphe, matrice, liens avec marge | admin, pm, pmo, director | — | oui |
+| `Dependency_add` | `POST /v1/dependencies` | Portefeuille, Dépendances (L57) : section livrée — « Ajouter une dépendance » (modale) | admin, pmo | — | oui |
+| `Dependency_remove` | `DELETE /v1/dependencies/{id}` | Portefeuille, Dépendances (L57) : section livrée — suppression par ligne (modale de confirmation) | admin, pmo | — | oui |
+| `Dependency_propagate` | `POST /v1/dependencies/propagate` | Portefeuille, Dépendances (L57) : section livrée — « Propager un retard », aperçu des impacts en lecture seule | admin, pm, pmo, director | — | oui |
+| `Prioritization_objectiveFlow` | `GET /v1/portfolios/{key}/objectives` | Portefeuille, Objectifs (L57) : section livrée — flux objectifs → projets, projets sans objectif | admin, pm, pmo, director | — | oui |
+| `Prioritization_objective` | `POST /v1/objectives` | Portefeuille, Objectifs (L57) : section livrée — « Créer un objectif » (modale) | admin, pmo | — | oui |
+| `Prioritization_objectiveLink` | `POST /v1/objectives/{key}/projects` | Portefeuille, Objectifs (L57) : section livrée — « Rattacher un projet » (modale) | admin, pmo | — | oui |
+| `Prioritization_model` | `POST /v1/portfolios/{key}/scoring-model` | Portefeuille, Scoring (L57) : section livrée — « Publier une nouvelle version » (modale) | admin, pmo | — | oui |
+| `Prioritization_score` | `POST /v1/portfolios/{key}/scores` | Portefeuille, Scoring (L57) : section livrée — « Noter une demande » (modale) | admin, pmo | — | oui |
 | `Prioritization_ranking` | `GET /v1/portfolios/{key}/ranking` | Portefeuille, Scoring : classement ; carte Demandes à instruire du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
-| `Prioritization_scenarioList` | `GET /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : liste (lecture) | admin, pm, pmo, director | — | non |
-| `Prioritization_scenarioCreate` | `POST /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : Créer un scénario | admin, pmo | — | non |
-| `Prioritization_scenarioEvaluate` | `GET /v1/portfolios/{key}/scenarios/{id}/evaluate` | Portefeuille, Scénarios : évaluer un scénario (lecture seule) | admin, pm, pmo, director | — | non |
-| `Prioritization_earnedValue` | `GET /v1/portfolios/{key}/earned-value` | Portefeuille, Valeur acquise : valeur acquise (finance, PMO, directeur) | admin, pmo, director, finance | — | non |
+| `Prioritization_scenarioList` | `GET /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios (L57) : section livrée en lecture seule — liste | admin, pm, pmo, director | — | oui |
+| `Prioritization_scenarioCreate` | `POST /v1/portfolios/{key}/scenarios` | Portefeuille, Scénarios : Créer un scénario — hors lot L57 (scénarios livrés en lecture seule) | admin, pmo | — | non |
+| `Prioritization_scenarioEvaluate` | `GET /v1/portfolios/{key}/scenarios/{id}/evaluate` | Portefeuille, Scénarios (L57) : section livrée en lecture seule — évaluation `?id=` dans l’adresse | admin, pm, pmo, director | — | oui |
+| `Prioritization_earnedValue` | `GET /v1/portfolios/{key}/earned-value` | Portefeuille, Valeur acquise (L57) : section livrée — BAC/VP/VA/CR, CPI, SPI, quadrants, nuage CPI × SPI | admin, pmo, director, finance | — | oui |
 | `Prioritization_convert` | `POST /v1/requests/{ticket}/convert` | Portefeuille, Demandes : convertir une demande en projet (confirmation) | admin, pmo | — | non |
 | `Prioritization_refuse` | `POST /v1/requests/{ticket}/refuse` | Portefeuille, Demandes : refuser une demande, avec motif | admin, pmo | — | non |
 | `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille ; Mon travail : durée de la journée en en-tête de la feuille de temps (L38) ; Portefeuille, Instantanés (L55) : préremplissage de la rétention | admin, pm, pmo, director, manager, qa, team-member | — | non |
