@@ -603,7 +603,7 @@ Motif M-Analyse.
 - **Livrables** : dépôts, pipelines, DORA, rétroportages.
 - **Skills** : DV.
 
-#### L52 [ ] Charge et finances du projet, fiche projet imprimable
+#### L52 [x] Charge et finances du projet, fiche projet imprimable
 - **Livrables** :
   - charge et finances du projet, selon les rôles ;
   - fiche projet d'une page en PDF par le navigateur, avec le marquage.
