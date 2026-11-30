@@ -887,9 +887,13 @@ describe('écran Portefeuille (L56) : la section Décisions `/portefeuilles/:cl�
     expect(await screen.findByText('2 décisions')).toBeTruthy();
     const grid = await screen.findByRole('grid', { name: /Décisions du portefeuille Observation/ });
     await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3)); // en-tête + 2
-    // le changement chiffré porte son motif et ses conditions ; la suspension sa proposition
-    expect(within(grid).getByText('Avenant pour recaler le fournisseur crypto')).toBeTruthy();
-    expect(within(grid).getByText(/conditions : livraison du banc avant le SRR/)).toBeTruthy();
+    // le changement chiffré porte son motif et ses conditions (une seule ligne, détails en info-bulle) ;
+    // la suspension sa proposition
+    expect(
+      within(grid).getByText(
+        /Avenant pour recaler le fournisseur crypto · conditions : livraison du banc avant le SRR/,
+      ),
+    ).toBeTruthy();
     expect(within(grid).getByText(/proposée : en pause/)).toBeTruthy();
     expect(within(grid).getByText('Changement chiffré')).toBeTruthy();
     expect(within(grid).getByText('Suspendre')).toBeTruthy();

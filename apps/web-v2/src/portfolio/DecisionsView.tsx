@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
   ErrorState,
+  IconButton,
   KeyChip,
   Modal,
   Select,
@@ -108,14 +109,14 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
         id: 'decidedAt',
         header: D.table.columns.decidedAt,
         accessor: (r) => r.decidedAt,
-        width: 'md',
+        width: 'sm',
         cell: (r) => (r.decidedAt !== '' ? day(r.decidedAt.slice(0, 10)) : D.table.none),
       },
       {
         id: 'project',
         header: D.table.columns.project,
         accessor: (r) => r.project,
-        width: 'sm',
+        width: 'xs',
         cell: (r) => (
           <KeyChip variant="boxed" size="sm">
             {r.project}
@@ -126,7 +127,7 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
         id: 'kind',
         header: D.table.columns.kind,
         accessor: (r) => D.kinds[r.kind],
-        width: 'md',
+        width: 'sm',
         cell: (r) => <StatePill state={KIND_TONE[r.kind]} label={D.kinds[r.kind]} />,
       },
       {
@@ -145,10 +146,12 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
           ]
             .filter(Boolean)
             .join(' · '),
+        // une seule ligne dans la cellule (la ligne virtualisée a une hauteur fixe) : le détail complet
+        // est dans `fullText` (lu par le lecteur d'écran et montré dans l'info-bulle de la cellule)
         cell: (r) => (
-          <span className="ath-portfolio__cell-health">
-            <span className="ath-portfolio__cell-text">{r.rationale}</span>
+          <span className="ath-portfolio__cell-text">
             {[
+              r.rationale,
               r.conditions !== '' ? D.table.conditions(r.conditions) : '',
               r.dueOn !== null ? D.table.due(day(r.dueOn)) : '',
               r.costDelta !== null ? D.table.cost(euroOf(r.costDelta, locale)) : '',
@@ -156,11 +159,7 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
               r.owner !== null ? r.owner : '',
             ]
               .filter(Boolean)
-              .map((line) => (
-                <span key={line} className="ath-portfolio__note">
-                  {line}
-                </span>
-              ))}
+              .join(' · ')}
           </span>
         ),
       },
@@ -172,7 +171,7 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
             ? (D.proposedStates[r.proposedState as keyof typeof D.proposedStates] ??
               r.proposedState)
             : '',
-        width: 'lg',
+        width: 'sm',
         cell: (r) =>
           r.proposedState !== null ? (
             <span className="ath-portfolio__note">
@@ -187,7 +186,7 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
         id: 'decidedBy',
         header: D.table.columns.decidedBy,
         accessor: (r) => r.decidedBy,
-        width: 'md',
+        width: 'sm',
         cell: (r) => r.decidedBy,
       },
       {
@@ -195,8 +194,8 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
         header: D.table.columns.application,
         accessor: (r) =>
           r.appliedAt !== null ? r.appliedAt : isApplicableDecision(r) ? 'apply' : '',
-        // colonne assez large pour le bouton « Appliquer l’avenant » (le texte de cellule est rogné)
-        width: 'xl',
+        // icône « Appliquer l’avenant » avec son libellé en nom accessible et info-bulle
+        width: 'sm',
         cell: (r) =>
           r.appliedAt !== null ? (
             <span className="ath-portfolio__note">
@@ -210,9 +209,13 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
                 if (event.key === 'Enter' || event.key === ' ') event.stopPropagation();
               }}
             >
-              <Button size="sm" variant="secondary" onPress={() => setApplyTarget(r)}>
-                {D.table.apply}
-              </Button>
+              <IconButton
+                icon="check"
+                size="sm"
+                variant="secondary"
+                label={D.table.apply}
+                onPress={() => setApplyTarget(r)}
+              />
             </span>
           ) : (
             D.table.notApplicable
