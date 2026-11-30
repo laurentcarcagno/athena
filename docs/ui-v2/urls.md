@@ -60,7 +60,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Recherche du projet | `/p/:p/recherche` | Recherche : même page, préfiltrée par le projet courant |
 | Projets | `/projets` | Projets |
 | Portefeuilles | `/portefeuilles` | Portefeuilles |
-| Portefeuille | `/portefeuilles/:clé` | Portefeuilles : section Santé livrée (L53), les autres sections en note de non-livraison |
+| Portefeuille | `/portefeuilles/:clé` | Portefeuilles : sections Santé (L53), Roadmap, Gates et Jalons livrées (L54), les autres sections en note de non-livraison |
 | Charge | `/charge` | Charge |
 | Capacité | `/capacite` | Capacité |
 | Finances | `/finances` | Finances |
@@ -103,8 +103,8 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/capacite` | existante | Capacité (section Équipes : `?onglet=equipes`) | compte connecté |
 | `/finances` | existante | Finances | ppm.finance |
 | `/portefeuilles` | existante | Portefeuilles | ppm.portfolios |
-| `/portefeuilles/:clé` | existante | Portefeuille, section Santé | ppm.portfolios |
-| `/portefeuilles/:clé/roadmap` | existante | Portefeuille, section Roadmap | ppm.portfolios |
+| `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53) | ppm.portfolios |
+| `/portefeuilles/:clé/roadmap` | existante | Portefeuille, section Roadmap (L54) : frise, projets et jalons (`?vue=`), baseline comparée (`?baseline=`), projets clos inclus (`?clos=1`) | ppm.portfolios |
 | `/portefeuilles/:clé/revues/:id` | existante | Portefeuille, dossier de revue imprimable | ppm.portfolios |
 | `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` | ppm.portfolios, ou ppm.demand selon la section |
 | `/p/:p` | existante | Vue d’ensemble du projet | overview |
@@ -190,6 +190,10 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `projet` | Finances, Boîte de réception (onglet Abonnements), Administration (aperçu d’un gabarit de projet) | clé du projet |
 | `creer` | Paramètres du projet | `1` : ouvre le dialogue de création de la section |
 | `sante` | Portefeuille, Santé | `risque` : ne garde que les projets dont la santé n’est pas « nominal » (L53) ; absent ou toute autre valeur : tous les projets |
+| `vue` | Portefeuille, Roadmap | `frise` (défaut), `projets`, `jalons` (L54) ; toute autre valeur retombe sur la frise |
+| `baseline` | Portefeuille, Roadmap | nom d’une baseline proposée par l’API (`baselines` de `GET …/roadmap`) ; la roadmap la compare à tous les projets (`GET …/roadmap?baseline=…`) ; absent : la plus récente de chaque projet (L54) |
+| `clos` | Portefeuille, Roadmap | `1` : inclut les projets clos, annulés ou archivés (`GET …/roadmap?includeClosed=1`, L54) ; absent : exclus, comptés dans le sous-titre |
+| `projet` | Portefeuille, Jalons | clé du projet dont la tendance des jalons (MTA) est tracée (`GET …/milestone-trend/:projet`, L54) ; absent : le premier projet de la roadmap ; inconnu : retombe sur le premier |
 
 ### Onglets de la fiche ticket
 
@@ -208,7 +212,7 @@ Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a 
 
 ## Sections des écrans
 
-Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L53 pour Portefeuille : Santé livrée, les autres en note de non-livraison).
+Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, les autres en note de non-livraison).
 
 ### Paramètres du projet
 
