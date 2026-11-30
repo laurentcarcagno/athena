@@ -195,7 +195,8 @@ export function DecisionsView({ clé, name }: { clé: string; name?: string }) {
         header: D.table.columns.application,
         accessor: (r) =>
           r.appliedAt !== null ? r.appliedAt : isApplicableDecision(r) ? 'apply' : '',
-        width: 'md',
+        // colonne assez large pour le bouton « Appliquer l’avenant » (le texte de cellule est rogné)
+        width: 'xl',
         cell: (r) =>
           r.appliedAt !== null ? (
             <span className="ath-portfolio__note">
