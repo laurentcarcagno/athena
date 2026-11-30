@@ -626,7 +626,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
 - **Maquettes** : Planning et Portefeuille.
 - **Skills** : DV.
 
-#### L55 [ ] Revues, dossier imprimable, instantanés
+#### L55 [x] Revues, dossier imprimable, instantanés
 - **Livrables** : revues et dossier imprimable, instantanés, comparaison, rétention.
 
 #### L56 [ ] Risques consolidés, actions, alertes, décisions
