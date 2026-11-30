@@ -208,9 +208,10 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
   }) => {
     const unexpected = await stubApi(page);
     await stubPortfolio(page);
-    await page.goto(`${BASE}portefeuilles/obs/roadmap`);
+    // la roadmap est livrée en L54 (testée dans roadmap.spec.ts) : on prend une section encore hors lot
+    await page.goto(`${BASE}portefeuilles/obs/risques`);
     await expectStart(page);
-    await expect(page.getByRole('heading', { level: 2, name: 'Feuille de route' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Risques' })).toBeVisible();
     await expect(page.getByText(/arrive dans un prochain lot/)).toBeVisible();
     await page.goto(`${BASE}portefeuilles/obs/zzz`);
     await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();

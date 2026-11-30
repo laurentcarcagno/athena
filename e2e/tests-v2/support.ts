@@ -353,6 +353,21 @@ export async function stubApi(
   await page.route(/\/v1\/portfolios\/[^/]+\/risks(\?.*)?$/, (route) =>
     json(route, { cells: [], top: [], total: 0 }),
   );
+  // Ce que lisent les sections Roadmap, Gates et Jalons du portefeuille (L54) : roadmap vide, pas de gate,
+  // pas d'historique de jalons — vides par défaut (les specs qui les exercent posent `stubRoadmap` après
+  // `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/portfolios\/[^/]+\/roadmap(\?.*)?$/, (route) =>
+    json(route, {
+      portfolio: { key: 'obs', name: 'Observation' },
+      projects: [],
+      baselines: [],
+      hiddenByState: 0,
+    }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/gates(\?.*)?$/, (route) => json(route, { rows: [] }));
+  await page.route(/\/v1\/portfolios\/[^/]+\/milestone-trend\/[^/]+(\?.*)?$/, (route) =>
+    json(route, { series: [] }),
+  );
   return unexpected;
 }
 
@@ -4507,5 +4522,207 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
       total: 4,
     });
   });
+  return calls;
+}
+
+/**
+ * Les lectures des sections Roadmap, Gates et Jalons de la page d’un portefeuille (L54), pour les specs qui les
+ * exercent : roadmap consolidée (`GET /v1/portfolios/:clé/roadmap` — trois projets comme la maquette : SAT1 daté
+ * avec phases, revues, versions et une baseline « Préparation CDR » (écart +3 j ouvrés, fin calculée au-delà), CRY1
+ * en gate, SOL1 non planifié ; `?includeClosed=1` ajoute le projet clos SAT2, `?baseline=…` change la baseline de
+ * SAT1), tableau de passage (`…/gates` — deux gates) et tendance des jalons (`…/milestone-trend/:projet` — SAT1 a
+ * deux séries dont la fin prévue glisse de 14 j, les autres projets sont sans historique). Les lectures GET sont
+ * consignées (avec leur requête).
+ */
+export async function stubRoadmap(page: Page, key = 'obs'): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const phaseRow = (over: Record<string, unknown>) => ({
+    key: 'cdr',
+    name: 'CDR',
+    review: 'CDR',
+    offTemplate: false,
+    current: true,
+    plannedStart: '2026-04-03',
+    plannedEnd: '2026-12-10',
+    reviewPlannedOn: '2026-12-10',
+    reviewHeldOn: null,
+    decision: null,
+    undated: false,
+    heldLate: false,
+    ...over,
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/roadmap(\\?.*)?$`), (route) => {
+    read(route);
+    const params = new URL(route.request().url()).searchParams;
+    const includeClosed =
+      params.get('includeClosed') === '1' || params.get('includeClosed') === 'true';
+    const baseline = params.get('baseline');
+    const projects = [
+      {
+        key: 'SAT1',
+        name: 'Logiciel de vol — observation',
+        lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+        plannedStart: '2026-01-12',
+        plannedEnd: '2027-06-30',
+        calculatedEnd: '2027-07-09',
+        baseline:
+          baseline === 'Avant gel'
+            ? { name: 'Avant gel', end: '2027-06-19', gapDays: 9 }
+            : { name: 'Préparation CDR', end: '2027-06-26', gapDays: 3 },
+        phases: [
+          phaseRow({
+            key: 'pdr',
+            name: 'PDR',
+            review: 'PDR',
+            current: false,
+            plannedStart: '2026-01-12',
+            plannedEnd: '2026-04-02',
+            reviewPlannedOn: '2026-04-02',
+            reviewHeldOn: '2026-04-03',
+            decision: 'go',
+            heldLate: true,
+          }),
+          phaseRow({}),
+          phaseRow({
+            key: 'hors',
+            name: 'Hors gabarit',
+            review: '',
+            offTemplate: true,
+            current: false,
+            plannedStart: null,
+            plannedEnd: null,
+            reviewPlannedOn: null,
+            reviewHeldOn: null,
+            undated: true,
+          }),
+        ],
+        releases: [
+          { name: 'V1.4', startsOn: '2026-09-01', endsOn: '2026-09-20', state: 'released' },
+          { name: 'V2.0 banc', startsOn: '2027-03-01', endsOn: '2027-03-15', state: 'planned' },
+        ],
+        unscheduled: false,
+      },
+      {
+        key: 'CRY1',
+        name: 'Boîtier de coupure SDLS',
+        lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+        plannedStart: '2026-02-02',
+        plannedEnd: '2027-01-30',
+        calculatedEnd: '2027-02-20',
+        baseline: null,
+        phases: [
+          phaseRow({
+            key: 'srr',
+            name: 'SRR',
+            review: 'SRR',
+            plannedStart: '2026-02-02',
+            plannedEnd: '2026-12-16',
+            reviewPlannedOn: '2026-12-16',
+          }),
+        ],
+        releases: [],
+        unscheduled: false,
+      },
+      {
+        key: 'SOL1',
+        name: 'Segment sol — contrôle mission',
+        lifecycle: { key: 'in_progress', name: 'En cours', category: 'active' },
+        plannedStart: null,
+        plannedEnd: null,
+        calculatedEnd: null,
+        baseline: null,
+        phases: [],
+        releases: [],
+        unscheduled: true,
+      },
+    ];
+    if (includeClosed)
+      projects.push({
+        key: 'SAT2',
+        name: 'Charge utile — imageur',
+        lifecycle: { key: 'completed', name: 'Terminé', category: 'closed' },
+        plannedStart: '2025-01-06',
+        plannedEnd: '2026-05-29',
+        calculatedEnd: null,
+        baseline: null,
+        phases: [],
+        releases: [],
+        unscheduled: false,
+      });
+    return json(route, {
+      portfolio: { key, name: 'Observation' },
+      projects,
+      baselines: ['Préparation CDR', 'Avant gel'],
+      hiddenByState: includeClosed ? 0 : 1,
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/gates(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      rows: [
+        {
+          project: 'SAT1',
+          name: 'Logiciel de vol — observation',
+          phase: 'cdr',
+          phaseName: 'CDR',
+          review: 'CDR',
+          reviewPlannedOn: '2026-12-10',
+          reviewHeldOn: null,
+          decision: null,
+          canAdvance: false,
+          criteria: { total: 5, met: 3, manualPending: 1, automaticRemaining: 1 },
+        },
+        {
+          project: 'CRY1',
+          name: 'Boîtier de coupure SDLS',
+          phase: 'srr',
+          phaseName: 'SRR',
+          review: 'SRR',
+          reviewPlannedOn: '2026-12-16',
+          reviewHeldOn: '2026-12-16',
+          decision: 'go',
+          canAdvance: true,
+          criteria: { total: 4, met: 4, manualPending: 0, automaticRemaining: 0 },
+        },
+      ],
+    });
+  });
+  await page.route(
+    new RegExp(`\\/v1\\/portfolios/${key}\\/milestone-trend\\/[^/]+(\\?.*)?$`),
+    (route) => {
+      read(route);
+      const project = new URL(route.request().url()).pathname.split('/').pop()!;
+      return json(
+        route,
+        project === 'SAT1'
+          ? {
+              series: [
+                {
+                  phase: 'cdr',
+                  field: 'planned_end',
+                  points: [
+                    { at: '2026-09-01', planned: '2026-12-10' },
+                    { at: '2026-10-15', planned: '2026-12-17' },
+                    { at: '2026-11-20', planned: '2026-12-24' },
+                  ],
+                },
+                {
+                  phase: 'cdr',
+                  field: 'review_planned_on',
+                  points: [
+                    { at: '2026-09-01', planned: '2026-12-10' },
+                    { at: '2026-11-20', planned: '2026-12-10' },
+                  ],
+                },
+              ],
+            }
+          : { series: [] },
+      );
+    },
+  );
   return calls;
 }
