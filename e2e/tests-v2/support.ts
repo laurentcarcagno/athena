@@ -3579,10 +3579,7 @@ export async function stubConformite(
  * est distinguée de celle de la Traçabilité (`suspect()`) : les autres requêtes passent au routeur (`route.fallback`).
  * Les lectures GET sont consignées. Le rapport n’a pas de module de projet : le garde de route laisse passer.
  */
-export async function stubRisques(
-  page: Page,
-  project = 'ARI',
-): Promise<{ gets: string[] }> {
+export async function stubRisques(page: Page, project = 'ARI'): Promise<{ gets: string[] }> {
   const calls = { gets: [] as string[] };
   const read = (route: Route) => {
     const url = new URL(route.request().url());
@@ -3681,10 +3678,7 @@ export async function stubRisques(
  * un curseur vers une seconde page d’un événement ; `tracker`, `actor` et `kind` filtrent comme l’API, `before`
  * rend la seconde page. Le module `activity` est activé (il l’est toujours). Les lectures GET sont consignées.
  */
-export async function stubActivite(
-  page: Page,
-  project = 'ARI',
-): Promise<{ gets: string[] }> {
+export async function stubActivite(page: Page, project = 'ARI'): Promise<{ gets: string[] }> {
   const calls = { gets: [] as string[] };
   const read = (route: Route) => {
     const url = new URL(route.request().url());

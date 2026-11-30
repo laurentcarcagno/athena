@@ -42,7 +42,10 @@ test.describe('Rapports — Risques : API simulée (L50)', () => {
 
     // navigation des huit rapports, Risques courant
     const nav = page.getByRole('navigation', { name: 'Rapports du projet' });
-    await expect(nav.getByRole('link', { name: 'Risques' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Risques' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
 
     // les lectures du rapport, consignées
     for (const got of [
@@ -52,7 +55,9 @@ test.describe('Rapports — Risques : API simulée (L50)', () => {
       await expect.poll(() => sim.gets, got).toContain(got);
 
     // matrice : résumé, légende des 4 paliers nommés, 25 cases avec le score écrit et le compte
-    await expect(page.getByRole('heading', { level: 2, name: 'Matrice des risques' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Matrice des risques' }),
+    ).toBeVisible();
     await expect(page.getByText('3 risques ouverts notés')).toBeVisible();
     const legend = page.getByRole('list', { name: 'Légende des paliers de criticité' });
     for (const band of ['Faible', 'Modéré', 'Élevé', 'Critique'])
@@ -63,19 +68,27 @@ test.describe('Rapports — Risques : API simulée (L50)', () => {
     await expect(table.getByRole('columnheader', { name: 'Impact 5' })).toBeVisible();
     // case (5,5) : score 25 écrit, compte 1, palier nommé dans le libellé d’accessibilité
     await expect(
-      table.locator('[aria-label="Probabilité 5, impact 5, score 25, palier « Critique » : 1 risque"]'),
+      table.locator(
+        '[aria-label="Probabilité 5, impact 5, score 25, palier « Critique » : 1 risque"]',
+      ),
     ).toHaveText('251');
     // case (3,3) : score 9, palier modéré
     await expect(
-      table.locator('[aria-label="Probabilité 3, impact 3, score 9, palier « Modéré » : 1 risque"]'),
+      table.locator(
+        '[aria-label="Probabilité 3, impact 3, score 9, palier « Modéré » : 1 risque"]',
+      ),
     ).toBeVisible();
     // case vide : score écrit, aucun compte
     await expect(
-      table.locator('[aria-label="Probabilité 1, impact 1, score 1, palier « Faible » : aucun risque"]'),
+      table.locator(
+        '[aria-label="Probabilité 1, impact 1, score 1, palier « Faible » : aucun risque"]',
+      ),
     ).toHaveText('1');
 
     // registre : résumé des ouverts par palier, lignes du plus critique au moins, clé en lien vers la fiche
-    await expect(page.getByRole('heading', { level: 2, name: 'Registre des risques' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Registre des risques' }),
+    ).toBeVisible();
     await expect(
       page.getByText('3 risques ouverts : 2 critiques, 0 élevé, 1 modéré, 0 faible'),
     ).toBeVisible();
@@ -113,7 +126,10 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
 
     // navigation des huit rapports, Activité courant
     const nav = page.getByRole('navigation', { name: 'Rapports du projet' });
-    await expect(nav.getByRole('link', { name: 'Activité' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Activité' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
 
     // les lectures consignées : trackers (filtre) et première page du flux
     await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/trackers');
@@ -127,25 +143,24 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
     const table = page.getByRole('table', { name: 'Flux d’activité · ARI' });
     await expect(table).toBeVisible();
     await expect(table.getByRole('row')).toHaveCount(5); // en-tête + 4
-    await expect(table.getByRole('row', { name: /ARI-RSK-0001/ })).toContainText('a créé le ticket');
+    await expect(table.getByRole('row', { name: /ARI-RSK-0001/ })).toContainText(
+      'a créé le ticket',
+    );
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ }).first()).toContainText(
       'a fait passer de',
     );
     await expect(table.getByRole('row', { name: /ARI-BUG-0007/ })).toContainText('a modifié');
     await expect(table.getByRole('row', { name: /ARI-BUG-0007/ })).toContainText('title');
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ }).first()).toContainText('Bob');
-    await expect(table.getByRole('link', { name: 'Ticket ARI-RSK-0001 du tracker RSK' })).toHaveAttribute(
-      'href',
-      '/v2/p/ARI/a/ARI-RSK-0001',
-    );
+    await expect(
+      table.getByRole('link', { name: 'Ticket ARI-RSK-0001 du tracker RSK' }),
+    ).toHaveAttribute('href', '/v2/p/ARI/a/ARI-RSK-0001');
 
     // filtre type « Transitions » : posé dans l’adresse, le flux est relu filtré
     await page.getByRole('button', { name: 'Type d’événement' }).click();
     await page.getByRole('option', { name: 'Transitions' }).click();
     await expect(page).toHaveURL(/\?k=transition$/);
-    await expect
-      .poll(() => sim.gets)
-      .toContain('GET /v1/projects/ARI/activity?kind=transition');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/activity?kind=transition');
     await expect(table.getByRole('row')).toHaveCount(2); // en-tête + la seule transition
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ })).toContainText('open');
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ })).toContainText('in_progress');
@@ -154,13 +169,17 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
     await page.getByRole('button', { name: 'Type d’événement' }).click();
     await page.getByRole('option', { name: 'Tous' }).click();
     await expect(page).toHaveURL(`${ACTIVITE}`);
-    await expect.poll(() => sim.gets.filter((g) => g === 'GET /v1/projects/ARI/activity').length).toBeGreaterThanOrEqual(2);
+    await expect
+      .poll(() => sim.gets.filter((g) => g === 'GET /v1/projects/ARI/activity').length)
+      .toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: 'Voir les événements plus anciens' }).click();
     await expect
       .poll(() => sim.gets)
       .toContain('GET /v1/projects/ARI/activity?before=2026-11-29T10%3A00%3A00.000Z%7Ce4');
     await expect(table.getByRole('row')).toHaveCount(6); // la seconde page est ajoutée
-    await expect(page.getByRole('button', { name: 'Voir les événements plus anciens' })).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Voir les événements plus anciens' }),
+    ).toBeHidden();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -171,7 +190,9 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
 test.describe('Rapports — Risques : API réelle (L50)', () => {
   test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
-  test('la page est lue contre la vraie pile et comparée aux réponses de l’API', async ({ page }) => {
+  test('la page est lue contre la vraie pile et comparée aux réponses de l’API', async ({
+    page,
+  }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await login(page, BASE);
@@ -196,12 +217,17 @@ test.describe('Rapports — Risques : API réelle (L50)', () => {
     await page.goto(RISQUES);
     await expectStart(page);
 
-    // matrice : le résumé reflète le total de l’API, les 25 cases sont rendues avec leur score
-    await expect(page.getByRole('heading', { level: 2, name: 'Matrice des risques' })).toBeVisible();
-    const table = page.getByRole('table', { name: 'Matrice des risques, probabilité fois impact' });
-    await expect(table).toBeVisible();
-    await expect(table.getByRole('cell')).toHaveCount(25);
+    // matrice : le résumé reflète le total de l’API ; les 25 cases avec leur score quand il y a des risques notés,
+    // l’état vide dit sinon (la démo ARI n’a pas forcément de risque noté)
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Matrice des risques' }),
+    ).toBeVisible();
     if (matrix.total > 0) {
+      const table = page.getByRole('table', {
+        name: 'Matrice des risques, probabilité fois impact',
+      });
+      await expect(table).toBeVisible();
+      await expect(table.getByRole('cell')).toHaveCount(25);
       await expect(
         page.getByText(
           `${matrix.total} risque${matrix.total > 1 ? 's' : ''} ouvert${matrix.total > 1 ? 's' : ''} noté${matrix.total > 1 ? 's' : ''}`,
@@ -221,7 +247,9 @@ test.describe('Rapports — Risques : API réelle (L50)', () => {
     }
 
     // registre : chaque risque de l’API est rendu, clé en lien
-    await expect(page.getByRole('heading', { level: 2, name: 'Registre des risques' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Registre des risques' }),
+    ).toBeVisible();
     const register = page.getByRole('table', { name: 'Registre des risques · ARI' });
     if (search.hits.length > 0) {
       await expect(register.getByRole('row')).toHaveCount(search.hits.length + 1);
@@ -239,7 +267,9 @@ test.describe('Rapports — Risques : API réelle (L50)', () => {
 test.describe('Rapports — Activité : API réelle (L50)', () => {
   test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
-  test('la page est lue contre la vraie pile et comparée à la première page de l’API', async ({ page }) => {
+  test('la page est lue contre la vraie pile et comparée à la première page de l’API', async ({
+    page,
+  }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await login(page, BASE);
@@ -274,7 +304,7 @@ test.describe('Rapports — Activité : API réelle (L50)', () => {
       await expect(table).toBeVisible();
       await expect(table.getByRole('row')).toHaveCount(feed.items.length + 1);
       for (const item of feed.items.slice(0, 10))
-        await expect(table.getByRole('link', { name: new RegExp(item.key) })).toBeVisible();
+        await expect(table.getByRole('link', { name: new RegExp(item.key) }).first()).toBeVisible();
       // la pagination n’est proposée que si l’API rend un curseur
       if (feed.next === null)
         await expect(
@@ -299,7 +329,7 @@ test.describe('Rapports — Activité : API réelle (L50)', () => {
     if (filtered.items.length > 0) {
       await expect(table.getByRole('row')).toHaveCount(filtered.items.length + 1);
       for (const item of filtered.items.slice(0, 5))
-        await expect(table.getByRole('link', { name: new RegExp(item.key) })).toBeVisible();
+        await expect(table.getByRole('link', { name: new RegExp(item.key) }).first()).toBeVisible();
     } else {
       await expect(page.getByText(/Aucune activité pour ces filtres/)).toBeVisible();
     }
