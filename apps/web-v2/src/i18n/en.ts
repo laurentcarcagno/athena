@@ -1694,6 +1694,108 @@ export const en: Dictionary = {
         unscored: 'unscored',
       },
     },
+    livraison: {
+      loading: 'Loading the report…',
+      loadError: {
+        title: 'The report could not be read.',
+        retry: 'Retry',
+      },
+      repos: {
+        title: 'Code repositories',
+        summary: (n: number) => `${n} connected repo${n > 1 ? 's' : ''}`,
+        unavailable: 'GitLab is not configured for this instance.',
+        unavailableHint:
+          'The repositories connected to the project will appear here once GitLab is set up (Project settings, Integrations).',
+        empty: 'No code repository connected to this project.',
+        emptyHint:
+          'Connect a GitLab repository to the project from the project settings to track pipelines and deliveries here.',
+        tableCaption: (project: string) => `Code repositories · ${project}`,
+        columns: { path: 'Repository', defaultBranch: 'Default branch' },
+      },
+      pipelines: {
+        title: 'Pipelines',
+        successRate: 'Success rate',
+        rateNone: 'no finished run',
+        running: 'running',
+        notConfigured: 'GitLab is not configured for this instance.',
+        notConfiguredHint: 'Pipeline runs will appear here once GitLab is set up.',
+        noRepos: 'No code repository connected to this project.',
+        noReposHint: 'Pipelines of connected repositories will appear here.',
+        noRuns: 'No recent run.',
+        runsCaption: (repo: string) => `Latest runs · ${repo}`,
+        runLabel: (id: number, ref: string) => `Run #${id} on ${ref}`,
+        columns: { state: 'State', ref: 'Branch', at: 'Date', link: 'Link' },
+        states: {
+          success: 'Success',
+          failed: 'Failed',
+          running: 'Running',
+          pending: 'Pending',
+          canceled: 'Canceled',
+          skipped: 'Skipped',
+        },
+        other: (state: string) => String(state),
+      },
+      dora: {
+        title: 'DORA metrics',
+        window: (days: number) => `Window: ${days} day${days > 1 ? 's' : ''}`,
+        period: 'Period',
+        periodDays: (n: number) => (n === 1 ? '1 day' : `${n} days`),
+        incident: 'Incident tracker',
+        incidentNone: 'None',
+        incidentOption: (name: string, key: string) => `${name} (${key})`,
+        empty: 'No production deployment in the window.',
+        emptyHint:
+          'DORA metrics are computed from the production-deployed merge requests linked to the project tickets.',
+        tableCaption: (project: string) => `DORA metrics · ${project}`,
+        columns: { indicator: 'Metric', value: 'Value', detail: 'Detail' },
+        rows: {
+          deployments: {
+            label: 'Production deployments',
+            detail: (days: number) => `over the last ${days} days`,
+          },
+          frequency: {
+            label: 'Deployment frequency',
+            detail: 'production deployments per day over the window',
+          },
+          leadTime: {
+            label: 'Median lead time for changes',
+            detail: 'from merge request opening to production deployment',
+          },
+          failureRate: {
+            label: 'Change failure rate',
+            detail: 'deployed tickets later reverted by a « Reverts » commit',
+          },
+          mttr: {
+            label: 'Mean time to restore (MTTR)',
+            detail: (incident: string) =>
+              `resolved incidents of tracker ${incident} over the window`,
+            detailNone: 'pick an incident tracker to measure the MTTR',
+          },
+        },
+        perDay: 'day',
+        hours: (n: number) => `${n} h`,
+        percent: (n: number) => `${Math.round(n * 100)} %`,
+        notMeasured: 'not measured',
+      },
+      backports: {
+        title: 'Backports',
+        summary: (total: number, pending: number) =>
+          `${total} backport${total > 1 ? 's' : ''}, ${pending} pending`,
+        empty: 'No backport planned yet.',
+        emptyHint:
+          'A backport is planned from the Code tab of a ticket, towards a maintenance branch release/<version>.',
+        tableCaption: (project: string) => `Backports · ${project}`,
+        columns: {
+          key: 'Ticket',
+          branch: 'Branch',
+          state: 'State',
+          mr: 'MR',
+          doneAt: 'Delivered on',
+        },
+        states: { pending: 'Pending', done: 'Done' },
+        mrLabel: (mr: string) => `!${mr}`,
+      },
+    },
     activite: {
       loading: 'Loading the feed…',
       loadError: {

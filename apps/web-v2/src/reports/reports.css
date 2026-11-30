@@ -865,3 +865,28 @@
 .ath-reports__act-table {
   overflow-x: auto;
 }
+
+/* — rapport Livraison (L51) —————————————————————————————————————————————————— */
+
+.ath-reports__livraison {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-2xl);
+  min-inline-size: 0;
+}
+
+.ath-reports__livraison-pipelines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-reports__dora {
+  overflow-x: auto;
+}
+
+.ath-reports__dora th[scope='row'] {
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-body-strong-weight);
+}

@@ -1720,6 +1720,101 @@ export const fr = {
         unscored: 'non noté',
       },
     },
+    livraison: {
+      loading: 'Chargement du rapport…',
+      loadError: {
+        title: 'Le rapport n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      repos: {
+        title: 'Dépôts de code',
+        summary: (n: number) => `${n} dépôt${n > 1 ? 's' : ''} relié${n > 1 ? 's' : ''}`,
+        unavailable: 'GitLab n’est pas configuré pour cette instance.',
+        unavailableHint:
+          'Les dépôts reliés au projet apparaîtront ici une fois GitLab branché (Paramètres du projet, Intégrations).',
+        empty: 'Aucun dépôt de code relié à ce projet.',
+        emptyHint:
+          'Reliez un dépôt GitLab au projet depuis les paramètres du projet pour suivre ici pipelines et livraisons.',
+        tableCaption: (project: string) => `Dépôts de code · ${project}`,
+        columns: { path: 'Dépôt', defaultBranch: 'Branche par défaut' },
+      },
+      pipelines: {
+        title: 'Pipelines',
+        successRate: 'Taux de succès',
+        rateNone: 'aucune exécution terminée',
+        running: 'en cours',
+        notConfigured: 'GitLab n’est pas configuré pour cette instance.',
+        notConfiguredHint: 'Les exécutions des pipelines apparaîtront ici une fois GitLab branché.',
+        noRepos: 'Aucun dépôt de code relié à ce projet.',
+        noReposHint: 'Les pipelines des dépôts reliés apparaîtront ici.',
+        noRuns: 'Aucune exécution récente.',
+        runsCaption: (repo: string) => `Dernières exécutions · ${repo}`,
+        runLabel: (id: number, ref: string) => `Exécution #${id} sur ${ref}`,
+        columns: { state: 'État', ref: 'Branche', at: 'Date', link: 'Lien' },
+        states: {
+          success: 'Succès',
+          failed: 'Échec',
+          running: 'En cours',
+          pending: 'En attente',
+          canceled: 'Annulé',
+          skipped: 'Ignoré',
+        },
+        other: (state: string) => String(state),
+      },
+      dora: {
+        title: 'Indicateurs DORA',
+        window: (days: number) => `Fenêtre : ${days} jour${days > 1 ? 's' : ''}`,
+        period: 'Période',
+        periodDays: (n: number) => (n === 1 ? '1 jour' : `${n} jours`),
+        incident: 'Tracker d’incidents',
+        incidentNone: 'Aucun',
+        incidentOption: (name: string, key: string) => `${name} (${key})`,
+        empty: 'Aucun déploiement en production sur la fenêtre.',
+        emptyHint:
+          'Les indicateurs DORA se calculent depuis les merge requests déployées en production reliées aux tickets du projet.',
+        tableCaption: (project: string) => `Indicateurs DORA · ${project}`,
+        columns: { indicator: 'Indicateur', value: 'Valeur', detail: 'Détail' },
+        rows: {
+          deployments: {
+            label: 'Déploiements en production',
+            detail: (days: number) => `sur les ${days} derniers jours`,
+          },
+          frequency: {
+            label: 'Fréquence de déploiement',
+            detail: 'déploiements en production par jour sur la fenêtre',
+          },
+          leadTime: {
+            label: 'Délai de livraison médian',
+            detail: 'entre l’ouverture de la merge request et son déploiement en production',
+          },
+          failureRate: {
+            label: 'Taux d’échec des changements',
+            detail: 'tickets déployés ayant ensuite eu un commit « Reverts »',
+          },
+          mttr: {
+            label: 'Temps de rétablissement (MTTR)',
+            detail: (incident: string) => `incidents résolus du tracker ${incident} sur la fenêtre`,
+            detailNone: 'choisissez un tracker d’incidents pour mesurer le MTTR',
+          },
+        },
+        perDay: 'jour',
+        hours: (n: number) => `${n} h`,
+        percent: (n: number) => `${Math.round(n * 100)} %`,
+        notMeasured: 'non mesuré',
+      },
+      backports: {
+        title: 'Rétroportages',
+        summary: (total: number, pending: number) =>
+          `${total} rétroportage${total > 1 ? 's' : ''} dont ${pending} en attente`,
+        empty: 'Aucun rétroportage planifié pour le moment.',
+        emptyHint:
+          'Un rétroportage se planifie depuis l’onglet Code d’un ticket, vers une branche de maintenance release/<version>.',
+        tableCaption: (project: string) => `Rétroportages · ${project}`,
+        columns: { key: 'Ticket', branch: 'Branche', state: 'État', mr: 'MR', doneAt: 'Livré le' },
+        states: { pending: 'En attente', done: 'Fait' },
+        mrLabel: (mr: string) => `!${mr}`,
+      },
+    },
     activite: {
       loading: 'Chargement du flux…',
       loadError: {

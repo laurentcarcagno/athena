@@ -8,6 +8,7 @@ import { AvancementView } from './AvancementView';
 import { TracabiliteView } from './TracabiliteView';
 import { ConformiteView } from './ConformiteView';
 import { RisquesView } from './RisquesView';
+import { LivraisonView } from './LivraisonView';
 import { ActiviteView } from './ActiviteView';
 import './reports.css';
 
@@ -18,8 +19,9 @@ const enc = encodeURIComponent;
  * contrat (`urls.md`, section « Rapports » ; le garde de route a déjà écarté un `:r` inconnu et vérifié le rôle et le
  * module du rapport) et le corps du rapport courant. Livré en L47 (Avancement : vélocité, flux cumulé, indicateurs,
  * qualité), L48 (Traçabilité : score, règles, matrice, suspects, export), L49 (Conformité : import de clauses,
- * tailoring, conformité + export, phases et gates) et L50 (Risques : matrice 5 × 5 et registre ; Activité : flux
- * chronologique) ; les autres rapports montrent la note de non-livraison, comme les sections de l'Administration.
+ * tailoring, conformité + export, phases et gates), L50 (Risques : matrice 5 × 5 et registre ; Activité : flux
+ * chronologique) et L51 (Livraison : dépôts, pipelines, DORA, rétroportages) ; les autres rapports montrent la
+ * note de non-livraison, comme les sections de l'Administration.
  */
 export function ReportsScreen() {
   const { p = '', r = '' } = useParams();
@@ -60,6 +62,8 @@ export function ReportsScreen() {
               <ConformiteView project={p} />
             ) : report.id === 'risques' ? (
               <RisquesView project={p} />
+            ) : report.id === 'livraison' ? (
+              <LivraisonView project={p} />
             ) : report.id === 'activite' ? (
               <ActiviteView project={p} />
             ) : (
