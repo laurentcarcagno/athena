@@ -5,6 +5,9 @@ import {
   dayNumOf,
   decisionCreateBodyOf,
   decisionsQueryOf,
+  dependencyCellOf,
+  dependencyCreateBodyOf,
+  evChartGeometry,
   filterOf,
   friseScaleOf,
   HEALTH_RANK,
@@ -12,22 +15,35 @@ import {
   isMajor,
   majorsByProjectOf,
   majorRisksOf,
+  modelBodyOf,
+  modelVersionsOf,
   mtaGeometryOf,
+  objectiveCreateBodyOf,
+  objectiveLinkBodyOf,
   parseActions,
   parseAlerts,
   parseDecisions,
+  parseDependencyGraph,
+  parseEarnedValue,
   parseGates,
   parseHealthTable,
   parseMilestoneTrend,
+  parseObjectiveFlow,
   parsePortfolioSummaries,
   parsePortfolioSummary,
+  parsePropagation,
+  parseRanking,
   parseReviewDossier,
   parseReviews,
   parseRoadmap,
+  parseScenarioEvaluation,
+  parseScenarioList,
   parseSnapshotCompare,
   parseSnapshotDetail,
   parseSnapshots,
   parseTrend,
+  propagateBodyOf,
+  rankingQueryOf,
   readPpmRetention,
   retentionBodyOf,
   reviewCreateBodyOf,
@@ -38,11 +54,14 @@ import {
   roadmapQueryOf,
   roadmapVueOf,
   rowsOf,
+  scenarioIdOf,
+  scoreBodyOf,
   sectionOf,
   slipDaysOf,
   snapshotIdOf,
   snapshotTakeBodyOf,
   trendOf,
+  versionOf,
   visibleChangesOf,
   withParam,
   type HealthRow,
@@ -1029,5 +1048,493 @@ describe('portfolio-model : décisions (GET/POST …/decisions, L56)', () => {
         scheduleDeltaDays: '5',
       }),
     ).toEqual({ project: 'CRY1', kind: 'suspend', rationale: 'Avenant fournisseur' });
+  });
+});
+
+describe('portfolio-model : dépendances (GET …/dependencies, POST …/propagate, L57)', () => {
+  it('lit le graphe : projets, liens avec marge et criticité, matrice ; formes illisibles écartées', () => {
+    const graph = parseDependencyGraph({
+      projects: ['SAT1', 'CRY1', ''],
+      links: [
+        {
+          id: 'l1',
+          from: { key: 'SAT1-REQ-0001', project: 'SAT1' },
+          to: { key: 'CRY1-REQ-0002', project: 'CRY1' },
+          lagDays: 5,
+          slackDays: 3,
+          critical: false,
+        },
+        {
+          id: 'l2',
+          from: { key: 'SOL1-REQ-0001', project: 'SOL1' },
+          to: { key: 'SAT1-REQ-0009', project: 'SAT1' },
+          lagDays: 0,
+          slackDays: 0,
+          critical: true,
+        },
+        { id: '', from: { key: 'X', project: 'SAT1' }, to: { key: 'Y', project: 'CRY1' } },
+        { id: 'l3', from: null, to: { key: 'Y', project: 'CRY1' }, slackDays: 'bizarre' },
+      ],
+      matrix: [
+        { from: 'SAT1', to: 'CRY1', count: 1, critical: 0 },
+        { from: '', to: 'CRY1', count: 1, critical: 0 },
+      ],
+    });
+    expect(graph).not.toBeNull();
+    expect(graph!.projects).toEqual(['SAT1', 'CRY1']);
+    expect(graph!.links).toHaveLength(2);
+    expect(graph!.links[1]).toMatchObject({ id: 'l2', slackDays: 0, critical: true });
+    expect(graph!.matrix).toEqual([{ from: 'SAT1', to: 'CRY1', count: 1, critical: 0 }]);
+    expect(parseDependencyGraph({ links: 'non' })).toBeNull();
+    expect(parseDependencyGraph(null)).toBeNull();
+    expect(dependencyCellOf(graph!, 'SAT1', 'CRY1')).toMatchObject({ count: 1 });
+    expect(dependencyCellOf(graph!, 'CRY1', 'SAT1')).toBeNull();
+  });
+
+  it('lit la propagation : origine, glissement, impacts avec dates valides seulement', () => {
+    const prop = parsePropagation({
+      origin: 'SAT1-REQ-0001',
+      shiftDays: 5,
+      impacts: [
+        {
+          key: 'CRY1-REQ-0002',
+          project: 'CRY1',
+          shiftDays: 5,
+          newStart: '2027-01-12',
+          newEnd: '2027-02-02',
+        },
+        { key: 'SOL1-REQ-0004', project: 'SOL1', shiftDays: 2, newStart: 'bizarre', newEnd: null },
+        { key: '', project: 'SOL1', shiftDays: 1 },
+      ],
+    });
+    expect(prop).not.toBeNull();
+    expect(prop!.impacts).toHaveLength(2);
+    expect(prop!.impacts[1]).toMatchObject({ newStart: null, newEnd: null });
+    expect(parsePropagation({ impacts: [] })).toBeNull();
+  });
+
+  it('valide les corps d’écriture comme l’API : tickets distincts, bornes entières', () => {
+    expect(
+      dependencyCreateBodyOf({ from: 'SAT1-REQ-0001', to: 'CRY1-REQ-0002', lagDays: '5' }),
+    ).toEqual({ from: 'SAT1-REQ-0001', to: 'CRY1-REQ-0002', lagDays: 5 });
+    expect(dependencyCreateBodyOf({ from: 'A-1', to: 'B-2', lagDays: '' })).toEqual({
+      from: 'A-1',
+      to: 'B-2',
+      lagDays: 0,
+    });
+    expect(dependencyCreateBodyOf({ from: 'A-1', to: 'A-1', lagDays: '0' })).toBeNull();
+    expect(dependencyCreateBodyOf({ from: 'A-1', to: 'B-2', lagDays: '366' })).toBeNull();
+    expect(dependencyCreateBodyOf({ from: 'A-1', to: 'B-2', lagDays: '1.5' })).toBeNull();
+    expect(propagateBodyOf({ ticket: 'SAT1-REQ-0001', shiftDays: '-10' })).toEqual({
+      ticket: 'SAT1-REQ-0001',
+      shiftDays: -10,
+    });
+    expect(propagateBodyOf({ ticket: ' ', shiftDays: '3' })).toBeNull();
+    expect(propagateBodyOf({ ticket: 'SAT1-REQ-0001', shiftDays: '' })).toBeNull();
+    expect(propagateBodyOf({ ticket: 'SAT1-REQ-0001', shiftDays: '400' })).toBeNull();
+  });
+});
+
+describe('portfolio-model : objectifs (GET …/objectives, POST /v1/objectives, L57)', () => {
+  it('lit le flux : objectifs, liens pondérés, projets sans objectif ; formes illisibles écartées', () => {
+    const flow = parseObjectiveFlow({
+      objectives: [
+        { key: 'croissance', name: 'Croissance' },
+        { key: '', name: 'ignoré' },
+        { key: 'fiabilite' },
+      ],
+      projects: ['SAT1', ''],
+      links: [
+        { objective: 'croissance', project: 'SAT1', weight: 3 },
+        { objective: 'fiabilite', project: '', weight: 1 },
+        'bizarre',
+      ],
+      unlinked: ['SOL1', 42],
+    });
+    expect(flow).not.toBeNull();
+    expect(flow!.objectives).toEqual([
+      { key: 'croissance', name: 'Croissance' },
+      { key: 'fiabilite', name: 'fiabilite' },
+    ]);
+    expect(flow!.projects).toEqual(['SAT1']);
+    expect(flow!.links).toEqual([{ objective: 'croissance', project: 'SAT1', weight: 3 }]);
+    expect(flow!.unlinked).toEqual(['SOL1']);
+    expect(parseObjectiveFlow({ objectives: [] })).toBeNull();
+  });
+
+  it('valide les corps d’écriture comme l’API : clé d’objectif, clé de projet, poids positif borné', () => {
+    expect(objectiveCreateBodyOf({ key: 'croissance', name: 'Croissance' })).toEqual({
+      key: 'croissance',
+      name: 'Croissance',
+    });
+    expect(objectiveCreateBodyOf({ key: 'Croissance', name: 'x' })).toBeNull();
+    expect(objectiveCreateBodyOf({ key: 'c', name: 'x' })).toBeNull();
+    expect(objectiveCreateBodyOf({ key: 'croissance', name: '  ' })).toBeNull();
+    expect(objectiveLinkBodyOf({ project: 'CRY1', weight: '2,5' })).toEqual({
+      project: 'CRY1',
+      weight: 2.5,
+    });
+    expect(objectiveLinkBodyOf({ project: 'cry1', weight: '1' })).toBeNull();
+    expect(objectiveLinkBodyOf({ project: 'CRY1', weight: '0' })).toBeNull();
+    expect(objectiveLinkBodyOf({ project: 'CRY1', weight: '1001' })).toBeNull();
+    expect(objectiveLinkBodyOf({ project: 'CRY1', weight: '' })).toBeNull();
+  });
+});
+
+describe('portfolio-model : scoring versionné et classement (GET …/ranking, L57)', () => {
+  it('lit le modèle et le classement ; direction et état normalisés, formes illisibles écartées', () => {
+    const ranking = parseRanking({
+      model: {
+        id: 'm1',
+        version: 2,
+        createdAt: '2026-11-02T09:00:00.000Z',
+        criteria: [
+          {
+            key: 'valeur',
+            label: 'Valeur métier',
+            weight: 3,
+            scaleMin: 0,
+            scaleMax: 10,
+            direction: 'higher',
+          },
+          {
+            key: 'risque',
+            label: 'Risque',
+            weight: 2,
+            scaleMin: 0,
+            scaleMax: 5,
+            direction: 'bizarre',
+          },
+          { key: '', label: 'ignoré' },
+        ],
+      },
+      requests: [
+        {
+          key: 'SAT1-DEM-0003',
+          project: 'SAT1',
+          title: 'Imageur',
+          score: 86.67,
+          completeness: 100,
+          incomplete: false,
+          contributions: [{ criterion: 'valeur', points: 60 }],
+          converted: null,
+          decisionDays: null,
+        },
+        {
+          key: 'SOL1-DEM-0002',
+          project: 'SOL1',
+          title: 'Station',
+          score: null,
+          completeness: 0,
+          incomplete: true,
+          contributions: [],
+          converted: 'refused',
+          decisionDays: 30,
+        },
+        {
+          key: 'CRY1-DEM-0001',
+          project: 'CRY1',
+          title: 'Coupure',
+          score: 53.33,
+          completeness: 50,
+          incomplete: false,
+          contributions: [],
+          converted: 'inconnu',
+          decisionDays: 'x',
+        },
+        { key: '', project: 'CRY1', title: 'ignorée' },
+      ],
+    });
+    expect(ranking).not.toBeNull();
+    expect(ranking!.model!.version).toBe(2);
+    // direction illisible → higher
+    expect(ranking!.model!.criteria[1]!.direction).toBe('higher');
+    expect(ranking!.requests).toHaveLength(3);
+    // état de conversion illisible et jours non numériques → null
+    expect(ranking!.requests[2]).toMatchObject({ converted: null, decisionDays: null });
+    expect(parseRanking({})).toBeNull();
+    expect(parseRanking({ requests: [], model: null })).toEqual({ model: null, requests: [] });
+  });
+
+  it('la version se lit dans l’adresse : `?version=` entier positif seulement', () => {
+    expect(versionOf('')).toBeNull();
+    expect(versionOf('?version=2')).toBe(2);
+    expect(versionOf('?version=0')).toBeNull();
+    expect(versionOf('?version=-1')).toBeNull();
+    expect(versionOf('?version=2.5')).toBeNull();
+    expect(versionOf('?version=abc')).toBeNull();
+    expect(rankingQueryOf('')).toBe('');
+    expect(rankingQueryOf('?version=3')).toBe('?version=3');
+    expect(rankingQueryOf('?version=abc&autre=1')).toBe('');
+    expect(modelVersionsOf({ id: '', version: 3, criteria: [], createdAt: '' })).toEqual([1, 2, 3]);
+    expect(modelVersionsOf({ id: '', version: 1, criteria: [], createdAt: '' })).toEqual([1]);
+  });
+
+  it('valide le corps de publication du modèle : lignes clé;libellé;poids;min;max;direction', () => {
+    expect(
+      modelBodyOf({ text: 'valeur;Valeur métier;3;0;10;higher\nrisque;Risque;2;0;5;lower' }),
+    ).toEqual({
+      criteria: [
+        {
+          key: 'valeur',
+          label: 'Valeur métier',
+          weight: 3,
+          scaleMin: 0,
+          scaleMax: 10,
+          direction: 'higher',
+        },
+        { key: 'risque', label: 'Risque', weight: 2, scaleMin: 0, scaleMax: 5, direction: 'lower' },
+      ],
+    });
+    // direction par défaut = higher ; virgule acceptée
+    expect(modelBodyOf({ text: 'valeur;Valeur;3;0;10' })!.criteria[0]!.direction).toBe('higher');
+    expect(modelBodyOf({ text: 'valeur;Valeur;3,5;0;10' })!.criteria[0]!.weight).toBe(3.5);
+    // refusés : clé en double ou invalide, poids nul, max ≤ min, direction inconnue, 13 critères, texte vide
+    expect(modelBodyOf({ text: 'a;A;1;0;1\na;A;1;0;1' })).toBeNull();
+    expect(modelBodyOf({ text: 'a;A;0;0;1' })).toBeNull();
+    expect(modelBodyOf({ text: 'a;A;1;2;1' })).toBeNull();
+    expect(modelBodyOf({ text: 'a;A;1;0;1;sideways' })).toBeNull();
+    expect(modelBodyOf({ text: 'A;A;1;0;1' })).toBeNull();
+    expect(modelBodyOf({ text: '' })).toBeNull();
+    expect(
+      modelBodyOf({ text: Array.from({ length: 13 }, (_, i) => `c${i};C${i};1;0;1`).join('\n') }),
+    ).toBeNull();
+  });
+
+  it('valide le corps de notation : critère du modèle, valeur dans son échelle', () => {
+    const criteria = [
+      {
+        key: 'valeur',
+        label: 'Valeur',
+        weight: 3,
+        scaleMin: 0,
+        scaleMax: 10,
+        direction: 'higher' as const,
+      },
+      {
+        key: 'risque',
+        label: 'Risque',
+        weight: 2,
+        scaleMin: 0,
+        scaleMax: 5,
+        direction: 'lower' as const,
+      },
+    ];
+    expect(
+      scoreBodyOf({ ticket: 'SAT1-DEM-0003', criterion: 'valeur', value: '8' }, criteria),
+    ).toEqual({
+      ticket: 'SAT1-DEM-0003',
+      criterion: 'valeur',
+      value: 8,
+    });
+    expect(
+      scoreBodyOf({ ticket: 'SAT1-DEM-0003', criterion: 'valeur', value: '11' }, criteria),
+    ).toBeNull();
+    expect(
+      scoreBodyOf({ ticket: 'SAT1-DEM-0003', criterion: 'inconnu', value: '1' }, criteria),
+    ).toBeNull();
+    expect(scoreBodyOf({ ticket: '', criterion: 'valeur', value: '1' }, criteria)).toBeNull();
+    expect(
+      scoreBodyOf({ ticket: 'SAT1-DEM-0003', criterion: 'valeur', value: 'abc' }, criteria),
+    ).toBeNull();
+  });
+});
+
+describe('portfolio-model : scénarios en lecture (GET …/scenarios, …/evaluate, L57)', () => {
+  it('lit la liste ; `?id=` ouvre l’évaluation dans l’adresse', () => {
+    const list = parseScenarioList([
+      {
+        id: 's1',
+        name: 'Retard fournisseur',
+        author: 'Pierre',
+        createdAt: '2026-12-15T10:00:00.000Z',
+        changeCount: 1,
+      },
+      { id: '', name: 'ignoré' },
+      {
+        id: 's2',
+        name: 'Sans compteur',
+        author: 'A',
+        createdAt: '',
+        changes: [{ kind: 'budget_delta', project: 'CRY1', amount: 1 }],
+      },
+      'bizarre',
+    ]);
+    expect(list).not.toBeNull();
+    expect(list).toHaveLength(2);
+    // repli sur la longueur de `changes` sans `changeCount`
+    expect(list![1]!.changeCount).toBe(1);
+    expect(parseScenarioList({})).toBeNull();
+    expect(scenarioIdOf('')).toBeNull();
+    expect(scenarioIdOf('?id=s1')).toBe('s1');
+    expect(scenarioIdOf('?id=')).toBeNull();
+  });
+
+  it('lit l’évaluation : changements typés, glissements, charge et budget calculés', () => {
+    const ev = parseScenarioEvaluation({
+      scenario: {
+        id: 's1',
+        name: 'Retard',
+        author: 'Pierre',
+        createdAt: '2026-12-15T10:00:00.000Z',
+        changes: [
+          { kind: 'shift_ticket', ticket: 'CRY1-REQ-0002', shiftDays: 10 },
+          {
+            kind: 'allocate',
+            team: 'bord',
+            project: 'CRY1',
+            from: '2027-01-01',
+            to: 'bizarre',
+            fte: 1,
+          },
+          {
+            kind: 'allocate',
+            team: 'bord',
+            project: 'CRY1',
+            from: '2027-01-01',
+            to: '2027-03-01',
+            fte: 1.5,
+          },
+          { kind: 'budget_delta', project: 'CRY1', amount: -12000 },
+          { kind: 'inconnu' },
+        ],
+      },
+      result: {
+        shifts: [
+          {
+            ticket: 'CRY1-REQ-0002',
+            shiftDays: 10,
+            impacts: [
+              {
+                key: 'SOL1-REQ-0004',
+                project: 'SOL1',
+                shiftDays: 10,
+                newStart: '2027-01-20',
+                newEnd: null,
+              },
+            ],
+          },
+        ],
+        capacity: [
+          {
+            team: 'bord',
+            project: 'CRY1',
+            periods: [
+              {
+                period: '2027-01',
+                capacityMinutes: 9360,
+                before: 7800,
+                after: 8800,
+                beforeLevel: 83,
+                afterLevel: 94,
+              },
+            ],
+          },
+        ],
+        budget: [
+          {
+            project: 'CRY1',
+            budget: 500000,
+            eacBefore: 480000,
+            varianceBefore: 20000,
+            varianceAfter: 8000,
+            amount: -12000,
+          },
+        ],
+      },
+    });
+    expect(ev).not.toBeNull();
+    // l’« allocate » à date illisible et la sorte inconnue sont écartés
+    expect(ev!.scenario.changes).toHaveLength(3);
+    expect(ev!.scenario.changes[1]).toMatchObject({ kind: 'allocate', fte: 1.5 });
+    expect(ev!.result.shifts[0]!.impacts[0]).toMatchObject({ key: 'SOL1-REQ-0004', newEnd: null });
+    expect(ev!.result.capacity[0]!.periods[0]).toMatchObject({ beforeLevel: 83, afterLevel: 94 });
+    expect(ev!.result.budget[0]).toMatchObject({ varianceAfter: 8000, amount: -12000 });
+    expect(parseScenarioEvaluation({ scenario: {}, result: {} })).toBeNull();
+  });
+});
+
+describe('portfolio-model : valeur acquise (GET …/earned-value, L57)', () => {
+  it('lit les lignes : BAC/PV/EV/AC, CPI/SPI, quadrant normalisé', () => {
+    const rows = parseEarnedValue({
+      rows: [
+        {
+          project: 'SAT1',
+          name: 'SAT1',
+          bac: 800000,
+          pv: 400000,
+          ev: 696000,
+          ac: 650000,
+          cpi: 1.07,
+          spi: 1.74,
+          quadrant: 'on_track',
+        },
+        {
+          project: 'BSP1',
+          name: 'BSP',
+          bac: 300000,
+          pv: 0,
+          ev: 0,
+          ac: 0,
+          cpi: null,
+          spi: null,
+          quadrant: 'bizarre',
+        },
+        { project: '', name: 'ignorée' },
+      ],
+    });
+    expect(rows).not.toBeNull();
+    expect(rows).toHaveLength(2);
+    expect(rows![1]).toMatchObject({ cpi: null, spi: null, quadrant: 'unknown' });
+    expect(parseEarnedValue({})).toBeNull();
+    expect(parseEarnedValue({ rows: [] })).toEqual([]);
+  });
+
+  it('la géométrie du nuage CPI × SPI : domaine [0, 2], références à 1, points sans CPI/SPI exclus', () => {
+    const rows = parseEarnedValue({
+      rows: [
+        {
+          project: 'A',
+          name: 'A',
+          bac: 1,
+          pv: 1,
+          ev: 1,
+          ac: 1,
+          cpi: 0.5,
+          spi: 1.5,
+          quadrant: 'late_under_budget',
+        },
+        {
+          project: 'B',
+          name: 'B',
+          bac: 1,
+          pv: 1,
+          ev: 1,
+          ac: 1,
+          cpi: null,
+          spi: 1,
+          quadrant: 'unknown',
+        },
+        {
+          project: 'C',
+          name: 'C',
+          bac: 1,
+          pv: 1,
+          ev: 1,
+          ac: 1,
+          cpi: 5,
+          spi: -2,
+          quadrant: 'unknown',
+        },
+      ],
+    })!;
+    const geo = evChartGeometry(rows);
+    expect(geo.points).toHaveLength(2); // B sans CPI exclu
+    expect(geo.xOf(0)).toBe(geo.pad);
+    expect(geo.xOf(2)).toBe(geo.width - geo.pad);
+    expect(geo.xOf(5)).toBe(geo.width - geo.pad); // borné à 2
+    expect(geo.yOf(2)).toBe(geo.pad);
+    expect(geo.yOf(-2)).toBe(geo.height - geo.pad); // borné à 0
+    expect(geo.points[1]).toMatchObject({ project: 'C' });
   });
 });

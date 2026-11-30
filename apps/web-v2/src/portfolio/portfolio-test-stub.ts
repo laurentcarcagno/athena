@@ -614,11 +614,270 @@ export const DECISIONS_RESPONSE = [
   },
 ];
 
+/** L'identifiant du lien de dépendance créé par le POST simulé (L57). */
+export const DEPENDENCY_CREATED_ID = '55555555-5555-4555-8555-555555555555';
+
+/** `GET /v1/portfolios/obs/dependencies` simulé (L57) : trois liens, dont deux critiques (marge nulle ou négative). */
+export const DEPENDENCIES_RESPONSE = {
+  projects: ['SAT1', 'CRY1', 'SOL1'],
+  links: [
+    {
+      id: 'aaaaaaa1-0000-4000-8000-000000000001',
+      from: { key: 'SAT1-REQ-0001', project: 'SAT1' },
+      to: { key: 'CRY1-REQ-0002', project: 'CRY1' },
+      lagDays: 5,
+      slackDays: 3,
+      critical: false,
+    },
+    {
+      id: 'aaaaaaa2-0000-4000-8000-000000000002',
+      from: { key: 'SOL1-REQ-0001', project: 'SOL1' },
+      to: { key: 'SAT1-REQ-0009', project: 'SAT1' },
+      lagDays: 0,
+      slackDays: 0,
+      critical: true,
+    },
+    {
+      id: 'aaaaaaa3-0000-4000-8000-000000000003',
+      from: { key: 'CRY1-TSK-0003', project: 'CRY1' },
+      to: { key: 'SOL1-REQ-0004', project: 'SOL1' },
+      lagDays: -2,
+      slackDays: -1,
+      critical: true,
+    },
+  ],
+  matrix: [
+    { from: 'SAT1', to: 'CRY1', count: 1, critical: 0 },
+    { from: 'SOL1', to: 'SAT1', count: 1, critical: 1 },
+    { from: 'CRY1', to: 'SOL1', count: 1, critical: 1 },
+  ],
+};
+
+/** `POST /v1/dependencies/propagate` simulé (L57) : deux impacts. */
+export const PROPAGATE_RESPONSE = {
+  origin: 'SAT1-REQ-0001',
+  shiftDays: 5,
+  impacts: [
+    {
+      key: 'CRY1-REQ-0002',
+      project: 'CRY1',
+      shiftDays: 5,
+      newStart: '2027-01-12',
+      newEnd: '2027-02-02',
+    },
+    { key: 'SOL1-REQ-0004', project: 'SOL1', shiftDays: 2, newStart: '2027-01-20', newEnd: null },
+  ],
+};
+
+/** `GET /v1/portfolios/obs/objectives` simulé (L57) : deux objectifs, trois rattachements, un projet sans objectif. */
+export const OBJECTIVES_RESPONSE = {
+  objectives: [
+    { key: 'croissance', name: 'Croissance du segment observation' },
+    { key: 'fiabilite', name: 'Fiabilité des systèmes embarqués' },
+  ],
+  projects: ['SAT1', 'CRY1'],
+  links: [
+    { objective: 'croissance', project: 'SAT1', weight: 3 },
+    { objective: 'fiabilite', project: 'CRY1', weight: 2 },
+    { objective: 'croissance', project: 'CRY1', weight: 1 },
+  ],
+  unlinked: ['SOL1'],
+};
+
+/** `GET /v1/portfolios/obs/ranking` simulé (L57) : modèle version 2 à deux critères, trois demandes classées. */
+export const RANKING_RESPONSE = {
+  model: {
+    id: 'mmmmmmmm-0000-4000-8000-000000000001',
+    version: 2,
+    createdAt: '2026-11-02T09:00:00.000Z',
+    criteria: [
+      {
+        key: 'valeur',
+        label: 'Valeur métier',
+        weight: 3,
+        scaleMin: 0,
+        scaleMax: 10,
+        direction: 'higher',
+      },
+      { key: 'risque', label: 'Risque', weight: 2, scaleMin: 0, scaleMax: 5, direction: 'lower' },
+    ],
+  },
+  requests: [
+    {
+      key: 'SAT1-DEM-0003',
+      project: 'SAT1',
+      title: 'Imageur multispectral',
+      score: 86.67,
+      completeness: 100,
+      incomplete: false,
+      contributions: [
+        { criterion: 'valeur', points: 60 },
+        { criterion: 'risque', points: 26.67 },
+      ],
+      converted: null,
+      decisionDays: null,
+    },
+    {
+      key: 'CRY1-DEM-0001',
+      project: 'CRY1',
+      title: 'Coupure redondante SDLS',
+      score: 53.33,
+      completeness: 100,
+      incomplete: false,
+      contributions: [
+        { criterion: 'valeur', points: 40 },
+        { criterion: 'risque', points: 13.33 },
+      ],
+      converted: 'converted',
+      decisionDays: 12,
+    },
+    {
+      key: 'SOL1-DEM-0002',
+      project: 'SOL1',
+      title: 'Station sol autonome',
+      score: null,
+      completeness: 0,
+      incomplete: true,
+      contributions: [],
+      converted: 'refused',
+      decisionDays: 30,
+    },
+  ],
+};
+
+/** L'identifiant du premier scénario simulé (L57), évaluable. */
+export const SCENARIO_EVAL_ID = '66666666-6666-4666-8666-666666666666';
+
+/** `GET /v1/portfolios/obs/scenarios` simulé (L57) : deux scénarios. */
+export const SCENARIOS_RESPONSE = [
+  {
+    id: SCENARIO_EVAL_ID,
+    name: 'Fournisseur crypto en retard',
+    author: 'Pierre',
+    createdAt: '2026-12-15T10:00:00.000Z',
+    changeCount: 1,
+  },
+  {
+    id: '77777777-7777-4777-8777-777777777777',
+    name: 'Allocation de l’équipe bord sur CRY1',
+    author: 'Admin Dev',
+    createdAt: '2026-12-18T14:00:00.000Z',
+    changeCount: 2,
+  },
+];
+
+/** `GET …/scenarios/:id/evaluate` simulé (L57) : un glissement propagé, une charge, un delta de budget. */
+export const SCENARIO_EVALUATE_RESPONSE = {
+  scenario: {
+    id: SCENARIO_EVAL_ID,
+    name: 'Fournisseur crypto en retard',
+    author: 'Pierre',
+    createdAt: '2026-12-15T10:00:00.000Z',
+    changeCount: 1,
+    changes: [{ kind: 'shift_ticket', ticket: 'CRY1-REQ-0002', shiftDays: 10 }],
+  },
+  result: {
+    shifts: [
+      {
+        ticket: 'CRY1-REQ-0002',
+        shiftDays: 10,
+        impacts: [
+          {
+            key: 'SOL1-REQ-0004',
+            project: 'SOL1',
+            shiftDays: 10,
+            newStart: '2027-01-20',
+            newEnd: '2027-02-15',
+          },
+        ],
+      },
+    ],
+    capacity: [
+      {
+        team: 'bord',
+        project: 'CRY1',
+        periods: [
+          {
+            period: '2027-01',
+            capacityMinutes: 9360,
+            before: 7800,
+            after: 8800,
+            beforeLevel: 83,
+            afterLevel: 94,
+          },
+        ],
+      },
+    ],
+    budget: [
+      {
+        project: 'CRY1',
+        budget: 500000,
+        eacBefore: 480000,
+        varianceBefore: 20000,
+        varianceAfter: 8000,
+        amount: -12000,
+      },
+    ],
+  },
+};
+
+/** `GET /v1/portfolios/obs/earned-value` simulé (L57) : quatre projets, quatre quadrants. */
+export const EARNED_VALUE_RESPONSE = {
+  rows: [
+    {
+      project: 'SAT1',
+      name: 'Logiciel de vol — observation',
+      bac: 800000,
+      pv: 400000,
+      ev: 696000,
+      ac: 650000,
+      cpi: 1.07,
+      spi: 1.74,
+      quadrant: 'on_track',
+    },
+    {
+      project: 'CRY1',
+      name: 'Boîtier de coupure SDLS',
+      bac: 500000,
+      pv: 300000,
+      ev: 205000,
+      ac: 260000,
+      cpi: 0.79,
+      spi: 0.68,
+      quadrant: 'late_over_budget',
+    },
+    {
+      project: 'SOL1',
+      name: 'Segment sol — contrôle mission',
+      bac: 600000,
+      pv: 200000,
+      ev: 144000,
+      ac: 137000,
+      cpi: 1.05,
+      spi: 0.72,
+      quadrant: 'late_under_budget',
+    },
+    {
+      project: 'BSP1',
+      name: 'BSP Linux embarqué Zynq',
+      bac: 300000,
+      pv: 0,
+      ev: 0,
+      ac: 0,
+      cpi: null,
+      spi: null,
+      quadrant: 'unknown',
+    },
+  ],
+};
+
 /**
  * Les lectures des écrans de portefeuille dans le `fetch` simulé ; `calls` consigne les GET (avec leur requête)
  * et les écritures (avec leur méthode). Les écritures simulées : `POST …/snapshots` (instantané manuel créé),
  * `POST …/reviews` (revue créée), `PATCH …/reviews/:id` (compte rendu / tenue), `PUT …/snapshot-retention`
- * (écho du corps), et en L56 `POST …/decisions` (décision créée) et `POST …/decisions/:id/apply` (avenant appliqué).
+ * (écho du corps), en L56 `POST …/decisions` (décision créée) et `POST …/decisions/:id/apply` (avenant appliqué),
+ * et en L57 `POST /v1/dependencies`, `DELETE /v1/dependencies/:id`, `POST /v1/dependencies/propagate`,
+ * `POST /v1/objectives`, `POST …/objectives/:key/projects`, `POST …/scoring-model` et `POST …/scores`.
  * `roles` change le compte de la session (défaut : pm).
  */
 export function portfolioResponses(
@@ -732,6 +991,50 @@ export function portfolioResponses(
           return json({ ...DECISIONS_RESPONSE[0], appliedAt: '2026-12-20T12:00:00.000Z' });
         return json({ error: 'not found' }, 404);
       }
+      // — écritures L57 —
+      if (method === 'POST' && path === '/v1/dependencies') {
+        calls.push(`POST ${url}`);
+        const from = String(record['from'] ?? '');
+        const to = String(record['to'] ?? '');
+        return json(
+          {
+            id: DEPENDENCY_CREATED_ID,
+            from: { key: from, project: from.split('-')[0] ?? '' },
+            to: { key: to, project: to.split('-')[0] ?? '' },
+            lagDays: typeof record['lagDays'] === 'number' ? record['lagDays'] : 0,
+            slackDays: null,
+            critical: false,
+          },
+          201,
+        );
+      }
+      if (method === 'DELETE' && path.startsWith('/v1/dependencies/')) {
+        calls.push(`DELETE ${url}`);
+        return new Response(null, { status: 204 });
+      }
+      if (method === 'POST' && path === '/v1/dependencies/propagate') {
+        calls.push(`POST ${url}`);
+        return json(PROPAGATE_RESPONSE);
+      }
+      if (method === 'POST' && path === '/v1/objectives') {
+        calls.push(`POST ${url}`);
+        return new Response(null, { status: 204 });
+      }
+      if (method === 'POST' && path.startsWith('/v1/objectives/') && path.endsWith('/projects')) {
+        calls.push(`POST ${url}`);
+        return new Response(null, { status: 204 });
+      }
+      if (method === 'POST' && path === `/v1/portfolios/${key}/scoring-model`) {
+        calls.push(`POST ${url}`);
+        return json(
+          { ...RANKING_RESPONSE.model, version: RANKING_RESPONSE.model.version + 1 },
+          201,
+        );
+      }
+      if (method === 'POST' && path === `/v1/portfolios/${key}/scores`) {
+        calls.push(`POST ${url}`);
+        return new Response(null, { status: 204 });
+      }
       return null;
     }
     if (url === '/v1/portfolios/summary') {
@@ -839,6 +1142,52 @@ export function portfolioResponses(
           (d) => (project === null || d.project === project) && (kind === null || d.kind === kind),
         ),
       );
+    }
+    if (path === `/v1/portfolios/${key}/dependencies`) {
+      calls.push(url);
+      return json(DEPENDENCIES_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/objectives`) {
+      calls.push(url);
+      return json(OBJECTIVES_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/ranking`) {
+      calls.push(url);
+      const version = new URLSearchParams(query).get('version');
+      if (version === '1') {
+        return json({
+          model: {
+            ...RANKING_RESPONSE.model,
+            version: 1,
+            criteria: RANKING_RESPONSE.model.criteria.slice(0, 1),
+          },
+          requests: RANKING_RESPONSE.requests.map((r) => ({
+            ...r,
+            score: r.score === null ? null : Math.round(r.score / 2),
+            contributions: r.contributions.slice(0, 1),
+          })),
+        });
+      }
+      return json(RANKING_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/scenarios`) {
+      calls.push(url);
+      return json(SCENARIOS_RESPONSE);
+    }
+    if (path === `/v1/portfolios/${key}/scenarios/${SCENARIO_EVAL_ID}/evaluate`) {
+      calls.push(url);
+      return json(SCENARIO_EVALUATE_RESPONSE);
+    }
+    if (path.startsWith(`/v1/portfolios/${key}/scenarios/`) && path.endsWith('/evaluate')) {
+      calls.push(url);
+      return json({
+        scenario: { ...SCENARIO_EVALUATE_RESPONSE.scenario, id: path.split('/').slice(-2)[0] },
+        result: { shifts: [], capacity: [], budget: [] },
+      });
+    }
+    if (path === `/v1/portfolios/${key}/earned-value`) {
+      calls.push(url);
+      return json(EARNED_VALUE_RESPONSE);
     }
     return null;
   };

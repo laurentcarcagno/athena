@@ -16,9 +16,11 @@ import {
   DECISION_CHANGE_ID,
   DECISION_CREATED_ID,
   DECISION_SUSPEND_ID,
+  DEPENDENCY_CREATED_ID,
   portfolioResponses,
   REVIEW_DRAFT_ID,
   REVIEW_ID,
+  SCENARIO_EVAL_ID,
   SNAPSHOT_MANUAL_ID,
   SNAPSHOT_REVIEW_ID,
 } from './portfolio-test-stub';
@@ -89,10 +91,10 @@ class FakeSource {
   }
 }
 
-function shell(roles: string[]): ShellState {
+function shell(roles: string[], features: Record<string, boolean> = {}): ShellState {
   return {
     roles: rolesOf(roles as Role[]),
-    features: { status: 'ready', features: {} },
+    features: { status: 'ready', features },
     readableFeatures: true,
     project: { status: 'loading' },
     reloadProject: () => undefined,
@@ -106,9 +108,13 @@ function Where() {
   return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
-function mount(entry: string, roles = ['athena-pm', 'athena-team-member']) {
+function mount(
+  entry: string,
+  roles = ['athena-pm', 'athena-team-member'],
+  features: Record<string, boolean> = {},
+) {
   return render(
-    <ShellContext.Provider value={shell(roles)}>
+    <ShellContext.Provider value={shell(roles, features)}>
       <SessionProvider>
         <MemoryRouter initialEntries={[entry]}>
           <Routes>
@@ -375,10 +381,10 @@ describe('écran Portefeuille (L53) : la section Santé `/portefeuilles/:clé`',
     expect(calls).not.toContain('/v1/portfolios/obs/risks');
   });
 
-  it('une section connue mais pas encore livrée (dépendances, hors lot L56) affiche la note de non-livraison', async () => {
+  it('une section connue mais pas encore livrée (demandes, hors lot L58) affiche la note de non-livraison', async () => {
     stubApi();
-    mount('/portefeuilles/obs/dependances');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Dépendances' })).toBeTruthy();
+    mount('/portefeuilles/obs/demandes');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Demandes' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
   });
 
@@ -979,5 +985,363 @@ describe('écran Portefeuille (L56) : la section Décisions `/portefeuilles/:cl�
   it('les identifiants simulés des décisions sont distincts', async () => {
     expect(DECISION_CREATED_ID).toBe('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
     expect(DECISION_SUSPEND_ID).not.toBe(DECISION_CHANGE_ID);
+  });
+});
+
+describe('écran Portefeuille (L57) : la section Dépendances `/portefeuilles/:clé/dependances`', () => {
+  it('la matrice et les liens (marge, pastille critique/violée) sont rendus — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/dependances');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/dependencies'));
+    expect(await screen.findByText('3 liens · 2 critiques')).toBeTruthy();
+    const matrix = await screen.findByRole('grid', {
+      name: /Matrice des dépendances entre 3 projets/,
+    });
+    await waitFor(() => expect(within(matrix).getAllByRole('row')).toHaveLength(4)); // en-tête + 3 projets
+    const links = await screen.findByRole('grid', {
+      name: /Liens de dépendance du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(links).getAllByRole('row')).toHaveLength(4)); // en-tête + 3 liens
+    // clés en lien vers les fiches
+    expect(within(links).getByRole('link', { name: 'SAT1-REQ-0001' })).toBeTruthy();
+    expect(within(links).getByRole('link', { name: 'CRY1-REQ-0002' })).toBeTruthy();
+    // marges : 3 j sans pastille, 0 j « critique », -1 j « violée »
+    expect(within(links).getByText('3 j')).toBeTruthy();
+    expect(within(links).getByText('critique')).toBeTruthy();
+    expect(within(links).getByText('violée')).toBeTruthy();
+    // un rôle pm (lecture seule) ne voit ni « Ajouter » ni les suppressions
+    expect(screen.queryByRole('button', { name: T.dependances.add })).toBeNull();
+  });
+
+  it('« Ajouter une dépendance » (admin) poste le lien ; « Supprimer » confirme puis DELETE ; la propagation calcule et rend les impacts', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/dependances', ['athena-admin']);
+    const links = await screen.findByRole('grid', {
+      name: /Liens de dépendance du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(links).getAllByRole('row')).toHaveLength(4));
+
+    // ajout : deux tickets distincts, décalage entier → POST /v1/dependencies consigné
+    await user.click(screen.getByRole('button', { name: T.dependances.add }));
+    const add = await screen.findByRole('dialog', { name: T.dependances.addDialog.title });
+    await user.type(within(add).getByLabelText(T.dependances.addDialog.from), 'SAT1-REQ-0001');
+    await user.type(within(add).getByLabelText(T.dependances.addDialog.to), 'SAT1-REQ-0001');
+    await user.click(within(add).getByRole('button', { name: T.dependances.addDialog.confirm }));
+    // même ticket en prédécesseur et successeur : refus local, aucun appel
+    expect(await within(add).findByText(T.dependances.addDialog.invalid)).toBeTruthy();
+    expect(calls.some((c) => c.startsWith('POST /v1/dependencies'))).toBe(false);
+    await user.clear(within(add).getByLabelText(T.dependances.addDialog.to));
+    await user.type(within(add).getByLabelText(T.dependances.addDialog.to), 'CRY1-REQ-0002');
+    await user.click(within(add).getByRole('button', { name: T.dependances.addDialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/dependencies'));
+    expect(await screen.findByText(T.dependances.added)).toBeTruthy();
+
+    // suppression : modale de confirmation puis DELETE consigné (la grille est re-requêtée après le rechargement)
+    const linksAgain = await screen.findByRole('grid', {
+      name: /Liens de dépendance du portefeuille Observation/,
+    });
+    const removeButtons = within(linksAgain).getAllByRole('button', {
+      name: /Supprimer le lien de /,
+    });
+    await user.click(removeButtons[0]!);
+    const remove = await screen.findByRole('dialog', { name: T.dependances.removeDialog.title });
+    await user.click(
+      within(remove).getByRole('button', { name: T.dependances.removeDialog.confirm }),
+    );
+    await waitFor(() =>
+      expect(calls.some((c) => /^DELETE \/v1\/dependencies\//.test(c))).toBe(true),
+    );
+    expect(await screen.findByText(T.dependances.removed)).toBeTruthy();
+
+    // propagation : POST /v1/dependencies/propagate consigné, impacts rendus dans la modale
+    await user.click(screen.getByRole('button', { name: T.dependances.propagate }));
+    const prop = await screen.findByRole('dialog', { name: T.dependances.propagateDialog.title });
+    await user.type(
+      within(prop).getByLabelText(T.dependances.propagateDialog.ticket),
+      'SAT1-REQ-0001',
+    );
+    await user.clear(within(prop).getByLabelText(T.dependances.propagateDialog.shift));
+    await user.type(within(prop).getByLabelText(T.dependances.propagateDialog.shift), '5');
+    await user.click(
+      within(prop).getByRole('button', { name: T.dependances.propagateDialog.submit }),
+    );
+    await waitFor(() => expect(calls).toContain('POST /v1/dependencies/propagate'));
+    expect(await within(prop).findByText(/Si SAT1-REQ-0001 glisse de 5 j/)).toBeTruthy();
+    const impacts = within(prop).getByRole('grid', {
+      name: /Impacts si SAT1-REQ-0001 glisse de 5 j : 2 tickets touchés/,
+    });
+    await waitFor(() => expect(within(impacts).getAllByRole('row')).toHaveLength(3));
+    expect(within(impacts).getByRole('link', { name: 'CRY1-REQ-0002' })).toBeTruthy();
+    expect(within(impacts).getByText('+5 j')).toBeTruthy();
+    expect(within(prop).getByText(T.dependances.propagateDialog.readOnly)).toBeTruthy();
+    expect(DEPENDENCY_CREATED_ID).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('un rôle finance seul voit la note « réservée » sans appeler le graphe', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/dependances', ['athena-finance']);
+    expect(await screen.findByText(T.dependances.reserved)).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/dependencies');
+  });
+});
+
+describe('écran Portefeuille (L57) : la section Objectifs `/portefeuilles/:clé/objectifs`', () => {
+  it('le flux objectifs → projets et les projets sans objectif sont rendus — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/objectifs');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/objectives'));
+    expect(
+      await screen.findByText('2 objectifs · 2 projets rattachés · 1 sans objectif'),
+    ).toBeTruthy();
+    expect(screen.getByText('Croissance du segment observation')).toBeTruthy();
+    const grid = await screen.findByRole('grid', {
+      name: /Rattachements objectifs → projets du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4)); // en-tête + 3 liens
+    expect(within(grid).getByRole('link', { name: 'SAT1' })).toBeTruthy();
+    expect(within(grid).getByText('3')).toBeTruthy(); // poids
+    expect(screen.getByText('Sans objectif : SOL1')).toBeTruthy();
+    // pm : pas de boutons d’écriture
+    expect(screen.queryByRole('button', { name: T.objectifs.create })).toBeNull();
+  });
+
+  it('« Créer un objectif » et « Rattacher un projet » (admin) postent — écritures consignées', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/objectifs', ['athena-admin']);
+    await screen.findByRole('grid', { name: /Rattachements objectifs/ });
+    await user.click(screen.getByRole('button', { name: T.objectifs.create }));
+    const create = await screen.findByRole('dialog', { name: T.objectifs.createDialog.title });
+    await user.type(within(create).getByLabelText(T.objectifs.createDialog.key), 'Croissance');
+    await user.type(within(create).getByLabelText(T.objectifs.createDialog.name), 'Nom');
+    await user.click(
+      within(create).getByRole('button', { name: T.objectifs.createDialog.confirm }),
+    );
+    // clé invalide (majuscule) : refus local, aucun appel
+    expect(await within(create).findByText(T.objectifs.createDialog.invalid)).toBeTruthy();
+    expect(calls.some((c) => c === 'POST /v1/objectives')).toBe(false);
+    await user.clear(within(create).getByLabelText(T.objectifs.createDialog.key));
+    await user.type(within(create).getByLabelText(T.objectifs.createDialog.key), 'croissance');
+    await user.click(
+      within(create).getByRole('button', { name: T.objectifs.createDialog.confirm }),
+    );
+    await waitFor(() => expect(calls).toContain('POST /v1/objectives'));
+    expect(await screen.findByText(T.objectifs.created)).toBeTruthy();
+
+    await user.click(screen.getByRole('button', { name: T.objectifs.link }));
+    const link = await screen.findByRole('dialog', { name: T.objectifs.linkDialog.title });
+    await user.click(
+      within(link).getByRole('button', { name: new RegExp(T.objectifs.linkDialog.objective) }),
+    );
+    await user.click(await screen.findByRole('option', { name: /croissance/ }));
+    await user.click(
+      within(link).getByRole('button', { name: new RegExp(T.objectifs.linkDialog.project) }),
+    );
+    await user.click(await screen.findByRole('option', { name: /SAT1/ }));
+    await user.click(within(link).getByRole('button', { name: T.objectifs.linkDialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/objectives/croissance/projects'));
+    expect(await screen.findByText(T.objectifs.linked)).toBeTruthy();
+  });
+
+  it('module `ppm.demand` inactif : la note du module, zéro appel ; un rôle finance seul voit « réservé »', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/objectifs', ['athena-admin'], { 'ppm.demand': false });
+    expect(await screen.findByText(T.demandOff.title, { exact: false })).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/objectives');
+
+    const callsF = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/objectifs', ['athena-finance']);
+    expect(await screen.findByText(T.objectifs.reserved)).toBeTruthy();
+    expect(callsF).not.toContain('/v1/portfolios/obs/objectives');
+  });
+});
+
+describe('écran Portefeuille (L57) : la section Scoring `/portefeuilles/:clé/scoring`', () => {
+  it('le modèle versionné et le classement sont rendus ; `?version=` relit avec version= — lectures consignées', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/scoring');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/ranking'));
+    expect(await screen.findByText('3 demandes classées')).toBeTruthy();
+    // le modèle : version 2, deux critères avec échelle et direction
+    expect(await screen.findByText('Modèle de scoring · version 2')).toBeTruthy();
+    const model = await screen.findByRole('grid', {
+      name: /Critères du modèle de scoring, version 2/,
+    });
+    await waitFor(() => expect(within(model).getAllByRole('row')).toHaveLength(3));
+    expect(within(model).getByText('Valeur métier')).toBeTruthy();
+    expect(within(model).getByText('0 à 10')).toBeTruthy();
+    expect(within(model).getByText('plus c’est haut, mieux c’est')).toBeTruthy();
+    // le classement : rang, demande en lien, score, complétude, état
+    const grid = await screen.findByRole('grid', {
+      name: /Classement des demandes du portefeuille Observation, version 2/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(4));
+    expect(within(grid).getByRole('link', { name: 'SAT1-DEM-0003' })).toBeTruthy();
+    expect(within(grid).getByText('86.67')).toBeTruthy();
+    expect(within(grid).getByText('non notée')).toBeTruthy(); // SOL1-DEM-0002
+    expect(within(grid).getByText('incomplète')).toBeTruthy();
+    expect(within(grid).getByText(/convertie · décidée en 12 j/)).toBeTruthy();
+    // l’histogramme SVG maison des deux demandes notées
+    const bars = await screen.findByRole('img', { name: T.scoring.chart.label });
+    expect(within(bars).getByText('SAT1-DEM-0003')).toBeTruthy();
+    // sélecteur de version dans l’adresse : `?version=1` → relecture avec version=1
+    await user.click(screen.getByRole('button', { name: new RegExp(T.scoring.version.label) }));
+    await user.click(await screen.findByRole('option', { name: 'Version 1' }));
+    expect(screen.getByTestId('where').textContent).toBe('/portefeuilles/obs/scoring?version=1');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/ranking?version=1'));
+    expect(await screen.findByText('Modèle de scoring · version 1')).toBeTruthy();
+  });
+
+  it('« Noter une demande » et « Publier une nouvelle version » (admin) postent — écritures consignées ; pm sans boutons', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/scoring', ['athena-admin']);
+    await screen.findByRole('grid', { name: /Classement des demandes/ });
+    // notation : valeur hors échelle refusée sans appel
+    await user.click(screen.getByRole('button', { name: T.scoring.score }));
+    const score = await screen.findByRole('dialog', { name: T.scoring.scoreDialog.title });
+    await user.type(within(score).getByLabelText(T.scoring.scoreDialog.ticket), 'SAT1-DEM-0003');
+    await user.click(
+      within(score).getByRole('button', { name: new RegExp(T.scoring.scoreDialog.criterion) }),
+    );
+    await user.click(await screen.findByRole('option', { name: /Valeur métier/ }));
+    await user.type(within(score).getByLabelText(T.scoring.scoreDialog.value), '11');
+    await user.click(within(score).getByRole('button', { name: T.scoring.scoreDialog.confirm }));
+    expect(await within(score).findByText(T.scoring.scoreDialog.invalid)).toBeTruthy();
+    expect(calls.some((c) => c.endsWith('/scores'))).toBe(false);
+    await user.clear(within(score).getByLabelText(T.scoring.scoreDialog.value));
+    await user.type(within(score).getByLabelText(T.scoring.scoreDialog.value), '8');
+    await user.click(within(score).getByRole('button', { name: T.scoring.scoreDialog.confirm }));
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/scores'));
+    expect(await screen.findByText(T.scoring.scored)).toBeTruthy();
+    // publication d’une nouvelle version
+    await user.click(screen.getByRole('button', { name: T.scoring.publish }));
+    const publish = await screen.findByRole('dialog', { name: T.scoring.publishDialog.title });
+    await user.type(
+      within(publish).getByLabelText(T.scoring.publishDialog.help),
+      'valeur;Valeur métier;3;0;10;higher',
+    );
+    await user.click(
+      within(publish).getByRole('button', { name: T.scoring.publishDialog.confirm }),
+    );
+    await waitFor(() => expect(calls).toContain('POST /v1/portfolios/obs/scoring-model'));
+    expect(await screen.findByText(T.scoring.published)).toBeTruthy();
+  });
+
+  it('un rôle pm lit le classement sans boutons d’écriture', async () => {
+    stubApi();
+    mount('/portefeuilles/obs/scoring'); // pm par défaut
+    await screen.findByRole('grid', { name: /Classement des demandes/ });
+    expect(screen.queryByRole('button', { name: T.scoring.score })).toBeNull();
+    expect(screen.queryByRole('button', { name: T.scoring.publish })).toBeNull();
+  });
+
+  it('module `ppm.demand` inactif : note du module ; un rôle finance seul voit « réservé »', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/scoring', ['athena-admin'], { 'ppm.demand': false });
+    expect(await screen.findByText(T.demandOff.title, { exact: false })).toBeTruthy();
+    expect(calls.some((c) => c.startsWith('/v1/portfolios/obs/ranking'))).toBe(false);
+
+    const callsF = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/scoring', ['athena-finance']);
+    expect(await screen.findByText(T.scoring.reserved)).toBeTruthy();
+    expect(callsF.some((c) => c.startsWith('/v1/portfolios/obs/ranking'))).toBe(false);
+  });
+});
+
+describe('écran Portefeuille (L57) : la section Scénarios `/portefeuilles/:clé/scenarios` (lecture seule)', () => {
+  it('la liste est rendue ; `?id=` ouvre l’évaluation dans l’adresse — lectures consignées', async () => {
+    const user = userEvent.setup();
+    const calls = stubApi();
+    mount('/portefeuilles/obs/scenarios');
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/scenarios'));
+    expect(await screen.findByText('2 scénarios')).toBeTruthy();
+    const grid = await screen.findByRole('grid', {
+      name: /Scénarios du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3));
+    expect(within(grid).getByText('Fournisseur crypto en retard')).toBeTruthy();
+    // aucun bouton de création : scénarios en lecture seule (L57)
+    expect(screen.queryByRole('button', { name: /Créer un scénario/ })).toBeNull();
+    // évaluation dans l’adresse
+    await user.click(within(grid).getAllByRole('button', { name: T.scenarios.list.evaluate })[0]!);
+    expect(screen.getByTestId('where').textContent).toBe(
+      `/portefeuilles/obs/scenarios?id=${SCENARIO_EVAL_ID}`,
+    );
+    await waitFor(() =>
+      expect(calls).toContain(`/v1/portfolios/obs/scenarios/${SCENARIO_EVAL_ID}/evaluate`),
+    );
+    expect(await screen.findByText('Évaluation de « Fournisseur crypto en retard »')).toBeTruthy();
+    expect(screen.getByText('glisser CRY1-REQ-0002 de 10 j')).toBeTruthy();
+    expect(screen.getByText(T.scenarios.detail.readOnly)).toBeTruthy();
+    // impacts, charge et budget calculés rendus
+    const impacts = await screen.findByRole('grid', {
+      name: /Impacts du glissement de CRY1-REQ-0002/,
+    });
+    await waitFor(() => expect(within(impacts).getAllByRole('row')).toHaveLength(2));
+    expect(within(impacts).getByRole('link', { name: 'SOL1-REQ-0004' })).toBeTruthy();
+    expect(screen.getByText(/bord → CRY1, 2027-01 : 83 % → 94 %/)).toBeTruthy();
+    expect(screen.getByText(/CRY1 : écart .* → .* \(/)).toBeTruthy();
+    // retour à la liste : le paramètre `id` est retiré de l’adresse
+    await user.click(screen.getByRole('button', { name: /Tous les scénarios/ }));
+    expect(screen.getByTestId('where').textContent).toBe('/portefeuilles/obs/scenarios');
+  });
+
+  it('module `ppm.demand` inactif : note du module ; un rôle finance seul voit « réservé »', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/scenarios', ['athena-admin'], { 'ppm.demand': false });
+    expect(await screen.findByText(T.demandOff.title, { exact: false })).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/scenarios');
+
+    const callsF = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/scenarios', ['athena-finance']);
+    expect(await screen.findByText(T.scenarios.reserved)).toBeTruthy();
+    expect(callsF).not.toContain('/v1/portfolios/obs/scenarios');
+  });
+});
+
+describe('écran Portefeuille (L57) : la section Valeur acquise `/portefeuilles/:clé/valeur-acquise`', () => {
+  it('le tableau BAC/VP/VA/CR, CPI, SPI, quadrants et le nuage SVG sont rendus — lecture consignée', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/valeur-acquise', ['athena-admin']);
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/earned-value'));
+    expect(await screen.findByText('4 projets en exécution')).toBeTruthy();
+    const grid = await screen.findByRole('grid', {
+      name: /Valeur acquise du portefeuille Observation/,
+    });
+    await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(5)); // en-tête + 4 projets
+    expect(within(grid).getByRole('link', { name: 'SAT1' })).toBeTruthy();
+    expect(within(grid).getByText('1.07')).toBeTruthy(); // CPI
+    expect(within(grid).getByText('dans les temps, sous le budget')).toBeTruthy();
+    expect(within(grid).getByText('en retard, au-dessus du budget')).toBeTruthy();
+    expect(within(grid).getByText('en retard, sous le budget')).toBeTruthy();
+    expect(within(grid).getByText('indéterminée')).toBeTruthy();
+    // le nuage CPI × SPI (SVG maison, D-43) : trois points nommés (BSP1 sans CPI exclu)
+    const chart = await screen.findByRole('img', { name: T.valeurAcquise.chart.label });
+    expect(within(chart).getByText('SAT1')).toBeTruthy();
+    expect(within(chart).getByText('CRY1')).toBeTruthy();
+    expect(within(chart).queryByText('BSP1')).toBeNull();
+    expect(screen.getByText(T.valeurAcquise.note, { exact: false })).toBeTruthy();
+  });
+
+  it('la finance seule lit la valeur acquise (rôles de l’API) ; un rôle pm voit « réservé » sans appel', async () => {
+    const calls = stubApi({ roles: ['athena-finance'] });
+    mount('/portefeuilles/obs/valeur-acquise', ['athena-finance']);
+    await waitFor(() => expect(calls).toContain('/v1/portfolios/obs/earned-value'));
+    expect(await screen.findByText('4 projets en exécution')).toBeTruthy();
+
+    const callsPm = stubApi();
+    mount('/portefeuilles/obs/valeur-acquise'); // pm par défaut : hors rôles de la valeur acquise
+    expect(await screen.findByText(T.valeurAcquise.reserved)).toBeTruthy();
+    expect(callsPm).not.toContain('/v1/portfolios/obs/earned-value');
+  });
+
+  it('module `ppm.demand` inactif : note du module, zéro appel', async () => {
+    const calls = stubApi();
+    mount('/portefeuilles/obs/valeur-acquise', ['athena-finance'], { 'ppm.demand': false });
+    expect(await screen.findByText(T.demandOff.title, { exact: false })).toBeTruthy();
+    expect(calls).not.toContain('/v1/portfolios/obs/earned-value');
   });
 });
