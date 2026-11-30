@@ -592,7 +592,7 @@ Motif M-Analyse.
   - conformité et export ;
   - phases, critères et gates avec décision.
 
-#### L50 [ ] Risques et Activité
+#### L50 [x] Risques et Activité
 - **Livrables** :
   - matrice 5 × 5, 4 paliers nommés, score écrit dans chaque case ;
   - liste ;
