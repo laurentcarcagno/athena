@@ -132,6 +132,18 @@ export const ROUTES: readonly RouteSpec[] = [
     module: 'ppm.portfolios',
   },
   {
+    path: '/portefeuilles/:clé/instantanes',
+    screen: 'portfolio',
+    roles: PORTFOLIO_ROLES,
+    module: 'ppm.portfolios',
+  },
+  {
+    path: '/portefeuilles/:clé/revues',
+    screen: 'portfolio',
+    roles: PORTFOLIO_ROLES,
+    module: 'ppm.portfolios',
+  },
+  {
     path: '/portefeuilles/:clé/revues/:id',
     screen: 'portfolio',
     roles: PORTFOLIO_ROLES,
