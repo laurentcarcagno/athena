@@ -56,8 +56,8 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 | `Core_comments` | `GET /v1/projects/{project}/artifacts/{key}/comments` | Fiche ticket, onglet Discussion : fil des commentaires | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_history` | `GET /v1/projects/{project}/artifacts/{key}/history` | Fiche ticket, onglet Historique : versions Git et diff | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_restore` | `POST /v1/projects/{project}/artifacts/{key}/restore` | Fiche ticket, onglet Historique : restaurer une version (aperçu, puis toast Annuler) | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_link` | `POST /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : Ajouter un lien typé (L) ; palette ; Rapports, Traçabilité (L48) : cellule vide de la matrice | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Core_listLinks` | `GET /v1/projects/{project}/artifacts/{key}/links` | Fiche ticket, onglet Liens : liens entrants et sortants, mini-graphe, liens suspects ; Rapports, Traçabilité (L48) : liens suspects du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `TicketLock_get` | `GET /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : qui modifie le ticket et depuis quand (lecture seule « En cours de modification par… ») | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `TicketLock_acquire` | `PUT /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : prise du verrou à la première modification d’un champ, renouvelée pendant l’édition | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `TicketLock_release` | `DELETE /v1/projects/{project}/artifacts/{key}/lock` | Fiche ticket : verrou rendu à la fermeture du ticket, du tiroir ou de l’onglet | admin, pm, pmo, manager, qa, team-member | — | oui |
@@ -125,7 +125,7 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 | `Search_list` | `GET /v1/searches` | Recherche : recherches enregistrées (L34) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Search_create` | `POST /v1/searches` | Recherche : Enregistrer la recherche (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Search_remove` | `DELETE /v1/searches/{id}` | Recherche : Supprimer une recherche enregistrée (L34) | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) ; Backlog : lien « Voir dans la recherche » en ATQL figée (L42) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) ; Backlog : lien « Voir dans la recherche » en ATQL figée (L42) ; Rapports, Traçabilité (L48) : tickets à lien suspect (`suspect()`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre | admin, pm, pmo, manager, qa, team-member | — | non |
 | `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -184,7 +184,7 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité : score de couverture et jauges de règles ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité (L48) : score de couverture et règles avec leur taux ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Coverage_createOrg` | `POST /v1/coverage-rules` | Administration, Règles de couverture : Créer | admin | — | non |
 | `Coverage_updateOrg` | `PUT /v1/coverage-rules/{key}` | Administration, Règles de couverture : modifier | admin | — | non |
@@ -192,12 +192,12 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 | `Coverage_createProject` | `POST /v1/projects/{project}/coverage-rules` | Paramètres du projet, Règles de couverture : Créer | admin | — | non |
 | `Coverage_updateProject` | `PUT /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : modifier | admin | — | non |
 | `Coverage_removeProject` | `DELETE /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : Supprimer (confirmation) | admin | — | non |
-| `Matrix_get` | `GET /v1/projects/{project}/matrix` | Rapports, Traçabilité : matrice entre deux trackers | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Matrix_get` | `GET /v1/projects/{project}/matrix` | Rapports, Traçabilité (L48) : matrice entre deux trackers, cellule vide = créer un lien | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `LinkType_list` | `GET /v1/link-types` | Administration, Types de lien : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `LinkType_create` | `POST /v1/link-types` | Administration, Types de lien : Créer | admin | — | non |
 | `LinkType_update` | `PUT /v1/link-types/{key}` | Administration, Types de lien : modifier | admin | — | non |
 | `LinkType_remove` | `DELETE /v1/link-types/{key}` | Administration, Types de lien : Supprimer (confirmation) | admin | — | non |
-| `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket ; Rapports, Traçabilité (L48) : sélecteur de type de la matrice | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Core_createLinkType` | `POST /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien : Créer | admin, pm | responsable du projet | non |
 | `Doc_list` | `GET /v1/projects/{project}/docs` | Documents : liste des documents du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Doc_tree` | `GET /v1/projects/{project}/docs/{doc}/tree` | Documents, page d’un document : arbre des nœuds | admin, pm, pmo, director, manager, qa, team-member | — | oui |

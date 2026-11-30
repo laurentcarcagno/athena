@@ -77,7 +77,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Vue Arbre du tracker | `/p/:p/t/:tracker/arbre` | Trackers : le tracker, vue Arbre |
 | Barre de vues du projet | composant de `/p/:p/t/:tracker/:vue` et de `/p/:p/recherche` | Trackers : le tracker, sous le titre de la page |
 | Documents | `/p/:p/documents` | Documents |
-| Rapports | `/p/:p/rapports/:r` | Rapports : rapport Avancement livré en L47, les autres en squelette |
+| Rapports | `/p/:p/rapports/:r` | Rapports : rapports Avancement (L47) et Traçabilité (L48) livrés, les autres en squelette |
 | Paramètres du projet | `/p/:p/parametres/:s` | Paramètres |
 | Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Trackers, ou bouton Configurer de l’en-tête de la vue du tracker |
 | Fiche ticket | `/p/:p/a/:clé` | Aucune : on l’atteint depuis une liste, la palette ou un lien |
