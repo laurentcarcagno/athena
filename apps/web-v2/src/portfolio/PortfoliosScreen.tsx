@@ -1,39 +1,75 @@
-import { Link, useLocation } from 'react-router-dom';
-import { ErrorState, KeyChip, Skeleton, StatePill } from '@athena/ui-v2';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ErrorState, KeyChip, Skeleton, StatePill, TabPanel, Tabs } from '@athena/ui-v2';
 import { useT } from '../i18n';
-import { HEALTH_TONE } from './portfolio-model';
+import { HEALTH_TONE, withParam } from './portfolio-model';
 import { usePortfolioSummaries } from './use-portfolio';
+import { UsageJournalView } from './UsageJournalView';
 import './portfolio.css';
 
 const enc = encodeURIComponent;
 
 /**
- * L'écran Portefeuilles (`/portefeuilles`, L53, phase I) : la liste des portefeuilles que la personne peut voir
- * (`GET /v1/portfolios/summary` — un portefeuille et ses totaux : santé, avancement, retards), chaque ligne
- * menant à la page du portefeuille. Le `?onglet=journal-usage` du contrat (`urls.md`) est livré en L58 :
- * la note de non-livraison s'affiche, comme les sections non livrées de l'Administration (L40).
+ * L'écran Portefeuilles (`/portefeuilles`, L53, phase I) : deux onglets dans l'adresse (`?onglet=`) — la liste
+ * des portefeuilles que la personne peut voir (`GET /v1/portfolios/summary` — un portefeuille et ses totaux :
+ * santé, avancement, retards), chaque ligne menant à la page du portefeuille ; et depuis L58 le **journal
+ * d'usage** (`?onglet=journal-usage`, `UsageJournalView` : `GET /v1/portfolios/usage?days=…`, réservé à admin
+ * et pmo).
  */
 export function PortfoliosScreen() {
   const t = useT();
   const P = t.portfolios;
-  const { state, reload } = usePortfolioSummaries();
+  const navigate = useNavigate();
   // `useSearchParams` n'est pas importé : il tirerait dans le paquet d'entrée un chunk de react-router dont le
   // commentaire cite une adresse externe (check-dist, comme VersionsView).
-  const { search } = useLocation();
-  const onglet = new URLSearchParams(search).get('onglet');
+  const { search, pathname } = useLocation();
+  const onglet =
+    new URLSearchParams(search).get('onglet') === 'journal-usage'
+      ? 'journal-usage'
+      : 'portefeuilles';
+  // La liste n'est lue que sur son onglet (l'onglet journal d'usage ne lit que `/v1/portfolios/usage`).
+  const { state, reload } = usePortfolioSummaries(onglet === 'portefeuilles');
 
   return (
     <div className="ath-page ath-portfolios">
       <h1 className="ath-page__title">{t.shell.screens.portfolios}</h1>
       <p className="ath-page__lead">{P.lead}</p>
-      {onglet === 'journal-usage' ? (
-        <section className="ath-portfolio__section" aria-labelledby="ath-portfolios-journal">
-          <h2 className="ath-portfolio__section-title" id="ath-portfolios-journal">
-            {P.journalUsage}
-          </h2>
-          <p className="ath-page__lead">{P.notDelivered}</p>
-        </section>
-      ) : state.status === 'loading' ? (
+      <Tabs
+        label={P.tabs.label}
+        items={[
+          { id: 'portefeuilles', label: P.tabs.portefeuilles },
+          { id: 'journal-usage', label: P.tabs.journalUsage },
+        ]}
+        selectedKey={onglet}
+        onSelectionChange={(id) => {
+          // `?jours=` n’a de sens que sur l’onglet journal : il est retiré en revenant à la liste.
+          const next = withParam(search, 'onglet', id === 'journal-usage' ? 'journal-usage' : null);
+          navigate(`${pathname}${id === 'journal-usage' ? next : withParam(next, 'jours', null)}`);
+        }}
+      >
+        <TabPanel id="portefeuilles">
+          {onglet === 'portefeuilles' ? <PortfoliosList state={state} reload={reload} /> : null}
+        </TabPanel>
+        <TabPanel id="journal-usage">
+          {onglet === 'journal-usage' ? <UsageJournalView /> : null}
+        </TabPanel>
+      </Tabs>
+    </div>
+  );
+}
+
+/** L'onglet « Portefeuilles » : la liste (`GET /v1/portfolios/summary`). */
+function PortfoliosList({
+  state,
+  reload,
+}: {
+  state: ReturnType<typeof usePortfolioSummaries>['state'];
+  reload: () => void;
+}) {
+  const t = useT();
+  const P = t.portfolios;
+  return (
+    <>
+      {state.status === 'loading' ? (
         <Skeleton label={P.loading} lines={4} />
       ) : state.status === 'error' ? (
         <ErrorState
@@ -101,6 +137,6 @@ export function PortfoliosScreen() {
           </table>
         </div>
       )}
-    </div>
+    </>
   );
 }

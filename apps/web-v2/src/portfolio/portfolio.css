@@ -366,7 +366,8 @@
 .ath-portfolio__objectifs,
 .ath-portfolio__scoring,
 .ath-portfolio__scenarios,
-.ath-portfolio__valeur-acquise {
+.ath-portfolio__valeur-acquise,
+.ath-portfolio__demandes {
   display: flex;
   flex-direction: column;
   gap: var(--ath-gap-lg);

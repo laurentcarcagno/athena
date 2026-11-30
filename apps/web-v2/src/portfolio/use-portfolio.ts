@@ -27,6 +27,7 @@ import {
   parseSnapshotDetail,
   parseSnapshots,
   parseTrend,
+  parseUsageReport,
   readPpmRetention,
   type ActionTracking,
   type DependencyGraphView,
@@ -50,6 +51,7 @@ import {
   type SnapshotComparison,
   type SnapshotDetail,
   type SnapshotView,
+  type UsageRowView,
 } from './portfolio-model';
 
 const enc = encodeURIComponent;
@@ -158,13 +160,13 @@ function useReservedData<T>(
   return { state, reload };
 }
 
-/** `GET /v1/portfolios/summary` : la liste des portefeuilles avec leurs totaux (santé, avancement). */
-export function usePortfolioSummaries(): {
+/** `GET /v1/portfolios/summary` : la liste des portefeuilles avec leurs totaux (santé, avancement). `mode` faux (L58 : onglet journal d'usage) : aucune lecture. */
+export function usePortfolioSummaries(mode = true): {
   state: WidgetLoad<PortfolioSummary[]>;
   reload: () => void;
 } {
   return usePortfolioData<PortfolioSummary[]>(
-    '/v1/portfolios/summary',
+    mode ? '/v1/portfolios/summary' : null,
     [],
     parsePortfolioSummaries,
   );
@@ -570,5 +572,40 @@ export function useEarnedValue(
     mode,
     moduleOn,
     parseEarnedValue,
+  );
+}
+
+// — Demandes (conversion en projet, refus) et journal d'usage (L58) ————————————————————————————
+
+/**
+ * `GET /v1/portfolios/:clé/ranking` (L58, section Demandes) : le classement des demandes, **dernière version**
+ * du modèle (sans `?version=` — la version se règle dans la section Scoring). Module `ppm.demand`.
+ */
+export function useDemandes(
+  key: string,
+  mode: boolean,
+  moduleOn: boolean | null,
+): { state: DemandLoad<RankingView>; reload: () => void } {
+  return useDemandData<RankingView>(
+    mode && key ? `/v1/portfolios/${enc(key)}/ranking` : null,
+    mode,
+    moduleOn,
+    parseRanking,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/usage?days=…` (L58, journal d'usage de `/portefeuilles?onglet=journal-usage`) : les
+ * compteurs quotidiens d'accès par rôle et route (KPI 6, sans identité ni contenu). Module `ppm.portfolios`
+ * (toujours actif) ; réservé à admin et pmo : `mode` faux → prêt avec `null` (« réservé », sans appel),
+ * 403/404 → « réservé » aussi.
+ */
+export function useUsageReport(
+  days: number,
+  mode: boolean,
+): { state: WidgetLoad<UsageRowView[] | null>; reload: () => void } {
+  return useReservedData<UsageRowView[]>(
+    mode ? `/v1/portfolios/usage?days=${days}` : null,
+    parseUsageReport,
   );
 }

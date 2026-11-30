@@ -3152,8 +3152,64 @@ export const fr = {
     empty: 'Aucun portefeuille pour le moment.',
     emptyHint: 'Un administrateur ou le PMO en crée un depuis l’interface actuelle.',
     journalUsage: 'Journal d’usage',
-    notDelivered:
-      'Cette section arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
+    tabs: {
+      label: 'Onglets de la page Portefeuilles',
+      portefeuilles: 'Portefeuilles',
+      journalUsage: 'Journal d’usage',
+    },
+    journal: {
+      loading: 'Chargement du journal d’usage…',
+      loadError: {
+        title: 'Le journal d’usage n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé à admin et pmo.',
+      window: {
+        label: 'Fenêtre',
+        days: (n: number) => `${n} jours`,
+        options: { 7: '7 jours', 30: '30 jours', 90: '90 jours', 365: '365 jours' },
+      },
+      subtitle: (total: number, days: number) =>
+        `${total} accès journalisé${total === 1 ? '' : 's'} sur les ${days} derniers jours`,
+      routesTitle: 'Accès par route',
+      routes: {
+        list: 'Liste des portefeuilles',
+        summary: 'Synthèse des portefeuilles',
+        detail: 'Détail d’un portefeuille',
+        health: 'Santé du portefeuille',
+        health_csv: 'Export CSV de la santé',
+      },
+      roles: {
+        admin: 'Administrateur',
+        pmo: 'PMO',
+        director: 'Directeur',
+        pm: 'Chef de projet',
+        manager: 'Manager',
+        other: 'Autre',
+      },
+      chart: {
+        title: (days: number) => `Accès par jour sur les ${days} derniers jours`,
+        label: (days: number) =>
+          `Accès journalisés par jour sur les ${days} derniers jours, une barre par jour`,
+        barLabel: (day: string, hits: number) => `${day} : ${hits} accès`,
+      },
+      table: {
+        label: (days: number) => `Journal d’usage des ${days} derniers jours`,
+        rowLabel: (day: string, role: string, route: string) => `${day}, ${role}, ${route}`,
+        columns: { day: 'Jour', role: 'Rôle', route: 'Route', hits: 'Accès' },
+        empty: 'Aucun accès journalisé sur la période.',
+        messages: {
+          selectAll: 'Sélectionner toutes les lignes',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} lignes`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+          hint: 'Flèches pour se déplacer, cliquer un en-tête trie la colonne.',
+        },
+      },
+      note: 'Compteurs agrégés par jour, rôle et route de portefeuille : aucune identité, aucun contenu (KPI 6).',
+    },
     percent: (n: number) => `${n}\u00a0%`,
     healthStates: { ok: 'Nominal', attention: 'À surveiller', critical: 'En difficulté' },
     table: {
@@ -4058,6 +4114,74 @@ export const fr = {
         ref: 'référence 1',
       },
       note: 'BAC : budget à terminaison · VP : valeur planifiée · VA : valeur acquise · CR : coût réel · CPI : VA ÷ CR · SPI : VA ÷ VP.',
+    },
+    demandes: {
+      loading: 'Chargement des demandes…',
+      loadError: {
+        title: 'Les demandes n’ont pas pu être lues.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé à admin et pmo.',
+      subtitle: (total: number, open: number, converted: number, refused: number) =>
+        `${total} demande${total === 1 ? '' : 's'} · ${open} ouverte${open === 1 ? '' : 's'} · ${converted} convertie${converted === 1 ? '' : 's'} · ${refused} refusée${refused === 1 ? '' : 's'}`,
+      table: {
+        label: (name: string) => `Demandes du portefeuille ${name}`,
+        rowLabel: (key: string) => `Demande ${key}`,
+        columns: {
+          request: 'Demande',
+          project: 'Projet',
+          score: 'Score',
+          state: 'État',
+          actions: 'Actions',
+        },
+        none: '—',
+        notScored: 'non notée',
+        open: 'ouverte',
+        outcomes: { converted: 'convertie', refused: 'refusée' },
+        decisionDays: (n: number) => `décidée en ${n} j`,
+        empty: 'Aucune demande dans ce portefeuille.',
+        messages: {
+          selectAll: 'Sélectionner toutes les demandes',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} demandes`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune demande sélectionnée' : `${count} demandes sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre la fiche, cliquer un en-tête trie la colonne.',
+        },
+      },
+      convert: 'Convertir en projet',
+      refuse: 'Refuser',
+      convertDialog: {
+        title: 'Convertir la demande en projet',
+        description: (key: string) =>
+          `La demande ${key} devient un projet, créé depuis le gabarit choisi ; elle reste liée au projet créé. La décision est unique et tracée.`,
+        project: 'Clé du projet',
+        projectHint: '2 à 10 capitales et chiffres, commençant par une lettre (ex. NOVA2).',
+        name: 'Nom du projet',
+        template: 'Gabarit (facultatif)',
+        templateHint: 'Clé d’un gabarit de projet, en minuscules (ex. spatial-project).',
+        cancel: 'Annuler',
+        confirm: 'Convertir en projet',
+        saving: 'Conversion…',
+        invalid:
+          'La clé du projet (2 à 10 capitales et chiffres, commençant par une lettre), le nom et un gabarit valide sont requis.',
+        failed: (message: string) => `La demande n’a pas pu être convertie : ${message}`,
+      },
+      converted: (project: string) => `Demande convertie en projet ${project}.`,
+      refuseDialog: {
+        title: 'Refuser la demande',
+        description: (key: string) =>
+          `La demande ${key} est refusée avec le motif saisi. La décision est unique et tracée.`,
+        reason: 'Motif du refus',
+        reasonHint: 'Obligatoire, 2000 caractères au plus.',
+        cancel: 'Annuler',
+        confirm: 'Refuser la demande',
+        saving: 'Refus…',
+        invalid: 'Le motif du refus est obligatoire (2000 caractères au plus).',
+        failed: (message: string) => `La demande n’a pas pu être refusée : ${message}`,
+      },
+      refused: 'Demande refusée.',
     },
     instantanes: {
       loading: 'Chargement des instantanés…',

@@ -27,6 +27,7 @@ import { ObjectifsView } from './ObjectifsView';
 import { ScoringView } from './ScoringView';
 import { ScenariosView } from './ScenariosView';
 import { ValeurAcquiseView } from './ValeurAcquiseView';
+import { DemandesView } from './DemandesView';
 import './portfolio.css';
 
 const enc = encodeURIComponent;
@@ -43,9 +44,9 @@ const enc = encodeURIComponent;
  * (matrice consolidée et registre), les Actions (suivi par projet et retards), le centre d'Alertes et les Décisions
  * (journal, enregistrement, application de l'avenant), et en L57 les Dépendances (matrice, liens, propagation d'un
  * retard en lecture), les Objectifs (flux objectifs → projets), le Scoring (modèle versionné et classement), les
- * Scénarios (évaluation en lecture seule, `?id=`) et la Valeur acquise ; seules les sections Demandes et le journal
- * d'usage montrent encore la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une
- * section du contrat est une page introuvable.
+ * Scénarios (évaluation en lecture seule, `?id=`) et la Valeur acquise, et en L58 les Demandes (conversion en
+ * projet, refus — admin, pmo) ; le journal d'usage est livré sur la page Portefeuilles
+ * (`?onglet=journal-usage`, L58). Une adresse qui n'est pas une section du contrat est une page introuvable.
  */
 export function PortfolioScreen() {
   const t = useT();
@@ -147,6 +148,8 @@ export function PortfolioScreen() {
               <ScenariosView clé={cle} name={name} />
             ) : section === 'valeur-acquise' ? (
               <ValeurAcquiseView clé={cle} name={name} />
+            ) : section === 'demandes' ? (
+              <DemandesView clé={cle} name={name} />
             ) : (
               <NotDelivered clé={cle} section={section} />
             )}

@@ -3121,8 +3121,64 @@ export const en: Dictionary = {
     empty: 'No portfolio yet.',
     emptyHint: 'An administrator or the PMO creates one from the current interface.',
     journalUsage: 'Usage journal',
-    notDelivered:
-      'This section arrives in a later batch of the new interface. Your theme, density and language are already applied.',
+    tabs: {
+      label: 'Tabs of the Portfolios page',
+      portefeuilles: 'Portfolios',
+      journalUsage: 'Usage journal',
+    },
+    journal: {
+      loading: 'Loading the usage journal…',
+      loadError: {
+        title: 'The usage journal could not be read.',
+        retry: 'Retry',
+      },
+      reserved: 'Reserved to admin and pmo.',
+      window: {
+        label: 'Window',
+        days: (n: number) => `${n} days`,
+        options: { 7: '7 days', 30: '30 days', 90: '90 days', 365: '365 days' },
+      },
+      subtitle: (total: number, days: number) =>
+        `${total} recorded access${total === 1 ? '' : 'es'} over the last ${days} days`,
+      routesTitle: 'Accesses by route',
+      routes: {
+        list: 'Portfolio list',
+        summary: 'Portfolios summary',
+        detail: 'Portfolio detail',
+        health: 'Portfolio health',
+        health_csv: 'Health CSV export',
+      },
+      roles: {
+        admin: 'Administrator',
+        pmo: 'PMO',
+        director: 'Director',
+        pm: 'Project manager',
+        manager: 'Manager',
+        other: 'Other',
+      },
+      chart: {
+        title: (days: number) => `Accesses per day over the last ${days} days`,
+        label: (days: number) =>
+          `Recorded accesses per day over the last ${days} days, one bar per day`,
+        barLabel: (day: string, hits: number) => `${day}: ${hits} access${hits === 1 ? '' : 'es'}`,
+      },
+      table: {
+        label: (days: number) => `Usage journal for the last ${days} days`,
+        rowLabel: (day: string, role: string, route: string) => `${day}, ${role}, ${route}`,
+        columns: { day: 'Day', role: 'Role', route: 'Route', hits: 'Accesses' },
+        empty: 'No recorded access over the period.',
+        messages: {
+          selectAll: 'Select all rows',
+          selectRow: (label: string) => `Select ${label}`,
+          resizeColumn: (header: string) => `Column width ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} rows`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No row selected' : `${count} rows selected`,
+          hint: 'Arrows to move, click a header to sort the column.',
+        },
+      },
+      note: 'Counters aggregated by day, role and portfolio route: no identity, no content (KPI 6).',
+    },
     percent: (n: number) => `${n}%`,
     healthStates: { ok: 'On track', attention: 'Watch', critical: 'In trouble' },
     table: {
@@ -4022,6 +4078,74 @@ export const en: Dictionary = {
         ref: 'reference 1',
       },
       note: 'BAC: budget at completion · PV: planned value · EV: earned value · AC: actual cost · CPI: EV ÷ AC · SPI: EV ÷ PV.',
+    },
+    demandes: {
+      loading: 'Loading the requests…',
+      loadError: {
+        title: 'The requests could not be read.',
+        retry: 'Retry',
+      },
+      reserved: 'Reserved to admin and pmo.',
+      subtitle: (total: number, open: number, converted: number, refused: number) =>
+        `${total} request${total === 1 ? '' : 's'} · ${open} open · ${converted} converted · ${refused} refused`,
+      table: {
+        label: (name: string) => `Requests of portfolio ${name}`,
+        rowLabel: (key: string) => `Request ${key}`,
+        columns: {
+          request: 'Request',
+          project: 'Project',
+          score: 'Score',
+          state: 'State',
+          actions: 'Actions',
+        },
+        none: '—',
+        notScored: 'not scored',
+        open: 'open',
+        outcomes: { converted: 'converted', refused: 'refused' },
+        decisionDays: (n: number) => `decided in ${n} d`,
+        empty: 'No request in this portfolio.',
+        messages: {
+          selectAll: 'Select all requests',
+          selectRow: (label: string) => `Select ${label}`,
+          resizeColumn: (header: string) => `Column width ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} requests`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No request selected' : `${count} requests selected`,
+          hint: 'Arrows to move, Enter opens the record, click a header to sort the column.',
+        },
+      },
+      convert: 'Convert into a project',
+      refuse: 'Refuse',
+      convertDialog: {
+        title: 'Convert the request into a project',
+        description: (key: string) =>
+          `Request ${key} becomes a project, created from the chosen template; it stays linked to the created project. The decision is unique and traced.`,
+        project: 'Project key',
+        projectHint: '2 to 10 capitals and digits, starting with a letter (e.g. NOVA2).',
+        name: 'Project name',
+        template: 'Template (optional)',
+        templateHint: 'Key of a project template, in lowercase (e.g. spatial-project).',
+        cancel: 'Cancel',
+        confirm: 'Convert into a project',
+        saving: 'Converting…',
+        invalid:
+          'The project key (2 to 10 capitals and digits, starting with a letter), the name and a valid template are required.',
+        failed: (message: string) => `The request could not be converted: ${message}`,
+      },
+      converted: (project: string) => `Request converted into project ${project}.`,
+      refuseDialog: {
+        title: 'Refuse the request',
+        description: (key: string) =>
+          `Request ${key} is refused with the entered reason. The decision is unique and traced.`,
+        reason: 'Reason for refusal',
+        reasonHint: 'Required, at most 2000 characters.',
+        cancel: 'Cancel',
+        confirm: 'Refuse the request',
+        saving: 'Refusing…',
+        invalid: 'The reason for refusal is required (at most 2000 characters).',
+        failed: (message: string) => `The request could not be refused: ${message}`,
+      },
+      refused: 'Request refused.',
     },
     instantanes: {
       loading: 'Loading the snapshots…',

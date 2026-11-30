@@ -820,7 +820,8 @@ export function rowsOf(rows: readonly HealthRow[], filter: HealthFilter): Health
 /**
  * Les sections de la page Portefeuille, liste fermée de `urls.md` (« Portefeuille ») : `sante` est la racine
  * (`/portefeuilles/:clé`), les autres sont des segments. Livrées : `sante` (L53), `roadmap`, `jalons` et `gates`
- * (L54), `instantanes` et `revues` (L55), `risques`, `actions`, `alertes` et `decisions` (L56).
+ * (L54), `instantanes` et `revues` (L55), `risques`, `actions`, `alertes` et `decisions` (L56), `dependances`,
+ * `objectifs`, `scoring`, `scenarios` et `valeur-acquise` (L57), `demandes` (L58).
  */
 export const PORTFOLIO_SECTIONS = [
   'sante',
@@ -1951,6 +1952,82 @@ export function scoreBodyOf(
   return { ticket, criterion: criterion.key, value };
 }
 
+// — Demandes : conversion en projet et refus (`POST /v1/requests/:ticket/convert|refuse`, L58) ————
+
+const TEMPLATE_KEY = /^[a-z0-9][a-z0-9-]{1,39}$/;
+
+/** Le formulaire de conversion d'une demande en projet, tel que saisi. */
+export interface ConvertFormInput {
+  project: string;
+  name: string;
+  template: string;
+}
+
+/** Le corps de `POST /v1/requests/:ticket/convert`. */
+export interface ConvertBody {
+  project: string;
+  name: string;
+  template?: string;
+}
+
+/**
+ * Valide le corps de `POST /v1/requests/:ticket/convert` (mêmes règles que l'API, `ConvertInput`) : clé de
+ * projet en capitales (`ABC`…10 caractères), nom de 1 à 100 caractères, gabarit facultatif en minuscules
+ * (`spatial-project`). La clé est mise en capitales avant validation, comme la v1. `null` si invalide.
+ */
+export function convertBodyOf(input: ConvertFormInput): ConvertBody | null {
+  const project = input.project.trim().toUpperCase();
+  const name = input.name.trim();
+  const template = input.template.trim();
+  if (!PROJECT_KEY.test(project)) return null;
+  if (name === '' || name.length > 100) return null;
+  if (template !== '' && !TEMPLATE_KEY.test(template)) return null;
+  return { project, name, ...(template !== '' ? { template } : {}) };
+}
+
+/** Le formulaire de refus d'une demande, tel que saisi (le motif est obligatoire côté API). */
+export interface RefuseFormInput {
+  reason: string;
+}
+
+/** Le corps de `POST /v1/requests/:ticket/refuse`. */
+export interface RefuseBody {
+  reason: string;
+}
+
+/** Valide le corps de `POST /v1/requests/:ticket/refuse` (mêmes règles que l'API, `RefuseInput`) : motif de 1 à 2000 caractères. `null` si invalide. */
+export function refuseBodyOf(input: RefuseFormInput): RefuseBody | null {
+  const reason = input.reason.trim();
+  if (reason === '' || reason.length > 2000) return null;
+  return { reason };
+}
+
+/** La décision rendue par `POST /v1/requests/:ticket/convert|refuse` (`RequestDecision`). */
+export interface RequestDecisionView {
+  ticket: string;
+  outcome: 'converted' | 'refused';
+  project: string | null;
+  template: string | null;
+  reason: string;
+}
+
+/** Lit la réponse de `POST /v1/requests/:ticket/convert|refuse` ; `null` si la forme est illisible. */
+export function parseRequestDecision(raw: unknown): RequestDecisionView | null {
+  if (!isRecord(raw)) return null;
+  const ticket = str(raw['ticket']);
+  if (ticket === null) return null;
+  const outcome =
+    raw['outcome'] === 'converted' || raw['outcome'] === 'refused' ? raw['outcome'] : null;
+  if (outcome === null) return null;
+  return {
+    ticket,
+    outcome,
+    project: str(raw['project']),
+    template: str(raw['template']),
+    reason: str(raw['reason']) ?? '',
+  };
+}
+
 // — Scénarios « et si » en lecture (`GET …/scenarios`, `GET …/scenarios/:id/evaluate`, L57) ————
 
 /** Un changement d'un scénario (`ScenarioChange`) : glissement d'un ticket, allocation, ou delta de budget. */
@@ -2200,4 +2277,108 @@ export function evChartGeometry(rows: readonly EarnedValueRowView[]): {
     .filter((r) => r.cpi !== null && r.spi !== null)
     .map((r) => ({ project: r.project, x: xOf(r.cpi!), y: yOf(r.spi!), quadrant: r.quadrant }));
   return { width, height, pad, xOf, yOf, points };
+}
+
+// — Journal d'usage (`GET /v1/portfolios/usage[?days=…]`, `/portefeuilles?onglet=journal-usage`, L58) ————
+
+/** Les rôles du journal d'usage agrégé (KPI 6) : le rôle PPM le plus élevé, jamais la liste des rôles. */
+export const USAGE_ROLES = ['admin', 'pmo', 'director', 'pm', 'manager', 'other'] as const;
+export type UsageRole = (typeof USAGE_ROLES)[number];
+
+/** Les routes de portefeuille journalisées (`USAGE_ROUTES` de l'API). */
+export const USAGE_ROUTES = ['list', 'summary', 'detail', 'health', 'health_csv'] as const;
+export type UsageRoute = (typeof USAGE_ROUTES)[number];
+
+const usageRoleOf = (v: unknown): UsageRole =>
+  typeof v === 'string' && (USAGE_ROLES as readonly string[]).includes(v)
+    ? (v as UsageRole)
+    : 'other';
+
+const usageRouteOf = (v: unknown): UsageRoute =>
+  typeof v === 'string' && (USAGE_ROUTES as readonly string[]).includes(v)
+    ? (v as UsageRoute)
+    : 'list';
+
+/** Une ligne du journal d'usage : un compteur d'accès pour un jour, un rôle et une route. */
+export interface UsageRowView {
+  day: string;
+  role: UsageRole;
+  route: UsageRoute;
+  hits: number;
+}
+
+/** Lit la réponse de `GET /v1/portfolios/usage[?days=…]` (`{ rows: […] }`) ; `null` si la forme est illisible. */
+export function parseUsageReport(raw: unknown): UsageRowView[] | null {
+  if (!isRecord(raw) || !Array.isArray(raw['rows'])) return null;
+  const out: UsageRowView[] = [];
+  for (const r of raw['rows']) {
+    if (!isRecord(r)) continue;
+    const day = str(r['day']);
+    const hits = num(r['hits']);
+    if (day === null || hits === null) continue;
+    out.push({ day, role: usageRoleOf(r['role']), route: usageRouteOf(r['route']), hits });
+  }
+  return out;
+}
+
+/** Les fenêtres de jours proposées dans l'adresse (`?jours=`) ; 30 jours par défaut (comme l'API). */
+export const USAGE_DAYS = [7, 30, 90, 365] as const;
+export const USAGE_DEFAULT_DAYS = 30;
+
+/** La fenêtre lue dans l'adresse (`?jours=`) : 7, 30, 90 ou 365 ; toute valeur illisible vaut 30. */
+export function joursOf(search: string): number {
+  const value = paramOf(search, 'jours');
+  const n = value === null ? NaN : Number(value);
+  return (USAGE_DAYS as readonly number[]).includes(n) ? n : USAGE_DEFAULT_DAYS;
+}
+
+/** La requête de lecture du journal déduite de l'adresse : toujours explicite (`?days=N`). */
+export function usageQueryOf(search: string): string {
+  return `?days=${joursOf(search)}`;
+}
+
+/** La synthèse du journal (M-Synthèse) : total d'accès, totaux par route et par jour (jours triés). */
+export function usageTotalsOf(rows: readonly UsageRowView[]): {
+  total: number;
+  byRoute: Record<UsageRoute, number>;
+  byDay: { day: string; hits: number }[];
+} {
+  const byRoute = Object.fromEntries(USAGE_ROUTES.map((r) => [r, 0])) as Record<UsageRoute, number>;
+  const days = new Map<string, number>();
+  let total = 0;
+  for (const r of rows) {
+    total += r.hits;
+    byRoute[r.route] += r.hits;
+    days.set(r.day, (days.get(r.day) ?? 0) + r.hits);
+  }
+  return {
+    total,
+    byRoute,
+    byDay: [...days.entries()]
+      .map(([day, hits]) => ({ day, hits }))
+      .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)),
+  };
+}
+
+/** La géométrie du graphique SVG maison (D-43) du journal : une barre par jour avec des accès, jours triés. */
+export function usageChartGeometry(rows: readonly UsageRowView[]): {
+  width: number;
+  height: number;
+  pad: number;
+  bars: { day: string; hits: number; x: number; y: number; h: number; w: number }[];
+} {
+  const { byDay } = usageTotalsOf(rows);
+  const width = 560;
+  const height = 170;
+  const pad = 24;
+  const gap = 3;
+  const max = Math.max(1, ...byDay.map((d) => d.hits));
+  const n = byDay.length;
+  const w = n === 0 ? 0 : Math.max(1, (width - 2 * pad - (n - 1) * gap) / n);
+  const hOf = (hits: number) => (hits / max) * (height - 2 * pad - 12);
+  const bars = byDay.map((d, i) => {
+    const h = hOf(d.hits);
+    return { day: d.day, hits: d.hits, x: pad + i * (w + gap), y: height - pad - h, h, w };
+  });
+  return { width, height, pad, bars };
 }
