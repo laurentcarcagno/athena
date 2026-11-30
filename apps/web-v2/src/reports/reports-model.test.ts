@@ -14,8 +14,8 @@ import {
   withJours,
 } from './reports-model';
 
-describe('rapports du contrat (L47, L48, L49, L50)', () => {
-  it('les huit rapports de urls.md, Avancement, Traçabilité, Conformité, Risques et Activité livrés', () => {
+describe('rapports du contrat (L47 à L51)', () => {
+  it('les huit rapports de urls.md, six livrés dont Livraison (L51)', () => {
     expect(REPORT_INFOS.map((r) => r.id)).toEqual([
       'avancement',
       'tracabilite',
@@ -31,6 +31,7 @@ describe('rapports du contrat (L47, L48, L49, L50)', () => {
       'tracabilite',
       'conformite',
       'risques',
+      'livraison',
       'activite',
     ]);
   });
@@ -41,7 +42,7 @@ describe('rapports du contrat (L47, L48, L49, L50)', () => {
     expect(reportOf('conformite')?.delivered).toBe(true);
     expect(reportOf('risques')?.delivered).toBe(true);
     expect(reportOf('activite')?.delivered).toBe(true);
-    expect(reportOf('livraison')?.delivered).toBe(false);
+    expect(reportOf('livraison')?.delivered).toBe(true);
     expect(reportOf('inconnu')).toBeNull();
     expect(reportOf(undefined)).toBeNull();
     expect(reportOf('')).toBeNull();

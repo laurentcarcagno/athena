@@ -14,6 +14,7 @@ import { ReportsScreen } from './ReportsScreen';
 import {
   activiteResponse,
   conformiteResponse,
+  livraisonResponse,
   reportsResponse,
   risquesResponse,
   tracabiliteResponse,
@@ -61,6 +62,8 @@ function stubApi(options: { fail?: 'kpis' | 'velocity' | 'flow' | 'dashboard' | 
       if (traca) return traca;
       const conf = conformiteResponse(String(init?.method ?? 'GET'), url, undefined, {});
       if (conf) return conf;
+      const liv = livraisonResponse(String(init?.method ?? 'GET'), url, {});
+      if (liv) return liv;
       if (url === '/v1/projects/ARI/trackers') return json(200, []);
       const report = reportsResponse(url, options.fail);
       if (report) return report;
@@ -253,16 +256,38 @@ describe('écran Rapports (L47) : navigation et rapport Avancement', () => {
     ).toBeTruthy();
   });
 
-  it('un rapport du contrat pas encore livré montre la note de non-livraison', async () => {
+  it('un rapport du contrat pas encore livré (charge) montre la note de non-livraison', async () => {
     stubApi();
-    mount('/p/ARI/rapports/livraison');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Livraison' })).toBeTruthy();
+    mount('/p/ARI/rapports/charge');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Charge' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.shell.skeleton.openCurrent })).toBeTruthy();
     // aucune lecture de rapport n’est faite
     expect(
       screen.queryByRole('heading', { level: 2, name: T.avancement.sections.velocite }),
     ).toBeNull();
+  });
+
+  it('rapport Livraison (L51) : « Livraison » marqué courant, sections rendues depuis leurs lectures', async () => {
+    stubApi();
+    mount('/p/ARI/rapports/livraison');
+    const nav = screen.getByRole('navigation', { name: T.navLabel });
+    expect(within(nav).getByRole('link', { name: 'Livraison' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    // les quatre sections du rapport
+    expect(
+      await screen.findByRole('heading', { level: 2, name: T.livraison.repos.title }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: T.livraison.pipelines.title }),
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: T.livraison.dora.title })).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { level: 2, name: T.livraison.backports.title }),
+    ).toBeTruthy();
+    // la note de non-livraison n’est pas affichée
+    expect(screen.queryByText(T.notDelivered)).toBeNull();
   });
 
   it('rapport Traçabilité (L48) : rendu depuis ses lectures, « Traçabilité » marqué courant dans la navigation', async () => {

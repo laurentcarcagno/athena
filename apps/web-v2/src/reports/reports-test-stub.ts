@@ -755,6 +755,130 @@ export const ACTIVITY_PAGE2_RESPONSE = {
   ],
 };
 
+// — Rapport Livraison (L51) ————————————————————————————————————————————————————
+
+/** `GET /v1/projects/:p/code-repos` simulé : deux dépôts reliés. */
+export const REPOS_RESPONSE = [
+  { path: 'ariane/ariane', defaultBranch: 'main' },
+  { path: 'ariane/ariane-doc', defaultBranch: 'master' },
+];
+
+/** `GET /v1/projects/:p/pipelines` simulé : un dépôt, trois exécutions (succès, échec, en cours). */
+export const PIPELINES_RESPONSE = {
+  configured: true,
+  successRate: 50,
+  running: true,
+  repos: [
+    {
+      repo: 'ariane/ariane',
+      successRate: 50,
+      running: true,
+      last: 'running',
+      runs: [
+        {
+          id: 12,
+          state: 'running',
+          status: 'running',
+          ref: 'feature/ARI-REQ-0002',
+          url: 'https://gitlab.example/ariane/ariane/-/pipelines/12',
+          at: '2026-11-30T10:00:00.000Z',
+        },
+        {
+          id: 11,
+          state: 'success',
+          status: 'success',
+          ref: 'main',
+          url: 'https://gitlab.example/ariane/ariane/-/pipelines/11',
+          at: '2026-11-29T18:00:00.000Z',
+        },
+        {
+          id: 10,
+          state: 'failed',
+          status: 'failed',
+          ref: 'main',
+          url: 'https://gitlab.example/ariane/ariane/-/pipelines/10',
+          at: '2026-11-28T09:00:00.000Z',
+        },
+      ],
+    },
+  ],
+};
+
+/** `GET /v1/projects/:p/dora?days=…&incident=…` simulé : fenêtre et MTTR du tracker d’incidents réfléchis. */
+export const DORA_RESPONSE = {
+  windowDays: 30,
+  deployments: 6,
+  deploymentFrequency: 0.2,
+  leadTimeHours: 26.5,
+  changeFailureRate: 0.17,
+  mttrHours: 4.5,
+};
+
+/** `GET /v1/projects/:p/search?q=ORDER BY updated DESC` simulé : deux tickets balayés pour les rétroportages. */
+export const BACKPORT_SCAN_RESPONSE = {
+  total: 2,
+  totalCapped: false,
+  hits: [
+    { key: 'ARI-REQ-0002', project: 'ARI', tracker: 'REQ' },
+    { key: 'ARI-BUG-0007', project: 'ARI', tracker: 'BUG' },
+  ],
+};
+
+/** `GET /v1/projects/:p/artifacts/ARI-REQ-0002/backports` simulé : un en attente, un fait. */
+export const REQ2_BACKPORTS_RESPONSE = [
+  { branch: 'release/1.2', state: 'pending', mr: null, doneAt: null },
+  { branch: 'release/1.1', state: 'done', mr: '42', doneAt: '2026-11-20T10:00:00.000Z' },
+];
+
+/** `GET /v1/projects/:p/artifacts/ARI-BUG-0007/backports` simulé : un en attente. */
+export const BUG7_BACKPORTS_RESPONSE = [
+  { branch: 'release/1.2', state: 'pending', mr: null, doneAt: null },
+];
+
+/**
+ * Répond aux lectures du rapport Livraison (L51) ; `fail` force une 500 sur l’endpoint nommé, `unavailable`
+ * fait répondre 503 « GitLab non configuré » sur `code-repos`.
+ */
+export function livraisonResponse(
+  method: string,
+  url: string,
+  opts: {
+    fail?: 'code-repos' | 'pipelines' | 'dora' | 'search' | 'backports';
+    unavailable?: boolean;
+  } = {},
+): Response | null {
+  const path = url.split('?')[0] ?? url;
+  const q = new URLSearchParams(url.split('?')[1] ?? '');
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/code-repos$/.test(path)) {
+    if (opts.unavailable)
+      return json(503, { error: 'unavailable', message: 'GitLab non configuré.', details: [] });
+    return opts.fail === 'code-repos' ? json(500) : json(200, REPOS_RESPONSE);
+  }
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/pipelines$/.test(path))
+    return opts.fail === 'pipelines' ? json(500) : json(200, PIPELINES_RESPONSE);
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/dora$/.test(path)) {
+    if (opts.fail === 'dora') return json(500);
+    const days = Number(q.get('days') ?? '30');
+    return json(200, {
+      ...DORA_RESPONSE,
+      windowDays: days,
+      mttrHours: q.get('incident') ? DORA_RESPONSE.mttrHours : null,
+    });
+  }
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/search$/.test(path)) {
+    if (q.get('q') !== 'ORDER BY updated DESC') return null;
+    return opts.fail === 'search' ? json(500) : json(200, BACKPORT_SCAN_RESPONSE);
+  }
+  const backport = /\/v1\/projects\/[^/]+\/artifacts\/([^/]+)\/backports$/.exec(path);
+  if (method === 'GET' && backport) {
+    if (opts.fail === 'backports') return json(500);
+    if (backport[1] === 'ARI-REQ-0002') return json(200, REQ2_BACKPORTS_RESPONSE);
+    if (backport[1] === 'ARI-BUG-0007') return json(200, BUG7_BACKPORTS_RESPONSE);
+    return json(200, []);
+  }
+  return null;
+}
+
 /**
  * Répond aux lectures du rapport Activité (L50) ; `fail` force une 500. La seconde page est rendue quand `before`
  * est posé ; `tracker`, `actor` et `kind` filtrent la première page comme le fait l’API.
