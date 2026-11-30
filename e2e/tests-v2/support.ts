@@ -368,6 +368,67 @@ export async function stubApi(
   await page.route(/\/v1\/portfolios\/[^/]+\/milestone-trend\/[^/]+(\?.*)?$/, (route) =>
     json(route, { series: [] }),
   );
+  // Ce que lisent les sections Instantanés et Revues du portefeuille (L55) : pas d'instantané, pas de revue,
+  // pas de dossier — vides par défaut (les specs qui les exercent posent `stubRevues` après `stubApi`,
+  // la dernière route posée gagne). `snapshots/compare` est posé après `snapshots/:id` pour l'emporter.
+  await page.route(/\/v1\/portfolios\/[^/]+\/snapshots(\?.*)?$/, (route) => json(route, []));
+  // Détail et dossier vides (200, pas 404 : un 404 produirait une erreur de console comptée par `urls.spec.ts`).
+  await page.route(/\/v1\/portfolios\/[^/]+\/snapshots\/[^/]+(\?.*)?$/, (route) =>
+    json(route, {
+      id: '00000000-0000-4000-8000-000000000000',
+      kind: 'manual',
+      period: null,
+      label: '',
+      takenAt: '2026-01-01T00:00:00.000Z',
+      takenBy: '',
+      projects: 0,
+      lines: [],
+      totals: {
+        projects: 0,
+        byHealth: { ok: 0, attention: 0, critical: 0 },
+        late: 0,
+        blocked: 0,
+        open: 0,
+        progress: 0,
+      },
+    }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/snapshots\/compare(\?.*)?$/, (route) =>
+    json(route, { from: null, to: null, changes: [] }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/reviews(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\/v1\/portfolios\/[^/]+\/reviews\/[^/]+(\?.*)?$/, (route) =>
+    json(route, {
+      review: {
+        id: '00000000-0000-4000-8000-000000000000',
+        heldOn: '2026-01-01',
+        state: 'draft',
+        summary: '',
+        snapshotId: '00000000-0000-4000-8000-000000000000',
+        createdBy: '',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      portfolio: { key: 'obs', name: 'Observation' },
+      snapshot: {
+        id: '00000000-0000-4000-8000-000000000000',
+        kind: 'manual',
+        period: null,
+        label: '',
+        takenAt: '2026-01-01T00:00:00.000Z',
+        takenBy: '',
+        projects: 0,
+        lines: [],
+        totals: {
+          projects: 0,
+          byHealth: { ok: 0, attention: 0, critical: 0 },
+          late: 0,
+          blocked: 0,
+          open: 0,
+          progress: 0,
+        },
+      },
+    }),
+  );
   return unexpected;
 }
 
@@ -4724,5 +4785,282 @@ export async function stubRoadmap(page: Page, key = 'obs'): Promise<{ gets: stri
       );
     },
   );
+  return calls;
+}
+
+/**
+ * Les lectures et écritures des sections Instantanés et Revues de la page d’un portefeuille (L55), pour les specs
+ * qui les exercent : instantanés (`GET /v1/portfolios/:clé/snapshots` — trois instantanés comme la maquette : un de
+ * revue, un manuel « Avant comité », un hebdomadaire « 2026-W48 » ; `…/snapshots/:id` — le détail figé avec cinq
+ * lignes et ses totaux ; `…/snapshots/compare?a=…&b=…` — les écarts quand `a` est le manuel et `b` celui de revue :
+ * SAT1 et CRY1 modifiés, BSP1 retiré, SOL1 inchangé ; `POST …/snapshots` — prise d’un instantané manuel ;
+ * `PUT …/snapshot-retention` — écho), rétention de l’organisation (`GET /v1/ppm-settings` re-posé avec les durées),
+ * revues (`GET …/reviews` — une tenue et un brouillon ; `GET …/reviews/:id` — le dossier : la revue et son instantané
+ * figé ; `POST …/reviews` — création ; `PATCH …/reviews/:id` — tenue). Les lectures GET sont consignées (avec leur
+ * requête), les écritures dans `writes` (méthode + adresse). Les routes sont posées dans l’ordre de priorité inverse
+ * (la dernière posée gagne) : racine, puis `/:id`, puis `/compare`.
+ */
+export async function stubRevues(
+  page: Page,
+  key = 'obs',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const line = (over: Record<string, unknown>) => ({
+    key: 'SAT1',
+    name: 'Logiciel de vol — observation',
+    lifecycle: 'in_progress',
+    health: 'ok',
+    computedHealth: 'ok',
+    overridden: false,
+    declaredHealth: null,
+    gap: false,
+    phase: 'cdr',
+    plannedEnd: '2027-06-30',
+    nextReview: '2026-12-10',
+    progress: 87,
+    open: 30,
+    late: 2,
+    blocked: 0,
+    maxRisk: null,
+    ...over,
+  });
+  const snapshots = [
+    {
+      id: '11111111-1111-4111-8111-111111111111',
+      kind: 'review',
+      period: null,
+      label: 'Revue du 12 déc.',
+      takenAt: '2026-12-12T14:00:00.000Z',
+      takenBy: 'Pierre',
+      projects: 5,
+    },
+    {
+      id: '22222222-2222-4222-8222-222222222222',
+      kind: 'manual',
+      period: null,
+      label: 'Avant comité',
+      takenAt: '2026-11-28T09:30:00.000Z',
+      takenBy: 'Pierre',
+      projects: 5,
+    },
+    {
+      id: '33333333-3333-4333-8333-333333333333',
+      kind: 'weekly',
+      period: '2026-W48',
+      label: '',
+      takenAt: '2026-11-24T08:00:00.000Z',
+      takenBy: 'système',
+      projects: 4,
+    },
+  ];
+  const detail = {
+    ...snapshots[0],
+    lines: [
+      line({ health: 'attention', computedHealth: 'ok', overridden: true, maxRisk: 16 }),
+      line({
+        key: 'SOL1',
+        name: 'Segment sol — contrôle mission',
+        phase: 'pdr',
+        nextReview: '2027-01-28',
+        plannedEnd: null,
+        progress: 72,
+        open: 12,
+        late: 0,
+      }),
+      line({
+        key: 'CRY1',
+        name: 'Boîtier de coupure SDLS',
+        health: 'critical',
+        computedHealth: 'critical',
+        declaredHealth: 'attention',
+        gap: true,
+        phase: 'srr',
+        nextReview: '2026-12-16',
+        plannedEnd: null,
+        progress: 41,
+        open: 20,
+        late: 3,
+        blocked: 4,
+        maxRisk: 20,
+      }),
+      line({
+        key: 'BSP1',
+        name: 'BSP Linux embarqué Zynq',
+        health: 'ok',
+        computedHealth: 'attention',
+        phase: 'qr',
+        nextReview: '2027-03-03',
+        plannedEnd: null,
+        progress: 94,
+        open: 5,
+      }),
+      line({
+        key: 'SAT2',
+        name: 'Charge utile — imageur',
+        phase: 'srr',
+        nextReview: '2027-04-14',
+        plannedEnd: null,
+        progress: 63,
+        open: 8,
+        maxRisk: 12,
+      }),
+    ],
+    totals: {
+      projects: 5,
+      byHealth: { ok: 3, attention: 1, critical: 1 },
+      late: 5,
+      blocked: 4,
+      open: 75,
+      progress: 72,
+    },
+  };
+  const reviews = [
+    {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      heldOn: '2026-12-12',
+      state: 'held',
+      summary: 'CDR tenue : go avec réserves sur SAT1.',
+      snapshotId: snapshots[0].id,
+      createdBy: 'Pierre',
+      createdAt: '2026-12-12T14:00:00.000Z',
+    },
+    {
+      id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      heldOn: '2027-01-15',
+      state: 'draft',
+      summary: '',
+      snapshotId: snapshots[1].id,
+      createdBy: 'Pierre',
+      createdAt: '2026-12-20T10:00:00.000Z',
+    },
+  ];
+  // Instantanés : racine (liste GET + prise POST), puis `/:id` (détail), puis `/compare` (posée après pour l'emporter).
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/snapshots$`), (route) => {
+    if (route.request().method() === 'POST') {
+      write(route);
+      return json(
+        route,
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          kind: 'manual',
+          period: null,
+          label: '',
+          takenAt: '2026-12-20T12:00:00.000Z',
+          takenBy: 'Admin Dev',
+          projects: 5,
+          created: true,
+        },
+        201,
+      );
+    }
+    read(route);
+    return json(route, snapshots);
+  });
+  await page.route(
+    new RegExp(`\\/v1\\/portfolios/${key}\\/snapshots\\/[^/]+(\\?.*)?$`),
+    (route) => {
+      read(route);
+      return json(route, detail);
+    },
+  );
+  await page.route(
+    new RegExp(`\\/v1\\/portfolios/${key}\\/snapshots\\/compare(\\?.*)?$`),
+    (route) => {
+      read(route);
+      const params = new URL(route.request().url()).searchParams;
+      const a = params.get('a');
+      const b = params.get('b');
+      if (a === snapshots[1].id && b === snapshots[0].id)
+        return json(route, {
+          from: snapshots[1],
+          to: snapshots[0],
+          changes: [
+            {
+              key: 'SAT1',
+              name: 'Logiciel de vol — observation',
+              change: 'changed',
+              health: { from: 'ok', to: 'attention' },
+              phase: { from: 'cdr', to: 'cdr' },
+              plannedEnd: { from: '2027-06-30', to: '2027-07-15' },
+              late: { from: 0, to: 2 },
+              progress: { from: 84, to: 87 },
+            },
+            {
+              key: 'CRY1',
+              name: 'Boîtier de coupure SDLS',
+              change: 'changed',
+              health: { from: 'attention', to: 'critical' },
+              phase: { from: 'srr', to: 'srr' },
+              plannedEnd: { from: null, to: null },
+              late: { from: 3, to: 3 },
+              progress: { from: 38, to: 41 },
+            },
+            {
+              key: 'SOL1',
+              name: 'Segment sol — contrôle mission',
+              change: 'same',
+              health: { from: 'ok', to: 'ok' },
+              phase: { from: 'pdr', to: 'pdr' },
+              plannedEnd: { from: null, to: null },
+              late: { from: 0, to: 0 },
+              progress: { from: 72, to: 72 },
+            },
+            {
+              key: 'BSP1',
+              name: 'BSP Linux embarqué Zynq',
+              change: 'removed',
+              health: { from: 'attention', to: null },
+              phase: { from: 'qr', to: null },
+              plannedEnd: { from: null, to: null },
+              late: { from: 0, to: null },
+              progress: { from: 90, to: null },
+            },
+          ],
+        });
+      return json(route, { from: snapshots[2], to: snapshots[2], changes: [] });
+    },
+  );
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/snapshot-retention$`), (route) => {
+    write(route);
+    return json(route, { weeks: 12, reviewMonths: 120 });
+  });
+  // La rétention de l’organisation, pour préremplir la modale (la dernière route posée gagne).
+  await page.route('**/v1/ppm-settings', (route) =>
+    json(route, {
+      workdayMinutes: 468,
+      snapshotFrequency: 'weekly',
+      snapshotWeeklyRetentionWeeks: 12,
+      snapshotReviewRetentionMonths: 120,
+      overloadPercent: 110,
+      statusNoteStaleDays: 21,
+    }),
+  );
+  // Revues : racine (liste GET + création POST), puis `/:id` (dossier GET + tenue PATCH).
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/reviews(\\?.*)?$`), (route) => {
+    if (route.request().method() === 'POST') {
+      write(route);
+      return json(route, reviews[1], 201);
+    }
+    read(route);
+    return json(route, reviews);
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/reviews\\/[^/]+(\\?.*)?$`), (route) => {
+    if (route.request().method() === 'PATCH') {
+      write(route);
+      return json(route, { ...reviews[1], state: 'held' });
+    }
+    read(route);
+    const id = new URL(route.request().url()).pathname.split('/').pop()!;
+    const review = reviews.find((r) => r.id === id) ?? reviews[0];
+    return json(route, { review, portfolio: { key, name: 'Observation' }, snapshot: detail });
+  });
   return calls;
 }
