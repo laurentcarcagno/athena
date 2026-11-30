@@ -60,7 +60,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Recherche du projet | `/p/:p/recherche` | Recherche : même page, préfiltrée par le projet courant |
 | Projets | `/projets` | Projets |
 | Portefeuilles | `/portefeuilles` | Portefeuilles |
-| Portefeuille | `/portefeuilles/:clé` | Portefeuilles : sections Santé (L53), Roadmap, Gates et Jalons livrées (L54), les autres sections en note de non-livraison |
+| Portefeuille | `/portefeuilles/:clé` | Portefeuilles : sections Santé (L53), Roadmap, Gates et Jalons (L54), Instantanés et Revues (L55) livrées, les autres sections en note de non-livraison |
 | Charge | `/charge` | Charge |
 | Capacité | `/capacite` | Capacité |
 | Finances | `/finances` | Finances |
@@ -103,9 +103,11 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/capacite` | existante | Capacité (section Équipes : `?onglet=equipes`) | compte connecté |
 | `/finances` | existante | Finances | ppm.finance |
 | `/portefeuilles` | existante | Portefeuilles | ppm.portfolios |
-| `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53) | ppm.portfolios |
+| `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53), avec les actions « Figer un instantané » et « Préparer la revue » (L55) | ppm.portfolios |
 | `/portefeuilles/:clé/roadmap` | existante | Portefeuille, section Roadmap (L54) : frise, projets et jalons (`?vue=`), baseline comparée (`?baseline=`), projets clos inclus (`?clos=1`) | ppm.portfolios |
-| `/portefeuilles/:clé/revues/:id` | existante | Portefeuille, dossier de revue imprimable | ppm.portfolios |
+| `/portefeuilles/:clé/instantanes` | nouvelle | Portefeuille, section Instantanés (L55) : liste, détail (`?id=`), comparaison (`?a=&b=`), prise d’un instantané manuel, rétention | ppm.portfolios |
+| `/portefeuilles/:clé/revues` | nouvelle | Portefeuille, section Revues (L55) : liste et préparation d’une revue, dossier à `/revues/:id` | ppm.portfolios |
+| `/portefeuilles/:clé/revues/:id` | existante | Portefeuille, dossier de revue imprimable (L55) : impression par le navigateur (A4, marquage en tête), lu par `GET …/reviews/:id` | ppm.portfolios |
 | `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` | ppm.portfolios, ou ppm.demand selon la section |
 | `/p/:p` | existante | Vue d’ensemble du projet | overview |
 | `/p/:p/fiche` | existante | Fiche projet imprimable (action de l’en-tête de la vue d’ensemble) | overview |
@@ -194,6 +196,8 @@ L’état d’une vue est dans l’adresse (prompt § 3.3). Les noms ci-dessous 
 | `baseline` | Portefeuille, Roadmap | nom d’une baseline proposée par l’API (`baselines` de `GET …/roadmap`) ; la roadmap la compare à tous les projets (`GET …/roadmap?baseline=…`) ; absent : la plus récente de chaque projet (L54) |
 | `clos` | Portefeuille, Roadmap | `1` : inclut les projets clos, annulés ou archivés (`GET …/roadmap?includeClosed=1`, L54) ; absent : exclus, comptés dans le sous-titre |
 | `projet` | Portefeuille, Jalons | clé du projet dont la tendance des jalons (MTA) est tracée (`GET …/milestone-trend/:projet`, L54) ; absent : le premier projet de la roadmap ; inconnu : retombe sur le premier |
+| `id` | Portefeuille, Instantanés | identifiant de l’instantané ouvert (`GET …/snapshots/:id`, L55) ; absent : la liste seule |
+| `a`, `b` | Portefeuille, Instantanés | les deux instantanés comparés (`GET …/snapshots/compare?a=…&b=…`, L55) ; la comparaison n’est lue que si les deux sont posés et distincts |
 
 ### Onglets de la fiche ticket
 
@@ -212,7 +216,7 @@ Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a 
 
 ## Sections des écrans
 
-Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, les autres en note de non-livraison).
+Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, L55 : Instantanés et Revues livrées, les autres en note de non-livraison).
 
 ### Paramètres du projet
 

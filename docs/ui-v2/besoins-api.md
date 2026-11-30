@@ -138,3 +138,10 @@ Gabarit :
 - Contournement dans la v2 : (1) une lecture par ticket relié, six en parallèle, les liens s'affichant d'abord ; (2) le bandeau dit quel nœud a changé, sans écart ni date, et « Voir l'écart » n'est pas offert ; (3) le résultat d'un test est le statut de son ticket dans le workflow de son tracker.
 - Lot qui le découvre : L25.
 - Statut : à traiter
+
+## B-17 : lecture de la rétention des instantanés propre à un portefeuille (lot L55)
+- Écran concerné : Portefeuille, section Instantanés (modale « Rétention »).
+- Besoin : `PUT /v1/portfolios/{key}/snapshot-retention` (`Portfolio_retention`) écrit la rétention propre au portefeuille, mais aucune opération ne la relit (`retentionOf` existe dans le service sans contrôleur) : la modale ne peut pas préremplir la valeur propre au portefeuille (un `null` signifiant « réglage de l'organisation »).
+- Contournement dans la v2 : le formulaire est prérempli du réglage de l'organisation (`GET /v1/ppm-settings`, `PpmSettings_get`) et l'écho du `PUT` confirme l'enregistrement (D-50).
+- Lot qui le découvre : L55.
+- Statut : à traiter

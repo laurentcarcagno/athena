@@ -412,15 +412,15 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Portfolio_decisionList` | `GET /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : décisions prises et en attente ; carte Portes et décisions du tableau de bord (L37) | admin, pm, pmo, director | — | oui |
 | `Portfolio_decisionCreate` | `POST /v1/portfolios/{key}/decisions` | Portefeuille, Décisions : Créer une décision | admin, pmo | — | non |
 | `Portfolio_decisionApply` | `POST /v1/portfolios/{key}/decisions/{id}/apply` | Portefeuille, Décisions : Appliquer une décision (confirmation, rôle finance compris) | admin, pmo, finance | — | non |
-| `Portfolio_snapshotList` | `GET /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés : liste | admin, pm, pmo, director | — | non |
-| `Portfolio_snapshotTake` | `POST /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés : Créer un instantané | admin, pmo | — | non |
-| `Portfolio_snapshotGet` | `GET /v1/portfolios/{key}/snapshots/{id}` | Portefeuille, Instantanés : ouvrir un instantané | admin, pm, pmo, director | — | non |
-| `Portfolio_snapshotCompare` | `GET /v1/portfolios/{key}/snapshots/compare` | Portefeuille, Instantanés : comparer deux instantanés | admin, pm, pmo, director | — | non |
-| `Portfolio_retention` | `PUT /v1/portfolios/{key}/snapshot-retention` | Portefeuille, Instantanés : durée de rétention | admin, pmo | — | non |
-| `Portfolio_reviewList` | `GET /v1/portfolios/{key}/reviews` | Portefeuille, Revues : liste | admin, pm, pmo, director | — | non |
-| `Portfolio_reviewCreate` | `POST /v1/portfolios/{key}/reviews` | Portefeuille, Revues : Créer une revue | admin, pmo | — | non |
-| `Portfolio_reviewGet` | `GET /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues : dossier de revue, imprimable en PDF par le navigateur | admin, pm, pmo, director | — | non |
-| `Portfolio_reviewPatch` | `PATCH /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues : modifier la revue (décisions, compte rendu) | admin, pmo | — | non |
+| `Portfolio_snapshotList` | `GET /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés (L55) : liste | admin, pm, pmo, director | — | oui |
+| `Portfolio_snapshotTake` | `POST /v1/portfolios/{key}/snapshots` | Portefeuille, Instantanés (L55) : « Figer un instantané » (aussi action de la section Santé) | admin, pmo | — | oui |
+| `Portfolio_snapshotGet` | `GET /v1/portfolios/{key}/snapshots/{id}` | Portefeuille, Instantanés (L55) : ouvrir un instantané (`?id=`) | admin, pm, pmo, director | — | oui |
+| `Portfolio_snapshotCompare` | `GET /v1/portfolios/{key}/snapshots/compare` | Portefeuille, Instantanés (L55) : comparer deux instantanés (`?a=&b=`) | admin, pm, pmo, director | — | oui |
+| `Portfolio_retention` | `PUT /v1/portfolios/{key}/snapshot-retention` | Portefeuille, Instantanés (L55) : durée de rétention du portefeuille (préremplie de `PpmSettings_get`) | admin, pmo | — | oui |
+| `Portfolio_reviewList` | `GET /v1/portfolios/{key}/reviews` | Portefeuille, Revues (L55) : liste | admin, pm, pmo, director | — | oui |
+| `Portfolio_reviewCreate` | `POST /v1/portfolios/{key}/reviews` | Portefeuille, Revues (L55) : « Préparer la revue » (aussi action de la section Santé) — fige un instantané « revue » | admin, pmo | — | oui |
+| `Portfolio_reviewGet` | `GET /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues (L55) : dossier de revue `/portefeuilles/:clé/revues/:id`, imprimable en PDF par le navigateur (A4, marquage en tête) | admin, pm, pmo, director | — | oui |
+| `Portfolio_reviewPatch` | `PATCH /v1/portfolios/{key}/reviews/{id}` | Portefeuille, Revues (L55) : modifier le compte rendu / marquer comme tenue (brouillon seulement) | admin, pmo | — | oui |
 | `Portfolio_usageReport` | `GET /v1/portfolios/usage` | Portefeuilles, Journal d’usage : journal d’usage des portefeuilles (PMO) | admin, pmo | — | non |
 | `Dependency_graph` | `GET /v1/portfolios/{key}/dependencies` | Portefeuille, Dépendances : graphe des dépendances entre projets | admin, pm, pmo, director | — | non |
 | `Dependency_add` | `POST /v1/dependencies` | Portefeuille, Dépendances : Créer une dépendance entre projets | admin, pmo | — | non |
@@ -438,7 +438,7 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Prioritization_earnedValue` | `GET /v1/portfolios/{key}/earned-value` | Portefeuille, Valeur acquise : valeur acquise (finance, PMO, directeur) | admin, pmo, director, finance | — | non |
 | `Prioritization_convert` | `POST /v1/requests/{ticket}/convert` | Portefeuille, Demandes : convertir une demande en projet (confirmation) | admin, pmo | — | non |
 | `Prioritization_refuse` | `POST /v1/requests/{ticket}/refuse` | Portefeuille, Demandes : refuser une demande, avec motif | admin, pmo | — | non |
-| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille ; Mon travail : durée de la journée en en-tête de la feuille de temps (L38) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille ; Mon travail : durée de la journée en en-tête de la feuille de temps (L38) ; Portefeuille, Instantanés (L55) : préremplissage de la rétention | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `PpmSettings_put` | `PUT /v1/admin/ppm-settings` | Administration, Réglages PPM : modifier les seuils et paramètres | admin | — | non |
 
 ## Notifications
