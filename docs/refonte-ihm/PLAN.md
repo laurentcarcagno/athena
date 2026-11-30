@@ -585,7 +585,7 @@ Motif M-Analyse.
 - **Maquettes** : Traçabilité.
 - **Skills** : DV.
 
-#### L49 [ ] Conformité, tailoring, cycle de vie
+#### L49 [x] Conformité, tailoring, cycle de vie
 - **Livrables** :
   - import de clauses ;
   - matrice de tailoring (clause × catégorie) ;
