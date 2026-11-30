@@ -429,6 +429,13 @@ export async function stubApi(
       },
     }),
   );
+  // Ce que lisent les sections Risques, Actions, Alertes et Décisions du portefeuille (L56) : pas de suivi
+  // d'actions, pas de décision — vides par défaut (les specs qui les exercent posent `stubGouvernance` après
+  // `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/portfolios\/[^/]+\/actions(\?.*)?$/, (route) =>
+    json(route, { projects: [], overdue: [] }),
+  );
+  await page.route(/\/v1\/portfolios\/[^/]+\/decisions(\?.*)?$/, (route) => json(route, []));
   return unexpected;
 }
 
@@ -5061,6 +5068,130 @@ export async function stubRevues(
     const id = new URL(route.request().url()).pathname.split('/').pop()!;
     const review = reviews.find((r) => r.id === id) ?? reviews[0];
     return json(route, { review, portfolio: { key, name: 'Observation' }, snapshot: detail });
+  });
+  return calls;
+}
+
+/**
+ * Ce que lisent et écrivent les sections Actions et Décisions du portefeuille (L56), posé après `stubApi` :
+ * le suivi des actions (`GET …/actions` : trois projets, trois retards) et le journal des décisions
+ * (`GET …/decisions[?project=&kind=]`, filtré par la requête ; `POST …/decisions` crée ; `POST …/decisions/:id/apply`
+ * applique le changement chiffré). Lectures et écritures consignées (`gets` avec la requête, `writes`).
+ */
+export async function stubGouvernance(
+  page: Page,
+  key = 'obs',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const decisions = [
+    {
+      id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      project: 'CRY1',
+      kind: 'change',
+      rationale: 'Avenant pour recaler le fournisseur crypto',
+      conditions: 'livraison du banc avant le SRR',
+      owner: 'Bruno',
+      dueOn: '2027-01-30',
+      reviewId: null,
+      costDelta: 45000,
+      scheduleDeltaDays: 15,
+      budgetCategory: 'opex',
+      appliedAt: null,
+      decidedBy: 'Pierre',
+      decidedAt: '2026-12-18T10:00:00.000Z',
+      proposedState: null,
+    },
+    {
+      id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+      project: 'SAT1',
+      kind: 'suspend',
+      rationale: 'Suspension pendant la revue CDR',
+      conditions: '',
+      owner: null,
+      dueOn: null,
+      reviewId: null,
+      costDelta: null,
+      scheduleDeltaDays: null,
+      budgetCategory: null,
+      appliedAt: null,
+      decidedBy: 'Pierre',
+      decidedAt: '2026-12-12T15:00:00.000Z',
+      proposedState: 'on_hold',
+    },
+  ];
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/actions(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      projects: [
+        { project: 'CRY1', open: 4, late: 2, closed: 7 },
+        { project: 'SAT1', open: 3, late: 1, closed: 12 },
+        { project: 'SOL1', open: 2, late: 0, closed: 5 },
+      ],
+      overdue: [
+        { key: 'CRY1-ACT-0007', project: 'CRY1', due: '2026-11-30', assignee: 'Léa' },
+        { key: 'SAT1-ACT-0003', project: 'SAT1', due: '2026-12-05', assignee: null },
+        { key: 'CRY1-ACT-0002', project: 'CRY1', due: '2026-12-10', assignee: 'Bruno' },
+      ],
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/decisions(\\?.*)?$`), (route) => {
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      return json(
+        route,
+        {
+          id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+          project: body['project'] ?? 'SAT1',
+          kind: body['kind'] ?? 'continue',
+          rationale: body['rationale'] ?? '',
+          conditions: body['conditions'] ?? '',
+          owner: body['owner'] ?? null,
+          dueOn: body['dueOn'] ?? null,
+          reviewId: null,
+          costDelta: body['costDelta'] ?? null,
+          scheduleDeltaDays: body['scheduleDeltaDays'] ?? null,
+          budgetCategory: body['budgetCategory'] ?? null,
+          appliedAt: null,
+          decidedBy: 'Admin Dev',
+          decidedAt: '2026-12-20T12:00:00.000Z',
+          proposedState:
+            body['kind'] === 'suspend'
+              ? 'on_hold'
+              : body['kind'] === 'stop'
+                ? 'cancelled'
+                : body['kind'] === 'close'
+                  ? 'completed'
+                  : null,
+        },
+        201,
+      );
+    }
+    read(route);
+    const params = new URL(route.request().url()).searchParams;
+    const project = params.get('project');
+    const kind = params.get('kind');
+    return json(
+      route,
+      decisions.filter(
+        (d) => (project === null || d.project === project) && (kind === null || d.kind === kind),
+      ),
+    );
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/decisions\\/[^/]+\\/apply(\\?.*)?$`), (route) => {
+    write(route);
+    const id = new URL(route.request().url()).pathname.split('/').slice(-2)[0]!;
+    if (id === decisions[0]!.id)
+      return json(route, { ...decisions[0], appliedAt: '2026-12-20T12:00:00.000Z' });
+    return json(route, { error: 'not found' }, 404);
   });
   return calls;
 }
