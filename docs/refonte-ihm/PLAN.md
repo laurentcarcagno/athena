@@ -629,7 +629,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
 #### L55 [x] Revues, dossier imprimable, instantanés
 - **Livrables** : revues et dossier imprimable, instantanés, comparaison, rétention.
 
-#### L56 [ ] Risques consolidés, actions, alertes, décisions
+#### L56 [x] Risques consolidés, actions, alertes, décisions
 - **Livrables** : risques consolidés, actions, centre d'alertes, décisions de portefeuille et leur application.
 
 #### L57 [ ] Dépendances, objectifs, scoring, valeur acquise
