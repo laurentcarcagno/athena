@@ -621,7 +621,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
   - risques majeurs.
 - **Maquettes** : Portefeuille.
 
-#### L54 [ ] Roadmap consolidée, gates, MTA
+#### L54 [x] Roadmap consolidée, gates, MTA
 - **Livrables** : phases, revues, versions, réel contre baseline.
 - **Maquettes** : Planning et Portefeuille.
 - **Skills** : DV.
