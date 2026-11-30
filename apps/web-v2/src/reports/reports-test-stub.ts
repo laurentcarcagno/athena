@@ -910,3 +910,116 @@ export function activiteResponse(
   }
   return null;
 }
+
+// — Rapport Charge (L52) —————————————————————————————————————————————————————
+
+/** `GET /v1/projects/:p/allocations` simulé : une allocation nominative, un besoin générique. */
+export const ALLOCATIONS_RESPONSE = [
+  {
+    id: 'a1',
+    project: 'ARI',
+    subject: 'ada.dev',
+    team: null,
+    roleLabel: null,
+    from: '2026-01-05',
+    to: null,
+    fte: 0.5,
+  },
+  {
+    id: 'a2',
+    project: 'ARI',
+    subject: null,
+    team: 'plateforme',
+    roleLabel: 'Développeur',
+    from: '2026-02-01',
+    to: '2026-06-30',
+    fte: 2,
+  },
+];
+
+/** `GET /v1/projects/:p/planned-vs-consumed?from=…&to=…&granularity=month` simulé : six mois. */
+export const PLANNED_VS_CONSUMED_RESPONSE = {
+  granularity: 'month',
+  periods: [
+    { key: '2026-09', plannedMinutes: 7488, consumedMinutes: 6240 },
+    { key: '2026-10', plannedMinutes: 7488, consumedMinutes: 7200 },
+    { key: '2026-11', plannedMinutes: 7488, consumedMinutes: 2880 },
+    { key: '2026-12', plannedMinutes: 7488, consumedMinutes: 0 },
+    { key: '2027-01', plannedMinutes: 7488, consumedMinutes: 0 },
+    { key: '2027-02', plannedMinutes: 7488, consumedMinutes: 0 },
+  ],
+  byPerson: [{ subject: 'ada.dev', name: 'Ada', consumedMinutes: 16320 }],
+};
+
+/** `GET /v1/finance/projects/:p` simulé : deux catégories, une alerte de dépassement du réel. */
+export const FINANCE_PROJECT_RESPONSE = {
+  project: 'ARI',
+  lines: [
+    {
+      category: 'dev',
+      budget: 100000,
+      committed: 60000,
+      actual: 45000,
+      forecast: 30000,
+      eac: 75000,
+      variance: 25000,
+    },
+    {
+      category: 'licences',
+      budget: 10000,
+      committed: 8000,
+      actual: 12000,
+      forecast: 0,
+      eac: 12000,
+      variance: -2000,
+    },
+  ],
+  totals: {
+    budget: 110000,
+    committed: 68000,
+    actual: 57000,
+    forecast: 30000,
+    eac: 87000,
+    variance: 23000,
+  },
+  alerts: [{ kind: 'exceeded', category: 'licences', excess: 2000 }],
+  curve: [
+    { period: '2026-10', actualCumulative: 45000, forecastCumulative: 75000 },
+    { period: '2026-11', actualCumulative: 57000, forecastCumulative: 87000 },
+  ],
+};
+
+/** `GET /v1/finance/projects/:p/time-cost` simulé : temps valorisé (taux en vigueur). */
+export const TIME_COST_RESPONSE = { cost: 1224, minutes: 16320, unpricedMinutes: 0 };
+
+/**
+ * Répond aux lectures du rapport Charge (L52) ; `fail` force une 500 sur l'endpoint nommé, `moduleOff`
+ * fait répondre 404 sur les finances (module `ppm.finance` inactif) et `forbidden` une 403.
+ */
+export function chargeResponse(
+  method: string,
+  url: string,
+  opts: {
+    fail?: 'allocations' | 'planned' | 'finance' | 'timeCost';
+    moduleOff?: boolean;
+    forbidden?: boolean;
+  } = {},
+): Response | null {
+  const path = url.split('?')[0] ?? url;
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/allocations$/.test(path))
+    return opts.fail === 'allocations' ? json(500) : json(200, ALLOCATIONS_RESPONSE);
+  if (method === 'GET' && /\/v1\/projects\/[^/]+\/planned-vs-consumed$/.test(path))
+    return opts.fail === 'planned' ? json(500) : json(200, PLANNED_VS_CONSUMED_RESPONSE);
+  if (method === 'GET' && /\/v1\/finance\/projects\/[^/]+\/time-cost$/.test(path)) {
+    if (opts.fail === 'timeCost') return json(500);
+    if (opts.moduleOff || opts.forbidden) return json(opts.forbidden ? 403 : 404);
+    return json(200, TIME_COST_RESPONSE);
+  }
+  if (method === 'GET' && /\/v1\/finance\/projects\/[^/]+$/.test(path)) {
+    if (opts.fail === 'finance') return json(500);
+    if (opts.moduleOff) return json(404, { error: 'not_found', message: 'Module inactif.' });
+    if (opts.forbidden) return json(403, { error: 'forbidden', message: 'Réservé à la finance.' });
+    return json(200, FINANCE_PROJECT_RESPONSE);
+  }
+  return null;
+}

@@ -13,6 +13,7 @@ import { rolesOf } from '../shell/roles';
 import { ReportsScreen } from './ReportsScreen';
 import {
   activiteResponse,
+  chargeResponse,
   conformiteResponse,
   livraisonResponse,
   reportsResponse,
@@ -64,6 +65,8 @@ function stubApi(options: { fail?: 'kpis' | 'velocity' | 'flow' | 'dashboard' | 
       if (conf) return conf;
       const liv = livraisonResponse(String(init?.method ?? 'GET'), url, {});
       if (liv) return liv;
+      const charge = chargeResponse(String(init?.method ?? 'GET'), url, {});
+      if (charge) return charge;
       if (url === '/v1/projects/ARI/trackers') return json(200, []);
       const report = reportsResponse(url, options.fail);
       if (report) return report;
@@ -256,16 +259,43 @@ describe('écran Rapports (L47) : navigation et rapport Avancement', () => {
     ).toBeTruthy();
   });
 
-  it('un rapport du contrat pas encore livré (charge) montre la note de non-livraison', async () => {
+  it('un rapport du contrat pas encore livré (finances) montre la note de non-livraison', async () => {
     stubApi();
-    mount('/p/ARI/rapports/charge');
-    expect(await screen.findByRole('heading', { level: 2, name: 'Charge' })).toBeTruthy();
+    mount('/p/ARI/rapports/finances');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Finances' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.shell.skeleton.openCurrent })).toBeTruthy();
     // aucune lecture de rapport n’est faite
     expect(
       screen.queryByRole('heading', { level: 2, name: T.avancement.sections.velocite }),
     ).toBeNull();
+  });
+
+  it('rapport Charge (L52) : « Charge » marqué courant, sections allocations, planifié/consommé et finances rendues', async () => {
+    const calls = stubApi();
+    mount('/p/ARI/rapports/charge');
+    const nav = screen.getByRole('navigation', { name: T.navLabel });
+    expect(within(nav).getByRole('link', { name: 'Charge' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+    expect(
+      await screen.findByRole('heading', { level: 2, name: T.charge.allocations.title }),
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: T.charge.planned.title })).toBeTruthy();
+    // la session du harnais est pm : la section finances est rendue (pm lit les finances de son projet)
+    expect(screen.getByRole('heading', { level: 2, name: T.charge.finances.title })).toBeTruthy();
+    // les lectures du rapport Charge
+    for (const fragment of [
+      '/v1/projects/ARI/allocations',
+      '/v1/projects/ARI/planned-vs-consumed?',
+      '/v1/finance/projects/ARI',
+    ])
+      expect(
+        calls.some((u) => u.startsWith(fragment)),
+        fragment,
+      ).toBe(true);
+    // la note de non-livraison n’est pas affichée
+    expect(screen.queryByText(T.notDelivered)).toBeNull();
   });
 
   it('rapport Livraison (L51) : « Livraison » marqué courant, sections rendues depuis leurs lectures', async () => {
