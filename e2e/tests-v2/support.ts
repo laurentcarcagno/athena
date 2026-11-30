@@ -5186,12 +5186,356 @@ export async function stubGouvernance(
       ),
     );
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/decisions\\/[^/]+\\/apply(\\?.*)?$`), (route) => {
+  await page.route(
+    new RegExp(`\\/v1\\/portfolios/${key}\\/decisions\\/[^/]+\\/apply(\\?.*)?$`),
+    (route) => {
+      write(route);
+      const id = new URL(route.request().url()).pathname.split('/').slice(-2)[0]!;
+      if (id === decisions[0]!.id)
+        return json(route, { ...decisions[0], appliedAt: '2026-12-20T12:00:00.000Z' });
+      return json(route, { error: 'not found' }, 404);
+    },
+  );
+  return calls;
+}
+
+/**
+ * Les lectures et écritures des sections L57 du portefeuille (dépendances, objectifs, scoring, scénarios,
+ * valeur acquise) : `GET …/dependencies`, `POST /v1/dependencies`, `DELETE /v1/dependencies/:id`,
+ * `POST …/dependencies/propagate`, `GET …/objectives`, `POST /v1/objectives`, `POST …/objectives/:key/projects`,
+ * `GET …/ranking[?version=]`, `POST …/scoring-model`, `POST …/scores`, `GET …/scenarios`,
+ * `GET …/scenarios/:id/evaluate`, `GET …/earned-value`. GET et écritures consignés.
+ */
+export async function stubPrioritization(
+  page: Page,
+  key = 'obs',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const graph = {
+    projects: ['SAT1', 'CRY1', 'SOL1'],
+    links: [
+      {
+        id: 'aaaaaaa1-0000-4000-8000-000000000001',
+        from: { key: 'SAT1-REQ-0001', project: 'SAT1' },
+        to: { key: 'CRY1-REQ-0002', project: 'CRY1' },
+        lagDays: 5,
+        slackDays: 3,
+        critical: false,
+      },
+      {
+        id: 'aaaaaaa2-0000-4000-8000-000000000002',
+        from: { key: 'SOL1-REQ-0001', project: 'SOL1' },
+        to: { key: 'SAT1-REQ-0009', project: 'SAT1' },
+        lagDays: 0,
+        slackDays: 0,
+        critical: true,
+      },
+      {
+        id: 'aaaaaaa3-0000-4000-8000-000000000003',
+        from: { key: 'CRY1-TSK-0003', project: 'CRY1' },
+        to: { key: 'SOL1-REQ-0004', project: 'SOL1' },
+        lagDays: -2,
+        slackDays: -1,
+        critical: true,
+      },
+    ],
+    matrix: [
+      { from: 'SAT1', to: 'CRY1', count: 1, critical: 0 },
+      { from: 'SOL1', to: 'SAT1', count: 1, critical: 1 },
+      { from: 'CRY1', to: 'SOL1', count: 1, critical: 1 },
+    ],
+  };
+  const ranking = {
+    model: {
+      id: 'mmmmmmmm-0000-4000-8000-000000000001',
+      version: 2,
+      createdAt: '2026-11-02T09:00:00.000Z',
+      criteria: [
+        {
+          key: 'valeur',
+          label: 'Valeur métier',
+          weight: 3,
+          scaleMin: 0,
+          scaleMax: 10,
+          direction: 'higher',
+        },
+        { key: 'risque', label: 'Risque', weight: 2, scaleMin: 0, scaleMax: 5, direction: 'lower' },
+      ],
+    },
+    requests: [
+      {
+        key: 'SAT1-DEM-0003',
+        project: 'SAT1',
+        title: 'Imageur multispectral',
+        score: 86.67,
+        completeness: 100,
+        incomplete: false,
+        contributions: [
+          { criterion: 'valeur', points: 60 },
+          { criterion: 'risque', points: 26.67 },
+        ],
+        converted: null,
+        decisionDays: null,
+      },
+      {
+        key: 'CRY1-DEM-0001',
+        project: 'CRY1',
+        title: 'Coupure redondante SDLS',
+        score: 53.33,
+        completeness: 100,
+        incomplete: false,
+        contributions: [
+          { criterion: 'valeur', points: 40 },
+          { criterion: 'risque', points: 13.33 },
+        ],
+        converted: 'converted',
+        decisionDays: 12,
+      },
+      {
+        key: 'SOL1-DEM-0002',
+        project: 'SOL1',
+        title: 'Station sol autonome',
+        score: null,
+        completeness: 0,
+        incomplete: true,
+        contributions: [],
+        converted: 'refused',
+        decisionDays: 30,
+      },
+    ],
+  };
+  const scenarios = [
+    {
+      id: '66666666-6666-4666-8666-666666666666',
+      name: 'Fournisseur crypto en retard',
+      author: 'Pierre',
+      createdAt: '2026-12-15T10:00:00.000Z',
+      changeCount: 1,
+    },
+    {
+      id: '77777777-7777-4777-8777-777777777777',
+      name: 'Allocation de l’équipe bord sur CRY1',
+      author: 'Admin Dev',
+      createdAt: '2026-12-18T14:00:00.000Z',
+      changeCount: 2,
+    },
+  ];
+  const evaluation = {
+    scenario: {
+      id: scenarios[0]!.id,
+      name: scenarios[0]!.name,
+      author: 'Pierre',
+      createdAt: '2026-12-15T10:00:00.000Z',
+      changes: [{ kind: 'shift_ticket', ticket: 'CRY1-REQ-0002', shiftDays: 10 }],
+    },
+    result: {
+      shifts: [
+        {
+          ticket: 'CRY1-REQ-0002',
+          shiftDays: 10,
+          impacts: [
+            {
+              key: 'SOL1-REQ-0004',
+              project: 'SOL1',
+              shiftDays: 10,
+              newStart: '2027-01-20',
+              newEnd: '2027-02-15',
+            },
+          ],
+        },
+      ],
+      capacity: [
+        {
+          team: 'bord',
+          project: 'CRY1',
+          periods: [
+            {
+              period: '2027-01',
+              capacityMinutes: 9360,
+              before: 7800,
+              after: 8800,
+              beforeLevel: 83,
+              afterLevel: 94,
+            },
+          ],
+        },
+      ],
+      budget: [
+        {
+          project: 'CRY1',
+          budget: 500000,
+          eacBefore: 480000,
+          varianceBefore: 20000,
+          varianceAfter: 8000,
+          amount: -12000,
+        },
+      ],
+    },
+  };
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/dependencies(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, graph);
+  });
+  await page.route(/\/v1\/dependencies(\?.*)?$/, (route) => {
     write(route);
-    const id = new URL(route.request().url()).pathname.split('/').slice(-2)[0]!;
-    if (id === decisions[0]!.id)
-      return json(route, { ...decisions[0], appliedAt: '2026-12-20T12:00:00.000Z' });
-    return json(route, { error: 'not found' }, 404);
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    const from = String(body['from'] ?? '');
+    const to = String(body['to'] ?? '');
+    return json(
+      route,
+      {
+        id: '55555555-5555-4555-8555-555555555555',
+        from: { key: from, project: from.split('-')[0] ?? '' },
+        to: { key: to, project: to.split('-')[0] ?? '' },
+        lagDays: typeof body['lagDays'] === 'number' ? body['lagDays'] : 0,
+        slackDays: null,
+        critical: false,
+      },
+      201,
+    );
+  });
+  await page.route(/\/v1\/dependencies\/[^/]+$/, (route) => {
+    write(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/dependencies\/propagate(\?.*)?$/, (route) => {
+    write(route);
+    return json(route, {
+      origin: 'SAT1-REQ-0001',
+      shiftDays: 5,
+      impacts: [
+        {
+          key: 'CRY1-REQ-0002',
+          project: 'CRY1',
+          shiftDays: 5,
+          newStart: '2027-01-12',
+          newEnd: '2027-02-02',
+        },
+        {
+          key: 'SOL1-REQ-0004',
+          project: 'SOL1',
+          shiftDays: 2,
+          newStart: '2027-01-20',
+          newEnd: null,
+        },
+      ],
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/objectives(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      objectives: [
+        { key: 'croissance', name: 'Croissance du segment observation' },
+        { key: 'fiabilite', name: 'Fiabilité des systèmes embarqués' },
+      ],
+      projects: ['SAT1', 'CRY1'],
+      links: [
+        { objective: 'croissance', project: 'SAT1', weight: 3 },
+        { objective: 'fiabilite', project: 'CRY1', weight: 2 },
+        { objective: 'croissance', project: 'CRY1', weight: 1 },
+      ],
+      unlinked: ['SOL1'],
+    });
+  });
+  await page.route(/\/v1\/objectives$/, (route) => {
+    write(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/objectives\/[^/]+\/projects$/, (route) => {
+    write(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/ranking(\\?.*)?$`), (route) => {
+    read(route);
+    const version = new URL(route.request().url()).searchParams.get('version');
+    if (version === '1')
+      return json(route, {
+        model: { ...ranking.model, version: 1, criteria: ranking.model.criteria.slice(0, 1) },
+        requests: ranking.requests.map((r) => ({
+          ...r,
+          score: r.score === null ? null : Math.round(r.score / 2),
+          contributions: r.contributions.slice(0, 1),
+        })),
+      });
+    return json(route, ranking);
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/scoring-model$`), (route) => {
+    write(route);
+    return json(route, { ...ranking.model, version: ranking.model.version + 1 }, 201);
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/scores$`), (route) => {
+    write(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/scenarios(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, scenarios);
+  });
+  await page.route(
+    new RegExp(`\\/v1\\/portfolios/${key}\\/scenarios\\/[^/]+\\/evaluate(\\?.*)?$`),
+    (route) => {
+      read(route);
+      return json(route, evaluation);
+    },
+  );
+  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/earned-value(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      rows: [
+        {
+          project: 'SAT1',
+          name: 'Logiciel de vol — observation',
+          bac: 800000,
+          pv: 400000,
+          ev: 696000,
+          ac: 650000,
+          cpi: 1.07,
+          spi: 1.74,
+          quadrant: 'on_track',
+        },
+        {
+          project: 'CRY1',
+          name: 'Boîtier de coupure SDLS',
+          bac: 500000,
+          pv: 300000,
+          ev: 205000,
+          ac: 260000,
+          cpi: 0.79,
+          spi: 0.68,
+          quadrant: 'late_over_budget',
+        },
+        {
+          project: 'SOL1',
+          name: 'Segment sol — contrôle mission',
+          bac: 600000,
+          pv: 200000,
+          ev: 144000,
+          ac: 137000,
+          cpi: 1.05,
+          spi: 0.72,
+          quadrant: 'late_under_budget',
+        },
+        {
+          project: 'BSP1',
+          name: 'BSP Linux embarqué Zynq',
+          bac: 300000,
+          pv: 0,
+          ev: 0,
+          ac: 0,
+          cpi: null,
+          spi: null,
+          quadrant: 'unknown',
+        },
+      ],
+    });
   });
   return calls;
 }
