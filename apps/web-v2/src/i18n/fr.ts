@@ -1672,6 +1672,91 @@ export const fr = {
         },
       },
     },
+    risques: {
+      loading: 'Chargement du rapport…',
+      loadError: {
+        title: 'Le rapport n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      matrix: {
+        title: 'Matrice des risques',
+        summary: (total: number) =>
+          `${total} risque${total > 1 ? 's' : ''} ouvert${total > 1 ? 's' : ''} noté${total > 1 ? 's' : ''}`,
+        probability: 'Probabilité',
+        impact: 'Impact',
+        probabilityImpact: 'Prob. × Impact',
+        tableLabel: 'Matrice des risques, probabilité fois impact',
+        cellLabel: (p: number, i: number, score: number, band: string, n: number) =>
+          `Probabilité ${p}, impact ${i}, score ${score}, palier « ${band} » : ${
+            n === 0 ? 'aucun risque' : n === 1 ? '1 risque' : `${n} risques`
+          }`,
+        legendLabel: 'Légende des paliers de criticité',
+        bands: { low: 'Faible', moderate: 'Modéré', high: 'Élevé', critical: 'Critique' },
+        empty: 'Aucun risque ouvert noté pour le moment.',
+        emptyHint:
+          'Un risque est noté quand sa probabilité et son impact (de 1 à 5) sont posés sur un ticket de type « risque » ouvert.',
+      },
+      list: {
+        title: 'Registre des risques',
+        summary: (open: number, critical: number, high: number, moderate: number, low: number) =>
+          `${open} risque${open > 1 ? 's' : ''} ouvert${open > 1 ? 's' : ''} : ${critical} critique${
+            critical > 1 ? 's' : ''
+          }, ${high} élevé${high > 1 ? 's' : ''}, ${moderate} modéré${moderate > 1 ? 's' : ''}, ${low} faible${
+            low > 1 ? 's' : ''
+          }`,
+        empty: 'Aucun risque dans ce projet.',
+        emptyHint:
+          'Les risques sont les tickets des trackers de type « risque » ; probabilité et impact se notent de 1 à 5.',
+        tableCaption: (project: string) => `Registre des risques · ${project}`,
+        columns: {
+          key: 'Clé',
+          title: 'Titre',
+          category: 'Catégorie',
+          probability: 'Probabilité',
+          impact: 'Impact',
+          criticality: 'Criticité',
+          status: 'Statut',
+        },
+        unscored: 'non noté',
+      },
+    },
+    activite: {
+      loading: 'Chargement du flux…',
+      loadError: {
+        title: 'Le flux n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      title: 'Flux d’activité',
+      filters: {
+        label: 'Filtres du flux d’activité',
+        tracker: 'Tracker',
+        person: 'Personne',
+        kind: 'Type d’événement',
+        all: 'Tous',
+      },
+      kinds: {
+        created: 'Créations',
+        updated: 'Modifications',
+        transition: 'Transitions',
+        comment: 'Commentaires',
+      },
+      columns: { date: 'Date', person: 'Personne', event: 'Événement', item: 'Ticket' },
+      tableCaption: (project: string) => `Flux d’activité · ${project}`,
+      empty: 'Aucune activité pour ces filtres.',
+      emptyHint: 'Créez, modifiez ou commentez un ticket du projet : l’événement apparaît ici.',
+      older: 'Voir les événements plus anciens',
+      loadingMore: 'Chargement…',
+      moreError: (message: string) => `La page suivante n’a pas pu être lue : ${message}`,
+      itemLabel: (tracker: string, key: string) => `Ticket ${key} du tracker ${tracker}`,
+      sentence: {
+        created: 'a créé le ticket',
+        updated: 'a modifié',
+        fieldsLabel: 'champs :',
+        transitioned: 'a fait passer de',
+        to: 'à',
+        commented: 'a commenté',
+      },
+    },
   },
   docs: {
     loading: 'Chargement des documents',

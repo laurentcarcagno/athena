@@ -1651,6 +1651,86 @@ export const en: Dictionary = {
         },
       },
     },
+    risques: {
+      loading: 'Loading the report…',
+      loadError: {
+        title: 'The report could not be read.',
+        retry: 'Retry',
+      },
+      matrix: {
+        title: 'Risk matrix',
+        summary: (total: number) => `${total} open risk${total > 1 ? 's' : ''} scored`,
+        probability: 'Probability',
+        impact: 'Impact',
+        probabilityImpact: 'Prob. × Impact',
+        tableLabel: 'Risk matrix, probability times impact',
+        cellLabel: (p: number, i: number, score: number, band: string, n: number) =>
+          `Probability ${p}, impact ${i}, score ${score}, “${band}” tier: ${
+            n === 0 ? 'no risk' : n === 1 ? '1 risk' : `${n} risks`
+          }`,
+        legendLabel: 'Criticality tier legend',
+        bands: { low: 'Low', moderate: 'Moderate', high: 'High', critical: 'Critical' },
+        empty: 'No open scored risk yet.',
+        emptyHint:
+          'A risk is scored when its probability and impact (1 to 5) are set on an open “risk” ticket.',
+      },
+      list: {
+        title: 'Risk register',
+        summary: (open: number, critical: number, high: number, moderate: number, low: number) =>
+          `${open} open risk${open > 1 ? 's' : ''}: ${critical} critical, ${high} high, ${moderate} moderate, ${low} low`,
+        empty: 'No risk in this project.',
+        emptyHint:
+          'Risks are the tickets of “risk” trackers; probability and impact are scored from 1 to 5.',
+        tableCaption: (project: string) => `Risk register · ${project}`,
+        columns: {
+          key: 'Key',
+          title: 'Title',
+          category: 'Category',
+          probability: 'Probability',
+          impact: 'Impact',
+          criticality: 'Criticality',
+          status: 'Status',
+        },
+        unscored: 'unscored',
+      },
+    },
+    activite: {
+      loading: 'Loading the feed…',
+      loadError: {
+        title: 'The feed could not be read.',
+        retry: 'Retry',
+      },
+      title: 'Activity feed',
+      filters: {
+        label: 'Activity feed filters',
+        tracker: 'Tracker',
+        person: 'Person',
+        kind: 'Event type',
+        all: 'All',
+      },
+      kinds: {
+        created: 'Creations',
+        updated: 'Updates',
+        transition: 'Transitions',
+        comment: 'Comments',
+      },
+      columns: { date: 'Date', person: 'Person', event: 'Event', item: 'Ticket' },
+      tableCaption: (project: string) => `Activity feed · ${project}`,
+      empty: 'No activity for these filters.',
+      emptyHint: 'Create, update or comment a ticket of the project: the event appears here.',
+      older: 'See older events',
+      loadingMore: 'Loading…',
+      moreError: (message: string) => `The next page could not be read: ${message}`,
+      itemLabel: (tracker: string, key: string) => `Ticket ${key} of tracker ${tracker}`,
+      sentence: {
+        created: 'created the ticket',
+        updated: 'updated',
+        fieldsLabel: 'fields:',
+        transitioned: 'moved from',
+        to: 'to',
+        commented: 'commented',
+      },
+    },
   },
   docs: {
     loading: 'Loading documents',
