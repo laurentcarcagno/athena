@@ -3307,3 +3307,267 @@ export async function stubTracabilite(
   });
   return calls;
 }
+
+/**
+ * Les lectures et écritures du rapport Conformité (L49) sur `/p/:p/rapports/conformite`, pour les specs qui
+ * l’exercent : le module `conformity` est activé, trois clauses (une couverte, une modifiée, une non applicable),
+ * deux catégories de criticité (C, D), deux décisions de tailoring, le gabarit « spatial » avec sa gate en cours
+ * (un critère automatique restant, un critère manuel à confirmer) et l’export CSV. Les lectures GET et les
+ * écritures (import, tailoring PUT/DELETE, critère, gate) sont consignées.
+ */
+export async function stubConformite(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; posts: { url: string; body: unknown }[] }> {
+  const calls = { gets: [] as string[], posts: [] as { url: string; body: unknown }[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.posts.push({
+      url: `${route.request().method()} ${url.pathname}`,
+      body: route.request().postDataJSON(),
+    });
+  };
+  // le module conformity est actif (la coque n’accepte l’adresse que si le module est là)
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+    json(route, {
+      modules: [
+        'overview',
+        'trackers',
+        'planning',
+        'traceability',
+        'conformity',
+        'activity',
+        'members',
+      ],
+    }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/conformity\/export(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, {
+      filename: 'conformite-ari-C.csv',
+      csv: '﻿reference,title,standard,applicability,justification,evidence,covered\n5.2.1,Gestion de configuration,ECSS-M-ST-10C,applicable,,ARI-DOC-0007,yes\n',
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/conformity(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, {
+      category: 'C',
+      categories: ['C', 'D'],
+      totals: { clauses: 3, applicable: 2, notApplicable: 1, modified: 0, covered: 1, rate: 50 },
+      rows: [
+        {
+          key: `${project}-NORM-0001`,
+          reference: '5.2.1',
+          title: 'Gestion de configuration',
+          standard: 'ECSS-M-ST-10C',
+          applicability: 'applicable',
+          justification: '',
+          evidence: [
+            {
+              key: `${project}-DOC-0007`,
+              title: 'Plan de gestion de configuration',
+              tracker: 'DOC',
+            },
+          ],
+          covered: true,
+        },
+        {
+          key: `${project}-NORM-0002`,
+          reference: '5.2.2',
+          title: 'Vérification des exigences',
+          standard: 'ECSS-M-ST-10C',
+          applicability: 'modified',
+          justification: 'Vérification par revue seulement pour la catégorie C.',
+          evidence: [],
+          covered: false,
+        },
+        {
+          key: `${project}-NORM-0003`,
+          reference: '5.2.9',
+          title: 'Revue de conception détaillée',
+          standard: 'ECSS-M-ST-10C',
+          applicability: 'not_applicable',
+          justification: 'Hors périmètre de la catégorie C (projet interne).',
+          evidence: [],
+          covered: false,
+        },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/tailoring$/, (route) => {
+    if (route.request().method() === 'PUT') {
+      write(route);
+      return json(route, route.request().postDataJSON());
+    }
+    read(route);
+    return json(route, [
+      {
+        clause: '5.2.2',
+        category: 'C',
+        applicability: 'modified',
+        justification: 'Vérification par revue seulement pour la catégorie C.',
+        updatedBy: 'pm.dev',
+        updatedAt: '2026-11-20T10:00:00.000Z',
+      },
+      {
+        clause: '5.2.9',
+        category: '*',
+        applicability: 'not_applicable',
+        justification: 'Hors périmètre (projet interne).',
+        updatedBy: 'pm.dev',
+        updatedAt: '2026-11-21T10:00:00.000Z',
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/tailoring\/[^/]+\/[^/]+$/, (route) => {
+    write(route);
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/clauses\/import$/, (route) => {
+    write(route);
+    return json(route, {
+      created: 1,
+      updated: 1,
+      unchanged: 1,
+      errors: 1,
+      lines: [
+        { line: 1, reference: '5.2.1', status: 'unchanged', key: `${project}-NORM-0001` },
+        { line: 2, reference: '5.2.2', status: 'updated', key: `${project}-NORM-0002` },
+        { line: 3, reference: '5.2.10', status: 'created', key: `${project}-NORM-0004` },
+        { line: 4, reference: '', status: 'error', message: 'référence manquante' },
+      ],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/template\/phase\/criteria$/, (route) => {
+    write(route);
+    return json(route, {});
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/template\/phase\/advance$/, (route) => {
+    write(route);
+    return json(route, { from: 'build', to: 'acceptance' });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) => {
+    read(route);
+    return json(route, {
+      templateKey: 'spatial',
+      version: '1.0',
+      latest: '1.0',
+      upgradable: false,
+      criticality: 'C',
+      phase: 'build',
+      phaseCheck: {
+        key: 'build',
+        name: 'Construction',
+        review: 'gate',
+        next: 'acceptance',
+        record: {
+          plannedStart: '2026-03-02',
+          plannedEnd: '2026-06-30',
+          reviewPlannedOn: '2026-06-26',
+          reviewHeldOn: null,
+          decision: null,
+          decidedBy: null,
+          decidedAt: null,
+          note: '',
+        },
+        qaDecides: false,
+        criteria: [
+          {
+            label: 'Toutes les exigences sont vérifiées',
+            stage: 'exit',
+            phase: 'build',
+            manual: false,
+            met: false,
+            remaining: 2,
+          },
+          {
+            label: 'Revue de sécurité tenue',
+            stage: 'exit',
+            phase: 'build',
+            manual: true,
+            met: false,
+            remaining: 0,
+          },
+          {
+            label: 'Dossier de recette rédigé',
+            stage: 'entry',
+            phase: 'acceptance',
+            manual: true,
+            met: true,
+            remaining: 0,
+            checkedBy: 'qa.dev',
+            checkedAt: '2026-11-25T09:00:00.000Z',
+            note: 'Rédigé avec l’équipe recette.',
+          },
+        ],
+        canAdvance: false,
+      },
+      phases: [
+        {
+          key: 'init',
+          name: 'Initialisation',
+          review: 'kickoff',
+          offTemplate: false,
+          record: {
+            plannedStart: '2026-01-05',
+            plannedEnd: '2026-02-27',
+            reviewPlannedOn: '2026-02-27',
+            reviewHeldOn: '2026-02-27',
+            decision: 'go',
+            decidedBy: 'pm.dev',
+            decidedAt: '2026-02-27T15:00:00.000Z',
+            note: '',
+          },
+        },
+        {
+          key: 'build',
+          name: 'Construction',
+          review: 'gate',
+          offTemplate: false,
+          record: {
+            plannedStart: '2026-03-02',
+            plannedEnd: '2026-06-30',
+            reviewPlannedOn: '2026-06-26',
+            reviewHeldOn: null,
+            decision: null,
+            decidedBy: null,
+            decidedAt: null,
+            note: '',
+          },
+        },
+        {
+          key: 'legacy',
+          name: 'Recette ancienne',
+          review: '',
+          offTemplate: true,
+          record: {
+            plannedStart: null,
+            plannedEnd: null,
+            reviewPlannedOn: null,
+            reviewHeldOn: null,
+            decision: null,
+            decidedBy: null,
+            decidedAt: null,
+            note: '',
+          },
+        },
+      ],
+      phaseHistory: [
+        {
+          phase: 'build',
+          field: 'planned_end',
+          from: '2026-06-15',
+          to: '2026-06-30',
+          by: 'pm.dev',
+          at: '2026-05-30T10:00:00.000Z',
+        },
+      ],
+      drift: { trackersAdded: [], trackers: [], total: 0 },
+    });
+  });
+  return calls;
+}
