@@ -3243,6 +3243,188 @@ export const en: Dictionary = {
         bands: { low: 'low', moderate: 'moderate', high: 'high', critical: 'critical' },
       },
     },
+    roadmap: {
+      loading: 'Loading the roadmap…',
+      loadError: {
+        title: 'The roadmap could not be read.',
+        retry: 'Retry',
+      },
+      reserved: 'Reserved for steering roles (admin, pm, pmo, director).',
+      subtitle: (n: number) => (n > 1 ? `${n} projects` : '1 project'),
+      hidden: (n: number) => `${n} excluded (closed or archived)`,
+      tabs: {
+        label: 'Roadmap views',
+        frise: 'Timeline',
+        projets: 'Projects',
+        jalons: 'Milestones',
+      },
+      baseline: {
+        label: 'Baseline',
+        latest: 'Latest baseline',
+      },
+      includeClosed: 'Include closed projects',
+      gap: {
+        onTrack: 'on time',
+        ahead: (n: number) => `${n} working days early`,
+        days: (n: number) => `+${n} working days`,
+        none: '—',
+      },
+      frise: {
+        caption: (n: number) => `Consolidated roadmap timeline, ${n} project${n > 1 ? 's' : ''}`,
+        today: 'Today',
+        lane: (key: string, sub: string) => `Lane ${key}${sub ? ` · ${sub}` : ''}`,
+        unscheduled: 'unscheduled',
+        barTitle: (key: string, start: string, end: string) =>
+          `${key}: planned from ${start} to ${end}`,
+        baselineTitle: (name: string, end: string, gap: string) =>
+          `Baseline “${name}”: end on ${end} · ${gap}`,
+        calculatedTitle: (key: string, end: string) => `${key}: calculated schedule end on ${end}`,
+        phaseTitle: (name: string, start: string, end: string, current: string) =>
+          `Phase ${name}: from ${start} to ${end}${current}`,
+        current: ' (current)',
+        reviewTitle: (label: string, planned: string, held: string, late: string) =>
+          `Review ${label}: planned on ${planned}${held}${late}`,
+        held: ', held on',
+        late: ' · held late',
+        releaseTitle: (name: string, endsOn: string, released: string) =>
+          `Release ${name}: delivery on ${endsOn}${released}`,
+        released: ' · released',
+        legend: {
+          label: 'Timeline legend',
+          bar: 'Planned project',
+          ghost: 'Baseline',
+          calc: 'Calculated end',
+          phase: 'Phase',
+          review: 'Review',
+          release: 'Release',
+        },
+      },
+      projects: {
+        label: (name: string) => `Projects of the roadmap of portfolio ${name}`,
+        rowLabel: (key: string) => `Project ${key}`,
+        columns: {
+          project: 'Project',
+          state: 'State',
+          plannedEnd: 'Planned end',
+          calculatedEnd: 'Calculated end',
+          baseline: 'Baseline',
+          gap: 'Gap',
+          phase: 'Current phase',
+          nextReview: 'Next review',
+        },
+        none: '—',
+        unscheduled: 'unscheduled',
+        empty: 'No project in this portfolio.',
+        messages: {
+          selectAll: 'Select all projects',
+          selectRow: (label: string) => `Select ${label}`,
+          resizeColumn: (header: string) => `Width of column ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} projects`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No project selected' : `${count} projects selected`,
+          hint: 'Arrows to move, Enter opens the project, clicking a header sorts the column.',
+        },
+      },
+      milestones: {
+        label: (n: number) =>
+          `Consolidated milestones of the portfolio, ${n} milestone${n > 1 ? 's' : ''}`,
+        rowLabel: (project: string, label: string) => `${project} · ${label}`,
+        columns: {
+          project: 'Project',
+          kind: 'Kind',
+          milestone: 'Milestone',
+          planned: 'Planned on',
+          actual: 'Done on',
+          deviation: 'Deviation',
+        },
+        kinds: { review: 'Review', release: 'Release' },
+        none: '—',
+        notHeld: 'not held',
+        onTrack: 'on time',
+        heldLate: 'held late',
+        empty: 'No milestone planned in this portfolio.',
+        messages: {
+          selectAll: 'Select all milestones',
+          selectRow: (label: string) => `Select ${label}`,
+          resizeColumn: (header: string) => `Width of column ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} milestones`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No milestone selected' : `${count} milestones selected`,
+          hint: 'Arrows to move, Enter opens the project, clicking a header sorts the column.',
+        },
+      },
+    },
+    gates: {
+      loading: 'Loading the gate board…',
+      loadError: {
+        title: 'The gate board could not be read.',
+        retry: 'Retry',
+      },
+      reserved: 'Reserved for steering roles (admin, pm, pmo, director).',
+      subtitle: (n: number) =>
+        n > 1 ? `${n} projects with a template` : '1 project with a template',
+      empty: 'No project of the portfolio is attached to a template: no gate to pass.',
+      table: {
+        label: (name: string) => `Gate board of portfolio ${name}`,
+        rowLabel: (project: string) => `Current gate of ${project}`,
+        columns: {
+          project: 'Project',
+          gate: 'Current gate',
+          reviewPlanned: 'Review planned',
+          reviewHeld: 'Review held',
+          decision: 'Decision',
+          criteria: 'Criteria',
+          passage: 'Passage',
+        },
+        none: '—',
+        gateLabel: (phaseName: string, review: string) =>
+          review ? `${phaseName} (review ${review.toUpperCase()})` : phaseName,
+        decisions: { go: 'Go', go_with_reserves: 'Go with reserves', no_go: 'No-go' },
+        criteria: {
+          met: (met: number, total: number) => `${met} of ${total} met`,
+          manual: (n: number) => (n > 0 ? `${n} to confirm` : ''),
+          automatic: (n: number) => (n > 0 ? `${n} automatic remaining` : ''),
+        },
+        passage: {
+          yes: 'Ready to pass',
+          no: 'Criteria remaining',
+        },
+        messages: {
+          selectAll: 'Select all gates',
+          selectRow: (label: string) => `Select ${label}`,
+          resizeColumn: (header: string) => `Width of column ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} gates`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No gate selected' : `${count} gates selected`,
+          hint: 'Arrows to move, Enter opens the project, clicking a header sorts the column.',
+        },
+      },
+    },
+    jalons: {
+      loading: 'Loading the milestone trend…',
+      loadError: {
+        title: 'The milestone trend could not be read.',
+        retry: 'Retry',
+      },
+      reserved: 'Reserved for steering roles (admin, pm, pmo, director).',
+      project: {
+        label: 'Project',
+        empty: 'No project in this portfolio.',
+      },
+      fields: { planned_end: 'Planned end', review_planned_on: 'Planned review' },
+      empty: 'No planned-date change recorded for this project.',
+      chart: {
+        caption: (project: string) =>
+          `Milestone trend of ${project}: planned date versus date of the survey`,
+        xAxis: 'Survey date',
+        yAxis: 'Planned date',
+        legendLabel: 'Milestone trend series',
+        pointTitle: (series: string, at: string, planned: string) =>
+          `${series}: on ${at}, planned on ${planned}`,
+        slip: (series: string, days: number) => `${series}: slipped by ${days} d`,
+        stable: (series: string) => `${series}: stable`,
+      },
+    },
   },
   shell: {
     skip: 'Skip to content',

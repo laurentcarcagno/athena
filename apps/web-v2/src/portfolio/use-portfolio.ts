@@ -3,19 +3,28 @@ import { ApiError, api, useStreamEvent, useTicketChanges } from '@athena/web-cor
 import type { WidgetLoad } from '../dashboard/use-widgets';
 import {
   parseAlerts,
+  parseGates,
   parseHealthTable,
+  parseMilestoneTrend,
   parsePortfolioRisks,
   parsePortfolioSummaries,
   parsePortfolioSummary,
+  parseRoadmap,
   parseTrend,
   type HealthTable,
+  type MilestoneTrend,
   type PortfolioAlert,
+  type PortfolioGates,
+  type PortfolioRoadmap,
   type PortfolioSummary,
   type PortfolioTrend,
   type RiskMatrix,
 } from './portfolio-model';
 
 const enc = encodeURIComponent;
+
+/** Les rôles de pilotage qui lisent les lectures réservées du portefeuille (`alerts`, `risks`, `roadmap`, `gates`, `milestone-trend` : admin, pm, pmo, director — pas la finance seule). */
+export const PILOTAGE_ROLES = ['admin', 'pm', 'pmo', 'director'] as const;
 
 /** Rejoue les lectures des écrans de portefeuille sur SSE : tout changement de ticket (`ticket`, n'importe quel
  * projet — la santé d'un portefeuille en dépend) et tout `resync`, comme les rapports (L47) et les cartes (L35). */
@@ -197,5 +206,47 @@ export function usePortfolioRisks(
   return useReservedData<RiskMatrix>(
     mode && key ? `/v1/portfolios/${enc(key)}/risks` : null,
     parsePortfolioRisks,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/roadmap[?includeClosed=1][&baseline=…]` (L54) : la roadmap consolidée — phases, revues,
+ * versions et réel contre baseline. `query` est la chaîne déduite de l'adresse (`roadmapQueryOf`). Lecture réservée
+ * aux rôles de pilotage, comme les alertes.
+ */
+export function useRoadmap(
+  key: string,
+  mode: boolean,
+  query: string,
+): { state: WidgetLoad<PortfolioRoadmap | null>; reload: () => void } {
+  return useReservedData<PortfolioRoadmap>(
+    mode && key ? `/v1/portfolios/${enc(key)}/roadmap${query}` : null,
+    parseRoadmap,
+  );
+}
+
+/** `GET /v1/portfolios/:clé/gates` (L54) : le tableau de passage des gates, mêmes rôles que les alertes. */
+export function useGates(
+  key: string,
+  mode: boolean,
+): { state: WidgetLoad<PortfolioGates | null>; reload: () => void } {
+  return useReservedData<PortfolioGates>(
+    mode && key ? `/v1/portfolios/${enc(key)}/gates` : null,
+    parseGates,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/milestone-trend/:projet` (L54) : la courbe de tendance des jalons (MTA) d'un projet.
+ * `projet` vide : aucune lecture. Mêmes rôles que les alertes.
+ */
+export function useMilestoneTrend(
+  key: string,
+  mode: boolean,
+  project: string,
+): { state: WidgetLoad<MilestoneTrend | null>; reload: () => void } {
+  return useReservedData<MilestoneTrend>(
+    mode && key && project ? `/v1/portfolios/${enc(key)}/milestone-trend/${enc(project)}` : null,
+    parseMilestoneTrend,
   );
 }

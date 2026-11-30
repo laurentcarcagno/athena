@@ -1,8 +1,10 @@
 /*
- * Les écrans Portefeuilles et Portefeuille (`/portefeuilles`, `/portefeuilles/:clé`, lot L53, phase I, maquette
- * « Portefeuille » de `design/`) : liste des portefeuilles, navigation de section, tableau de santé virtualisé
- * (D-23), filtres en pastilles à bascule et panneau latéral (alertes, risques majeurs). Rien d'autre que des
- * jetons (lint-v2) ; les composants (navigation, tableau, pastilles, états) viennent de `@athena/ui-v2`.
+ * Les écrans Portefeuilles et Portefeuille (`/portefeuilles`, `/portefeuilles/:clé`, lots L53-L54, phase I,
+ * maquettes « Portefeuille » et « Planning » de `design/`) : liste des portefeuilles, navigation de section,
+ * tableau de santé virtualisé (D-23), filtres en pastilles à bascule et panneau latéral (alertes, risques
+ * majeurs), section Roadmap (frise SVG maison, D-43 : projets, phases, revues, versions, réel contre baseline),
+ * section Gates (tableau de passage) et section Jalons (graphe MTA en SVG maison). Rien d'autre que des jetons
+ * (lint-v2) ; les composants (navigation, tableau, pastilles, états) viennent de `@athena/ui-v2`.
  */
 
 .ath-portfolios,
@@ -323,6 +325,294 @@
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-caption-size);
   line-height: var(--ath-text-caption-line-height);
+}
+
+/* — sections Roadmap, Gates et Jalons (L54) ———————————————————————————————————— */
+
+.ath-portfolio__roadmap,
+.ath-portfolio__gates,
+.ath-portfolio__jalons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__select {
+  min-inline-size: var(--ath-size-col-xl);
+}
+
+.ath-portfolio__criteria {
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+/* — frise de la roadmap (SVG maison, D-43) — */
+
+.ath-portfolio__frise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__frise-scroll {
+  overflow-x: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-portfolio__svg {
+  display: block;
+  min-inline-size: 100%;
+  block-size: auto;
+}
+
+.ath-portfolio__chart {
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  max-inline-size: 100%;
+}
+
+.ath-portfolio__chart .ath-portfolio__svg {
+  inline-size: 100%;
+}
+
+.ath-portfolio__grid {
+  stroke: var(--ath-color-border-subtle);
+  stroke-width: 1;
+}
+
+.ath-portfolio__axis {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-portfolio__axis-title {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+}
+
+.ath-portfolio__today {
+  stroke: var(--ath-color-state-blocking-fg);
+  stroke-width: 1;
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-portfolio__lane-key {
+  fill: var(--ath-color-text-strong);
+  font-family: var(--ath-font-family-mono);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-portfolio__lane-sub {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-portfolio__bar {
+  fill: var(--ath-color-data-neutral);
+  stroke: var(--ath-color-border-strong);
+  stroke-width: 1;
+}
+
+.ath-portfolio__ghost {
+  fill: none;
+  stroke: var(--ath-color-text-muted);
+  stroke-width: 1;
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-portfolio__calc {
+  fill: var(--ath-color-state-blocking-fg);
+}
+
+.ath-portfolio__phase {
+  fill: var(--ath-color-bg-muted);
+  stroke: var(--ath-color-border-strong);
+  stroke-width: 1;
+}
+
+.ath-portfolio__phase--current {
+  fill: var(--ath-color-data-1);
+  stroke: var(--ath-color-border-strong);
+}
+
+.ath-portfolio__review {
+  fill: var(--ath-color-bg-surface);
+  stroke: var(--ath-color-text-strong);
+  stroke-width: 1;
+}
+
+.ath-portfolio__review--held {
+  fill: var(--ath-color-text-strong);
+}
+
+.ath-portfolio__review--late {
+  stroke: var(--ath-color-state-blocking-fg);
+  fill: var(--ath-color-state-blocking-bg);
+}
+
+.ath-portfolio__release {
+  fill: var(--ath-color-data-2);
+  stroke: var(--ath-color-border-strong);
+  stroke-width: 1;
+}
+
+.ath-portfolio__release--done {
+  fill: var(--ath-color-state-validated-solid);
+}
+
+/* — graphe MTA — */
+
+.ath-portfolio__mta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__mta-line--1,
+.ath-portfolio__mta-point--1,
+.ath-portfolio__swatch--mta-1 {
+  stroke: var(--ath-color-data-1);
+  fill: var(--ath-color-data-1);
+  background: var(--ath-color-data-1);
+}
+
+.ath-portfolio__mta-line--2,
+.ath-portfolio__mta-point--2,
+.ath-portfolio__swatch--mta-2 {
+  stroke: var(--ath-color-data-2);
+  fill: var(--ath-color-data-2);
+  background: var(--ath-color-data-2);
+}
+
+.ath-portfolio__mta-line--3,
+.ath-portfolio__mta-point--3,
+.ath-portfolio__swatch--mta-3 {
+  stroke: var(--ath-color-data-3);
+  fill: var(--ath-color-data-3);
+  background: var(--ath-color-data-3);
+}
+
+.ath-portfolio__mta-line--4,
+.ath-portfolio__mta-point--4,
+.ath-portfolio__swatch--mta-4 {
+  stroke: var(--ath-color-data-4);
+  fill: var(--ath-color-data-4);
+  background: var(--ath-color-data-4);
+}
+
+.ath-portfolio__mta-line--5,
+.ath-portfolio__mta-point--5,
+.ath-portfolio__swatch--mta-5 {
+  stroke: var(--ath-color-data-5);
+  fill: var(--ath-color-data-5);
+  background: var(--ath-color-data-5);
+}
+
+.ath-portfolio__mta-line--6,
+.ath-portfolio__mta-point--6,
+.ath-portfolio__swatch--mta-6 {
+  stroke: var(--ath-color-data-6);
+  fill: var(--ath-color-data-6);
+  background: var(--ath-color-data-6);
+}
+
+.ath-portfolio__mta-line--7,
+.ath-portfolio__mta-point--7,
+.ath-portfolio__swatch--mta-7 {
+  stroke: var(--ath-color-data-7);
+  fill: var(--ath-color-data-7);
+  background: var(--ath-color-data-7);
+}
+
+.ath-portfolio__mta-line--8,
+.ath-portfolio__mta-point--8,
+.ath-portfolio__swatch--mta-8 {
+  stroke: var(--ath-color-data-8);
+  fill: var(--ath-color-data-8);
+  background: var(--ath-color-data-8);
+}
+
+.ath-portfolio__mta-line {
+  stroke-width: var(--ath-graph-edge-width);
+  fill: none;
+}
+
+.ath-portfolio__mta-point {
+  stroke: var(--ath-color-bg-surface);
+  stroke-width: 1;
+}
+
+/* — légende de la frise et du graphe — */
+
+.ath-portfolio__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-md);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-portfolio__swatch {
+  display: inline-block;
+  inline-size: var(--ath-gap-md);
+  block-size: var(--ath-gap-sm);
+  border-radius: var(--ath-radius-xs);
+}
+
+.ath-portfolio__swatch--bar {
+  background: var(--ath-color-data-neutral);
+  border: var(--ath-size-border) solid var(--ath-color-border-strong);
+}
+
+.ath-portfolio__swatch--ghost {
+  background: none;
+  border: var(--ath-size-border) dashed var(--ath-color-text-muted);
+}
+
+.ath-portfolio__swatch--calc {
+  background: var(--ath-color-state-blocking-fg);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  border-radius: 0;
+}
+
+.ath-portfolio__swatch--phase {
+  background: var(--ath-color-data-1);
+  border: var(--ath-size-border) solid var(--ath-color-border-strong);
+}
+
+.ath-portfolio__swatch--review {
+  background: var(--ath-color-bg-surface);
+  border: var(--ath-size-border) solid var(--ath-color-text-strong);
+  transform: rotate(45deg);
+  border-radius: 0;
+  inline-size: var(--ath-gap-sm);
+}
+
+.ath-portfolio__swatch--release {
+  background: var(--ath-color-data-2);
+  border: var(--ath-size-border) solid var(--ath-color-border-strong);
+}
+
+.ath-portfolio__swatch--mta {
+  inline-size: var(--ath-gap-lg);
+  block-size: var(--ath-size-border);
+  border-radius: 0;
 }
 
 /* — étroit : la navigation de section passe au-dessus, le panneau sous le tableau — */

@@ -3274,6 +3274,187 @@ export const fr = {
         bands: { low: 'faible', moderate: 'modéré', high: 'élevé', critical: 'critique' },
       },
     },
+    roadmap: {
+      loading: 'Chargement de la roadmap…',
+      loadError: {
+        title: 'La roadmap n’a pas pu être lue.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      subtitle: (n: number) => (n > 1 ? `${n} projets` : '1 projet'),
+      hidden: (n: number) => `${n} exclu${n > 1 ? 's' : ''} (clos ou archivés)`,
+      tabs: {
+        label: 'Vues de la roadmap',
+        frise: 'Frise',
+        projets: 'Projets',
+        jalons: 'Jalons',
+      },
+      baseline: {
+        label: 'Baseline',
+        latest: 'Dernière baseline',
+      },
+      includeClosed: 'Inclure les projets clos',
+      gap: {
+        onTrack: 'à l’heure',
+        ahead: (n: number) => `${n} j ouvrés en avance`,
+        days: (n: number) => `+${n} j ouvrés`,
+        none: '—',
+      },
+      frise: {
+        caption: (n: number) => `Frise de la roadmap consolidée, ${n} projet${n > 1 ? 's' : ''}`,
+        today: 'Aujourd’hui',
+        lane: (key: string, sub: string) => `Couloir ${key}${sub ? ` · ${sub}` : ''}`,
+        unscheduled: 'non planifié',
+        barTitle: (key: string, start: string, end: string) =>
+          `${key} : prévu du ${start} au ${end}`,
+        baselineTitle: (name: string, end: string, gap: string) =>
+          `Baseline « ${name} » : fin au ${end} · ${gap}`,
+        calculatedTitle: (key: string, end: string) =>
+          `${key} : fin calculée du planning au ${end}`,
+        phaseTitle: (name: string, start: string, end: string, current: string) =>
+          `Phase ${name} : du ${start} au ${end}${current}`,
+        current: ' (en cours)',
+        reviewTitle: (label: string, planned: string, held: string, late: string) =>
+          `Revue ${label} : prévue le ${planned}${held}${late}`,
+        held: ', tenue le',
+        late: ' · tenue en retard',
+        releaseTitle: (name: string, endsOn: string, released: string) =>
+          `Version ${name} : livraison au ${endsOn}${released}`,
+        released: ' · livrée',
+        legend: {
+          label: 'Légende de la frise',
+          bar: 'Projet prévu',
+          ghost: 'Baseline',
+          calc: 'Fin calculée',
+          phase: 'Phase',
+          review: 'Revue',
+          release: 'Version',
+        },
+      },
+      projects: {
+        label: (name: string) => `Projets de la roadmap du portefeuille ${name}`,
+        rowLabel: (key: string) => `Projet ${key}`,
+        columns: {
+          project: 'Projet',
+          state: 'État',
+          plannedEnd: 'Fin prévue',
+          calculatedEnd: 'Fin calculée',
+          baseline: 'Baseline',
+          gap: 'Écart',
+          phase: 'Phase en cours',
+          nextReview: 'Prochaine revue',
+        },
+        none: '—',
+        unscheduled: 'non planifié',
+        empty: 'Aucun projet dans ce portefeuille.',
+        messages: {
+          selectAll: 'Sélectionner tous les projets',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} projets`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucun projet sélectionné' : `${count} projets sélectionnés`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le projet, cliquer un en-tête trie la colonne.',
+        },
+      },
+      milestones: {
+        label: (n: number) => `Jalons consolidés du portefeuille, ${n} jalon${n > 1 ? 's' : ''}`,
+        rowLabel: (project: string, label: string) => `${project} · ${label}`,
+        columns: {
+          project: 'Projet',
+          kind: 'Sorte',
+          milestone: 'Jalon',
+          planned: 'Prévu le',
+          actual: 'Réalisé le',
+          deviation: 'Écart',
+        },
+        kinds: { review: 'Revue', release: 'Version' },
+        none: '—',
+        notHeld: 'non tenue',
+        onTrack: 'à l’heure',
+        heldLate: 'tenue en retard',
+        empty: 'Aucun jalon prévu dans ce portefeuille.',
+        messages: {
+          selectAll: 'Sélectionner tous les jalons',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} jalons`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucun jalon sélectionné' : `${count} jalons sélectionnés`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le projet, cliquer un en-tête trie la colonne.',
+        },
+      },
+    },
+    gates: {
+      loading: 'Chargement du tableau de passage…',
+      loadError: {
+        title: 'Le tableau de passage n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      subtitle: (n: number) => (n > 1 ? `${n} projets à gabarit` : '1 projet à gabarit'),
+      empty: 'Aucun projet du portefeuille n’est rattaché à un gabarit : aucune gate à passer.',
+      table: {
+        label: (name: string) => `Tableau de passage des gates du portefeuille ${name}`,
+        rowLabel: (project: string) => `Gate en cours de ${project}`,
+        columns: {
+          project: 'Projet',
+          gate: 'Gate en cours',
+          reviewPlanned: 'Revue prévue',
+          reviewHeld: 'Revue tenue',
+          decision: 'Décision',
+          criteria: 'Critères',
+          passage: 'Passage',
+        },
+        none: '—',
+        gateLabel: (phaseName: string, review: string) =>
+          review ? `${phaseName} (revue ${review.toUpperCase()})` : phaseName,
+        decisions: { go: 'Go', go_with_reserves: 'Go avec réserves', no_go: 'No-go' },
+        criteria: {
+          met: (met: number, total: number) => `${met} sur ${total} remplis`,
+          manual: (n: number) => (n > 0 ? `${n} à confirmer` : ''),
+          automatic: (n: number) => (n > 0 ? `${n} restante${n > 1 ? 's' : ''} auto` : ''),
+        },
+        passage: {
+          yes: 'Prêt à passer',
+          no: 'Critères restants',
+        },
+        messages: {
+          selectAll: 'Sélectionner toutes les gates',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} gates`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune gate sélectionnée' : `${count} gates sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le projet, cliquer un en-tête trie la colonne.',
+        },
+      },
+    },
+    jalons: {
+      loading: 'Chargement de la tendance des jalons…',
+      loadError: {
+        title: 'La tendance des jalons n’a pas pu être lue.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      project: {
+        label: 'Projet',
+        empty: 'Aucun projet dans ce portefeuille.',
+      },
+      fields: { planned_end: 'Fin prévue', review_planned_on: 'Revue prévue' },
+      empty: 'Aucun changement de date prévue enregistré pour ce projet.',
+      chart: {
+        caption: (project: string) =>
+          `Tendance des jalons de ${project} : date prévue en fonction de la date du relevé`,
+        xAxis: 'Date du relevé',
+        yAxis: 'Date prévue',
+        legendLabel: 'Séries de la tendance des jalons',
+        pointTitle: (series: string, at: string, planned: string) =>
+          `${series} : le ${at}, prévu au ${planned}`,
+        slip: (series: string, days: number) => `${series} : glisse de ${days} j`,
+        stable: (series: string) => `${series} : stable`,
+      },
+    },
   },
   shell: {
     skip: 'Aller au contenu',

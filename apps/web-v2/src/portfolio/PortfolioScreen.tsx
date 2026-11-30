@@ -7,18 +7,22 @@ import { NotFound } from '../shell/ScreenSkeleton';
 import { PORTFOLIO_SECTIONS, sectionOf, type PortfolioSection } from './portfolio-model';
 import { usePortfolio } from './use-portfolio';
 import { SanteView } from './SanteView';
+import { RoadmapView } from './RoadmapView';
+import { GatesView } from './GatesView';
+import { JalonsView } from './JalonsView';
 import './portfolio.css';
 
 const enc = encodeURIComponent;
 
 /**
  * L'écran Portefeuille (`/portefeuilles/:clé`, et ses sections `/portefeuilles/:clé/:s`, `…/roadmap`,
- * `…/revues/:id`, L53, phase I, maquette « Portefeuille » de `design/`) : l'en-tête du portefeuille lu par
- * `GET /v1/portfolios/:clé`, la navigation verticale des seize sections du contrat (`urls.md`, « Portefeuille »)
- * et le corps de la section courante. Livrée en L53 : la section Santé (la racine), qui porte le tableau de
- * santé (forcée, avec note, et tendance), les filtres, les alertes et les risques majeurs ; les autres sections
- * montrent la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une section du contrat
- * est une page introuvable.
+ * `…/revues/:id`, L53-L54, phase I, maquettes « Portefeuille » et « Planning » de `design/`) : l'en-tête du
+ * portefeuille lu par `GET /v1/portfolios/:clé`, la navigation verticale des seize sections du contrat
+ * (`urls.md`, « Portefeuille ») et le corps de la section courante. Livrées : la section Santé (la racine, L53 :
+ * tableau de santé forcée avec note et tendance, filtres, alertes et risques majeurs), et en L54 la Roadmap
+ * (phases, revues, versions, réel contre baseline), les Gates (tableau de passage) et les Jalons (MTA) ; les autres
+ * sections montrent la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une section du
+ * contrat est une page introuvable.
  */
 export function PortfolioScreen() {
   const t = useT();
@@ -87,6 +91,12 @@ export function PortfolioScreen() {
           <div className="ath-portfolio__body">
             {section === 'sante' ? (
               <SanteView clé={cle} />
+            ) : section === 'roadmap' ? (
+              <RoadmapView clé={cle} />
+            ) : section === 'gates' ? (
+              <GatesView clé={cle} name={name} />
+            ) : section === 'jalons' ? (
+              <JalonsView clé={cle} />
             ) : (
               <NotDelivered clé={cle} section={section} />
             )}
