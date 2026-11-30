@@ -572,7 +572,7 @@ Fin de phase : point d'étape.
 ### Phase H : rapports du projet (R8)
 Motif M-Analyse.
 
-#### L47 [ ] Rapports et Avancement
+#### L47 [x] Rapports et Avancement
 - **Livrables** : `/p/:p/rapports/:r`, vélocité, flux cumulé, indicateurs, qualité.
 - **Skills** : DV.
 
