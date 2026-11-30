@@ -618,3 +618,132 @@
   gap: var(--ath-gap-sm);
   flex-wrap: wrap;
 }
+
+/* — rapport Conformité (L49) ————————————————————————————————————————————————— */
+
+.ath-reports__conformite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+}
+
+.ath-reports__conf-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-reports__conf-rate {
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-page-title-size);
+  font-weight: var(--ath-text-page-title-weight);
+  line-height: var(--ath-text-page-title-line-height);
+}
+
+.ath-reports__conf-table {
+  overflow-x: auto;
+}
+
+.ath-reports__conf-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-hair);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-reports__conf-matrix .ath-reports__matrix-colhead {
+  writing-mode: initial;
+}
+
+.ath-reports__conf-cell {
+  min-inline-size: var(--ath-size-col-md);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-reports__conf-cell--applicable {
+  color: var(--ath-color-state-validated-fg);
+}
+
+.ath-reports__conf-cell--not_applicable {
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-reports__conf-cell--modified {
+  color: var(--ath-color-state-suspect-fg);
+}
+
+.ath-reports__conf-edit {
+  inline-size: 100%;
+  block-size: 100%;
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-reports__conf-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-reports__conf-file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-reports__conf-phases {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-reports__conf-gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-reports__conf-gate-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  max-inline-size: var(--ath-size-col-xl);
+}
+
+.ath-reports__conf-phaselist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-reports__conf-phase {
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-reports__conf-phase[aria-current='step'] {
+  border-color: var(--ath-color-border-strong, var(--ath-color-text-muted));
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-reports__conf-history summary {
+  cursor: pointer;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-reports__conf-history ul {
+  margin: var(--ath-gap-xs) 0 0;
+  padding-inline-start: var(--ath-gap-md);
+}

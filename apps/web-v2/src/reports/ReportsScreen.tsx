@@ -6,6 +6,7 @@ import { BASENAME } from '../router';
 import { REPORT_INFOS, reportOf } from './reports-model';
 import { AvancementView } from './AvancementView';
 import { TracabiliteView } from './TracabiliteView';
+import { ConformiteView } from './ConformiteView';
 import './reports.css';
 
 const enc = encodeURIComponent;
@@ -14,8 +15,9 @@ const enc = encodeURIComponent;
  * L'écran Rapports (`/p/:p/rapports/:r`, phase H, motif M-Analyse) : la navigation verticale des huit rapports du
  * contrat (`urls.md`, section « Rapports » ; le garde de route a déjà écarté un `:r` inconnu et vérifié le rôle et le
  * module du rapport) et le corps du rapport courant. Livré en L47 (Avancement : vélocité, flux cumulé, indicateurs,
- * qualité) et L48 (Traçabilité : score, règles, matrice, suspects, export) ; les autres rapports montrent la note
- * de non-livraison, comme les sections de l'Administration.
+ * qualité), L48 (Traçabilité : score, règles, matrice, suspects, export) et L49 (Conformité : import de clauses,
+ * tailoring, conformité + export, phases et gates) ; les autres rapports montrent la note de non-livraison, comme
+ * les sections de l'Administration.
  */
 export function ReportsScreen() {
   const { p = '', r = '' } = useParams();
@@ -52,6 +54,8 @@ export function ReportsScreen() {
           {report === null ? null : report.delivered ? (
             report.id === 'tracabilite' ? (
               <TracabiliteView project={p} />
+            ) : report.id === 'conformite' ? (
+              <ConformiteView project={p} />
             ) : (
               <AvancementView project={p} />
             )
