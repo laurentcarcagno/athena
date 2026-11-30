@@ -15,6 +15,10 @@ import { SanteView } from './SanteView';
 import { RoadmapView } from './RoadmapView';
 import { GatesView } from './GatesView';
 import { JalonsView } from './JalonsView';
+import { RisquesView } from './RisquesView';
+import { ActionsView } from './ActionsView';
+import { AlertesView } from './AlertesView';
+import { DecisionsView } from './DecisionsView';
 import { InstantanesView } from './InstantanesView';
 import { RevuesView } from './RevuesView';
 import { ReviewDossierView } from './ReviewDossierView';
@@ -29,10 +33,11 @@ const enc = encodeURIComponent;
  * (`urls.md`, « Portefeuille ») et le corps de la section courante. Livrées : la section Santé (la racine, L53 :
  * tableau de santé forcée avec note et tendance, filtres, alertes et risques majeurs, actions « Figer un instantané »
  * et « Préparer la revue » en L55), en L54 la Roadmap (phases, revues, versions, réel contre baseline), les Gates
- * (tableau de passage) et les Jalons (MTA), et en L55 les Instantanés (liste, comparaison, rétention) et les Revues
- * (liste, préparation) avec le dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`) ; les autres sections
- * montrent la note de non-livraison, comme les rapports (L47). Une adresse qui n'est pas une section du contrat est
- * une page introuvable.
+ * (tableau de passage) et les Jalons (MTA), en L55 les Instantanés (liste, comparaison, rétention) et les Revues
+ * (liste, préparation) avec le dossier de revue imprimable (`/portefeuilles/:clé/revues/:id`), et en L56 les Risques
+ * (matrice consolidée et registre), les Actions (suivi par projet et retards), le centre d'Alertes et les Décisions
+ * (journal, enregistrement, application de l'avenant) ; les autres sections montrent la note de non-livraison, comme
+ * les rapports (L47). Une adresse qui n'est pas une section du contrat est une page introuvable.
  */
 export function PortfolioScreen() {
   const t = useT();
@@ -108,6 +113,14 @@ export function PortfolioScreen() {
               <GatesView clé={cle} name={name} />
             ) : section === 'jalons' ? (
               <JalonsView clé={cle} />
+            ) : section === 'risques' ? (
+              <RisquesView clé={cle} name={name} />
+            ) : section === 'actions' ? (
+              <ActionsView clé={cle} name={name} />
+            ) : section === 'alertes' ? (
+              <AlertesView clé={cle} />
+            ) : section === 'decisions' ? (
+              <DecisionsView clé={cle} name={name} />
             ) : section === 'instantanes' ? (
               <InstantanesView clé={cle} name={name} />
             ) : section === 'revues' ? (

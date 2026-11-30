@@ -3462,6 +3462,203 @@ export const fr = {
       reviewPrepared: 'Revue préparée, son dossier est ouvert.',
       failed: (message: string) => `Échec : ${message}`,
     },
+    risques: {
+      loading: 'Chargement des risques consolidés…',
+      loadError: {
+        title: 'Les risques consolidés n’ont pas pu être lus.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      subtitle: (total: number, majors: number) =>
+        `${total} risque${total > 1 ? 's' : ''} ouvert${total > 1 ? 's' : ''} noté${total > 1 ? 's' : ''} · ${majors} majeur${majors > 1 ? 's' : ''} (criticité 10 ou plus)`,
+      register: {
+        title: 'Les plus critiques',
+        label: (name: string) =>
+          `Dix risques les plus critiques du portefeuille ${name}, du plus au moins critique`,
+        rowLabel: (key: string) => `Risque ${key}`,
+        columns: {
+          key: 'Clé',
+          project: 'Projet',
+          probability: 'Probabilité',
+          impact: 'Impact',
+          criticality: 'Criticité',
+        },
+        none: '—',
+        empty: 'Aucun risque ouvert noté dans ce portefeuille.',
+        criticality: (score: number, probability: number, impact: number) =>
+          `criticité ${score} (${probability} × ${impact})`,
+        messages: {
+          selectAll: 'Sélectionner tous les risques',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} risques`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucun risque sélectionné' : `${count} risques sélectionnés`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le risque, cliquer un en-tête trie la colonne.',
+        },
+      },
+    },
+    actionTracking: {
+      loading: 'Chargement du suivi des actions…',
+      loadError: {
+        title: 'Le suivi des actions n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      subtitle: (open: number, late: number, closed: number) =>
+        `${open} ouverte${open > 1 ? 's' : ''} · ${late} en retard · ${closed} close${closed > 1 ? 's' : ''}`,
+      summary: {
+        title: 'Par projet',
+        label: (name: string) => `Actions du portefeuille ${name}, par projet`,
+        rowLabel: (project: string) => `Actions de ${project}`,
+        columns: { project: 'Projet', open: 'Ouvertes', late: 'En retard', closed: 'Closes' },
+        none: '—',
+        empty: 'Aucune action dans ce portefeuille.',
+        messages: {
+          selectAll: 'Sélectionner tous les projets',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} projets`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucun projet sélectionné' : `${count} projets sélectionnés`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le projet, cliquer un en-tête trie la colonne.',
+        },
+      },
+      overdue: {
+        title: 'En retard (échéance dépassée)',
+        label: (name: string) => `Actions en retard du portefeuille ${name}`,
+        rowLabel: (key: string) => `Action ${key}`,
+        columns: { key: 'Clé', project: 'Projet', due: 'Échéance', assignee: 'Assignée à' },
+        none: '—',
+        empty: 'Aucune action en retard.',
+        messages: {
+          selectAll: 'Sélectionner toutes les actions en retard',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} actions`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune action sélectionnée' : `${count} actions sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre l’action, cliquer un en-tête trie la colonne.',
+        },
+      },
+    },
+    alertes: {
+      title: 'Centre d’alertes',
+      loading: 'Chargement du centre d’alertes…',
+      loadError: {
+        title: 'Les alertes n’ont pas pu être lues.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      subtitle: (n: number) => (n > 1 ? `${n} alertes actives` : '1 alerte active'),
+      empty:
+        'Aucune alerte pour le moment : les alertes sont calculées à la lecture et se résolvent seules quand leur cause disparaît.',
+      note: 'Les alertes sont calculées à la lecture ; il n’y a rien à acquitter.',
+    },
+    decisions: {
+      loading: 'Chargement des décisions…',
+      loadError: {
+        title: 'Les décisions n’ont pas pu être lues.',
+        retry: 'Réessayer',
+      },
+      reserved: 'Réservé aux rôles de pilotage (admin, pm, pmo, director).',
+      subtitle: (n: number) => (n > 1 ? `${n} décisions` : '1 décision'),
+      filters: {
+        label: 'Filtrer les décisions',
+        project: {
+          label: 'Projet',
+          all: 'Tous les projets',
+          empty: 'Aucun projet dans ce portefeuille',
+        },
+        kind: { label: 'Sorte', all: 'Toutes les sortes' },
+      },
+      kinds: {
+        continue: 'Poursuivre',
+        suspend: 'Suspendre',
+        stop: 'Arrêter',
+        close: 'Clôturer',
+        change: 'Changement chiffré',
+      },
+      proposedStates: {
+        on_hold: 'proposée : en pause (non appliquée)',
+        cancelled: 'proposée : annulé (non appliquée)',
+        completed: 'proposée : terminé (non appliquée)',
+      },
+      table: {
+        label: (name: string) =>
+          `Décisions du portefeuille ${name}, de la plus récente à la plus ancienne`,
+        rowLabel: (id: string) => `Décision ${id}`,
+        columns: {
+          decidedAt: 'Décidée le',
+          project: 'Projet',
+          kind: 'Sorte',
+          rationale: 'Motif',
+          proposal: 'Transition proposée',
+          decidedBy: 'Décidée par',
+          application: 'Application',
+        },
+        none: '—',
+        conditions: (text: string) => `conditions : ${text}`,
+        due: (date: string) => `échéance le ${date}`,
+        cost: (amount: string) => `écart de coût ${amount}`,
+        days: (n: number) => `écart de délai ${n} j`,
+        apply: 'Appliquer l’avenant',
+        appliedOn: (date: string) => `appliquée le ${date}`,
+        notApplicable: '—',
+        empty: 'Aucune décision pour le moment.',
+        messages: {
+          selectAll: 'Sélectionner toutes les décisions',
+          selectRow: (label: string) => `Sélectionner ${label}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} décisions`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune décision sélectionnée' : `${count} décisions sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée ouvre le projet, cliquer un en-tête trie la colonne.',
+        },
+      },
+      create: 'Enregistrer une décision',
+      dialog: {
+        title: 'Enregistrer une décision',
+        description:
+          'Suspendre, arrêter ou clôturer propose une transition du cycle de vie au chef du projet ; la décision ne l’applique pas. Seul un changement chiffré s’applique, par un acte explicite : l’avenant de budget.',
+        project: 'Projet',
+        kind: 'Sorte',
+        rationale: 'Motif (obligatoire)',
+        rationaleHint: '2000 caractères au plus.',
+        conditions: 'Conditions (facultatif)',
+        conditionsHint: '2000 caractères au plus.',
+        owner: 'Responsable (facultatif)',
+        dueOn: 'Échéance (facultatif)',
+        dueOnPlaceholder: 'AAAA-MM-JJ',
+        dueOnInvalid: 'L’échéance doit être une date valide (AAAA-MM-JJ).',
+        costDelta: 'Écart de coût en euros (changement chiffré)',
+        costDeltaHint: 'négatif pour un gain ; exige une catégorie budgétaire',
+        scheduleDeltaDays: 'Écart de délai en jours (changement chiffré)',
+        budgetCategory: 'Catégorie budgétaire',
+        budgetCategoryHint:
+          'obligatoire avec un écart de coût (ex. « opex », « capex » — minuscules)',
+        categoryRequired: 'Un changement chiffré en coût exige une catégorie budgétaire.',
+        invalid: 'Un champ du formulaire est invalide (projet, motif, date, montant ou délai).',
+        proposalNote:
+          'La décision propose une transition du cycle de vie au chef du projet ; elle ne l’applique pas.',
+        cancel: 'Annuler',
+        confirm: 'Enregistrer la décision',
+        creating: 'Enregistrement…',
+        failed: (message: string) => `La décision n’a pas pu être enregistrée : ${message}`,
+      },
+      applyDialog: {
+        title: 'Appliquer l’avenant de budget',
+        description:
+          'Le changement chiffré est appliqué en avenant de budget dans la catégorie indiquée, une seule fois. Une décision déjà appliquée renvoie 409.',
+        confirm: 'Appliquer l’avenant',
+        applying: 'Application…',
+        cancel: 'Annuler',
+        failed: (message: string) => `L’avenant n’a pas pu être appliqué : ${message}`,
+      },
+      created: 'Décision enregistrée.',
+      applied: 'Avenant appliqué au budget.',
+      failed: (message: string) => `Échec : ${message}`,
+    },
     instantanes: {
       loading: 'Chargement des instantanés…',
       loadError: {

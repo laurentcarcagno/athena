@@ -2,7 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { ApiError, api, useStreamEvent, useTicketChanges } from '@athena/web-core';
 import type { WidgetLoad } from '../dashboard/use-widgets';
 import {
+  parseActions,
   parseAlerts,
+  parseDecisions,
   parseGates,
   parseHealthTable,
   parseMilestoneTrend,
@@ -17,9 +19,11 @@ import {
   parseSnapshots,
   parseTrend,
   readPpmRetention,
+  type ActionTracking,
   type HealthTable,
   type MilestoneTrend,
   type PortfolioAlert,
+  type PortfolioDecision,
   type PortfolioGates,
   type PortfolioRoadmap,
   type PortfolioSummary,
@@ -339,5 +343,36 @@ export function useReviewDossier(
   return useReservedData<ReviewDossier>(
     mode && key && id ? `/v1/portfolios/${enc(key)}/reviews/${enc(id)}` : null,
     parseReviewDossier,
+  );
+}
+
+// — Suivi des actions et décisions (L56) —————————————————————————————————————————
+
+/**
+ * `GET /v1/portfolios/:clé/actions` (L56) : le suivi des actions du portefeuille — ouvertes, en retard
+ * (échéance dépassée), closes par projet, et la liste des retards. Mêmes rôles que les alertes.
+ */
+export function useActions(
+  key: string,
+  mode: boolean,
+): { state: WidgetLoad<ActionTracking | null>; reload: () => void } {
+  return useReservedData<ActionTracking>(
+    mode && key ? `/v1/portfolios/${enc(key)}/actions` : null,
+    parseActions,
+  );
+}
+
+/**
+ * `GET /v1/portfolios/:clé/decisions[?project=…&kind=…]` (L56) : le journal des décisions, du plus récent au plus
+ * ancien. `query` est la chaîne déduite de l'adresse (`decisionsQueryOf`). Mêmes rôles que les alertes.
+ */
+export function useDecisions(
+  key: string,
+  mode: boolean,
+  query: string,
+): { state: WidgetLoad<PortfolioDecision[] | null>; reload: () => void } {
+  return useReservedData<PortfolioDecision[]>(
+    mode && key ? `/v1/portfolios/${enc(key)}/decisions${query}` : null,
+    parseDecisions,
   );
 }

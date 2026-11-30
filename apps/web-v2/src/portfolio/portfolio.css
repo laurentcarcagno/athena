@@ -348,6 +348,156 @@
   font-variant-numeric: var(--ath-font-numeric-tabular);
 }
 
+/* — sections Risques, Actions, Alertes et Décisions (L56) ———————————————————————— */
+
+.ath-portfolio__risques,
+.ath-portfolio__actions,
+.ath-portfolio__alertes,
+.ath-portfolio__decisions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-lg);
+  min-inline-size: 0;
+}
+
+/* matrice 5 × 5 consolidée (mêmes jetons que le rapport Risques, L50) */
+
+.ath-portfolio__risk-matrix {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-portfolio__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-portfolio__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-portfolio__swatch {
+  display: inline-block;
+  inline-size: var(--ath-gap-md);
+  block-size: var(--ath-gap-md);
+  border-radius: var(--ath-radius-sm);
+}
+
+.ath-portfolio__legend-count {
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-portfolio__matrix-scroll {
+  overflow-x: auto;
+}
+
+.ath-portfolio__matrix {
+  display: grid;
+  grid-template-columns: var(--mx-grid);
+  gap: var(--ath-gap-hair);
+  min-inline-size: max-content;
+  padding: var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-portfolio__matrix-colhead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--ath-size-control-md);
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-portfolio__risk-grid .ath-portfolio__matrix-rowhead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-block-size: var(--ath-size-control-md);
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-portfolio__risk-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ath-gap-xs);
+  block-size: var(--ath-size-row);
+  border: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  border-radius: var(--ath-radius-sm);
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-portfolio__risk-score {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-portfolio__risk-count {
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-portfolio__risk-cell--low {
+  border-color: var(--ath-color-state-validated-border);
+  background: var(--ath-color-state-validated-bg);
+  color: var(--ath-color-state-validated-fg);
+}
+
+.ath-portfolio__risk-cell--moderate {
+  border-color: var(--ath-color-state-at-risk-border);
+  background: var(--ath-color-state-at-risk-bg);
+  color: var(--ath-color-state-at-risk-fg);
+}
+
+.ath-portfolio__risk-cell--high {
+  border-color: var(--ath-color-state-blocking-border);
+  background: var(--ath-color-state-blocking-bg);
+  color: var(--ath-color-state-blocking-fg);
+}
+
+.ath-portfolio__risk-cell--critical {
+  border-color: var(--ath-color-state-blocking-solid);
+  background: var(--ath-color-state-blocking-solid);
+  color: var(--ath-color-inverse-control-fg);
+}
+
+.ath-portfolio__swatch--risk-low {
+  border: var(--ath-size-border) solid var(--ath-color-state-validated-border);
+  background: var(--ath-color-state-validated-bg);
+}
+
+.ath-portfolio__swatch--risk-moderate {
+  border: var(--ath-size-border) solid var(--ath-color-state-at-risk-border);
+  background: var(--ath-color-state-at-risk-bg);
+}
+
+.ath-portfolio__swatch--risk-high {
+  border: var(--ath-size-border) solid var(--ath-color-state-blocking-border);
+  background: var(--ath-color-state-blocking-bg);
+}
+
+.ath-portfolio__swatch--risk-critical {
+  border: var(--ath-size-border) solid var(--ath-color-state-blocking-solid);
+  background: var(--ath-color-state-blocking-solid);
+}
+
 /* — frise de la roadmap (SVG maison, D-43) — */
 
 .ath-portfolio__frise {

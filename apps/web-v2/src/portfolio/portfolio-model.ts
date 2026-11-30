@@ -17,7 +17,9 @@ import {
  * versions, réel contre baseline, L54), `GET /v1/portfolios/:clé/gates` (le tableau de passage des gates, L54)
  * et `GET /v1/portfolios/:clé/milestone-trend/:projet` (l'analyse de tendance des jalons, MTA, L54), puis en L55
  * les instantanés (`GET …/snapshots`, `…/snapshots/:id`, `…/snapshots/compare?a=…&b=`, `PUT …/snapshot-retention`)
- * et les revues (`GET …/reviews`, `GET …/reviews/:id` — le dossier imprimable, `POST …/reviews`, `PATCH …/reviews/:id`).
+ * et les revues (`GET …/reviews`, `GET …/reviews/:id` — le dossier imprimable, `POST …/reviews`, `PATCH …/reviews/:id`),
+ * puis en L56 le suivi des actions (`GET …/actions`) et les décisions (`GET …/decisions[?project=&kind=]`,
+ * `POST …/decisions`, `POST …/decisions/:id/apply`).
  * Les paliers de criticité sont ceux de l'ADR-0006 § 2.4 (rapport Risques, L50).
  */
 
@@ -813,7 +815,7 @@ export function rowsOf(rows: readonly HealthRow[], filter: HealthFilter): Health
 /**
  * Les sections de la page Portefeuille, liste fermée de `urls.md` (« Portefeuille ») : `sante` est la racine
  * (`/portefeuilles/:clé`), les autres sont des segments. Livrées : `sante` (L53), `roadmap`, `jalons` et `gates`
- * (L54), `instantanes` et `revues` (L55).
+ * (L54), `instantanes` et `revues` (L55), `risques`, `actions`, `alertes` et `decisions` (L56).
  */
 export const PORTFOLIO_SECTIONS = [
   'sante',
@@ -1246,4 +1248,234 @@ export const reviewHoldBodyOf = (): ReviewPatchBody => ({ state: 'held' });
 /** Le corps « modifier le compte rendu ». */
 export function reviewSummaryBodyOf(summary: string): ReviewPatchBody {
   return { summary: summary.trim().slice(0, 4000) };
+}
+
+// — Suivi des actions (`GET /v1/portfolios/:clé/actions`, L56) ———————————————————
+
+/** Le suivi des actions (tickets de type « action ») d'un projet : ouvertes, en retard, closes. */
+export interface ActionSummary {
+  project: string;
+  open: number;
+  late: number;
+  closed: number;
+}
+
+/** Une action ouverte dont l'échéance est dépassée. */
+export interface ActionEntry {
+  key: string;
+  project: string;
+  /** Échéance (AAAA-MM-JJ). */
+  due: string;
+  assignee: string | null;
+}
+
+/** `ActionTracking` : le suivi des actions du portefeuille, par projet et la liste des retards. */
+export interface ActionTracking {
+  projects: ActionSummary[];
+  overdue: ActionEntry[];
+}
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/actions` ; `null` si la forme est illisible. */
+export function parseActions(raw: unknown): ActionTracking | null {
+  if (!isRecord(raw) || !Array.isArray(raw['projects']) || !Array.isArray(raw['overdue']))
+    return null;
+  const projects: ActionSummary[] = [];
+  for (const p of raw['projects']) {
+    if (!isRecord(p)) continue;
+    const project = str(p['project']);
+    if (project === null) continue;
+    projects.push({
+      project,
+      open: num(p['open']) ?? 0,
+      late: num(p['late']) ?? 0,
+      closed: num(p['closed']) ?? 0,
+    });
+  }
+  const overdue: ActionEntry[] = [];
+  for (const o of raw['overdue']) {
+    if (!isRecord(o)) continue;
+    const key = str(o['key']);
+    const project = str(o['project']);
+    if (key === null || project === null) continue;
+    overdue.push({ key, project, due: dayOf(o['due']) ?? '', assignee: str(o['assignee']) });
+  }
+  return { projects, overdue };
+}
+
+/** Les totaux du suivi des actions sur tous les projets du portefeuille. */
+export function actionTotalsOf(tracking: ActionTracking): {
+  open: number;
+  late: number;
+  closed: number;
+} {
+  return tracking.projects.reduce(
+    (acc, p) => ({
+      open: acc.open + p.open,
+      late: acc.late + p.late,
+      closed: acc.closed + p.closed,
+    }),
+    { open: 0, late: 0, closed: 0 },
+  );
+}
+
+// — Décisions de portefeuille (`GET/POST …/decisions`, `POST …/decisions/:id/apply`, L56) —
+
+/** Les sortes de décision de l'API (`DECISION_KINDS`). */
+export const DECISION_KINDS = ['continue', 'suspend', 'stop', 'close', 'change'] as const;
+export type DecisionKind = (typeof DECISION_KINDS)[number];
+
+const decisionKindOf = (v: unknown): DecisionKind | null =>
+  typeof v === 'string' && (DECISION_KINDS as readonly string[]).includes(v)
+    ? (v as DecisionKind)
+    : null;
+
+/** Une décision de portefeuille (`DecisionView`) : enregistrée par le PMO/admin, appliquée seulement si c'est un changement chiffré. */
+export interface PortfolioDecision {
+  id: string;
+  project: string;
+  kind: DecisionKind;
+  rationale: string;
+  conditions: string;
+  owner: string | null;
+  /** Échéance (AAAA-MM-JJ). */
+  dueOn: string | null;
+  reviewId: string | null;
+  costDelta: number | null;
+  scheduleDeltaDays: number | null;
+  budgetCategory: string | null;
+  /** Instant d'application de l'avenant (ISO 8601), nul tant que la décision n'est pas appliquée. */
+  appliedAt: string | null;
+  decidedBy: string;
+  /** Instant de la décision (ISO 8601). */
+  decidedAt: string;
+  /** Transition du cycle de vie proposée (jamais appliquée par la décision elle-même). */
+  proposedState: string | null;
+}
+
+/** Lit la réponse de `GET /v1/portfolios/:clé/decisions` (un tableau, de la plus récente à la plus ancienne). */
+export function parseDecisions(raw: unknown): PortfolioDecision[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: PortfolioDecision[] = [];
+  for (const d of raw) {
+    if (!isRecord(d)) continue;
+    const id = str(d['id']);
+    const project = str(d['project']);
+    const kind = decisionKindOf(d['kind']);
+    if (id === null || project === null || kind === null) continue;
+    out.push({
+      id,
+      project,
+      kind,
+      rationale: str(d['rationale']) ?? '',
+      conditions: str(d['conditions']) ?? '',
+      owner: str(d['owner']),
+      dueOn: dayOf(d['dueOn']),
+      reviewId: str(d['reviewId']),
+      costDelta: num(d['costDelta']),
+      scheduleDeltaDays: num(d['scheduleDeltaDays']),
+      budgetCategory: str(d['budgetCategory']),
+      appliedAt: str(d['appliedAt']),
+      decidedBy: str(d['decidedBy']) ?? '',
+      decidedAt: str(d['decidedAt']) ?? '',
+      proposedState: str(d['proposedState']),
+    });
+  }
+  return out;
+}
+
+/** Vrai quand la décision est un changement chiffré en coût applicable (avenant de budget, `budgetCategory` posée). */
+export const isApplicableDecision = (
+  d: Pick<PortfolioDecision, 'kind' | 'costDelta' | 'budgetCategory'>,
+): boolean => d.kind === 'change' && d.costDelta !== null && d.budgetCategory !== null;
+
+/**
+ * La requête de `GET /v1/portfolios/:clé/decisions` déduite de l'adresse : `?projet=…` → `project=…`,
+ * `?sorte=…` → `kind=…` (une sorte illisible est ignorée). Chaîne vide sans filtre.
+ */
+export function decisionsQueryOf(search: string): string {
+  const params = new URLSearchParams();
+  const projet = paramOf(search, 'projet');
+  const sorte = paramOf(search, 'sorte');
+  if (projet !== null) params.set('project', projet);
+  if (sorte !== null && (DECISION_KINDS as readonly string[]).includes(sorte))
+    params.set('kind', sorte);
+  const query = params.toString();
+  return query !== '' ? `?${query}` : '';
+}
+
+/** `POST /v1/portfolios/:clé/decisions` : le corps de création d'une décision. */
+export interface DecisionCreateBody {
+  project: string;
+  kind: DecisionKind;
+  rationale: string;
+  conditions?: string;
+  owner?: string;
+  dueOn?: string;
+  costDelta?: number;
+  scheduleDeltaDays?: number;
+  budgetCategory?: string;
+}
+
+/** Le formulaire de création d'une décision, tel que saisi (champs texte). */
+export interface DecisionFormInput {
+  project: string;
+  kind: string;
+  rationale: string;
+  conditions: string;
+  owner: string;
+  dueOn: string;
+  costDelta: string;
+  scheduleDeltaDays: string;
+  budgetCategory: string;
+}
+
+const PROJECT_KEY = /^[A-Z][A-Z0-9]{1,9}$/;
+const CATEGORY = /^[a-z][a-z0-9_-]{1,29}$/;
+
+/**
+ * Valide le corps de création d'une décision (mêmes règles que l'API, `DecisionInput`) ; `null` si un champ
+ * est invalide. Les champs chiffrés ne sont posés que pour un « changement chiffré » (`change`), comme la v1 ;
+ * `costDelta` exige `budgetCategory` (avenant de budget).
+ */
+export function decisionCreateBodyOf(input: DecisionFormInput): DecisionCreateBody | null {
+  const project = input.project.trim();
+  if (!PROJECT_KEY.test(project)) return null;
+  const kind = decisionKindOf(input.kind);
+  if (kind === null) return null;
+  const rationale = input.rationale.trim();
+  if (rationale === '' || rationale.length > 2000) return null;
+  const conditions = input.conditions.trim().slice(0, 2000);
+  const owner = input.owner.trim();
+  const dueOn = input.dueOn.trim();
+  if (dueOn !== '') {
+    if (!DAY.test(dueOn)) return null;
+    const parsed = new Date(`${dueOn}T00:00:00Z`);
+    if (Number.isNaN(parsed.getTime()) || !parsed.toISOString().startsWith(dueOn)) return null;
+  }
+  const body: DecisionCreateBody = {
+    project,
+    kind,
+    rationale: rationale.slice(0, 2000),
+    ...(conditions !== '' ? { conditions } : {}),
+    ...(owner !== '' ? { owner: owner.slice(0, 200) } : {}),
+    ...(dueOn !== '' ? { dueOn } : {}),
+  };
+  if (kind === 'change') {
+    const cost = input.costDelta.trim().replace(',', '.');
+    const days = input.scheduleDeltaDays.trim().replace(',', '.');
+    const category = input.budgetCategory.trim();
+    if (cost !== '') {
+      const value = Number(cost);
+      if (!Number.isFinite(value) || Math.abs(value) > 1e9) return null;
+      if (category === '' || !CATEGORY.test(category)) return null;
+      body.costDelta = value;
+      body.budgetCategory = category;
+    }
+    if (days !== '') {
+      const value = Number(days);
+      if (!Number.isInteger(value) || Math.abs(value) > 3650) return null;
+      body.scheduleDeltaDays = value;
+    }
+  }
+  return body;
 }
