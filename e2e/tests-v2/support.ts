@@ -252,6 +252,47 @@ export async function stubApi(
       mttrHours: null,
     }),
   );
+  // Ce que lit le rapport Charge des Rapports (L52) sur `/p/:p/rapports/charge` : allocations vides, planifié/consommé
+  // vide, finances 404 (module `ppm.finance` inactif) — vides par défaut (les specs qui l’exercent posent `stubCharge`
+  // après `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => json(route, []));
+  await page.route(/\/v1\/projects\/[^/]+\/planned-vs-consumed(\?.*)?$/, (route) =>
+    json(route, { granularity: 'month', periods: [], byPerson: [] }),
+  );
+  await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) =>
+    json(route, { error: 'not_found' }, 404),
+  );
+  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) =>
+    json(route, { error: 'not_found' }, 404),
+  );
+  // Ce que lit la fiche projet imprimable (L52) sur `/p/:p/fiche` : cycle de vie et gabarit vides par défaut
+  // (les specs qui l’exercent posent `stubSheet` après `stubApi`).
+  await page.route(/\/v1\/projects\/[^/]+\/lifecycle$/, (route) =>
+    json(route, {
+      state: {
+        key: 'development',
+        name: 'Développement',
+        category: 'active',
+        position: 1,
+        hidden: false,
+      },
+      next: [],
+      history: [],
+    }),
+  );
+  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) =>
+    json(route, {
+      templateKey: null,
+      version: null,
+      latest: null,
+      upgradable: false,
+      criticality: null,
+      phase: null,
+      phaseCheck: null,
+      phases: [],
+      phaseHistory: [],
+    }),
+  );
   // Ce que lit la vue Gantt du planning (L44) sur `/p/:p/planning?vue=gantt` : planning vide par défaut
   // (les specs qui l'exercent posent `stubGantt` après `stubApi`, la dernière route posée gagne).
   await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => json(route, []));
@@ -3922,6 +3963,271 @@ export async function stubLivraison(page: Page, project = 'ARI'): Promise<{ gets
     if (key === `${project}-BUG-0007`)
       return json(route, [{ branch: 'release/1.2', state: 'pending', mr: null, doneAt: null }]);
     return json(route, []);
+  });
+  return calls;
+}
+
+/**
+ * Les lectures du rapport Charge (L52) sur `/p/:p/rapports/charge`, pour les specs qui l’exercent : deux
+ * allocations (une nominative, un besoin générique), six mois de planifié/consommé (fenêtre de la page :
+ * premier jour du mois courant moins deux à la fin du mois courant plus trois) et les finances du projet
+ * (deux catégories, une alerte de dépassement du réel, coût du temps passé). Les lectures GET sont consignées.
+ */
+export async function stubCharge(page: Page, project = 'ARI'): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => {
+    read(route);
+    return json(route, [
+      {
+        id: 'a1',
+        project,
+        subject: 'ada.dev',
+        team: null,
+        roleLabel: null,
+        from: '2026-01-05',
+        to: null,
+        fte: 0.5,
+      },
+      {
+        id: 'a2',
+        project,
+        subject: null,
+        team: 'plateforme',
+        roleLabel: 'Développeur',
+        from: '2026-02-01',
+        to: '2026-06-30',
+        fte: 2,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/planned-vs-consumed(\?.*)?$/, (route) => {
+    read(route);
+    const now = new Date();
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const from = iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1)));
+    const to = iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 4, 0)));
+    const months: string[] = [];
+    let d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1));
+    while (iso(d) <= to) {
+      months.push(iso(d).slice(0, 7));
+      d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+    }
+    return json(route, {
+      granularity: 'month',
+      periods: months.map((key, i) => ({
+        key,
+        plannedMinutes: 7488,
+        consumedMinutes: [6240, 7200, 2880, 0, 0, 0][i] ?? 0,
+      })),
+      byPerson: [{ subject: 'ada.dev', name: 'Ada', consumedMinutes: 16320 }],
+    });
+  });
+  await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) => {
+    read(route);
+    return json(route, { cost: 1224, minutes: 16320, unpricedMinutes: 0 });
+  });
+  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
+    read(route);
+    return json(route, {
+      project,
+      lines: [
+        {
+          category: 'dev',
+          budget: 100000,
+          committed: 60000,
+          actual: 45000,
+          forecast: 30000,
+          eac: 75000,
+          variance: 25000,
+        },
+        {
+          category: 'licences',
+          budget: 10000,
+          committed: 8000,
+          actual: 12000,
+          forecast: 0,
+          eac: 12000,
+          variance: -2000,
+        },
+      ],
+      totals: {
+        budget: 110000,
+        committed: 68000,
+        actual: 57000,
+        forecast: 30000,
+        eac: 87000,
+        variance: 23000,
+      },
+      alerts: [{ kind: 'exceeded', category: 'licences', excess: 2000 }],
+      curve: [
+        { period: '2026-10', actualCumulative: 45000, forecastCumulative: 75000 },
+        { period: '2026-11', actualCumulative: 57000, forecastCumulative: 87000 },
+      ],
+    });
+  });
+  return calls;
+}
+
+/**
+ * Les lectures de la fiche projet imprimable (L52) sur `/p/:p/fiche`, pour les specs qui l’exercent : KPI,
+ * méta, dernière note de statut, cycle de vie, gabarit à deux phases et registre des risques (deux ouverts
+ * notés, un fermé). Les lectures GET sont consignées.
+ */
+export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: string[] }> {
+  const calls = { gets: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+    read(route);
+    return json(route, {
+      project: {
+        key: project,
+        name: 'Ariane',
+        createdAt: '2026-01-05T09:00:00.000Z',
+        members: 18,
+        managers: ['pm.dev'],
+      },
+      progress: { total: 1104, done: 412, inProgress: 300, todo: 392, percent: 37 },
+      late: 6,
+      blocked: 3,
+      dueSoon: 9,
+      open: 692,
+      workload: [],
+      velocity: { average: 42, forecast: 45, sprints: 3 },
+      sprint: null,
+      health: { state: 'attention', reasons: ['3 tickets bloqués'] },
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/meta$/, (route) => {
+    read(route);
+    return json(route, {
+      plannedStart: '2026-01-12',
+      plannedEnd: '2026-03-03',
+      sponsorSubject: 'u2',
+      sponsorName: 'Bruno',
+      description: 'Logiciel de vol du satellite d’observation.',
+      capacityGranularity: null,
+      updatedAt: null,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, [
+      {
+        id: 'n1',
+        writtenAt: '2026-11-27T16:00:00.000Z',
+        author: 'pm.dev',
+        authorName: 'Pierre',
+        schedule: 'ok',
+        scope: 'attention',
+        risk: 'ok',
+        resources: null,
+        cost: null,
+        comment: 'CDR en bonne voie.',
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/lifecycle$/, (route) => {
+    read(route);
+    return json(route, {
+      state: {
+        key: 'development',
+        name: 'Développement',
+        category: 'active',
+        position: 1,
+        hidden: false,
+      },
+      next: [],
+      history: [],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) => {
+    read(route);
+    const record = {
+      plannedStart: null,
+      plannedEnd: null,
+      reviewPlannedOn: null,
+      reviewHeldOn: null,
+      decision: null,
+      decidedBy: null,
+      decidedAt: null,
+      note: '',
+    };
+    return json(route, {
+      templateKey: 'spatial-project',
+      version: '1.2.0',
+      latest: '1.2.0',
+      upgradable: false,
+      criticality: 'C2',
+      phase: 'conception',
+      phaseCheck: null,
+      phases: [
+        {
+          key: 'conception',
+          name: 'Conception',
+          review: 'cdr',
+          offTemplate: false,
+          record: { ...record, reviewPlannedOn: '2026-03-05' },
+        },
+        { key: 'realisation', name: 'Réalisation', review: 'cdr2', offTemplate: false, record },
+      ],
+      phaseHistory: [],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+    const url = new URL(route.request().url());
+    if (!url.searchParams.get('q')?.startsWith('type = risk')) return route.fallback();
+    read(route);
+    return json(route, {
+      total: 3,
+      hits: [
+        {
+          key: `${project}-RSK-0003`,
+          project,
+          tracker: 'RSK',
+          title: 'Retard fournisseur',
+          status: 'open',
+          statusName: 'Ouvert',
+          category: 'todo',
+          values: {},
+          version: 2,
+          updatedAt: '2026-11-28T10:00:00.000Z',
+          risk: { probability: 4, impact: 5, criticality: 20 },
+        },
+        {
+          key: `${project}-RSK-0001`,
+          project,
+          tracker: 'RSK',
+          title: 'Panne alimentation',
+          status: 'open',
+          statusName: 'Ouvert',
+          category: 'todo',
+          values: {},
+          version: 1,
+          updatedAt: '2026-11-20T10:00:00.000Z',
+          risk: { probability: 2, impact: 4, criticality: 8 },
+        },
+        {
+          key: `${project}-RSK-0002`,
+          project,
+          tracker: 'RSK',
+          title: 'Risque soldé',
+          status: 'done',
+          statusName: 'Fermé',
+          category: 'done',
+          values: {},
+          version: 3,
+          updatedAt: '2026-11-01T10:00:00.000Z',
+          risk: { probability: 3, impact: 3, criticality: 9 },
+        },
+      ],
+    });
   });
   return calls;
 }
