@@ -3083,3 +3083,227 @@ export async function stubReports(page: Page, project = 'ARI'): Promise<{ gets: 
   });
   return calls;
 }
+
+/**
+ * Les lectures et écritures du rapport Traçabilité (L48) sur `/p/:p/rapports/tracabilite`, pour les specs qui
+ * l’exercent : le module `traceability` est activé, deux trackers (REQ, TST), deux règles de couverture (une
+ * d’organisation, une de projet), une matrice REQ × TST « vérifie » (une case lien, une suspecte, des vides) et
+ * un lien suspect (recherche `suspect()` + liens du ticket). Les lectures GET et les écritures POST sont consignées.
+ */
+export async function stubTracabilite(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; posts: { url: string; body: unknown }[] }> {
+  const calls = { gets: [] as string[], posts: [] as { url: string; body: unknown }[] };
+  const read = (route: import('@playwright/test').Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: import('@playwright/test').Route) => {
+    const url = new URL(route.request().url());
+    calls.posts.push({
+      url: `${route.request().method()} ${url.pathname}`,
+      body: route.request().postDataJSON(),
+    });
+  };
+  // le module traceability est actif (la coque n’accepte l’adresse que si le module est là)
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+    json(route, {
+      modules: ['overview', 'trackers', 'planning', 'traceability', 'activity', 'members'],
+    }),
+  );
+  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/trackers$`), (route) => {
+    read(route);
+    return json(route, [
+      { key: 'REQ', name: 'Exigences' },
+      { key: 'TST', name: 'Tests' },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/link-types$/, (route) => {
+    read(route);
+    return json(route, [
+      {
+        key: 'refines',
+        outwardLabel: 'raffine',
+        inwardLabel: 'est raffiné par',
+        hierarchical: true,
+        ordered: false,
+        scope: 'organization',
+      },
+      {
+        key: 'verifies',
+        outwardLabel: 'vérifie',
+        inwardLabel: 'est vérifié par',
+        hierarchical: false,
+        ordered: false,
+        scope: 'organization',
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/coverage$/, (route) => {
+    read(route);
+    return json(route, [
+      {
+        key: 'req-verifiee',
+        scope: 'organization',
+        name: 'Toute exigence validée est vérifiée par au moins un test',
+        fromTracker: 'REQ',
+        linkType: 'verifies',
+        direction: 'any',
+        minCount: 1,
+        statuses: ['validated'],
+        threshold: { target: 95, warning: 80 },
+        total: 3,
+        covered: 2,
+        rate: 67,
+        level: 'warning',
+        suspect: 1,
+        gaps: [{ key: `${project}-REQ-0003`, title: 'Contexte de mission en NVM' }],
+        atql: {
+          total: 'tracker = REQ AND status = "validated"',
+          gaps: 'tracker = REQ AND status = "validated" AND notLinked("verifies")',
+          suspect: 'tracker = REQ AND status = "validated" AND suspect()',
+        },
+        error: null,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/matrix(\?.*)?$/, (route) => {
+    read(route);
+    const url = new URL(route.request().url());
+    if (
+      url.searchParams.get('rows') === 'REQ' &&
+      url.searchParams.get('cols') === 'TST' &&
+      url.searchParams.get('type') === 'verifies'
+    )
+      return json(route, {
+        type: { key: 'verifies', outwardLabel: 'vérifie', inwardLabel: 'est vérifié par' },
+        rows: [
+          {
+            key: `${project}-REQ-0001`,
+            title: 'Mode survie sur perte de pointage',
+            status: 'validated',
+            statusName: 'Validé',
+            statusColor: 'green',
+            category: 'done',
+            linked: true,
+          },
+          {
+            key: `${project}-REQ-0002`,
+            title: 'Reprise après reset watchdog',
+            status: 'validated',
+            statusName: 'Validé',
+            statusColor: 'green',
+            category: 'done',
+            linked: true,
+          },
+          {
+            key: `${project}-REQ-0003`,
+            title: 'Contexte de mission en NVM',
+            status: 'open',
+            statusName: 'Ouvert',
+            statusColor: null,
+            category: 'todo',
+            linked: false,
+          },
+        ],
+        cols: [
+          {
+            key: `${project}-TST-0001`,
+            title: 'TC-0112',
+            status: 'open',
+            statusName: 'Ouvert',
+            statusColor: null,
+            category: 'todo',
+          },
+          {
+            key: `${project}-TST-0002`,
+            title: 'TC-0115',
+            status: 'open',
+            statusName: 'Ouvert',
+            statusColor: null,
+            category: 'todo',
+          },
+        ],
+        totalRows: 3,
+        totalCols: 2,
+        uncoveredRows: 1,
+        links: [
+          { row: `${project}-REQ-0001`, col: `${project}-TST-0001`, suspect: false },
+          { row: `${project}-REQ-0002`, col: `${project}-TST-0002`, suspect: true },
+        ],
+      });
+    return json(route, {
+      type: { key: url.searchParams.get('type') ?? '', outwardLabel: 'lien', inwardLabel: 'lien' },
+      rows: [],
+      cols: [],
+      totalRows: 0,
+      totalCols: 0,
+      uncoveredRows: 0,
+      links: [],
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+    read(route);
+    const q = new URL(route.request().url()).searchParams.get('q') ?? '';
+    return q === 'suspect()'
+      ? json(route, {
+          total: 1,
+          totalCapped: false,
+          hits: [
+            {
+              key: `${project}-REQ-0002`,
+              project,
+              tracker: 'REQ',
+              title: 'Reprise après reset watchdog',
+              status: 'validated',
+              statusName: 'Validé',
+              statusColor: 'green',
+              category: 'done',
+              values: {},
+              version: 3,
+              updatedAt: '2026-11-30T09:00:00.000Z',
+            },
+          ],
+        })
+      : json(route, { total: 0, totalCapped: false, hits: [] });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/links$/, (route) => {
+    if (route.request().method() === 'POST') {
+      write(route);
+      return json(route, { id: 'l-cree' }, 201);
+    }
+    read(route);
+    return json(route, [
+      {
+        id: 'l-suspect',
+        type: 'verifies',
+        direction: 'outward',
+        label: 'vérifie',
+        other: `${project}-TST-0002`,
+        suspect: true,
+        hierarchical: false,
+        propagatesSuspect: true,
+        ordered: false,
+        lagDays: 0,
+      },
+      {
+        id: 'l-ok',
+        type: 'refines',
+        direction: 'outward',
+        label: 'raffine',
+        other: `${project}-SYS-0012`,
+        suspect: false,
+        hierarchical: true,
+        propagatesSuspect: true,
+        ordered: false,
+        lagDays: 0,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/links\/[^/]+\/clear-suspect$/, (route) => {
+    write(route);
+    return route.fulfill({ status: 204 });
+  });
+  return calls;
+}
