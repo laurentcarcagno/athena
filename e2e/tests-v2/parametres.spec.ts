@@ -967,7 +967,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
       await expect(gitlabDialog).toContainText(
         `Le branchement a été refusé : ${body.message ?? ''}`,
       );
-      await gitlabDialog.getByRole('button', { name: 'Annuler' }).click();
+      await gitlabDialog.getByLabel('Annuler').click();
     }
 
     // — reconstruction depuis Git : en live ARI, 503 « Historique GitLab non configuré », dit tel quel (hors lot, suivi depuis L32) —
@@ -985,7 +985,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     await expect(rebuildDialog).toContainText(
       'La reconstruction a été refusée : Historique GitLab non configuré.',
     );
-    await rebuildDialog.getByRole('button', { name: 'Annuler' }).click();
+    await rebuildDialog.getByLabel('Annuler').click();
 
     // — migration des clés : idem (503, hors lot) —
     await page.getByRole('button', { name: 'Migrer les clés' }).click();
@@ -1004,7 +1004,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     await expect(migrateDialog).toContainText(
       'La migration a été refusée : Historique GitLab non configuré.',
     );
-    await migrateDialog.getByRole('button', { name: 'Annuler' }).click();
+    await migrateDialog.getByLabel('Annuler').click();
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     // les erreurs connues de cet environnement live sont journalisées par le navigateur : filtrées —
