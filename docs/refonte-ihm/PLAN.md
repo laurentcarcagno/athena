@@ -661,7 +661,7 @@ Fin de phase : point d'étape.
 ### Phase J : paramètres et administration (R10)
 Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu d'impact de l'API avant validation.
 
-#### L62 [ ] Paramètres du projet : membres et accès
+#### L62 [x] Paramètres du projet : membres et accès
 - **Livrables** : `/p/:p/parametres/:s`, Membres, Accès et marquage (listes d'ayants droit, marquage, contrôle export).
 
 #### L63 [ ] Configuration des trackers : champs
