@@ -664,7 +664,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
 #### L62 [x] Paramètres du projet : membres et accès
 - **Livrables** : `/p/:p/parametres/:s`, Membres, Accès et marquage (listes d'ayants droit, marquage, contrôle export).
 
-#### L63 [ ] Configuration des trackers : champs
+#### L63 [x] Configuration des trackers : champs
 - **Livrables** : champs avec aperçu d'impact et champs partagés du projet.
 
 #### L64 [ ] Configuration des trackers : statuts, workflow, disposition
