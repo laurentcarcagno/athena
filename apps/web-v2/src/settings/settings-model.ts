@@ -77,7 +77,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'approbations',
     group: 'projet',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },
@@ -91,7 +91,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'boards',
     group: 'trackers',
-    delivered: false,
+    delivered: true,
     readRoles: ['admin', 'pm'],
     writeRoles: ['admin', 'pm'],
   },
@@ -119,14 +119,14 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'baselines',
     group: 'trackers',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },
   {
     segment: 'automatisations',
     group: 'integrations',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },

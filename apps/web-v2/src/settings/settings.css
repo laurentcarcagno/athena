@@ -380,6 +380,101 @@
   background: var(--ath-color-bg-muted);
 }
 
+/* — sections L65 : boards, automatisations, baselines, approbations ————————————— */
+
+.ath-settings__row2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-settings__choices,
+.ath-settings__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-muted);
+}
+
+.ath-settings__choices legend,
+.ath-settings__actions legend {
+  padding: 0 var(--ath-gap-xs);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-settings__action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  padding-block: var(--ath-gap-xs);
+  border-block-start: var(--ath-size-border) solid var(--ath-card-border);
+}
+
+.ath-settings__action:first-of-type {
+  border-block-start: none;
+}
+
+.ath-settings__templates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-settings__template {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-card-bg);
+}
+
+.ath-settings__impact-list {
+  margin: 0;
+  padding-inline-start: var(--ath-gap-lg);
+}
+
+.ath-settings__decisions {
+  margin: 0;
+  padding-inline-start: var(--ath-gap-lg);
+}
+
+.ath-settings__subsection {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-strong-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-settings__diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-settings__docdiff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-muted);
+}
+
 /* — étroit : la navigation de section passe au-dessus —————————————————————————— */
 
 @media (max-width: 820px) {

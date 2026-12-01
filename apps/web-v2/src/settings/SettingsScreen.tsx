@@ -12,6 +12,10 @@ import { MembresView } from './MembresView';
 import { AccesView } from './AccesView';
 import { ChampsPartagesView } from './ChampsPartagesView';
 import { TrackersSectionView } from './TrackersSectionView';
+import { BoardsView } from './BoardsView';
+import { AutomatisationsView } from './AutomatisationsView';
+import { BaselinesView } from './BaselinesView';
+import { ApprobationsView } from './ApprobationsView';
 import './settings.css';
 
 const enc = encodeURIComponent;
@@ -23,9 +27,9 @@ const roleName = (role: Role): string => coreMessages().roleNames[`athena-${role
  * L'écran Paramètres du projet (`/p/:p/parametres/:s`, phase J, premier lot) : la navigation de section verticale
  * (les 15 sections du contrat `urls.md`, celles que le rôle de la personne ouvre) et le corps de la section
  * courante. Livré en L62 avec les sections Membres et Accès (listes d'ayants droit, contrôle export ; le marquage
- * d'un ticket est dans l'en-tête de la fiche) et en L63 avec Trackers (liste et lien « Configurer ») et Champs
- * partagés du projet ; les autres sections montrent la note de non-livraison, comme les sections de
- * l'Administration.
+ * d'un ticket est dans l'en-tête de la fiche), en L63 avec Trackers (liste et lien « Configurer ») et Champs
+ * partagés du projet, et en L65 avec Boards, Automatisations, Baselines et Approbations ; les autres sections
+ * montrent la note de non-livraison, comme les sections de l'Administration.
  *
  * Règle de la phase J : toute modification de configuration (membres, listes d'ayants droit, ayants droit du
  * contrôle export, marquage) affiche l'aperçu d'impact avant validation — calculé depuis les lectures de l'API,
@@ -82,6 +86,18 @@ export function ProjectSettingsScreen() {
               <AccesView project={p} canWrite={canWrite} />
             ) : section.segment === 'champs-partages' ? (
               <ChampsPartagesView project={p} canWrite={canWrite} />
+            ) : section.segment === 'boards' ? (
+              <BoardsView project={p} canWrite={canWrite} />
+            ) : section.segment === 'automatisations' ? (
+              <AutomatisationsView project={p} canWrite={canWrite} />
+            ) : section.segment === 'baselines' ? (
+              <BaselinesView project={p} canWrite={canWrite} />
+            ) : section.segment === 'approbations' ? (
+              <ApprobationsView
+                project={p}
+                canWrite={canWrite}
+                canDecide={hasAny(shell.roles, ['qa'])}
+              />
             ) : (
               <TrackersSectionView project={p} />
             )
