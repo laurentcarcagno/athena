@@ -3993,7 +3993,8 @@ export const en: Dictionary = {
         column: (name: string, statuses: string, wip: string) =>
           `Column “${name}”: statuses ${statuses}${wip === '' ? '' : `, limit ${wip}`}`,
         note: 'Each ticket will appear in the column whose statuses cover its current status.',
-        clientNote: 'Preview computed on the client from the form (the API has no preview operation, B-19).',
+        clientNote:
+          'Preview computed on the client from the form (the API has no preview operation, B-19).',
       },
       notifications: {
         created: (name: string) => `The board “${name}” has been created.`,
@@ -4104,7 +4105,8 @@ export const en: Dictionary = {
         cancel: 'Cancel',
         confirm: 'Validate',
         saving: 'Saving…',
-        invalid: 'A name, and for each action its content, are required (a schedule requires a condition).',
+        invalid:
+          'A name, and for each action its content, are required (a schedule requires a condition).',
         failed: (message: string) => `The creation was refused: ${message}`,
       },
       runsDialog: {
@@ -4133,9 +4135,12 @@ export const en: Dictionary = {
         pending: 'Fill in the form: the impact is shown here before validation.',
         create: (name: string, actions: number) =>
           `The rule “${name}” will be created active and will run ${actions} action${actions > 1 ? 's' : ''} on each trigger matching the condition.`,
-        toggleEnable: (name: string) => `The rule “${name}” will be enabled: it will run again on each trigger.`,
-        toggleDisable: (name: string) => `The rule “${name}” will be disabled: it will no longer run any action.`,
-        clientNote: 'Preview computed on the client from the form (the API has no preview operation, B-19).',
+        toggleEnable: (name: string) =>
+          `The rule “${name}” will be enabled: it will run again on each trigger.`,
+        toggleDisable: (name: string) =>
+          `The rule “${name}” will be disabled: it will no longer run any action.`,
+        clientNote:
+          'Preview computed on the client from the form (the API has no preview operation, B-19).',
       },
       notifications: {
         created: (name: string) => `The automation “${name}” has been created and is active.`,

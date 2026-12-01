@@ -224,7 +224,11 @@ export function ruleBodyOf(draft: RuleDraft): {
   if (!isRuleTrigger(draft.trigger)) return null;
   if (condition.length > 1000) return null;
   if (draft.trigger === 'schedule') {
-    if (!Number.isInteger(draft.everyMinutes) || draft.everyMinutes < 5 || draft.everyMinutes > 10_080)
+    if (
+      !Number.isInteger(draft.everyMinutes) ||
+      draft.everyMinutes < 5 ||
+      draft.everyMinutes > 10_080
+    )
       return null;
     if (condition === '') return null;
   }
@@ -500,7 +504,8 @@ export function diffCountOf(diff: BaselineDiffView): number {
     diff.deleted.length +
     diff.trackers.length +
     diff.docs.reduce(
-      (n, d) => n + d.added.length + d.modified.length + d.removed.length + (d.from !== d.to ? 1 : 0),
+      (n, d) =>
+        n + d.added.length + d.modified.length + d.removed.length + (d.from !== d.to ? 1 : 0),
       0,
     )
   );

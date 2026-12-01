@@ -4008,7 +4008,8 @@ export const fr = {
         add: {
           title: 'Créer un board',
           key: 'Clé',
-          keyHint: 'minuscules, chiffres et tirets (40 caractères au plus, commence par une lettre)',
+          keyHint:
+            'minuscules, chiffres et tirets (40 caractères au plus, commence par une lettre)',
           name: 'Nom',
           trackers: 'Trackers',
           trackersHint: 'au moins un tracker',
@@ -4029,7 +4030,8 @@ export const fr = {
         column: (name: string, statuses: string, wip: string) =>
           `Colonne « ${name} » : statuts ${statuses}${wip === '' ? '' : `, limite ${wip}`}`,
         note: 'Chaque ticket apparaîtra dans la colonne dont les statuts couvrent son statut actuel.',
-        clientNote: 'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
+        clientNote:
+          'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
       },
       notifications: {
         created: (name: string) => `Le board « ${name} » a été créé.`,
@@ -4140,7 +4142,8 @@ export const fr = {
         cancel: 'Annuler',
         confirm: 'Valider',
         saving: 'Enregistrement…',
-        invalid: 'Nom, et pour chaque action son contenu, sont requis (une planification exige une condition).',
+        invalid:
+          'Nom, et pour chaque action son contenu, sont requis (une planification exige une condition).',
         failed: (message: string) => `La création a été refusée : ${message}`,
       },
       runsDialog: {
@@ -4169,9 +4172,12 @@ export const fr = {
         pending: 'Remplissez le formulaire : l’impact s’affiche ici avant validation.',
         create: (name: string, actions: number) =>
           `La règle « ${name} » sera créée active et exécutera ${actions} action${actions > 1 ? 's' : ''} à chaque déclenchement remplissant la condition.`,
-        toggleEnable: (name: string) => `La règle « ${name} » sera activée : elle s’exécutera à nouveau à chaque déclenchement.`,
-        toggleDisable: (name: string) => `La règle « ${name} » sera désactivée : elle n’exécutera plus aucune action.`,
-        clientNote: 'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
+        toggleEnable: (name: string) =>
+          `La règle « ${name} » sera activée : elle s’exécutera à nouveau à chaque déclenchement.`,
+        toggleDisable: (name: string) =>
+          `La règle « ${name} » sera désactivée : elle n’exécutera plus aucune action.`,
+        clientNote:
+          'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
       },
       notifications: {
         created: (name: string) => `L’automatisation « ${name} » a été créée et est active.`,

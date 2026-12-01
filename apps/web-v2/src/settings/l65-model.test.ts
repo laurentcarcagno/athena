@@ -32,11 +32,13 @@ import {
 
 describe('L65 — boards (parseColumns, boardBodyOf, boardImpactOf)', () => {
   it('parseColumns lit « nom=statut1,statut2|limite » une par ligne', () => {
-    expect(parseColumns('À faire=open\nEn cours=in_progress,review|3\n\n  \nTerminé=done')).toEqual([
-      { name: 'À faire', statuses: ['open'] },
-      { name: 'En cours', statuses: ['in_progress', 'review'], wipLimit: 3 },
-      { name: 'Terminé', statuses: ['done'] },
-    ]);
+    expect(parseColumns('À faire=open\nEn cours=in_progress,review|3\n\n  \nTerminé=done')).toEqual(
+      [
+        { name: 'À faire', statuses: ['open'] },
+        { name: 'En cours', statuses: ['in_progress', 'review'], wipLimit: 3 },
+        { name: 'Terminé', statuses: ['done'] },
+      ],
+    );
   });
 
   it('parseColumns ignore une limite non entière et une ligne sans nom', () => {
@@ -136,7 +138,13 @@ describe('L65 — automatisations (ruleBodyOf, modèles, lectures, aperçus)', (
       ruleBodyOf({ ...base, name: 'R', trigger: 'schedule', condition: '', everyMinutes: 1440 }),
     ).toBeNull();
     expect(
-      ruleBodyOf({ ...base, name: 'R', trigger: 'schedule', condition: 'status = blocked', everyMinutes: 1 }),
+      ruleBodyOf({
+        ...base,
+        name: 'R',
+        trigger: 'schedule',
+        condition: 'status = blocked',
+        everyMinutes: 1,
+      }),
     ).toBeNull();
     // 11 actions refusées, commentaire vide refusé
     expect(
@@ -146,7 +154,9 @@ describe('L65 — automatisations (ruleBodyOf, modèles, lectures, aperçus)', (
         actions: Array.from({ length: 11 }, () => ({ type: 'comment' as const, body: 'x' })),
       }),
     ).toBeNull();
-    expect(ruleBodyOf({ ...base, name: 'R', actions: [{ type: 'comment', body: ' ' }] })).toBeNull();
+    expect(
+      ruleBodyOf({ ...base, name: 'R', actions: [{ type: 'comment', body: ' ' }] }),
+    ).toBeNull();
   });
 
   it('readRules / readRuleRuns lisent défensivement', () => {
@@ -158,7 +168,11 @@ describe('L65 — automatisations (ruleBodyOf, modèles, lectures, aperçus)', (
           enabled: true,
           trigger: 'artifact.created',
           condition: 'severity = bloquante',
-          actions: [{ type: 'comment', body: 'b' }, { type: 'update', values: { a: 1, b: null } }, 'x'],
+          actions: [
+            { type: 'comment', body: 'b' },
+            { type: 'update', values: { a: 1, b: null } },
+            'x',
+          ],
         },
         { name: 'sans id' },
       ]),
@@ -176,9 +190,9 @@ describe('L65 — automatisations (ruleBodyOf, modèles, lectures, aperçus)', (
       },
     ]);
     expect(readRules('non')).toEqual([]);
-    expect(readRuleRuns([{ artifactKey: 'ARI-BUG-0001', status: 'ok', detail: '', at: '2026-01-01' }])).toEqual([
-      { artifactKey: 'ARI-BUG-0001', status: 'ok', detail: '', at: '2026-01-01' },
-    ]);
+    expect(
+      readRuleRuns([{ artifactKey: 'ARI-BUG-0001', status: 'ok', detail: '', at: '2026-01-01' }]),
+    ).toEqual([{ artifactKey: 'ARI-BUG-0001', status: 'ok', detail: '', at: '2026-01-01' }]);
     expect(readRuleRuns(null)).toEqual([]);
   });
 
@@ -191,8 +205,12 @@ describe('L65 — automatisations (ruleBodyOf, modèles, lectures, aperçus)', (
     expect(actionSummaryOf({ type: 'comment', body: 'x'.repeat(50) }, labels)).toBe(
       `commenter « ${'x'.repeat(40)}… »`,
     );
-    expect(actionSummaryOf({ type: 'transition', name: 'Fermer' }, labels)).toBe('passer « Fermer »');
-    expect(actionSummaryOf({ type: 'update', values: { a: 1, b: 2 } }, labels)).toBe('modifier a, b');
+    expect(actionSummaryOf({ type: 'transition', name: 'Fermer' }, labels)).toBe(
+      'passer « Fermer »',
+    );
+    expect(actionSummaryOf({ type: 'update', values: { a: 1, b: 2 } }, labels)).toBe(
+      'modifier a, b',
+    );
   });
 
   it('ruleImpactOf et toggleImpactOf ne rendent que du valide', () => {
@@ -203,9 +221,18 @@ describe('L65 — automatisations (ruleBodyOf, modèles, lectures, aperçus)', (
       condition: 'status = blocked',
       actions: [{ type: 'comment', body: 'b' }],
     };
-    expect(ruleImpactOf(draft)).toMatchObject({ trigger: 'schedule', everyMinutes: 60, actionCount: 1 });
+    expect(ruleImpactOf(draft)).toMatchObject({
+      trigger: 'schedule',
+      everyMinutes: 60,
+      actionCount: 1,
+    });
     expect(ruleImpactOf({ ...draft, name: '' })).toBeNull();
-    expect(toggleImpactOf({ id: 'r', name: 'R', enabled: false, trigger: 'schedule', condition: '', actions: [] }, true)).toEqual({
+    expect(
+      toggleImpactOf(
+        { id: 'r', name: 'R', enabled: false, trigger: 'schedule', condition: '', actions: [] },
+        true,
+      ),
+    ).toEqual({
       name: 'R',
       enable: true,
     });
@@ -268,7 +295,10 @@ describe('L65 — baselines (corps, lectures, diff, export)', () => {
   });
 
   it('readBaselineExport et shortSha', () => {
-    expect(readBaselineExport({ filename: 'a.csv', csv: 'x' })).toEqual({ filename: 'a.csv', csv: 'x' });
+    expect(readBaselineExport({ filename: 'a.csv', csv: 'x' })).toEqual({
+      filename: 'a.csv',
+      csv: 'x',
+    });
     expect(readBaselineExport({ filename: '', csv: 'x' })).toBeNull();
     expect(shortSha('abcdef1234')).toBe('abcdef12');
     expect(shortSha(null)).toBeNull();
@@ -280,7 +310,9 @@ describe('L65 — approbations (état, corps, lectures, aperçus)', () => {
     expect(approvalStateOf(false, [])).toBe('not_required');
     expect(approvalStateOf(true, [])).toBe('pending');
     expect(approvalStateOf(true, [{ decision: 'approved' }])).toBe('approved');
-    expect(approvalStateOf(true, [{ decision: 'approved' }, { decision: 'rejected' }])).toBe('rejected');
+    expect(approvalStateOf(true, [{ decision: 'approved' }, { decision: 'rejected' }])).toBe(
+      'rejected',
+    );
     expect(approvalStateOf(false, [{ decision: 'approved' }])).toBe('approved');
   });
 
@@ -300,11 +332,24 @@ describe('L65 — approbations (état, corps, lectures, aperçus)', () => {
         requiresApproval: true,
         state: 'pending',
         decisions: [
-          { approver: 'u9', approverName: 'QA', decision: 'approved', comment: 'ok', decidedAt: '2026-01-01' },
+          {
+            approver: 'u9',
+            approverName: 'QA',
+            decision: 'approved',
+            comment: 'ok',
+            decidedAt: '2026-01-01',
+          },
         ],
       },
       { type: 'inconnu', ref: 'x', id: 'y' },
-      { type: 'baseline', ref: 'v1', id: 'b1', requiresApproval: true, state: '???', decisions: [] },
+      {
+        type: 'baseline',
+        ref: 'v1',
+        id: 'b1',
+        requiresApproval: true,
+        state: '???',
+        decisions: [],
+      },
     ]);
     expect(list).toHaveLength(2);
     expect(list[0]).toMatchObject({ type: 'release', ref: 'V2.0', state: 'pending' });
