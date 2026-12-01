@@ -100,16 +100,16 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 | `ItemApproval_setFlow` | `PUT /v1/projects/{project}/trackers/{tracker}/approval-flow` | Paramètres du tracker, Approbation : définir le circuit | admin, pm | — | non |
 | `Tree_children` | `GET /v1/projects/{project}/trackers/{tracker}/tree` | Vue Arbre du tracker : enfants d’un nœud, chargés au déploiement | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `TrackerType_list` | `GET /v1/tracker-types` | Administration, Types de tracker : liste ; sélecteur de type à la création ; aussi lu dans Paramètres du tracker, Général (L64) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `TrackerType_create` | `POST /v1/tracker-types` | Administration, Types de tracker : Créer | admin | — | non |
-| `TrackerType_update` | `PUT /v1/tracker-types/{key}` | Administration, Types de tracker : modifier | admin | — | non |
-| `TrackerType_remove` | `DELETE /v1/tracker-types/{key}` | Administration, Types de tracker : Supprimer (confirmation) | admin | — | non |
-| `TrackerTemplate_list` | `GET /v1/tracker-templates` | Administration, Gabarits de tracker : liste ; choix à la création d’un tracker | admin, pm | — | non |
-| `TrackerTemplate_create` | `POST /v1/tracker-templates` | Administration, Gabarits de tracker : Créer | admin | — | non |
-| `TrackerTemplate_update` | `PUT /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : modifier | admin | — | non |
-| `TrackerTemplate_remove` | `DELETE /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : Supprimer (confirmation) | admin | — | non |
-| `SharedField_listOrg` | `GET /v1/shared-fields` | Administration, Champs partagés : liste ; sélecteur dans Paramètres du tracker, Champs (livrée L63, via la liste du projet) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `SharedField_putOrg` | `PUT /v1/shared-fields/{key}` | Administration, Champs partagés : Créer ou modifier un champ d’organisation | admin | — | non |
-| `SharedField_deleteOrg` | `DELETE /v1/shared-fields/{key}` | Administration, Champs partagés : Supprimer (confirmation) | admin | — | non |
+| `TrackerType_create` | `POST /v1/tracker-types` | Administration, Types de tracker : Créer | admin | — | oui (L67) |
+| `TrackerType_update` | `PUT /v1/tracker-types/{key}` | Administration, Types de tracker : modifier | admin | — | oui (L67) |
+| `TrackerType_remove` | `DELETE /v1/tracker-types/{key}` | Administration, Types de tracker : Supprimer (confirmation) | admin | — | oui (L67) |
+| `TrackerTemplate_list` | `GET /v1/tracker-templates` | Administration, Gabarits de tracker : liste ; choix à la création d’un tracker | admin, pm | — | oui (L67) |
+| `TrackerTemplate_create` | `POST /v1/tracker-templates` | Administration, Gabarits de tracker : Créer | admin | — | oui (L67) |
+| `TrackerTemplate_update` | `PUT /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : modifier | admin | — | oui (L67) |
+| `TrackerTemplate_remove` | `DELETE /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : Supprimer (confirmation) | admin | — | oui (L67) |
+| `SharedField_listOrg` | `GET /v1/shared-fields` | Administration, Champs partagés : liste ; sélecteur dans Paramètres du tracker, Champs (livrée L63, via la liste du projet) | admin, pm, pmo, director, manager, qa, team-member | — | oui (L67) |
+| `SharedField_putOrg` | `PUT /v1/shared-fields/{key}` | Administration, Champs partagés : Créer ou modifier un champ d’organisation | admin | — | oui (L67) |
+| `SharedField_deleteOrg` | `DELETE /v1/shared-fields/{key}` | Administration, Champs partagés : Supprimer (confirmation) | admin | — | oui (L67) |
 | `SharedField_listProject` | `GET /v1/projects/{project}/shared-fields` | Paramètres du projet, Champs partagés (livrée L63) : liste du projet et de l’organisation ; sélecteur « depuis un champ partagé » de Paramètres du tracker, Champs | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SharedField_putProject` | `PUT /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés (livrée L63) : Créer ou modifier un champ de projet, aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
 | `SharedField_deleteProject` | `DELETE /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés (livrée L63) : Supprimer (confirmation avec aperçu d’impact) | admin, pm | responsable du projet | oui |
@@ -185,18 +185,18 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
 | `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité (L48) : score de couverture et règles avec leur taux ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Coverage_createOrg` | `POST /v1/coverage-rules` | Administration, Règles de couverture : Créer | admin | — | non |
-| `Coverage_updateOrg` | `PUT /v1/coverage-rules/{key}` | Administration, Règles de couverture : modifier | admin | — | non |
-| `Coverage_removeOrg` | `DELETE /v1/coverage-rules/{key}` | Administration, Règles de couverture : Supprimer (confirmation) | admin | — | non |
+| `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste | admin, pm, pmo, director, manager, qa, team-member | — | oui (L67) |
+| `Coverage_createOrg` | `POST /v1/coverage-rules` | Administration, Règles de couverture : Créer | admin | — | oui (L67) |
+| `Coverage_updateOrg` | `PUT /v1/coverage-rules/{key}` | Administration, Règles de couverture : modifier | admin | — | oui (L67) |
+| `Coverage_removeOrg` | `DELETE /v1/coverage-rules/{key}` | Administration, Règles de couverture : Supprimer (confirmation) | admin | — | oui (L67) |
 | `Coverage_createProject` | `POST /v1/projects/{project}/coverage-rules` | Paramètres du projet, Règles de couverture : Créer | admin | — | non |
 | `Coverage_updateProject` | `PUT /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : modifier | admin | — | non |
 | `Coverage_removeProject` | `DELETE /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : Supprimer (confirmation) | admin | — | non |
 | `Matrix_get` | `GET /v1/projects/{project}/matrix` | Rapports, Traçabilité (L48) : matrice entre deux trackers, cellule vide = créer un lien | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `LinkType_list` | `GET /v1/link-types` | Administration, Types de lien : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `LinkType_create` | `POST /v1/link-types` | Administration, Types de lien : Créer | admin | — | non |
-| `LinkType_update` | `PUT /v1/link-types/{key}` | Administration, Types de lien : modifier | admin | — | non |
-| `LinkType_remove` | `DELETE /v1/link-types/{key}` | Administration, Types de lien : Supprimer (confirmation) | admin | — | non |
+| `LinkType_list` | `GET /v1/link-types` | Administration, Types de lien : liste | admin, pm, pmo, director, manager, qa, team-member | — | oui (L67) |
+| `LinkType_create` | `POST /v1/link-types` | Administration, Types de lien : Créer | admin | — | oui (L67) |
+| `LinkType_update` | `PUT /v1/link-types/{key}` | Administration, Types de lien : modifier | admin | — | oui (L67) |
+| `LinkType_remove` | `DELETE /v1/link-types/{key}` | Administration, Types de lien : Supprimer (confirmation) | admin | — | oui (L67) |
 | `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket ; Rapports, Traçabilité (L48) : sélecteur de type de la matrice | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Core_createLinkType` | `POST /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien : Créer | admin, pm | responsable du projet | non |
 | `Doc_list` | `GET /v1/projects/{project}/docs` | Documents : liste des documents du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
@@ -266,17 +266,17 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `ProjectTemplate_phaseDates` | `PUT /v1/projects/{project}/template/phases/{phase}` | Paramètres du projet, Gabarit : dates prévues d’une phase (début, fin, revue) | admin, pm | responsable du projet | non |
 | `ProjectTemplate_checkCriterion` | `PUT /v1/projects/{project}/template/phase/criteria` | Rapports, Conformité (L49) : confirmer ou annuler un critère manuel de la gate en cours ; Paramètres du projet, Gabarit | admin, pm | — | oui |
 | `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Rapports, Conformité (L49) : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase ; Paramètres du projet, Gabarit | admin, pm, qa | responsable du projet | oui |
-| `ProjectTemplate_preview` | `POST /v1/projects/{project}/template/upgrade-preview` | Paramètres du projet, Gabarit : aperçu d’une montée de version du gabarit | admin | — | non |
-| `ProjectTemplate_upgrade` | `POST /v1/projects/{project}/template/upgrade` | Paramètres du projet, Gabarit : Monter de version (après l’aperçu, confirmation) | admin | — | non |
-| `Template_list` | `GET /v1/project-templates` | Administration, Gabarits de projet : liste | admin | — | non |
-| `Template_create` | `POST /v1/project-templates` | Administration, Gabarits de projet : Créer un gabarit | admin | — | non |
-| `Template_update` | `PUT /v1/project-templates/{key}` | Administration, Gabarits de projet : modifier le brouillon | admin | — | non |
-| `Template_remove` | `DELETE /v1/project-templates/{key}` | Administration, Gabarits de projet : Supprimer (confirmation) | admin | — | non |
-| `Template_publish` | `POST /v1/project-templates/{key}/publish` | Administration, Gabarits de projet : Publier une version | admin | — | non |
-| `Template_versions` | `GET /v1/project-templates/{key}/versions` | Administration, Gabarits de projet : versions publiées | admin | — | non |
-| `Template_resolved` | `GET /v1/project-templates/{key}/resolved` | Administration, Gabarits de projet : version résolue (héritage appliqué) | admin | — | non |
-| `Template_exportYaml` | `GET /v1/project-templates/{key}/export` | Administration, Gabarits de projet : Exporter en YAML | admin | — | non |
-| `Template_importYaml` | `POST /v1/project-templates/import` | Administration, Gabarits de projet : Importer un fichier YAML, aperçu avant validation | admin | — | non |
+| `ProjectTemplate_preview` | `POST /v1/projects/{project}/template/upgrade-preview` | Administration, Gabarits de projet (`?projet=`) : aperçu d’une montée de version d’un projet (L67, rapport d’impact affiché avant « Appliquer ») ; aussi lu par Paramètres du projet, Gabarit | admin | — | oui (L67) |
+| `ProjectTemplate_upgrade` | `POST /v1/projects/{project}/template/upgrade` | Administration, Gabarits de projet (`?projet=`) : monter de version un projet (L67, après l’aperçu) ; aussi Paramètres du projet, Gabarit | admin | — | oui (L67) |
+| `Template_list` | `GET /v1/project-templates` | Administration, Gabarits de projet : liste | admin | — | oui (L67) |
+| `Template_create` | `POST /v1/project-templates` | Administration, Gabarits de projet : Créer un gabarit | admin | — | oui (L67) |
+| `Template_update` | `PUT /v1/project-templates/{key}` | Administration, Gabarits de projet : modifier le brouillon | admin | — | oui (L67) |
+| `Template_remove` | `DELETE /v1/project-templates/{key}` | Administration, Gabarits de projet : Supprimer (confirmation) | admin | — | oui (L67) |
+| `Template_publish` | `POST /v1/project-templates/{key}/publish` | Administration, Gabarits de projet : Publier une version | admin | — | oui (L67) |
+| `Template_versions` | `GET /v1/project-templates/{key}/versions` | Administration, Gabarits de projet : versions publiées | admin | — | oui (L67) |
+| `Template_resolved` | `GET /v1/project-templates/{key}/resolved` | Administration, Gabarits de projet : version résolue (héritage appliqué) | admin | — | oui (L67) |
+| `Template_exportYaml` | `GET /v1/project-templates/{key}/export` | Administration, Gabarits de projet : Exporter en YAML | admin | — | oui (L67) |
+| `Template_importYaml` | `POST /v1/project-templates/import` | Administration, Gabarits de projet : Importer un fichier YAML, aperçu avant validation | admin | — | oui (L67) |
 
 ## Accès
 

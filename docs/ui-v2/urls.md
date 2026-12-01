@@ -274,14 +274,14 @@ L’Administration est réservée à `athena-admin` : toutes ses sections le son
 | Administration | Modules | `/admin/modules` | — | admin |
 | Administration | Calendrier | `/admin/calendrier` | — | admin |
 | Administration | Apparence | `/admin/apparence` | — | admin |
-| Administration | Types de tracker | `/admin/types-de-tracker` | — | admin |
-| Administration | Gabarits de tracker | `/admin/gabarits-de-tracker` | — | admin |
-| Administration | Champs partagés | `/admin/champs-partages` | — | admin |
-| Administration | Types de lien | `/admin/types-de-lien` | — | admin |
-| Administration | Règles de couverture | `/admin/regles-de-couverture` | — | admin |
+| Administration | Types de tracker | `/admin/types-de-tracker` | — | admin (livrée L67 : liste, créer/modifier/supprimer avec aperçu d’impact avant validation) |
+| Administration | Gabarits de tracker | `/admin/gabarits-de-tracker` | — | admin (livrée L67 : liste, créer depuis un tracker de projet, modifier, supprimer) |
+| Administration | Champs partagés | `/admin/champs-partages` | — | admin (livrée L67 : bibliothèque de l’organisation, upsert/suppression avec aperçu) |
+| Administration | Types de lien | `/admin/types-de-lien` | — | admin (livrée L67 : liste, créer/modifier/supprimer avec aperçu) |
+| Administration | Règles de couverture | `/admin/regles-de-couverture` | — | admin (livrée L67 : liste de l’organisation, créer/modifier/supprimer avec aperçu) |
 | Administration | Cycle de vie | `/admin/cycle-de-vie` | — | admin |
-| Administration | Gabarits de projet | `/admin/gabarits-de-projet` | — | admin |
-| Administration | Gabarits de tableau de bord | `/admin/gabarits-de-tableau-de-bord` | — | admin |
+| Administration | Gabarits de projet | `/admin/gabarits-de-projet` | — | admin (livrée L67 : brouillon, publication, versions, aperçu résolu, export/import YAML, montée de version d’un projet `?projet=`) |
+| Administration | Gabarits de tableau de bord | `/admin/gabarits-de-tableau-de-bord` | — | admin (livrée L40) |
 | Administration | Réglages PPM | `/admin/reglages-ppm` | ppm.portfolios | admin |
 | Administration | Plugins | `/admin/plugins` | — | admin |
 | Administration | Webhooks | `/admin/webhooks` | — | admin |

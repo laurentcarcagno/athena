@@ -184,3 +184,11 @@ Gabarit :
 - Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`codeRepoImpactOf`, `hookImpactOf`, `rebuildImpactOf`, `migrateKeysImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-61).
 - Lot qui le découvre : L66.
 - Statut : à traiter
+
+## B-23 : aperçu d'impact des six sections d'organisation de l'Administration (lot L67)
+
+- Écrans concernés : Administration, sections Types de tracker, Gabarits de tracker, Gabarits de projet, Types de lien, Règles de couverture et Champs partagés (`/admin/:s`).
+- Besoin : la règle de la phase J exige que toute modification de configuration affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit d'un projet (`ProjectTemplate_preview`) et le gabarit de tableau de bord (`DashboardTemplate_preview`) : rien pour les types de tracker, les gabarits de tracker, les gabarits de projet (création/modification/suppression/publication/import), les types de lien, les règles de couverture ni les champs partagés de l'organisation.
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`trackerTypeImpactOf`, `trackerTemplateImpactOf`, `projectTemplateImpactOf`, `linkTypeImpactOf`, `coverageRuleImpactOf`, `diffSharedField`) et rendu dans la fenêtre avant le bouton « Valider » (D-62) ; seule la montée de version d'un projet utilise l'aperçu de l'API (`POST …/template/upgrade-preview`, rendu avant « Appliquer »).
+- Lot qui le découvre : L67.
+- Statut : à traiter
