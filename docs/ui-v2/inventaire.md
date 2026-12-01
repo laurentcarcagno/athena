@@ -229,8 +229,8 @@ Source : tag Integrations (code, GitLab, historique, rétroportages, DORA).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Integrations_codeRepos` | `GET /v1/projects/{project}/code-repos` | Rapports, Livraison (L51) : dépôts reliés (503 « GitLab non configuré » dit « indisponible ») ; fiche ticket, onglet Code (L26) : choix du dépôt ; Paramètres du projet, Code : dépôts reliés | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Integrations_addCodeRepo` | `POST /v1/projects/{project}/code-repos` | Paramètres du projet, Code : Ajouter un dépôt | admin | — | non |
+| `Integrations_codeRepos` | `GET /v1/projects/{project}/code-repos` | Rapports, Livraison (L51) : dépôts reliés (503 « GitLab non configuré » dit « indisponible ») ; fiche ticket, onglet Code (L26) : choix du dépôt ; Paramètres du projet, Intégrations (livrée L66) : dépôts reliés ; Paramètres du projet, Code : dépôts reliés | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Integrations_addCodeRepo` | `POST /v1/projects/{project}/code-repos` | Paramètres du projet, Intégrations (livrée L66) : Ajouter un dépôt (aperçu d’impact avant validation) ; Paramètres du projet, Code : Ajouter un dépôt | admin | — | oui |
 | `Integrations_codeRefs` | `GET /v1/projects/{project}/artifacts/{key}/code-refs` | Fiche ticket, onglet Code : commits et merge requests liés | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_createBranch` | `POST /v1/projects/{project}/artifacts/{key}/branch` | Fiche ticket, onglet Code : Créer une branche | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_createMergeRequest` | `POST /v1/projects/{project}/artifacts/{key}/merge-request` | Fiche ticket, onglet Code : Créer une merge request | admin, pm, pmo, manager, qa, team-member | — | non |
@@ -238,12 +238,12 @@ Source : tag Integrations (code, GitLab, historique, rétroportages, DORA).
 | `Integrations_planBackports` | `POST /v1/projects/{project}/artifacts/{key}/backports` | Fiche ticket, onglet Code : Créer des rétroportages | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_cancelBackport` | `POST /v1/projects/{project}/artifacts/{key}/backports/cancel` | Fiche ticket, onglet Code : annuler un rétroportage | admin | — | non |
 | `Integrations_dora` | `GET /v1/projects/{project}/dora` | Rapports, Livraison (L51) : indicateurs DORA en tableau (fenêtre `?jours=`, tracker d’incidents `?incident=`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Integrations_gitlabIntegration` | `POST /v1/projects/{project}/integrations/gitlab` | Paramètres du projet, Intégrations : relier GitLab | admin | — | non |
-| `Integrations_historyIntegration` | `POST /v1/projects/{project}/integrations/history` | Paramètres du projet, Intégrations : source d’historique | admin | — | non |
-| `Integrations_migrateKeys` | `POST /v1/projects/{project}/history/migrate-keys` | Paramètres du projet, Intégrations : migrer les clés (aperçu, puis confirmation) | admin | — | non |
-| `Integrations_rebuild` | `POST /v1/projects/{project}/rebuild` | Paramètres du projet, Intégrations : reconstruire depuis Git | admin | — | non |
-| `Integrations_receiveGitlab` | `POST /hooks/in/gitlab/{org}/{project}` | Aucun écran : appelé par GitLab ; l’adresse s’affiche dans Paramètres du projet, Intégrations | public | — | non |
-| `Integrations_receiveHistory` | `POST /hooks/in/history/{org}/{project}` | Aucun écran : appelé par la source d’historique ; l’adresse s’affiche dans Paramètres du projet, Intégrations | public | — | non |
+| `Integrations_gitlabIntegration` | `POST /v1/projects/{project}/integrations/gitlab` | Paramètres du projet, Intégrations (livrée L66) : relier GitLab (adresse du webhook et secret affichés une seule fois, aperçu d’impact avant validation) | admin | — | oui |
+| `Integrations_historyIntegration` | `POST /v1/projects/{project}/integrations/history` | Paramètres du projet, Intégrations (livrée L66) : source d’historique (adresse du webhook et secret affichés une seule fois, aperçu d’impact avant validation) | admin | — | oui |
+| `Integrations_migrateKeys` | `POST /v1/projects/{project}/history/migrate-keys` | Paramètres du projet, Intégrations (livrée L66) : migrer les clés (aperçu, puis confirmation, résultat affiché) | admin | — | oui |
+| `Integrations_rebuild` | `POST /v1/projects/{project}/rebuild` | Paramètres du projet, Intégrations (livrée L66) : reconstruire depuis Git (aperçu, puis confirmation, résultat affiché) | admin | — | oui |
+| `Integrations_receiveGitlab` | `POST /hooks/in/gitlab/{org}/{project}` | Aucun écran : appelé par GitLab ; l’adresse s’affiche dans Paramètres du projet, Intégrations (livrée L66) | public | — | non |
+| `Integrations_receiveHistory` | `POST /hooks/in/history/{org}/{project}` | Aucun écran : appelé par la source d’historique ; l’adresse s’affiche dans Paramètres du projet, Intégrations (livrée L66) | public | — | non |
 
 ## Normatif
 

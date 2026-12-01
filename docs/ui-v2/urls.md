@@ -236,7 +236,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Paramètres du projet | Approbations | `/p/:p/parametres/approbations` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : objets et états, exigence d’approbation (admin, pm) et décision nominative (qa), aperçu d’impact avant validation) |
 | Paramètres du projet | Baselines | `/p/:p/parametres/baselines` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : liste, création (figer), comparaison de deux baselines et export CSV, aperçu d’impact avant validation ; 503 « Historique GitLab non configuré » dit tel quel en live sans dépôt GitLab) |
 | Paramètres du projet | Automatisations | `/p/:p/parametres/automatisations` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : liste des règles, création depuis les 3 modèles ou « quand / si / alors », activation/désactivation et historique des exécutions, aperçu d’impact avant validation) |
-| Paramètres du projet | Intégrations | `/p/:p/parametres/integrations` | — | admin, pm, pmo, manager, qa, team-member |
+| Paramètres du projet | Intégrations | `/p/:p/parametres/integrations` | — | admin, pm, pmo, manager, qa, team-member (livrée L66 : webhook GitLab (adresse + secret affichés une seule fois), dépôts reliés (liste, ajout), source d’historique, reconstruction depuis Git, migration des clés — aperçu d’impact avant validation ; écritures réservées à admin ; 503 « GitLab non configuré » / « Historique GitLab non configuré » dites telles quelles en live sans GitLab, hors lot) |
 | Paramètres du projet | Code | `/p/:p/parametres/code` | code | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Import | `/p/:p/parametres/import` | — | admin |
 

@@ -176,3 +176,11 @@ Gabarit :
 - Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`boardImpactOf`, `ruleImpactOf`, `toggleImpactOf`, `baselineImpactOf`, `approvalRequiredImpactOf`, `approvalDecisionImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-60).
 - Lot qui le découvre : L65.
 - Statut : à traiter
+
+## B-22 : aperçu d'impact de la section Intégrations de la phase J (lot L66)
+
+- Écrans concernés : Paramètres du projet, section Intégrations (`/p/:p/parametres/integrations`).
+- Besoin : la règle de la phase J exige que toute modification de configuration affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit (`ProjectTemplate_preview`) et le gabarit du tableau de bord (`DashboardTemplate_preview`) : rien pour les dépôts reliés (`POST …/code-repos`), les branchements de webhook (`POST …/integrations/gitlab|history`), la reconstruction depuis Git (`POST …/rebuild`) ni la migration des clés (`POST …/history/migrate-keys`).
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`codeRepoImpactOf`, `hookImpactOf`, `rebuildImpactOf`, `migrateKeysImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-61).
+- Lot qui le découvre : L66.
+- Statut : à traiter
