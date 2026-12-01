@@ -681,7 +681,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
   - baselines (créer, comparer, exporter) ;
   - approbations requises.
 
-#### L66 [ ] Intégrations du projet
+#### L66 [x] Intégrations du projet
 - **Livrables** : GitLab, dépôts, sources d'historique, reconstruction depuis Git, migration des clés.
 
 #### L67 [ ] Administration, première partie
