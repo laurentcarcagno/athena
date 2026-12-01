@@ -485,12 +485,12 @@ test.describe('Finances : API réelle (L60)', () => {
     expect(lineL60, 'la ligne amorcée est lue').toBeTruthy();
     expect(lineL60!.budget).toBe(50000);
     expect(lineL60!.committed).toBe(5000);
-    // L61 : réel saisi + import CSV (4 321 + 777 + 888), prévision et EAC de la ligne e2el61
+    // L61 : réel saisi + import CSV (4 321 + 777 + 888 = 5 986), prévision et EAC de la ligne e2el61
     const lineL61 = finance.lines.find((l) => l.category === 'e2el61');
     expect(lineL61, 'la ligne L61 est lue').toBeTruthy();
-    expect(lineL61!.actual).toBe(5977);
+    expect(lineL61!.actual).toBe(5986);
     expect(lineL61!.forecast).toBe(999);
-    expect(lineL61!.eac).toBe(6976);
+    expect(lineL61!.eac).toBe(6985);
     const timeCostRef = (await (
       await page.request.get('/v1/finance/projects/ARI/time-cost', { headers })
     ).json()) as { cost: number; minutes: number; unpricedMinutes: number };
@@ -503,7 +503,10 @@ test.describe('Finances : API réelle (L60)', () => {
     await expect(catTable).toBeVisible();
     await expect(catTable.getByText('e2el60', { exact: true })).toBeVisible();
     await expect(catTable.getByRole('cell', { name: 'Catégorie L60', exact: true })).toBeVisible();
-    await expect(catTable.getByRole('cell', { name: 'Service', exact: true })).toBeVisible();
+    // L61 : la catégorie e2el61 amorcée est rendue elle aussi
+    const catRowL61 = catTable.getByRole('row').filter({ hasText: 'e2el61' });
+    await expect(catRowL61.getByRole('cell', { name: 'Catégorie L61', exact: true })).toBeVisible();
+    await expect(catRowL61.getByRole('cell', { name: 'Service', exact: true })).toBeVisible();
 
     // onglet Taux : le taux amorcé est rendu
     await page.goto(`${FINANCES}?onglet=taux`);
@@ -542,10 +545,11 @@ test.describe('Finances : API réelle (L60)', () => {
     // L61 : coût du temps passé rendu comme l'API
     const tcTable = page.getByRole('table', { name: 'Coût du temps passé du projet ARI' });
     await expect(tcTable).toBeVisible();
-    await expect(tcTable.getByText(re(timeCostRef.cost))).toBeVisible();
+    const tcRow = tcTable.locator('tbody tr');
+    await expect(tcRow.locator('td').nth(0)).toContainText(re(timeCostRef.cost));
     const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-    await expect(tcTable.getByText(hm(timeCostRef.minutes), { exact: true })).toBeVisible();
-    await expect(tcTable.getByText(hm(timeCostRef.unpricedMinutes), { exact: true })).toBeVisible();
+    await expect(tcRow.locator('td').nth(1)).toHaveText(hm(timeCostRef.minutes));
+    await expect(tcRow.locator('td').nth(2)).toHaveText(hm(timeCostRef.unpricedMinutes));
 
     // L61 : réimporter le même CSV depuis la page dit « déjà importé » (import idempotent)
     await page.getByRole('button', { name: 'Importer des réels (CSV)' }).click();
