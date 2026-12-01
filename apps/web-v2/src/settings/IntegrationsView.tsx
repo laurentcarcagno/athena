@@ -342,7 +342,7 @@ function HookDialog({
       role="alertdialog"
       size="md"
       title={kind !== null ? D.title(label) : ''}
-      closeLabel={result !== null ? D.close : D.cancel}
+      closeLabel={D.cancel}
       footer={(closeModal) =>
         result !== null ? (
           <Button variant="primary" onPress={closeModal}>
@@ -446,7 +446,7 @@ function RebuildDialog({
       role="alertdialog"
       size="sm"
       title={D.title}
-      closeLabel={result !== null ? D.close : D.cancel}
+      closeLabel={D.cancel}
       footer={(closeModal) =>
         result !== null ? (
           <Button variant="primary" onPress={closeModal}>
@@ -531,7 +531,7 @@ function MigrateKeysDialog({
       role="alertdialog"
       size="sm"
       title={D.title}
-      closeLabel={result !== null ? D.close : D.cancel}
+      closeLabel={D.cancel}
       footer={(closeModal) =>
         result !== null ? (
           <Button variant="primary" onPress={closeModal}>

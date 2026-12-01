@@ -421,8 +421,8 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
       name: 'Dépôts de code reliés au projet ARI',
     });
     await expect(table).toBeVisible();
-    await expect(table.getByText('groupe/ariane')).toBeVisible();
-    await expect(table.getByText('groupe/ariane-docs')).toBeVisible();
+    await expect(table.getByText('groupe/ariane', { exact: true })).toBeVisible();
+    await expect(table.getByText('groupe/ariane-docs', { exact: true })).toBeVisible();
     await expect(table.getByText('release')).toBeVisible();
 
     await page.getByRole('button', { name: 'Ajouter un dépôt' }).click();
@@ -435,7 +435,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
     );
     await addDialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/code-repos');
-    await expect(table.getByText('groupe/ariane-tools')).toBeVisible();
+    await expect(table.getByText('groupe/ariane-tools', { exact: true })).toBeVisible();
 
     // branchement GitLab : aperçu, POST consigné, adresse absolue et secret affichés une seule fois
     await page.getByRole('button', { name: 'Relier GitLab' }).click();
@@ -935,7 +935,8 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
         await expect(page.getByText('Aucun dépôt relié pour le moment.')).toBeVisible();
       } else {
         await expect(table).toBeVisible();
-        for (const r of apiRepos) await expect(table.getByText(r.path)).toBeVisible();
+        for (const r of apiRepos)
+          await expect(table.getByText(r.path, { exact: true })).toBeVisible();
       }
     }
 
