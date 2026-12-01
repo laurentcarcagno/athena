@@ -50,9 +50,10 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
       page.locator('main#content').getByRole('heading', { level: 1, name: 'Paramètres du projet' }),
     ).toBeVisible();
     const sectionNav = page.getByRole('navigation', { name: 'Sections des paramètres du projet' });
-    await expect(
-      sectionNav.getByRole('link', { name: 'Membres' }).getAttribute('aria-current'),
-    ).toBe('page');
+    await expect(sectionNav.getByRole('link', { name: 'Membres' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await expect(sectionNav.getByRole('link', { name: 'Accès' })).toBeVisible();
 
     // la liste des membres et de leur rôle
@@ -61,8 +62,8 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect(table).toBeVisible();
     await expect(table.getByText('Admin Dev')).toBeVisible();
     await expect(table.getByText('User Dev')).toBeVisible();
-    await expect(table.getByRole('cell', { name: 'Responsable', exact: true })).toBeVisible();
-    await expect(table.getByRole('cell', { name: 'Membre', exact: true })).toBeVisible();
+    await expect(table.getByRole('gridcell', { name: 'Responsable', exact: true })).toBeVisible();
+    await expect(table.getByRole('gridcell', { name: 'Membre', exact: true })).toBeVisible();
 
     // ajout d'un membre : aperçu d'impact affiché avant validation, PUT consigné
     await page.getByRole('button', { name: 'Ajouter un membre' }).click();
@@ -110,8 +111,8 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect(page.getByText('2 tickets du projet marqués sous contrôle export.')).toBeVisible();
 
     // modifier la liste du tracker BUG : ajouter Chef Projet, aperçu d'impact, PUT consigné
-    const row = table.getAllByRole('row').find((r) => r.textContent?.includes('BUG'))!;
-    await page.locator(row).getByRole('button', { name: 'Actions de BUG' }).click();
+    const row = table.getByRole('row').filter({ hasText: 'BUG' });
+    await row.getByRole('button', { name: 'Actions de BUG' }).click();
     await page.getByRole('menuitem', { name: 'Modifier la liste' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
@@ -123,8 +124,8 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect.poll(() => sim.writes).toContain('PUT /v1/projects/ARI/access-lists');
 
     // retirer la liste du tracker BUG : confirmation avec aperçu, DELETE consigné
-    const row2 = table.getAllByRole('row').find((r) => r.textContent?.includes('BUG'))!;
-    await page.locator(row2).getByRole('button', { name: 'Actions de BUG' }).click();
+    const row2 = table.getByRole('row').filter({ hasText: 'BUG' });
+    await row2.getByRole('button', { name: 'Actions de BUG' }).click();
     await page.getByRole('menuitem', { name: 'Retirer la liste' }).click();
     const alert = page.getByRole('alertdialog', { name: 'Retirer la liste du tracker BUG ?' });
     await expect(alert).toContainText('La liste du tracker BUG est supprimée');
@@ -272,8 +273,8 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
       await expect(table).toContainText('pm.dev');
 
       // retrait de pm.dev depuis la page, vérifié à l'API
-      const row = table.getAllByRole('row').find((r) => r.textContent?.includes('pm.dev'))!;
-      await page.locator(row).getByRole('button', { name: 'Actions de Chef Projet' }).click();
+      const row = table.getByRole('row').filter({ hasText: 'pm.dev' });
+      await row.getByRole('button', { name: 'Actions de Chef Projet' }).click();
       await page.getByRole('menuitem', { name: 'Retirer du projet' }).click();
       const alert = page.getByRole('alertdialog', { name: 'Retirer Chef Projet du projet ?' });
       await expect(alert).toContainText('Chef Projet n’aura plus aucun accès au projet ARI');
@@ -290,8 +291,8 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
       });
       await expect(grid).toBeVisible();
       await expect(grid.getByText('BUG')).toBeVisible();
-      const bugRow = grid.getAllByRole('row').find((r) => r.textContent?.includes('BUG'))!;
-      await page.locator(bugRow).getByRole('button', { name: 'Actions de BUG' }).click();
+      const bugRow = grid.getByRole('row').filter({ hasText: 'BUG' });
+      await bugRow.getByRole('button', { name: 'Actions de BUG' }).click();
       await page.getByRole('menuitem', { name: 'Définir une liste' }).click();
       const listDialog = page.getByRole('dialog');
       await expect(listDialog.getByText('Aperçu d’impact')).toBeVisible();
@@ -310,8 +311,8 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
         .toBe(true);
 
       // retrait de la liste depuis la page, vérifié à l'API
-      const bugRow2 = grid.getAllByRole('row').find((r) => r.textContent?.includes('BUG'))!;
-      await page.locator(bugRow2).getByRole('button', { name: 'Actions de BUG' }).click();
+      const bugRow2 = grid.getByRole('row').filter({ hasText: 'BUG' });
+      await bugRow2.getByRole('button', { name: 'Actions de BUG' }).click();
       await page.getByRole('menuitem', { name: 'Retirer la liste' }).click();
       const removeAlert = page.getByRole('alertdialog', {
         name: 'Retirer la liste du tracker BUG ?',

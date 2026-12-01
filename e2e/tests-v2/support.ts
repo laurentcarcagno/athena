@@ -6178,6 +6178,9 @@ export async function stubSettings(
     },
   ];
   const base = `/v1/projects/${project}`;
+  // marquage posé d'abord : la dernière route posée gagne, ce sont les routes ci-dessous (notamment
+  // `export-control`) qui doivent servir et consigner dans `calls`
+  await stubMarking(page, project);
   await page.route(new RegExp(`${base}/members$`), (route) => {
     if (route.request().method() === 'GET') {
       read(route);
@@ -6215,7 +6218,7 @@ export async function stubSettings(
     read(route);
     return json(route, users);
   });
-  await page.route(new RegExp(`${base}/access-lists(\?.*)?$`), (route) => {
+  await page.route(new RegExp(`${base}/access-lists(\\?.*)?$`), (route) => {
     const url = new URL(route.request().url());
     if (route.request().method() === 'GET') {
       read(route);
@@ -6265,6 +6268,5 @@ export async function stubSettings(
     read(route);
     return json(route, [{ key: 'BUG', name: 'Bugs', category: null }]);
   });
-  await stubMarking(page, project);
   return calls;
 }

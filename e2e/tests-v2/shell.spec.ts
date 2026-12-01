@@ -14,18 +14,21 @@ test.describe('coque', () => {
     const errors = watchErrors(page);
     const unexpected = await stubApi(page);
     // la vue d'ensemble étant livrée (L35), le fil d'Ariane lit la liste des projets (route par défaut de `stubApi`) ;
-    // les rapports étant livrés (L47), on visite une route sans écran livré (les paramètres du projet) pour voir le squelette
-    await page.goto(`${BASE}p/ARI/parametres/general`);
+    // les paramètres du projet étant livrés (L62), on visite une route encore en squelette (les paramètres du
+    // tracker, comme Shell.test.tsx) pour voir le squelette
+    await page.goto(`${BASE}p/ARI/parametres/trackers/SRS`);
     await expectStart(page);
     await expect(
-      page.locator('main#content').getByRole('heading', { level: 1, name: 'Paramètres du projet' }),
+      page
+        .locator('main#content')
+        .getByRole('heading', { level: 1, name: 'Paramètres du tracker' }),
     ).toBeVisible();
     // écrans livrés : la marque et les entrées « Mon travail » (L35), « Boîte de réception » (L39), « Recherche » (L34),
     // « Portefeuilles » (L53, module ppm.portfolios actif par défaut en stub), « Charge » (L59, même module),
     // « Capacité » (L59, aucun module), « Finances » (L60, module ppm.finance actif par défaut en stub),
     // « Vue d'ensemble » (L35), « Backlog » (L42),
-    // « Planning » (L43), « Trackers » (L29), « Board » (L31), « Documents » (L33), « Rapports » (L47) et
-    // « Administration » (L40, compte admin.dev simulé) ; le projet simulé
+    // « Planning » (L43), « Trackers » (L29), « Board » (L31), « Documents » (L33), « Rapports » (L47),
+    // « Paramètres » (L62) et « Administration » (L40, compte admin.dev simulé) ; le projet simulé
     // n'a pas de tracker, pas de groupe sous l'entrée ; l'emplacement des plugins est là, vide
     await expect(
       page
@@ -84,7 +87,7 @@ test.describe('coque', () => {
     ).toHaveCount(1);
     await expect(
       page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link'),
-    ).toHaveCount(15);
+    ).toHaveCount(16);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
