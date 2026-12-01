@@ -78,8 +78,8 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Barre de vues du projet | composant de `/p/:p/t/:tracker/:vue` et de `/p/:p/recherche` | Trackers : le tracker, sous le titre de la page |
 | Documents | `/p/:p/documents` | Documents |
 | Rapports | `/p/:p/rapports/:r` | Rapports : rapports Avancement (L47), Traçabilité (L48), Conformité (L49), Risques, Activité (L50), Livraison (L51) et Charge (L52) livrés, les autres en squelette |
-| Paramètres du projet | `/p/:p/parametres/:s` | Paramètres : sections Membres et Accès livrées en L62, les autres en note de non-livraison |
-| Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Trackers, ou bouton Configurer de l’en-tête de la vue du tracker |
+| Paramètres du projet | `/p/:p/parametres/:s` | Paramètres : sections Membres et Accès livrées en L62, Trackers et Champs partagés en L63, les autres en note de non-livraison |
+| Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Champs livrée en L63 (onglet `?onglet=champs`), atteinte par le lien « Configurer » de la section Trackers ; les autres sections en note de non-livraison |
 | Fiche ticket | `/p/:p/a/:clé` | Aucune : on l’atteint depuis une liste, la palette ou un lien |
 | Fiche projet imprimable | `/p/:p/fiche` | Vue d’ensemble : action de l’en-tête |
 | Aide | `/help` | Aucune : menu du profil et touche `?` |
@@ -122,8 +122,8 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/p/:p/documents` | existante | Documents | documents |
 | `/p/:p/documents/:doc` | existante | Documents, page d’un document | documents |
 | `/p/:p/rapports/:r` | existante | Rapports, rapport `:r` | module du rapport |
-| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` (L62 : `membres` et `acces` livrées — listes d’ayants droit, contrôle export, aperçu d’impact avant validation ; les autres sections en note de non-livraison) | rôles de la section |
-| `/p/:p/parametres/:s/:tracker` | existante | Paramètres du tracker (`:s` vaut `trackers`) | administrateur du tracker pour écrire |
+| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` (L62 : `membres` et `acces` livrées — listes d’ayants droit, contrôle export, aperçu d’impact avant validation ; L63 : `trackers` et `champs-partages` livrées — liste des trackers avec lien « Configurer », bibliothèque de champs partagés du projet, aperçu d’impact avant validation ; les autres sections en note de non-livraison) | rôles de la section |
+| `/p/:p/parametres/:s/:tracker` | existante | Paramètres du tracker (`:s` vaut `trackers`, onglet `?onglet=` ; L63 : `champs` livré — champs avec aperçu d’impact avant validation, les autres onglets en note de non-livraison) | administrateur du tracker pour écrire |
 | `/p/:p/a/:clé` | existante | Fiche ticket (page complète) | droits du projet et du tracker |
 
 Toute autre adresse affiche l’écran « Page introuvable » avec un lien de retour (existant : `*` et `/p/:p/*`).
@@ -227,9 +227,9 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Paramètres du projet | Général | `/p/:p/parametres/general` | — | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Membres | `/p/:p/parametres/membres` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L62) |
 | Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm (livrée L62) |
-| Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm |
+| Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm (livrée L63 : liste des trackers et lien « Configurer » ; la création d’un tracker reste en note de non-livraison) |
 | Paramètres du projet | Boards | `/p/:p/parametres/boards` | — | admin, pm |
-| Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L63 : bibliothèque du projet, aperçu d’impact avant validation) |
 | Paramètres du projet | Types de lien | `/p/:p/parametres/types-de-lien` | — | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Règles de couverture | `/p/:p/parametres/regles-de-couverture` | — | admin |
 | Paramètres du projet | Gabarit | `/p/:p/parametres/gabarit` | — | admin, pm, pmo, director, manager, qa, team-member |
@@ -245,7 +245,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
 | Paramètres du tracker | Général | `/p/:p/parametres/trackers/:tracker?onglet=general` | — | admin, pm, pmo, manager, qa, team-member |
-| Paramètres du tracker | Champs | `/p/:p/parametres/trackers/:tracker?onglet=champs` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du tracker | Champs | `/p/:p/parametres/trackers/:tracker?onglet=champs` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L63 : champs avec aperçu d’impact avant validation) |
 | Paramètres du tracker | Statuts | `/p/:p/parametres/trackers/:tracker?onglet=statuts` | — | admin, pm, pmo, manager, qa, team-member |
 | Paramètres du tracker | Workflow | `/p/:p/parametres/trackers/:tracker?onglet=workflow` | — | admin, pm, pmo, manager, qa, team-member |
 | Paramètres du tracker | Disposition de la fiche | `/p/:p/parametres/trackers/:tracker?onglet=disposition` | — | admin, pm, pmo, manager, qa, team-member |

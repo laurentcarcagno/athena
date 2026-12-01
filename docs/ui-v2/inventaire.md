@@ -76,7 +76,7 @@ Source : tags Core (ticket), Attachment, ItemApproval (état et décision), Work
 
 ## Trackers
 
-Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; ItemApproval (circuit).
+Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; ItemApproval (circuit). Livrées en L63 : Paramètres du tracker, section Champs (ajout, modification, suppression d’un champ, aperçu d’impact avant validation — `Core_fieldImpact` lu quand l’acteur est admin) et Paramètres du projet, Champs partagés (bibliothèque du projet : liste, création/modification, suppression, aperçu d’impact avant validation).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
@@ -86,14 +86,14 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 | `Core_setLayout` | `PATCH /v1/projects/{project}/trackers/{tracker}/layout` | Paramètres du tracker, Disposition de la fiche | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_setType` | `PATCH /v1/projects/{project}/trackers/{tracker}/type` | Paramètres du tracker, Général : type de tracker | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_setHistoryMode` | `PATCH /v1/projects/{project}/trackers/{tracker}/history-mode` | Paramètres du tracker, Général : mode d’historique | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
-| `Core_addField` | `POST /v1/projects/{project}/trackers/{tracker}/fields` | Paramètres du tracker, Champs : Créer un champ | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
-| `Core_updateField` | `PATCH /v1/projects/{project}/trackers/{tracker}/fields/{field}` | Paramètres du tracker, Champs : modifier, avec aperçu d’impact avant validation | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
-| `Core_removeField` | `DELETE /v1/projects/{project}/trackers/{tracker}/fields/{field}` | Paramètres du tracker, Champs : Supprimer, avec aperçu d’impact et confirmation | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
-| `Core_fieldImpact` | `GET /v1/projects/{project}/trackers/{tracker}/fields/{field}/impact` | Paramètres du tracker, Champs : aperçu d’impact (tickets touchés) avant modification ou suppression | admin | — | non |
+| `Core_addField` | `POST /v1/projects/{project}/trackers/{tracker}/fields` | Paramètres du tracker, Champs (livrée L63) : Ajouter un champ, au besoin depuis un champ partagé | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | oui |
+| `Core_updateField` | `PATCH /v1/projects/{project}/trackers/{tracker}/fields/{field}` | Paramètres du tracker, Champs (livrée L63) : modifier, avec aperçu d’impact avant validation | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | oui |
+| `Core_removeField` | `DELETE /v1/projects/{project}/trackers/{tracker}/fields/{field}` | Paramètres du tracker, Champs (livrée L63) : Supprimer, avec aperçu d’impact et confirmation (purge) | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | oui |
+| `Core_fieldImpact` | `GET /v1/projects/{project}/trackers/{tracker}/fields/{field}/impact` | Paramètres du tracker, Champs (livrée L63) : aperçu d’impact (tickets touchés) avant modification ou suppression, lu par l’interface quand l’acteur est admin (réservée à `athena-admin` ; sinon calculé côté client, B-19) | admin | — | oui |
 | `Core_addStatus` | `POST /v1/projects/{project}/trackers/{tracker}/statuses` | Paramètres du tracker, Statuts : Créer un statut, choisir sa teinte (12) | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_patchStatus` | `PATCH /v1/projects/{project}/trackers/{tracker}/statuses/{status}` | Paramètres du tracker, Statuts : renommer, changer de catégorie ou de teinte | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
 | `Core_addTransition` | `POST /v1/projects/{project}/trackers/{tracker}/transitions` | Paramètres du tracker, Workflow : Créer une transition (conditions, validateurs) | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | non |
-| `Core_trackerAdmins` | `GET /v1/projects/{project}/trackers/{tracker}/admins` | Paramètres du tracker, Administrateurs : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Core_trackerAdmins` | `GET /v1/projects/{project}/trackers/{tracker}/admins` | Paramètres du tracker, Administrateurs : liste ; lu en L63 pour calculer le droit d’écriture de la section Champs (la section Administrateurs reste non livrée) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Core_grantTrackerAdmin` | `PUT /v1/projects/{project}/trackers/{tracker}/admins/{subject}` | Paramètres du tracker, Administrateurs : Ajouter un administrateur délégué | admin, pm | responsable du projet | non |
 | `Core_revokeTrackerAdmin` | `DELETE /v1/projects/{project}/trackers/{tracker}/admins/{subject}` | Paramètres du tracker, Administrateurs : Retirer un administrateur délégué | admin, pm | responsable du projet | non |
 | `ItemApproval_flow` | `GET /v1/projects/{project}/trackers/{tracker}/approval-flow` | Paramètres du tracker, Approbation : circuit en lecture | admin, pm, pmo, director, manager, qa, team-member | — | non |
@@ -107,12 +107,12 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 | `TrackerTemplate_create` | `POST /v1/tracker-templates` | Administration, Gabarits de tracker : Créer | admin | — | non |
 | `TrackerTemplate_update` | `PUT /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : modifier | admin | — | non |
 | `TrackerTemplate_remove` | `DELETE /v1/tracker-templates/{key}` | Administration, Gabarits de tracker : Supprimer (confirmation) | admin | — | non |
-| `SharedField_listOrg` | `GET /v1/shared-fields` | Administration, Champs partagés : liste ; sélecteur dans Paramètres du tracker, Champs | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `SharedField_listOrg` | `GET /v1/shared-fields` | Administration, Champs partagés : liste ; sélecteur dans Paramètres du tracker, Champs (livrée L63, via la liste du projet) | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `SharedField_putOrg` | `PUT /v1/shared-fields/{key}` | Administration, Champs partagés : Créer ou modifier un champ d’organisation | admin | — | non |
 | `SharedField_deleteOrg` | `DELETE /v1/shared-fields/{key}` | Administration, Champs partagés : Supprimer (confirmation) | admin | — | non |
-| `SharedField_listProject` | `GET /v1/projects/{project}/shared-fields` | Paramètres du projet, Champs partagés : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `SharedField_putProject` | `PUT /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés : Créer ou modifier un champ de projet | admin, pm | responsable du projet | non |
-| `SharedField_deleteProject` | `DELETE /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés : Supprimer (confirmation) | admin, pm | responsable du projet | non |
+| `SharedField_listProject` | `GET /v1/projects/{project}/shared-fields` | Paramètres du projet, Champs partagés (livrée L63) : liste du projet et de l’organisation ; sélecteur « depuis un champ partagé » de Paramètres du tracker, Champs | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `SharedField_putProject` | `PUT /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés (livrée L63) : Créer ou modifier un champ de projet, aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
+| `SharedField_deleteProject` | `DELETE /v1/projects/{project}/shared-fields/{key}` | Paramètres du projet, Champs partagés (livrée L63) : Supprimer (confirmation avec aperçu d’impact) | admin, pm | responsable du projet | oui |
 
 ## Recherche
 
@@ -494,7 +494,7 @@ Source : tag Integrations (règles, webhooks, sources entrantes, import, plugins
 | `Integrations_pluginConnector` | `POST /v1/projects/{project}/plugins/{id}/connectors/{name}` | Paramètres du projet, Intégrations : appeler le connecteur d’un plugin (tester, synchroniser) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_pluginWidget` | `GET /v1/plugins/{id}/widgets/{name}` | Mon travail et Vue d’ensemble du projet : carte fournie par un plugin | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_listWidgets` | `GET /v1/widgets` | Mon travail, Ajouter une carte : cartes de plugins du catalogue | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs : types de champ proposés (dont ceux des plugins) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs (livrée L63) : types de champ proposés (dont ceux des plugins) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 
 ## Administration
 
