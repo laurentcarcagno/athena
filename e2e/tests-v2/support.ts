@@ -262,6 +262,11 @@ export async function stubApi(
   await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) =>
     json(route, { error: 'not_found' }, 404),
   );
+  // Ce que lit l'écran Finances (L60) sur `/finances` : catégories et taux vides par défaut (les specs qui
+  // les exercent posent `stubFinance` après `stubApi`, la dernière route posée gagne) ; l'état « module inactif »
+  // (404) de ces lectures est couvert en unitaire et en live avant amorçage.
+  await page.route(/\/v1\/finance\/categories$/, (route) => json(route, []));
+  await page.route(/\/v1\/finance\/rates$/, (route) => json(route, []));
   await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) =>
     json(route, { error: 'not_found' }, 404),
   );
@@ -5959,6 +5964,109 @@ export async function stubCapacity(
   await page.route(/\/v1\/projects\/[^/]+\/allocations\/[^/]+$/, (route) => {
     write(route);
     return json(route, {});
+  });
+  return calls;
+}
+
+/**
+ * Ce que lit et écrit l'écran Finances (`/finances?onglet=categories|taux|projet`, L60) : catégories
+ * (`GET/PUT /v1/finance/categories`), taux (`GET/POST /v1/finance/rates`), comptes (`GET /v1/users`), budget
+ * (`POST /v1/finance/budget`), engagements (`POST /v1/finance/commitments`) et finances du projet
+ * (`GET /v1/finance/projects/:p`, qui surclasse le 404 par défaut posé par `stubApi`). Lectures et écritures
+ * consignées ; à poser après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubFinance(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const categories = [
+    { key: 'dev', name: 'Développement', kind: 'internal' },
+    { key: 'licences', name: 'Licences', kind: 'license' },
+  ];
+  const rates = [
+    { subject: 'u2', roleLabel: null, hourlyRate: 75, validFrom: '2026-01-01' },
+    { subject: null, roleLabel: 'Développeur', hourlyRate: 60, validFrom: '2025-06-01' },
+  ];
+  const users = [
+    { subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' },
+    { subject: 'u2', username: 'user.dev', displayName: 'User Dev' },
+  ];
+  const finance = {
+    project,
+    lines: [
+      {
+        category: 'dev',
+        budget: 100000,
+        committed: 60000,
+        actual: 45000,
+        forecast: 30000,
+        eac: 75000,
+        variance: 25000,
+      },
+      {
+        category: 'licences',
+        budget: 10000,
+        committed: 8000,
+        actual: 12000,
+        forecast: 0,
+        eac: 12000,
+        variance: -2000,
+      },
+    ],
+    totals: {
+      budget: 110000,
+      committed: 68000,
+      actual: 57000,
+      forecast: 30000,
+      eac: 87000,
+      variance: 23000,
+    },
+    alerts: [{ kind: 'exceeded', category: 'licences', excess: 2000 }],
+    curve: [
+      { period: '2026-10', actualCumulative: 45000, forecastCumulative: 75000 },
+      { period: '2026-11', actualCumulative: 57000, forecastCumulative: 87000 },
+    ],
+  };
+  await page.route(/\/v1\/finance\/categories$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, categories);
+    }
+    write(route);
+    return json(route, categories);
+  });
+  await page.route(/\/v1\/finance\/rates$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, rates);
+    }
+    write(route);
+    return json(route, {}, 201);
+  });
+  await page.route(/\/v1\/finance\/budget$/, (route) => {
+    write(route);
+    return json(route, {}, 201);
+  });
+  await page.route(/\/v1\/finance\/commitments$/, (route) => {
+    write(route);
+    return json(route, {}, 201);
+  });
+  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
+    read(route);
+    return json(route, finance);
+  });
+  await page.route(/\/v1\/users$/, (route) => {
+    read(route);
+    return json(route, users);
   });
   return calls;
 }
