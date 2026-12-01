@@ -6644,7 +6644,9 @@ export async function stubL65Settings(
       enabled: false,
       trigger: 'schedule',
       condition: 'status = blocked',
-      actions: [{ type: 'comment', body: 'Toujours bloqué : à traiter au prochain point d’équipe.' }],
+      actions: [
+        { type: 'comment', body: 'Toujours bloqué : à traiter au prochain point d’équipe.' },
+      ],
     },
   ];
   let baselines: Array<Record<string, unknown>> = [
@@ -6666,7 +6668,14 @@ export async function stubL65Settings(
     },
   ];
   let approvals: Array<Record<string, unknown>> = [
-    { type: 'release', ref: 'V2.0', id: 'rel-1', requiresApproval: true, state: 'pending', decisions: [] },
+    {
+      type: 'release',
+      ref: 'V2.0',
+      id: 'rel-1',
+      requiresApproval: true,
+      state: 'pending',
+      decisions: [],
+    },
     {
       type: 'baseline',
       ref: 'v1.0',
@@ -6691,7 +6700,11 @@ export async function stubL65Settings(
     }
     if (route.request().method() === 'POST') {
       write(route);
-      const body = route.request().postDataJSON() as { key: string; name: string; trackerKeys: string[] };
+      const body = route.request().postDataJSON() as {
+        key: string;
+        name: string;
+        trackerKeys: string[];
+      };
       boards = [...boards, { key: body.key, name: body.name, trackerKeys: body.trackerKeys }];
       return json(route, { key: body.key });
     }
@@ -6723,7 +6736,12 @@ export async function stubL65Settings(
   await page.route(/\/v1\/automations\/([^/]+)\/runs$/, (route) => {
     read(route);
     return json(route, [
-      { artifactKey: `${project}-BUG-0001`, status: 'ok', detail: '', at: '2026-11-20T10:00:00.000Z' },
+      {
+        artifactKey: `${project}-BUG-0001`,
+        status: 'ok',
+        detail: '',
+        at: '2026-11-20T10:00:00.000Z',
+      },
       {
         artifactKey: `${project}-BUG-0002`,
         status: 'skipped',
@@ -6735,7 +6753,11 @@ export async function stubL65Settings(
   await page.route(new RegExp(`${base}/baselines$`), (route) => {
     if (options.baselines503) {
       read(route);
-      return json(route, { error: 'unavailable', message: 'Historique GitLab non configuré.', details: [] }, 503);
+      return json(
+        route,
+        { error: 'unavailable', message: 'Historique GitLab non configuré.', details: [] },
+        503,
+      );
     }
     if (route.request().method() === 'GET') {
       read(route);
@@ -6832,7 +6854,10 @@ export async function stubL65Settings(
           }
         : o,
     );
-    return json(route, approvals.find((o) => o['type'] === type && o['ref'] === ref));
+    return json(
+      route,
+      approvals.find((o) => o['type'] === type && o['ref'] === ref),
+    );
   });
   return calls;
 }

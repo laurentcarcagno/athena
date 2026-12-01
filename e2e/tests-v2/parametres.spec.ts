@@ -206,8 +206,12 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await page.getByRole('textbox', { name: 'Clé' }).fill('suivi');
     await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('Suivi hebdo');
     await dialog.getByText('Bugs (BUG)').click();
-    await page.getByRole('textbox', { name: 'Colonnes' }).fill('À faire=open\nEn cours=in_progress|3\nFait=done');
-    await expect(dialog).toContainText('Le board « Suivi hebdo » (suivi) sera créé avec 3 colonnes sur 1 tracker');
+    await page
+      .getByRole('textbox', { name: 'Colonnes' })
+      .fill('À faire=open\nEn cours=in_progress|3\nFait=done');
+    await expect(dialog).toContainText(
+      'Le board « Suivi hebdo » (suivi) sera créé avec 3 colonnes sur 1 tracker',
+    );
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/boards');
     await expect(table.getByText('suivi', { exact: true })).toBeVisible();
@@ -237,7 +241,9 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await expect(table.getByText('severity = bloquante')).toBeVisible();
 
     // création depuis le 2e modèle : aperçu d'impact avant validation, POST consigné
-    await page.getByRole('button', { name: 'Utiliser le modèle : Vérification à planifier' }).click();
+    await page
+      .getByRole('button', { name: 'Utiliser le modèle : Vérification à planifier' })
+      .click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
     await expect(dialog).toContainText('sera créée active et exécutera 1 action');
@@ -287,7 +293,9 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     // comparaison par défaut (v1.0 → v2.0)
     await page.getByRole('button', { name: 'Comparer' }).click();
     await expect(page.getByText('v1.0 → v2.0 : 6 différences.')).toBeVisible();
-    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/baselines-diff?from=v1.0&to=v2.0');
+    await expect
+      .poll(() => l65.gets)
+      .toContain('GET /v1/projects/ARI/baselines-diff?from=v1.0&to=v2.0');
     await expect(page.getByText('ARI-BUG-0007')).toBeVisible();
     await expect(page.getByText('URD-12')).toBeVisible();
 
@@ -379,7 +387,6 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 });
-
 
 // Mode live
 
@@ -635,7 +642,10 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
 
     try {
       // — section Boards : la page rend la même liste que l'API —
-      const apiBoards = (await getJson('/v1/projects/ARI/boards')) as { key: string; name: string }[];
+      const apiBoards = (await getJson('/v1/projects/ARI/boards')) as {
+        key: string;
+        name: string;
+      }[];
       await page.goto(BOARDS);
       await expectStart(page);
       const boardTable = page.getByRole('grid', { name: 'Boards du projet ARI' });
@@ -662,7 +672,9 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
         for (const r of apiRules) await expect(ruleTable.getByText(r.name)).toBeVisible();
         // l'historique des exécutions de la première règle est lu par la page
         await ruleTable
-          .getByRole('row', { name: new RegExp(apiRules[0]!.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
+          .getByRole('row', {
+            name: new RegExp(apiRules[0]!.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+          })
           .getByRole('button', { name: `Actions — ${apiRules[0]!.name}` })
           .click();
         await page.getByRole('menuitem', { name: 'Exécutions' }).click();
@@ -671,20 +683,26 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
           artifactKey: string;
         }[];
         if (apiRuns.length === 0)
-          await expect(runs.getByText('Aucune exécution enregistrée pour le moment.')).toBeVisible();
+          await expect(
+            runs.getByText('Aucune exécution enregistrée pour le moment.'),
+          ).toBeVisible();
         else for (const r of apiRuns) await expect(runs.getByText(r.artifactKey)).toBeVisible();
         await runs.getByRole('button', { name: 'Fermer' }).click();
       }
 
       // — section Baselines : en live ARI, pas de dépôt GitLab → 503, dit tel quel par la page —
-      const baselinesStatus = (await page.request.get('/v1/projects/ARI/baselines', { headers })).status();
+      const baselinesStatus = (
+        await page.request.get('/v1/projects/ARI/baselines', { headers })
+      ).status();
       await page.goto(BASELINES);
       await expectStart(page);
       if (baselinesStatus === 503) {
         await expect(page.getByText('Les baselines n’ont pas pu être lues.')).toBeVisible();
         await expect(page.getByText(/Historique GitLab non configuré/)).toBeVisible();
         await expect(
-          page.getByText('L’historique GitLab n’est pas configuré : la lecture et la création des baselines sont indisponibles ici.'),
+          page.getByText(
+            'L’historique GitLab n’est pas configuré : la lecture et la création des baselines sont indisponibles ici.',
+          ),
         ).toBeVisible();
       } else {
         const apiBaselines = (await getJson('/v1/projects/ARI/baselines')) as { name: string }[];
@@ -726,7 +744,8 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
               ref: string;
               requiresApproval: boolean;
             }[];
-            return list.find((a) => a.type === target.type && a.ref === target.ref)?.requiresApproval;
+            return list.find((a) => a.type === target.type && a.ref === target.ref)
+              ?.requiresApproval;
           })
           .toBe(want);
         // rendu à l'état de départ
