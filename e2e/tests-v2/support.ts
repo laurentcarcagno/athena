@@ -6060,9 +6060,33 @@ export async function stubFinance(
     write(route);
     return json(route, {}, 201);
   });
+  // L61 : réel (POST), prévision (PUT), import CSV idempotent (POST + compte rendu) et coût du temps passé
+  await page.route(/\/v1\/finance\/actuals$/, (route) => {
+    write(route);
+    return json(route, {}, 201);
+  });
+  await page.route(/\/v1\/finance\/forecasts$/, (route) => {
+    write(route);
+    return json(route, {}, 200);
+  });
+  await page.route(/\/v1\/finance\/actuals\/import$/, (route) => {
+    write(route);
+    return json(route, {
+      batchId: 'batch-stub',
+      fileName: 'reels.csv',
+      rows: 2,
+      imported: 1,
+      rejected: [{ line: 3, reason: 'catégorie inconnue : inconnu' }],
+      alreadyImported: false,
+    });
+  });
   await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
     read(route);
     return json(route, finance);
+  });
+  await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) => {
+    read(route);
+    return json(route, { cost: 6375, minutes: 5100, unpricedMinutes: 480 });
   });
   await page.route(/\/v1\/users$/, (route) => {
     read(route);
