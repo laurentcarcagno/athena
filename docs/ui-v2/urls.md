@@ -218,7 +218,7 @@ Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a 
 
 ## Sections des écrans
 
-Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration : Membres et Accès livrées en L62, les autres en note de non-livraison ; L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, L55 : Instantanés et Revues livrées, les autres en note de non-livraison).
+Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration : Membres et Accès livrées en L62, les six sections d’organisation livrées en L67, Gabarits de tableau de bord livrée en L40, les autres en note de non-livraison ; L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, L55 : Instantanés et Revues livrées, les autres en note de non-livraison).
 
 ### Paramètres du projet
 
