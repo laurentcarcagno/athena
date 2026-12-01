@@ -122,7 +122,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/p/:p/documents` | existante | Documents | documents |
 | `/p/:p/documents/:doc` | existante | Documents, page d’un document | documents |
 | `/p/:p/rapports/:r` | existante | Rapports, rapport `:r` | module du rapport |
-| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` (L62 : `membres` et `acces` livrées — listes d’ayants droit, contrôle export, aperçu d’impact avant validation ; L63 : `trackers` et `champs-partages` livrées — liste des trackers avec lien « Configurer », bibliothèque de champs partagés du projet, aperçu d’impact avant validation ; les autres sections en note de non-livraison) | rôles de la section |
+| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` (L62 : `membres` et `acces` livrées — listes d’ayants droit, contrôle export, aperçu d’impact avant validation ; L63 : `trackers` et `champs-partages` livrées — liste des trackers avec lien « Configurer », bibliothèque de champs partagés du projet, aperçu d’impact avant validation ; L65 : `boards`, `automatisations`, `baselines` et `approbations` livrées — création de board, 3 modèles d’automatisation + activation + exécutions, baselines (créer, comparer, exporter), approbations requises et décisions, aperçu d’impact avant validation ; les autres sections en note de non-livraison) | rôles de la section |
 | `/p/:p/parametres/:s/:tracker` | existante | Paramètres du tracker (`:s` vaut `trackers`, onglet `?onglet=` ; L63 : `champs` livré — champs avec aperçu d’impact avant validation, les autres onglets en note de non-livraison) | administrateur du tracker pour écrire |
 | `/p/:p/a/:clé` | existante | Fiche ticket (page complète) | droits du projet et du tracker |
 
@@ -228,14 +228,14 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Paramètres du projet | Membres | `/p/:p/parametres/membres` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L62) |
 | Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm (livrée L62) |
 | Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm (livrée L63 : liste des trackers et lien « Configurer » ; la création d’un tracker reste en note de non-livraison) |
-| Paramètres du projet | Boards | `/p/:p/parametres/boards` | — | admin, pm |
+| Paramètres du projet | Boards | `/p/:p/parametres/boards` | — | admin, pm (livrée L65 : liste des boards et lien « Ouvrir », création avec aperçu d’impact avant validation ; pas de modification ni de suppression, l’API ne le prévoit pas) |
 | Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L63 : bibliothèque du projet, aperçu d’impact avant validation) |
 | Paramètres du projet | Types de lien | `/p/:p/parametres/types-de-lien` | — | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Règles de couverture | `/p/:p/parametres/regles-de-couverture` | — | admin |
 | Paramètres du projet | Gabarit | `/p/:p/parametres/gabarit` | — | admin, pm, pmo, director, manager, qa, team-member |
-| Paramètres du projet | Approbations | `/p/:p/parametres/approbations` | — | admin, pm, pmo, director, manager, qa, team-member |
-| Paramètres du projet | Baselines | `/p/:p/parametres/baselines` | — | admin, pm, pmo, director, manager, qa, team-member |
-| Paramètres du projet | Automatisations | `/p/:p/parametres/automatisations` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Approbations | `/p/:p/parametres/approbations` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : objets et états, exigence d’approbation (admin, pm) et décision nominative (qa), aperçu d’impact avant validation) |
+| Paramètres du projet | Baselines | `/p/:p/parametres/baselines` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : liste, création (figer), comparaison de deux baselines et export CSV, aperçu d’impact avant validation ; 503 « Historique GitLab non configuré » dit tel quel en live sans dépôt GitLab) |
+| Paramètres du projet | Automatisations | `/p/:p/parametres/automatisations` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : liste des règles, création depuis les 3 modèles ou « quand / si / alors », activation/désactivation et historique des exécutions, aperçu d’impact avant validation) |
 | Paramètres du projet | Intégrations | `/p/:p/parametres/integrations` | — | admin, pm, pmo, manager, qa, team-member |
 | Paramètres du projet | Code | `/p/:p/parametres/code` | code | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Import | `/p/:p/parametres/import` | — | admin |

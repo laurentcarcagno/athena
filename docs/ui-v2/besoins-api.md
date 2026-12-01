@@ -168,3 +168,11 @@ Gabarit :
 - Contournement dans la v2 : la section Statuts n'offre que l'ajout et la modification (la clé ne se modifie pas, le texte de l'aperçu le rappelle) ; la section Workflow n'offre que l'ajout d'une transition (le texte de l'aperçu le rappelle). Le service interne (`TrackerService`) sait supprimer un statut sans artefact, mais aucune route ne l'expose.
 - Lot qui le découvre : L64.
 - Statut : à traiter
+
+## B-21 : aperçu d'impact des sections Boards, Automatisations, Baselines et Approbations de la phase J (lot L65)
+
+- Écrans concernés : Paramètres du projet, sections Boards (`/p/:p/parametres/boards`), Automatisations (`/p/:p/parametres/automatisations`), Baselines (`/p/:p/parametres/baselines`) et Approbations (`/p/:p/parametres/approbations`).
+- Besoin : la règle de la phase J exige que toute modification de configuration affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit (`ProjectTemplate_preview`) et le gabarit du tableau de bord (`DashboardTemplate_preview`) : rien pour les boards, les règles d'automatisation, les baselines ni les approbations.
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`boardImpactOf`, `ruleImpactOf`, `toggleImpactOf`, `baselineImpactOf`, `approvalRequiredImpactOf`, `approvalDecisionImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-60).
+- Lot qui le découvre : L65.
+- Statut : à traiter

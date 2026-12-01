@@ -150,7 +150,7 @@ Source : tag Agile ; Integrations (notes de version).
 | `Agile_itemSprint` | `GET /v1/projects/{project}/artifacts/{key}/sprint` | Fiche ticket : champ Sprint | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_boardList` | `GET /v1/projects/{project}/boards` | Board : sélecteur de boards du projet | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Agile_board` | `GET /v1/projects/{project}/boards/{board}` | Board : colonnes et cartes | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Agile_createBoard` | `POST /v1/projects/{project}/boards` | Paramètres du projet, Boards : Créer un board | admin, pm | responsable du projet | non |
+| `Agile_createBoard` | `POST /v1/projects/{project}/boards` | Paramètres du projet, Boards (livrée L65) : Créer un board, aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
 | `Agile_move` | `POST /v1/projects/{project}/boards/{board}/cards/{key}/move` | Board : déplacer une carte = transition (glisser ou clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Agile_velocity` | `GET /v1/projects/{project}/velocity` | Rapports, Avancement (L47) : vélocité ; Vue d’ensemble du projet : carte Vélocité du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Agile_flow` | `GET /v1/projects/{project}/flow` | Rapports, Avancement (L47) : flux cumulé (période `?jours=`) ; Vue d’ensemble du projet : cartes Indicateurs et Flux cumulé du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
@@ -218,10 +218,10 @@ Source : tag Integrations (baselines du projet).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Integrations_listBaselines` | `GET /v1/projects/{project}/baselines` | Paramètres du projet, Baselines ; sélecteurs de comparaison : liste | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_createBaseline` | `POST /v1/projects/{project}/baselines` | Paramètres du projet, Baselines : Créer une baseline ; Planning, Gantt (L46) : « Figer une baseline » (puis `?baseline=<nom>`) | admin, pm | responsable du projet | oui |
-| `Integrations_diffBaselines` | `GET /v1/projects/{project}/baselines-diff` | Paramètres du projet, Baselines : comparer deux baselines | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_exportBaselineDiff` | `GET /v1/projects/{project}/baselines-diff/export` | Paramètres du projet, Baselines : exporter la comparaison (CSV marqué) | admin, pm, pmo, director, manager, qa, team-member | — | non |
+| `Integrations_listBaselines` | `GET /v1/projects/{project}/baselines` | Paramètres du projet, Baselines (livrée L65) : liste ; sélecteurs de comparaison | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Integrations_createBaseline` | `POST /v1/projects/{project}/baselines` | Paramètres du projet, Baselines (livrée L65) : Figer une baseline, aperçu d’impact avant validation ; Planning, Gantt (L46) : « Figer une baseline » (puis `?baseline=<nom>`) | admin, pm | responsable du projet | oui |
+| `Integrations_diffBaselines` | `GET /v1/projects/{project}/baselines-diff` | Paramètres du projet, Baselines (livrée L65) : comparer deux baselines | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Integrations_exportBaselineDiff` | `GET /v1/projects/{project}/baselines-diff/export` | Paramètres du projet, Baselines (livrée L65) : exporter la comparaison (CSV marqué, téléchargé) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 
 ## Code et livraison
 
@@ -280,7 +280,7 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 
 ## Accès
 
-Source : tags Access, Member. Livrées en L62 : Paramètres du projet, sections Membres (ajout, changement de rôle, retrait, aperçu d’impact avant validation) et Accès (listes d’ayants droit du projet et des trackers, contrôle export), et marquage de contrôle export dans l’en-tête de la fiche ticket.
+Source : tags Access, Member. Livrées en L62 : Paramètres du projet, sections Membres (ajout, changement de rôle, retrait, aperçu d’impact avant validation) et Accès (listes d’ayants droit du projet et des trackers, contrôle export), et marquage de contrôle export dans l’en-tête de la fiche ticket. Livrées en L65 : Paramètres du projet, sections Boards, Automatisations, Baselines et Approbations (aperçu d’impact calculé côté client avant validation, B-21).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
@@ -301,9 +301,9 @@ Source : tag Approval (objets du projet : baselines, jalons, gates). L’approba
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Approval_list` | `GET /v1/projects/{project}/approvals` | Paramètres du projet, Approbations : approbations requises et décisions rendues, par objet | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Approval_setRequired` | `PUT /v1/projects/{project}/approvals/{type}/{ref}/required` | Paramètres du projet, Approbations : exiger ou non une approbation pour un type d’objet | admin, pm | — | non |
-| `Approval_decide` | `POST /v1/projects/{project}/approvals/{type}/{ref}/decision` | Paramètres du projet, Approbations : approuver ou refuser (décision nominative et horodatée de la qualité) ; Mon travail, carte À approuver | qa | — | non |
+| `Approval_list` | `GET /v1/projects/{project}/approvals` | Paramètres du projet, Approbations (livrée L65) : approbations requises et décisions rendues, par objet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Approval_setRequired` | `PUT /v1/projects/{project}/approvals/{type}/{ref}/required` | Paramètres du projet, Approbations (livrée L65) : exiger ou non une approbation, aperçu d’impact avant validation | admin, pm | — | oui |
+| `Approval_decide` | `POST /v1/projects/{project}/approvals/{type}/{ref}/decision` | Paramètres du projet, Approbations (livrée L65) : approuver ou refuser (décision nominative et horodatée, aperçu d’impact avant validation) ; Mon travail, carte À approuver | qa | — | oui |
 
 ## Tableaux de bord
 
@@ -475,10 +475,10 @@ Source : tag Integrations (règles, webhooks, sources entrantes, import, plugins
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Integrations_listRules` | `GET /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : liste des règles | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_createRule` | `POST /v1/projects/{project}/automations` | Paramètres du projet, Automatisations : Créer une règle depuis l’un des 3 modèles | admin, pm | responsable du projet | non |
-| `Integrations_toggleRule` | `POST /v1/automations/{id}/{state}` | Paramètres du projet, Automatisations : activer ou désactiver une règle | admin, pm | responsable du projet | non |
-| `Integrations_ruleRuns` | `GET /v1/automations/{id}/runs` | Paramètres du projet, Automatisations : historique des exécutions d’une règle | admin, pm | responsable du projet | non |
+| `Integrations_listRules` | `GET /v1/projects/{project}/automations` | Paramètres du projet, Automatisations (livrée L65) : liste des règles | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Integrations_createRule` | `POST /v1/projects/{project}/automations` | Paramètres du projet, Automatisations (livrée L65) : Créer une règle depuis l’un des 3 modèles ou « quand / si / alors », aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
+| `Integrations_toggleRule` | `POST /v1/automations/{id}/{state}` | Paramètres du projet, Automatisations (livrée L65) : activer ou désactiver une règle, aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
+| `Integrations_ruleRuns` | `GET /v1/automations/{id}/runs` | Paramètres du projet, Automatisations (livrée L65) : historique des exécutions d’une règle | admin, pm | responsable du projet | oui |
 | `Integrations_listWebhooks` | `GET /v1/webhooks` | Administration, Webhooks : liste | admin | — | non |
 | `Integrations_createWebhook` | `POST /v1/webhooks` | Administration, Webhooks : Créer un webhook | admin | — | non |
 | `Integrations_deliveries` | `GET /v1/webhooks/{id}/deliveries` | Administration, Webhooks : livraisons d’un webhook | admin | — | non |
