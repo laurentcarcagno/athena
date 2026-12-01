@@ -4316,6 +4316,134 @@ export const en: Dictionary = {
         failed: (message: string) => `The operation was refused: ${message}`,
       },
     },
+    integrations: {
+      title: 'Integrations',
+      intro: (p: string) =>
+        `The integrations of project ${p}: the GitLab webhook, the linked code repositories, the history source and rebuild from Git.`,
+      readOnly: 'Writes in this section are reserved to the administrator.',
+      gitlab: {
+        title: 'GitLab',
+        body: 'The project’s GitLab webhook receives “push”, “merge request”, “pipeline” and “deployment” events: commits and merge requests linked to tickets.',
+        action: 'Connect GitLab',
+        kind: 'GitLab',
+      },
+      repos: {
+        title: 'Linked code repositories',
+        body: 'The GitLab repositories linked to the project: branches and merge requests of tickets, delivery reports.',
+        loading: 'Loading repositories…',
+        loadError: {
+          title: 'The repositories could not be read.',
+          retry: 'Retry',
+        },
+        empty: 'No linked repository yet.',
+        add: 'Add a repository',
+        unavailable:
+          'GitLab is not configured: reading and adding repositories are unavailable here.',
+        table: {
+          tableLabel: (p: string) => `Code repositories linked to project ${p}`,
+          path: 'Repository (GitLab path)',
+          branch: 'Default branch',
+          messages: {
+            selectAll: 'Select all rows',
+            selectRow: (row: string) => `Select ${row}`,
+            resizeColumn: (header: string) => `Width of column ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} rows`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'No row selected' : `${count} rows selected`,
+            hint: 'Arrows to move, Enter to open actions.',
+          },
+        },
+        dialog: {
+          title: 'Add a repository',
+          path: 'GitLab repository path',
+          pathHint:
+            '“group/project”, 200 characters at most; the repository must exist and be accessible in GitLab',
+          branch: 'Default branch',
+          branchHint: '“main” if empty, 100 characters at most',
+          cancel: 'Cancel',
+          confirm: 'Validate',
+          saving: 'Saving…',
+          invalid: 'Give a valid repository path.',
+          failed: (message: string) => `The addition was refused: ${message}`,
+        },
+      },
+      history: {
+        title: 'History source',
+        body: 'The history repository keeps every project revision in Git; its “push” webhook imports commits made directly in the repository.',
+        action: 'Set the history source',
+        kind: 'the history source',
+      },
+      hooks: {
+        dialog: {
+          title: (kind: string) => `Connect ${kind}`,
+          cancel: 'Cancel',
+          confirm: 'Validate',
+          saving: 'Saving…',
+          failed: (message: string) => `The connection was refused: ${message}`,
+          done: 'The webhook is connected.',
+          address: 'Webhook address to configure',
+          secret: 'Webhook secret',
+          onceNote: 'This secret is shown only once: record it now, any new connection revokes it.',
+          close: 'Close',
+        },
+      },
+      rebuild: {
+        title: 'Rebuild from Git',
+        body: 'Recreates the project’s trackers and tickets from the history repository (disaster recovery): the project must be empty.',
+        action: 'Rebuild from Git',
+        dialog: {
+          title: 'Rebuild the project from Git?',
+          cancel: 'Cancel',
+          confirm: 'Rebuild',
+          saving: 'Rebuilding…',
+          failed: (message: string) => `The rebuild was refused: ${message}`,
+          result: (trackers: number, artifacts: number) =>
+            `Rebuilt from Git: ${trackers} tracker${trackers > 1 ? 's' : ''}, ${artifacts} ticket${artifacts > 1 ? 's' : ''}.`,
+          close: 'Close',
+        },
+      },
+      migrate: {
+        title: 'Key migration',
+        body: 'Renames in the history the ticket files with the legacy key format, in a single commit (idempotent).',
+        action: 'Migrate the keys',
+        dialog: {
+          title: 'Migrate the history keys?',
+          cancel: 'Cancel',
+          confirm: 'Migrate',
+          saving: 'Migrating…',
+          failed: (message: string) => `The migration was refused: ${message}`,
+          result: (moved: number, removed: number, commit: string) =>
+            `Key migration: ${moved} file${moved > 1 ? 's' : ''} renamed, ${removed} deleted, commit ${commit}.`,
+          noChange: 'No file to migrate: no commit.',
+          close: 'Close',
+        },
+      },
+      impact: {
+        title: 'Impact preview',
+        pending: 'Fill in the repository path: the impact shows here before validation.',
+        repo: (path: string, branch: string) =>
+          `The GitLab repository “${path}” (default branch “${branch}”) will be linked to the project: the API checks that it exists and is accessible.`,
+        gitlab:
+          'A new GitLab webhook secret will be created: the old one is revoked. Reconfigure the webhook in GitLab with the address and secret shown afterwards.',
+        history:
+          'A new webhook secret will be created for the history source: the old one is revoked. Reconfigure the history repository webhook with the address and secret shown afterwards.',
+        rebuild: (p: string) =>
+          `Project ${p} will be rebuilt from the Git history repository: trackers and tickets recreated as they are (keys, statuses, values and versions kept); refused if the project is not empty; the revision history stays in Git.`,
+        migrate:
+          'History files with the legacy key format will be renamed in a single commit (idempotent: with no file to move, no commit).',
+        clientNote: 'Preview computed on the client (the API has no preview operation, B-19).',
+      },
+      notifications: {
+        repoAdded: (path: string) => `The repository “${path}” is linked to the project.`,
+        gitlabLinked: 'The GitLab webhook is connected: address and secret shown once.',
+        historyLinked: 'The history source is connected: address and secret shown once.',
+        rebuilt: (trackers: number, artifacts: number) =>
+          `Rebuilt from Git: ${trackers} tracker${trackers > 1 ? 's' : ''}, ${artifacts} ticket${artifacts > 1 ? 's' : ''}.`,
+        migrated: (moved: number, removed: number) =>
+          `Key migration: ${moved} file${moved > 1 ? 's' : ''} renamed, ${removed} deleted.`,
+        failed: (message: string) => `The operation was refused: ${message}`,
+      },
+    },
   },
   charge: {
     lead: 'Team workload: open and late tickets and remaining work of each member, per team.',

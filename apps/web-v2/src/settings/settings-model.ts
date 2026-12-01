@@ -5,7 +5,8 @@ import { PROJECT_ROLES, type Role } from '../shell/roles';
  * rendu ni appel d'API.
  *
  * Les sections sont celles du contrat `urls.md` (« Sections des écrans », Paramètres du projet) : `membres`,
- * `acces` (L62), `trackers` et `champs-partages` (L63) sont livrées ; les autres montrent la note de non-livraison. Les rôles de lecture sont ceux du
+ * `acces` (L62), `trackers` et `champs-partages` (L63), `boards`, `automatisations`, `baselines`, `approbations`
+ * (L65) et `integrations` (L66) sont livrées ; les autres montrent la note de non-livraison. Les rôles de lecture sont ceux du
  * contrat ; l'écriture des membres et de l'accès est réservée à `admin` et `pm` (comme l'API : `Member_set`,
  * `Member_remove` demandent en plus d'être responsable du projet, ce que le serveur vérifie).
  *
@@ -133,7 +134,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'integrations',
     group: 'integrations',
-    delivered: false,
+    delivered: true,
     readRoles: ['admin', 'pm', 'pmo', 'manager', 'qa', 'team-member'],
     writeRoles: ['admin'],
   },

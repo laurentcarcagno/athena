@@ -260,6 +260,30 @@ export const BASELINE_EXPORT_RESPONSE = {
   csv: '﻿kind,change,key,title\nitem,added,ARI-BUG-0007,\n',
 };
 
+/** `GET /v1/projects/ARI/code-repos` simulé (L66) : deux dépôts reliés. */
+export const CODE_REPOS_RESPONSE = [
+  { path: 'groupe/ariane', defaultBranch: 'main' },
+  { path: 'groupe/ariane-docs', defaultBranch: 'release' },
+];
+
+/** `POST /v1/projects/ARI/integrations/gitlab` simulé (L66) : adresse du webhook et secret. */
+export const GITLAB_HOOK_RESPONSE = {
+  path: '/hooks/in/gitlab/demo/ARI',
+  secret: 'glhook_simule0123456789abcdef0123456789abcdef',
+};
+
+/** `POST /v1/projects/ARI/integrations/history` simulé (L66). */
+export const HISTORY_HOOK_RESPONSE = {
+  path: '/hooks/in/history/demo/ARI',
+  secret: 'glhook_hist0123456789abcdef0123456789abcdef',
+};
+
+/** `POST /v1/projects/ARI/rebuild` simulé (L66). */
+export const REBUILD_RESPONSE = { trackers: 2, artifacts: 5 };
+
+/** `POST /v1/projects/ARI/history/migrate-keys` simulé (L66). */
+export const MIGRATE_KEYS_RESPONSE = { moved: 3, removed: 1, commit: 'abc1234def5678' };
+
 /** `GET /v1/projects/ARI/approvals` simulé (L65) : un jalon exigé en attente, une baseline non requise. */
 export const APPROVALS_RESPONSE = [
   {

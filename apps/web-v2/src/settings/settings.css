@@ -475,6 +475,30 @@
   background: var(--ath-color-bg-muted);
 }
 
+/* — section L66 : intégrations (adresse et secret du webhook, affiché une seule fois) — */
+
+.ath-settings__hook {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-muted);
+}
+
+.ath-settings__hook-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-settings__hook-value {
+  overflow-wrap: anywhere;
+}
+
 /* — étroit : la navigation de section passe au-dessus —————————————————————————— */
 
 @media (max-width: 820px) {

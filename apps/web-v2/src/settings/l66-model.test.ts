@@ -18,9 +18,9 @@ describe('l66-model : dépôts (GET/POST …/code-repos)', () => {
   it('readCodeRepos lit le tableau, défensif', () => {
     expect(readCodeRepos(null)).toEqual([]);
     expect(readCodeRepos({})).toEqual([]);
-    expect(readCodeRepos([{ path: 'groupe/ariane' }, 'x', { path: '', defaultBranch: 'main' }])).toEqual([
-      { path: 'groupe/ariane', defaultBranch: 'main' },
-    ]);
+    expect(
+      readCodeRepos([{ path: 'groupe/ariane' }, 'x', { path: '', defaultBranch: 'main' }]),
+    ).toEqual([{ path: 'groupe/ariane', defaultBranch: 'main' }]);
     expect(
       readCodeRepos([
         { path: 'groupe/ariane', defaultBranch: 'release' },
@@ -67,9 +67,9 @@ describe('l66-model : webhooks (POST …/integrations/gitlab|history)', () => {
     expect(readHook(null)).toBeNull();
     expect(readHook({ path: '/hooks/in/gitlab/demo/ARI' })).toBeNull();
     expect(readHook({ secret: 'glhook_x' })).toBeNull();
-    expect(
-      readHook({ path: '/hooks/in/gitlab/demo/ARI', secret: 'glhook_abc', extra: 1 }),
-    ).toEqual({ path: '/hooks/in/gitlab/demo/ARI', secret: 'glhook_abc' });
+    expect(readHook({ path: '/hooks/in/gitlab/demo/ARI', secret: 'glhook_abc', extra: 1 })).toEqual(
+      { path: '/hooks/in/gitlab/demo/ARI', secret: 'glhook_abc' },
+    );
   });
 
   it('absoluteHookUrl joint l’origine et le chemin du webhook', () => {
@@ -94,7 +94,10 @@ describe('l66-model : reconstruction et migration des clés', () => {
     expect(readRebuildResult(null)).toBeNull();
     expect(readRebuildResult({ trackers: '2' })).toBeNull();
     expect(readRebuildResult({ trackers: 2, artifacts: 5 })).toEqual({ trackers: 2, artifacts: 5 });
-    expect(readRebuildResult({ trackers: 2.7, artifacts: -1 })).toEqual({ trackers: 2, artifacts: 0 });
+    expect(readRebuildResult({ trackers: 2.7, artifacts: -1 })).toEqual({
+      trackers: 2,
+      artifacts: 0,
+    });
   });
 
   it('rebuildImpactOf porte le projet', () => {

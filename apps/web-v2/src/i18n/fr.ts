@@ -4353,6 +4353,136 @@ export const fr = {
         failed: (message: string) => `L’opération a été refusée : ${message}`,
       },
     },
+    integrations: {
+      title: 'Intégrations',
+      intro: (p: string) =>
+        `Les intégrations du projet ${p} : webhook GitLab, dépôts de code reliés, source d’historique et reconstruction depuis Git.`,
+      readOnly: 'Les écritures de cette section sont réservées à l’administrateur.',
+      gitlab: {
+        title: 'GitLab',
+        body: 'Le webhook GitLab du projet reçoit les événements « push », « merge request », « pipeline » et « déploiement » : commits et merge requests liés aux tickets.',
+        action: 'Relier GitLab',
+        kind: 'GitLab',
+      },
+      repos: {
+        title: 'Dépôts de code reliés',
+        body: 'Les dépôts GitLab reliés au projet : branches et merge requests des tickets, rapports de livraison.',
+        loading: 'Chargement des dépôts…',
+        loadError: {
+          title: 'Les dépôts n’ont pas pu être lus.',
+          retry: 'Réessayer',
+        },
+        empty: 'Aucun dépôt relié pour le moment.',
+        add: 'Ajouter un dépôt',
+        unavailable:
+          'GitLab n’est pas configuré : la lecture et l’ajout de dépôts sont indisponibles ici.',
+        table: {
+          tableLabel: (p: string) => `Dépôts de code reliés au projet ${p}`,
+          path: 'Dépôt (chemin GitLab)',
+          branch: 'Branche par défaut',
+          messages: {
+            selectAll: 'Sélectionner toutes les lignes',
+            selectRow: (row: string) => `Sélectionner ${row}`,
+            resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} lignes`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+            hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+          },
+        },
+        dialog: {
+          title: 'Ajouter un dépôt',
+          path: 'Chemin du dépôt GitLab',
+          pathHint:
+            '« groupe/projet », 200 caractères au plus ; le dépôt doit exister et être accessible dans GitLab',
+          branch: 'Branche par défaut',
+          branchHint: '« main » si vide, 100 caractères au plus',
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          invalid: 'Donnez un chemin de dépôt valide.',
+          failed: (message: string) => `L’ajout a été refusé : ${message}`,
+        },
+      },
+      history: {
+        title: 'Source d’historique',
+        body: 'Le dépôt d’historique conserve chaque révision du projet en Git ; son webhook « push » importe les commits faits directement dans le dépôt.',
+        action: 'Définir la source d’historique',
+        kind: 'la source d’historique',
+      },
+      hooks: {
+        dialog: {
+          title: (kind: string) => `Relier ${kind}`,
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          failed: (message: string) => `Le branchement a été refusé : ${message}`,
+          done: 'Le webhook est branché.',
+          address: 'Adresse du webhook à configurer',
+          secret: 'Secret du webhook',
+          onceNote:
+            'Ce secret n’est affiché qu’une seule fois : consignez-le maintenant, tout nouveau branchement le révoque.',
+          close: 'Fermer',
+        },
+      },
+      rebuild: {
+        title: 'Reconstruction depuis Git',
+        body: 'Recrée les trackers et les tickets du projet depuis le dépôt d’historique (reprise après sinistre) : le projet doit être vide.',
+        action: 'Reconstruire depuis Git',
+        dialog: {
+          title: 'Reconstruire le projet depuis Git ?',
+          cancel: 'Annuler',
+          confirm: 'Reconstruire',
+          saving: 'Reconstruction…',
+          failed: (message: string) => `La reconstruction a été refusée : ${message}`,
+          result: (trackers: number, artifacts: number) =>
+            `Reconstruit depuis Git : ${trackers} tracker${trackers > 1 ? 's' : ''}, ${artifacts} ticket${artifacts > 1 ? 's' : ''}.`,
+          close: 'Fermer',
+        },
+      },
+      migrate: {
+        title: 'Migration des clés',
+        body: 'Renomme dans l’historique les fichiers de tickets à l’ancien format de clé, en un seul commit (idempotent).',
+        action: 'Migrer les clés',
+        dialog: {
+          title: 'Migrer les clés de l’historique ?',
+          cancel: 'Annuler',
+          confirm: 'Migrer',
+          saving: 'Migration…',
+          failed: (message: string) => `La migration a été refusée : ${message}`,
+          result: (moved: number, removed: number, commit: string) =>
+            `Migration des clés : ${moved} fichier${moved > 1 ? 's' : ''} renommé${moved > 1 ? 's' : ''}, ${removed} supprimé${removed > 1 ? 's' : ''}, commit ${commit}.`,
+          noChange: 'Aucun fichier à migrer : aucun commit.',
+          close: 'Fermer',
+        },
+      },
+      impact: {
+        title: 'Aperçu d’impact',
+        pending: 'Renseignez le chemin du dépôt : l’impact s’affiche ici avant validation.',
+        repo: (path: string, branch: string) =>
+          `Le dépôt GitLab « ${path} » (branche par défaut « ${branch} ») sera relié au projet : l’API vérifie qu’il existe et est accessible.`,
+        gitlab:
+          'Un nouveau secret de webhook GitLab sera créé : l’ancien est révoqué. Reconfigurez le webhook dans GitLab avec l’adresse et le secret affichés ensuite.',
+        history:
+          'Un nouveau secret de webhook sera créé pour la source d’historique : l’ancien est révoqué. Reconfigurez le webhook du dépôt d’historique avec l’adresse et le secret affichés ensuite.',
+        rebuild: (p: string) =>
+          `Le projet ${p} sera reconstruit depuis le dépôt d’historique Git : trackers et tickets recréés tels quels (clés, statuts, valeurs et versions repris) ; refusé si le projet n’est pas vide ; l’historique des révisions reste dans Git.`,
+        migrate:
+          'Les fichiers d’historique à l’ancien format de clé seront renommés en un seul commit (idempotent : sans fichier à déplacer, aucun commit).',
+        clientNote: 'Aperçu calculé côté client (l’API n’a pas d’opération d’aperçu, B-19).',
+      },
+      notifications: {
+        repoAdded: (path: string) => `Le dépôt « ${path} » est relié au projet.`,
+        gitlabLinked: 'Le webhook GitLab est branché : adresse et secret affichés une seule fois.',
+        historyLinked:
+          'La source d’historique est branchée : adresse et secret affichés une seule fois.',
+        rebuilt: (trackers: number, artifacts: number) =>
+          `Reconstruction depuis Git : ${trackers} tracker${trackers > 1 ? 's' : ''}, ${artifacts} ticket${artifacts > 1 ? 's' : ''}.`,
+        migrated: (moved: number, removed: number) =>
+          `Migration des clés : ${moved} fichier${moved > 1 ? 's' : ''} renommé${moved > 1 ? 's' : ''}, ${removed} supprimé${removed > 1 ? 's' : ''}.`,
+        failed: (message: string) => `L’opération a été refusée : ${message}`,
+      },
+    },
   },
   charge: {
     lead: 'La charge des équipes : tickets ouverts, en retard et reste à faire de chaque membre, par équipe.',

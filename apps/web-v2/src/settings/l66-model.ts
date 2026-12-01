@@ -44,7 +44,9 @@ export const DEFAULT_BRANCH = 'main';
  * Le corps de `POST /v1/projects/{project}/code-repos` (`AddCodeRepoBody`) ; `null` si le brouillon est invalide
  * (`path` 1..200 caractères, `defaultBranch` ≤ 100, « main » si vide).
  */
-export function addCodeRepoBodyOf(draft: CodeRepoDraft): { path: string; defaultBranch: string } | null {
+export function addCodeRepoBodyOf(
+  draft: CodeRepoDraft,
+): { path: string; defaultBranch: string } | null {
   const path = draft.path.trim();
   let defaultBranch = draft.defaultBranch.trim();
   if (defaultBranch === '') defaultBranch = DEFAULT_BRANCH;

@@ -16,6 +16,7 @@ import { BoardsView } from './BoardsView';
 import { AutomatisationsView } from './AutomatisationsView';
 import { BaselinesView } from './BaselinesView';
 import { ApprobationsView } from './ApprobationsView';
+import { IntegrationsView } from './IntegrationsView';
 import './settings.css';
 
 const enc = encodeURIComponent;
@@ -28,7 +29,8 @@ const roleName = (role: Role): string => coreMessages().roleNames[`athena-${role
  * (les 15 sections du contrat `urls.md`, celles que le rôle de la personne ouvre) et le corps de la section
  * courante. Livré en L62 avec les sections Membres et Accès (listes d'ayants droit, contrôle export ; le marquage
  * d'un ticket est dans l'en-tête de la fiche), en L63 avec Trackers (liste et lien « Configurer ») et Champs
- * partagés du projet, et en L65 avec Boards, Automatisations, Baselines et Approbations ; les autres sections
+ * partagés du projet, en L65 avec Boards, Automatisations, Baselines et Approbations, et en L66 avec Intégrations
+ * (GitLab, dépôts, source d'historique, reconstruction depuis Git, migration des clés) ; les autres sections
  * montrent la note de non-livraison, comme les sections de l'Administration.
  *
  * Règle de la phase J : toute modification de configuration (membres, listes d'ayants droit, ayants droit du
@@ -98,6 +100,8 @@ export function ProjectSettingsScreen() {
                 canWrite={canWrite}
                 canDecide={hasAny(shell.roles, ['qa'])}
               />
+            ) : section.segment === 'integrations' ? (
+              <IntegrationsView project={p} canWrite={canWrite} />
             ) : (
               <TrackersSectionView project={p} />
             )
