@@ -6937,3 +6937,385 @@ export async function stubL66Settings(
   });
   return calls;
 }
+
+/**
+ * Simule l'API des six sections d'organisation de l'Administration livrées en L67 (`/admin/:s`) : types de
+ * tracker, gabarits de tracker, gabarits de projet versionnés (publication, versions, résolu, export, import,
+ * montée de version d'un projet), types de lien, règles de couverture, champs partagés de l'organisation.
+ * Les écritures sont consignées. Poser après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubL67Admin(
+  page: Page,
+  options: { project?: string } = {},
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const project = options.project ?? 'ARI';
+  const calls = { gets: [] as string[], writes: [] as { method: string; url: string; body: unknown }[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push({
+      method: route.request().method(),
+      url: `${url.pathname}${url.search}`,
+      body: route.request().postDataJSON(),
+    });
+  };
+  const ok204 = (route: Route) => route.fulfill({ status: 204 });
+
+  const trackerTypes = [
+    {
+      key: 'bug',
+      name: 'Anomalie',
+      description: 'Défaut constaté.',
+      category: 'development',
+      defaultViews: ['tableau', 'board'],
+      baseFields: [{ key: 'title', label: 'Titre', type: 'text', required: true }],
+      builtin: true,
+      modified: false,
+    },
+    {
+      key: 'mon-type',
+      name: 'Mon type',
+      description: '',
+      category: 'engineering',
+      defaultViews: ['tableau'],
+      baseFields: [],
+      builtin: false,
+      modified: false,
+    },
+  ];
+  await page.route(/\/v1\/tracker-types(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      read(route);
+      return json(route, trackerTypes);
+    }
+    if (request.method() === 'POST') {
+      write(route);
+      return json(route, { key: (request.postDataJSON() as { key: string }).key });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/tracker-types\/([^/]+)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      write(route);
+      return json(route, { key: new URL(request.url()).pathname.split('/').pop() });
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+
+  const trackerTemplates = [
+    {
+      key: 'bug',
+      name: 'Bugs',
+      description: '',
+      builtin: true,
+      modified: false,
+      tracker: {
+        key: 'BUG',
+        name: 'Bugs',
+        fields: [{ key: 'title', label: 'Titre', type: 'text' }],
+        statuses: [{ key: 'open', name: 'Ouvert', category: 'todo' }],
+        transitions: [],
+      },
+    },
+    {
+      key: 'tache',
+      name: 'Tâches',
+      description: '',
+      builtin: true,
+      modified: false,
+      tracker: { key: 'TASK', name: 'Tâches', fields: [], statuses: [], transitions: [] },
+    },
+  ];
+  await page.route(/\/v1\/tracker-templates(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      read(route);
+      return json(route, trackerTemplates);
+    }
+    if (request.method() === 'POST') {
+      write(route);
+      return json(route, { key: (request.postDataJSON() as { key: string }).key, tracker: 'BUG' });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/tracker-templates\/([^/]+)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      write(route);
+      return json(route, { key: new URL(request.url()).pathname.split('/').pop(), tracker: 'BUG' });
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/trackers\\/([^/]+)$`), (route) => {
+    read(route);
+    return json(route, {
+      key: 'BUG',
+      name: 'Anomalies',
+      fields: [{ key: 'title', label: 'Titre', type: 'text' }],
+      statuses: [],
+      transitions: [],
+    });
+  });
+
+  let projectTemplates = [
+    {
+      key: 'qualite',
+      name: 'Qualité',
+      description: 'Exigences et bugs.',
+      builtin: true,
+      modified: false,
+      trackers: [{ key: 'REQ', name: 'Exigences', fields: [], statuses: [], transitions: [] }],
+      parent: null,
+      version: '2.0',
+      status: 'published',
+      versions: ['1.0', '2.0'],
+    },
+    {
+      key: 'mon-gabarit',
+      name: 'Mon gabarit',
+      description: '',
+      builtin: false,
+      modified: false,
+      trackers: [{ key: 'BUG', name: 'Bugs', fields: [], statuses: [], transitions: [] }],
+      parent: null,
+      version: null,
+      status: 'draft',
+      versions: [],
+    },
+  ] as Record<string, unknown>[];
+  await page.route(/\/v1\/project-templates(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      read(route);
+      return json(route, projectTemplates);
+    }
+    if (request.method() === 'POST') {
+      write(route);
+      const body = request.postDataJSON() as { key: string };
+      projectTemplates = [...projectTemplates, { ...body, builtin: false, modified: false, trackers: [], parent: null, version: null, status: 'draft', versions: [] }];
+      return json(route, { key: body.key, trackers: [] });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/project-templates\/import$/, (route) => {
+    write(route);
+    return json(route, { key: 'importe', created: true });
+  });
+  await page.route(/\/v1\/project-templates\/([^/]+)\/publish$/, (route) => {
+    write(route);
+    const body = (route.request().postDataJSON() ?? {}) as { version?: string };
+    return json(route, { key: new URL(route.request().url()).pathname.split('/')[3], version: body.version ?? '1.0' });
+  });
+  await page.route(/\/v1\/project-templates\/([^/]+)\/versions$/, (route) => {
+    read(route);
+    return json(route, [
+      { version: '1.0', publishedBy: 'admin.dev', publishedAt: '2026-11-06T00:00:00.000Z' },
+      { version: '2.0', publishedBy: 'admin.dev', publishedAt: '2026-11-07T00:00:00.000Z' },
+    ]);
+  });
+  await page.route(/\/v1\/project-templates\/([^/]+)\/resolved$/, (route) => {
+    read(route);
+    return json(route, {
+      trackers: [{ key: 'REQ', name: 'Exigences', fields: [], statuses: [], transitions: [] }],
+      parent: null,
+    });
+  });
+  await page.route(/\/v1\/project-templates\/([^/]+)\/export$/, (route) => {
+    read(route);
+    const key = new URL(route.request().url()).pathname.split('/')[3];
+    return json(route, { key, yaml: `key: ${key}\nname: Exporté\n` });
+  });
+  await page.route(/\/v1\/project-templates\/([^/]+)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      write(route);
+      return json(route, { key: new URL(request.url()).pathname.split('/').pop(), trackers: [] });
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template$`), (route) => {
+    read(route);
+    return json(route, {
+      templateKey: 'qualite',
+      version: '1.0',
+      latest: '2.0',
+      upgradable: true,
+      versions: ['1.0', '2.0'],
+      criticality: null,
+      phase: null,
+      phases: [],
+      phaseHistory: [],
+      drift: { trackersAdded: [], trackers: [], total: 0 },
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade-preview$`), (route) => {
+    write(route);
+    return json(route, {
+      project,
+      template: 'qualite',
+      from: '1.0',
+      to: '2.0',
+      trackers: [
+        {
+          key: 'REQ',
+          name: 'Exigences',
+          action: 'update',
+          items: 3,
+          fieldsAdded: [{ key: 'priority', label: 'Priorité', type: 'select', required: false }],
+          fieldsRelabeled: [],
+          fieldsKept: [],
+          statusesAdded: [{ key: 'reviewed', name: 'Revu' }],
+          statusesRenamed: [],
+          statusesRemoved: [],
+          transitionsAdded: ['Valider'],
+        },
+      ],
+      rules: { added: ['req-couverte'], updated: [], keptLocal: [], retired: [] },
+      phases: { added: [], removed: [], current: null, nextCurrent: null },
+      blockers: [],
+      warnings: [],
+      itemsConcerned: 3,
+    });
+  });
+  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade$`), (route) => {
+    write(route);
+    return json(route, {
+      project,
+      template: 'qualite',
+      from: '1.0',
+      to: '2.0',
+      trackers: [],
+      rules: { added: [], updated: [], keptLocal: [], retired: [] },
+      phases: { added: [], removed: [], current: null, nextCurrent: null },
+      blockers: [],
+      warnings: [],
+      itemsConcerned: 0,
+    });
+  });
+
+  const linkTypes = [
+    {
+      key: 'blocks',
+      outwardLabel: 'bloque',
+      inwardLabel: 'est bloqué par',
+      hierarchical: false,
+      propagatesSuspect: true,
+      ordered: false,
+      pairs: [{ from: 'bug', to: 'task' }],
+      builtin: true,
+      modified: false,
+    },
+  ];
+  await page.route(/\/v1\/link-types(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      read(route);
+      return json(route, linkTypes);
+    }
+    if (request.method() === 'POST') {
+      write(route);
+      return json(route, { key: (request.postDataJSON() as { key: string }).key });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/link-types\/([^/]+)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      write(route);
+      return json(route, { key: new URL(request.url()).pathname.split('/').pop() });
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+
+  let coverageRules: Record<string, unknown>[] = [
+    {
+      key: 'req-couverte',
+      scope: 'organization',
+      name: 'Exigences couvertes',
+      fromTracker: 'REQ',
+      linkType: 'verified_by',
+      direction: 'out',
+      minCount: 1,
+      statuses: ['open'],
+      threshold: { target: 90, warning: 50 },
+    },
+  ];
+  await page.route(/\/v1\/coverage-rules(\?.*)?$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      read(route);
+      return json(route, coverageRules);
+    }
+    if (request.method() === 'POST') {
+      write(route);
+      coverageRules = [...coverageRules, { ...(request.postDataJSON() as object), scope: 'organization' }];
+      return json(route, { key: (request.postDataJSON() as { key: string }).key });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/coverage-rules\/([^/]+)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      write(route);
+      return json(route, { key: new URL(request.url()).pathname.split('/').pop() });
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      coverageRules = coverageRules.filter((r) => r['key'] !== new URL(request.url()).pathname.split('/').pop());
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+
+  let sharedFields: Record<string, unknown>[] = [
+    { key: 'priorite', label: 'Priorité', type: 'select', config: { options: ['haute', 'basse'] }, scope: 'organization' },
+  ];
+  await page.route(/\/v1\/shared-fields(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, sharedFields);
+  });
+  await page.route(/\/v1\/shared-fields\/([^/]+)$/, (route) => {
+    const request = route.request();
+    const key = new URL(request.url()).pathname.split('/').pop()!;
+    if (request.method() === 'PUT') {
+      write(route);
+      sharedFields = [
+        ...sharedFields.filter((f) => f['key'] !== key),
+        { ...(request.postDataJSON() as object), key, scope: 'organization' },
+      ];
+      return ok204(route);
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      sharedFields = sharedFields.filter((f) => f['key'] !== key);
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/field-types$/, (route) => {
+    read(route);
+    return json(route, ['text', 'richtext', 'number', 'date', 'select', 'multiselect', 'checkbox', 'user']);
+  });
+  return calls;
+}
