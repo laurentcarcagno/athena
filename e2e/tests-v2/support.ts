@@ -7059,6 +7059,10 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
+  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/trackers$`), (route) => {
+    read(route);
+    return json(route, [{ key: 'BUG', name: 'Anomalies' }]);
+  });
   await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/trackers\\/([^/]+)$`), (route) => {
     read(route);
     return json(route, {
@@ -7110,6 +7114,19 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
+  // la route générique `…/:key` est posée AVANT les routes spécifiques : Playwright essaie de la dernière posée à la première
+  await page.route(/\/v1\/project-templates\/([^/]+)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'PUT') {
+      write(route);
+      return json(route, { key: new URL(request.url()).pathname.split('/').pop(), trackers: [] });
+    }
+    if (request.method() === 'DELETE') {
+      write(route);
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
   await page.route(/\/v1\/project-templates\/import$/, (route) => {
     write(route);
     return json(route, { key: 'importe', created: true });
@@ -7137,18 +7154,6 @@ export async function stubL67Admin(
     read(route);
     const key = new URL(route.request().url()).pathname.split('/')[3];
     return json(route, { key, yaml: `key: ${key}\nname: Exporté\n` });
-  });
-  await page.route(/\/v1\/project-templates\/([^/]+)$/, (route) => {
-    const request = route.request();
-    if (request.method() === 'PUT') {
-      write(route);
-      return json(route, { key: new URL(request.url()).pathname.split('/').pop(), trackers: [] });
-    }
-    if (request.method() === 'DELETE') {
-      write(route);
-      return ok204(route);
-    }
-    return json(route, { error: 'méthode' }, 405);
   });
   await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template$`), (route) => {
     read(route);

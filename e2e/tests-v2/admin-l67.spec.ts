@@ -54,7 +54,7 @@ test.describe('Administration L67 : API simulée', () => {
     await expect(nav.getByRole('link', { name: 'Types de tracker', current: 'page' })).toBeVisible();
     const table = page.getByRole('grid', { name: 'Types de tracker' });
     await expect(table).toBeVisible();
-    await expect(table.getByText('bug')).toBeVisible();
+    await expect(table.getByText('bug', { exact: true })).toBeVisible();
     await expect(table.getByText('Livré')).toBeVisible();
     await expect(table.getByText('Organisation')).toBeVisible();
     expect(calls.gets).toContain('GET /v1/tracker-types');
@@ -64,8 +64,8 @@ test.describe('Administration L67 : API simulée', () => {
     const dialog = page.getByRole('dialog', { name: 'Créer un type de tracker' });
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
     await expect(dialog.getByText('Renseignez le formulaire pour voir l’aperçu.')).toBeVisible();
-    await dialog.getByLabel('Clé').fill('type-e2e');
-    await dialog.getByLabel('Nom').fill('Type e2e');
+    await dialog.getByLabel('Clé', { exact: true }).fill('type-e2e');
+    await dialog.getByLabel('Nom', { exact: true }).fill('Type e2e');
     await expect(dialog.getByText(/Le type type-e2e « Type e2e » est créé/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« type-e2e » créé.')).toBeVisible();
@@ -97,15 +97,15 @@ test.describe('Administration L67 : API simulée', () => {
     await expectStart(page);
     const table = page.getByRole('grid', { name: 'Gabarits de tracker' });
     await expect(table).toBeVisible();
-    await expect(table.getByText('BUG')).toBeVisible();
+    await expect(table.getByText('BUG', { exact: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Créer un gabarit' }).click();
     const dialog = page.getByRole('dialog', { name: 'Créer un gabarit de tracker' });
-    await dialog.getByLabel('Clé').fill('gab-e2e');
-    await dialog.getByLabel('Nom').fill('Gabarit e2e');
-    await dialog.getByLabel('Projet').click();
+    await dialog.getByLabel('Clé', { exact: true }).fill('gab-e2e');
+    await dialog.getByLabel('Nom', { exact: true }).fill('Gabarit e2e');
+    await dialog.getByRole('button', { name: /Projet/ }).click();
     await page.getByRole('option', { name: /Ariane/ }).click();
-    await dialog.getByLabel('Tracker du projet').click();
+    await dialog.getByRole('button', { name: /Tracker du projet/ }).click();
     await page.getByRole('option', { name: /Anomalies/ }).click();
     await expect(dialog.getByText(/Le gabarit gab-e2e reprend le tracker BUG/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
@@ -126,8 +126,8 @@ test.describe('Administration L67 : API simulée', () => {
     await expectStart(page);
     const table = page.getByRole('grid', { name: 'Gabarits de projet' });
     await expect(table).toBeVisible();
-    await expect(table.getByText('qualite')).toBeVisible();
-    await expect(table.getByText('2.0')).toBeVisible();
+    await expect(table.getByText('qualite', { exact: true })).toBeVisible();
+    await expect(table.getByText('2.0', { exact: true })).toBeVisible();
     await expect(table.getByText('Publié')).toBeVisible();
     await expect(table.getByText('Brouillon')).toBeVisible();
 
@@ -194,28 +194,28 @@ test.describe('Administration L67 : API simulée', () => {
     await page.goto(LINKS);
     await expectStart(page);
     const links = page.getByRole('grid', { name: 'Types de lien' });
-    await expect(links.getByText('blocks')).toBeVisible();
+    await expect(links.getByText('blocks', { exact: true })).toBeVisible();
     await expect(links.getByText('bug → task')).toBeVisible();
     await page.getByRole('button', { name: 'Créer un type de lien' }).click();
     const ld = page.getByRole('dialog', { name: 'Créer un type de lien' });
-    await ld.getByLabel('Clé').fill('relates-e2e');
+    await ld.getByLabel('Clé', { exact: true }).fill('relates_e2e');
     await ld.getByLabel('Libellé aller').fill('relie');
     await ld.getByLabel('Libellé retour').fill('est relié à');
-    await expect(ld.getByText(/Le type relates-e2e « relie \/ est relié à » est créé/)).toBeVisible();
+    await expect(ld.getByText(/Le type relates_e2e « relie \/ est relié à » est créé/)).toBeVisible();
     await ld.getByRole('button', { name: 'Valider' }).click();
-    await expect(page.getByText('« relates-e2e » créé.')).toBeVisible();
+    await expect(page.getByText('« relates_e2e » créé.')).toBeVisible();
     expect(calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/link-types')).toBe(true);
 
     await page.goto(COVERAGE);
     const coverage = page.getByRole('grid', { name: 'Règles de couverture' });
-    await expect(coverage.getByText('req-couverte')).toBeVisible();
+    await expect(coverage.getByText('req-couverte', { exact: true })).toBeVisible();
     await expect(coverage.getByText('90 % / 50 %')).toBeVisible();
     await page.getByRole('button', { name: 'Créer une règle' }).click();
     const cd = page.getByRole('dialog', { name: 'Créer une règle de couverture' });
-    await cd.getByLabel('Clé').fill('regle-e2e');
-    await cd.getByLabel('Nom').fill('Règle e2e');
+    await cd.getByLabel('Clé', { exact: true }).fill('regle-e2e');
+    await cd.getByLabel('Nom', { exact: true }).fill('Règle e2e');
     await cd.getByLabel('Tracker visé (clé en majuscules, ex. REQ)').fill('BUG');
-    await cd.getByLabel('Type de lien').click();
+    await cd.getByRole('button', { name: /Type de lien/ }).click();
     await page.getByRole('option', { name: /bloque/ }).click();
     await expect(cd.getByText(/La règle regle-e2e exigera 1 lien de type blocks sur BUG/)).toBeVisible();
     await cd.getByRole('button', { name: 'Valider' }).click();
@@ -225,16 +225,16 @@ test.describe('Administration L67 : API simulée', () => {
 
     await page.goto(SHARED);
     const shared = page.getByRole('grid', { name: 'Champs partagés de l’organisation' });
-    await expect(shared.getByText('priorite')).toBeVisible();
+    await expect(shared.getByText('priorite', { exact: true })).toBeVisible();
     await expect(shared.getByText('haute, basse')).toBeVisible();
     await page.getByRole('button', { name: 'Créer un champ' }).click();
     const sd = page.getByRole('dialog', { name: 'Créer un champ partagé' });
-    await sd.getByLabel('Clé').fill('site-e2e');
+    await sd.getByLabel('Clé', { exact: true }).fill('site_e2e');
     await sd.getByLabel('Libellé').fill('Site e2e');
-    await expect(sd.getByText(/Le champ partagé site-e2e « Site e2e » \(text\) est créé/)).toBeVisible();
+    await expect(sd.getByText(/Le champ partagé site_e2e « Site e2e » \(text\) est créé/)).toBeVisible();
     await sd.getByRole('button', { name: 'Valider' }).click();
-    await expect(page.getByText('« site-e2e » créé.')).toBeVisible();
-    expect(calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/shared-fields/site-e2e')).toBe(true);
+    await expect(page.getByText('« site_e2e » créé.')).toBeVisible();
+    expect(calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/shared-fields/site_e2e')).toBe(true);
 
     expect(errors).toEqual([]);
     expect(unexpected).toEqual([]);
@@ -266,8 +266,8 @@ test.describe('Administration L67 : live', () => {
     await page.getByRole('button', { name: 'Créer une règle' }).click();
     const dialog = page.getByRole('dialog', { name: 'Créer une règle de couverture' });
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
-    await dialog.getByLabel('Clé').fill('e2e-l67');
-    await dialog.getByLabel('Nom').fill('Règle e2e L67');
+    await dialog.getByLabel('Clé', { exact: true }).fill('e2e-l67');
+    await dialog.getByLabel('Nom', { exact: true }).fill('Règle e2e L67');
     await dialog.getByLabel('Tracker visé (clé en majuscules, ex. REQ)').fill('BUG');
     await dialog.getByLabel('Type de lien').click();
     await page.getByRole('option', { name: /bloque/ }).click();
