@@ -217,6 +217,8 @@ function RequireDialog({
   const t = useT();
   const AP = t.settings.approbations;
   const D = AP.dialogs.require;
+  //  est renommé : un appel littéral en  serait pris pour un chargement dynamique par guard.test.ts
+  const { require: requireImpact } = AP.impact;
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -271,7 +273,7 @@ function RequireDialog({
         <ImpactPreview title={AP.impact.title}>
           <p>
             {impact.required
-              ? AP.impact.require(AP.types[impact.type] ?? impact.type, impact.ref)
+              ? requireImpact(AP.types[impact.type] ?? impact.type, impact.ref)
               : AP.impact.drop(AP.types[impact.type] ?? impact.type, impact.ref)}
           </p>
           <p className="ath-settings__impact-note">{AP.impact.clientNote}</p>
