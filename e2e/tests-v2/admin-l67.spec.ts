@@ -252,15 +252,14 @@ test.describe('Administration L67 : live', () => {
     await login(page, COVERAGE);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Administration' })).toBeVisible();
-    const table = page.getByRole('grid', { name: 'Règles de couverture' });
-    await expect(table).toBeVisible();
-    // les règles livrées de l'organisation sont servies par l'API
+    await expect(page.getByRole('heading', { level: 2, name: 'Règles de couverture' })).toBeVisible();
+    // la liste de l'organisation est servie par l'API (éventuellement vide à l'amorçage)
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
     const before = (await (await page.request.get('/v1/coverage-rules', { headers })).json()) as {
       key: string;
     }[];
-    expect(before.length).toBeGreaterThan(0);
+    expect(Array.isArray(before)).toBe(true);
 
     // création par l'interface, avec aperçu d'impact avant Valider
     await page.getByRole('button', { name: 'Créer une règle' }).click();
@@ -269,7 +268,7 @@ test.describe('Administration L67 : live', () => {
     await dialog.getByLabel('Clé', { exact: true }).fill('e2e-l67');
     await dialog.getByLabel('Nom', { exact: true }).fill('Règle e2e L67');
     await dialog.getByLabel('Tracker visé (clé en majuscules, ex. REQ)').fill('BUG');
-    await dialog.getByLabel('Type de lien').click();
+    await dialog.getByRole('button', { name: /Type de lien/ }).click();
     await page.getByRole('option', { name: /bloque/ }).click();
     await expect(dialog.getByText(/La règle e2e-l67 exigera 1 lien de type blocks sur BUG/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
@@ -281,6 +280,8 @@ test.describe('Administration L67 : live', () => {
     expect(after.some((r) => r.key === 'e2e-l67' && r.name === 'Règle e2e L67')).toBe(true);
 
     // suppression par l'interface, relue par l'API
+    const table = page.getByRole('grid', { name: 'Règles de couverture' });
+    await expect(table).toBeVisible();
     const row = table.getByRole('row', { name: /e2e-l67/ });
     await openRowMenu(page, row.getByRole('button', { name: /e2e-l67/ }));
     await page.getByRole('menuitem', { name: 'Supprimer e2e-l67' }).click();
