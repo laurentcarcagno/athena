@@ -161,3 +161,23 @@ export const FIELD_IMPACT_RESPONSE = {
 export const TRACKER_ADMINS_RESPONSE = [
   { subject: 'u9', name: 'Autre Personne', grantedAt: '2026-11-20T10:00:00.000Z' },
 ];
+
+/** `GET /v1/tracker-types` simulé (L64) : un type livré, un type de l'organisation. */
+export const TRACKER_TYPES_RESPONSE = [
+  {
+    key: 'bug',
+    name: 'Bug',
+    description: 'Défaut logiciel',
+    category: 'development',
+    builtin: true,
+    modified: false,
+  },
+  {
+    key: 'exigence',
+    name: 'Exigence',
+    description: 'Exigence du client',
+    category: 'development',
+    builtin: false,
+    modified: true,
+  },
+];
