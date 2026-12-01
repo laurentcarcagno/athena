@@ -308,7 +308,7 @@ describe('rail du projet', () => {
       '/p/SAT1/trackers',
       '/p/SAT1/documents',
       '/p/SAT1/rapports/avancement',
-      '/p/SAT1/parametres/general',
+      '/p/SAT1/parametres/membres',
     ]);
   });
 

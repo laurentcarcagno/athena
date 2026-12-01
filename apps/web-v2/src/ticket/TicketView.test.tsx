@@ -233,6 +233,8 @@ interface World {
   trackers?: Record<string, TrackerDefinition>;
   /** Réponse d'un retrait de lien, d'un acquittement de lien ou d'une citation. */
   write?: (method: string, url: string) => Response | Promise<Response>;
+  /** `GET …/export-control` (L62) : ayants droit du contrôle export et tickets marqués. */
+  exportControl?: unknown;
 }
 
 function stubApi(world: World = {}) {
@@ -394,6 +396,22 @@ function stubApi(world: World = {}) {
         return world.docLinksFail
           ? json(500, { error: 'boom', message: 'Panne.' })
           : json(200, world.docLinks ?? []);
+      // le contrôle export du projet (L62) : ayants droit et tickets marqués
+      if (url.endsWith('/export-control') && method === 'GET')
+        return json(
+          200,
+          world.exportControl ?? {
+            members: [{ subject: ME, username: 'ada', displayName: 'Ada' }],
+            marked: 2,
+          },
+        );
+      // le marquage du ticket (L62) : la version passe à la suivante
+      if (url.endsWith('/marking') && method === 'PUT')
+        return json(200, {
+          key: 'SAT1-REQ-0042',
+          exportControl: body.exportControl,
+          version: current.version + 1,
+        });
       // la discussion (L27) : commentaires et pièces jointes vides, tickets citables du projet
       if (url.endsWith('/comments') && method === 'GET') return json(200, []);
       if (url.endsWith('/attachments') && method === 'GET') return json(200, []);
@@ -470,6 +488,73 @@ describe('en-tête de la fiche', () => {
     expect(
       (await screen.findByText('ITAR')).closest('[data-level]')?.getAttribute('data-level'),
     ).toBe('ITAR');
+  });
+
+  it('marquage (L62) : un administrateur marque le ticket — aperçu d’impact avant validation, PUT consigné, pastille à jour', async () => {
+    const calls = stubApi({ roles: ['athena-admin'] });
+    const user = userEvent.setup();
+    mount();
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(screen.getByRole('button', { name: t.marking.button }));
+    await user.click(await screen.findByRole('menuitem', { name: 'ITAR' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: t.marking.dialog.title('SAT1-REQ-0042'),
+    });
+    // aperçu d'impact affiché avant le bouton « Valider » (règle de la phase J)
+    expect(within(dialog).getByText(t.marking.impact.title)).toBeTruthy();
+    expect(
+      within(dialog).getByText(
+        /passe de « Non protégé » à « ITAR » ; la version du ticket augmente de 1/,
+      ),
+    ).toBeTruthy();
+    expect(within(dialog).getByText(t.marking.impact.readers(1))).toBeTruthy();
+    expect(within(dialog).getByText(t.marking.impact.audit)).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: t.marking.dialog.confirm }));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) =>
+            c.method === 'PUT' &&
+            c.url.endsWith('/artifacts/SAT1-REQ-0042/marking') &&
+            c.body?.exportControl === 'ITAR',
+        ),
+      ).toBe(true),
+    );
+    // la pastille de l'en-tête passe à ITAR sans attendre le flux
+    await waitFor(() =>
+      expect(document.querySelector('.ath-ticket__protection')?.getAttribute('data-level')).toBe(
+        'ITAR',
+      ),
+    );
+  });
+
+  it('marquage (L62) : retirer le marquage d’un ticket marqué, PUT à null consigné', async () => {
+    const calls = stubApi({ roles: ['athena-pm', 'athena-team-member'] });
+    const user = userEvent.setup();
+    mount('page', { ...ARTIFACT, exportControl: 'EAR' });
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(screen.getByRole('button', { name: 'EAR' }));
+    await user.click(await screen.findByRole('menuitem', { name: t.marking.unmark }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: t.marking.dialog.title('SAT1-REQ-0042'),
+    });
+    expect(within(dialog).getByText(t.marking.impact.unmarkNote)).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: t.marking.dialog.confirm }));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) => c.method === 'PUT' && c.url.endsWith('/marking') && c.body?.exportControl === null,
+        ),
+      ).toBe(true),
+    );
+    await waitFor(() => expect(screen.getByText('Non protégé')).toBeTruthy());
+  });
+
+  it('marquage (L62) : un membre d’équipe ne voit pas le menu', async () => {
+    stubApi({ roles: ['athena-team-member'] });
+    mount();
+    await screen.findByRole('heading', { level: 1 });
+    expect(screen.queryByRole('button', { name: t.marking.button })).toBeNull();
   });
 
   it('transitions visibles depuis le statut courant, Lier, chronomètre et analyse d’impact', async () => {

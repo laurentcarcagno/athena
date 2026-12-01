@@ -193,16 +193,19 @@ describe('coque', () => {
 
 describe('routes : squelettes, redirections, accès', () => {
   it('une route du contrat sans écran livré affiche son squelette et le lien vers l’interface actuelle', async () => {
-    // les rapports étant livrés (L47), on visite une route sans écran livré : les paramètres du projet
-    open('/p/SAT1/parametres/general');
+    // les paramètres du projet étant livrés (L62, sections Membres et Accès), on visite une route sans écran
+    // livré : les paramètres du tracker
+    open('/p/SAT1/parametres/trackers/SRS');
     stubApi();
     render(<App />);
     expect(
-      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.projectSettings }),
+      await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerSettings }),
     ).toBeTruthy();
     expect(screen.getByText(fr.shell.skeleton.body)).toBeTruthy();
     const link = screen.getByRole('link', { name: fr.shell.skeleton.openCurrent });
-    expect(link.getAttribute('href')).toBe(`${window.location.origin}/p/SAT1/parametres/general`);
+    expect(link.getAttribute('href')).toBe(
+      `${window.location.origin}/p/SAT1/parametres/trackers/SRS`,
+    );
     expect(link.getAttribute('target')).toBe('_top');
   });
 
