@@ -387,14 +387,14 @@ describe('Paramètres du tracker, section Champs (L63, phase J)', () => {
     ).toBe(false);
   });
 
-  it('une section non livrée (Statuts) affiche la note de non-livraison', async () => {
+  it('une section non livrée (Approbation) affiche la note de non-livraison', async () => {
     stubTrackerSettingsApi();
-    mount('/p/ARI/parametres/trackers/SRS?onglet=statuts', ['athena-admin']);
+    mount('/p/ARI/parametres/trackers/SRS?onglet=approbation', ['athena-admin']);
     expect(await screen.findByText(T.notDelivered)).toBeTruthy();
     const nav = screen.getByRole('navigation', { name: T.navLabel });
-    expect(within(nav).getByRole('link', { name: 'Statuts' }).getAttribute('aria-current')).toBe(
-      'page',
-    );
+    expect(
+      within(nav).getByRole('link', { name: 'Approbation' }).getAttribute('aria-current'),
+    ).toBe('page');
   });
 });
 

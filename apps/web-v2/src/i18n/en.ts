@@ -3538,6 +3538,7 @@ export const en: Dictionary = {
         },
         historyMode: {
           label: 'History mode',
+          short: { direct: 'Direct', merge_request: 'Merge request' } as Record<string, string>,
           direct: 'Direct: every ticket change is a traced revision.',
           merge_request: 'Merge request: ticket changes go through a GitLab merge request.',
         },
@@ -3576,6 +3577,8 @@ export const en: Dictionary = {
           category: 'Category',
           color: 'Hue',
           transitions: 'Transitions',
+          transitionsCell: (incoming: number, outgoing: number) =>
+            `${incoming} incoming · ${outgoing} outgoing`,
           actions: 'Actions',
           messages: {
             selectAll: 'Select all rows',
@@ -3621,7 +3624,14 @@ export const en: Dictionary = {
         },
         impact: {
           title: 'Impact preview',
-          add: (key: string, name: string, category: string, color: string, tracker: string, artifacts: number) =>
+          add: (
+            key: string,
+            name: string,
+            category: string,
+            color: string,
+            tracker: string,
+            artifacts: number,
+          ) =>
             `Status “${key}” (${name}, category ${category}, hue ${color}) is added to tracker ${tracker}: no ticket is in it yet (${artifacts} ticket${artifacts > 1 ? 's' : ''} in total).`,
           changeName: (from: string, to: string) => `Name: “${from}” → “${to}”.`,
           changeCategory: (from: string, to: string) =>
@@ -3700,11 +3710,12 @@ export const en: Dictionary = {
         title: 'Sheet layout',
         intro: (tracker: string) =>
           `The sections of the ticket sheet of tracker ${tracker}: a 3-column grid, each field spans 1 to 3 columns. Without customization, the automatic layout applies.`,
-        autoNote:
-          'Current: automatic layout (the title full width, long texts after).',
+        autoNote: 'Current: automatic layout (the title full width, long texts after).',
         customNote: 'Current: custom layout.',
+        autoTitles: { general: 'General', details: 'Details' },
         customize: 'Customize',
         backToAuto: 'Back to the automatic layout',
+        cancel: 'Cancel',
         save: 'Save the layout',
         saving: 'Saving…',
         failed: (message: string) => `The change was rejected: ${message}`,
@@ -3804,7 +3815,8 @@ export const en: Dictionary = {
         },
         notifications: {
           granted: (name: string) => `${name} is now a delegated administrator of the tracker.`,
-          revoked: (name: string) => `${name} is no longer a delegated administrator of the tracker.`,
+          revoked: (name: string) =>
+            `${name} is no longer a delegated administrator of the tracker.`,
         },
       },
     },

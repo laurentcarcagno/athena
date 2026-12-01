@@ -3569,6 +3569,7 @@ export const fr = {
         },
         historyMode: {
           label: 'Mode d’historique',
+          short: { direct: 'Direct', merge_request: 'Merge request' } as Record<string, string>,
           direct: 'Direct : chaque modification d’un ticket est une révision tracée.',
           merge_request:
             'Merge request : les modifications des tickets passent par une merge request GitLab.',
@@ -3608,6 +3609,8 @@ export const fr = {
           category: 'Catégorie',
           color: 'Teinte',
           transitions: 'Transitions',
+          transitionsCell: (incoming: number, outgoing: number) =>
+            `${incoming} entrante${incoming > 1 ? 's' : ''} · ${outgoing} sortante${outgoing > 1 ? 's' : ''}`,
           actions: 'Actions',
           messages: {
             selectAll: 'Sélectionner toutes les lignes',
@@ -3653,7 +3656,14 @@ export const fr = {
         },
         impact: {
           title: 'Aperçu d’impact',
-          add: (key: string, name: string, category: string, color: string, tracker: string, artifacts: number) =>
+          add: (
+            key: string,
+            name: string,
+            category: string,
+            color: string,
+            tracker: string,
+            artifacts: number,
+          ) =>
             `Le statut « ${key} » (${name}, catégorie ${category}, teinte ${color}) est ajouté au tracker ${tracker} : aucun ticket n’y est pour l’instant (${artifacts} ticket${artifacts > 1 ? 's' : ''} au total).`,
           changeName: (from: string, to: string) => `Nom : « ${from} » → « ${to} ».`,
           changeCategory: (from: string, to: string) =>
@@ -3736,8 +3746,10 @@ export const fr = {
         autoNote:
           'Actuellement : disposition automatique (le titre en pleine largeur, les textes longs à la suite).',
         customNote: 'Actuellement : disposition personnalisée.',
+        autoTitles: { general: 'Général', details: 'Détails' },
         customize: 'Personnaliser',
         backToAuto: 'Revenir à la disposition automatique',
+        cancel: 'Annuler',
         save: 'Enregistrer la disposition',
         saving: 'Enregistrement…',
         failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
@@ -3765,8 +3777,10 @@ export const fr = {
           title: 'Aperçu d’impact',
           moved: (label: string, from: string, to: string) => `« ${label} » : ${from} → ${to}.`,
           unplaced: (labels: string) => `Non placés, affichés à la suite de la fiche : ${labels}.`,
-          sectionsAdded: (n: number) => `${n} section${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}.`,
-          sectionsRemoved: (n: number) => `${n} section${n > 1 ? 's' : ''} supprimée${n > 1 ? 's' : ''}.`,
+          sectionsAdded: (n: number) =>
+            `${n} section${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}.`,
+          sectionsRemoved: (n: number) =>
+            `${n} section${n > 1 ? 's' : ''} supprimée${n > 1 ? 's' : ''}.`,
           renamed: (from: string, to: string) => `Section renommée : « ${from} » → « ${to} ».`,
           placement: (section: string, index: number, span: number) =>
             `section « ${section} », position ${index + 1}, ${span}/3 colonne${span > 1 ? 's' : ''}`,

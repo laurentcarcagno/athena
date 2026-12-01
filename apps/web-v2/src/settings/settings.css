@@ -162,6 +162,224 @@
   border-radius: var(--ath-card-radius);
 }
 
+/* — graphe du workflow (L64, machine à états en SVG maison, D-43) —————————————— */
+
+.ath-settings__wf {
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  padding: var(--ath-gap-md);
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.ath-settings__wf-svg {
+  display: block;
+  min-inline-size: 100%;
+  block-size: auto;
+}
+
+.ath-settings__wf-edge {
+  fill: none;
+  stroke: var(--ath-graph-edge-stroke);
+  stroke-width: var(--ath-graph-edge-width);
+}
+
+.ath-settings__wf-edge--any {
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-settings__wf-arrow {
+  fill: var(--ath-graph-edge-stroke);
+  stroke: none;
+}
+
+.ath-settings__wf-edge-label {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-settings__wf-node {
+  cursor: default;
+}
+
+.ath-settings__wf-node--editable {
+  cursor: pointer;
+}
+
+.ath-settings__wf-node:focus-visible {
+  outline: var(--ath-focus-width) solid var(--ath-focus-color);
+  outline-offset: var(--ath-focus-offset);
+}
+
+.ath-settings__wf-node-box {
+  fill: var(--wf-node-bg, var(--ath-color-bg-muted));
+  stroke: var(--wf-node-line, var(--ath-color-border-default));
+  stroke-width: var(--ath-size-border);
+}
+
+.ath-settings__wf-node--selected .ath-settings__wf-node-box {
+  stroke: var(--ath-focus-color);
+  stroke-width: var(--ath-focus-width);
+}
+
+.ath-settings__wf-node-label {
+  fill: var(--wf-node-fg, var(--ath-color-text-default));
+  font-size: var(--ath-text-body-size);
+  pointer-events: none;
+}
+
+/* Les 12 teintes de statut : les jetons `color.hue.*` posés en propriétés personnalisées du nœud. */
+.ath-settings__wf-node--gray {
+  --wf-node-bg: var(--ath-color-hue-gray-bg);
+  --wf-node-fg: var(--ath-color-hue-gray-fg);
+  --wf-node-line: var(--ath-color-hue-gray-solid);
+}
+.ath-settings__wf-node--slate {
+  --wf-node-bg: var(--ath-color-hue-slate-bg);
+  --wf-node-fg: var(--ath-color-hue-slate-fg);
+  --wf-node-line: var(--ath-color-hue-slate-solid);
+}
+.ath-settings__wf-node--blue {
+  --wf-node-bg: var(--ath-color-hue-blue-bg);
+  --wf-node-fg: var(--ath-color-hue-blue-fg);
+  --wf-node-line: var(--ath-color-hue-blue-solid);
+}
+.ath-settings__wf-node--sky {
+  --wf-node-bg: var(--ath-color-hue-sky-bg);
+  --wf-node-fg: var(--ath-color-hue-sky-fg);
+  --wf-node-line: var(--ath-color-hue-sky-solid);
+}
+.ath-settings__wf-node--teal {
+  --wf-node-bg: var(--ath-color-hue-teal-bg);
+  --wf-node-fg: var(--ath-color-hue-teal-fg);
+  --wf-node-line: var(--ath-color-hue-teal-solid);
+}
+.ath-settings__wf-node--green {
+  --wf-node-bg: var(--ath-color-hue-green-bg);
+  --wf-node-fg: var(--ath-color-hue-green-fg);
+  --wf-node-line: var(--ath-color-hue-green-solid);
+}
+.ath-settings__wf-node--lime {
+  --wf-node-bg: var(--ath-color-hue-lime-bg);
+  --wf-node-fg: var(--ath-color-hue-lime-fg);
+  --wf-node-line: var(--ath-color-hue-lime-solid);
+}
+.ath-settings__wf-node--yellow {
+  --wf-node-bg: var(--ath-color-hue-yellow-bg);
+  --wf-node-fg: var(--ath-color-hue-yellow-fg);
+  --wf-node-line: var(--ath-color-hue-yellow-solid);
+}
+.ath-settings__wf-node--orange {
+  --wf-node-bg: var(--ath-color-hue-orange-bg);
+  --wf-node-fg: var(--ath-color-hue-orange-fg);
+  --wf-node-line: var(--ath-color-hue-orange-solid);
+}
+.ath-settings__wf-node--red {
+  --wf-node-bg: var(--ath-color-hue-red-bg);
+  --wf-node-fg: var(--ath-color-hue-red-fg);
+  --wf-node-line: var(--ath-color-hue-red-solid);
+}
+.ath-settings__wf-node--pink {
+  --wf-node-bg: var(--ath-color-hue-pink-bg);
+  --wf-node-fg: var(--ath-color-hue-pink-fg);
+  --wf-node-line: var(--ath-color-hue-pink-solid);
+}
+.ath-settings__wf-node--purple {
+  --wf-node-bg: var(--ath-color-hue-purple-bg);
+  --wf-node-fg: var(--ath-color-hue-purple-fg);
+  --wf-node-line: var(--ath-color-hue-purple-solid);
+}
+
+/* — éditeur de la disposition de la fiche (L64) ———————————————————————————————— */
+
+.ath-settings__layout-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-settings__layout-section-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+}
+
+.ath-settings__layout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+.ath-settings__layout-head .ath-field {
+  flex: 1 1 var(--ath-size-col-xl);
+  min-inline-size: 0;
+}
+
+.ath-settings__layout-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-settings__layout-tile {
+  grid-column: span var(--layout-span, 1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-color-bg-muted);
+  min-inline-size: 0;
+}
+
+.ath-settings__layout-tile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-settings__layout-tile-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-settings__layout-width {
+  display: inline-flex;
+  gap: var(--ath-gap-hair);
+}
+
+.ath-settings__layout-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-settings__layout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-radius-full);
+  background: var(--ath-color-bg-muted);
+}
+
 /* — étroit : la navigation de section passe au-dessus —————————————————————————— */
 
 @media (max-width: 820px) {

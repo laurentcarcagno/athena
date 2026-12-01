@@ -41,19 +41,19 @@ export type TrackerSectionId =
 
 export interface TrackerSection {
   id: TrackerSectionId;
-  /** Livrée (L63 : seule la section Champs a un contenu). */
+  /** Livrée (L63 : Champs ; L64 : Général, Statuts, Workflow, Disposition, Administrateurs ; Approbation reste en note). */
   delivered: boolean;
   /** Rôles qui ouvrent la section (`urls.md`) : tous les rôles du projet. */
   readRoles: readonly Role[];
 }
 
 export const TRACKER_SECTIONS: readonly TrackerSection[] = [
-  { id: 'general', delivered: false, readRoles: PROJECT_ROLES },
+  { id: 'general', delivered: true, readRoles: PROJECT_ROLES },
   { id: 'champs', delivered: true, readRoles: PROJECT_ROLES },
-  { id: 'statuts', delivered: false, readRoles: PROJECT_ROLES },
-  { id: 'workflow', delivered: false, readRoles: PROJECT_ROLES },
-  { id: 'disposition', delivered: false, readRoles: PROJECT_ROLES },
-  { id: 'administrateurs', delivered: false, readRoles: PROJECT_ROLES },
+  { id: 'statuts', delivered: true, readRoles: PROJECT_ROLES },
+  { id: 'workflow', delivered: true, readRoles: PROJECT_ROLES },
+  { id: 'disposition', delivered: true, readRoles: PROJECT_ROLES },
+  { id: 'administrateurs', delivered: true, readRoles: PROJECT_ROLES },
   { id: 'approbation', delivered: false, readRoles: PROJECT_ROLES },
 ];
 
@@ -333,6 +333,8 @@ export function clientImpactOf(field: TrackerField, artifacts: number): FieldImp
 export interface TrackerAdminView {
   subject: string;
   name: string | null;
+  /** Date de la délégation (`grantedAt`), telle que l'API la rend. */
+  grantedAt: string | null;
 }
 
 export function readTrackerAdmins(raw: unknown): TrackerAdminView[] {
@@ -343,7 +345,11 @@ export function readTrackerAdmins(raw: unknown): TrackerAdminView[] {
     const r = row as Record<string, unknown>;
     const subject = typeof r['subject'] === 'string' ? r['subject'] : '';
     if (subject === '') continue;
-    out.push({ subject, name: typeof r['name'] === 'string' ? r['name'] : null });
+    out.push({
+      subject,
+      name: typeof r['name'] === 'string' ? r['name'] : null,
+      grantedAt: typeof r['grantedAt'] === 'string' ? r['grantedAt'] : null,
+    });
   }
   return out;
 }

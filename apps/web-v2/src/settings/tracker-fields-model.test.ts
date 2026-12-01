@@ -45,7 +45,7 @@ const severity: TrackerField = {
 };
 
 describe('sections de /p/:p/parametres/trackers/:tracker (contrat urls.md, onglet `?onglet=`)', () => {
-  it('les 7 sections du contrat, seule Champs livrée (L63) ; Champs est l’onglet par défaut', () => {
+  it('les 7 sections du contrat, livrées sauf Approbation (L63 : Champs ; L64 : les cinq autres) ; Champs est l’onglet par défaut', () => {
     expect(TRACKER_SECTIONS.map((s) => s.id)).toEqual([
       'general',
       'champs',
@@ -55,7 +55,14 @@ describe('sections de /p/:p/parametres/trackers/:tracker (contrat urls.md, ongle
       'administrateurs',
       'approbation',
     ]);
-    expect(TRACKER_SECTIONS.filter((s) => s.delivered).map((s) => s.id)).toEqual(['champs']);
+    expect(TRACKER_SECTIONS.filter((s) => s.delivered).map((s) => s.id)).toEqual([
+      'general',
+      'champs',
+      'statuts',
+      'workflow',
+      'disposition',
+      'administrateurs',
+    ]);
     expect(TRACKER_DEFAULT_SECTION).toBe('champs');
     expect(trackerSectionOf('')).toBe('champs');
     expect(trackerSectionOf('?onglet=statuts')).toBe('statuts');
@@ -89,7 +96,7 @@ describe('lecture défensive des réponses (L63)', () => {
       ['site', 'organization'],
     ]);
     expect(readTrackerAdmins(TRACKER_ADMINS_RESPONSE)).toEqual([
-      { subject: 'u9', name: 'Autre Personne' },
+      { subject: 'u9', name: 'Autre Personne', grantedAt: '2026-11-20T10:00:00.000Z' },
     ]);
     expect(readTrackerAdmins('non')).toEqual([]);
   });
