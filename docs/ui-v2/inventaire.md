@@ -371,17 +371,17 @@ Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
 
 ## Finances
 
-Source : tag Finance (rôle athena-finance, avec administrateur et PMO).
+Source : tag Finance (rôle athena-finance, avec administrateur et PMO). Livrées en L60 : Catégories, Taux et Projet (budget et engagements) ; réels, import CSV et prévisions restent à L61.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Finance_categories` | `GET /v1/finance/categories` | Finances : catégories de coût | admin, pmo, director, finance | — | non |
-| `Finance_category` | `PUT /v1/finance/categories` | Finances, Catégories : Créer ou modifier une catégorie | admin, pmo, finance | — | non |
-| `Finance_rates` | `GET /v1/finance/rates` | Finances, Taux : taux par profil | admin, pmo, finance | — | non |
-| `Finance_rate` | `POST /v1/finance/rates` | Finances, Taux : définir un taux par profil | admin, pmo, finance | — | non |
-| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances ; Rapports, Finances ; Rapports, Charge (L52, section selon les rôles) : budget, engagé, réel, prévision, EAC et alertes du projet ; Vue d’ensemble du projet : carte Finances du projet du tableau de bord (L37) ; Portefeuille : carte Finances du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
-| `Finance_budget` | `POST /v1/finance/budget` | Finances, Projet : saisir le budget | admin, pmo, finance | — | non |
-| `Finance_commitment` | `POST /v1/finance/commitments` | Finances, Projet : Ajouter un engagement | admin, pmo, finance | — | non |
+| `Finance_categories` | `GET /v1/finance/categories` | Finances, Catégories (L60) : liste des catégories de coût | admin, pmo, director, finance | — | oui |
+| `Finance_category` | `PUT /v1/finance/categories` | Finances, Catégories (L60) : créer ou modifier une catégorie | admin, pmo, finance | — | oui |
+| `Finance_rates` | `GET /v1/finance/rates` | Finances, Taux (L60) : taux en vigueur, par personne ou par profil | admin, pmo, finance | — | oui |
+| `Finance_rate` | `POST /v1/finance/rates` | Finances, Taux (L60) : définir un taux par personne ou par profil | admin, pmo, finance | — | oui |
+| `Finance_project` | `GET /v1/finance/projects/{p}` | Finances, Projet (L60) ; Rapports, Finances ; Rapports, Charge (L52, section selon les rôles) : budget, engagé, réel, prévision, EAC et alertes du projet ; Vue d’ensemble du projet : carte Finances du projet du tableau de bord (L37) ; Portefeuille : carte Finances du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
+| `Finance_budget` | `POST /v1/finance/budget` | Finances, Projet (L60) : saisir le budget | admin, pmo, finance | — | oui |
+| `Finance_commitment` | `POST /v1/finance/commitments` | Finances, Projet (L60) : ajouter un engagement | admin, pmo, finance | — | oui |
 | `Finance_actual` | `POST /v1/finance/actuals` | Finances, Projet : Ajouter un réel | admin, pmo, finance | — | non |
 | `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, Projet : Importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | non |
 | `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, Projet : saisir la prévision | admin, pmo, finance | — | non |

@@ -63,7 +63,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Portefeuille | `/portefeuilles/:clé` | Portefeuilles : sections Santé (L53), Roadmap, Gates et Jalons (L54), Instantanés et Revues (L55), Risques, Actions, Alertes et Décisions (L56), Dépendances, Objectifs, Scoring, Scénarios et Valeur acquise (L57) et Demandes (L58) livrées, ainsi que le journal d’usage de la page Portefeuilles (L58) |
 | Charge | `/charge` | Charge : équipes et charge par personne livrées (L59), équipe choisie dans l’adresse (`?equipe=`) |
 | Capacité | `/capacite` | Capacité : onglet Capacité livré (L59, fenêtre `?du=&au=`, `?granularite=`, `?equipe=`, personne `?personne=`, projet `?projet=`) et onglet Équipes (`?onglet=equipes`, L59) |
-| Finances | `/finances` | Finances |
+| Finances | `/finances` | Finances : onglets Catégories, Taux et Projet livrés (L60), projet choisi dans l’adresse (`?projet=`) |
 | Profil | `/profil` | Aucune : menu du profil de la barre haute |
 | Administration | `/admin` | Administration |
 | Vue d’ensemble du projet | `/p/:p` | Vue d’ensemble |
@@ -101,7 +101,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/admin/:s` | nouvelle | Administration, section `:s` | rôles de la section |
 | `/charge` | existante | Charge (livrée L59 : équipes, charge par personne, `?equipe=`) | ppm.portfolios |
 | `/capacite` | existante | Capacité (livrée L59 ; section Équipes : `?onglet=equipes`) | compte connecté |
-| `/finances` | existante | Finances | ppm.finance |
+| `/finances` | existante | Finances (livrée L60 : onglets Catégories, Taux et Projet, `?onglet=` ; `?projet=` pour l’onglet Projet) | ppm.finance |
 | `/portefeuilles` | existante | Portefeuilles | ppm.portfolios |
 | `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53), avec les actions « Figer un instantané » et « Préparer la revue » (L55) | ppm.portfolios |
 | `/portefeuilles/:clé/roadmap` | existante | Portefeuille, section Roadmap (L54) : frise, projets et jalons (`?vue=`), baseline comparée (`?baseline=`), projets clos inclus (`?clos=1`) | ppm.portfolios |
@@ -328,6 +328,8 @@ L’Administration est réservée à `athena-admin` : toutes ses sections le son
 | Profil | Mes données | `/profil?onglet=donnees` | — | tous |
 
 ### Finances
+
+Les trois onglets sont livrés (L60) : Catégories (liste, création et modification par `PUT`), Taux (taux en vigueur, définition d’un taux par `POST` par personne ou par profil) et Projet (`?projet=`, finances du projet, courbe en S, budget `POST /v1/finance/budget` et engagement `POST /v1/finance/commitments`).
 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
