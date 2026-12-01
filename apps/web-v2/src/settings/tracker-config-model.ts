@@ -73,9 +73,8 @@ export function readStatuses(raw: unknown): StatusView[] {
     const r = row as Record<string, unknown>;
     const key = typeof r['key'] === 'string' ? r['key'] : '';
     if (key === '') continue;
-    const category = typeof r['category'] === 'string' && isStatusCategory(r['category'])
-      ? r['category']
-      : 'todo';
+    const category =
+      typeof r['category'] === 'string' && isStatusCategory(r['category']) ? r['category'] : 'todo';
     out.push({
       id: typeof r['id'] === 'string' ? r['id'] : key,
       key,
@@ -115,8 +114,7 @@ export function readTransitions(raw: unknown, statuses: readonly StatusView[]): 
   for (const row of raw) {
     if (!row || typeof row !== 'object') continue;
     const r = row as Record<string, unknown>;
-    const toKey =
-      typeof r['toStatusId'] === 'string' ? (byId.get(r['toStatusId']) ?? null) : null;
+    const toKey = typeof r['toStatusId'] === 'string' ? (byId.get(r['toStatusId']) ?? null) : null;
     if (toKey === null) continue; // statut cible inconnu : la transition n'est pas affichable
     const fromKey =
       r['fromStatusId'] === null || r['fromStatusId'] === undefined
@@ -288,7 +286,11 @@ export const patchFormOf = (status: StatusView): PatchStatusForm => ({
 export function diffStatusPatch(
   before: StatusView,
   form: PatchStatusForm,
-): { name: { from: string; to: string } | null; category: { from: StatusCategory; to: StatusCategory } | null; color: { from: StatusTone | null; to: StatusTone | null } | null } {
+): {
+  name: { from: string; to: string } | null;
+  category: { from: StatusCategory; to: StatusCategory } | null;
+  color: { from: StatusTone | null; to: StatusTone | null } | null;
+} {
   const changed = <T>(from: T, to: T): { from: T; to: T } | null =>
     JSON.stringify(from) === JSON.stringify(to) ? null : { from, to };
   return {
@@ -344,7 +346,10 @@ export function addTransitionBodyOf(
 }
 
 /** Le corps de `PATCH …/type` (`SetTypeBody`) ; `null` détache le type. */
-export function setTypeBodyOf(typeKey: string | null, knownTypes: readonly string[]): Record<string, unknown> | null {
+export function setTypeBodyOf(
+  typeKey: string | null,
+  knownTypes: readonly string[],
+): Record<string, unknown> | null {
   if (typeKey === null) return { typeKey: null };
   if (!TYPE_KEY_RE.test(typeKey) || !knownTypes.includes(typeKey)) return null;
   return { typeKey };
@@ -426,10 +431,7 @@ export function autoLayout(
 }
 
 /** Retire les clés inconnues et les doublons (un champ supprimé du tracker disparaît de la disposition). */
-export function sanitizeLayout(
-  layout: LayoutView,
-  fields: readonly FieldLite[],
-): LayoutView {
+export function sanitizeLayout(layout: LayoutView, fields: readonly FieldLite[]): LayoutView {
   const known = new Set(fields.map((f) => f.key));
   const seen = new Set<string>();
   return {
@@ -448,10 +450,7 @@ export const placedKeysOf = (layout: LayoutView): Set<string> =>
   new Set(layout.sections.flatMap((s) => s.fields.map((f) => f.key)));
 
 /** Les champs absents de la disposition : la fiche les affiche à la suite (jamais masqués). */
-export const unplacedOf = (
-  layout: LayoutView,
-  fields: readonly FieldLite[],
-): FieldLite[] => {
+export const unplacedOf = (layout: LayoutView, fields: readonly FieldLite[]): FieldLite[] => {
   const placed = placedKeysOf(layout);
   return fields.filter((f) => !placed.has(f.key));
 };
@@ -484,11 +483,7 @@ export function moveFieldInLayout(layout: LayoutView, key: string, delta: -1 | 1
     next.sections[at.s]!.fields.splice(at.i, 0, field!);
     return layout;
   }
-  next.sections[s]!.fields.splice(
-    delta === 1 ? 0 : next.sections[s]!.fields.length,
-    0,
-    field!,
-  );
+  next.sections[s]!.fields.splice(delta === 1 ? 0 : next.sections[s]!.fields.length, 0, field!);
   return next;
 }
 
@@ -544,8 +539,7 @@ export function addSectionToLayout(layout: LayoutView, title = ''): LayoutView {
 
 /** Supprime une section ; ses champs deviennent « non placés ». Il reste toujours au moins une section. */
 export function removeSectionOf(layout: LayoutView, index: number): LayoutView {
-  if (layout.sections.length <= 1)
-    return { sections: [{ ...layout.sections[0]!, fields: [] }] };
+  if (layout.sections.length <= 1) return { sections: [{ ...layout.sections[0]!, fields: [] }] };
   return { sections: layout.sections.filter((_, i) => i !== index) };
 }
 
@@ -573,10 +567,7 @@ export function forSaveLayout(layout: LayoutView, fields: readonly FieldLite[]):
 }
 
 /** Erreurs de cohérence entre une disposition et les champs du tracker (liste vide si valide) — comme l'API. */
-export function layoutProblemsOf(
-  layout: LayoutView,
-  fieldKeys: readonly string[],
-): string[] {
+export function layoutProblemsOf(layout: LayoutView, fieldKeys: readonly string[]): string[] {
   const known = new Set(fieldKeys);
   const seen = new Set<string>();
   const out: string[] = [];
@@ -656,10 +647,8 @@ export function layoutDiffOf(
 }
 
 /** Le libellé d'un champ, pour nommer un déplacement dans l'aperçu d'impact. */
-export const labelOfField = (
-  fields: readonly FieldLite[],
-  key: string,
-): string => fields.find((f) => f.key === key)?.label ?? key;
+export const labelOfField = (fields: readonly FieldLite[], key: string): string =>
+  fields.find((f) => f.key === key)?.label ?? key;
 
 // ————————————————————————————————————————————————————————————————————————————
 // Graphe du workflow (machine à états, disposition reprise de la v1 `WorkflowEditor`)
@@ -700,10 +689,7 @@ export interface WorkflowLayout {
 const COLUMNS: readonly string[] = ['todo', 'in_progress', 'done'];
 
 /** Point où le segment centre → `toward` quitte le rectangle du nœud. */
-function boundary(
-  node: LaidNode,
-  toward: { x: number; y: number },
-): { x: number; y: number } {
+function boundary(node: LaidNode, toward: { x: number; y: number }): { x: number; y: number } {
   const cx = node.x + WF_NODE.w / 2;
   const cy = node.y + WF_NODE.h / 2;
   const dx = toward.x - cx;
@@ -757,14 +743,19 @@ export function layoutWorkflow(
       y: (height - WF_NODE.h) / 2,
     });
   const width =
-    WF_NODE.pad * 2 + (COLUMNS.length + offset) * WF_NODE.w + (COLUMNS.length + offset - 1) * WF_NODE.gapX;
+    WF_NODE.pad * 2 +
+    (COLUMNS.length + offset) * WF_NODE.w +
+    (COLUMNS.length + offset - 1) * WF_NODE.gapX;
 
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const idOfKey = new Map(statuses.map((s) => [s.key, s.id]));
   const pairKey = (a: string, b: string) => [a, b].sort().join('|');
   const pairTotal = new Map<string, number>();
   for (const t of transitions) {
-    const k = pairKey(t.fromKey === null ? ANY_NODE : (idOfKey.get(t.fromKey) ?? ANY_NODE), idOfKey.get(t.toKey) ?? t.toKey);
+    const k = pairKey(
+      t.fromKey === null ? ANY_NODE : (idOfKey.get(t.fromKey) ?? ANY_NODE),
+      idOfKey.get(t.toKey) ?? t.toKey,
+    );
     pairTotal.set(k, (pairTotal.get(k) ?? 0) + 1);
   }
   const seen = new Map<string, number>();

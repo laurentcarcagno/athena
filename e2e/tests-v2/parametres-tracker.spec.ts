@@ -656,7 +656,8 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
 
     const baseBug = `${BASE}p/ARI/parametres/trackers/BUG`;
     const before = await defApi();
-    const userDev = (await usersApi()).find((u) => u.username === 'user.dev')!;
+    // compte connu de l'organisation : le compte connecté (provisionnement à la connexion)
+    const userDev = (await usersApi()).find((u) => u.subject === session.user.id)!;
     const aType = (await typesApi()).find((t) => t.key !== before.typeKey)!;
     try {
       // — Statuts : liste lue à l'API, modification du nom avec aperçu d'impact, PATCH revérifié à l'API —
@@ -685,10 +686,11 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       await expectStart(page);
       const graph = page.getByRole('group', { name: 'Graphe du workflow du tracker BUG' });
       await expect(graph).toBeVisible();
-      for (const tr of before.transitions) await expect(graph.getByText(tr.name)).toBeVisible();
+      for (const tr of before.transitions)
+        await expect(graph.getByText(tr.name, { exact: true })).toBeVisible();
       const wfTable = page.getByRole('grid', { name: 'Transitions du tracker BUG' });
       await expect(wfTable).toBeVisible();
-      await expect(wfTable.getByText(before.transitions[0]!.name)).toBeVisible();
+      await expect(wfTable.getByText(before.transitions[0]!.name, { exact: true })).toBeVisible();
 
       // — Disposition : « Personnaliser » puis enregistrer (PATCH …/layout revérifié à l'API) —
       await page.goto(`${baseBug}?onglet=disposition`);
@@ -730,7 +732,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       await add.getByRole('button', { name: /Compte/ }).click();
       await page
         .getByRole('listbox')
-        .getByRole('option', { name: /user\.dev/ })
+        .getByRole('option', { name: /admin\.dev/ })
         .click();
       await add.getByRole('button', { name: 'Valider' }).click();
       await expect

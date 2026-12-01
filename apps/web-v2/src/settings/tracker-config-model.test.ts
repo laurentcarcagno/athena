@@ -35,7 +35,14 @@ import {
 
 const STATUSES: StatusView[] = [
   { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: null, position: 0 },
-  { id: 's2', key: 'review', name: 'En revue', category: 'in_progress', color: 'yellow', position: 1 },
+  {
+    id: 's2',
+    key: 'review',
+    name: 'En revue',
+    category: 'in_progress',
+    color: 'yellow',
+    position: 1,
+  },
   { id: 's3', key: 'closed', name: 'Fermé', category: 'done', color: null, position: 2 },
 ];
 
@@ -47,11 +54,28 @@ describe('lecture défensive de la définition (L64)', () => {
       schemaVersion: 7,
       typeKey: 'bug',
       historyMode: 'merge_request',
-      layout: { sections: [{ title: 'Général', fields: [{ key: 'title', span: 3 }, { key: 'severity', span: 1 }] }] },
+      layout: {
+        sections: [
+          {
+            title: 'Général',
+            fields: [
+              { key: 'title', span: 3 },
+              { key: 'severity', span: 1 },
+            ],
+          },
+        ],
+      },
       fields: [{ key: 'title', label: 'Titre', type: 'text' }],
       statuses: [
         { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: 'blue', position: 0 },
-        { id: 's2', key: 'review', name: 'En revue', category: 'in_progress', color: null, position: 1 },
+        {
+          id: 's2',
+          key: 'review',
+          name: 'En revue',
+          category: 'in_progress',
+          color: null,
+          position: 1,
+        },
         { id: 's3', key: 'closed', name: 'Fermé', category: 'done', color: null, position: 2 },
         { id: 'sx', key: '', name: 'invalide' },
       ],
@@ -140,9 +164,7 @@ describe('statuts : teintes, catégories, corps des écritures (L64)', () => {
     expect(patchStatusBodyOf(colored, { ...patchFormOf(colored), color: null })).toEqual({
       color: null,
     });
-    expect(
-      patchStatusBodyOf(before, { ...form, name: '' }),
-    ).toBeNull();
+    expect(patchStatusBodyOf(before, { ...form, name: '' })).toBeNull();
     const diff = diffStatusPatch(colored, { name: 'Revue', category: 'done', color: null });
     expect(diff.name).toEqual({ from: 'En revue', to: 'Revue' });
     expect(diff.category).toEqual({ from: 'in_progress', to: 'done' });
@@ -201,7 +223,14 @@ describe('général : type et mode d’historique (L64)', () => {
 
   it('readTrackerTypes lit les types livrés et ceux de l’organisation', () => {
     const types = readTrackerTypes([
-      { key: 'bug', name: 'Anomalie', description: 'Défaut', category: 'development', builtin: true, modified: false },
+      {
+        key: 'bug',
+        name: 'Anomalie',
+        description: 'Défaut',
+        category: 'development',
+        builtin: true,
+        modified: false,
+      },
       { key: 'interne', name: 'Interne', category: 'management', builtin: false, modified: false },
       { name: 'sans clé' },
     ]);
@@ -223,7 +252,13 @@ describe('disposition de la fiche : logique pure (L64)', () => {
   it('autoLayout : titre en pleine largeur, courts sur une colonne, longs en pleine largeur à part', () => {
     const layout = autoLayout(fields, { general: 'Général', details: 'Détails' });
     expect(layout.sections).toEqual([
-      { title: 'Général', fields: [{ key: 'title', span: 3 }, { key: 'severity', span: 1 }] },
+      {
+        title: 'Général',
+        fields: [
+          { key: 'title', span: 3 },
+          { key: 'severity', span: 1 },
+        ],
+      },
       { title: 'Détails', fields: [{ key: 'description', span: 3 }] },
     ]);
   });
@@ -267,7 +302,10 @@ describe('disposition de la fiche : logique pure (L64)', () => {
     layout = removeSectionOf(layout, 2);
     expect(layout.sections).toHaveLength(2);
     // retirer la dernière section possible vide les champs mais garde une section
-    const one = removeSectionOf({ sections: [{ title: 'A', fields: [{ key: 'title', span: 3 }] }] }, 0);
+    const one = removeSectionOf(
+      { sections: [{ title: 'A', fields: [{ key: 'title', span: 3 }] }] },
+      0,
+    );
     expect(one.sections).toEqual([{ title: 'A', fields: [] }]);
   });
 
@@ -275,15 +313,21 @@ describe('disposition de la fiche : logique pure (L64)', () => {
     const dirty = {
       sections: [
         { title: '  ', fields: [] },
-        { title: 'Général', fields: [{ key: 'title', span: 3 as const }, { key: 'inconnu', span: 1 as const }] },
+        {
+          title: 'Général',
+          fields: [
+            { key: 'title', span: 3 as const },
+            { key: 'inconnu', span: 1 as const },
+          ],
+        },
       ],
     };
     expect(layoutProblemsOf(dirty, ['title'])).toEqual(['disposition : champ inconnu inconnu']);
     const saved = forSaveLayout(dirty, fields);
-    expect(saved.sections).toEqual([
-      { title: 'Général', fields: [{ key: 'title', span: 3 }] },
-    ]);
-    expect(layoutProblemsOf(forSaveLayout(dirty, fields), ['title', 'severity', 'description'])).toEqual([]);
+    expect(saved.sections).toEqual([{ title: 'Général', fields: [{ key: 'title', span: 3 }] }]);
+    expect(
+      layoutProblemsOf(forSaveLayout(dirty, fields), ['title', 'severity', 'description']),
+    ).toEqual([]);
   });
 
   it('layoutDiffOf : champs déplacés, retirés (à la suite), sections renommées/ajoutées', () => {
@@ -303,7 +347,10 @@ describe('disposition de la fiche : logique pure (L64)', () => {
     after = forSaveLayout(after, fields);
     const diff = layoutDiffOf(before, after, fields);
     expect(diff.moved.map((m) => m.key).sort()).toEqual(['description', 'severity']);
-    expect(diff.moved.find((m) => m.key === 'severity')).toMatchObject({ from: '0|1|1', to: '1|0|2' });
+    expect(diff.moved.find((m) => m.key === 'severity')).toMatchObject({
+      from: '0|1|1',
+      to: '1|0|2',
+    });
     expect(diff.moved.find((m) => m.key === 'description')).toMatchObject({ to: null });
     expect(diff.unplaced).toEqual(['description']);
     // renommer une section ne « déplace » pas ses champs (la placement est indexée par section)
@@ -315,10 +362,30 @@ describe('disposition de la fiche : logique pure (L64)', () => {
 
 describe('graphe du workflow (machine à états, L64)', () => {
   it('une colonne par catégorie, nœud « tout état » quand une transition part de null', () => {
-    const layout = layoutWorkflow(STATUSES, [
-      { id: 't1', name: 'Ouvrir', fromKey: null, toKey: 'open', conditions: [], validators: [], postActions: [] },
-      { id: 't2', name: 'Fermer', fromKey: 'review', toKey: 'closed', conditions: [], validators: [], postActions: [] },
-    ], true);
+    const layout = layoutWorkflow(
+      STATUSES,
+      [
+        {
+          id: 't1',
+          name: 'Ouvrir',
+          fromKey: null,
+          toKey: 'open',
+          conditions: [],
+          validators: [],
+          postActions: [],
+        },
+        {
+          id: 't2',
+          name: 'Fermer',
+          fromKey: 'review',
+          toKey: 'closed',
+          conditions: [],
+          validators: [],
+          postActions: [],
+        },
+      ],
+      true,
+    );
     expect(layout.nodes[0]!.id).toBe(ANY_NODE);
     expect(layout.nodes[0]!.key).toBeNull();
     const open = layout.nodes.find((n) => n.key === 'open')!;
@@ -333,19 +400,59 @@ describe('graphe du workflow (machine à états, L64)', () => {
   });
 
   it('sans transition « tout état » et withAny faux, pas de nœud ANY', () => {
-    const layout = layoutWorkflow(STATUSES, [
-      { id: 't2', name: 'Fermer', fromKey: 'review', toKey: 'closed', conditions: [], validators: [], postActions: [] },
-    ], false);
+    const layout = layoutWorkflow(
+      STATUSES,
+      [
+        {
+          id: 't2',
+          name: 'Fermer',
+          fromKey: 'review',
+          toKey: 'closed',
+          conditions: [],
+          validators: [],
+          postActions: [],
+        },
+      ],
+      false,
+    );
     expect(layout.nodes.some((n) => n.id === ANY_NODE)).toBe(false);
     expect(layout.edges).toHaveLength(1);
   });
 
   it('les transitions parallèles sont courbées (bend croissant) et les boucles ignorées', () => {
-    const layout = layoutWorkflow(STATUSES, [
-      { id: 't1', name: 'A', fromKey: 'open', toKey: 'closed', conditions: [], validators: [], postActions: [] },
-      { id: 't2', name: 'B', fromKey: 'open', toKey: 'closed', conditions: [], validators: [], postActions: [] },
-      { id: 't3', name: 'C', fromKey: 'open', toKey: 'open', conditions: [], validators: [], postActions: [] },
-    ], false);
+    const layout = layoutWorkflow(
+      STATUSES,
+      [
+        {
+          id: 't1',
+          name: 'A',
+          fromKey: 'open',
+          toKey: 'closed',
+          conditions: [],
+          validators: [],
+          postActions: [],
+        },
+        {
+          id: 't2',
+          name: 'B',
+          fromKey: 'open',
+          toKey: 'closed',
+          conditions: [],
+          validators: [],
+          postActions: [],
+        },
+        {
+          id: 't3',
+          name: 'C',
+          fromKey: 'open',
+          toKey: 'open',
+          conditions: [],
+          validators: [],
+          postActions: [],
+        },
+      ],
+      false,
+    );
     expect(layout.edges).toHaveLength(2);
     expect(layout.edges[0]!.path).not.toBe(layout.edges[1]!.path);
   });
