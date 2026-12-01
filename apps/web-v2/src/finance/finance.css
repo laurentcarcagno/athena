@@ -1,0 +1,218 @@
+/*
+ * L'écran Finances (`/finances?onglet=categories|taux|projet`, lot L60, phase I, motif M-Temps et R9) :
+ * catégories de coût, taux par profil, budget et engagements d'un projet (tableau par catégorie comme le
+ * rapport Charge L52, courbe en S SVG maison D-43). Rien d'autre que des jetons (lint-v2) ; les composants
+ * (onglets, modales, champs, pastilles, états) viennent de `@athena/ui-v2`.
+ */
+
+.ath-finances {
+  min-inline-size: 0;
+}
+
+.ath-finance__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-2xl);
+  margin-block-start: var(--ath-gap-2xl);
+  min-inline-size: 0;
+}
+
+.ath-finance__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-finance__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-md) var(--ath-gap-2xl);
+}
+
+.ath-finance__title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-finance__subtitle {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-finance__empty {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+}
+
+.ath-finance__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-md);
+}
+
+.ath-finance__select {
+  min-inline-size: var(--ath-size-col-xl);
+}
+
+.ath-finance__project-field {
+  min-inline-size: var(--ath-size-col-md);
+}
+
+.ath-finance__mono {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-size);
+}
+
+.ath-finance__dialog-key {
+  margin: 0;
+}
+
+.ath-finance__table {
+  overflow-x: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-finance__table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-finance__table caption {
+  padding: var(--ath-gap-md) var(--ath-gap-lg);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  text-align: start;
+}
+
+.ath-finance__table th,
+.ath-finance__table td {
+  padding: var(--ath-gap-sm) var(--ath-gap-lg);
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.ath-finance__table thead th {
+  border-block-start: none;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-finance__table tfoot th,
+.ath-finance__table tfoot td {
+  border-block-start: calc(var(--ath-size-border) * 2) solid var(--ath-color-border-default);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-finance__alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-finance__alerts li {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  flex-wrap: wrap;
+}
+
+.ath-finance__chart {
+  overflow-x: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+  padding: var(--ath-gap-md);
+}
+
+.ath-finance__svg {
+  display: block;
+  min-inline-size: var(--ath-size-col-max);
+  block-size: auto;
+}
+
+.ath-finance__grid {
+  stroke: var(--ath-color-border-subtle);
+  stroke-width: 1;
+}
+
+.ath-finance__axis {
+  fill: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-finance__line-actual {
+  fill: none;
+  stroke: var(--ath-color-data-1);
+  stroke-width: 2;
+}
+
+.ath-finance__line-forecast {
+  fill: none;
+  stroke: var(--ath-color-state-in-progress-solid);
+  stroke-width: 2;
+  stroke-dasharray: var(--ath-graph-edge-dash) var(--ath-graph-edge-dash-gap);
+}
+
+.ath-finance__point-actual {
+  fill: var(--ath-color-data-1);
+}
+
+.ath-finance__point-forecast {
+  fill: var(--ath-color-state-in-progress-solid);
+}
+
+.ath-finance__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-md) var(--ath-gap-2xl);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-finance__legend-actual::before {
+  content: '';
+  display: inline-block;
+  inline-size: var(--ath-gap-lg);
+  block-size: calc(var(--ath-size-border) * 2);
+  margin-inline-end: var(--ath-gap-sm);
+  background: var(--ath-color-data-1);
+  vertical-align: middle;
+}
+
+.ath-finance__legend-forecast::before {
+  content: '';
+  display: inline-block;
+  inline-size: var(--ath-gap-lg);
+  block-size: calc(var(--ath-size-border) * 2);
+  margin-inline-end: var(--ath-gap-sm);
+  background: repeating-linear-gradient(
+    to right,
+    var(--ath-color-state-in-progress-solid) 0,
+    var(--ath-color-state-in-progress-solid) var(--ath-graph-edge-dash),
+    transparent var(--ath-graph-edge-dash),
+    transparent calc(var(--ath-graph-edge-dash) + var(--ath-graph-edge-dash-gap))
+  );
+  vertical-align: middle;
+}
