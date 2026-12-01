@@ -371,7 +371,7 @@ Source : tags Team, Capacity, Allocation ; Worklog (planifié contre consommé).
 
 ## Finances
 
-Source : tag Finance (rôle athena-finance, avec administrateur et PMO). Livrées en L60 : Catégories, Taux et Projet (budget et engagements) ; réels, import CSV et prévisions restent à L61.
+Source : tag Finance (rôle athena-finance, avec administrateur et PMO). Livrées en L60 : Catégories, Taux et Projet (budget et engagements) ; livrées en L61 sur l'onglet Projet : réels (saisie et import CSV idempotent), prévisions et coût du temps.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
@@ -382,10 +382,10 @@ Source : tag Finance (rôle athena-finance, avec administrateur et PMO). Livrée
 | `Finance_project` | `GET /v1/finance/projects/{p}` | Finances, Projet (L60) ; Rapports, Finances ; Rapports, Charge (L52, section selon les rôles) : budget, engagé, réel, prévision, EAC et alertes du projet ; Vue d’ensemble du projet : carte Finances du projet du tableau de bord (L37) ; Portefeuille : carte Finances du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
 | `Finance_budget` | `POST /v1/finance/budget` | Finances, Projet (L60) : saisir le budget | admin, pmo, finance | — | oui |
 | `Finance_commitment` | `POST /v1/finance/commitments` | Finances, Projet (L60) : ajouter un engagement | admin, pmo, finance | — | oui |
-| `Finance_actual` | `POST /v1/finance/actuals` | Finances, Projet : Ajouter un réel | admin, pmo, finance | — | non |
-| `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, Projet : Importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | non |
-| `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, Projet : saisir la prévision | admin, pmo, finance | — | non |
-| `Finance_timeCost` | `GET /v1/finance/projects/{p}/time-cost` | Finances ; Rapports, Finances ; Rapports, Charge (L52, finance seule) : coût du temps passé du projet | admin, pmo, finance | — | oui |
+| `Finance_actual` | `POST /v1/finance/actuals` | Finances, Projet (L61) : ajouter un réel | admin, pmo, finance | — | oui |
+| `Finance_importActuals` | `POST /v1/finance/actuals/import` | Finances, Projet (L61) : importer des réels (CSV, import idempotent), compte rendu des lignes retenues et refusées | admin, pmo, finance | — | oui |
+| `Finance_forecast` | `PUT /v1/finance/forecasts` | Finances, Projet (L61) : saisir la prévision | admin, pmo, finance | — | oui |
+| `Finance_timeCost` | `GET /v1/finance/projects/{p}/time-cost` | Finances, Projet (L61) ; Rapports, Finances ; Rapports, Charge (L52, finance seule) : coût du temps passé du projet | admin, pmo, finance | — | oui |
 
 ## Portefeuille
 
