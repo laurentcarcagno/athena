@@ -945,11 +945,12 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     const gitlabDialog = page.getByRole('alertdialog', { name: 'Relier GitLab' });
     await expect(gitlabDialog.getByText('Aperçu d’impact')).toBeVisible();
     await expect(gitlabDialog).toContainText('Un nouveau secret de webhook GitLab sera créé');
-    await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
-    const gitlabPost = await page.waitForResponse(
+    const gitlabPostPromise = page.waitForResponse(
       (r) =>
         r.request().method() === 'POST' && r.url().includes('/v1/projects/ARI/integrations/gitlab'),
     );
+    await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
+    const gitlabPost = await gitlabPostPromise;
     expect(gitlabPost.ok(), `POST integrations/gitlab : ${gitlabPost.status()}`).toBe(true);
     const hook = (await gitlabPost.json()) as { path: string; secret: string };
     expect(hook.path).toBe('/hooks/in/gitlab/demo/ARI');
@@ -965,10 +966,11 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
       name: 'Reconstruire le projet depuis Git ?',
     });
     await expect(rebuildDialog.getByText('Aperçu d’impact')).toBeVisible();
-    await rebuildDialog.getByRole('button', { name: 'Reconstruire' }).click();
-    const rebuildPost = await page.waitForResponse(
+    const rebuildPostPromise = page.waitForResponse(
       (r) => r.request().method() === 'POST' && r.url().includes('/v1/projects/ARI/rebuild'),
     );
+    await rebuildDialog.getByRole('button', { name: 'Reconstruire' }).click();
+    const rebuildPost = await rebuildPostPromise;
     expect(rebuildPost.status()).toBe(503);
     await expect(rebuildDialog).toContainText(
       'La reconstruction a été refusée : Historique GitLab non configuré.',
@@ -981,12 +983,13 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
       name: 'Migrer les clés de l’historique ?',
     });
     await expect(migrateDialog.getByText('Aperçu d’impact')).toBeVisible();
-    await migrateDialog.getByRole('button', { name: 'Migrer' }).click();
-    const migratePost = await page.waitForResponse(
+    const migratePostPromise = page.waitForResponse(
       (r) =>
         r.request().method() === 'POST' &&
         r.url().includes('/v1/projects/ARI/history/migrate-keys'),
     );
+    await migrateDialog.getByRole('button', { name: 'Migrer' }).click();
+    const migratePost = await migratePostPromise;
     expect(migratePost.status()).toBe(503);
     await expect(migrateDialog).toContainText(
       'La migration a été refusée : Historique GitLab non configuré.',
