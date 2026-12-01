@@ -6094,3 +6094,177 @@ export async function stubFinance(
   });
   return calls;
 }
+
+/**
+ * Le marquage de contrôle export d'un ticket (L62) : `GET …/export-control` (ayants droit et tickets marqués,
+ * lu pour l'aperçu d'impact) et `PUT …/artifacts/:key/marking` (consigné, rend la version suivante).
+ */
+export async function stubMarking(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  await page.route(new RegExp(`/v1/projects/${project}/export-control$`), (route) => {
+    calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
+    return json(route, {
+      members: [{ subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' }],
+      marked: 2,
+    });
+  });
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/marking$/, (route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}`);
+    const body = route.request().postDataJSON() as { exportControl: string | null };
+    return json(route, {
+      key: url.pathname.split('/').at(-2),
+      exportControl: body.exportControl ?? null,
+      version: 5,
+    });
+  });
+  return calls;
+}
+
+/**
+ * L'écran Paramètres du projet (L62) : membres (`GET/PUT/DELETE …/members…`), comptes (`GET /v1/users`),
+ * listes d'ayants droit (`GET/PUT/DELETE …/access-lists`), contrôle export et marquage (`stubMarking`).
+ * Les écritures sont consignées (`writes`) et appliquées à l'état simulé. Le tracker `BUG` est posé comme
+ * tracker du projet (la dernière route posée gagne : appeler après `stubApi`).
+ */
+export async function stubSettings(
+  page: Page,
+  project = 'ARI',
+): Promise<{ gets: string[]; writes: string[] }> {
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  let members = [
+    {
+      subject: 'u1',
+      username: 'admin.dev',
+      displayName: 'Admin Dev',
+      email: null,
+      role: 'manager',
+      addedBy: 'seed',
+    },
+    {
+      subject: 'u2',
+      username: 'user.dev',
+      displayName: 'User Dev',
+      email: null,
+      role: 'member',
+      addedBy: 'u1',
+    },
+  ];
+  const users = [
+    { subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev', email: null },
+    { subject: 'u2', username: 'user.dev', displayName: 'User Dev', email: null },
+    { subject: 'u3', username: 'pm.dev', displayName: 'Chef Projet', email: null },
+  ];
+  let lists: {
+    scope: string;
+    tracker: string | null;
+    members: { subject: string; username: string; displayName: string }[];
+  }[] = [
+    {
+      scope: 'tracker',
+      tracker: 'BUG',
+      members: [{ subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' }],
+    },
+  ];
+  const base = `/v1/projects/${project}`;
+  await page.route(new RegExp(`${base}/members$`), (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, members);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/members/[^/]+$`), (route) => {
+    write(route);
+    const subject = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1)!);
+    if (route.request().method() === 'PUT') {
+      const body = route.request().postDataJSON() as { role: string };
+      const known = users.find((u) => u.subject === subject);
+      if (!known) return json(route, { error: 'validation', message: 'utilisateur inconnu' }, 422);
+      members = [
+        ...members.filter((m) => m.subject !== subject),
+        {
+          subject,
+          username: known.username,
+          displayName: known.displayName,
+          email: known.email,
+          role: body.role,
+          addedBy: 'u1',
+        },
+      ];
+      return json(route, members);
+    }
+    if (route.request().method() === 'DELETE') {
+      members = members.filter((m) => m.subject !== subject);
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/users$/, (route) => {
+    read(route);
+    return json(route, users);
+  });
+  await page.route(new RegExp(`${base}/access-lists(\?.*)?$`), (route) => {
+    const url = new URL(route.request().url());
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, lists);
+    }
+    if (route.request().method() === 'PUT') {
+      write(route);
+      const body = route.request().postDataJSON() as { tracker: string | null; members: string[] };
+      const tracker = body.tracker ?? null;
+      lists = [
+        ...lists.filter((l) => (l.tracker ?? null) !== tracker),
+        {
+          scope: tracker === null ? 'project' : 'tracker',
+          tracker,
+          members: body.members.map((s) => {
+            const u = users.find((x) => x.subject === s);
+            return { subject: s, username: u?.username ?? s, displayName: u?.displayName ?? s };
+          }),
+        },
+      ];
+      return json(route, body);
+    }
+    if (route.request().method() === 'DELETE') {
+      write(route);
+      const tracker = url.searchParams.get('tracker');
+      lists = lists.filter((l) => (l.tracker ?? null) !== tracker);
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/export-control$`), (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, {
+        members: [{ subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' }],
+        marked: 2,
+      });
+    }
+    if (route.request().method() === 'PUT') {
+      write(route);
+      return json(route, route.request().postDataJSON());
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  // le tracker BUG du projet, pour la section Accès (posée après `stubApi` : la dernière route posée gagne)
+  await page.route(new RegExp(`${base}/trackers$`), (route) => {
+    read(route);
+    return json(route, [{ key: 'BUG', name: 'Bugs', category: null }]);
+  });
+  await stubMarking(page, project);
+  return calls;
+}

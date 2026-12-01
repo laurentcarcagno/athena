@@ -2,7 +2,17 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, ORIGIN, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
+import {
+  BASE,
+  ORIGIN,
+  STUB,
+  expectStart,
+  login,
+  stubApi,
+  stubMarking,
+  watchCsp,
+  watchErrors,
+} from './support';
 
 /**
  * Fiche ticket (L23), page complète et tiroir. Deux séries :
@@ -880,6 +890,46 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Délai de reprise (révisé)');
     await expect(page.locator('.ath-ticket__save')).toHaveText(/^Enregistré à \d\d:\d\d\.$/);
     expect(sim.patches).toEqual([{ values: { title: 'Délai de reprise (révisé)' }, version: 4 }]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('marquage de contrôle export (L62) : menu « Marquer » de l’en-tête, aperçu d’impact avant validation, PUT consigné, pastille à jour', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    const sim = await stubTicket(page);
+    const marking = await stubMarking(page, 'SAT1');
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    await expect(page.getByText('Non protégé')).toBeVisible();
+
+    // marquer le ticket : la fenêtre affiche l'aperçu d'impact avant le bouton « Valider » (règle de la phase J)
+    await page.getByRole('button', { name: 'Marquer' }).click();
+    await page.getByRole('menuitem', { name: 'ITAR' }).click();
+    const dialog = page.getByRole('alertdialog', { name: `Marquer ${KEY} sous contrôle export` });
+    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(dialog).toContainText('passe de « Non protégé » à « ITAR »');
+    await expect(dialog).toContainText('Seuls les 1 ayants droit du contrôle export');
+    await dialog.getByRole('button', { name: 'Valider' }).click();
+    await expect
+      .poll(() => marking.writes)
+      .toContain(`PUT /v1/projects/SAT1/artifacts/${KEY}/marking`);
+    // la pastille de l'en-tête passe à ITAR sans attendre le flux
+    await expect(page.locator('.ath-ticket__protection')).toHaveAttribute('data-level', 'ITAR');
+
+    // retirer le marquage : PUT à null consigné
+    await page.getByRole('button', { name: 'ITAR' }).click();
+    await page.getByRole('menuitem', { name: 'Retirer le marquage' }).click();
+    const unmark = page.getByRole('alertdialog', { name: `Marquer ${KEY} sous contrôle export` });
+    await expect(unmark).toContainText('Le ticket redevient lisible selon les droits du projet');
+    await unmark.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => marking.writes.filter((w) => w.startsWith('PUT')).length).toBe(2);
+    await expect(page.locator('.ath-ticket__protection')).toHaveAttribute('data-level', 'none');
+    expect(sim.patches).toEqual([]);
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
