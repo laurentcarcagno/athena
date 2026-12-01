@@ -3504,6 +3504,309 @@ export const en: Dictionary = {
               : `Field ${key} was deleted.`,
         },
       },
+      hues: {
+        gray: 'Gray',
+        slate: 'Slate',
+        blue: 'Blue',
+        sky: 'Sky',
+        teal: 'Teal',
+        green: 'Green',
+        lime: 'Lime',
+        yellow: 'Yellow',
+        orange: 'Orange',
+        red: 'Red',
+        pink: 'Pink',
+        purple: 'Purple',
+      } as Record<string, string>,
+      statutCategories: {
+        todo: 'To do',
+        in_progress: 'In progress',
+        done: 'Done',
+      } as Record<string, string>,
+      general: {
+        title: 'General',
+        intro: (tracker: string) =>
+          `The type of tracker ${tracker} (its category in the rail and its proposed views) and the history mode of its tickets.`,
+        type: {
+          label: 'Tracker type',
+          none: 'No type',
+          current: (name: string) => `Current: ${name}.`,
+          builtin: 'built-in type',
+          custom: 'organization type',
+          modified: 'modified version',
+          hint: 'The type is chosen among the organization’s types and the built-in ones.',
+        },
+        historyMode: {
+          label: 'History mode',
+          direct: 'Direct: every ticket change is a traced revision.',
+          merge_request: 'Merge request: ticket changes go through a GitLab merge request.',
+        },
+        save: 'Save',
+        saving: 'Saving…',
+        failed: (message: string) => `The change was rejected: ${message}`,
+        noChange: 'No change.',
+        impact: {
+          title: 'Impact preview',
+          type: (from: string, to: string) =>
+            `The tracker changes from ${from} to ${to}: tickets, fields and statuses are unchanged; the rail category and the proposed views follow the type.`,
+          typeNone: '“no type”',
+          historyMode: (from: string, to: string) =>
+            `The history mode changes from “${from}” to “${to}”.`,
+          artifacts: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} in the tracker (count from the tracker list).`,
+          clientNote:
+            'Preview computed client-side: the API has no impact operation for the type or the history mode (B-19).',
+        },
+        notifications: {
+          type: (name: string) => `The tracker type is now ${name}.`,
+          historyMode: (mode: string) => `The history mode is “${mode}”.`,
+        },
+      },
+      statuts: {
+        title: 'Statuses',
+        intro: (tracker: string) =>
+          `The statuses of tracker ${tracker} and their hue. The key cannot be changed (tickets refer to it); “category hue” lets the category decide.`,
+        loading: 'Loading statuses…',
+        empty: 'No status yet.',
+        add: 'Add a status',
+        table: {
+          tableLabel: (tracker: string) => `Statuses of tracker ${tracker}`,
+          key: 'Key',
+          name: 'Name',
+          category: 'Category',
+          color: 'Hue',
+          transitions: 'Transitions',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Select all rows',
+            selectRow: (row: string) => `Select ${row}`,
+            resizeColumn: (header: string) => `Width of column ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} rows`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'No row selected' : `${count} rows selected`,
+            hint: 'Arrows to move, Enter to open the actions.',
+          },
+        },
+        colorDefault: 'Category hue',
+        actions: {
+          menu: (key: string) => `Actions for status ${key}`,
+          edit: 'Edit',
+        },
+        dialogs: {
+          add: {
+            title: 'Add a status',
+            key: 'Key',
+            keyHint: 'lowercase, digits, underscore (40 characters at most)',
+            name: 'Name',
+            category: 'Category',
+            color: 'Hue',
+            cancel: 'Cancel',
+            confirm: 'Save',
+            saving: 'Saving…',
+            invalid: 'Key, name and category are required; the key must not exist already.',
+            failed: (message: string) => `The addition was rejected: ${message}`,
+          },
+          edit: {
+            title: (key: string) => `Edit status ${key}`,
+            immutable: 'The status key cannot be changed.',
+            name: 'Name',
+            category: 'Category',
+            color: 'Hue',
+            cancel: 'Cancel',
+            confirm: 'Save',
+            saving: 'Saving…',
+            invalid: 'The name is required (100 characters at most).',
+            failed: (message: string) => `The change was rejected: ${message}`,
+          },
+        },
+        impact: {
+          title: 'Impact preview',
+          add: (key: string, name: string, category: string, color: string, tracker: string, artifacts: number) =>
+            `Status “${key}” (${name}, category ${category}, hue ${color}) is added to tracker ${tracker}: no ticket is in it yet (${artifacts} ticket${artifacts > 1 ? 's' : ''} in total).`,
+          changeName: (from: string, to: string) => `Name: “${from}” → “${to}”.`,
+          changeCategory: (from: string, to: string) =>
+            `Category: “${from}” → “${to}” (board columns and counters follow).`,
+          changeColorOn: (hue: string) => `Hue: ${hue}.`,
+          changeColorOff: 'Hue: back to the category hue.',
+          usage: (incoming: number, outgoing: number) =>
+            `${incoming} incoming transition${incoming > 1 ? 's' : ''}, ${outgoing} outgoing (including “any state”).`,
+          artifacts: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} in the tracker (count from the tracker list).`,
+          keysImmutable: 'The key does not change: tickets keep their status.',
+          clientNote:
+            'Preview computed client-side: the API has no impact operation for statuses (B-19).',
+          noRemove: 'The API cannot delete a status (B-20).',
+          none: 'No change.',
+        },
+        notifications: {
+          added: (key: string) => `Status ${key} was added.`,
+          updated: (key: string) => `Status ${key} was updated.`,
+        },
+      },
+      workflow: {
+        title: 'Workflow',
+        intro: (tracker: string) =>
+          `The transitions of tracker ${tracker}, between its statuses. By keyboard: arrows to move from one status to another, Enter to pick the source then the target, then the transition name.`,
+        graphLabel: (tracker: string) => `Workflow graph of tracker ${tracker}`,
+        anyState: 'Any state',
+        pickNone: 'Pick a source status (arrows then Enter).',
+        pickSource: (name: string) =>
+          `Source picked: “${name}”. Pick the target status (arrows then Enter), Escape to cancel.`,
+        keysHint:
+          'Arrows to move between statuses, Enter to pick the source then the target, Escape to cancel.',
+        nodeAria: (name: string, from: boolean) => (from ? `${name} (source status picked)` : name),
+        empty: 'No transition yet.',
+        table: {
+          tableLabel: (tracker: string) => `Transitions of tracker ${tracker}`,
+          name: 'Name',
+          from: 'From',
+          to: 'To',
+          messages: {
+            selectAll: 'Select all rows',
+            selectRow: (row: string) => `Select ${row}`,
+            resizeColumn: (header: string) => `Width of column ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} rows`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'No row selected' : `${count} rows selected`,
+            hint: 'Arrows to move.',
+          },
+        },
+        fromAny: 'Any state',
+        dialogs: {
+          add: {
+            title: (from: string, to: string) => `Add the transition “${from}” → “${to}”`,
+            name: 'Transition name',
+            nameHint: 'suggested: “From → To”',
+            cancel: 'Cancel',
+            confirm: 'Save',
+            saving: 'Saving…',
+            invalid: 'The name is required (100 characters at most).',
+            failed: (message: string) => `The addition was rejected: ${message}`,
+          },
+        },
+        impact: {
+          title: 'Impact preview',
+          add: (name: string, from: string, to: string, tracker: string, artifacts: number) =>
+            `Transition “${name}” from “${from}” to “${to}” is added to tracker ${tracker}: it will be offered in the header of tickets in the source state (${artifacts} ticket${artifacts > 1 ? 's' : ''} in the tracker).`,
+          clientNote:
+            'Preview computed client-side: the API has no impact operation for transitions (B-19).',
+          noEdit: 'The API can neither edit nor delete a transition (B-20).',
+        },
+        notifications: {
+          added: (name: string) => `Transition “${name}” was added.`,
+        },
+      },
+      disposition: {
+        title: 'Sheet layout',
+        intro: (tracker: string) =>
+          `The sections of the ticket sheet of tracker ${tracker}: a 3-column grid, each field spans 1 to 3 columns. Without customization, the automatic layout applies.`,
+        autoNote:
+          'Current: automatic layout (the title full width, long texts after).',
+        customNote: 'Current: custom layout.',
+        customize: 'Customize',
+        backToAuto: 'Back to the automatic layout',
+        save: 'Save the layout',
+        saving: 'Saving…',
+        failed: (message: string) => `The change was rejected: ${message}`,
+        sections: {
+          add: 'Add a section',
+          remove: (title: string) => `Delete section “${title}”`,
+          up: (title: string) => `Move section “${title}” up`,
+          down: (title: string) => `Move section “${title}” down`,
+          title: (n: number) => `Title of section ${n}`,
+          untitled: (n: number) => `Section ${n}`,
+          empty: 'Empty section.',
+        },
+        fields: {
+          width: (label: string) => `Width of ${label}`,
+          columns: (n: number) => `${n}/3 columns`,
+          earlier: (label: string) => `Move ${label} earlier`,
+          later: (label: string) => `Move ${label} later`,
+          moveTo: (label: string) => `Section of ${label}`,
+          unplace: (label: string) => `Remove ${label} from the layout`,
+          place: (label: string) => `Place ${label}`,
+          unplaced: 'Unplaced fields (shown after the sheet)',
+          allPlaced: 'All fields are placed.',
+        },
+        impact: {
+          title: 'Impact preview',
+          moved: (label: string, from: string, to: string) => `“${label}”: ${from} → ${to}.`,
+          unplaced: (labels: string) => `Unplaced, shown after the sheet: ${labels}.`,
+          sectionsAdded: (n: number) => `${n} section${n > 1 ? 's' : ''} added.`,
+          sectionsRemoved: (n: number) => `${n} section${n > 1 ? 's' : ''} deleted.`,
+          renamed: (from: string, to: string) => `Section renamed: “${from}” → “${to}”.`,
+          placement: (section: string, index: number, span: number) =>
+            `section “${section}”, position ${index + 1}, ${span}/3 column${span > 1 ? 's' : ''}`,
+          toAuto: 'The layout goes back to automatic.',
+          clientNote:
+            'Preview computed client-side: the API has no impact operation for the layout (B-19).',
+          none: 'No change.',
+          problems: (problems: string) => `The layout would be rejected: ${problems}.`,
+        },
+        notifications: {
+          saved: 'The sheet layout was saved.',
+          reset: 'The automatic layout applies again.',
+        },
+      },
+      administrateurs: {
+        title: 'Administrators',
+        intro: (tracker: string) =>
+          `The delegated administrators of tracker ${tracker} can change its whole configuration (fields, statuses, workflow, layout, type, history mode), like the project manager.`,
+        reserved: 'Reserved to the project manager and the administrator.',
+        empty: 'No delegated administrator yet.',
+        add: 'Add an administrator',
+        table: {
+          tableLabel: (tracker: string) => `Administrators of tracker ${tracker}`,
+          person: 'Person',
+          grantedAt: 'Granted on',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Select all rows',
+            selectRow: (row: string) => `Select ${row}`,
+            resizeColumn: (header: string) => `Width of column ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} rows`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'No row selected' : `${count} rows selected`,
+            hint: 'Arrows to move, Enter to open the actions.',
+          },
+        },
+        actions: {
+          menu: (name: string) => `Actions for ${name}`,
+          revoke: 'Remove',
+        },
+        dialogs: {
+          add: {
+            title: 'Add a delegated administrator',
+            person: 'Account',
+            personHint: 'chosen among the organization’s accounts',
+            cancel: 'Cancel',
+            confirm: 'Save',
+            saving: 'Saving…',
+            invalid: 'Pick an account.',
+            failed: (message: string) => `The addition was rejected: ${message}`,
+          },
+          revoke: {
+            title: (name: string) => `Remove ${name} from the administrators?`,
+            cancel: 'Cancel',
+            confirm: 'Remove',
+            removing: 'Removing…',
+            failed: (message: string) => `The removal was rejected: ${message}`,
+          },
+        },
+        impact: {
+          title: 'Impact preview',
+          grant: (name: string, tracker: string) =>
+            `${name} becomes administrator of tracker ${tracker}: they can change its whole configuration.`,
+          revoke: (name: string, tracker: string) =>
+            `${name} is no longer administrator of tracker ${tracker}: they keep their project member rights.`,
+          clientNote:
+            'Preview computed client-side: the API has no impact operation for delegated administrators (B-19).',
+        },
+        notifications: {
+          granted: (name: string) => `${name} is now a delegated administrator of the tracker.`,
+          revoked: (name: string) => `${name} is no longer a delegated administrator of the tracker.`,
+        },
+      },
     },
     champsPartages: {
       title: 'Shared fields',

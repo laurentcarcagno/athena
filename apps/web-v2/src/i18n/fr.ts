@@ -3535,6 +3535,311 @@ export const fr = {
               : `Le champ ${key} a été supprimé.`,
         },
       },
+      hues: {
+        gray: 'Gris',
+        slate: 'Ardoise',
+        blue: 'Bleu',
+        sky: 'Ciel',
+        teal: 'Sarcelle',
+        green: 'Vert',
+        lime: 'Citron vert',
+        yellow: 'Jaune',
+        orange: 'Orange',
+        red: 'Rouge',
+        pink: 'Rose',
+        purple: 'Violet',
+      } as Record<string, string>,
+      statutCategories: {
+        todo: 'À faire',
+        in_progress: 'En cours',
+        done: 'Terminé',
+      } as Record<string, string>,
+      general: {
+        title: 'Général',
+        intro: (tracker: string) =>
+          `Le type du tracker ${tracker} (sa catégorie dans le rail et ses vues proposées) et le mode d’historique de ses tickets.`,
+        type: {
+          label: 'Type de tracker',
+          none: 'Aucun type',
+          current: (name: string) => `Actuellement : ${name}.`,
+          builtin: 'type livré',
+          custom: 'type de l’organisation',
+          modified: 'version modifiée',
+          hint: 'Le type se choisit parmi ceux de l’organisation et les types livrés.',
+        },
+        historyMode: {
+          label: 'Mode d’historique',
+          direct: 'Direct : chaque modification d’un ticket est une révision tracée.',
+          merge_request:
+            'Merge request : les modifications des tickets passent par une merge request GitLab.',
+        },
+        save: 'Valider',
+        saving: 'Enregistrement…',
+        failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        noChange: 'Aucun changement.',
+        impact: {
+          title: 'Aperçu d’impact',
+          type: (from: string, to: string) =>
+            `Le tracker passe de ${from} à ${to} : tickets, champs et statuts ne changent pas ; la catégorie du rail et les vues proposées suivent le type.`,
+          typeNone: '« aucun type »',
+          historyMode: (from: string, to: string) =>
+            `Le mode d’historique passe de « ${from} » à « ${to} ».`,
+          artifacts: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} dans le tracker (compteur de la liste des trackers).`,
+          clientNote:
+            'Aperçu calculé côté client : l’API n’a pas d’opération d’aperçu pour le type ni pour le mode d’historique (B-19).',
+        },
+        notifications: {
+          type: (name: string) => `Le type du tracker est maintenant ${name}.`,
+          historyMode: (mode: string) => `Le mode d’historique est « ${mode} ».`,
+        },
+      },
+      statuts: {
+        title: 'Statuts',
+        intro: (tracker: string) =>
+          `Les statuts du tracker ${tracker} et leur teinte. La clé ne se modifie pas (les tickets s’y rattachent) ; « teinte de la catégorie » laisse la catégorie décider.`,
+        loading: 'Chargement des statuts…',
+        empty: 'Aucun statut pour le moment.',
+        add: 'Ajouter un statut',
+        table: {
+          tableLabel: (tracker: string) => `Statuts du tracker ${tracker}`,
+          key: 'Clé',
+          name: 'Nom',
+          category: 'Catégorie',
+          color: 'Teinte',
+          transitions: 'Transitions',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Sélectionner toutes les lignes',
+            selectRow: (row: string) => `Sélectionner ${row}`,
+            resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} lignes`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+            hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+          },
+        },
+        colorDefault: 'Teinte de la catégorie',
+        actions: {
+          menu: (key: string) => `Actions du statut ${key}`,
+          edit: 'Modifier',
+        },
+        dialogs: {
+          add: {
+            title: 'Ajouter un statut',
+            key: 'Clé',
+            keyHint: 'minuscules, chiffres, tiret bas (40 caractères au plus)',
+            name: 'Nom',
+            category: 'Catégorie',
+            color: 'Teinte',
+            cancel: 'Annuler',
+            confirm: 'Valider',
+            saving: 'Enregistrement…',
+            invalid: 'Clé, nom et catégorie sont requis ; la clé ne doit pas exister déjà.',
+            failed: (message: string) => `L’ajout a été refusé : ${message}`,
+          },
+          edit: {
+            title: (key: string) => `Modifier le statut ${key}`,
+            immutable: 'La clé du statut ne se modifie pas.',
+            name: 'Nom',
+            category: 'Catégorie',
+            color: 'Teinte',
+            cancel: 'Annuler',
+            confirm: 'Valider',
+            saving: 'Enregistrement…',
+            invalid: 'Le nom est requis (100 caractères au plus).',
+            failed: (message: string) => `La modification a été refusée : ${message}`,
+          },
+        },
+        impact: {
+          title: 'Aperçu d’impact',
+          add: (key: string, name: string, category: string, color: string, tracker: string, artifacts: number) =>
+            `Le statut « ${key} » (${name}, catégorie ${category}, teinte ${color}) est ajouté au tracker ${tracker} : aucun ticket n’y est pour l’instant (${artifacts} ticket${artifacts > 1 ? 's' : ''} au total).`,
+          changeName: (from: string, to: string) => `Nom : « ${from} » → « ${to} ».`,
+          changeCategory: (from: string, to: string) =>
+            `Catégorie : « ${from} » → « ${to} » (les colonnes du board et les compteurs suivent).`,
+          changeColorOn: (hue: string) => `Teinte : ${hue}.`,
+          changeColorOff: 'Teinte : retour à celle de la catégorie.',
+          usage: (incoming: number, outgoing: number) =>
+            `${incoming} transition${incoming > 1 ? 's' : ''} entrante${incoming > 1 ? 's' : ''}, ${outgoing} sortante${outgoing > 1 ? 's' : ''} (dont « tout état »).`,
+          artifacts: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} dans le tracker (compteur de la liste des trackers).`,
+          keysImmutable: 'La clé ne change pas : les tickets gardent leur statut.',
+          clientNote:
+            'Aperçu calculé côté client : l’API n’a pas d’opération d’aperçu pour les statuts (B-19).',
+          noRemove: 'L’API ne permet pas de supprimer un statut (B-20).',
+          none: 'Aucun changement.',
+        },
+        notifications: {
+          added: (key: string) => `Le statut ${key} a été ajouté.`,
+          updated: (key: string) => `Le statut ${key} a été modifié.`,
+        },
+      },
+      workflow: {
+        title: 'Workflow',
+        intro: (tracker: string) =>
+          `Les transitions du tracker ${tracker}, entre ses statuts. Au clavier : flèches pour aller d’un statut à l’autre, Entrée pour choisir le départ puis l’arrivée, puis le nom de la transition.`,
+        graphLabel: (tracker: string) => `Graphe du workflow du tracker ${tracker}`,
+        anyState: 'Tout état',
+        pickNone: 'Choisissez un statut de départ (flèches puis Entrée).',
+        pickSource: (name: string) =>
+          `Départ choisi : « ${name} ». Choisissez le statut d’arrivée (flèches puis Entrée), Échap pour annuler.`,
+        keysHint:
+          'Flèches pour se déplacer entre les statuts, Entrée pour choisir le départ puis l’arrivée, Échap pour annuler.',
+        nodeAria: (name: string, from: boolean) =>
+          from ? `${name} (statut de départ choisi)` : name,
+        empty: 'Aucune transition pour le moment.',
+        table: {
+          tableLabel: (tracker: string) => `Transitions du tracker ${tracker}`,
+          name: 'Nom',
+          from: 'Départ',
+          to: 'Arrivée',
+          messages: {
+            selectAll: 'Sélectionner toutes les lignes',
+            selectRow: (row: string) => `Sélectionner ${row}`,
+            resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} lignes`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+            hint: 'Flèches pour se déplacer.',
+          },
+        },
+        fromAny: 'Tout état',
+        dialogs: {
+          add: {
+            title: (from: string, to: string) => `Ajouter la transition « ${from} » → « ${to} »`,
+            name: 'Nom de la transition',
+            nameHint: 'proposé : « Départ → Arrivée »',
+            cancel: 'Annuler',
+            confirm: 'Valider',
+            saving: 'Enregistrement…',
+            invalid: 'Le nom est requis (100 caractères au plus).',
+            failed: (message: string) => `L’ajout a été refusé : ${message}`,
+          },
+        },
+        impact: {
+          title: 'Aperçu d’impact',
+          add: (name: string, from: string, to: string, tracker: string, artifacts: number) =>
+            `La transition « ${name} » de « ${from} » vers « ${to} » est ajoutée au tracker ${tracker} : elle s’offrira dans l’en-tête des tickets dans l’état de départ (${artifacts} ticket${artifacts > 1 ? 's' : ''} dans le tracker).`,
+          clientNote:
+            'Aperçu calculé côté client : l’API n’a pas d’opération d’aperçu pour les transitions (B-19).',
+          noEdit: 'L’API ne permet ni de modifier ni de supprimer une transition (B-20).',
+        },
+        notifications: {
+          added: (name: string) => `La transition « ${name} » a été ajoutée.`,
+        },
+      },
+      disposition: {
+        title: 'Disposition de la fiche',
+        intro: (tracker: string) =>
+          `Les sections de la fiche des tickets du tracker ${tracker} : une grille de 3 colonnes, chaque champ occupe 1 à 3 colonnes. Sans personnalisation, la disposition automatique s’applique.`,
+        autoNote:
+          'Actuellement : disposition automatique (le titre en pleine largeur, les textes longs à la suite).',
+        customNote: 'Actuellement : disposition personnalisée.',
+        customize: 'Personnaliser',
+        backToAuto: 'Revenir à la disposition automatique',
+        save: 'Enregistrer la disposition',
+        saving: 'Enregistrement…',
+        failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        sections: {
+          add: 'Ajouter une section',
+          remove: (title: string) => `Supprimer la section « ${title} »`,
+          up: (title: string) => `Monter la section « ${title} »`,
+          down: (title: string) => `Descendre la section « ${title} »`,
+          title: (n: number) => `Titre de la section ${n}`,
+          untitled: (n: number) => `Section ${n}`,
+          empty: 'Section vide.',
+        },
+        fields: {
+          width: (label: string) => `Largeur de ${label}`,
+          columns: (n: number) => `${n}/3 colonnes`,
+          earlier: (label: string) => `Reculer ${label}`,
+          later: (label: string) => `Avancer ${label}`,
+          moveTo: (label: string) => `Section de ${label}`,
+          unplace: (label: string) => `Retirer ${label} de la disposition`,
+          place: (label: string) => `Placer ${label}`,
+          unplaced: 'Champs non placés (affichés à la suite de la fiche)',
+          allPlaced: 'Tous les champs sont placés.',
+        },
+        impact: {
+          title: 'Aperçu d’impact',
+          moved: (label: string, from: string, to: string) => `« ${label} » : ${from} → ${to}.`,
+          unplaced: (labels: string) => `Non placés, affichés à la suite de la fiche : ${labels}.`,
+          sectionsAdded: (n: number) => `${n} section${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}.`,
+          sectionsRemoved: (n: number) => `${n} section${n > 1 ? 's' : ''} supprimée${n > 1 ? 's' : ''}.`,
+          renamed: (from: string, to: string) => `Section renommée : « ${from} » → « ${to} ».`,
+          placement: (section: string, index: number, span: number) =>
+            `section « ${section} », position ${index + 1}, ${span}/3 colonne${span > 1 ? 's' : ''}`,
+          toAuto: 'La disposition redevient automatique.',
+          clientNote:
+            'Aperçu calculé côté client : l’API n’a pas d’opération d’aperçu pour la disposition (B-19).',
+          none: 'Aucun changement.',
+          problems: (problems: string) => `La disposition serait refusée : ${problems}.`,
+        },
+        notifications: {
+          saved: 'La disposition de la fiche a été enregistrée.',
+          reset: 'La disposition automatique s’applique de nouveau.',
+        },
+      },
+      administrateurs: {
+        title: 'Administrateurs',
+        intro: (tracker: string) =>
+          `Les administrateurs délégués du tracker ${tracker} peuvent modifier toute sa configuration (champs, statuts, workflow, disposition, type, mode d’historique), comme le responsable du projet.`,
+        reserved: 'Réservé au responsable du projet et à l’administrateur.',
+        empty: 'Aucun administrateur délégué pour le moment.',
+        add: 'Ajouter un administrateur',
+        table: {
+          tableLabel: (tracker: string) => `Administrateurs du tracker ${tracker}`,
+          person: 'Personne',
+          grantedAt: 'Nommé le',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Sélectionner toutes les lignes',
+            selectRow: (row: string) => `Sélectionner ${row}`,
+            resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} lignes`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+            hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+          },
+        },
+        actions: {
+          menu: (name: string) => `Actions de ${name}`,
+          revoke: 'Retirer',
+        },
+        dialogs: {
+          add: {
+            title: 'Ajouter un administrateur délégué',
+            person: 'Compte',
+            personHint: 'choisi dans la liste des comptes de l’organisation',
+            cancel: 'Annuler',
+            confirm: 'Valider',
+            saving: 'Enregistrement…',
+            invalid: 'Choisissez un compte.',
+            failed: (message: string) => `L’ajout a été refusé : ${message}`,
+          },
+          revoke: {
+            title: (name: string) => `Retirer ${name} des administrateurs ?`,
+            cancel: 'Annuler',
+            confirm: 'Retirer',
+            removing: 'Retrait…',
+            failed: (message: string) => `Le retrait a été refusé : ${message}`,
+          },
+        },
+        impact: {
+          title: 'Aperçu d’impact',
+          grant: (name: string, tracker: string) =>
+            `${name} devient administrateur du tracker ${tracker} : il peut modifier toute sa configuration.`,
+          revoke: (name: string, tracker: string) =>
+            `${name} n’est plus administrateur du tracker ${tracker} : il garde ses droits de membre du projet.`,
+          clientNote:
+            'Aperçu calculé côté client : l’API n’a pas d’opération d’aperçu pour les administrateurs délégués (B-19).',
+        },
+        notifications: {
+          granted: (name: string) => `${name} est administrateur délégué du tracker.`,
+          revoked: (name: string) => `${name} n’est plus administrateur délégué du tracker.`,
+        },
+      },
     },
     champsPartages: {
       title: 'Champs partagés',
