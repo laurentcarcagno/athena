@@ -951,14 +951,24 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     );
     await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
     const gitlabPost = await gitlabPostPromise;
-    expect(gitlabPost.ok(), `POST integrations/gitlab : ${gitlabPost.status()}`).toBe(true);
-    const hook = (await gitlabPost.json()) as { path: string; secret: string };
-    expect(hook.path).toBe('/hooks/in/gitlab/demo/ARI');
-    expect(hook.secret).toMatch(/^glhook_[0-9a-f]{64}$/);
-    await expect(gitlabDialog).toContainText(hook.path);
-    await expect(gitlabDialog.getByText(hook.secret)).toBeVisible();
-    await expect(gitlabDialog).toContainText('affiché qu’une seule fois');
-    await gitlabDialog.getByRole('button', { name: 'Fermer' }).click();
+    if (gitlabPost.ok()) {
+      // OpenBao branché : adresse absolue et secret affichés une seule fois
+      const hook = (await gitlabPost.json()) as { path: string; secret: string };
+      expect(hook.path).toBe('/hooks/in/gitlab/demo/ARI');
+      expect(hook.secret).toMatch(/^glhook_[0-9a-f]{64}$/);
+      await expect(gitlabDialog).toContainText(hook.path);
+      await expect(gitlabDialog.getByText(hook.secret)).toBeVisible();
+      await expect(gitlabDialog).toContainText('affiché qu’une seule fois');
+      await gitlabDialog.getByRole('button', { name: 'Fermer' }).click();
+    } else {
+      // API lancée sans OpenBao (apiEnv) : le refus est dit tel quel dans la fenêtre
+      const body = (await gitlabPost.json()) as { message?: string };
+      expect(gitlabPost.status()).toBe(500);
+      await expect(gitlabDialog).toContainText(
+        `Le branchement a été refusé : ${body.message ?? ''}`,
+      );
+      await gitlabDialog.getByRole('button', { name: 'Annuler' }).click();
+    }
 
     // — reconstruction depuis Git : en live ARI, 503 « Historique GitLab non configuré », dit tel quel (hors lot, suivi depuis L32) —
     await page.getByRole('button', { name: 'Reconstruire depuis Git' }).click();
@@ -997,10 +1007,16 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     await migrateDialog.getByRole('button', { name: 'Annuler' }).click();
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
-    // les 503 connus en live ARI (pas de dépôt GitLab : /code-repos, /rebuild, /history/migrate-keys — hors lot,
-    // suivi depuis L32) sont journalisés par le navigateur : filtrés
+    // les erreurs connues de cet environnement live sont journalisées par le navigateur : filtrées —
+    // 503 « GitLab non configuré » / « Historique GitLab non configuré » (pas de dépôt GitLab sur ARI :
+    // /code-repos, /rebuild, /history/migrate-keys — hors lot, suivi depuis L32) et 500 « OpenBao non configuré »
+    // sur /integrations/gitlab|history (l'API de test est lancée sans OPENBAO_ADDR, apiEnv)
     expect(
-      errors.filter((e) => !/503/.test(e) || !/(code-repos|rebuild|migrate-keys)/.test(e)),
+      errors.filter(
+        (e) =>
+          (!/503/.test(e) || !/(code-repos|rebuild|migrate-keys)/.test(e)) &&
+          (!/500/.test(e) || !/integrations\/(gitlab|history)/.test(e)),
+      ),
       `erreurs : ${errors.join(' | ')}`,
     ).toEqual([]);
   });
