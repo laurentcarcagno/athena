@@ -6270,3 +6270,210 @@ export async function stubSettings(
   });
   return calls;
 }
+
+/**
+ * L'écran Paramètres du tracker, section Champs (L63), et la section Champs partagés du projet : définition du
+ * tracker (`GET …/trackers/:t`), liste des trackers (compteur de tickets), administrateurs délégués, types de
+ * champ (`GET /v1/field-types`), champs partagés du projet (`GET/PUT/DELETE …/shared-fields…`), aperçu d'impact
+ * d'un champ (`GET …/fields/:f/impact`) et écritures sur les champs (`POST/PATCH/DELETE …/fields…`).
+ * Les lectures et écritures sont consignées (`gets`, `writes`) et les écritures appliquées à l'état simulé.
+ * À appeler après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubTrackerSettings(
+  page: Page,
+  options: { project?: string; tracker?: string } = {},
+): Promise<{ gets: string[]; writes: string[] }> {
+  const project = options.project ?? 'ARI';
+  const tracker = options.tracker ?? 'SRS';
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const base = `/v1/projects/${project}`;
+  let fields: Array<Record<string, unknown>> = [
+    {
+      id: '1',
+      key: 'title',
+      label: 'Titre',
+      type: 'text',
+      config: {},
+      required: true,
+      isContent: true,
+      semanticRole: 'title',
+      readRoles: null,
+      writeRoles: null,
+    },
+    {
+      id: '2',
+      key: 'severity',
+      label: 'Sévérité',
+      type: 'select',
+      config: { options: ['mineure', 'majeure'] },
+      required: false,
+      isContent: true,
+      semanticRole: null,
+      readRoles: null,
+      writeRoles: ['athena-qa'],
+    },
+  ];
+  let shared = [
+    {
+      key: 'severity',
+      label: 'Sévérité commune',
+      type: 'select',
+      config: { options: ['mineure', 'majeure', 'critique'] },
+      scope: 'project',
+    },
+    { key: 'site', label: 'Site', type: 'text', config: {}, scope: 'organization' },
+  ];
+  const def = () => ({
+    key: tracker,
+    name: 'Exigences logicielles',
+    typeKey: 'bug',
+    historyMode: 'direct',
+    layout: null,
+    fields,
+    statuses: [
+      { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: null, position: 0 },
+      {
+        id: 's2',
+        key: 'review',
+        name: 'En revue',
+        category: 'in_progress',
+        color: null,
+        position: 1,
+      },
+    ],
+    transitions: [{ id: 't1', name: 'Mettre en revue', fromStatusId: 's1', toStatusId: 's2' }],
+  });
+  await page.route(new RegExp(`${base}/trackers$`), (route) => {
+    read(route);
+    return json(route, [
+      {
+        key: tracker,
+        name: 'Exigences logicielles',
+        description: null,
+        typeKey: 'bug',
+        artifacts: 2,
+        category: 'development',
+      },
+    ]);
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}$`), (route) => {
+    read(route);
+    return json(route, def());
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/admins$`), (route) => {
+    read(route);
+    return json(route, [
+      { subject: 'u9', name: 'Autre Personne', grantedAt: '2026-11-20T10:00:00.000Z' },
+    ]);
+  });
+  await page.route(/\/v1\/field-types$/, (route) => {
+    read(route);
+    return json(route, [
+      'checkbox',
+      'date',
+      'multiselect',
+      'number',
+      'richtext',
+      'select',
+      'text',
+      'user',
+    ]);
+  });
+  await page.route(new RegExp(`${base}/shared-fields$`), (route) => {
+    read(route);
+    return json(route, shared);
+  });
+  await page.route(new RegExp(`${base}/shared-fields/[^/]+$`), (route) => {
+    const key = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1)!);
+    if (route.request().method() === 'PUT') {
+      write(route);
+      const body = route.request().postDataJSON() as {
+        label: string;
+        type: string;
+        config: Record<string, unknown>;
+      };
+      shared = [
+        ...shared.filter((f) => !(f.scope === 'project' && f.key === key)),
+        { key, label: body.label, type: body.type, config: body.config ?? {}, scope: 'project' },
+      ];
+      return route.fulfill({ status: 204 });
+    }
+    if (route.request().method() === 'DELETE') {
+      write(route);
+      shared = shared.filter((f) => !(f.scope === 'project' && f.key === key));
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/fields/[^/]+/impact$`), (route) => {
+    read(route);
+    const key = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-2)!);
+    const f = fields.find((x) => x.key === key);
+    return json(route, {
+      artifacts: 2,
+      withValue: f !== undefined && f.key !== 'title' ? 1 : 0,
+      withoutValue: f !== undefined && f.key !== 'title' ? 1 : 2,
+      isTitle: f?.semanticRole === 'title',
+      canRemoveWithoutPurge: f?.semanticRole === 'title' ? false : false,
+      canBecomeRequired: false,
+    });
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/fields$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    fields = [
+      ...fields,
+      {
+        id: String(fields.length + 1),
+        key: body['key'],
+        label: body['label'] ?? body['key'],
+        type: body['type'] ?? 'text',
+        config: body['config'] ?? {},
+        required: body['required'] === true,
+        isContent: body['isContent'] !== false,
+        semanticRole: null,
+        readRoles: (body['readRoles'] as string[] | undefined) ?? null,
+        writeRoles: (body['writeRoles'] as string[] | undefined) ?? null,
+      },
+    ];
+    return json(route, { added: body['key'] });
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/fields/[^/]+(\\?.*)?$`), (route) => {
+    const url = new URL(route.request().url());
+    const key = decodeURIComponent(url.pathname.split('/').at(-1)!);
+    if (route.request().method() === 'PATCH') {
+      write(route);
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      fields = fields.map((f) =>
+        f.key === key
+          ? {
+              ...f,
+              label: (body['label'] as string | undefined) ?? f.label,
+              required: (body['required'] as boolean | undefined) ?? f.required,
+              isContent: (body['isContent'] as boolean | undefined) ?? f.isContent,
+              readRoles: 'readRoles' in body ? (body['readRoles'] as string[] | null) : f.readRoles,
+              writeRoles:
+                'writeRoles' in body ? (body['writeRoles'] as string[] | null) : f.writeRoles,
+            }
+          : f,
+      );
+      return route.fulfill({ status: 204 });
+    }
+    if (route.request().method() === 'DELETE') {
+      write(route);
+      fields = fields.filter((f) => f.key !== key);
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  return calls;
+}
