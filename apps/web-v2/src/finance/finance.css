@@ -1,8 +1,9 @@
 /*
- * L'écran Finances (`/finances?onglet=categories|taux|projet`, lot L60, phase I, motif M-Temps et R9) :
- * catégories de coût, taux par profil, budget et engagements d'un projet (tableau par catégorie comme le
- * rapport Charge L52, courbe en S SVG maison D-43). Rien d'autre que des jetons (lint-v2) ; les composants
- * (onglets, modales, champs, pastilles, états) viennent de `@athena/ui-v2`.
+ * L'écran Finances (`/finances?onglet=categories|taux|projet`, lots L60 et L61, phase I, motif M-Temps et
+ * R9) : catégories de coût, taux par profil, budget, engagements, réels (saisie et import CSV), prévisions
+ * et coût du temps d'un projet (tableau par catégorie comme le rapport Charge L52, courbe en S SVG maison
+ * D-43). Rien d'autre que des jetons (lint-v2) ; les composants (onglets, modales, champs, pastilles, états)
+ * viennent de `@athena/ui-v2`.
  */
 
 .ath-finances {
@@ -77,6 +78,21 @@
 
 .ath-finance__dialog-key {
   margin: 0;
+}
+
+.ath-finance__file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-finance__import-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
 }
 
 .ath-finance__table {

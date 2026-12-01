@@ -3,9 +3,12 @@
  * et R9) : fonctions pures, sans rendu ni appel d'API. Lectures : `GET /v1/finance/categories` (catégories de
  * coût), `GET /v1/finance/rates` (taux par profil ou par personne), `GET /v1/projects` (sélecteur du projet,
  * `?projet=`) et `GET /v1/finance/projects/:p` (budget, engagé, réel, prévision, EAC, alertes et courbe en S
- * du projet, parsé par `readFinance` de `dashboard/widget-model`, comme le rapport Charge L52). Écritures :
- * `PUT /v1/finance/categories` (créer ou modifier une catégorie), `POST /v1/finance/rates`,
- * `POST /v1/finance/budget` (saisir le budget) et `POST /v1/finance/commitments` (ajouter un engagement).
+ * du projet, parsé par `readFinance` de `dashboard/widget-model`, comme le rapport Charge L52) et
+ * `GET /v1/finance/projects/:p/time-cost` (coût du temps passé, lu par `parseTimeCost` du rapport Charge
+ * L52). Écritures : `PUT /v1/finance/categories` (créer ou modifier une catégorie), `POST /v1/finance/rates`,
+ * `POST /v1/finance/budget` (saisir le budget), `POST /v1/finance/commitments` (ajouter un engagement),
+ * `POST /v1/finance/actuals` (ajouter un réel), `PUT /v1/finance/forecasts` (saisir la prévision) et
+ * `POST /v1/finance/actuals/import` (import CSV de réels, idempotent — lot L61).
  * Les validations reprennent les schémas zod de l'API (`finance.service.ts`) côté client.
  */
 
@@ -216,6 +219,117 @@ export function commitmentBodyOf(form: {
   const reference = (form.reference ?? '').trim();
   if (reference.length > 100 || !DAY.test(form.committedOn)) return null;
   return { project, category: form.category, amount, reference, committedOn: form.committedOn };
+}
+
+// — Réels, prévisions et import CSV (lot L61) ————————————————————————————————————
+
+/** Le montant saisi : nombre fini entre -10¹¹ et 10¹¹ (`Money` de l'API), « 1 234,56 » accepté. */
+const moneyOf = (text: string): number | null => {
+  if (text.trim() === '') return null;
+  const n = Number(text.replace(/\s/g, '').replace(',', '.'));
+  if (!Number.isFinite(n) || n < -1e11 || n > 1e11) return null;
+  return n;
+};
+
+/** La période saisie (`AAAA-MM`) : nettoyée. */
+const periodOf = (text: string): string | null => {
+  const period = text.trim();
+  return isMonthKey(period) ? period : null;
+};
+
+/**
+ * Le corps du `POST /v1/finance/actuals` ; `null` si le formulaire est invalide (schéma `ActualInput` :
+ * catégorie connue, période `AAAA-MM`, montant `Money` — un réel peut être négatif, c'est une correction).
+ */
+export function actualBodyOf(form: {
+  project: string;
+  category: string;
+  period: string;
+  amount: string;
+}): { project: string; category: string; period: string; amount: number } | null {
+  const project = form.project.trim().toUpperCase();
+  if (!PROJECT_KEY.test(project) || !CATEGORY_KEY.test(form.category)) return null;
+  const period = periodOf(form.period);
+  const amount = moneyOf(form.amount);
+  if (period === null || amount === null) return null;
+  return { project, category: form.category, period, amount };
+}
+
+/**
+ * Le corps du `PUT /v1/finance/forecasts` ; `null` si le formulaire est invalide (schéma `ForecastInput` :
+ * catégorie connue, période `AAAA-MM`, montant positif ou nul).
+ */
+export function forecastBodyOf(form: {
+  project: string;
+  category: string;
+  period: string;
+  amount: string;
+}): { project: string; category: string; period: string; amount: number } | null {
+  const body = actualBodyOf(form);
+  if (body === null || body.amount < 0) return null;
+  return body;
+}
+
+/**
+ * Le corps du `POST /v1/finance/actuals/import` ; `null` si le fichier est illisible (schéma `ImportBody` :
+ * nom de 1 à 200 caractères, contenu de 1 à 20 000 000 caractères).
+ */
+export function importBodyOf(
+  fileName: string,
+  content: string,
+): { fileName: string; content: string } | null {
+  const name = fileName.trim();
+  if (name.length < 1 || name.length > 200) return null;
+  if (content.length < 1 || content.length > 20_000_000) return null;
+  return { fileName: name, content };
+}
+
+/** Le compte rendu d'un import de réels (`POST /v1/finance/actuals/import`, idempotent par empreinte). */
+export interface ImportReport {
+  batchId: string;
+  fileName: string;
+  rows: number;
+  imported: number;
+  rejected: Array<{ line: number; reason: string }>;
+  alreadyImported: boolean;
+}
+
+/** Lit le compte rendu d'un import ; `null` si la forme est illisible. */
+export function parseImportReport(raw: unknown): ImportReport | null {
+  if (!isRecord(raw)) return null;
+  const batchId = str(raw['batchId']);
+  const fileName = str(raw['fileName']);
+  const rows = num(raw['rows']);
+  const imported = num(raw['imported']);
+  if (!batchId || !fileName || rows === null || imported === null) return null;
+  const rejected = Array.isArray(raw['rejected'])
+    ? raw['rejected']
+        .filter(isRecord)
+        .map((r) => ({ line: num(r['line']) ?? 0, reason: str(r['reason']) ?? '' }))
+    : [];
+  return {
+    batchId,
+    fileName,
+    rows,
+    imported,
+    rejected,
+    alreadyImported: raw['alreadyImported'] === true,
+  };
+}
+
+/**
+ * Les lignes de données d'un CSV de réels (`projet;catégorie;période;montant`, séparateur `;` ou `,`, en-tête
+ * facultatif) : lignes non vides, moins l'en-tête quand la première cellule est « projet ». Comme l'API
+ * (`importActuals`), qui rejette ensuite ligne à ligne.
+ */
+export function csvRowsOf(content: string): { rows: number; header: boolean } {
+  const lines = content
+    .replace(/^﻿/, '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l !== '');
+  const header = /^projet$/i.test((lines[0]?.split(/[;,]/)[0] ?? '').trim());
+  return { rows: Math.max(0, lines.length - (header ? 1 : 0)), header };
 }
 
 // — Courbe en S du projet (SVG maison, arbitrage D-43) ————————————————————————————

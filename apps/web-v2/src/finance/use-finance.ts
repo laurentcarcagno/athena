@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, useStreamEvent } from '@athena/web-core';
 import type { WidgetLoad } from '../dashboard/use-widgets';
 import { readProjects } from '../shell/data';
+import { parseTimeCost, type TimeCost } from '../reports/charge-model';
 import {
   parseCategories,
   parseRates,
@@ -108,6 +109,22 @@ export function useProjectFinance(
   return useFinanceData<Finance>(
     mode && project ? `/v1/finance/projects/${enc(project)}` : null,
     readFinance,
+  );
+}
+
+/**
+ * `GET /v1/finance/projects/:p/time-cost` : le coût du temps passé du projet (minutes du worklog × taux
+ * personnel en vigueur le jour saisi ; les minutes sans taux sont comptées à part), lu par `parseTimeCost`
+ * comme le rapport Charge L52. Dans l'écran Finances, les mêmes rôles que les sections (admin, pmo, finance)
+ * le lisent.
+ */
+export function useTimeCost(
+  project: string | null,
+  mode = true,
+): { state: FinanceLoad<TimeCost>; reload: () => void } {
+  return useFinanceData<TimeCost>(
+    mode && project ? `/v1/finance/projects/${enc(project)}/time-cost` : null,
+    parseTimeCost,
   );
 }
 
