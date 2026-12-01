@@ -280,20 +280,20 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 
 ## Accès
 
-Source : tags Access, Member.
+Source : tags Access, Member. Livrées en L62 : Paramètres du projet, sections Membres (ajout, changement de rôle, retrait, aperçu d’impact avant validation) et Accès (listes d’ayants droit du projet et des trackers, contrôle export), et marquage de contrôle export dans l’en-tête de la fiche ticket.
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres : liste des membres et de leur rôle dans le projet ; Fiche ticket, champ personne : choix d’un membre | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Ajouter un membre ou changer son rôle (responsable ou membre) | admin, pm | responsable du projet | non |
-| `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres : Retirer un membre (confirmation) | admin, pm | responsable du projet | non |
-| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes (L59) : sélecteur d’ajout de membre | admin, pm, pmo | — | oui |
-| `Access_list` | `GET /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : listes d’ayants droit du projet et de ses trackers | admin, pm | — | non |
-| `Access_set` | `PUT /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : définir une liste d’ayants droit (projet ou tracker) | admin, pm | — | non |
-| `Access_remove` | `DELETE /v1/projects/{project}/access-lists` | Paramètres du projet, Accès : Retirer une liste d’ayants droit (le tracker revient aux droits du projet) | admin, pm | — | non |
-| `Access_exportMembers` | `GET /v1/projects/{project}/export-control` | Paramètres du projet, Accès : personnes autorisées à manipuler des tickets sous contrôle export | admin, pm | — | non |
-| `Access_setExportMembers` | `PUT /v1/projects/{project}/export-control` | Paramètres du projet, Accès : modifier les personnes autorisées sous contrôle export | admin, pm | — | non |
-| `Access_setMarking` | `PUT /v1/projects/{project}/artifacts/{key}/marking` | Fiche ticket, en-tête : marquer ou démarquer le ticket sous contrôle export (audité) | admin, pm | — | non |
+| `Member_list` | `GET /v1/projects/{project}/members` | Paramètres du projet, Membres (L62) : liste des membres et de leur rôle dans le projet ; Fiche ticket, champ personne : choix d’un membre | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres (L62) : Ajouter un membre ou changer son rôle (responsable ou membre), aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
+| `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres (L62) : Retirer un membre (confirmation avec aperçu d’impact) | admin, pm | responsable du projet | oui |
+| `Member_users` | `GET /v1/users` | Paramètres du projet, Membres (L62) : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes (L59) : sélecteur d’ajout de membre | admin, pm, pmo | — | oui |
+| `Access_list` | `GET /v1/projects/{project}/access-lists` | Paramètres du projet, Accès (L62) : listes d’ayants droit du projet et de ses trackers | admin, pm | — | oui |
+| `Access_set` | `PUT /v1/projects/{project}/access-lists` | Paramètres du projet, Accès (L62) : définir une liste d’ayants droit (projet ou tracker), aperçu d’impact (ajoutés/retirés) avant validation | admin, pm | — | oui |
+| `Access_remove` | `DELETE /v1/projects/{project}/access-lists` | Paramètres du projet, Accès (L62) : Retirer une liste d’ayants droit (le tracker revient aux droits du projet), confirmation avec aperçu | admin, pm | — | oui |
+| `Access_exportMembers` | `GET /v1/projects/{project}/export-control` | Paramètres du projet, Accès (L62) : personnes autorisées à manipuler des tickets sous contrôle export, et tickets marqués ; lu aussi pour l’aperçu d’impact du marquage de la fiche ticket | admin, pm | — | oui |
+| `Access_setExportMembers` | `PUT /v1/projects/{project}/export-control` | Paramètres du projet, Accès (L62) : modifier les personnes autorisées sous contrôle export, aperçu d’impact avant validation | admin, pm | — | oui |
+| `Access_setMarking` | `PUT /v1/projects/{project}/artifacts/{key}/marking` | Fiche ticket, en-tête (L62) : marquer ou démarquer le ticket sous contrôle export (audité, aperçu d’impact avant validation) | admin, pm | — | oui |
 
 ## Approbations
 

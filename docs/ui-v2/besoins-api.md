@@ -152,3 +152,11 @@ Gabarit :
 - Contournement dans la v2 : saisie libre, comme la v1 ; en cas d'échec, l'erreur est dite dans la modale d'application.
 - Lot qui le découvre : L56.
 - Statut : à traiter
+
+## B-19 : aperçu d'impact des modifications de configuration de la phase J (lot L62)
+
+- Écrans concernés : Paramètres du projet, sections Membres et Accès (`/p/:p/parametres/membres`, `/p/:p/parametres/acces`) ; en-tête de la fiche ticket (marquage de contrôle export).
+- Besoin : la règle de la phase J exige que toute modification de configuration affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit (`ProjectTemplate_preview`) et le gabarit du tableau de bord (`DashboardTemplate_preview`) : rien pour les membres du projet, les listes d'ayants droit, les ayants droit du contrôle export ni le marquage d'un ticket.
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes (`GET …/members`, `GET …/access-lists`, `GET …/export-control` — `diffSubjects` pour les ajoutés/retirés, compte de tickets marqués) et rendu dans la fenêtre avant le bouton « Valider » (D-57).
+- Lot qui le découvre : L62.
+- Statut : à traiter

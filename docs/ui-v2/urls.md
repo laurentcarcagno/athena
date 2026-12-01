@@ -46,7 +46,7 @@ Ordre fixe. Un module inactif retire son entrée sans décaler les autres. Les t
 | Trackers | `/p/:p/trackers` | trackers |
 | Documents | `/p/:p/documents` | documents |
 | Rapports | `/p/:p/rapports/avancement` | au moins un rapport accessible |
-| Paramètres | `/p/:p/parametres/general` | — |
+| Paramètres | `/p/:p/parametres/membres` | — |
 
 ## Écrans et entrée du rail
 
@@ -78,7 +78,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Barre de vues du projet | composant de `/p/:p/t/:tracker/:vue` et de `/p/:p/recherche` | Trackers : le tracker, sous le titre de la page |
 | Documents | `/p/:p/documents` | Documents |
 | Rapports | `/p/:p/rapports/:r` | Rapports : rapports Avancement (L47), Traçabilité (L48), Conformité (L49), Risques, Activité (L50), Livraison (L51) et Charge (L52) livrés, les autres en squelette |
-| Paramètres du projet | `/p/:p/parametres/:s` | Paramètres |
+| Paramètres du projet | `/p/:p/parametres/:s` | Paramètres : sections Membres et Accès livrées en L62, les autres en note de non-livraison |
 | Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Trackers, ou bouton Configurer de l’en-tête de la vue du tracker |
 | Fiche ticket | `/p/:p/a/:clé` | Aucune : on l’atteint depuis une liste, la palette ou un lien |
 | Fiche projet imprimable | `/p/:p/fiche` | Vue d’ensemble : action de l’en-tête |
@@ -122,7 +122,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/p/:p/documents` | existante | Documents | documents |
 | `/p/:p/documents/:doc` | existante | Documents, page d’un document | documents |
 | `/p/:p/rapports/:r` | existante | Rapports, rapport `:r` | module du rapport |
-| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` | rôles de la section |
+| `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` (L62 : `membres` et `acces` livrées — listes d’ayants droit, contrôle export, aperçu d’impact avant validation ; les autres sections en note de non-livraison) | rôles de la section |
 | `/p/:p/parametres/:s/:tracker` | existante | Paramètres du tracker (`:s` vaut `trackers`) | administrateur du tracker pour écrire |
 | `/p/:p/a/:clé` | existante | Fiche ticket (page complète) | droits du projet et du tracker |
 
@@ -218,15 +218,15 @@ Même ordre dans le panneau et dans la page (plan § 2). L’onglet Tests n’a 
 
 ## Sections des écrans
 
-Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration, L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, L55 : Instantanés et Revues livrées, les autres en note de non-livraison).
+Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec son adresse. Les sections ont un nom de travail jusqu’au lot qui les livre (L10 pour Paramètres et Administration : Membres et Accès livrées en L62, les autres en note de non-livraison ; L53 pour Portefeuille : Santé livrée, L54 : Roadmap, Gates et Jalons livrées, L55 : Instantanés et Revues livrées, les autres en note de non-livraison).
 
 ### Paramètres du projet
 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
 | Paramètres du projet | Général | `/p/:p/parametres/general` | — | admin, pm, pmo, director, manager, qa, team-member |
-| Paramètres du projet | Membres | `/p/:p/parametres/membres` | — | admin, pm, pmo, director, manager, qa, team-member |
-| Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm |
+| Paramètres du projet | Membres | `/p/:p/parametres/membres` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L62) |
+| Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm (livrée L62) |
 | Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm |
 | Paramètres du projet | Boards | `/p/:p/parametres/boards` | — | admin, pm |
 | Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member |
