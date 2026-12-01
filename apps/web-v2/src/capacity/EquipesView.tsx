@@ -84,7 +84,11 @@ export function EquipesView() {
         title={K.reserved}
         message={K.reservedWho}
         whoLabel={t.shell.refused.who}
-        whoCanAct={[coreMessages().roleNames['athena-admin'] as string]}
+        // Écritures des équipes : admin et PMO, comme l'API (`Team_create`… : admin, pmo) — revue L59.
+        whoCanAct={[
+          coreMessages().roleNames['athena-admin'] as string,
+          coreMessages().roleNames['athena-pmo'] as string,
+        ]}
         headingLevel={2}
       />
     );
