@@ -3132,6 +3132,435 @@ export const en: Dictionary = {
         scopePortfolio: (q: string) => `Portfolio ${q}`,
       },
     },
+    l67: {
+      common: {
+        loading: 'Loading…',
+        loadErrorTitle: 'The section could not be loaded.',
+        retry: 'Retry',
+        impactTitle: 'Impact preview',
+        impactClientNote:
+          'Preview computed client-side from the reads: the API has no preview operation for this resource.',
+        impactPending: 'Fill in the form to see the preview.',
+        impactNone: 'No change.',
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        saving: 'Saving…',
+        invalid: 'The form is invalid.',
+        failed: (message: string) => `The change was rejected: ${message}`,
+        removeConfirm: 'Delete',
+        removing: 'Deleting…',
+        removeFailed: (message: string) => `The deletion was rejected: ${message}`,
+        tags: {
+          builtin: 'Shipped',
+          modified: 'Modified',
+          own: 'Organization',
+          draft: 'Draft',
+          published: 'Published',
+        },
+        keyColumn: 'Key',
+        nameColumn: 'Name',
+        actionsColumn: 'Actions',
+        edit: 'Edit',
+        remove: 'Delete',
+        reset: 'Restore',
+        editLabel: (key: string) => `Edit ${key}`,
+        removeLabel: (key: string) => `Delete ${key}`,
+        resetLabel: (key: string) => `Restore ${key} to its original version`,
+        created: (key: string) => `“${key}” created.`,
+        updated: (key: string) => `“${key}” saved.`,
+        removed: (key: string) => `“${key}” deleted.`,
+        resetDone: (key: string) => `“${key}” restored to its original version.`,
+        tableMessages: {
+          selectAll: 'Select all rows',
+          selectRow: (row: string) => `Select ${row}`,
+          resizeColumn: (header: string) => `Resize column ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} rows`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No row selected' : `${count} rows selected`,
+          hint: 'Arrow keys to move.',
+        },
+      },
+      typesDeTracker: {
+        title: 'Tracker types',
+        intro:
+          'The tracker types offered when creating a tracker. A shipped type can be edited (its organization version is stored) or restored; it can only be deleted when unused. Existing trackers keep their copy: nothing changes in projects.',
+        empty: 'No tracker type yet.',
+        count: (n: number) => `${n} tracker type${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Tracker types',
+          key: 'Key',
+          name: 'Name',
+          category: 'Category',
+          views: 'Default views',
+          fields: 'Base fields',
+          origin: 'Origin',
+          actions: 'Actions',
+        },
+        categories: {
+          engineering: 'Engineering',
+          development: 'Development',
+          verification: 'Verification',
+          management: 'Management',
+        },
+        viewsList: {
+          tableau: 'Table',
+          board: 'Board',
+          arbre: 'Tree',
+          matrice: 'Matrix',
+          document: 'Document',
+          timeline: 'Timeline',
+          calendrier: 'Calendar',
+        },
+        add: 'Create a type',
+        dialog: {
+          createTitle: 'Create a tracker type',
+          editTitle: (key: string) => `Edit type ${key}`,
+          key: 'Key',
+          keyHint: 'Lowercase, digits and hyphens, 2 to 40 characters.',
+          name: 'Name',
+          description: 'Description',
+          category: 'Category',
+          views: 'Default views (at least one)',
+          baseFields: 'Base fields',
+          fieldKey: 'Field key',
+          fieldLabel: 'Field label',
+          fieldType: 'Field type',
+          fieldRequired: 'Required',
+          addField: 'Add a field',
+          removeField: (key: string) => `Remove field ${key}`,
+        },
+        impact: {
+          create: (key: string, name: string, views: number, fields: number) =>
+            `Type ${key} “${name}” is created with ${views} view${views > 1 ? 's' : ''} and ${fields} base field${fields > 1 ? 's' : ''}.`,
+          update: (key: string, views: number, fields: number) =>
+            `Type ${key} is modified (${views} view${views > 1 ? 's' : ''}, ${fields} field${fields > 1 ? 's' : ''}).`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Shipped type ${key} is restored to its original version.`
+              : `Organization type ${key} is deleted (refused if used by a tracker).`,
+          note: 'Existing trackers keep their copy of the type: no project is modified.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Restore shipped type ${key}` : `Delete type ${key}`,
+          body: (key: string, builtin: boolean) =>
+            builtin
+              ? `The organization version of type ${key} is dropped: it returns to its shipped version.`
+              : `Type ${key} is deleted when no tracker uses it.`,
+        },
+      },
+      gabaritsDeTracker: {
+        title: 'Tracker templates',
+        intro:
+          'The tracker templates offered when creating a tracker inside a project template. A template is created by reusing an existing tracker of a project. A modified shipped template can be restored, not deleted.',
+        empty: 'No tracker template yet.',
+        count: (n: number) => `${n} tracker template${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Tracker templates',
+          key: 'Key',
+          name: 'Name',
+          tracker: 'Reused tracker',
+          fields: 'Fields',
+          statuses: 'Statuses',
+          origin: 'Origin',
+          actions: 'Actions',
+        },
+        add: 'Create a template',
+        dialog: {
+          createTitle: 'Create a tracker template',
+          editTitle: (key: string) => `Edit template ${key}`,
+          key: 'Key',
+          keyHint: 'Lowercase, digits and hyphens, 2 to 40 characters.',
+          name: 'Name',
+          description: 'Description',
+          source: 'Reused tracker',
+          project: 'Project',
+          projectNone: 'Choose a project…',
+          tracker: 'Tracker of the project',
+          trackerNone: 'Choose a tracker…',
+        },
+        impact: {
+          create: (key: string, tracker: string) => `Template ${key} reuses tracker ${tracker}.`,
+          update: (key: string, tracker: string) =>
+            tracker !== ''
+              ? `Template ${key} now reuses tracker ${tracker}.`
+              : `Template ${key} is renamed; its tracker is sent back unchanged.`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Shipped template ${key} is restored to its original version.`
+              : `Organization template ${key} is deleted.`,
+          note: 'Trackers created from a template keep their copy: no project is modified.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Restore shipped template ${key}` : `Delete template ${key}`,
+          body: (key: string) => `Template ${key} disappears from the choices when creating a tracker.`,
+        },
+      },
+      gabaritsDeProjet: {
+        title: 'Project templates',
+        intro:
+          'The project templates offered when creating a project, versioned: publish an immutable version, export or import as YAML, preview the resolved version, and upgrade the attached projects.',
+        empty: 'No project template yet.',
+        count: (n: number) => `${n} project template${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Project templates',
+          key: 'Key',
+          name: 'Name',
+          trackers: 'Trackers',
+          version: 'Version',
+          status: 'Status',
+          versions: 'Versions',
+          actions: 'Actions',
+        },
+        add: 'Create a template',
+        importButton: 'Import YAML',
+        menu: {
+          edit: 'Edit the draft',
+          publish: 'Publish a version',
+          versions: 'Published versions',
+          resolved: 'Resolved preview',
+          export: 'Export as YAML',
+          remove: 'Delete',
+          reset: 'Restore',
+          upgrade: 'Upgrade a project…',
+        },
+        dialog: {
+          createTitle: 'Create a project template',
+          editTitle: (key: string) => `Edit draft ${key}`,
+          key: 'Key',
+          keyHint: 'Lowercase, digits and hyphens, 2 to 40 characters.',
+          name: 'Name',
+          description: 'Description',
+          fromTemplates: 'Tracker templates to include (at least one)',
+          none: 'No tracker template available.',
+        },
+        publish: {
+          title: (key: string) => `Publish a version of ${key}`,
+          version: 'Version number (empty: the next one)',
+          versionHint: 'Example: 1.0, 2.1.',
+          next: (v: string) => `Without a number, the published version will be ${v}.`,
+          confirm: 'Publish',
+          publishing: 'Publishing…',
+          published: (key: string, version: string) => `Version ${version} of “${key}” published.`,
+        },
+        versions: {
+          title: (key: string) => `Published versions of ${key}`,
+          version: 'Version',
+          by: 'By',
+          at: 'On',
+          empty: 'No published version yet.',
+          close: 'Close',
+        },
+        resolved: {
+          title: (key: string) => `Resolved preview of ${key}`,
+          intro: 'What this template would publish now: resolved trackers (inheritance applied) and parent.',
+          trackers: 'Resolved trackers',
+          parent: (key: string, version: string) => `Inherited from ${key} (version ${version})`,
+          noParent: 'No inheritance.',
+          close: 'Close',
+        },
+        import: {
+          title: 'Import a template as YAML',
+          yaml: 'YAML content',
+          hint: 'Creates the draft, or replaces the one with the same key.',
+          confirm: 'Import',
+          importing: 'Importing…',
+          done: (key: string, created: boolean) =>
+            created ? `Template “${key}” created from the YAML.` : `Draft “${key}” replaced from the YAML.`,
+          impact: (text: string) => `${text.length} characters to import.`,
+        },
+        export: {
+          downloaded: (key: string) => `YAML export of “${key}” downloaded.`,
+          failed: (message: string) => `The export was rejected: ${message}`,
+        },
+        upgrade: {
+          title: 'Project version upgrade',
+          project: 'Project',
+          projectNone: 'Choose a project…',
+          none: 'This project is not attached to a versioned template.',
+          current: (key: string | null, version: string | null) =>
+            `Template ${key ?? '—'}${version ? `, pinned version ${version}` : ''}.`,
+          latest: (version: string) => `Latest published version: ${version}.`,
+          upToDate: 'The project is up to date with its template.',
+          preview: 'Preview the upgrade',
+          apply: 'Apply the upgrade',
+          applying: 'Applying…',
+          applied: (to: string) => `Upgrade applied: version ${to}.`,
+          reportTitle: (from: string, to: string) => `Impact report: ${from} → ${to}`,
+          summary: (trackers: number, items: number) =>
+            `${trackers} tracker${trackers > 1 ? 's' : ''} changed, ${items} ticket${items > 1 ? 's' : ''} concerned.`,
+          blockers: 'Blockers',
+          warnings: 'Warnings',
+          rulesAdded: (list: string) => `Rules added: ${list}.`,
+          rulesUpdated: (list: string) => `Rules updated: ${list}.`,
+          rulesRetired: (list: string) => `Rules retired: ${list}.`,
+          phasesAdded: (list: string) => `Phases added: ${list}.`,
+          phasesRemoved: (list: string) => `Phases removed: ${list}.`,
+          drift: (total: number) => `Project drift: ${total} addition${total > 1 ? 's' : ''} beyond the template.`,
+        },
+        impact: {
+          create: (key: string, trackers: string) => `Template ${key} is created with trackers: ${trackers}.`,
+          update: (key: string, added: string, removed: string) =>
+            `Draft of ${key} modified${added ? `; added: ${added}` : ''}${removed ? `; removed: ${removed}` : ''}.`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Shipped template ${key} is restored to its original version.`
+              : `Organization template ${key} is deleted (its published versions remain).`,
+          publish: (key: string, version: string) =>
+            `Version ${version} of ${key} is frozen: immutable, it can be pinned by new projects.`,
+          note: 'A project pinned to a published version does not change by itself: its upgrade is requested explicitly.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Restore shipped template ${key}` : `Delete template ${key}`,
+          body: (key: string) => `Template ${key} disappears from the choices when creating a project.`,
+        },
+      },
+      typesDeLien: {
+        title: 'Link types',
+        intro:
+          'The link types between tickets, offered in the Links tab of the ticket and in the traceability matrix. A modified shipped type can be restored; deletion is refused while it carries links.',
+        empty: 'No link type yet.',
+        count: (n: number) => `${n} link type${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Link types',
+          key: 'Key',
+          outward: 'Outward label',
+          inward: 'Inward label',
+          pairs: 'Type pairs',
+          flags: 'Properties',
+          origin: 'Origin',
+          actions: 'Actions',
+        },
+        flags: {
+          hierarchical: 'Hierarchical',
+          propagatesSuspect: 'Propagates suspects',
+          ordered: 'Ordered',
+          anyPair: 'All pairs',
+        },
+        add: 'Create a link type',
+        dialog: {
+          createTitle: 'Create a link type',
+          editTitle: (key: string) => `Edit link type ${key}`,
+          key: 'Key',
+          keyHint: 'Lowercase, digits and underscores, up to 40 characters.',
+          outward: 'Outward label',
+          inward: 'Inward label',
+          hierarchical: 'Hierarchical',
+          propagatesSuspect: 'Propagate suspect links',
+          ordered: 'Ordered',
+          pairs: 'Pairs of linked tracker types',
+          pairsHelp: 'Empty: all pairs allowed.',
+          fromType: 'From type',
+          toType: 'To type',
+          addPair: 'Add the pair',
+          removePair: (label: string) => `Remove pair ${label}`,
+        },
+        impact: {
+          create: (key: string, outward: string, inward: string, pairs: number) =>
+            `Link type ${key} “${outward} / ${inward}” is created (${pairs} pair${pairs > 1 ? 's' : ''}).`,
+          update: (key: string, outward: string, inward: string, pairs: number) =>
+            `Link type ${key} becomes “${outward} / ${inward}” (${pairs} pair${pairs > 1 ? 's' : ''}).`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Shipped link type ${key} is restored to its original version.`
+              : `Link type ${key} is deleted (refused while it carries links).`,
+          note: 'Existing links of a modified type remain valid: only new links follow the new definition.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Restore shipped link type ${key}` : `Delete link type ${key}`,
+          body: (key: string) => `Link type ${key} disappears from the selectors; its existing links remain (deletion is refused while it carries any).`,
+        },
+      },
+      reglesDeCouverture: {
+        title: 'Coverage rules',
+        intro:
+          'The organization coverage rules, inherited by every project (a project rule with the same key replaces it). The rate is read in the traceability reports.',
+        empty: 'No coverage rule yet.',
+        count: (n: number) => `${n} coverage rule${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Coverage rules',
+          key: 'Key',
+          name: 'Name',
+          fromTracker: 'Target tracker',
+          linkType: 'Link type',
+          direction: 'Direction',
+          minCount: 'Min. links',
+          threshold: 'Thresholds',
+          actions: 'Actions',
+        },
+        directions: { in: 'Incoming', out: 'Outgoing', any: 'Both' },
+        add: 'Create a rule',
+        dialog: {
+          createTitle: 'Create a coverage rule',
+          editTitle: (key: string) => `Edit rule ${key}`,
+          key: 'Key',
+          keyHint: 'Lowercase, digits, hyphens and underscores, up to 40 characters.',
+          name: 'Name',
+          fromTracker: 'Target tracker (uppercase key, e.g. REQ)',
+          linkType: 'Link type',
+          linkNone: 'Choose a link type…',
+          direction: 'Direction',
+          minCount: 'Required link count (1 to 100)',
+          statuses: 'Statuses concerned (comma-separated, empty = all)',
+          target: 'Target (%)',
+          warning: 'Warning threshold (%)',
+          warningHint: 'Empty: no warning. Cannot exceed the target.',
+        },
+        impact: {
+          create: (key: string, from: string, link: string, min: number, target: number) =>
+            `Rule ${key} will require ${min} link${min > 1 ? 's' : ''} of type ${link} on ${from} (target ${target}%).`,
+          update: (key: string, from: string, link: string, min: number, target: number) =>
+            `Rule ${key} becomes: ${from}, type ${link}, ${min} min. link${min > 1 ? 's' : ''}, target ${target}%.`,
+          remove: (key: string) => `Rule ${key} is deleted: projects that inherited it will no longer receive it.`,
+          note: 'Rules already copied into projects do not change: they are refreshed on creation or upgrade.',
+        },
+        removeDialog: {
+          title: (key: string) => `Delete rule ${key}`,
+          body: (key: string) => `Organization rule ${key} is deleted.`,
+        },
+      },
+      champsPartages: {
+        title: 'Shared fields',
+        intro:
+          'The organization shared field library, offered when adding a field to a tracker (a project’s fields are managed in its settings). The copy made in a tracker is independent.',
+        empty: 'No shared field yet.',
+        count: (n: number) => `${n} shared field${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Organization shared fields',
+          key: 'Key',
+          label: 'Label',
+          type: 'Type',
+          values: 'Values',
+          actions: 'Actions',
+        },
+        add: 'Create a field',
+        dialog: {
+          createTitle: 'Create a shared field',
+          editTitle: (key: string) => `Edit shared field ${key}`,
+          key: 'Key',
+          keyHint: 'Lowercase, digits and underscores, up to 40 characters.',
+          label: 'Label',
+          type: 'Field type',
+          options: 'List values (comma-separated)',
+          optionsHint: 'Required for select and multiselect types.',
+        },
+        impact: {
+          create: (key: string, label: string, type: string) => `Shared field ${key} “${label}” (${type}) is created.`,
+          changeLabel: (from: string, to: string) => `Label: “${from}” becomes “${to}”.`,
+          changeType: (from: string, to: string) => `Type: ${from} becomes ${to}.`,
+          changeOptions: (options: string) => `List values: ${options}.`,
+          remove: (key: string) => `Shared field ${key} is removed from the library.`,
+          note: 'Fields already copied into trackers do not change: the copy is independent.',
+        },
+        removeDialog: {
+          title: (key: string) => `Delete shared field ${key}`,
+          body: (key: string) => `Field ${key} disappears from the organization library.`,
+        },
+      },
+    },
   },
   settings: {
     lead: 'Project configuration: members, access, trackers and integrations. Every change shows its impact preview before confirmation.',

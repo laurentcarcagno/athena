@@ -3163,6 +3163,436 @@ export const fr = {
         scopePortfolio: (q: string) => `Portefeuille ${q}`,
       },
     },
+    l67: {
+      common: {
+        loading: 'Chargement…',
+        loadErrorTitle: 'La section n’a pas pu être chargée.',
+        retry: 'Réessayer',
+        impactTitle: 'Aperçu d’impact',
+        impactClientNote:
+          'Aperçu calculé côté client depuis les lectures : l’API n’a pas d’opération d’aperçu pour cette ressource.',
+        impactPending: 'Renseignez le formulaire pour voir l’aperçu.',
+        impactNone: 'Aucun changement.',
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        saving: 'Enregistrement…',
+        invalid: 'Le formulaire est invalide.',
+        failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        removeConfirm: 'Supprimer',
+        removing: 'Suppression…',
+        removeFailed: (message: string) => `La suppression a été refusée : ${message}`,
+        tags: {
+          builtin: 'Livré',
+          modified: 'Modifié',
+          own: 'Organisation',
+          draft: 'Brouillon',
+          published: 'Publié',
+        },
+        keyColumn: 'Clé',
+        nameColumn: 'Nom',
+        actionsColumn: 'Actions',
+        edit: 'Modifier',
+        remove: 'Supprimer',
+        reset: 'Rétablir',
+        editLabel: (key: string) => `Modifier ${key}`,
+        removeLabel: (key: string) => `Supprimer ${key}`,
+        resetLabel: (key: string) => `Rétablir ${key} à sa version d’origine`,
+        created: (key: string) => `« ${key} » créé.`,
+        updated: (key: string) => `« ${key} » enregistré.`,
+        removed: (key: string) => `« ${key} » supprimé.`,
+        resetDone: (key: string) => `« ${key} » rétabli à sa version d’origine.`,
+        tableMessages: {
+          selectAll: 'Sélectionner toutes les lignes',
+          selectRow: (row: string) => `Sélectionner ${row}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} lignes`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+          hint: 'Flèches pour se déplacer.',
+        },
+      },
+      typesDeTracker: {
+        title: 'Types de tracker',
+        intro:
+          'Les types de tracker proposés à la création d’un tracker. Un type livré se modifie (sa version d’organisation est enregistrée) ou se rétablit ; il ne se supprime que s’il est utilisé. Les trackers existants gardent leur copie : rien ne change dans les projets.',
+        empty: 'Aucun type de tracker pour le moment.',
+        count: (n: number) => `${n} type${n > 1 ? 's' : ''} de tracker`,
+        table: {
+          tableLabel: 'Types de tracker',
+          key: 'Clé',
+          name: 'Nom',
+          category: 'Catégorie',
+          views: 'Vues par défaut',
+          fields: 'Champs de base',
+          origin: 'Origine',
+          actions: 'Actions',
+        },
+        categories: {
+          engineering: 'Ingénierie',
+          development: 'Développement',
+          verification: 'Vérification',
+          management: 'Management',
+        },
+        viewsList: {
+          tableau: 'Tableau',
+          board: 'Board',
+          arbre: 'Arbre',
+          matrice: 'Matrice',
+          document: 'Document',
+          timeline: 'Timeline',
+          calendrier: 'Calendrier',
+        },
+        add: 'Créer un type',
+        dialog: {
+          createTitle: 'Créer un type de tracker',
+          editTitle: (key: string) => `Modifier le type ${key}`,
+          key: 'Clé',
+          keyHint: 'Minuscules, chiffres et tirets, 2 à 40 caractères.',
+          name: 'Nom',
+          description: 'Description',
+          category: 'Catégorie',
+          views: 'Vues par défaut (au moins une)',
+          baseFields: 'Champs de base',
+          fieldKey: 'Clé du champ',
+          fieldLabel: 'Libellé du champ',
+          fieldType: 'Type du champ',
+          fieldRequired: 'Obligatoire',
+          addField: 'Ajouter un champ',
+          removeField: (key: string) => `Retirer le champ ${key}`,
+        },
+        impact: {
+          create: (key: string, name: string, views: number, fields: number) =>
+            `Le type ${key} « ${name} » est créé avec ${views} vue${views > 1 ? 's' : ''} et ${fields} champ${fields > 1 ? 's' : ''} de base.`,
+          update: (key: string, views: number, fields: number) =>
+            `Le type ${key} est modifié (${views} vue${views > 1 ? 's' : ''}, ${fields} champ${fields > 1 ? 's' : ''}).`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Le type livré ${key} est rétabli à sa version d’origine.`
+              : `Le type ${key} de l’organisation est supprimé (refusé s’il est utilisé par un tracker).`,
+          note: 'Les trackers existants gardent leur copie du type : aucun projet n’est modifié.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Rétablir le type livré ${key}` : `Supprimer le type ${key}`,
+          body: (key: string, builtin: boolean) =>
+            builtin
+              ? `La version d’organisation du type ${key} est retirée : il revient à sa version livrée.`
+              : `Le type ${key} est supprimé s’aucun tracker ne l’utilise.`,
+        },
+      },
+      gabaritsDeTracker: {
+        title: 'Gabarits de tracker',
+        intro:
+          'Les gabarits de tracker proposés à la création d’un tracker dans un gabarit de projet. Un gabarit se crée en reprenant un tracker existant d’un projet. Un gabarit livré modifié se rétablit ; il ne se supprime pas.',
+        empty: 'Aucun gabarit de tracker pour le moment.',
+        count: (n: number) => `${n} gabarit${n > 1 ? 's' : ''} de tracker`,
+        table: {
+          tableLabel: 'Gabarits de tracker',
+          key: 'Clé',
+          name: 'Nom',
+          tracker: 'Tracker repris',
+          fields: 'Champs',
+          statuses: 'États',
+          origin: 'Origine',
+          actions: 'Actions',
+        },
+        add: 'Créer un gabarit',
+        dialog: {
+          createTitle: 'Créer un gabarit de tracker',
+          editTitle: (key: string) => `Modifier le gabarit ${key}`,
+          key: 'Clé',
+          keyHint: 'Minuscules, chiffres et tirets, 2 à 40 caractères.',
+          name: 'Nom',
+          description: 'Description',
+          source: 'Tracker repris',
+          project: 'Projet',
+          projectNone: 'Choisissez un projet…',
+          tracker: 'Tracker du projet',
+          trackerNone: 'Choisissez un tracker…',
+        },
+        impact: {
+          create: (key: string, tracker: string) => `Le gabarit ${key} reprend le tracker ${tracker}.`,
+          update: (key: string, tracker: string) =>
+            tracker !== ''
+              ? `Le gabarit ${key} reprend désormais le tracker ${tracker}.`
+              : `Le gabarit ${key} est renommé ; son tracker est renvoyé tel quel.`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Le gabarit livré ${key} est rétabli à sa version d’origine.`
+              : `Le gabarit ${key} de l’organisation est supprimé.`,
+          note: 'Les trackers créés depuis un gabarit gardent leur copie : aucun projet n’est modifié.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Rétablir le gabarit livré ${key}` : `Supprimer le gabarit ${key}`,
+          body: (key: string) => `Le gabarit ${key} disparaît des choix à la création d’un tracker.`,
+        },
+      },
+      gabaritsDeProjet: {
+        title: 'Gabarits de projet',
+        intro:
+          'Les gabarits de projet proposés à la création d’un projet, versionnés : publiez une version immuable, exportez ou importez en YAML, aperçu de la version résolue, et montée de version des projets rattachés.',
+        empty: 'Aucun gabarit de projet pour le moment.',
+        count: (n: number) => `${n} gabarit${n > 1 ? 's' : ''} de projet`,
+        table: {
+          tableLabel: 'Gabarits de projet',
+          key: 'Clé',
+          name: 'Nom',
+          trackers: 'Trackers',
+          version: 'Version',
+          status: 'Statut',
+          versions: 'Versions',
+          actions: 'Actions',
+        },
+        add: 'Créer un gabarit',
+        importButton: 'Importer un YAML',
+        menu: {
+          edit: 'Modifier le brouillon',
+          publish: 'Publier une version',
+          versions: 'Versions publiées',
+          resolved: 'Aperçu résolu',
+          export: 'Exporter en YAML',
+          remove: 'Supprimer',
+          reset: 'Rétablir',
+          upgrade: 'Montée de version d’un projet…',
+        },
+        dialog: {
+          createTitle: 'Créer un gabarit de projet',
+          editTitle: (key: string) => `Modifier le brouillon ${key}`,
+          key: 'Clé',
+          keyHint: 'Minuscules, chiffres et tirets, 2 à 40 caractères.',
+          name: 'Nom',
+          description: 'Description',
+          fromTemplates: 'Gabarits de tracker à inclure (au moins un)',
+          none: 'Aucun gabarit de tracker disponible.',
+        },
+        publish: {
+          title: (key: string) => `Publier une version de ${key}`,
+          version: 'Numéro de version (laissé vide : la suivante)',
+          versionHint: 'Exemple : 1.0, 2.1.',
+          next: (v: string) => `Sans numéro, la version publiée sera ${v}.`,
+          confirm: 'Publier',
+          publishing: 'Publication…',
+          published: (key: string, version: string) => `Version ${version} de « ${key} » publiée.`,
+        },
+        versions: {
+          title: (key: string) => `Versions publiées de ${key}`,
+          version: 'Version',
+          by: 'Par',
+          at: 'Le',
+          empty: 'Aucune version publiée pour le moment.',
+          close: 'Fermer',
+        },
+        resolved: {
+          title: (key: string) => `Aperçu résolu de ${key}`,
+          intro:
+            'Ce que ce gabarit publierait maintenant : trackers résolus (héritage appliqué) et parent.',
+          trackers: 'Trackers résolus',
+          parent: (key: string, version: string) => `Hérité de ${key} (version ${version})`,
+          noParent: 'Sans héritage.',
+          close: 'Fermer',
+        },
+        import: {
+          title: 'Importer un gabarit en YAML',
+          yaml: 'Contenu YAML',
+          hint: 'Crée le brouillon, ou remplace celui de même clé.',
+          confirm: 'Importer',
+          importing: 'Import…',
+          done: (key: string, created: boolean) =>
+            created ? `Gabarit « ${key} » créé depuis le YAML.` : `Brouillon « ${key} » remplacé depuis le YAML.`,
+          impact: (text: string) => `${text.length} caractères à importer.`,
+        },
+        export: {
+          downloaded: (key: string) => `Export YAML de « ${key} » téléchargé.`,
+          failed: (message: string) => `L’export a été refusé : ${message}`,
+        },
+        upgrade: {
+          title: 'Montée de version d’un projet',
+          project: 'Projet',
+          projectNone: 'Choisissez un projet…',
+          none: 'Ce projet n’est rattaché à aucun gabarit versionné.',
+          current: (key: string | null, version: string | null) =>
+            `Gabarit ${key ?? '—'}${version ? `, version épinglée ${version}` : ''}.`,
+          latest: (version: string) => `Dernière version publiée : ${version}.`,
+          upToDate: 'Le projet est à jour de son gabarit.',
+          preview: 'Aperçu de la montée de version',
+          apply: 'Appliquer la montée de version',
+          applying: 'Application…',
+          applied: (to: string) => `Montée de version appliquée : version ${to}.`,
+          reportTitle: (from: string, to: string) => `Rapport d’impact : ${from} → ${to}`,
+          summary: (trackers: number, items: number) =>
+            `${trackers} tracker${trackers > 1 ? 's' : ''} modifié${trackers > 1 ? 's' : ''}, ${items} ticket${items > 1 ? 's' : ''} concerné${items > 1 ? 's' : ''}.`,
+          blockers: 'Blocages',
+          warnings: 'Avertissements',
+          rulesAdded: (list: string) => `Règles ajoutées : ${list}.`,
+          rulesUpdated: (list: string) => `Règles mises à jour : ${list}.`,
+          rulesRetired: (list: string) => `Règles retirées : ${list}.`,
+          phasesAdded: (list: string) => `Phases ajoutées : ${list}.`,
+          phasesRemoved: (list: string) => `Phases retirées : ${list}.`,
+          drift: (total: number) => `Dérive du projet : ${total} ajout${total > 1 ? 's' : ''} par rapport au gabarit.`,
+        },
+        impact: {
+          create: (key: string, trackers: string) => `Le gabarit ${key} est créé avec les trackers : ${trackers}.`,
+          update: (key: string, added: string, removed: string) =>
+            `Brouillon de ${key} modifié${added ? ` ; ajout : ${added}` : ''}${removed ? ` ; retrait : ${removed}` : ''}.`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Le gabarit livré ${key} est rétabli à sa version d’origine.`
+              : `Le gabarit ${key} de l’organisation est supprimé (ses versions publiées restent).`,
+          publish: (key: string, version: string) =>
+            `La version ${version} de ${key} est figée : immuable, elle pourra être épinglée par les nouveaux projets.`,
+          note: 'Un projet rattaché à une version publiée ne change pas seul : sa montée de version est demandée explicitement.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Rétablir le gabarit livré ${key}` : `Supprimer le gabarit ${key}`,
+          body: (key: string) => `Le gabarit ${key} disparaît des choix à la création d’un projet.`,
+        },
+      },
+      typesDeLien: {
+        title: 'Types de lien',
+        intro:
+          'Les types de lien entre tickets, proposés dans l’onglet Liens de la fiche et la matrice de traçabilité. Un type livré modifié se rétablit ; la suppression est refusée s’il porte des liens.',
+        empty: 'Aucun type de lien pour le moment.',
+        count: (n: number) => `${n} type${n > 1 ? 's' : ''} de lien`,
+        table: {
+          tableLabel: 'Types de lien',
+          key: 'Clé',
+          outward: 'Libellé aller',
+          inward: 'Libellé retour',
+          pairs: 'Paires de types',
+          flags: 'Propriétés',
+          origin: 'Origine',
+          actions: 'Actions',
+        },
+        flags: {
+          hierarchical: 'Hiérarchique',
+          propagatesSuspect: 'Propage les suspects',
+          ordered: 'Ordonné',
+          anyPair: 'Toutes les paires',
+        },
+        add: 'Créer un type de lien',
+        dialog: {
+          createTitle: 'Créer un type de lien',
+          editTitle: (key: string) => `Modifier le type de lien ${key}`,
+          key: 'Clé',
+          keyHint: 'Minuscules, chiffres et tiret bas, 40 caractères au plus.',
+          outward: 'Libellé aller',
+          inward: 'Libellé retour',
+          hierarchical: 'Hiérarchique',
+          propagatesSuspect: 'Propage les liens suspects',
+          ordered: 'Ordonné',
+          pairs: 'Paires de types de tracker reliés',
+          pairsHelp: 'Vide : toutes les paires sont permises.',
+          fromType: 'Type de départ',
+          toType: 'Type d’arrivée',
+          addPair: 'Ajouter la paire',
+          removePair: (label: string) => `Retirer la paire ${label}`,
+        },
+        impact: {
+          create: (key: string, outward: string, inward: string, pairs: number) =>
+            `Le type ${key} « ${outward} / ${inward} » est créé (${pairs} paire${pairs > 1 ? 's' : ''}).`,
+          update: (key: string, outward: string, inward: string, pairs: number) =>
+            `Le type ${key} devient « ${outward} / ${inward} » (${pairs} paire${pairs > 1 ? 's' : ''}).`,
+          remove: (key: string, builtin: boolean) =>
+            builtin
+              ? `Le type de lien livré ${key} est rétabli à sa version d’origine.`
+              : `Le type ${key} est supprimé (refusé s’il porte des liens).`,
+          note: 'Les liens existants d’un type modifié restent valides : seuls les nouveaux liens suivent la nouvelle définition.',
+        },
+        removeDialog: {
+          title: (key: string, builtin: boolean) =>
+            builtin ? `Rétablir le type de lien livré ${key}` : `Supprimer le type de lien ${key}`,
+          body: (key: string) => `Le type ${key} disparaît des sélecteurs ; ses liens existants restent (la suppression est refusée s’il en porte).`,
+        },
+      },
+      reglesDeCouverture: {
+        title: 'Règles de couverture',
+        intro:
+          'Les règles de couverture de l’organisation, reprises par chaque projet (une règle de projet de même clé la remplace). Le taux se lit dans les rapports de traçabilité.',
+        empty: 'Aucune règle de couverture pour le moment.',
+        count: (n: number) => `${n} règle${n > 1 ? 's' : ''} de couverture`,
+        table: {
+          tableLabel: 'Règles de couverture',
+          key: 'Clé',
+          name: 'Nom',
+          fromTracker: 'Tracker visé',
+          linkType: 'Type de lien',
+          direction: 'Direction',
+          minCount: 'Liens min.',
+          threshold: 'Seuils',
+          actions: 'Actions',
+        },
+        directions: { in: 'Entrants', out: 'Sortants', any: 'Les deux' },
+        add: 'Créer une règle',
+        dialog: {
+          createTitle: 'Créer une règle de couverture',
+          editTitle: (key: string) => `Modifier la règle ${key}`,
+          key: 'Clé',
+          keyHint: 'Minuscules, chiffres, tirets et tirets bas, 40 caractères au plus.',
+          name: 'Nom',
+          fromTracker: 'Tracker visé (clé en majuscules, ex. REQ)',
+          linkType: 'Type de lien',
+          linkNone: 'Choisissez un type de lien…',
+          direction: 'Direction',
+          minCount: 'Nombre de liens exigé (1 à 100)',
+          statuses: 'États concernés (séparés par des virgules, vide = tous)',
+          target: 'Objectif (%)',
+          warning: 'Seuil d’alerte (%)',
+          warningHint: 'Vide : pas d’alerte. Ne peut pas dépasser l’objectif.',
+        },
+        impact: {
+          create: (key: string, from: string, link: string, min: number, target: number) =>
+            `La règle ${key} exigera ${min} lien${min > 1 ? 's' : ''} de type ${link} sur ${from} (objectif ${target} %).`,
+          update: (key: string, from: string, link: string, min: number, target: number) =>
+            `La règle ${key} devient : ${from}, type ${link}, ${min} lien${min > 1 ? 's' : ''} min., objectif ${target} %.`,
+          remove: (key: string) => `La règle ${key} est supprimée : les projets qui la reprenaient ne la recevront plus.`,
+          note: 'Les règles déjà copiées dans les projets ne changent pas : elles sont remises à jour à la création ou à la montée de version.',
+        },
+        removeDialog: {
+          title: (key: string) => `Supprimer la règle ${key}`,
+          body: (key: string) => `La règle ${key} de l’organisation est supprimée.`,
+        },
+      },
+      champsPartages: {
+        title: 'Champs partagés',
+        intro:
+          'La bibliothèque de champs partagés de l’organisation, proposée à l’ajout d’un champ dans les trackers (les champs d’un projet se gèrent dans ses paramètres). La copie faite dans un tracker est indépendante.',
+        empty: 'Aucun champ partagé pour le moment.',
+        count: (n: number) => `${n} champ${n > 1 ? 's' : ''} partagé${n > 1 ? 's' : ''}`,
+        table: {
+          tableLabel: 'Champs partagés de l’organisation',
+          key: 'Clé',
+          label: 'Libellé',
+          type: 'Type',
+          values: 'Valeurs',
+          actions: 'Actions',
+        },
+        add: 'Créer un champ',
+        dialog: {
+          createTitle: 'Créer un champ partagé',
+          editTitle: (key: string) => `Modifier le champ partagé ${key}`,
+          key: 'Clé',
+          keyHint: 'Minuscules, chiffres et tiret bas, 40 caractères au plus.',
+          label: 'Libellé',
+          type: 'Type de champ',
+          options: 'Valeurs de la liste (séparées par des virgules)',
+          optionsHint: 'Requis pour les types select et multiselect.',
+        },
+        impact: {
+          create: (key: string, label: string, type: string) => `Le champ partagé ${key} « ${label} » (${type}) est créé.`,
+          changeLabel: (from: string, to: string) => `Libellé : « ${from} » devient « ${to} ».`,
+          changeType: (from: string, to: string) => `Type : ${from} devient ${to}.`,
+          changeOptions: (options: string) => `Valeurs de la liste : ${options}.`,
+          remove: (key: string) => `Le champ partagé ${key} est supprimé de la bibliothèque.`,
+          note: 'Les champs déjà copiés dans des trackers ne changent pas : la copie est indépendante.',
+        },
+        removeDialog: {
+          title: (key: string) => `Supprimer le champ partagé ${key}`,
+          body: (key: string) => `Le champ ${key} disparaît de la bibliothèque de l’organisation.`,
+        },
+      },
+    },
   },
   settings: {
     lead: 'Configuration du projet : membres, accès, trackers et intégrations. Toute modification affiche son aperçu d’impact avant validation.',
