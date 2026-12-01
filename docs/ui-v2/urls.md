@@ -79,7 +79,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Documents | `/p/:p/documents` | Documents |
 | Rapports | `/p/:p/rapports/:r` | Rapports : rapports Avancement (L47), Traçabilité (L48), Conformité (L49), Risques, Activité (L50), Livraison (L51) et Charge (L52) livrés, les autres en squelette |
 | Paramètres du projet | `/p/:p/parametres/:s` | Paramètres : sections Membres et Accès livrées en L62, Trackers et Champs partagés en L63, les autres en note de non-livraison |
-| Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : section Champs livrée en L63 (onglet `?onglet=champs`), atteinte par le lien « Configurer » de la section Trackers ; les autres sections en note de non-livraison |
+| Paramètres du tracker | `/p/:p/parametres/trackers/:tracker` | Paramètres : sections Champs (L63), Général, Statuts, Workflow, Disposition de la fiche et Administrateurs (L64) livrées (onglet `?onglet=…`), atteinte par le lien « Configurer » de la section Trackers ; la section Approbation reste en note de non-livraison |
 | Fiche ticket | `/p/:p/a/:clé` | Aucune : on l’atteint depuis une liste, la palette ou un lien |
 | Fiche projet imprimable | `/p/:p/fiche` | Vue d’ensemble : action de l’en-tête |
 | Aide | `/help` | Aucune : menu du profil et touche `?` |
@@ -244,13 +244,13 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
-| Paramètres du tracker | Général | `/p/:p/parametres/trackers/:tracker?onglet=general` | — | admin, pm, pmo, manager, qa, team-member |
+| Paramètres du tracker | Général | `/p/:p/parametres/trackers/:tracker?onglet=general` | — | admin, pm, pmo, manager, qa, team-member (livrée L64 : type et mode d'historique, aperçu d'impact avant validation) |
 | Paramètres du tracker | Champs | `/p/:p/parametres/trackers/:tracker?onglet=champs` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L63 : champs avec aperçu d’impact avant validation) |
-| Paramètres du tracker | Statuts | `/p/:p/parametres/trackers/:tracker?onglet=statuts` | — | admin, pm, pmo, manager, qa, team-member |
-| Paramètres du tracker | Workflow | `/p/:p/parametres/trackers/:tracker?onglet=workflow` | — | admin, pm, pmo, manager, qa, team-member |
-| Paramètres du tracker | Disposition de la fiche | `/p/:p/parametres/trackers/:tracker?onglet=disposition` | — | admin, pm, pmo, manager, qa, team-member |
-| Paramètres du tracker | Administrateurs | `/p/:p/parametres/trackers/:tracker?onglet=administrateurs` | — | admin, pm, pmo, director, manager, qa, team-member |
-| Paramètres du tracker | Approbation | `/p/:p/parametres/trackers/:tracker?onglet=approbation` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du tracker | Statuts | `/p/:p/parametres/trackers/:tracker?onglet=statuts` | — | admin, pm, pmo, manager, qa, team-member (livrée L64 : statuts et teintes, ajout/modification avec aperçu d'impact) |
+| Paramètres du tracker | Workflow | `/p/:p/parametres/trackers/:tracker?onglet=workflow` | — | admin, pm, pmo, manager, qa, team-member (livrée L64 : graphe SVG et édition des transitions au clavier, aperçu avant ajout) |
+| Paramètres du tracker | Disposition de la fiche | `/p/:p/parametres/trackers/:tracker?onglet=disposition` | — | admin, pm, pmo, manager, qa, team-member (livrée L64 : éditeur de disposition, aperçu du diff avant validation) |
+| Paramètres du tracker | Administrateurs | `/p/:p/parametres/trackers/:tracker?onglet=administrateurs` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L64 : administrateurs délégués, aperçu avant désignation/retrait) |
+| Paramètres du tracker | Approbation | `/p/:p/parametres/trackers/:tracker?onglet=approbation` | — | admin, pm, pmo, director, manager, qa, team-member (note de non-livraison) |
 
 ### Rapports
 

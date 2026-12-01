@@ -157,6 +157,14 @@ Gabarit :
 
 - Écrans concernés : Paramètres du projet, sections Membres et Accès (`/p/:p/parametres/membres`, `/p/:p/parametres/acces`) ; en-tête de la fiche ticket (marquage de contrôle export).
 - Besoin : la règle de la phase J exige que toute modification de configuration affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit (`ProjectTemplate_preview`) et le gabarit du tableau de bord (`DashboardTemplate_preview`) : rien pour les membres du projet, les listes d'ayants droit, les ayants droit du contrôle export ni le marquage d'un ticket.
-- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes (`GET …/members`, `GET …/access-lists`, `GET …/export-control` — `diffSubjects` pour les ajoutés/retirés, compte de tickets marqués) et rendu dans la fenêtre avant le bouton « Valider » (D-57). En L63, pour les champs de tracker l'aperçu de l'API (`Core_fieldImpact`) est lu quand l'acteur est `athena-admin` et calculé côté client sinon ; pour l'ajout d'un champ et pour les champs partagés du projet (aucune opération d'aperçu), il est calculé côté client (D-58).
-- Lot qui le découvre : L62 (étendu en L63).
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes (`GET …/members`, `GET …/access-lists`, `GET …/export-control` — `diffSubjects` pour les ajoutés/retirés, compte de tickets marqués) et rendu dans la fenêtre avant le bouton « Valider » (D-57). En L63, pour les champs de tracker l'aperçu de l'API (`Core_fieldImpact`) est lu quand l'acteur est `athena-admin` et calculé côté client sinon ; pour l'ajout d'un champ et pour les champs partagés du projet (aucune opération d'aperçu), il est calculé côté client (D-58). En L64, pour les statuts, les transitions, la disposition, le type, le mode d'historique et les administrateurs délégués du tracker (aucune opération d'aperçu), il est calculé côté client depuis la définition du tracker et la liste des trackers (compteur de tickets), rendu dans la fenêtre avant « Valider » (D-59).
+- Lot qui le découvre : L62 (étendu en L63, L64).
+- Statut : à traiter
+
+## B-20 : statuts et transitions du tracker — pas de suppression ni de modification côté API (lot L64)
+
+- Écrans concernés : Paramètres du tracker, sections Statuts (`/p/:p/parametres/trackers/:tracker?onglet=statuts`) et Workflow (`?onglet=workflow`).
+- Besoin : la v1 proposait de supprimer un statut sans artefact et de modifier/supprimer des transitions ; l'API figée n'expose que `POST …/statuses`, `PATCH …/statuses/{status}` (clé immuable) et `POST …/transitions` — aucune suppression de statut, aucune modification ni suppression de transition.
+- Contournement dans la v2 : la section Statuts n'offre que l'ajout et la modification (la clé ne se modifie pas, le texte de l'aperçu le rappelle) ; la section Workflow n'offre que l'ajout d'une transition (le texte de l'aperçu le rappelle). Le service interne (`TrackerService`) sait supprimer un statut sans artefact, mais aucune route ne l'expose.
+- Lot qui le découvre : L64.
 - Statut : à traiter
