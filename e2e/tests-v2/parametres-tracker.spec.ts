@@ -70,7 +70,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     // ajout d'un champ depuis le champ partagé « severity » : aperçu d'impact avant validation, POST consigné
     await page.getByRole('button', { name: 'Ajouter un champ' }).click();
     const dialog = page.getByRole('dialog', { name: 'Ajouter un champ' });
-    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(dialog.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await dialog.getByRole('button', { name: /Depuis un champ partagé/ }).click();
     await page
       .getByRole('listbox')
@@ -105,7 +105,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     // — modification : l'aperçu de l'API est lu à l'ouverture de la fenêtre —
     await page.getByRole('menuitem', { name: 'Modifier' }).click();
     const dialog = page.getByRole('dialog', { name: 'Modifier le champ severity' });
-    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(dialog.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect
       .poll(() => sim.gets)
       .toContain('GET /v1/projects/ARI/trackers/SRS/fields/severity/impact');
@@ -124,7 +124,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await row2.getByRole('button', { name: 'Actions du champ severity' }).click();
     await page.getByRole('menuitem', { name: 'Supprimer' }).click();
     const alert = page.getByRole('alertdialog', { name: 'Supprimer le champ severity ?' });
-    await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(alert.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect(alert).toContainText(
       '1 ticket ont une valeur pour ce champ : la purge la retirera de ces tickets',
     );
@@ -186,7 +186,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     // ajout d'un champ partagé : aperçu d'impact avant validation, PUT consigné
     await page.getByRole('button', { name: 'Ajouter un champ partagé' }).click();
     const dialog = page.getByRole('dialog', { name: 'Ajouter un champ partagé' });
-    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(dialog.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Clé' }).fill('priority');
     await dialog.getByRole('textbox', { name: 'Libellé' }).fill('Priorité');
     await dialog.getByRole('button', { name: /Type/ }).click();
@@ -210,7 +210,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await row.getByRole('button', { name: 'Actions du champ partagé priority' }).click();
     await page.getByRole('menuitem', { name: 'Supprimer' }).click();
     const alert = page.getByRole('alertdialog', { name: 'Supprimer le champ partagé priority ?' });
-    await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(alert.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect(alert).toContainText('est supprimé de la bibliothèque du projet ARI');
     await alert.getByRole('button', { name: 'Supprimer' }).click();
     await expect.poll(() => sim.writes).toContain('DELETE /v1/projects/ARI/shared-fields/priority');
@@ -284,7 +284,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       // ajout d'un champ depuis la page (aperçu d'impact avant validation), vérifié à l'API
       await page.getByRole('button', { name: 'Ajouter un champ' }).click();
       const dialog = page.getByRole('dialog', { name: 'Ajouter un champ' });
-      await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+      await expect(dialog.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
       await dialog.getByRole('textbox', { name: 'Clé' }).fill('priority');
       await dialog.getByRole('textbox', { name: 'Libellé' }).fill('Priorité');
       await dialog.getByRole('button', { name: /Type/ }).click();
@@ -302,7 +302,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       await row.getByRole('button', { name: 'Actions du champ severity' }).click();
       await page.getByRole('menuitem', { name: 'Modifier' }).click();
       const edit = page.getByRole('dialog', { name: 'Modifier le champ severity' });
-      await expect(edit.getByText('Aperçu d’impact')).toBeVisible();
+      await expect(edit.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
       await expect(edit).toContainText('1 ticket dans le tracker.');
       await edit.getByRole('textbox', { name: 'Libellé' }).fill('Gravité');
       await edit.getByRole('button', { name: 'Valider' }).click();
@@ -317,7 +317,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       await row2.getByRole('button', { name: 'Actions du champ priority' }).click();
       await page.getByRole('menuitem', { name: 'Supprimer' }).click();
       const alert = page.getByRole('alertdialog', { name: 'Supprimer le champ priority ?' });
-      await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
+      await expect(alert.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
       await alert.getByRole('button', { name: 'Supprimer' }).click();
       await expect
         .poll(async () => (await fieldsApi()).some((f) => f.key === 'priority'))
@@ -332,7 +332,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       await expect(sharedTable).toBeVisible();
       await page.getByRole('button', { name: 'Ajouter un champ partagé' }).click();
       const add = page.getByRole('dialog', { name: 'Ajouter un champ partagé' });
-      await expect(add.getByText('Aperçu d’impact')).toBeVisible();
+      await expect(add.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
       await add.getByRole('textbox', { name: 'Clé' }).fill('gravite');
       await add.getByRole('textbox', { name: 'Libellé' }).fill('Gravité commune');
       await add.getByRole('button', { name: /Type/ }).click();
@@ -348,7 +348,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       await srow.getByRole('button', { name: 'Actions du champ partagé gravite' }).click();
       await page.getByRole('menuitem', { name: 'Supprimer' }).click();
       const del = page.getByRole('alertdialog', { name: 'Supprimer le champ partagé gravite ?' });
-      await expect(del.getByText('Aperçu d’impact')).toBeVisible();
+      await expect(del.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
       await del.getByRole('button', { name: 'Supprimer' }).click();
       await expect
         .poll(async () => (await sharedApi()).some((f) => f.key === 'gravite'))
