@@ -114,6 +114,29 @@ test.describe('urls.md', () => {
         }),
       }),
     );
+    // l'écran Paramètres du tracker est livré (L63) : administrateurs délégués, types de champ, champs partagés
+    await page.route(/\/v1\/projects\/ARI\/trackers\/SRS\/admins$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+    );
+    await page.route(/\/v1\/field-types$/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([
+          'checkbox',
+          'date',
+          'multiselect',
+          'number',
+          'richtext',
+          'select',
+          'text',
+          'user',
+        ]),
+      }),
+    );
+    await page.route(/\/v1\/projects\/ARI\/shared-fields$/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+    );
     const failures: string[] = [];
     for (const route of routes) {
       const response = await page.goto(`${BASE}${route.replace(/^\//, '')}`);

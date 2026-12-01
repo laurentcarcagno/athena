@@ -14,22 +14,23 @@ test.describe('coque', () => {
     const errors = watchErrors(page);
     const unexpected = await stubApi(page);
     // la vue d'ensemble étant livrée (L35), le fil d'Ariane lit la liste des projets (route par défaut de `stubApi`) ;
-    // les paramètres du projet étant livrés (L62), on visite une route encore en squelette (les paramètres du
-    // tracker, comme Shell.test.tsx) pour voir le squelette
-    await page.goto(`${BASE}p/ARI/parametres/trackers/SRS`);
+    // les paramètres du projet (L62) et du tracker (L63) étant livrés, on visite une route encore en squelette
+    // (le profil, comme Shell.test.tsx) pour voir le squelette
+    await page.goto(`${BASE}profil`);
     await expectStart(page);
     await expect(
-      page
-        .locator('main#content')
-        .getByRole('heading', { level: 1, name: 'Paramètres du tracker' }),
+      page.locator('main#content').getByRole('heading', { level: 1, name: 'Profil' }),
     ).toBeVisible();
-    // écrans livrés : la marque et les entrées « Mon travail » (L35), « Boîte de réception » (L39), « Recherche » (L34),
+    await expect(
+      page.getByText(
+        'Cet écran arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
+      ),
+    ).toBeVisible();
+    // écrans livrés hors projet (la route visitée n'est pas dans un projet, le rail n'a que les entrées globales) :
+    // la marque et les entrées « Mon travail » (L35), « Boîte de réception » (L39), « Recherche » (L34),
     // « Portefeuilles » (L53, module ppm.portfolios actif par défaut en stub), « Charge » (L59, même module),
-    // « Capacité » (L59, aucun module), « Finances » (L60, module ppm.finance actif par défaut en stub),
-    // « Vue d'ensemble » (L35), « Backlog » (L42),
-    // « Planning » (L43), « Trackers » (L29), « Board » (L31), « Documents » (L33), « Rapports » (L47),
-    // « Paramètres » (L62) et « Administration » (L40, compte admin.dev simulé) ; le projet simulé
-    // n'a pas de tracker, pas de groupe sous l'entrée ; l'emplacement des plugins est là, vide
+    // « Capacité » (L59, aucun module), « Finances » (L60, module ppm.finance actif par défaut en stub)
+    // et « Administration » (L40, compte admin.dev simulé) ; l'emplacement des plugins est là, vide
     await expect(
       page
         .getByRole('navigation', { name: 'Navigation principale' })
@@ -63,31 +64,11 @@ test.describe('coque', () => {
     await expect(
       page
         .getByRole('navigation', { name: 'Navigation principale' })
-        .getByRole('link', { name: 'Backlog' }),
-    ).toHaveCount(1);
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Navigation principale' })
-        .getByRole('link', { name: 'Trackers' }),
-    ).toHaveCount(1);
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Navigation principale' })
-        .getByRole('link', { name: 'Board' }),
-    ).toHaveCount(1);
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Navigation principale' })
-        .getByRole('link', { name: 'Planning' }),
-    ).toHaveCount(1);
-    await expect(
-      page
-        .getByRole('navigation', { name: 'Navigation principale' })
-        .getByRole('link', { name: 'Rapports' }),
+        .getByRole('link', { name: 'Administration' }),
     ).toHaveCount(1);
     await expect(
       page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link'),
-    ).toHaveCount(16);
+    ).toHaveCount(9);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
