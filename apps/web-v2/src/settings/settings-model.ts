@@ -4,8 +4,8 @@ import { PROJECT_ROLES, type Role } from '../shell/roles';
  * Le modèle de l'écran Paramètres du projet (`/p/:p/parametres/:s`, lot L62, phase J) : fonctions pures, sans
  * rendu ni appel d'API.
  *
- * Les sections sont celles du contrat `urls.md` (« Sections des écrans », Paramètres du projet) : `membres` et
- * `acces` sont livrées en L62 ; les autres montrent la note de non-livraison. Les rôles de lecture sont ceux du
+ * Les sections sont celles du contrat `urls.md` (« Sections des écrans », Paramètres du projet) : `membres`,
+ * `acces` (L62), `trackers` et `champs-partages` (L63) sont livrées ; les autres montrent la note de non-livraison. Les rôles de lecture sont ceux du
  * contrat ; l'écriture des membres et de l'accès est réservée à `admin` et `pm` (comme l'API : `Member_set`,
  * `Member_remove` demandent en plus d'être responsable du projet, ce que le serveur vérifie).
  *
@@ -84,7 +84,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'trackers',
     group: 'trackers',
-    delivered: false,
+    delivered: true,
     readRoles: ['admin', 'pm'],
     writeRoles: ['admin', 'pm'],
   },
@@ -98,7 +98,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'champs-partages',
     group: 'trackers',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },

@@ -23,6 +23,7 @@ import { LoadScreen } from '../capacity/LoadScreen';
 import { CapacityScreen } from '../capacity/CapacityScreen';
 import { FinancesScreen } from '../finance/FinancesScreen';
 import { ProjectSettingsScreen } from '../settings/SettingsScreen';
+import { TrackerSettingsScreen } from '../settings/TrackerSettingsScreen';
 import { WorkScreen } from '../dashboard/DashboardBoard';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
@@ -281,6 +282,8 @@ export function screenRoutes(): ReactElement[] {
         <FinancesScreen />
       ) : route.screen === 'projectSettings' ? (
         <ProjectSettingsScreen />
+      ) : route.screen === 'trackerSettings' ? (
+        <TrackerSettingsScreen />
       ) : (
         <ScreenSkeleton screen={route.screen} />
       );

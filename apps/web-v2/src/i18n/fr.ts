@@ -3385,6 +3385,276 @@ export const fr = {
         exportSaved: 'Les ayants droit du contrôle export ont été enregistrés.',
       },
     },
+    tracker: {
+      lead: (tracker: string) =>
+        `Configuration du tracker ${tracker} : champs, statuts, workflow et disposition de la fiche. Toute modification affiche son aperçu d’impact avant validation.`,
+      navLabel: 'Sections des paramètres du tracker',
+      sections: {
+        general: 'Général',
+        champs: 'Champs',
+        statuts: 'Statuts',
+        workflow: 'Workflow',
+        disposition: 'Disposition de la fiche',
+        administrateurs: 'Administrateurs',
+        approbation: 'Approbation',
+      } as Record<string, string>,
+      notDelivered: 'Cette section arrive dans un prochain lot de la nouvelle interface.',
+      loadError: {
+        title: 'Le tracker n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      champs: {
+        title: 'Champs',
+        intro: (tracker: string) =>
+          `Les champs de la fiche des tickets du tracker ${tracker} : clé, libellé, type et droits. La clé et le type d’un champ existant ne se modifient pas (les valeurs stockées en dépendent).`,
+        loading: 'Chargement des champs…',
+        loadError: {
+          title: 'Les champs n’ont pas pu être lus.',
+          retry: 'Réessayer',
+        },
+        empty: 'Aucun champ pour le moment.',
+        add: 'Ajouter un champ',
+        table: {
+          tableLabel: (tracker: string) => `Champs du tracker ${tracker}`,
+          key: 'Clé',
+          label: 'Libellé',
+          type: 'Type',
+          required: 'Obligatoire',
+          content: 'Contenu',
+          semanticRole: 'Rôle sémantique',
+          roles: 'Droits',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Sélectionner toutes les lignes',
+            selectRow: (row: string) => `Sélectionner ${row}`,
+            resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} lignes`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+            hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+          },
+        },
+        yes: 'Oui',
+        no: 'Non',
+        rolesAll: 'Tous les rôles',
+        rolesCell: (read: string, write: string) => `Lecture : ${read} · Écriture : ${write}`,
+        actions: {
+          menu: (key: string) => `Actions du champ ${key}`,
+          edit: 'Modifier',
+          remove: 'Supprimer',
+        },
+        dialogs: {
+          add: {
+            title: 'Ajouter un champ',
+            fromShared: 'Depuis un champ partagé',
+            fromScratch: 'Partir de zéro',
+            key: 'Clé',
+            keyHint: 'minuscules, chiffres, tiret bas (40 caractères au plus)',
+            label: 'Libellé',
+            type: 'Type',
+            options: 'Valeurs de la liste',
+            optionsHint: 'séparées par des virgules',
+            required: 'Champ obligatoire',
+            content: 'Champ de contenu (sa modification rend suspects les liens)',
+            readRoles: 'Rôles en lecture',
+            writeRoles: 'Rôles en écriture',
+            rolesHint: 'séparés par des virgules, vide = tous les rôles',
+            invalid: 'Clé, libellé et type sont requis (ou un champ partagé choisi).',
+            requiredBlocked: (n: number) =>
+              `Le tracker contient ${n} ticket${n > 1 ? 's' : ''} : aucun champ obligatoire ne peut y être ajouté.`,
+            cancel: 'Annuler',
+            confirm: 'Valider',
+            saving: 'Enregistrement…',
+            failed: (message: string) => `L’ajout a été refusé : ${message}`,
+          },
+          edit: {
+            title: (key: string) => `Modifier le champ ${key}`,
+            immutable: 'La clé et le type de ce champ ne sont pas modifiables.',
+            label: 'Libellé',
+            required: 'Champ obligatoire',
+            content: 'Champ de contenu (sa modification rend suspects les liens)',
+            readRoles: 'Rôles en lecture',
+            writeRoles: 'Rôles en écriture',
+            rolesHint: 'séparés par des virgules, vide = tous les rôles',
+            invalid: 'Le libellé est requis (100 caractères au plus).',
+            cancel: 'Annuler',
+            confirm: 'Valider',
+            saving: 'Enregistrement…',
+            failed: (message: string) => `La modification a été refusée : ${message}`,
+          },
+          remove: {
+            title: (key: string) => `Supprimer le champ ${key} ?`,
+            purge: 'Retirer aussi les valeurs de ce champ des tickets',
+            cancel: 'Annuler',
+            confirm: 'Supprimer',
+            removing: 'Suppression…',
+            failed: (message: string) => `La suppression a été refusée : ${message}`,
+          },
+        },
+        impact: {
+          title: 'Aperçu d’impact',
+          none: 'Aucun changement.',
+          add: (key: string, label: string, type: string, tracker: string, artifacts: number) =>
+            `Le champ « ${key} » (${label}, type ${type}) est ajouté au tracker ${tracker} (${artifacts} ticket${artifacts > 1 ? 's' : ''}).`,
+          addFromShared: (key: string) =>
+            `Copié du champ partagé « ${key} » : les modifications ultérieures de la bibliothèque ne se répercutent pas sur ce tracker.`,
+          apiArtifacts: (n: number) => `${n} ticket${n > 1 ? 's' : ''} dans le tracker.`,
+          apiWithValue: (n: number) => `${n} avec une valeur pour ce champ.`,
+          apiWithoutValue: (n: number) => `${n} sans valeur pour ce champ.`,
+          isTitle: 'C’est le champ titre : il ne peut pas être supprimé.',
+          canBecomeRequired: 'Tous les tickets ont une valeur : le champ peut devenir obligatoire.',
+          cannotBecomeRequired: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} sans valeur : le champ ne peut pas devenir obligatoire (le serveur le refuserait).`,
+          canRemoveWithoutPurge:
+            'Aucun ticket n’a de valeur pour ce champ : la suppression est directe.',
+          purgeNeeded: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} ont une valeur pour ce champ : la purge la retirera de ces tickets (les révisions passées la conservent).`,
+          clientArtifacts: (n: number) =>
+            `${n} ticket${n > 1 ? 's' : ''} dans le tracker (compteur de la liste des trackers).`,
+          clientWithValueUnknown:
+            'Les tickets qui ont une valeur pour ce champ ne sont comptés que par l’aperçu d’impact de l’API (réservé à l’administrateur) : sans purge, le serveur refusera la suppression si l’un d’eux en a une.',
+          clientRequiredNote:
+            'Le champ deviendra obligatoire : le serveur refusera si un ticket n’a pas de valeur pour ce champ.',
+          changeLabel: (from: string, to: string) => `Libellé : « ${from} » → « ${to} ».`,
+          changeRequiredOn: 'Le champ devient obligatoire.',
+          changeRequiredOff: 'Le champ n’est plus obligatoire.',
+          changeContentOn: 'Le champ redevient un champ de contenu.',
+          changeContentOff:
+            'Le champ n’est plus un champ de contenu (les liens ne seront plus suspects).',
+          changeRoles: (kind: string, list: string) => `${kind} : ${list}.`,
+          changeRolesCleared: (kind: string) => `${kind} : tous les rôles.`,
+          readKind: 'Lecture',
+          writeKind: 'Écriture',
+        },
+        notifications: {
+          added: (key: string) => `Le champ ${key} a été ajouté.`,
+          updated: (key: string) => `Le champ ${key} a été modifié.`,
+          removed: (key: string, purge: boolean) =>
+            purge
+              ? `Le champ ${key} a été supprimé et ses valeurs retirées des tickets.`
+              : `Le champ ${key} a été supprimé.`,
+        },
+      },
+    },
+    champsPartages: {
+      title: 'Champs partagés',
+      intro: (p: string) =>
+        `Bibliothèque de champs types du projet ${p}, copiés dans un tracker à l’ajout d’un champ. Un champ de projet masque celui de l’organisation de même clé ; les champs de l’organisation se changent dans l’Administration.`,
+      loading: 'Chargement des champs partagés…',
+      loadError: {
+        title: 'Les champs partagés n’ont pas pu être lus.',
+        retry: 'Réessayer',
+      },
+      empty: 'Aucun champ partagé pour le moment.',
+      add: 'Ajouter un champ partagé',
+      table: {
+        tableLabel: 'Champs partagés du projet et de l’organisation',
+        key: 'Clé',
+        label: 'Libellé',
+        type: 'Type',
+        scope: 'Portée',
+        actions: 'Actions',
+        messages: {
+          selectAll: 'Sélectionner toutes les lignes',
+          selectRow: (row: string) => `Sélectionner ${row}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} lignes`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+        },
+      },
+      scope: { organization: 'Organisation', project: 'Projet' },
+      orgReadOnly: 'Les champs de l’organisation se changent dans l’Administration.',
+      actions: {
+        menu: (key: string) => `Actions du champ partagé ${key}`,
+        edit: 'Modifier',
+        remove: 'Supprimer',
+      },
+      dialogs: {
+        add: {
+          title: 'Ajouter un champ partagé',
+          key: 'Clé',
+          keyHint: 'minuscules, chiffres, tiret bas (40 caractères au plus)',
+          label: 'Libellé',
+          type: 'Type',
+          options: 'Valeurs de la liste',
+          optionsHint: 'séparées par des virgules',
+          invalid: 'Clé, libellé et type sont requis.',
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        },
+        edit: {
+          title: (key: string) => `Modifier le champ partagé ${key}`,
+          label: 'Libellé',
+          type: 'Type',
+          options: 'Valeurs de la liste',
+          optionsHint: 'séparées par des virgules',
+          invalid: 'Le libellé est requis (100 caractères au plus).',
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          failed: (message: string) => `La modification a été refusée : ${message}`,
+        },
+        remove: {
+          title: (key: string) => `Supprimer le champ partagé ${key} ?`,
+          cancel: 'Annuler',
+          confirm: 'Supprimer',
+          removing: 'Suppression…',
+          failed: (message: string) => `La suppression a été refusée : ${message}`,
+        },
+      },
+      impact: {
+        title: 'Aperçu d’impact',
+        none: 'Aucun changement.',
+        create: (key: string, label: string, type: string, p: string) =>
+          `Le champ partagé « ${key} » (${label}, type ${type}) est ajouté à la bibliothèque du projet ${p}.`,
+        changeLabel: (from: string, to: string) => `Libellé : « ${from} » → « ${to} ».`,
+        changeType: (from: string, to: string) => `Type : ${from} → ${to}.`,
+        changeOptions: (list: string) => `Valeurs de la liste : ${list}.`,
+        remove: (key: string, p: string) =>
+          `Le champ partagé « ${key} » est supprimé de la bibliothèque du projet ${p}.`,
+        copiesNote:
+          'Les champs déjà copiés dans les trackers ne changent pas : la copie est indépendante de la bibliothèque.',
+      },
+      notifications: {
+        saved: (key: string) => `Le champ partagé ${key} a été enregistré.`,
+        removed: (key: string) => `Le champ partagé ${key} a été supprimé.`,
+      },
+    },
+    trackersSection: {
+      title: 'Trackers',
+      intro: (p: string) =>
+        `Les trackers du projet ${p} : « Configurer » ouvre les paramètres du tracker (champs livrés en L63).`,
+      loading: 'Chargement des trackers…',
+      loadError: {
+        title: 'Les trackers n’ont pas pu être lus.',
+        retry: 'Réessayer',
+      },
+      empty: 'Aucun tracker pour le moment.',
+      createNotDelivered:
+        'La création d’un tracker arrive dans un prochain lot de la nouvelle interface.',
+      table: {
+        tableLabel: (p: string) => `Trackers du projet ${p}`,
+        key: 'Clé',
+        name: 'Nom',
+        type: 'Type',
+        tickets: 'Tickets',
+        actions: 'Actions',
+        messages: {
+          selectAll: 'Sélectionner toutes les lignes',
+          selectRow: (row: string) => `Sélectionner ${row}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} lignes`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+        },
+      },
+      configure: 'Configurer',
+    },
   },
   charge: {
     lead: 'La charge des équipes : tickets ouverts, en retard et reste à faire de chaque membre, par équipe.',
