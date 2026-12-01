@@ -217,7 +217,7 @@ function RequireDialog({
   const t = useT();
   const AP = t.settings.approbations;
   const D = AP.dialogs.require;
-  //  est renommé : un appel littéral en  serait pris pour un chargement dynamique par guard.test.ts
+  // renommé : un appel littéral « require(…) » serait pris pour un chargement dynamique par guard.test.ts
   const { require: requireImpact } = AP.impact;
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
