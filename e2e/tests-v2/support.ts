@@ -6272,12 +6272,15 @@ export async function stubSettings(
 }
 
 /**
- * L'écran Paramètres du tracker, section Champs (L63), et la section Champs partagés du projet : définition du
- * tracker (`GET …/trackers/:t`), liste des trackers (compteur de tickets), administrateurs délégués, types de
- * champ (`GET /v1/field-types`), champs partagés du projet (`GET/PUT/DELETE …/shared-fields…`), aperçu d'impact
- * d'un champ (`GET …/fields/:f/impact`) et écritures sur les champs (`POST/PATCH/DELETE …/fields…`).
- * Les lectures et écritures sont consignées (`gets`, `writes`) et les écritures appliquées à l'état simulé.
- * À appeler après `stubApi` (la dernière route posée gagne).
+ * L'écran Paramètres du tracker (L63 : section Champs ; L64 : sections Statuts, Workflow, Disposition, Général,
+ * Administrateurs) et la section Champs partagés du projet : définition du tracker (`GET …/trackers/:t`), liste
+ * des trackers (compteur de tickets), administrateurs délégués (`GET/PUT/DELETE …/admins…`), types de champ
+ * (`GET /v1/field-types`), types de tracker (`GET /v1/tracker-types`), comptes (`GET /v1/users`), champs partagés
+ * du projet (`GET/PUT/DELETE …/shared-fields…`), aperçu d'impact d'un champ (`GET …/fields/:f/impact`), écritures
+ * sur les champs (`POST/PATCH/DELETE …/fields…`), les statuts (`POST/PATCH …/statuses…`), les transitions
+ * (`POST …/transitions`), la disposition (`PATCH …/layout`), le type (`PATCH …/type`) et le mode d'historique
+ * (`PATCH …/history-mode`). Les lectures et écritures sont consignées (`gets`, `writes`) et les écritures
+ * appliquées à l'état simulé. À appeler après `stubApi` (la dernière route posée gagne).
  */
 export async function stubTrackerSettings(
   page: Page,
@@ -6331,25 +6334,35 @@ export async function stubTrackerSettings(
     },
     { key: 'site', label: 'Site', type: 'text', config: {}, scope: 'organization' },
   ];
+  let statuses: Array<Record<string, unknown>> = [
+    { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: null, position: 0 },
+    {
+      id: 's2',
+      key: 'review',
+      name: 'En revue',
+      category: 'in_progress',
+      color: null,
+      position: 1,
+    },
+  ];
+  let transitions: Array<Record<string, unknown>> = [
+    { id: 't1', name: 'Mettre en revue', fromStatusId: 's1', toStatusId: 's2' },
+  ];
+  let layout: unknown = null;
+  let typeKey: string | null = 'bug';
+  let historyMode = 'direct';
+  let admins: Array<Record<string, unknown>> = [
+    { subject: 'u9', name: 'Autre Personne', grantedAt: '2026-11-20T10:00:00.000Z' },
+  ];
   const def = () => ({
     key: tracker,
     name: 'Exigences logicielles',
-    typeKey: 'bug',
-    historyMode: 'direct',
-    layout: null,
+    typeKey,
+    historyMode,
+    layout,
     fields,
-    statuses: [
-      { id: 's1', key: 'open', name: 'Ouvert', category: 'todo', color: null, position: 0 },
-      {
-        id: 's2',
-        key: 'review',
-        name: 'En revue',
-        category: 'in_progress',
-        color: null,
-        position: 1,
-      },
-    ],
-    transitions: [{ id: 't1', name: 'Mettre en revue', fromStatusId: 's1', toStatusId: 's2' }],
+    statuses,
+    transitions,
   });
   await page.route(new RegExp(`${base}/trackers$`), (route) => {
     read(route);
@@ -6370,8 +6383,34 @@ export async function stubTrackerSettings(
   });
   await page.route(new RegExp(`${base}/trackers/${tracker}/admins$`), (route) => {
     read(route);
+    return json(route, admins);
+  });
+  await page.route(/\/v1\/tracker-types$/, (route) => {
+    read(route);
     return json(route, [
-      { subject: 'u9', name: 'Autre Personne', grantedAt: '2026-11-20T10:00:00.000Z' },
+      {
+        key: 'bug',
+        name: 'Bug',
+        description: 'Défaut logiciel',
+        category: 'development',
+        builtin: true,
+        modified: false,
+      },
+      {
+        key: 'exigence',
+        name: 'Exigence',
+        description: 'Exigence du client',
+        category: 'development',
+        builtin: false,
+        modified: true,
+      },
+    ]);
+  });
+  await page.route(/\/v1\/users$/, (route) => {
+    read(route);
+    return json(route, [
+      { subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev', email: null },
+      { subject: 'u3', username: 'pm.dev', displayName: 'Chef Projet', email: null },
     ]);
   });
   await page.route(/\/v1\/field-types$/, (route) => {
@@ -6475,5 +6514,92 @@ export async function stubTrackerSettings(
     }
     return json(route, { error: 'méthode' }, 405);
   });
+  // — écritures L64 : statuts, transitions, disposition, type, mode d'historique, administrateurs délégués —
+  await page.route(new RegExp(`${base}/trackers/${tracker}/admins/[^/]+$`), (route) => {
+    const subject = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1)!);
+    write(route);
+    if (route.request().method() === 'PUT') {
+      admins = [
+        ...admins.filter((a) => a.subject !== subject),
+        {
+          subject,
+          name: subject === 'u3' ? 'Chef Projet' : null,
+          grantedAt: '2026-12-01T09:00:00.000Z',
+        },
+      ];
+      return route.fulfill({ status: 204 });
+    }
+    if (route.request().method() === 'DELETE') {
+      admins = admins.filter((a) => a.subject !== subject);
+      return route.fulfill({ status: 204 });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/statuses$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    statuses = [
+      ...statuses,
+      {
+        id: `s${statuses.length + 1}`,
+        key: body['key'],
+        name: body['name'],
+        category: body['category'],
+        color: body['color'] ?? null,
+        position: statuses.length,
+      },
+    ];
+    return json(route, { added: body['key'] });
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/statuses/[^/]+$`), (route) => {
+    const key = decodeURIComponent(new URL(route.request().url()).pathname.split('/').at(-1)!);
+    if (route.request().method() !== 'PATCH') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    statuses = statuses.map((s) =>
+      s.key === key
+        ? {
+            ...s,
+            name: (body['name'] as string | undefined) ?? s.name,
+            category: (body['category'] as string | undefined) ?? s.category,
+            color: 'color' in body ? body['color'] : s.color,
+          }
+        : s,
+    );
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(new RegExp(`${base}/trackers/${tracker}/transitions$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const body = route.request().postDataJSON() as {
+      name: string;
+      from: string | null;
+      to: string;
+    };
+    const idOf = (key: string | null) =>
+      key === null ? null : (statuses.find((s) => s.key === key)?.['id'] ?? null);
+    transitions = [
+      ...transitions,
+      {
+        id: `t${transitions.length + 1}`,
+        name: body.name,
+        fromStatusId: idOf(body.from),
+        toStatusId: idOf(body.to),
+      },
+    ];
+    return json(route, { added: body.name });
+  });
+  for (const segment of ['layout', 'type', 'history-mode'] as const) {
+    await page.route(new RegExp(`${base}/trackers/${tracker}/${segment}$`), (route) => {
+      if (route.request().method() !== 'PATCH') return json(route, { error: 'méthode' }, 405);
+      write(route);
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      if (segment === 'layout') layout = body['layout'];
+      else if (segment === 'type') typeKey = (body['typeKey'] as string | null) ?? null;
+      else historyMode = (body['mode'] as string) ?? historyMode;
+      return route.fulfill({ status: 204 });
+    });
+  }
   return calls;
 }
