@@ -667,7 +667,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
 #### L63 [x] Configuration des trackers : champs
 - **Livrables** : champs avec aperçu d'impact et champs partagés du projet.
 
-#### L64 [ ] Configuration des trackers : statuts, workflow, disposition
+#### L64 [x] Configuration des trackers : statuts, workflow, disposition
 - **Livrables** :
   - statuts et teintes ;
   - éditeur de transitions au clavier ;
