@@ -181,3 +181,109 @@ export const TRACKER_TYPES_RESPONSE = [
     modified: true,
   },
 ];
+
+/** `GET /v1/projects/ARI/boards` simulé (L65) : un board configuré sur le tracker BUG. */
+export const BOARDS_RESPONSE = [{ key: 'kanban', name: 'Kanban', trackerKeys: ['BUG'] }];
+
+/** `GET /v1/projects/ARI/automations` simulé (L65) : une règle active, une en pause. */
+export const RULES_RESPONSE = [
+  {
+    id: 'r1',
+    name: 'Bug bloquant signalé',
+    enabled: true,
+    trigger: 'artifact.created',
+    condition: 'severity = bloquante',
+    actions: [{ type: 'comment', body: 'Bug bloquant : prise en charge prioritaire demandée.' }],
+  },
+  {
+    id: 'r2',
+    name: 'Relance des tickets bloqués',
+    enabled: false,
+    trigger: 'schedule',
+    condition: 'status = blocked',
+    actions: [{ type: 'comment', body: 'Toujours bloqué : à traiter au prochain point d’équipe.' }],
+  },
+];
+
+/** `GET /v1/automations/r1/runs` simulé (L65). */
+export const RULE_RUNS_RESPONSE = [
+  { artifactKey: 'ARI-BUG-0001', status: 'ok', detail: '', at: '2026-11-20T10:00:00.000Z' },
+  {
+    artifactKey: 'ARI-BUG-0002',
+    status: 'skipped',
+    detail: 'condition non remplie',
+    at: '2026-11-20T11:00:00.000Z',
+  },
+];
+
+/** `GET /v1/projects/ARI/baselines` simulé (L65) : deux baselines. */
+export const BASELINES_RESPONSE = [
+  {
+    name: 'v2.0',
+    gitTag: 'refs/tags/v2.0',
+    gitSha: 'abcdef1234567890',
+    docShas: { urd: 'sha1111111' },
+    createdBy: 'u1',
+    createdAt: '2026-11-20T10:00:00.000Z',
+  },
+  {
+    name: 'v1.0',
+    gitTag: 'refs/tags/v1.0',
+    gitSha: '1234567890abcdef',
+    docShas: { urd: 'sha0000000' },
+    createdBy: 'u1',
+    createdAt: '2026-10-01T09:00:00.000Z',
+  },
+];
+
+/** `GET /v1/projects/ARI/baselines-diff?from=v1.0&to=v2.0` simulé (L65). */
+export const BASELINE_DIFF_RESPONSE = {
+  created: ['ARI-BUG-0007'],
+  modified: ['ARI-BUG-0001'],
+  deleted: [],
+  trackers: ['BUG'],
+  docs: [
+    {
+      source: 'urd',
+      from: 'sha0000000',
+      to: 'sha1111111',
+      added: [{ uid: 'URD-12', title: 'Authentification forte' }],
+      modified: [],
+      removed: [{ uid: 'URD-03', title: 'Ancien login' }],
+    },
+  ],
+};
+
+/** `GET /v1/projects/ARI/baselines-diff/export?from=v1.0&to=v2.0` simulé (L65). */
+export const BASELINE_EXPORT_RESPONSE = {
+  filename: 'baselines-ARI-v1.0-v2.0.csv',
+  csv: '﻿kind,change,key,title\nitem,added,ARI-BUG-0007,\n',
+};
+
+/** `GET /v1/projects/ARI/approvals` simulé (L65) : un jalon exigé en attente, une baseline non requise. */
+export const APPROVALS_RESPONSE = [
+  {
+    type: 'release',
+    ref: 'V2.0',
+    id: 'rel-1',
+    requiresApproval: true,
+    state: 'pending',
+    decisions: [],
+  },
+  {
+    type: 'baseline',
+    ref: 'v1.0',
+    id: 'base-1',
+    requiresApproval: false,
+    state: 'not_required',
+    decisions: [
+      {
+        approver: 'u9',
+        approverName: 'Qa Dev',
+        decision: 'approved',
+        comment: 'vu',
+        decidedAt: '2026-11-21T08:00:00.000Z',
+      },
+    ],
+  },
+];
