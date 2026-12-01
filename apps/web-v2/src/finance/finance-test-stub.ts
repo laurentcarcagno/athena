@@ -1,8 +1,9 @@
 /**
- * Réponses simulées de l'écran Finances (`/finances`, lot L60), pour les tests qui le montent : catégories
- * (`GET /v1/finance/categories`), taux (`GET /v1/finance/rates`), projets (`GET /v1/projects`), comptes
- * (`GET /v1/users`) et finances d'un projet (`GET /v1/finance/projects/:p`). À appeler dans le `fetch`
- * simulé avant le repli 404.
+ * Réponses simulées de l'écran Finances (`/finances`, lots L60 et L61), pour les tests qui le montent :
+ * catégories (`GET /v1/finance/categories`), taux (`GET /v1/finance/rates`), projets (`GET /v1/projects`),
+ * comptes (`GET /v1/users`), finances d'un projet (`GET /v1/finance/projects/:p`), coût du temps passé
+ * (`GET /v1/finance/projects/:p/time-cost`) et le compte rendu d'un import de réels
+ * (`POST /v1/finance/actuals/import`). À appeler dans le `fetch` simulé avant le repli 404.
  */
 
 /** `GET /v1/finance/categories` simulé : trois catégories. */
@@ -68,15 +69,29 @@ export const FINANCE_PROJECT_RESPONSE = {
   ],
 };
 
+/** `GET /v1/finance/projects/:p/time-cost` simulé : coût valorisé, minutes saisies, minutes non valorisées. */
+export const TIME_COST_RESPONSE = { cost: 6375, minutes: 5100, unpricedMinutes: 480 };
+
+/** `POST /v1/finance/actuals/import` simulé : une ligne retenue, une refusée (catégorie inconnue). */
+export const IMPORT_REPORT_RESPONSE = {
+  batchId: 'batch-1',
+  fileName: 'reels.csv',
+  rows: 2,
+  imported: 1,
+  rejected: [{ line: 3, reason: 'catégorie inconnue : inconnu' }],
+  alreadyImported: false,
+};
+
 /**
- * Répond aux lectures de l'écran Finances ; `opts.fail` force une 500 sur l'endpoint nommé, `moduleOff`
- * fait répondre 404 (module `ppm.finance` inactif) et `forbidden` une 403. Les écritures répondent 200/201.
+ * Répond aux lectures et écritures de l'écran Finances ; `opts.fail` force une 500 sur l'endpoint nommé,
+ * `moduleOff` fait répondre 404 (module `ppm.finance` inactif) et `forbidden` une 403. Les écritures
+ * répondent 200/201 (l'import répond le compte rendu `IMPORT_REPORT_RESPONSE`).
  */
 export function financeResponse(
   method: string,
   url: string,
   opts: {
-    fail?: 'categories' | 'rates' | 'project' | 'projects';
+    fail?: 'categories' | 'rates' | 'project' | 'projects' | 'timeCost';
     moduleOff?: boolean;
     forbidden?: boolean;
   } = {},
@@ -100,6 +115,10 @@ export function financeResponse(
   if (method === 'PUT' && path === '/v1/finance/categories') return json(200, CATEGORIES_RESPONSE);
   if (method === 'POST' && path === '/v1/finance/budget') return json(201, {});
   if (method === 'POST' && path === '/v1/finance/commitments') return json(201, {});
+  if (method === 'POST' && path === '/v1/finance/actuals') return json(201, {});
+  if (method === 'PUT' && path === '/v1/finance/forecasts') return json(200, {});
+  if (method === 'POST' && path === '/v1/finance/actuals/import')
+    return json(200, IMPORT_REPORT_RESPONSE);
   if (method === 'GET' && path === '/v1/projects') {
     if (opts.fail === 'projects') return json(500, {});
     if (opts.forbidden) return json(403, { error: 'forbidden', message: 'Lecture interdite.' });
@@ -110,6 +129,12 @@ export function financeResponse(
     if (opts.moduleOff) return json(404, { error: 'not_found', message: 'Module inactif.' });
     if (opts.forbidden) return json(403, { error: 'forbidden', message: 'Réservé à la finance.' });
     return json(200, FINANCE_PROJECT_RESPONSE);
+  }
+  if (method === 'GET' && /^\/v1\/finance\/projects\/[^/]+\/time-cost$/.test(path)) {
+    if (opts.fail === 'timeCost') return json(500, {});
+    if (opts.moduleOff) return json(404, { error: 'not_found', message: 'Module inactif.' });
+    if (opts.forbidden) return json(403, { error: 'forbidden', message: 'Réservé à la finance.' });
+    return json(200, TIME_COST_RESPONSE);
   }
   return null;
 }

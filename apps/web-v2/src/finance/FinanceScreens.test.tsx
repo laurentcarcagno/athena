@@ -29,7 +29,7 @@ function stubApi(
   options: {
     roles?: string[];
     features?: Record<string, boolean>;
-    fail?: 'categories' | 'rates' | 'project' | 'projects';
+    fail?: 'categories' | 'rates' | 'project' | 'projects' | 'timeCost';
     moduleOff?: boolean;
     forbidden?: boolean;
     projectsForbidden?: boolean;
@@ -167,6 +167,17 @@ beforeEach(() => {
   localStorage.clear();
   FakeSource.all = [];
   vi.stubGlobal('EventSource', FakeSource as unknown as typeof EventSource);
+  // jsdom n’imite pas Blob.text() : lecture du CSV par FileReader
+  if (typeof File.prototype.text !== 'function') {
+    File.prototype.text = function (this: File) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(this);
+      });
+    };
+  }
   for (const toast of [...toastQueue.visibleToasts]) toastQueue.close(toast.key);
 });
 
@@ -356,6 +367,146 @@ describe('écran Finances (/finances, L60)', () => {
         ),
       ).toBe(true),
     );
+  });
+
+  it('onglet Projet (L61) : coût du temps passé rendu, réel (POST), prévision (PUT) et import CSV (POST + compte rendu) consignés', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount('/finances?onglet=projet', ['athena-admin']);
+    await screen.findByRole('heading', { level: 1, name: 'Finances' });
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe('/finances?onglet=projet&projet=ARI'),
+    );
+
+    // coût du temps passé lu et rendu (5 100 min = 85:00, dont 480 min = 8:00 non valorisées)
+    await waitFor(() =>
+      expect(
+        calls.some((c) => c.method === 'GET' && c.url === '/v1/finance/projects/ARI/time-cost'),
+      ).toBe(true),
+    );
+    const tcTable = await screen.findByRole('table', { name: F.projet.timeCost.caption('ARI') });
+    expect(within(tcTable).getByText(/6\D?375/)).toBeTruthy();
+    expect(within(tcTable).getByText('85:00')).toBeTruthy();
+    expect(within(tcTable).getByText('8:00')).toBeTruthy();
+
+    // ajouter un réel : POST /v1/finance/actuals (période effacée puis saisie, mois courant par défaut)
+    await user.click(await screen.findByRole('button', { name: F.projet.actual.add }));
+    let dialog = await screen.findByRole('dialog');
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: new RegExp(F.projet.dialogs.actual.category.label),
+      }),
+    );
+    let listbox = await screen.findByRole('listbox');
+    await user.click(within(listbox).getByRole('option', { name: 'Développement (dev)' }));
+    const period = within(dialog).getByLabelText(F.projet.dialogs.actual.period.label);
+    await user.clear(period);
+    await user.type(period, '2026-11');
+    await user.type(within(dialog).getByLabelText(F.projet.dialogs.actual.amount), '1200');
+    await user.click(within(dialog).getByRole('button', { name: F.projet.dialogs.actual.confirm }));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) =>
+            c.method === 'POST' &&
+            c.url === '/v1/finance/actuals' &&
+            (c.body as { project: string; category: string; period: string; amount: number })
+              .project === 'ARI' &&
+            (c.body as { category: string }).category === 'dev' &&
+            (c.body as { period: string }).period === '2026-11' &&
+            (c.body as { amount: number }).amount === 1200,
+        ),
+      ).toBe(true),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    // saisir la prévision : PUT /v1/finance/forecasts
+    await user.click(await screen.findByRole('button', { name: F.projet.forecast.add }));
+    dialog = await screen.findByRole('dialog');
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: new RegExp(F.projet.dialogs.forecast.category.label),
+      }),
+    );
+    listbox = await screen.findByRole('listbox');
+    await user.click(within(listbox).getByRole('option', { name: 'Licences (licences)' }));
+    const periodF = within(dialog).getByLabelText(F.projet.dialogs.forecast.period.label);
+    await user.clear(periodF);
+    await user.type(periodF, '2026-12');
+    await user.type(within(dialog).getByLabelText(F.projet.dialogs.forecast.amount), '3000');
+    await user.click(
+      within(dialog).getByRole('button', { name: F.projet.dialogs.forecast.confirm }),
+    );
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) =>
+            c.method === 'PUT' &&
+            c.url === '/v1/finance/forecasts' &&
+            (c.body as { project: string; category: string; period: string; amount: number })
+              .project === 'ARI' &&
+            (c.body as { category: string }).category === 'licences' &&
+            (c.body as { period: string }).period === '2026-12' &&
+            (c.body as { amount: number }).amount === 3000,
+        ),
+      ).toBe(true),
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    // importer des réels (CSV) : POST /v1/finance/actuals/import, compte rendu rendu dans la modale
+    await user.click(await screen.findByRole('button', { name: F.projet.importCsv.add }));
+    dialog = await screen.findByRole('dialog');
+    const input = dialog.querySelector('input[type="file"]') as HTMLInputElement;
+    await user.upload(
+      input,
+      new File(
+        [
+          [
+            'projet;catégorie;période;montant',
+            'ARI;dev;2026-11;100',
+            'ARI;inconnu;2026-11;50',
+          ].join('\n'),
+        ],
+        'reels.csv',
+        { type: 'text/csv' },
+      ),
+    );
+    // aperçu du nombre de lignes de données (en-tête facultatif)
+    await waitFor(() =>
+      expect(within(dialog).getByText(/reels\.csv/).textContent).toContain(
+        F.projet.dialogs.import.rows(2),
+      ),
+    );
+    await user.click(within(dialog).getByRole('button', { name: F.projet.dialogs.import.confirm }));
+    await waitFor(() =>
+      expect(
+        calls.some(
+          (c) =>
+            c.method === 'POST' &&
+            c.url === '/v1/finance/actuals/import' &&
+            (c.body as { fileName: string }).fileName === 'reels.csv' &&
+            (c.body as { content: string }).content.includes('ARI;dev;2026-11;100'),
+        ),
+      ).toBe(true),
+    );
+    // compte rendu : synthèse + ligne refusée avec son motif — la modale reste ouverte après le rechargement
+    await waitFor(() =>
+      expect(
+        within(dialog).getByText(F.projet.dialogs.import.report.summary(2, 1, 1)),
+      ).toBeTruthy(),
+    );
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    const reportTable = within(dialog).getByRole('table', {
+      name: F.projet.dialogs.import.reportCaption('reels.csv'),
+    });
+    expect(within(reportTable).getByText('catégorie inconnue : inconnu')).toBeTruthy();
+    expect(within(reportTable).getByText('3')).toBeTruthy();
+    // « Fermer » referme la modale une fois le compte rendu affiché (bouton de pied de modale)
+    const closeButtons = within(dialog).getAllByRole('button', {
+      name: F.projet.dialogs.import.close,
+    });
+    await user.click(closeButtons[closeButtons.length - 1]!);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('un rôle hors des sections (pm) voit « réservé », sans aucun appel aux finances', async () => {
