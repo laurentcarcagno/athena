@@ -3294,7 +3294,8 @@ export const en: Dictionary = {
         removeDialog: {
           title: (key: string, builtin: boolean) =>
             builtin ? `Restore shipped template ${key}` : `Delete template ${key}`,
-          body: (key: string) => `Template ${key} disappears from the choices when creating a tracker.`,
+          body: (key: string) =>
+            `Template ${key} disappears from the choices when creating a tracker.`,
         },
       },
       gabaritsDeProjet: {
@@ -3354,7 +3355,8 @@ export const en: Dictionary = {
         },
         resolved: {
           title: (key: string) => `Resolved preview of ${key}`,
-          intro: 'What this template would publish now: resolved trackers (inheritance applied) and parent.',
+          intro:
+            'What this template would publish now: resolved trackers (inheritance applied) and parent.',
           trackers: 'Resolved trackers',
           parent: (key: string, version: string) => `Inherited from ${key} (version ${version})`,
           noParent: 'No inheritance.',
@@ -3367,7 +3369,9 @@ export const en: Dictionary = {
           confirm: 'Import',
           importing: 'Importing…',
           done: (key: string, created: boolean) =>
-            created ? `Template “${key}” created from the YAML.` : `Draft “${key}” replaced from the YAML.`,
+            created
+              ? `Template “${key}” created from the YAML.`
+              : `Draft “${key}” replaced from the YAML.`,
           impact: (text: string) => `${text.length} characters to import.`,
         },
         export: {
@@ -3397,10 +3401,12 @@ export const en: Dictionary = {
           rulesRetired: (list: string) => `Rules retired: ${list}.`,
           phasesAdded: (list: string) => `Phases added: ${list}.`,
           phasesRemoved: (list: string) => `Phases removed: ${list}.`,
-          drift: (total: number) => `Project drift: ${total} addition${total > 1 ? 's' : ''} beyond the template.`,
+          drift: (total: number) =>
+            `Project drift: ${total} addition${total > 1 ? 's' : ''} beyond the template.`,
         },
         impact: {
-          create: (key: string, trackers: string) => `Template ${key} is created with trackers: ${trackers}.`,
+          create: (key: string, trackers: string) =>
+            `Template ${key} is created with trackers: ${trackers}.`,
           update: (key: string, added: string, removed: string) =>
             `Draft of ${key} modified${added ? `; added: ${added}` : ''}${removed ? `; removed: ${removed}` : ''}.`,
           remove: (key: string, builtin: boolean) =>
@@ -3414,7 +3420,8 @@ export const en: Dictionary = {
         removeDialog: {
           title: (key: string, builtin: boolean) =>
             builtin ? `Restore shipped template ${key}` : `Delete template ${key}`,
-          body: (key: string) => `Template ${key} disappears from the choices when creating a project.`,
+          body: (key: string) =>
+            `Template ${key} disappears from the choices when creating a project.`,
         },
       },
       typesDeLien: {
@@ -3471,7 +3478,8 @@ export const en: Dictionary = {
         removeDialog: {
           title: (key: string, builtin: boolean) =>
             builtin ? `Restore shipped link type ${key}` : `Delete link type ${key}`,
-          body: (key: string) => `Link type ${key} disappears from the selectors; its existing links remain (deletion is refused while it carries any).`,
+          body: (key: string) =>
+            `Link type ${key} disappears from the selectors; its existing links remain (deletion is refused while it carries any).`,
         },
       },
       reglesDeCouverture: {
@@ -3514,7 +3522,8 @@ export const en: Dictionary = {
             `Rule ${key} will require ${min} link${min > 1 ? 's' : ''} of type ${link} on ${from} (target ${target}%).`,
           update: (key: string, from: string, link: string, min: number, target: number) =>
             `Rule ${key} becomes: ${from}, type ${link}, ${min} min. link${min > 1 ? 's' : ''}, target ${target}%.`,
-          remove: (key: string) => `Rule ${key} is deleted: projects that inherited it will no longer receive it.`,
+          remove: (key: string) =>
+            `Rule ${key} is deleted: projects that inherited it will no longer receive it.`,
           note: 'Rules already copied into projects do not change: they are refreshed on creation or upgrade.',
         },
         removeDialog: {
@@ -3548,7 +3557,8 @@ export const en: Dictionary = {
           optionsHint: 'Required for select and multiselect types.',
         },
         impact: {
-          create: (key: string, label: string, type: string) => `Shared field ${key} “${label}” (${type}) is created.`,
+          create: (key: string, label: string, type: string) =>
+            `Shared field ${key} “${label}” (${type}) is created.`,
           changeLabel: (from: string, to: string) => `Label: “${from}” becomes “${to}”.`,
           changeType: (from: string, to: string) => `Type: ${from} becomes ${to}.`,
           changeOptions: (options: string) => `List values: ${options}.`,

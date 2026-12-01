@@ -3311,7 +3311,8 @@ export const fr = {
           trackerNone: 'Choisissez un tracker…',
         },
         impact: {
-          create: (key: string, tracker: string) => `Le gabarit ${key} reprend le tracker ${tracker}.`,
+          create: (key: string, tracker: string) =>
+            `Le gabarit ${key} reprend le tracker ${tracker}.`,
           update: (key: string, tracker: string) =>
             tracker !== ''
               ? `Le gabarit ${key} reprend désormais le tracker ${tracker}.`
@@ -3325,7 +3326,8 @@ export const fr = {
         removeDialog: {
           title: (key: string, builtin: boolean) =>
             builtin ? `Rétablir le gabarit livré ${key}` : `Supprimer le gabarit ${key}`,
-          body: (key: string) => `Le gabarit ${key} disparaît des choix à la création d’un tracker.`,
+          body: (key: string) =>
+            `Le gabarit ${key} disparaît des choix à la création d’un tracker.`,
         },
       },
       gabaritsDeProjet: {
@@ -3399,7 +3401,9 @@ export const fr = {
           confirm: 'Importer',
           importing: 'Import…',
           done: (key: string, created: boolean) =>
-            created ? `Gabarit « ${key} » créé depuis le YAML.` : `Brouillon « ${key} » remplacé depuis le YAML.`,
+            created
+              ? `Gabarit « ${key} » créé depuis le YAML.`
+              : `Brouillon « ${key} » remplacé depuis le YAML.`,
           impact: (text: string) => `${text.length} caractères à importer.`,
         },
         export: {
@@ -3429,10 +3433,12 @@ export const fr = {
           rulesRetired: (list: string) => `Règles retirées : ${list}.`,
           phasesAdded: (list: string) => `Phases ajoutées : ${list}.`,
           phasesRemoved: (list: string) => `Phases retirées : ${list}.`,
-          drift: (total: number) => `Dérive du projet : ${total} ajout${total > 1 ? 's' : ''} par rapport au gabarit.`,
+          drift: (total: number) =>
+            `Dérive du projet : ${total} ajout${total > 1 ? 's' : ''} par rapport au gabarit.`,
         },
         impact: {
-          create: (key: string, trackers: string) => `Le gabarit ${key} est créé avec les trackers : ${trackers}.`,
+          create: (key: string, trackers: string) =>
+            `Le gabarit ${key} est créé avec les trackers : ${trackers}.`,
           update: (key: string, added: string, removed: string) =>
             `Brouillon de ${key} modifié${added ? ` ; ajout : ${added}` : ''}${removed ? ` ; retrait : ${removed}` : ''}.`,
           remove: (key: string, builtin: boolean) =>
@@ -3503,7 +3509,8 @@ export const fr = {
         removeDialog: {
           title: (key: string, builtin: boolean) =>
             builtin ? `Rétablir le type de lien livré ${key}` : `Supprimer le type de lien ${key}`,
-          body: (key: string) => `Le type ${key} disparaît des sélecteurs ; ses liens existants restent (la suppression est refusée s’il en porte).`,
+          body: (key: string) =>
+            `Le type ${key} disparaît des sélecteurs ; ses liens existants restent (la suppression est refusée s’il en porte).`,
         },
       },
       reglesDeCouverture: {
@@ -3546,7 +3553,8 @@ export const fr = {
             `La règle ${key} exigera ${min} lien${min > 1 ? 's' : ''} de type ${link} sur ${from} (objectif ${target} %).`,
           update: (key: string, from: string, link: string, min: number, target: number) =>
             `La règle ${key} devient : ${from}, type ${link}, ${min} lien${min > 1 ? 's' : ''} min., objectif ${target} %.`,
-          remove: (key: string) => `La règle ${key} est supprimée : les projets qui la reprenaient ne la recevront plus.`,
+          remove: (key: string) =>
+            `La règle ${key} est supprimée : les projets qui la reprenaient ne la recevront plus.`,
           note: 'Les règles déjà copiées dans les projets ne changent pas : elles sont remises à jour à la création ou à la montée de version.',
         },
         removeDialog: {
@@ -3580,7 +3588,8 @@ export const fr = {
           optionsHint: 'Requis pour les types select et multiselect.',
         },
         impact: {
-          create: (key: string, label: string, type: string) => `Le champ partagé ${key} « ${label} » (${type}) est créé.`,
+          create: (key: string, label: string, type: string) =>
+            `Le champ partagé ${key} « ${label} » (${type}) est créé.`,
           changeLabel: (from: string, to: string) => `Libellé : « ${from} » devient « ${to} ».`,
           changeType: (from: string, to: string) => `Type : ${from} devient ${to}.`,
           changeOptions: (options: string) => `Valeurs de la liste : ${options}.`,

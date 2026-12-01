@@ -47,12 +47,25 @@ const asCount = (value: unknown, max: number): number =>
 // ————————————————————————————————————————————————————————————————————————————
 // Types de tracker (`/v1/tracker-types`)
 
-export const TRACKER_TYPE_CATEGORIES = ['engineering', 'development', 'verification', 'management'] as const;
+export const TRACKER_TYPE_CATEGORIES = [
+  'engineering',
+  'development',
+  'verification',
+  'management',
+] as const;
 export type TrackerTypeCategory = (typeof TRACKER_TYPE_CATEGORIES)[number];
 export const isTrackerTypeCategory = (value: unknown): value is TrackerTypeCategory =>
   typeof value === 'string' && (TRACKER_TYPE_CATEGORIES as readonly string[]).includes(value);
 
-export const TRACKER_VIEWS = ['tableau', 'board', 'arbre', 'matrice', 'document', 'timeline', 'calendrier'] as const;
+export const TRACKER_VIEWS = [
+  'tableau',
+  'board',
+  'arbre',
+  'matrice',
+  'document',
+  'timeline',
+  'calendrier',
+] as const;
 export type TrackerViewKind = (typeof TRACKER_VIEWS)[number];
 export const isTrackerViewKind = (value: unknown): value is TrackerViewKind =>
   typeof value === 'string' && (TRACKER_VIEWS as readonly string[]).includes(value);
@@ -104,7 +117,8 @@ export function readTrackerTypes(raw: unknown): TrackerTypeView[] {
           type: asString(f['type']),
           required: asBool(f['required']),
           config: isRecord(f['config']) ? f['config'] : {},
-          semanticRole: typeof f['semanticRole'] === 'string' ? (f['semanticRole'] as string) : null,
+          semanticRole:
+            typeof f['semanticRole'] === 'string' ? (f['semanticRole'] as string) : null,
         });
       }
     out.push({
@@ -146,7 +160,12 @@ export const trackerTypeDraftOf = (t: TrackerTypeView): TrackerTypeDraft => ({
   description: t.description,
   category: t.category,
   defaultViews: [...t.defaultViews],
-  baseFields: t.baseFields.map((f) => ({ key: f.key, label: f.label, type: f.type, required: f.required })),
+  baseFields: t.baseFields.map((f) => ({
+    key: f.key,
+    label: f.label,
+    type: f.type,
+    required: f.required,
+  })),
 });
 
 /**
@@ -394,9 +413,15 @@ export function readProjectTemplates(raw: unknown): ProjectTemplateView[] {
     if (!isRecord(row)) continue;
     const key = asString(row['key']);
     if (key === '') continue;
-    const parent = isRecord(row['parent']) && asString(row['parent']['key']) !== ''
-      ? { key: asString(row['parent']['key']), ...(asString(row['parent']['version']) !== '' ? { version: asString(row['parent']['version']) } : {}) }
-      : null;
+    const parent =
+      isRecord(row['parent']) && asString(row['parent']['key']) !== ''
+        ? {
+            key: asString(row['parent']['key']),
+            ...(asString(row['parent']['version']) !== ''
+              ? { version: asString(row['parent']['version']) }
+              : {}),
+          }
+        : null;
     out.push({
       key,
       name: asString(row['name']),
@@ -404,7 +429,9 @@ export function readProjectTemplates(raw: unknown): ProjectTemplateView[] {
       builtin: asBool(row['builtin']),
       modified: asBool(row['modified']),
       trackers: Array.isArray(row['trackers'])
-        ? row['trackers'].map(readTemplateTracker).filter((t): t is TemplateTrackerView => t !== null)
+        ? row['trackers']
+            .map(readTemplateTracker)
+            .filter((t): t is TemplateTrackerView => t !== null)
         : [],
       parent,
       version: asString(row['version']) || null,
@@ -478,9 +505,10 @@ export function readResolvedTemplate(raw: unknown): ResolvedTemplateView | null 
   const trackers = Array.isArray(raw['trackers'])
     ? raw['trackers'].map(readTemplateTracker).filter((t): t is TemplateTrackerView => t !== null)
     : [];
-  const parent = isRecord(raw['parent']) && asString(raw['parent']['key']) !== ''
-    ? { key: asString(raw['parent']['key']), version: asString(raw['parent']['version']) }
-    : null;
+  const parent =
+    isRecord(raw['parent']) && asString(raw['parent']['key']) !== ''
+      ? { key: asString(raw['parent']['key']), version: asString(raw['parent']['version']) }
+      : null;
   return { trackers, parent };
 }
 
@@ -584,12 +612,14 @@ export function projectTemplateImpactOf(
     key: (draft?.key ?? view?.key ?? '').trim(),
     name: (draft?.name ?? view?.name ?? '').trim(),
     builtin: view?.builtin ?? false,
-    trackersAdded: afterTrackers !== null && beforeTrackers !== null
-      ? afterTrackers.filter((k) => !beforeTrackers.includes(k))
-      : [],
-    trackersRemoved: afterTrackers !== null && beforeTrackers !== null
-      ? beforeTrackers.filter((k) => !afterTrackers.includes(k))
-      : [],
+    trackersAdded:
+      afterTrackers !== null && beforeTrackers !== null
+        ? afterTrackers.filter((k) => !beforeTrackers.includes(k))
+        : [],
+    trackersRemoved:
+      afterTrackers !== null && beforeTrackers !== null
+        ? beforeTrackers.filter((k) => !afterTrackers.includes(k))
+        : [],
     version: view?.version ?? null,
     nextVersion: nextVersionOf(view?.versions ?? []),
     created: importCreated,
@@ -612,7 +642,8 @@ export interface TemplateStatusView {
 export function readTemplateStatus(raw: unknown): TemplateStatusView | null {
   if (!isRecord(raw)) return null;
   const drift = isRecord(raw['drift']) ? raw['drift'] : null;
-  const trackers = drift && Array.isArray(drift['trackers']) ? drift['trackers'].filter(isRecord) : [];
+  const trackers =
+    drift && Array.isArray(drift['trackers']) ? drift['trackers'].filter(isRecord) : [];
   const details: string[] = [];
   for (const d of trackers) {
     const key = asString(d['key']);
@@ -678,9 +709,17 @@ export function readUpgradeReport(raw: unknown): UpgradeReportView | null {
       action: asString(t['action']),
       fieldsAdded: asStringArray(t['fieldsAdded']).length
         ? asStringArray(t['fieldsAdded'])
-        : (Array.isArray(t['fieldsAdded']) ? t['fieldsAdded'].filter(isRecord).map((f) => asString(f['key'])) : []),
-      statusesAdded: (Array.isArray(t['statusesAdded']) ? t['statusesAdded'].filter(isRecord) : []).map((s) => asString(s['key'])),
-      statusesRemoved: (Array.isArray(t['statusesRemoved']) ? t['statusesRemoved'].filter(isRecord) : []).map((s) => ({ key: asString(s['key']), items: asCount(s['items'], 1_000_000) })),
+        : Array.isArray(t['fieldsAdded'])
+          ? t['fieldsAdded'].filter(isRecord).map((f) => asString(f['key']))
+          : [],
+      statusesAdded: (Array.isArray(t['statusesAdded'])
+        ? t['statusesAdded'].filter(isRecord)
+        : []
+      ).map((s) => asString(s['key'])),
+      statusesRemoved: (Array.isArray(t['statusesRemoved'])
+        ? t['statusesRemoved'].filter(isRecord)
+        : []
+      ).map((s) => ({ key: asString(s['key']), items: asCount(s['items'], 1_000_000) })),
       transitionsAdded: asStringArray(t['transitionsAdded']),
     })),
     rulesAdded: rules ? asStringArray(rules['added']) : [],
@@ -882,7 +921,8 @@ export function readCoverageRules(raw: unknown): CoverageRuleView[] {
     if (key === '') continue;
     const threshold = isRecord(row['threshold']) ? row['threshold'] : {};
     const target = typeof threshold['target'] === 'number' ? (threshold['target'] as number) : 100;
-    const warning = typeof threshold['warning'] === 'number' ? (threshold['warning'] as number) : null;
+    const warning =
+      typeof threshold['warning'] === 'number' ? (threshold['warning'] as number) : null;
     out.push({
       key,
       scope: asString(row['scope']),
@@ -936,7 +976,10 @@ export const coverageRuleDraftOf = (r: CoverageRuleView): CoverageRuleDraft => (
 });
 
 const parseStatuses = (text: string): string[] | null => {
-  const parts = text.split(',').map((s) => s.trim()).filter((s) => s !== '');
+  const parts = text
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s !== '');
   if (parts.length > 50) return null;
   if (parts.some((s) => !STATUS_KEY_RE.test(s))) return null;
   return [...new Set(parts)];

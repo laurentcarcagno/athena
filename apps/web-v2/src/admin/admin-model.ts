@@ -24,7 +24,7 @@ export interface AdminSection {
   /** Segment d'adresse (`/admin/:s`). */
   segment: string;
   group: AdminGroupId;
-  /** Livrée (L40) : seule une section livrée a un contenu ; les autres montrent la note de squelette. */
+  /** Livrée (L40 : gabarits de tableau de bord ; L67 : les six sections d'organisation) : seules les sections livrées ont un contenu. */
   delivered: boolean;
 }
 
@@ -37,23 +37,24 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { segment: 'plugins', group: 'organisation', delivered: false },
   { segment: 'webhooks', group: 'organisation', delivered: false },
   { segment: 'rgpd', group: 'organisation', delivered: false },
-  { segment: 'types-de-tracker', group: 'gabarits', delivered: false },
-  { segment: 'gabarits-de-tracker', group: 'gabarits', delivered: false },
-  { segment: 'gabarits-de-projet', group: 'gabarits', delivered: false },
+  { segment: 'types-de-tracker', group: 'gabarits', delivered: true },
+  { segment: 'gabarits-de-tracker', group: 'gabarits', delivered: true },
+  { segment: 'gabarits-de-projet', group: 'gabarits', delivered: true },
   { segment: 'gabarits-de-tableau-de-bord', group: 'gabarits', delivered: true },
-  { segment: 'champs-partages', group: 'configuration', delivered: false },
-  { segment: 'types-de-lien', group: 'configuration', delivered: false },
-  { segment: 'regles-de-couverture', group: 'configuration', delivered: false },
+  { segment: 'champs-partages', group: 'configuration', delivered: true },
+  { segment: 'types-de-lien', group: 'configuration', delivered: true },
+  { segment: 'regles-de-couverture', group: 'configuration', delivered: true },
   { segment: 'cycle-de-vie', group: 'configuration', delivered: false },
   { segment: 'reglages-ppm', group: 'configuration', delivered: false },
 ];
 
 export const TEMPLATES_SECTION = 'gabarits-de-tableau-de-bord';
 
-/** La section de `:s` ; une section inconnue vaut la section des gabarits (première livrée). */
+/** La section de `:s` ; une section inconnue vaut la section des gabarits de tableau de bord (L40, section d'accueil). */
 export function sectionOf(segment: string): AdminSection {
   return (
-    ADMIN_SECTIONS.find((s) => s.segment === segment) ?? ADMIN_SECTIONS.find((s) => s.delivered)!
+    ADMIN_SECTIONS.find((s) => s.segment === segment) ??
+    ADMIN_SECTIONS.find((s) => s.segment === TEMPLATES_SECTION)!
   );
 }
 

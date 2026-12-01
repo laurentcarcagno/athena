@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@athena/web-core';
 import { readOptions, type Option } from '../create/create-model';
 import { readableOf } from '../settings/use-settings';
-import { readFieldTypes, readSharedFields, type SharedFieldView } from '../settings/tracker-fields-model';
+import {
+  readFieldTypes,
+  readSharedFields,
+  type SharedFieldView,
+} from '../settings/tracker-fields-model';
 import {
   readCoverageRules,
   readExportYaml,
@@ -88,8 +92,10 @@ export function useTrackerTypeWrites(reload: () => void) {
     async (body: Record<string, unknown>): Promise<string> => {
       const raw = await api<unknown>('POST', '/v1/tracker-types', body);
       reload();
-      return typeof raw === 'object' && raw !== null && typeof (raw as { key?: unknown }).key === 'string'
-        ? ((raw as { key: string }).key)
+      return typeof raw === 'object' &&
+        raw !== null &&
+        typeof (raw as { key?: unknown }).key === 'string'
+        ? (raw as { key: string }).key
         : (body['key'] as string);
     },
     [reload],
@@ -127,8 +133,10 @@ export function useTrackerTemplateWrites(reload: () => void) {
     async (body: Record<string, unknown>): Promise<string> => {
       const raw = await api<unknown>('POST', '/v1/tracker-templates', body);
       reload();
-      return typeof raw === 'object' && raw !== null && typeof (raw as { key?: unknown }).key === 'string'
-        ? ((raw as { key: string }).key)
+      return typeof raw === 'object' &&
+        raw !== null &&
+        typeof (raw as { key?: unknown }).key === 'string'
+        ? (raw as { key: string }).key
         : (body['key'] as string);
     },
     [reload],
@@ -175,7 +183,12 @@ export function useProjectTemplateOps(reload: () => void) {
       const raw = await api<unknown>('POST', '/v1/project-templates', body);
       reload();
       if (raw && typeof raw === 'object' && typeof (raw as { key?: unknown }).key === 'string')
-        return { key: (raw as { key: string }).key, trackers: Array.isArray((raw as { trackers?: unknown }).trackers) ? ((raw as { trackers: unknown[] }).trackers as string[]) : [] };
+        return {
+          key: (raw as { key: string }).key,
+          trackers: Array.isArray((raw as { trackers?: unknown }).trackers)
+            ? ((raw as { trackers: unknown[] }).trackers as string[])
+            : [],
+        };
       return { key: body['key'] as string, trackers: [] };
     },
     [reload],
@@ -214,15 +227,12 @@ export function useProjectTemplateOps(reload: () => void) {
     [],
   );
   /** `GET …/:key/resolved` : le gabarit résolu (héritage appliqué), aperçu avant publication. */
-  const resolved = useCallback(
-    async (key: string): Promise<ResolvedTemplateView> => {
-      const raw = await api<unknown>('GET', `/v1/project-templates/${enc(key)}/resolved`);
-      const view = readResolvedTemplate(raw);
-      if (view === null) throw new Error('Réponse illisible');
-      return view;
-    },
-    [],
-  );
+  const resolved = useCallback(async (key: string): Promise<ResolvedTemplateView> => {
+    const raw = await api<unknown>('GET', `/v1/project-templates/${enc(key)}/resolved`);
+    const view = readResolvedTemplate(raw);
+    if (view === null) throw new Error('Réponse illisible');
+    return view;
+  }, []);
   /** `GET …/:key/export` : le YAML d'export (téléchargé en blob côté vue). */
   const exportYaml = useCallback(async (key: string): Promise<{ key: string; yaml: string }> => {
     const raw = await api<unknown>('GET', `/v1/project-templates/${enc(key)}/export`);
@@ -260,7 +270,11 @@ export function useTemplateUpgrade() {
   /** `POST …/template/upgrade-preview` : le rapport d'impact, sans rien modifier (règle de la phase J). */
   const preview = useCallback(
     async (project: string, version?: string): Promise<UpgradeReportView> => {
-      const raw = await api<unknown>('POST', `/v1/projects/${enc(project)}/template/upgrade-preview`, version === undefined ? {} : { version });
+      const raw = await api<unknown>(
+        'POST',
+        `/v1/projects/${enc(project)}/template/upgrade-preview`,
+        version === undefined ? {} : { version },
+      );
       const report = readUpgradeReport(raw);
       if (report === null) throw new Error('Réponse illisible');
       return report;
@@ -270,7 +284,11 @@ export function useTemplateUpgrade() {
   /** `POST …/template/upgrade` : applique la montée de version (après l'aperçu). */
   const apply = useCallback(
     async (project: string, version?: string): Promise<UpgradeReportView> => {
-      const raw = await api<unknown>('POST', `/v1/projects/${enc(project)}/template/upgrade`, version === undefined ? {} : { version });
+      const raw = await api<unknown>(
+        'POST',
+        `/v1/projects/${enc(project)}/template/upgrade`,
+        version === undefined ? {} : { version },
+      );
       const report = readUpgradeReport(raw);
       if (report === null) throw new Error('Réponse illisible');
       return report;
@@ -296,8 +314,10 @@ export function useLinkTypeWrites(reload: () => void) {
     async (body: Record<string, unknown>): Promise<string> => {
       const raw = await api<unknown>('POST', '/v1/link-types', body);
       reload();
-      return typeof raw === 'object' && raw !== null && typeof (raw as { key?: unknown }).key === 'string'
-        ? ((raw as { key: string }).key)
+      return typeof raw === 'object' &&
+        raw !== null &&
+        typeof (raw as { key?: unknown }).key === 'string'
+        ? (raw as { key: string }).key
         : (body['key'] as string);
     },
     [reload],
@@ -335,8 +355,10 @@ export function useCoverageRuleWrites(reload: () => void) {
     async (body: Record<string, unknown>): Promise<string> => {
       const raw = await api<unknown>('POST', '/v1/coverage-rules', body);
       reload();
-      return typeof raw === 'object' && raw !== null && typeof (raw as { key?: unknown }).key === 'string'
-        ? ((raw as { key: string }).key)
+      return typeof raw === 'object' &&
+        raw !== null &&
+        typeof (raw as { key?: unknown }).key === 'string'
+        ? (raw as { key: string }).key
         : (body['key'] as string);
     },
     [reload],
@@ -378,7 +400,10 @@ export function useFieldTypes(on = true) {
 /** Les écritures sur les champs partagés de l'organisation (réservées à `athena-admin` côté serveur). */
 export function useOrgSharedFieldWrites(reload: () => void) {
   const upsert = useCallback(
-    async (key: string, body: { label: string; type: string; config: Record<string, unknown> }): Promise<void> => {
+    async (
+      key: string,
+      body: { label: string; type: string; config: Record<string, unknown> },
+    ): Promise<void> => {
       await api<void>('PUT', `/v1/shared-fields/${enc(key)}`, body);
       reload();
     },
@@ -394,4 +419,12 @@ export function useOrgSharedFieldWrites(reload: () => void) {
   return { upsert, remove };
 }
 
-export type { CoverageRuleView, LinkTypeView, Option, ProjectTemplateView, SharedFieldView, TrackerTemplateView, TrackerTypeView };
+export type {
+  CoverageRuleView,
+  LinkTypeView,
+  Option,
+  ProjectTemplateView,
+  SharedFieldView,
+  TrackerTemplateView,
+  TrackerTypeView,
+};

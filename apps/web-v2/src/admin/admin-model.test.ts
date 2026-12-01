@@ -56,10 +56,16 @@ const TPL = (over: Partial<Template> = {}): Template => ({
 });
 
 describe('sections de l’administration', () => {
-  it('les 16 sections du contrat, une seule livrée (L40)', () => {
+  it('les 16 sections du contrat, sept livrées (L40 + L67)', () => {
     expect(ADMIN_SECTIONS).toHaveLength(16);
     expect(ADMIN_SECTIONS.filter((s) => s.delivered).map((s) => s.segment)).toEqual([
+      'types-de-tracker',
+      'gabarits-de-tracker',
+      'gabarits-de-projet',
       'gabarits-de-tableau-de-bord',
+      'champs-partages',
+      'types-de-lien',
+      'regles-de-couverture',
     ]);
   });
 

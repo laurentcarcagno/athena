@@ -221,6 +221,75 @@
   font-size: var(--ath-text-caption-size);
 }
 
+/* — sections L67 (organisation) : aperçu d'impact (règle de la phase J), divers —————————— */
+
+.ath-admin__impact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-color-bg-muted);
+  min-inline-size: 0;
+}
+
+.ath-admin__impact-title {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+}
+
+.ath-admin__impact-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-admin__impact-body p {
+  margin: 0;
+}
+
+.ath-admin__impact-note {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-admin__impact-list {
+  margin: 0;
+  padding-inline-start: var(--ath-gap-lg);
+}
+
+.ath-admin__mono {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-sm-size);
+}
+
+.ath-admin__muted {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-admin__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-admin__subsection {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-strong-size);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-admin__panel p {
+  margin: 0;
+}
+
 /* — étroit : la navigation de section passe au-dessus —————————————————————————— */
 
 @media (max-width: 820px) {

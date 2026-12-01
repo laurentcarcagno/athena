@@ -5,13 +5,22 @@ import { useT } from '../i18n';
 import { BASENAME } from '../router';
 import { ADMIN_SECTIONS, sectionOf, type AdminGroupId } from './admin-model';
 import { TemplatesSection } from './TemplatesSection';
+import {
+  ChampsPartagesOrgView,
+  ReglesDeCouvertureView,
+  TypesDeLienView,
+  TypesDeTrackerView,
+} from './L67ConfigSections';
+import { GabaritsDeProjetView, GabaritsDeTrackerView } from './L67TemplateSections';
 import './admin.css';
 
 /**
  * L'écran Administration (`/admin` et `/admin/:s`, réservé à `athena-admin`) : la navigation de section verticale
  * groupée (les 16 sections du contrat `urls.md`) et le corps de la section courante. Livrée en L40 avec sa première
- * section, Gabarits de tableau de bord ; les autres montrent la note de squelette, comme toute route non livrée
- * (règle 7 : aucune entrée du rail ne mène à un refus — la route elle-même est réservée à l'administrateur).
+ * section, Gabarits de tableau de bord, puis en L67 avec les six sections d'organisation (types et gabarits de
+ * tracker, gabarits de projet versionnés, types de lien, règles de couverture, champs partagés) ; les autres
+ * montrent la note de squelette, comme toute route non livrée (règle 7 : aucune entrée du rail ne mène à un
+ * refus — la route elle-même est réservée à l'administrateur).
  *
  * `/admin` sans `:s` montre la section livrée sans marquer d'entrée courante : l'adresse reste `/admin`
  * (contrat d'URL : aucune redirection cachée).
@@ -47,7 +56,23 @@ export function AdminScreen() {
           {...(current !== undefined ? { currentId: current } : {})}
         />
         <div className="ath-admin__body">
-          {section === null || section.delivered ? (
+          {section === null ? (
+            <TemplatesSection />
+          ) : section.segment === 'gabarits-de-tableau-de-bord' ? (
+            <TemplatesSection />
+          ) : section.segment === 'types-de-tracker' ? (
+            <TypesDeTrackerView />
+          ) : section.segment === 'gabarits-de-tracker' ? (
+            <GabaritsDeTrackerView />
+          ) : section.segment === 'gabarits-de-projet' ? (
+            <GabaritsDeProjetView />
+          ) : section.segment === 'champs-partages' ? (
+            <ChampsPartagesOrgView />
+          ) : section.segment === 'types-de-lien' ? (
+            <TypesDeLienView />
+          ) : section.segment === 'regles-de-couverture' ? (
+            <ReglesDeCouvertureView />
+          ) : section.delivered ? (
             <TemplatesSection />
           ) : (
             <NotDelivered segment={section.segment} />
