@@ -1,0 +1,176 @@
+/*
+ * L'écran Paramètres du projet (`/p/:p/parametres/:s`, lot L62, phase J) : navigation de section verticale à
+ * côté du corps, listes (motif M-Liste) et fenêtres avec aperçu d'impact avant validation (règle de la phase J).
+ * Rien d'autre que des jetons (lint-v2) ; le tableau, la navigation, les fenêtres, les champs et les états
+ * viennent de `@athena/ui-v2`.
+ */
+
+.ath-settings {
+  min-inline-size: 0;
+}
+
+.ath-settings__layout {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ath-gap-xl);
+  min-inline-size: 0;
+}
+
+.ath-settings__layout > .ath-section-nav {
+  flex: 0 0 auto;
+  min-inline-size: var(--ath-size-col-xl);
+  max-inline-size: 30%;
+}
+
+.ath-settings__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-2xl);
+}
+
+.ath-settings__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-settings__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-settings__head .ath-btn {
+  margin-inline-start: auto;
+}
+
+.ath-settings__section-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+/* — cellules ——————————————————————————————————————————————————————————————— */
+
+.ath-settings__person {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+  min-inline-size: 0;
+}
+
+.ath-settings__mono {
+  color: var(--ath-color-text-muted);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-sm-size);
+  font-weight: var(--ath-text-mono-sm-weight);
+  letter-spacing: var(--ath-text-mono-sm-letter-spacing);
+  line-height: var(--ath-text-mono-sm-line-height);
+}
+
+.ath-settings__role--manager {
+  font-weight: 600;
+  color: var(--ath-color-text-strong);
+}
+
+.ath-settings__muted,
+.ath-settings__empty {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-settings__marked {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-settings__people {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* — aperçu d'impact (règle de la phase J) —————————————————————————————————— */
+
+.ath-settings__impact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-color-bg-muted);
+  min-inline-size: 0;
+}
+
+.ath-settings__impact-title {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-micro-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: var(--ath-text-caption-letter-spacing);
+}
+
+.ath-settings__impact-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-settings__impact-body p {
+  margin: 0;
+}
+
+.ath-settings__impact-note {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+/* — éditeur de liste d'ayants droit ———————————————————————————————————————— */
+
+.ath-settings__editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0 0 var(--ath-gap-md);
+  padding: 0;
+  list-style: none;
+}
+
+.ath-settings__editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+}
+
+/* — étroit : la navigation de section passe au-dessus —————————————————————————— */
+
+@media (max-width: 820px) {
+  .ath-settings__layout {
+    flex-direction: column;
+  }
+
+  .ath-settings__layout > .ath-section-nav {
+    max-inline-size: none;
+    min-inline-size: 0;
+  }
+}

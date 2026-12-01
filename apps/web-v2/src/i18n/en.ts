@@ -24,6 +24,28 @@ export const en: Dictionary = {
       EAR: 'EAR',
       dual_use: 'Dual use',
     },
+    marking: {
+      button: 'Mark',
+      menu: 'Export control marking',
+      unmark: 'Remove marking',
+      done: (key: string, label: string) => `Ticket ${key} is marked “${label}”.`,
+      dialog: {
+        title: (key: string) => `Mark ${key} under export control`,
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        saving: 'Saving…',
+        failed: (message: string) => `The marking was refused: ${message}`,
+      },
+      impact: {
+        title: 'Impact preview',
+        change: (from: string, to: string) =>
+          `The marking changes from “${from}” to “${to}”; the ticket version increases by 1.`,
+        readers: (n: number) =>
+          `Only the ${n} export-control members of the project will be able to read this ticket.`,
+        unmarkNote: 'The ticket becomes readable again according to the project rights.',
+        audit: 'The write is recorded in the audit log and notified live.',
+      },
+    },
     title: {
       label: 'Title',
       empty: 'Untitled',
@@ -3108,6 +3130,229 @@ export const en: Dictionary = {
         scopeProject: (p: string) => `Project ${p}`,
         scopeProgress: (p: string) => `Progress of ${p}`,
         scopePortfolio: (q: string) => `Portfolio ${q}`,
+      },
+    },
+  },
+  settings: {
+    lead: 'Project configuration: members, access, trackers and integrations. Every change shows its impact preview before confirmation.',
+    navLabel: 'Project settings sections',
+    groups: {
+      projet: 'Project',
+      trackers: 'Trackers and objects',
+      integrations: 'Integrations and automations',
+    },
+    sections: {
+      general: 'General',
+      membres: 'Members',
+      acces: 'Access',
+      gabarit: 'Template',
+      approbations: 'Approvals',
+      trackers: 'Trackers',
+      boards: 'Boards',
+      'champs-partages': 'Shared fields',
+      'types-de-lien': 'Link types',
+      'regles-de-couverture': 'Coverage rules',
+      baselines: 'Baselines',
+      automatisations: 'Automations',
+      integrations: 'Integrations',
+      code: 'Code',
+      import: 'Import',
+    } as Record<string, string>,
+    notDelivered: 'This section arrives in a later batch of the new interface.',
+    reserved: {
+      title: 'Restricted section',
+      body: (section: string) =>
+        `The “${section}” section is reserved to administrators and project managers.`,
+    },
+    membres: {
+      title: 'Project members',
+      intro: (p: string) =>
+        `The people who can access project ${p} and their role: manager (they appoint the members) or member.`,
+      loading: 'Loading members…',
+      loadError: {
+        title: 'The members could not be read.',
+        retry: 'Retry',
+      },
+      empty: 'No member yet.',
+      add: 'Add a member',
+      table: {
+        label: 'Project members',
+        person: 'Person',
+        email: 'Email',
+        role: 'Role',
+        addedBy: 'Added by',
+        actions: 'Actions',
+        messages: {
+          selectAll: 'Select all rows',
+          selectRow: (row: string) => `Select ${row}`,
+          resizeColumn: (header: string) => `Resize column ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} rows`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'No row selected' : `${count} rows selected`,
+          hint: 'Arrows to move, Enter to open the actions.',
+        },
+      },
+      roles: {
+        manager: 'Manager',
+        member: 'Member',
+      },
+      actions: {
+        menu: (name: string) => `Actions for ${name}`,
+        changeRole: 'Change role',
+        remove: 'Remove from project',
+      },
+      dialogs: {
+        add: {
+          title: 'Add a member',
+          person: 'Person',
+          personPlaceholder: 'Pick an account of the organization…',
+          role: 'Role in the project',
+          invalid: 'Pick a person and a role.',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          saving: 'Saving…',
+          failed: (message: string) => `The addition was refused: ${message}`,
+        },
+        role: {
+          title: (name: string) => `${name}’s role in the project`,
+          role: 'New role',
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          saving: 'Saving…',
+          failed: (message: string) => `The role change was refused: ${message}`,
+        },
+        remove: {
+          title: (name: string) => `Remove ${name} from the project?`,
+          cancel: 'Cancel',
+          confirm: 'Remove',
+          removing: 'Removing…',
+          failed: (message: string) => `The removal was refused: ${message}`,
+        },
+      },
+      impact: {
+        title: 'Impact preview',
+        pending: 'Pick a person and a role: the impact is shown here before confirmation.',
+        none: 'No change.',
+        add: (name: string, role: string, p: string) =>
+          `${name} joins project ${p} with the role “${role}”.`,
+        role: (name: string, from: string, to: string, p: string) =>
+          `${name} changes from “${from}” to “${to}” in project ${p}.`,
+        remove: (name: string, p: string) =>
+          `${name} will no longer have any access to project ${p}.`,
+        manager: 'A manager can appoint the project members and act on its behalf.',
+        member: 'A member reads the project and contributes according to their role rights.',
+      },
+      notifications: {
+        added: (name: string) => `${name} was added to the project.`,
+        roleChanged: (name: string) => `${name}’s role was changed.`,
+        removed: (name: string) => `${name} was removed from the project.`,
+      },
+    },
+    acces: {
+      loading: 'Loading access…',
+      loadError: {
+        title: 'The access could not be read.',
+        retry: 'Retry',
+      },
+      lists: {
+        title: 'Access lists',
+        intro:
+          'By default, the whole project and each tracker are readable according to roles. An access list restricts reading to its members only.',
+        table: {
+          label: 'Access lists of the project and its trackers',
+          scope: 'Scope',
+          members: 'Members',
+          count: 'Count',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Select all rows',
+            selectRow: (row: string) => `Select ${row}`,
+            resizeColumn: (header: string) => `Resize column ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} rows`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'No row selected' : `${count} rows selected`,
+            hint: 'Arrows to move, Enter to open the actions.',
+          },
+        },
+        projectScope: (p: string) => `Project ${p}`,
+        projectRights: 'Project rights (roles)',
+        actions: {
+          menu: (label: string) => `Actions for ${label}`,
+          define: 'Define a list',
+          edit: 'Edit the list',
+          remove: 'Remove the list',
+        },
+      },
+      export: {
+        title: 'Export control',
+        intro:
+          'Tickets marked under export control are readable only by the members listed below; the marking is set ticket by ticket, in the ticket header.',
+        edit: 'Edit the members',
+        marked: (n: number) =>
+          `${n} ticket${n > 1 ? 's' : ''} of the project marked under export control.`,
+        empty: 'No member yet: no ticket can be marked.',
+      },
+      dialogs: {
+        list: {
+          title: (label: string) => `Access list — ${label}`,
+          projectTitle: (p: string) => `Access list of project ${p}`,
+          trackerTitle: (t: string) => `Access list of tracker ${t}`,
+          exportTitle: 'Export-control members',
+          addPerson: 'Add a person',
+          addPlaceholder: 'Pick an account of the organization…',
+          removePerson: (name: string) => `Remove ${name} from the list`,
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          saving: 'Saving…',
+          invalid: 'The list is invalid.',
+          empty:
+            'The list must hold at least one person: to remove the restriction, remove the list.',
+          failed: (message: string) => `The save was refused: ${message}`,
+        },
+        remove: {
+          projectTitle: (p: string) => `Remove the list of project ${p}?`,
+          trackerTitle: (t: string) => `Remove the list of tracker ${t}?`,
+          cancel: 'Cancel',
+          confirm: 'Remove the list',
+          removing: 'Removing…',
+          failed: (message: string) => `The removal was refused: ${message}`,
+        },
+        export: {
+          title: 'Export-control members',
+          addPerson: 'Add a person',
+          addPlaceholder: 'Pick an account of the organization…',
+          removePerson: (name: string) => `Remove ${name} from the list`,
+          cancel: 'Cancel',
+          confirm: 'Confirm',
+          saving: 'Saving…',
+          invalid: 'The list is invalid.',
+          failed: (message: string) => `The save was refused: ${message}`,
+        },
+      },
+      impact: {
+        title: 'Impact preview',
+        added: (names: string) => `Added: ${names}.`,
+        removed: (names: string) => `Removed: ${names}.`,
+        none: 'No change.',
+        projectNote: (p: string) =>
+          `Only these members will be able to read project ${p}; without a list, roles decide.`,
+        trackerNote: (t: string) =>
+          `Only these members will be able to read tracker ${t}; the other objects of the project stay readable according to roles.`,
+        exportNote: (marked: number) =>
+          `${marked} ticket${marked > 1 ? 's' : ''} marked under export control: they are readable only by these members.`,
+        exportEmpty: (marked: number) =>
+          `The list cannot be emptied: ${marked} ticket${marked > 1 ? 's' : ''} still marked (unmark them first).`,
+        removeProject: (p: string) =>
+          `The list of project ${p} is deleted: the project becomes readable according to roles again.`,
+        removeTracker: (t: string) =>
+          `The list of tracker ${t} is deleted: its tickets become readable according to the project rights again.`,
+      },
+      notifications: {
+        listSavedProject: 'The project list was saved.',
+        listSavedTracker: (t: string) => `The list of tracker ${t} was saved.`,
+        listRemovedProject: 'The project list was removed.',
+        listRemovedTracker: (t: string) => `The list of tracker ${t} was removed.`,
+        exportSaved: 'The export-control members were saved.',
       },
     },
   },

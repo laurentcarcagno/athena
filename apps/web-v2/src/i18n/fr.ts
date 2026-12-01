@@ -26,6 +26,28 @@ export const fr = {
       EAR: 'EAR',
       dual_use: 'Double usage',
     },
+    marking: {
+      button: 'Marquer',
+      menu: 'Marquage de contrôle export',
+      unmark: 'Retirer le marquage',
+      done: (key: string, label: string) => `Le ticket ${key} est marqué « ${label} ».`,
+      dialog: {
+        title: (key: string) => `Marquer ${key} sous contrôle export`,
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        saving: 'Enregistrement…',
+        failed: (message: string) => `Le marquage a été refusé : ${message}`,
+      },
+      impact: {
+        title: 'Aperçu d’impact',
+        change: (from: string, to: string) =>
+          `Le marquage passe de « ${from} » à « ${to} » ; la version du ticket augmente de 1.`,
+        readers: (n: number) =>
+          `Seuls les ${n} ayants droit du contrôle export du projet pourront lire ce ticket.`,
+        unmarkNote: 'Le ticket redevient lisible selon les droits du projet.',
+        audit: 'L’écriture est consignée dans le journal d’audit et notifiée en direct.',
+      },
+    },
     title: {
       label: 'Titre',
       empty: 'Sans titre',
@@ -3139,6 +3161,228 @@ export const fr = {
         scopeProject: (p: string) => `Projet ${p}`,
         scopeProgress: (p: string) => `Avancement de ${p}`,
         scopePortfolio: (q: string) => `Portefeuille ${q}`,
+      },
+    },
+  },
+  settings: {
+    lead: 'Configuration du projet : membres, accès, trackers et intégrations. Toute modification affiche son aperçu d’impact avant validation.',
+    navLabel: 'Sections des paramètres du projet',
+    groups: {
+      projet: 'Projet',
+      trackers: 'Trackers et objets',
+      integrations: 'Intégrations et automatisations',
+    },
+    sections: {
+      general: 'Général',
+      membres: 'Membres',
+      acces: 'Accès',
+      gabarit: 'Gabarit',
+      approbations: 'Approbations',
+      trackers: 'Trackers',
+      boards: 'Boards',
+      'champs-partages': 'Champs partagés',
+      'types-de-lien': 'Types de lien',
+      'regles-de-couverture': 'Règles de couverture',
+      baselines: 'Baselines',
+      automatisations: 'Automatisations',
+      integrations: 'Intégrations',
+      code: 'Code',
+      import: 'Import',
+    } as Record<string, string>,
+    notDelivered: 'Cette section arrive dans un prochain lot de la nouvelle interface.',
+    reserved: {
+      title: 'Section réservée',
+      body: (section: string) =>
+        `La section « ${section} » est réservée aux administrateurs et aux chefs de projet.`,
+    },
+    membres: {
+      title: 'Membres du projet',
+      intro: (p: string) =>
+        `Les personnes qui ont accès au projet ${p} et leur rôle : responsable (il désigne les membres) ou membre.`,
+      loading: 'Chargement des membres…',
+      loadError: {
+        title: 'Les membres n’ont pas pu être lus.',
+        retry: 'Réessayer',
+      },
+      empty: 'Aucun membre pour le moment.',
+      add: 'Ajouter un membre',
+      table: {
+        label: 'Membres du projet',
+        person: 'Personne',
+        email: 'Courriel',
+        role: 'Rôle',
+        addedBy: 'Ajouté par',
+        actions: 'Actions',
+        messages: {
+          selectAll: 'Sélectionner toutes les lignes',
+          selectRow: (row: string) => `Sélectionner ${row}`,
+          resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+          group: (label: string, count: number) => `${label}, ${count} lignes`,
+          selectedCount: (count: number) =>
+            count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+          hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+        },
+      },
+      roles: {
+        manager: 'Responsable',
+        member: 'Membre',
+      },
+      actions: {
+        menu: (name: string) => `Actions de ${name}`,
+        changeRole: 'Changer le rôle',
+        remove: 'Retirer du projet',
+      },
+      dialogs: {
+        add: {
+          title: 'Ajouter un membre',
+          person: 'Personne',
+          personPlaceholder: 'Choisir un compte de l’organisation…',
+          role: 'Rôle dans le projet',
+          invalid: 'Choisissez une personne et un rôle.',
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          failed: (message: string) => `L’ajout a été refusé : ${message}`,
+        },
+        role: {
+          title: (name: string) => `Rôle de ${name} dans le projet`,
+          role: 'Nouveau rôle',
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          failed: (message: string) => `Le changement de rôle a été refusé : ${message}`,
+        },
+        remove: {
+          title: (name: string) => `Retirer ${name} du projet ?`,
+          cancel: 'Annuler',
+          confirm: 'Retirer',
+          removing: 'Retrait…',
+          failed: (message: string) => `Le retrait a été refusé : ${message}`,
+        },
+      },
+      impact: {
+        title: 'Aperçu d’impact',
+        pending: 'Choisissez une personne et un rôle : l’impact s’affiche ici avant validation.',
+        none: 'Aucun changement.',
+        add: (name: string, role: string, p: string) =>
+          `${name} rejoint le projet ${p} avec le rôle « ${role} ».`,
+        role: (name: string, from: string, to: string, p: string) =>
+          `${name} passe de « ${from} » à « ${to} » dans le projet ${p}.`,
+        remove: (name: string, p: string) => `${name} n’aura plus aucun accès au projet ${p}.`,
+        manager: 'Un responsable peut désigner les membres du projet et agir en son nom.',
+        member: 'Un membre lit le projet et y contribue selon les droits de son rôle.',
+      },
+      notifications: {
+        added: (name: string) => `${name} a été ajouté au projet.`,
+        roleChanged: (name: string) => `Le rôle de ${name} a été changé.`,
+        removed: (name: string) => `${name} a été retiré du projet.`,
+      },
+    },
+    acces: {
+      loading: 'Chargement des accès…',
+      loadError: {
+        title: 'Les accès n’ont pas pu être lus.',
+        retry: 'Réessayer',
+      },
+      lists: {
+        title: 'Listes d’ayants droit',
+        intro:
+          'Par défaut, tout le projet et chaque tracker se lisent selon les rôles. Une liste d’ayants droit restreint la lecture à ses membres uniquement.',
+        table: {
+          label: 'Listes d’ayants droit du projet et des trackers',
+          scope: 'Portée',
+          members: 'Ayants droit',
+          count: 'Nombre',
+          actions: 'Actions',
+          messages: {
+            selectAll: 'Sélectionner toutes les lignes',
+            selectRow: (row: string) => `Sélectionner ${row}`,
+            resizeColumn: (header: string) => `Largeur de la colonne ${header}`,
+            group: (label: string, count: number) => `${label}, ${count} lignes`,
+            selectedCount: (count: number) =>
+              count === 0 ? 'Aucune ligne sélectionnée' : `${count} lignes sélectionnées`,
+            hint: 'Flèches pour se déplacer, Entrée pour ouvrir les actions.',
+          },
+        },
+        projectScope: (p: string) => `Projet ${p}`,
+        projectRights: 'Droits du projet (rôles)',
+        actions: {
+          menu: (label: string) => `Actions de ${label}`,
+          define: 'Définir une liste',
+          edit: 'Modifier la liste',
+          remove: 'Retirer la liste',
+        },
+      },
+      export: {
+        title: 'Contrôle export',
+        intro:
+          'Les tickets marqués sous contrôle export ne se lisent que par les ayants droit ci-dessous ; le marquage se pose ticket par ticket, dans l’en-tête de la fiche.',
+        edit: 'Modifier les ayants droit',
+        marked: (n: number) =>
+          `${n} ticket${n > 1 ? 's' : ''} du projet marqué${n > 1 ? 's' : ''} sous contrôle export.`,
+        empty: 'Aucun ayant droit pour le moment : aucun ticket ne peut être marqué.',
+      },
+      dialogs: {
+        list: {
+          title: (label: string) => `Liste d’ayants droit — ${label}`,
+          projectTitle: (p: string) => `Liste d’ayants droit du projet ${p}`,
+          trackerTitle: (t: string) => `Liste d’ayants droit du tracker ${t}`,
+          exportTitle: 'Ayants droit du contrôle export',
+          addPerson: 'Ajouter une personne',
+          addPlaceholder: 'Choisir un compte de l’organisation…',
+          removePerson: (name: string) => `Retirer ${name} de la liste`,
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          invalid: 'La liste est invalide.',
+          empty:
+            'La liste doit comporter au moins une personne : pour retirer la restriction, retirez la liste.',
+          failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        },
+        remove: {
+          projectTitle: (p: string) => `Retirer la liste du projet ${p} ?`,
+          trackerTitle: (t: string) => `Retirer la liste du tracker ${t} ?`,
+          cancel: 'Annuler',
+          confirm: 'Retirer la liste',
+          removing: 'Retrait…',
+          failed: (message: string) => `Le retrait a été refusé : ${message}`,
+        },
+        export: {
+          title: 'Ayants droit du contrôle export',
+          addPerson: 'Ajouter une personne',
+          addPlaceholder: 'Choisir un compte de l’organisation…',
+          removePerson: (name: string) => `Retirer ${name} de la liste`,
+          cancel: 'Annuler',
+          confirm: 'Valider',
+          saving: 'Enregistrement…',
+          invalid: 'La liste est invalide.',
+          failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        },
+      },
+      impact: {
+        title: 'Aperçu d’impact',
+        added: (names: string) => `Ajoutés : ${names}.`,
+        removed: (names: string) => `Retirés : ${names}.`,
+        none: 'Aucun changement.',
+        projectNote: (p: string) =>
+          `Seuls ces ayants droit pourront lire le projet ${p} ; sans liste, ce sont les rôles qui décident.`,
+        trackerNote: (t: string) =>
+          `Seuls ces ayants droit pourront lire le tracker ${t} ; les autres objets du projet restent lisibles selon les rôles.`,
+        exportNote: (marked: number) =>
+          `${marked} ticket${marked > 1 ? 's' : ''} marqué${marked > 1 ? 's' : ''} sous contrôle export : ils ne se lisent que par ces ayants droit.`,
+        exportEmpty: (marked: number) =>
+          `Impossible de vider la liste : ${marked} ticket${marked > 1 ? 's' : ''} rest${marked > 1 ? 'ent' : 'e'} marqué${marked > 1 ? 's' : ''} (démarquez-les d’abord).`,
+        removeProject: (p: string) =>
+          `La liste du projet ${p} est supprimée : le projet redevient lisible selon les rôles.`,
+        removeTracker: (t: string) =>
+          `La liste du tracker ${t} est supprimée : ses tickets redeviennent lisibles selon les droits du projet.`,
+      },
+      notifications: {
+        listSavedProject: 'La liste du projet a été enregistrée.',
+        listSavedTracker: (t: string) => `La liste du tracker ${t} a été enregistrée.`,
+        listRemovedProject: 'La liste du projet a été retirée.',
+        listRemovedTracker: (t: string) => `La liste du tracker ${t} a été retirée.`,
+        exportSaved: 'Les ayants droit du contrôle export ont été enregistrés.',
       },
     },
   },

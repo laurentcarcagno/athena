@@ -235,7 +235,8 @@ export const TRACKER_VIEWS = [
  * rapport Avancement : `reports`. L52 livre la fiche projet imprimable : `sheet` (atteinte par l'action de l'en-tête de la
  * vue d'ensemble, sans entrée de rail). L53 livre les écrans Portefeuilles et Portefeuille, section Santé : `portfolios`,
  * `portfolio`. L59 livre les écrans Charge et Capacité (section Équipes comprise) : `load`, `capacity`.
- * L60 livre l'écran Finances (onglets Catégories, Taux et Projet) : `finances`.
+ * L60 livre l'écran Finances (onglets Catégories, Taux et Projet) : `finances`. L62 livre l'écran Paramètres du
+ * projet (sections Membres et Accès) : `projectSettings`.
  */
 export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'ticket',
@@ -259,6 +260,7 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'load',
   'capacity',
   'finances',
+  'projectSettings',
 ]);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */

@@ -196,7 +196,8 @@ export const PROJECT_ENTRIES: readonly ProjectEntry[] = [
     module: 'documents',
   },
   { id: 'reports', path: '/p/:p/rapports/avancement', screen: 'reports', icon: 'chart' },
-  { id: 'settings', path: '/p/:p/parametres/general', screen: 'projectSettings', icon: 'sliders' },
+  // L62 : la première section livrée est Membres (comme « Rapports » pointe sur le rapport Avancement).
+  { id: 'settings', path: '/p/:p/parametres/membres', screen: 'projectSettings', icon: 'sliders' },
 ];
 
 /** Catégories de tracker (`tracker_type.category`) dans l'ordre du rail ; une autre valeur, ou aucune, va dans le groupe « Autres ». */

@@ -25,6 +25,7 @@ import { BackportDialog } from './BackportDialog';
 import { CodeDialog, type CodeAction } from './CodeDialog';
 import { FieldRow, InPlaceText } from './FieldRow';
 import { LinkDialog } from './LinkDialog';
+import { MarkingMenu } from './MarkingDialog';
 import { SuspectBanner, useAcknowledge } from './SuspectBanner';
 import { TicketTabs } from './TicketTabs';
 import { branchTypeFor } from './code-model';
@@ -255,8 +256,16 @@ export function TicketView({
   ]
     .filter(Boolean)
     .join(' · ');
-  const protection = (PROTECTIONS as readonly string[]).includes(shown.exportControl ?? '')
-    ? (shown.exportControl as (typeof PROTECTIONS)[number])
+  // — marquage de contrôle export (L62) : l'aperçu d'impact est affiché avant validation dans la fenêtre ; la
+  // réponse du PUT tient à jour l'affichage jusqu'au prochain rechargement (flux `artifact`, version suivante)
+  const canMark = roles.includes('athena-admin') || roles.includes('athena-pm');
+  const [marking, setMarking] = useState<{ value: string | null; version: number } | null>(null);
+  const markingShown =
+    marking !== null && shown.version < marking.version
+      ? marking.value
+      : (shown.exportControl ?? null);
+  const protection = (PROTECTIONS as readonly string[]).includes(markingShown ?? '')
+    ? (markingShown as (typeof PROTECTIONS)[number])
     : 'none';
 
   const saveText =
@@ -569,6 +578,15 @@ export function TicketView({
         ) : null}
         <div className="ath-ticket__actions">
           <StatusPill tone={toneOf(status?.color)} label={status?.name ?? shown.status} />
+          {canMark ? (
+            <MarkingMenu
+              project={project}
+              ticketKey={key}
+              current={protection}
+              canMark={canMark}
+              onMarked={(value, version) => setMarking({ value, version })}
+            />
+          ) : null}
           {transitions.length > 0 ? (
             <div
               ref={transitionsBox}
