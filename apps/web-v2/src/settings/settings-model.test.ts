@@ -22,7 +22,7 @@ import {
 } from './settings-test-stub';
 
 describe('sections de /p/:p/parametres/:s (contrat urls.md)', () => {
-  it('les 15 sections du contrat, avec membres et acces livrées (L62)', () => {
+  it('les 15 sections du contrat, avec membres, acces (L62), trackers et champs-partages livrées (L63)', () => {
     expect(SETTINGS_SECTIONS.map((s) => s.segment)).toEqual([
       'general',
       'membres',
@@ -43,6 +43,8 @@ describe('sections de /p/:p/parametres/:s (contrat urls.md)', () => {
     expect(SETTINGS_SECTIONS.filter((s) => s.delivered).map((s) => s.segment)).toEqual([
       'membres',
       'acces',
+      'trackers',
+      'champs-partages',
     ]);
   });
 
