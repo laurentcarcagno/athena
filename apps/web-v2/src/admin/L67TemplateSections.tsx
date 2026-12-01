@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Button,
   Checkbox,
@@ -468,7 +468,8 @@ export function GabaritsDeProjetView() {
   const t = useT();
   const C = useL67Common();
   const T = t.admin.l67.gabaritsDeProjet;
-  const [params, setParams] = useSearchParams();
+  const { search } = useLocation();
+  const navigate = useNavigate();
   const templates = useProjectTemplates();
   const ops = useProjectTemplateOps(templates.reload);
   const trackerTemplates = useTrackerTemplates();
@@ -544,16 +545,11 @@ export function GabaritsDeProjetView() {
                 else if (a === 'versions') setVersionsFor(r);
                 else if (a === 'resolved') setResolvedFor(r);
                 else if (a === 'export') void exportOne(r);
-                else if (a === 'upgrade')
-                  setParams(
-                    (prev) => {
-                      const next = new URLSearchParams(prev);
-                      next.set('projet', '');
-                      return next;
-                    },
-                    { replace: true },
-                  );
-                else setRemoveFor(r);
+                else if (a === 'upgrade') {
+                  const next = new URLSearchParams(search);
+                  next.delete('projet');
+                  navigate({ search: next.toString() }, { replace: true });
+                } else setRemoveFor(r);
               }}
             />
           </span>
@@ -616,7 +612,7 @@ export function GabaritsDeProjetView() {
           messages={messages}
         />
       )}
-      <UpgradePanel initialProject={params.get('projet') ?? ''} />
+      <UpgradePanel initialProject={new URLSearchParams(search).get('projet') ?? ''} />
       <ProjectTemplateDialog
         open={createOpen}
         editing={null}
@@ -1243,9 +1239,10 @@ function UpgradePanel({ initialProject }: { initialProject: string }) {
   const C = useL67Common();
   const T = t.admin.l67.gabaritsDeProjet;
   const U = T.upgrade;
-  const [params, setParams] = useSearchParams();
+  const { search } = useLocation();
+  const navigate = useNavigate();
   const projects = useProjects(true);
-  const project = params.get('projet') ?? initialProject;
+  const project = new URLSearchParams(search).get('projet') ?? initialProject;
   const status = useTemplateStatus(project === '' ? null : project, project !== '');
   const upgrade = useTemplateUpgrade();
 
@@ -1255,10 +1252,6 @@ function UpgradePanel({ initialProject }: { initialProject: string }) {
 
   const projectOptions = projects.state.status === 'ready' ? projects.state.value : [];
   const st = status.state.status === 'ready' ? status.state.value : null;
-
-  if (project === '' && initialProject !== '') {
-    // conserve le paramètre d'adresse comme source initiale
-  }
 
   const preview = async () => {
     if (project === '') return;
@@ -1302,17 +1295,12 @@ function UpgradePanel({ initialProject }: { initialProject: string }) {
           ...projectOptions.map((p) => ({ id: p.key, label: `${p.name} (${p.key})` })),
         ]}
         value={project}
-        onChange={(value) =>
-          setParams(
-            (prev) => {
-              const next = new URLSearchParams(prev);
-              if (value === '') next.delete('projet');
-              else next.set('projet', value);
-              return next;
-            },
-            { replace: true },
-          )
-        }
+        onChange={(value) => {
+          const next = new URLSearchParams(search);
+          if (value === '') next.delete('projet');
+          else next.set('projet', value);
+          navigate({ search: next.toString() }, { replace: true });
+        }}
       />
       {project === '' ? null : status.state.status === 'loading' ? (
         <p className="ath-admin__muted">{C.loading}</p>
