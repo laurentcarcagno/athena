@@ -674,7 +674,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
   - disposition de la fiche ;
   - mode d'historique, type, administrateurs délégués.
 
-#### L65 [ ] Boards, automatisations, baselines, approbations
+#### L65 [x] Boards, automatisations, baselines, approbations
 - **Livrables** :
   - boards ;
   - automatisations (3 modèles, activation, exécutions) ;
