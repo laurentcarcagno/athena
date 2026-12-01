@@ -647,7 +647,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
 - **Livrables** : `/charge` et `/capacite` (équipes, disponibilités, absences, allocations en ETP).
 - **Skills** : DV.
 
-#### L60 [ ] Finances, première partie
+#### L60 [x] Finances, première partie
 - **Livrables** : `/finances` (rôle `athena-finance` seul) : catégories, taux par profil, budget, engagements.
 
 #### L61 [ ] Finances, deuxième partie
