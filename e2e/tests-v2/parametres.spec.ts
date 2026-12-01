@@ -7,6 +7,7 @@ import {
   login,
   stubApi,
   stubL65Settings,
+  stubL66Settings,
   stubSettings,
   watchCsp,
   watchErrors,
@@ -17,17 +18,21 @@ import {
  * `/p/:p/parametres/:s` livré avec ses sections Membres (`/p/:p/parametres/membres`) et Accès
  * (`/p/:p/parametres/acces`) ; le marquage de contrôle export d'un ticket est dans l'en-tête de la fiche
  * (essayé ici en live, et dans `ticket.spec.ts` en stub). Lot L65 : Boards, Automatisations, Baselines et
- * Approbations (`/p/:p/parametres/boards|automatisations|baselines|approbations`).
+ * Approbations (`/p/:p/parametres/boards|automatisations|baselines|approbations`). Lot L66 : Intégrations
+ * (`/p/:p/parametres/integrations`) — GitLab, dépôts, source d'historique, reconstruction depuis Git,
+ * migration des clés.
  *
  * Règle de la phase J : chaque modification (membre, liste d'ayants droit, ayants droit du contrôle export,
- * marquage, board, règle, baseline, exigence d'approbation, décision) affiche l'aperçu d'impact dans la
- * fenêtre avant le bouton « Valider » — calculé depuis les lectures de l'API, celle-ci n'ayant pas d'opération
- * d'aperçu pour ces ressources (B-19, D-57, B-21).
+ * marquage, board, règle, baseline, exigence d'approbation, décision, dépôt, branchement de webhook,
+ * reconstruction, migration des clés) affiche l'aperçu d'impact dans la fenêtre avant le bouton « Valider » —
+ * calculé depuis les lectures de l'API, celle-ci n'ayant pas d'opération d'aperçu pour ces ressources
+ * (B-19, D-57, B-21, B-22).
  *
- * En mode `stub`, l'API est simulée (`stubSettings`, `stubL65Settings`, lectures et écritures consignées) ;
- * en mode `live`, les pages sont lues contre la vraie pile et comparées aux réponses de l'API (amorçage
- * `e2el62`, nettoyage en fin de test ; en live ARI, `POST …/baselines` renvoie 503 « Historique GitLab non
- * configuré » — état dit, hors lot, suivi depuis L32).
+ * En mode `stub`, l'API est simulée (`stubSettings`, `stubL65Settings`, `stubL66Settings`, lectures et écritures
+ * consignées) ; en mode `live`, les pages sont lues contre la vraie pile et comparées aux réponses de l'API
+ * (amorçage `e2el62`, nettoyage en fin de test ; en live ARI, `POST …/baselines` renvoie 503 « Historique
+ * GitLab non configuré » — état dit, hors lot, suivi depuis L32 ; idem `GET …/code-repos` 503 « GitLab non
+ * configuré » et `POST …/rebuild` / `…/history/migrate-keys` 503, hors lot).
  */
 
 const MEMBRES = `${BASE}p/ARI/parametres/membres`;
@@ -37,6 +42,7 @@ const BOARDS = `${BASE}p/ARI/parametres/boards`;
 const AUTOMATISATIONS = `${BASE}p/ARI/parametres/automatisations`;
 const BASELINES = `${BASE}p/ARI/parametres/baselines`;
 const APPROBATIONS = `${BASE}p/ARI/parametres/approbations`;
+const INTEGRATIONS = `${BASE}p/ARI/parametres/integrations`;
 
 test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
   test.skip(!STUB, 'Mode live : le même parcours est joué contre la vraie pile plus bas.');
@@ -381,6 +387,129 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await expect
       .poll(() => l65.writes)
       .toContain('POST /v1/projects/ARI/approvals/baseline/v1.0/decision');
+
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+});
+
+// — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — —
+test.describe('Paramètres du projet : API simulée (L66 — intégrations)', () => {
+  test.skip(!STUB, 'Mode live : le même parcours est joué contre la vraie pile plus bas.');
+
+  test('section Intégrations : dépôts (liste, ajout avec aperçu, POST consigné), branchements GitLab et source d’historique (adresse + secret affichés une seule fois, POST consignés)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    const l66 = await stubL66Settings(page);
+    await page.goto(INTEGRATIONS);
+    await expectStart(page);
+
+    // entrée courante de la navigation de section
+    const sectionNav = page.getByRole('navigation', { name: 'Sections des paramètres du projet' });
+    await expect(sectionNav.getByRole('link', { name: 'Intégrations' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    // dépôts : liste lue, ajout avec aperçu d'impact avant validation, POST consigné, liste relue
+    await expect.poll(() => l66.gets).toContain('GET /v1/projects/ARI/code-repos');
+    const table = page.getByRole('grid', {
+      name: 'Dépôts de code reliés au projet ARI',
+    });
+    await expect(table).toBeVisible();
+    await expect(table.getByText('groupe/ariane')).toBeVisible();
+    await expect(table.getByText('groupe/ariane-docs')).toBeVisible();
+    await expect(table.getByText('release')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Ajouter un dépôt' }).click();
+    const addDialog = page.getByRole('dialog', { name: 'Ajouter un dépôt' });
+    await expect(addDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Chemin du dépôt GitLab' }).fill('groupe/ariane-tools');
+    await page.getByRole('textbox', { name: 'Branche par défaut' }).fill('develop');
+    await expect(addDialog).toContainText(
+      'Le dépôt GitLab « groupe/ariane-tools » (branche par défaut « develop ») sera relié au projet',
+    );
+    await addDialog.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/code-repos');
+    await expect(table.getByText('groupe/ariane-tools')).toBeVisible();
+
+    // branchement GitLab : aperçu, POST consigné, adresse absolue et secret affichés une seule fois
+    await page.getByRole('button', { name: 'Relier GitLab' }).click();
+    const gitlabDialog = page.getByRole('alertdialog', { name: 'Relier GitLab' });
+    await expect(gitlabDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(gitlabDialog).toContainText('Un nouveau secret de webhook GitLab sera créé');
+    await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/integrations/gitlab');
+    await expect(gitlabDialog).toContainText('/hooks/in/gitlab/demo/ARI');
+    await expect(
+      gitlabDialog.getByText('glhook_simule0123456789abcdef0123456789abcdef'),
+    ).toBeVisible();
+    await expect(gitlabDialog).toContainText('affiché qu’une seule fois');
+    await gitlabDialog.getByRole('button', { name: 'Fermer' }).click();
+
+    // source d'historique : idem
+    await page.getByRole('button', { name: 'Définir la source d’historique' }).click();
+    const historyDialog = page.getByRole('alertdialog', {
+      name: 'Relier la source d’historique',
+    });
+    await expect(historyDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await historyDialog.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/integrations/history');
+    await expect(historyDialog).toContainText('/hooks/in/history/demo/ARI');
+    await expect(
+      historyDialog.getByText('glhook_hist0123456789abcdef0123456789abcdef'),
+    ).toBeVisible();
+    await historyDialog.getByRole('button', { name: 'Fermer' }).click();
+
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('section Intégrations : reconstruction depuis Git et migration des clés, aperçu d’impact avant validation (POST consignés, résultats affichés)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    const l66 = await stubL66Settings(page);
+    await page.goto(INTEGRATIONS);
+    await expectStart(page);
+    await expect.poll(() => l66.gets).toContain('GET /v1/projects/ARI/code-repos');
+
+    // reconstruction : aperçu avant validation, POST consigné, résultat affiché
+    await page.getByRole('button', { name: 'Reconstruire depuis Git' }).click();
+    const rebuildDialog = page.getByRole('alertdialog', {
+      name: 'Reconstruire le projet depuis Git ?',
+    });
+    await expect(rebuildDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(rebuildDialog).toContainText(
+      'Le projet ARI sera reconstruit depuis le dépôt d’historique Git',
+    );
+    await rebuildDialog.getByRole('button', { name: 'Reconstruire' }).click();
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/rebuild');
+    await expect(rebuildDialog).toContainText('Reconstruit depuis Git : 2 trackers, 5 tickets.');
+    await rebuildDialog.getByRole('button', { name: 'Fermer' }).click();
+
+    // migration des clés : aperçu, POST consigné, résultat avec commit tronqué
+    await page.getByRole('button', { name: 'Migrer les clés' }).click();
+    const migrateDialog = page.getByRole('alertdialog', {
+      name: 'Migrer les clés de l’historique ?',
+    });
+    await expect(migrateDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(migrateDialog).toContainText(
+      'ancien format de clé seront renommés en un seul commit',
+    );
+    await migrateDialog.getByRole('button', { name: 'Migrer' }).click();
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/history/migrate-keys');
+    await expect(migrateDialog).toContainText(
+      'Migration des clés : 3 fichiers renommés, 1 supprimé, commit abc1234d.',
+    );
+    await migrateDialog.getByRole('button', { name: 'Fermer' }).click();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -762,6 +891,112 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
     // le 503 connu de GET …/baselines en live ARI (pas de dépôt GitLab, hors lot, suivi depuis L32) est journalisé par le navigateur : filtré
     expect(
       errors.filter((e) => !/503/.test(e) || !e.includes('/baselines')),
+      `erreurs : ${errors.join(' | ')}`,
+    ).toEqual([]);
+  });
+});
+
+test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', () => {
+  test.skip(STUB, 'Mode stub : le parcours simulé est joué plus haut.');
+
+  test('section Intégrations contre la vraie pile : dépôts (503 « GitLab non configuré » dit tel quel en live ARI, hors lot), branchement GitLab (adresse + secret), reconstruction et migration des clés (503 dites, hors lot)', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await login(page, BASE);
+    const session = (await (await page.request.get('/auth/session')).json()) as {
+      csrf: string;
+      user: { id: string; username: string };
+    };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+
+    // — dépôts : la page rend la même liste que l'API, ou dit la 503 tel quel (live ARI : pas de GitLab) —
+    const reposStatus = (
+      await page.request.get('/v1/projects/ARI/code-repos', { headers })
+    ).status();
+    await page.goto(INTEGRATIONS);
+    await expectStart(page);
+    if (reposStatus === 503) {
+      await expect(page.getByText('Les dépôts n’ont pas pu être lus.')).toBeVisible();
+      await expect(page.getByText(/GitLab non configuré/)).toBeVisible();
+      await expect(
+        page.getByText(
+          'GitLab n’est pas configuré : la lecture et l’ajout de dépôts sont indisponibles ici.',
+        ),
+      ).toBeVisible();
+    } else {
+      const apiRepos = (await (
+        await page.request.get('/v1/projects/ARI/code-repos', { headers })
+      ).json()) as { path: string; defaultBranch: string }[];
+      const table = page.getByRole('grid', { name: 'Dépôts de code reliés au projet ARI' });
+      if (apiRepos.length === 0) {
+        await expect(page.getByText('Aucun dépôt relié pour le moment.')).toBeVisible();
+      } else {
+        await expect(table).toBeVisible();
+        for (const r of apiRepos) await expect(table.getByText(r.path)).toBeVisible();
+      }
+    }
+
+    // — branchement GitLab : aperçu d'impact avant validation, POST vérifié à l'API, adresse + secret affichés une seule fois —
+    await page.getByRole('button', { name: 'Relier GitLab' }).click();
+    const gitlabDialog = page.getByRole('alertdialog', { name: 'Relier GitLab' });
+    await expect(gitlabDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(gitlabDialog).toContainText('Un nouveau secret de webhook GitLab sera créé');
+    await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
+    const gitlabPost = await page.waitForResponse(
+      (r) =>
+        r.request().method() === 'POST' && r.url().includes('/v1/projects/ARI/integrations/gitlab'),
+    );
+    expect(gitlabPost.ok(), `POST integrations/gitlab : ${gitlabPost.status()}`).toBe(true);
+    const hook = (await gitlabPost.json()) as { path: string; secret: string };
+    expect(hook.path).toBe('/hooks/in/gitlab/demo/ARI');
+    expect(hook.secret).toMatch(/^glhook_[0-9a-f]{64}$/);
+    await expect(gitlabDialog).toContainText(hook.path);
+    await expect(gitlabDialog.getByText(hook.secret)).toBeVisible();
+    await expect(gitlabDialog).toContainText('affiché qu’une seule fois');
+    await gitlabDialog.getByRole('button', { name: 'Fermer' }).click();
+
+    // — reconstruction depuis Git : en live ARI, 503 « Historique GitLab non configuré », dit tel quel (hors lot, suivi depuis L32) —
+    await page.getByRole('button', { name: 'Reconstruire depuis Git' }).click();
+    const rebuildDialog = page.getByRole('alertdialog', {
+      name: 'Reconstruire le projet depuis Git ?',
+    });
+    await expect(rebuildDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await rebuildDialog.getByRole('button', { name: 'Reconstruire' }).click();
+    const rebuildPost = await page.waitForResponse(
+      (r) => r.request().method() === 'POST' && r.url().includes('/v1/projects/ARI/rebuild'),
+    );
+    expect(rebuildPost.status()).toBe(503);
+    await expect(rebuildDialog).toContainText(
+      'La reconstruction a été refusée : Historique GitLab non configuré.',
+    );
+    await rebuildDialog.getByRole('button', { name: 'Annuler' }).click();
+
+    // — migration des clés : idem (503, hors lot) —
+    await page.getByRole('button', { name: 'Migrer les clés' }).click();
+    const migrateDialog = page.getByRole('alertdialog', {
+      name: 'Migrer les clés de l’historique ?',
+    });
+    await expect(migrateDialog.getByText('Aperçu d’impact')).toBeVisible();
+    await migrateDialog.getByRole('button', { name: 'Migrer' }).click();
+    const migratePost = await page.waitForResponse(
+      (r) =>
+        r.request().method() === 'POST' &&
+        r.url().includes('/v1/projects/ARI/history/migrate-keys'),
+    );
+    expect(migratePost.status()).toBe(503);
+    await expect(migrateDialog).toContainText(
+      'La migration a été refusée : Historique GitLab non configuré.',
+    );
+    await migrateDialog.getByRole('button', { name: 'Annuler' }).click();
+
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    // les 503 connus en live ARI (pas de dépôt GitLab : /code-repos, /rebuild, /history/migrate-keys — hors lot,
+    // suivi depuis L32) sont journalisés par le navigateur : filtrés
+    expect(
+      errors.filter((e) => !/503/.test(e) || !/(code-repos|rebuild|migrate-keys)/.test(e)),
       `erreurs : ${errors.join(' | ')}`,
     ).toEqual([]);
   });

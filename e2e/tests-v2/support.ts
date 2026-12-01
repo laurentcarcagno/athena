@@ -6861,3 +6861,79 @@ export async function stubL65Settings(
   });
   return calls;
 }
+
+/**
+ * La section L66 de `/p/:p/parametres/integrations` : dépôts (`GET/POST …/code-repos`), branchements
+ * (`POST …/integrations/gitlab|history`), reconstruction (`POST …/rebuild`) et migration des clés
+ * (`POST …/history/migrate-keys`). Lectures et écritures consignées (`gets`, `writes`), écritures appliquées à
+ * l'état simulé. `options.repos503` fait répondre 503 « GitLab non configuré » sur `code-repos` (cas live ARI).
+ * À appeler après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubL66Settings(
+  page: Page,
+  options: { project?: string; repos503?: boolean } = {},
+): Promise<{ gets: string[]; writes: string[] }> {
+  const project = options.project ?? 'ARI';
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const base = `/v1/projects/${project}`;
+  let repos: Array<Record<string, unknown>> = [
+    { path: 'groupe/ariane', defaultBranch: 'main' },
+    { path: 'groupe/ariane-docs', defaultBranch: 'release' },
+  ];
+  await page.route(new RegExp(`${base}/code-repos$`), (route) => {
+    if (options.repos503) {
+      read(route);
+      return json(
+        route,
+        { error: 'unavailable', message: 'GitLab non configuré.', details: [] },
+        503,
+      );
+    }
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, repos);
+    }
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as { path: string; defaultBranch: string };
+      repos = [...repos, { path: body.path, defaultBranch: body.defaultBranch }];
+      return json(route, { path: body.path, defaultBranch: body.defaultBranch });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/integrations/gitlab$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    return json(route, {
+      path: `/hooks/in/gitlab/demo/${project}`,
+      secret: 'glhook_simule0123456789abcdef0123456789abcdef',
+    });
+  });
+  await page.route(new RegExp(`${base}/integrations/history$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    return json(route, {
+      path: `/hooks/in/history/demo/${project}`,
+      secret: 'glhook_hist0123456789abcdef0123456789abcdef',
+    });
+  });
+  await page.route(new RegExp(`${base}/rebuild$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    return json(route, { trackers: 2, artifacts: 5 });
+  });
+  await page.route(new RegExp(`${base}/history/migrate-keys$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    return json(route, { moved: 3, removed: 1, commit: 'abc1234def5678' });
+  });
+  return calls;
+}
