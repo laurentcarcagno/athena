@@ -6603,3 +6603,236 @@ export async function stubTrackerSettings(
   }
   return calls;
 }
+
+/**
+ * Les quatre sections L65 de `/p/:p/parametres/:s` : boards (`GET/POST …/boards`), automatisations
+ * (`GET/POST …/automations`, `POST /v1/automations/:id/:state`, `GET /v1/automations/:id/runs`), baselines
+ * (`GET/POST …/baselines`, `GET …/baselines-diff[/export]`) et approbations (`GET …/approvals`,
+ * `PUT …/approvals/:type/:ref/required`, `POST …/decision`). Lectures et écritures consignées (`gets`, `writes`),
+ * écritures appliquées à l'état simulé. À appeler après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubL65Settings(
+  page: Page,
+  options: { project?: string; baselines503?: boolean } = {},
+): Promise<{ gets: string[]; writes: string[] }> {
+  const project = options.project ?? 'ARI';
+  const calls = { gets: [] as string[], writes: [] as string[] };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
+  };
+  const base = `/v1/projects/${project}`;
+  let boards: Array<Record<string, unknown>> = [
+    { key: 'kanban', name: 'Kanban', trackerKeys: ['BUG'] },
+  ];
+  let rules: Array<Record<string, unknown>> = [
+    {
+      id: 'r1',
+      name: 'Bug bloquant signalé',
+      enabled: true,
+      trigger: 'artifact.created',
+      condition: 'severity = bloquante',
+      actions: [{ type: 'comment', body: 'Bug bloquant : prise en charge prioritaire demandée.' }],
+    },
+    {
+      id: 'r2',
+      name: 'Relance des tickets bloqués',
+      enabled: false,
+      trigger: 'schedule',
+      condition: 'status = blocked',
+      actions: [{ type: 'comment', body: 'Toujours bloqué : à traiter au prochain point d’équipe.' }],
+    },
+  ];
+  let baselines: Array<Record<string, unknown>> = [
+    {
+      name: 'v2.0',
+      gitTag: 'refs/tags/v2.0',
+      gitSha: 'abcdef1234567890',
+      docShas: { urd: 'sha1111111' },
+      createdBy: 'u1',
+      createdAt: '2026-11-20T10:00:00.000Z',
+    },
+    {
+      name: 'v1.0',
+      gitTag: 'refs/tags/v1.0',
+      gitSha: '1234567890abcdef',
+      docShas: { urd: 'sha0000000' },
+      createdBy: 'u1',
+      createdAt: '2026-10-01T09:00:00.000Z',
+    },
+  ];
+  let approvals: Array<Record<string, unknown>> = [
+    { type: 'release', ref: 'V2.0', id: 'rel-1', requiresApproval: true, state: 'pending', decisions: [] },
+    {
+      type: 'baseline',
+      ref: 'v1.0',
+      id: 'base-1',
+      requiresApproval: false,
+      state: 'not_required',
+      decisions: [
+        {
+          approver: 'u9',
+          approverName: 'Qa Dev',
+          decision: 'approved',
+          comment: 'vu',
+          decidedAt: '2026-11-21T08:00:00.000Z',
+        },
+      ],
+    },
+  ];
+  await page.route(new RegExp(`${base}/boards$`), (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, boards);
+    }
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as { key: string; name: string; trackerKeys: string[] };
+      boards = [...boards, { key: body.key, name: body.name, trackerKeys: body.trackerKeys }];
+      return json(route, { key: body.key });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/automations$`), (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, rules);
+    }
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as Record<string, unknown>;
+      const id = `r${rules.length + 1}`;
+      rules = [...rules, { id, ...body, enabled: true }];
+      return json(route, { id });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/automations\/([^/]+)\/(enable|disable)$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const url = new URL(route.request().url());
+    const id = decodeURIComponent(url.pathname.split('/')[3]!);
+    const state = url.pathname.split('/').at(-1)!;
+    rules = rules.map((r) => (r['id'] === id ? { ...r, enabled: state === 'enable' } : r));
+    return route.fulfill({ status: 204 });
+  });
+  await page.route(/\/v1\/automations\/([^/]+)\/runs$/, (route) => {
+    read(route);
+    return json(route, [
+      { artifactKey: `${project}-BUG-0001`, status: 'ok', detail: '', at: '2026-11-20T10:00:00.000Z' },
+      {
+        artifactKey: `${project}-BUG-0002`,
+        status: 'skipped',
+        detail: 'condition non remplie',
+        at: '2026-11-20T11:00:00.000Z',
+      },
+    ]);
+  });
+  await page.route(new RegExp(`${base}/baselines$`), (route) => {
+    if (options.baselines503) {
+      read(route);
+      return json(route, { error: 'unavailable', message: 'Historique GitLab non configuré.', details: [] }, 503);
+    }
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, baselines);
+    }
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as { name: string };
+      const created = {
+        name: body.name,
+        gitTag: `refs/tags/${body.name}`,
+        gitSha: 'feedfacefeedface',
+        docShas: {},
+        createdBy: 'u1',
+        createdAt: '2026-12-01T10:00:00.000Z',
+      };
+      baselines = [created, ...baselines];
+      return json(route, created);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(new RegExp(`${base}/baselines-diff/export(\\?.*)?$`), (route) => {
+    read(route);
+    const url = new URL(route.request().url());
+    const from = url.searchParams.get('from') ?? '';
+    const to = url.searchParams.get('to') ?? '';
+    return json(route, {
+      filename: `baselines-${project}-${from}-${to}.csv`,
+      csv: `﻿kind,change,key,title\nitem,added,${project}-BUG-0007,\n`,
+    });
+  });
+  await page.route(new RegExp(`${base}/baselines-diff(\\?.*)?$`), (route) => {
+    read(route);
+    return json(route, {
+      created: [`${project}-BUG-0007`],
+      modified: [`${project}-BUG-0001`],
+      deleted: [],
+      trackers: ['BUG'],
+      docs: [
+        {
+          source: 'urd',
+          from: 'sha0000000',
+          to: 'sha1111111',
+          added: [{ uid: 'URD-12', title: 'Authentification forte' }],
+          modified: [],
+          removed: [{ uid: 'URD-03', title: 'Ancien login' }],
+        },
+      ],
+    });
+  });
+  await page.route(new RegExp(`${base}/approvals$`), (route) => {
+    read(route);
+    return json(route, approvals);
+  });
+  await page.route(new RegExp(`${base}/approvals/([^/]+)/([^/]+)/required$`), (route) => {
+    if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const url = new URL(route.request().url());
+    const type = decodeURIComponent(url.pathname.split('/').at(-3)!);
+    const ref = decodeURIComponent(url.pathname.split('/').at(-2)!);
+    const body = route.request().postDataJSON() as { required: boolean };
+    approvals = approvals.map((o) =>
+      o['type'] === type && o['ref'] === ref
+        ? {
+            ...o,
+            requiresApproval: body.required,
+            state: body.required ? 'pending' : 'not_required',
+          }
+        : o,
+    );
+    return json(route, body);
+  });
+  await page.route(new RegExp(`${base}/approvals/([^/]+)/([^/]+)/decision$`), (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const url = new URL(route.request().url());
+    const type = decodeURIComponent(url.pathname.split('/').at(-3)!);
+    const ref = decodeURIComponent(url.pathname.split('/').at(-2)!);
+    const body = route.request().postDataJSON() as { decision: string; comment: string };
+    approvals = approvals.map((o) =>
+      o['type'] === type && o['ref'] === ref
+        ? {
+            ...o,
+            state: body.decision,
+            decisions: [
+              {
+                approver: 'u1',
+                approverName: 'Admin Dev',
+                decision: body.decision,
+                comment: body.comment,
+                decidedAt: '2026-12-01T10:00:00.000Z',
+              },
+            ],
+          }
+        : o,
+    );
+    return json(route, approvals.find((o) => o['type'] === type && o['ref'] === ref));
+  });
+  return calls;
+}

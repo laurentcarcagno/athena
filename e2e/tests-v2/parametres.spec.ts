@@ -6,6 +6,7 @@ import {
   expectStart,
   login,
   stubApi,
+  stubL65Settings,
   stubSettings,
   watchCsp,
   watchErrors,
@@ -15,20 +16,27 @@ import {
  * Paramètres du projet : membres et accès (L62, phase J — premier lot de paramètres/administration) :
  * `/p/:p/parametres/:s` livré avec ses sections Membres (`/p/:p/parametres/membres`) et Accès
  * (`/p/:p/parametres/acces`) ; le marquage de contrôle export d'un ticket est dans l'en-tête de la fiche
- * (essayé ici en live, et dans `ticket.spec.ts` en stub).
+ * (essayé ici en live, et dans `ticket.spec.ts` en stub). Lot L65 : Boards, Automatisations, Baselines et
+ * Approbations (`/p/:p/parametres/boards|automatisations|baselines|approbations`).
  *
  * Règle de la phase J : chaque modification (membre, liste d'ayants droit, ayants droit du contrôle export,
- * marquage) affiche l'aperçu d'impact dans la fenêtre avant le bouton « Valider » — calculé depuis les
- * lectures de l'API, celle-ci n'ayant pas d'opération d'aperçu pour ces ressources (B-19, D-57).
+ * marquage, board, règle, baseline, exigence d'approbation, décision) affiche l'aperçu d'impact dans la
+ * fenêtre avant le bouton « Valider » — calculé depuis les lectures de l'API, celle-ci n'ayant pas d'opération
+ * d'aperçu pour ces ressources (B-19, D-57, B-21).
  *
- * En mode `stub`, l'API est simulée (`stubSettings`, lectures et écritures consignées) ; en mode `live`, les
- * pages sont lues contre la vraie pile et comparées aux réponses de l'API (amorçage `e2el62`, nettoyage en fin
- * de test).
+ * En mode `stub`, l'API est simulée (`stubSettings`, `stubL65Settings`, lectures et écritures consignées) ;
+ * en mode `live`, les pages sont lues contre la vraie pile et comparées aux réponses de l'API (amorçage
+ * `e2el62`, nettoyage en fin de test ; en live ARI, `POST …/baselines` renvoie 503 « Historique GitLab non
+ * configuré » — état dit, hors lot, suivi depuis L32).
  */
 
 const MEMBRES = `${BASE}p/ARI/parametres/membres`;
 const ACCES = `${BASE}p/ARI/parametres/acces`;
 const GENERAL = `${BASE}p/ARI/parametres/general`;
+const BOARDS = `${BASE}p/ARI/parametres/boards`;
+const AUTOMATISATIONS = `${BASE}p/ARI/parametres/automatisations`;
+const BASELINES = `${BASE}p/ARI/parametres/baselines`;
+const APPROBATIONS = `${BASE}p/ARI/parametres/approbations`;
 
 test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
   test.skip(!STUB, 'Mode live : le même parcours est joué contre la vraie pile plus bas.');
@@ -171,6 +179,208 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
 });
 
 // — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — — —
+test.describe('Paramètres du projet : API simulée (L65 — boards, automatisations, baselines, approbations)', () => {
+  test.skip(!STUB, 'Mode live : le même parcours est joué contre la vraie pile plus bas.');
+
+  test('section Boards : liste des boards, création avec aperçu d’impact avant validation (POST consigné)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    const sim = await stubSettings(page);
+    const l65 = await stubL65Settings(page);
+    await page.goto(BOARDS);
+    await expectStart(page);
+
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/boards');
+    const table = page.getByRole('grid', { name: 'Boards du projet ARI' });
+    await expect(table).toBeVisible();
+    await expect(table.getByText('kanban', { exact: true })).toBeVisible();
+    await expect(table.getByRole('link', { name: 'Ouvrir' })).toBeVisible();
+
+    // création : aperçu d'impact avant validation, POST consigné, liste relue
+    await page.getByRole('button', { name: 'Créer un board' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Clé' }).fill('suivi');
+    await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('Suivi hebdo');
+    await dialog.getByText('Bugs (BUG)').click();
+    await page.getByRole('textbox', { name: 'Colonnes' }).fill('À faire=open\nEn cours=in_progress|3\nFait=done');
+    await expect(dialog).toContainText('Le board « Suivi hebdo » (suivi) sera créé avec 3 colonnes sur 1 tracker');
+    await dialog.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/boards');
+    await expect(table.getByText('suivi', { exact: true })).toBeVisible();
+
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+    expect(sim.writes).toEqual([]);
+  });
+
+  test('section Automatisations : liste, création depuis un modèle (POST consigné), désactivation avec aperçu (POST consigné), exécutions (GET consigné)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    const l65 = await stubL65Settings(page);
+    await page.goto(AUTOMATISATIONS);
+    await expectStart(page);
+
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/automations');
+    const table = page.getByRole('grid', { name: 'Automatisations du projet ARI' });
+    await expect(table).toBeVisible();
+    await expect(table.getByText('Bug bloquant signalé')).toBeVisible();
+    await expect(table.getByText('Active')).toBeVisible();
+    await expect(table.getByText('En pause')).toBeVisible();
+    await expect(table.getByText('severity = bloquante')).toBeVisible();
+
+    // création depuis le 2e modèle : aperçu d'impact avant validation, POST consigné
+    await page.getByRole('button', { name: 'Utiliser le modèle : Vérification à planifier' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(dialog).toContainText('sera créée active et exécutera 1 action');
+    await dialog.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/automations');
+    await expect(table.getByText('Vérification à planifier')).toBeVisible();
+
+    // désactivation de la règle active : aperçu avant validation, POST consigné
+    const row = table.getByRole('row', { name: /Bug bloquant signalé/ });
+    await row.getByRole('button', { name: 'Actions — Bug bloquant signalé' }).click();
+    await page.getByRole('menuitem', { name: 'Désactiver' }).click();
+    const alert = page.getByRole('alertdialog', { name: 'Bug bloquant signalé' });
+    await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(alert).toContainText('sera désactivée : elle n’exécutera plus aucune action');
+    await alert.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l65.writes).toContain('POST /v1/automations/r1/disable');
+
+    // historique des exécutions
+    await row.getByRole('button', { name: 'Actions — Bug bloquant signalé' }).click();
+    await page.getByRole('menuitem', { name: 'Exécutions' }).click();
+    const runs = page.getByRole('dialog', { name: 'Exécutions de « Bug bloquant signalé »' });
+    await expect(runs.getByText('ARI-BUG-0001')).toBeVisible();
+    await expect.poll(() => l65.gets).toContain('GET /v1/automations/r1/runs');
+
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('section Baselines : liste, comparaison (GET consigné), export CSV (téléchargement), création avec aperçu (POST consigné)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    const l65 = await stubL65Settings(page);
+    await page.goto(BASELINES);
+    await expectStart(page);
+
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/baselines');
+    const table = page.getByRole('grid', { name: 'Baselines du projet ARI' });
+    await expect(table).toBeVisible();
+    await expect(table.getByText('v2.0')).toBeVisible();
+    await expect(table.getByText('v1.0')).toBeVisible();
+    await expect(table.getByText('abcdef12')).toBeVisible();
+
+    // comparaison par défaut (v1.0 → v2.0)
+    await page.getByRole('button', { name: 'Comparer' }).click();
+    await expect(page.getByText('v1.0 → v2.0 : 6 différences.')).toBeVisible();
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/baselines-diff?from=v1.0&to=v2.0');
+    await expect(page.getByText('ARI-BUG-0007')).toBeVisible();
+    await expect(page.getByText('URD-12')).toBeVisible();
+
+    // export CSV : GET consigné et téléchargement nommé
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Exporter en CSV' }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('baselines-ARI-v1.0-v2.0.csv');
+    await expect
+      .poll(() => l65.gets)
+      .toContain('GET /v1/projects/ARI/baselines-diff/export?from=v1.0&to=v2.0');
+
+    // création avec aperçu d'impact avant validation, POST consigné
+    await page.getByRole('button', { name: 'Figer une baseline' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('e2e-v3');
+    await expect(dialog).toContainText('La baseline « e2e-v3 » figera l’état courant du projet');
+    await dialog.getByRole('button', { name: 'Valider' }).click();
+    await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/baselines');
+    await expect(table.getByText('e2e-v3', { exact: true })).toBeVisible();
+
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
+  test('section Approbations : liste et états, exigence avec aperçu (PUT consigné), décision du rôle qa (POST consigné)', async ({
+    page,
+  }) => {
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    const unexpected = await stubApi(page);
+    // session admin + qa : la décision est réservée au rôle assurance qualité étatique
+    await page.route('**/auth/session', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          authenticated: true,
+          csrf: 'csrf-simule',
+          user: {
+            id: 'u1',
+            username: 'admin.dev',
+            name: 'Admin Dev',
+            email: null,
+            roles: ['athena-admin', 'athena-qa'],
+            groups: [],
+          },
+        }),
+      }),
+    );
+    const l65 = await stubL65Settings(page);
+    await page.goto(APPROBATIONS);
+    await expectStart(page);
+
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/approvals');
+    const table = page.getByRole('grid', { name: 'Approbations du projet ARI' });
+    await expect(table).toBeVisible();
+    await expect(table.getByText('V2.0')).toBeVisible();
+    await expect(table.getByText('En attente')).toBeVisible();
+    await expect(table.getByText('Non requise')).toBeVisible();
+    await expect(table.getByText(/Approuvée par Qa Dev/)).toBeVisible();
+
+    // lever l'exigence sur le jalon V2.0 : aperçu avant validation, PUT consigné
+    await page.getByRole('button', { name: 'Ne plus exiger V2.0' }).click();
+    const alert = page.getByRole('alertdialog', { name: 'Ne plus exiger l’approbation de V2.0 ?' });
+    await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(alert).toContainText('ne sera plus exigée pour Jalon « V2.0 »');
+    await alert.getByRole('button', { name: 'Valider' }).click();
+    await expect
+      .poll(() => l65.writes)
+      .toContain('PUT /v1/projects/ARI/approvals/release/V2.0/required');
+
+    // décision d'approbation (rôle qa) : aperçu avant validation, POST consigné
+    await page.getByRole('button', { name: 'Approuver v1.0' }).click();
+    const dialog = page.getByRole('alertdialog', { name: 'Approuver v1.0' });
+    await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
+    await expect(dialog).toContainText('décision « approuvée » sur Baseline « v1.0 »');
+    await page.getByRole('textbox', { name: 'Commentaire (facultatif)' }).fill('revu');
+    await dialog.getByRole('button', { name: 'Approuver' }).click();
+    await expect
+      .poll(() => l65.writes)
+      .toContain('POST /v1/projects/ARI/approvals/baseline/v1.0/decision');
+
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+});
+
+
 // Mode live
 
 /** Jeton direct (Keycloak) d'un compte de développement, pour amorcer la base par l'API. */
@@ -397,6 +607,136 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
         data: { exportControl: null },
         headers,
       });
+    }
+
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+});
+
+test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
+  test.skip(STUB, 'Mode stub : le parcours simulé est joué plus haut.');
+
+  test('boards, automatisations, baselines (503 dit) et approbations contre la vraie pile — comparés aux réponses de l’API, exigence d’approbation posée puis rendue', async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    const csp = await watchCsp(page);
+    const errors = watchErrors(page);
+    await login(page, BASE);
+    const session = (await (await page.request.get('/auth/session')).json()) as {
+      csrf: string;
+      user: { id: string; username: string };
+    };
+    const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
+
+    const getJson = async (path: string) =>
+      (await (await page.request.get(path, { headers })).json()) as unknown;
+
+    try {
+      // — section Boards : la page rend la même liste que l'API —
+      const apiBoards = (await getJson('/v1/projects/ARI/boards')) as { key: string; name: string }[];
+      await page.goto(BOARDS);
+      await expectStart(page);
+      const boardTable = page.getByRole('grid', { name: 'Boards du projet ARI' });
+      if (apiBoards.length === 0) {
+        await expect(page.getByText('Aucun board configuré pour le moment.')).toBeVisible();
+      } else {
+        await expect(boardTable).toBeVisible();
+        for (const b of apiBoards) await expect(boardTable.getByText(b.key)).toBeVisible();
+      }
+
+      // — section Automatisations : la page rend les mêmes règles que l'API —
+      const apiRules = (await getJson('/v1/projects/ARI/automations')) as {
+        id: string;
+        name: string;
+        enabled: boolean;
+      }[];
+      await page.goto(AUTOMATISATIONS);
+      await expectStart(page);
+      const ruleTable = page.getByRole('grid', { name: 'Automatisations du projet ARI' });
+      if (apiRules.length === 0) {
+        await expect(page.getByText('Aucune automatisation pour le moment.')).toBeVisible();
+      } else {
+        await expect(ruleTable).toBeVisible();
+        for (const r of apiRules) await expect(ruleTable.getByText(r.name)).toBeVisible();
+        // l'historique des exécutions de la première règle est lu par la page
+        await ruleTable
+          .getByRole('row', { name: new RegExp(apiRules[0]!.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })
+          .getByRole('button', { name: `Actions — ${apiRules[0]!.name}` })
+          .click();
+        await page.getByRole('menuitem', { name: 'Exécutions' }).click();
+        const runs = page.getByRole('dialog', { name: `Exécutions de « ${apiRules[0]!.name} »` });
+        const apiRuns = (await getJson(`/v1/automations/${apiRules[0]!.id}/runs`)) as {
+          artifactKey: string;
+        }[];
+        if (apiRuns.length === 0)
+          await expect(runs.getByText('Aucune exécution enregistrée pour le moment.')).toBeVisible();
+        else for (const r of apiRuns) await expect(runs.getByText(r.artifactKey)).toBeVisible();
+        await runs.getByRole('button', { name: 'Fermer' }).click();
+      }
+
+      // — section Baselines : en live ARI, pas de dépôt GitLab → 503, dit tel quel par la page —
+      const baselinesStatus = (await page.request.get('/v1/projects/ARI/baselines', { headers })).status();
+      await page.goto(BASELINES);
+      await expectStart(page);
+      if (baselinesStatus === 503) {
+        await expect(page.getByText('Les baselines n’ont pas pu être lues.')).toBeVisible();
+        await expect(page.getByText(/Historique GitLab non configuré/)).toBeVisible();
+        await expect(
+          page.getByText('L’historique GitLab n’est pas configuré : la lecture et la création des baselines sont indisponibles ici.'),
+        ).toBeVisible();
+      } else {
+        const apiBaselines = (await getJson('/v1/projects/ARI/baselines')) as { name: string }[];
+        const baselineTable = page.getByRole('grid', { name: 'Baselines du projet ARI' });
+        await expect(baselineTable).toBeVisible();
+        for (const b of apiBaselines) await expect(baselineTable.getByText(b.name)).toBeVisible();
+      }
+
+      // — section Approbations : la page rend les mêmes objets que l'API ; exigence posée depuis la page, vérifiée à l'API, puis rendue —
+      const apiApprovals = (await getJson('/v1/projects/ARI/approvals')) as {
+        type: string;
+        ref: string;
+        requiresApproval: boolean;
+        state: string;
+      }[];
+      await page.goto(APPROBATIONS);
+      await expectStart(page);
+      const approvalTable = page.getByRole('grid', { name: 'Approbations du projet ARI' });
+      if (apiApprovals.length === 0) {
+        await expect(page.getByText('Aucun jalon ni baseline.')).toBeVisible();
+      } else {
+        await expect(approvalTable).toBeVisible();
+        for (const a of apiApprovals) await expect(approvalTable.getByText(a.ref)).toBeVisible();
+        // exigence sur le premier objet, depuis la page (aperçu d'impact avant validation), vérifiée à l'API
+        const target = apiApprovals.find((a) => !a.requiresApproval) ?? apiApprovals[0]!;
+        const want = !target.requiresApproval;
+        await page
+          .getByRole('button', {
+            name: `${want ? 'Exiger l’approbation' : 'Ne plus exiger'} ${target.ref}`,
+          })
+          .click();
+        const alert = page.getByRole('alertdialog');
+        await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
+        await alert.getByRole('button', { name: 'Valider' }).click();
+        await expect
+          .poll(async () => {
+            const list = (await getJson('/v1/projects/ARI/approvals')) as {
+              type: string;
+              ref: string;
+              requiresApproval: boolean;
+            }[];
+            return list.find((a) => a.type === target.type && a.ref === target.ref)?.requiresApproval;
+          })
+          .toBe(want);
+        // rendu à l'état de départ
+        await page.request.put(
+          `/v1/projects/ARI/approvals/${target.type}/${encodeURIComponent(target.ref)}/required`,
+          { data: { required: target.requiresApproval }, headers },
+        );
+      }
+    } finally {
+      // rien à nettoyer : aucune écriture persistante hors l'exigence rendue ci-dessus
     }
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
