@@ -327,9 +327,7 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
       // (la seed e2e n'a aucun champ partagé : la liste est vide au départ, le tableau n'apparaît qu'après l'ajout)
       await page.goto(CHAMPS_PARTAGES);
       await expectStart(page);
-      await expect(
-        page.getByRole('heading', { level: 2, name: 'Champs partagés' }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { level: 2, name: 'Champs partagés' })).toBeVisible();
       await page.getByRole('button', { name: 'Ajouter un champ partagé' }).click();
       const add = page.getByRole('dialog', { name: 'Ajouter un champ partagé' });
       await expect(add.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
