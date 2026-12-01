@@ -6949,7 +6949,10 @@ export async function stubL67Admin(
   options: { project?: string } = {},
 ): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
   const project = options.project ?? 'ARI';
-  const calls = { gets: [] as string[], writes: [] as { method: string; url: string; body: unknown }[] };
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
   const read = (route: Route) => {
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
@@ -7109,7 +7112,19 @@ export async function stubL67Admin(
     if (request.method() === 'POST') {
       write(route);
       const body = request.postDataJSON() as { key: string };
-      projectTemplates = [...projectTemplates, { ...body, builtin: false, modified: false, trackers: [], parent: null, version: null, status: 'draft', versions: [] }];
+      projectTemplates = [
+        ...projectTemplates,
+        {
+          ...body,
+          builtin: false,
+          modified: false,
+          trackers: [],
+          parent: null,
+          version: null,
+          status: 'draft',
+          versions: [],
+        },
+      ];
       return json(route, { key: body.key, trackers: [] });
     }
     return json(route, { error: 'méthode' }, 405);
@@ -7134,7 +7149,10 @@ export async function stubL67Admin(
   await page.route(/\/v1\/project-templates\/([^/]+)\/publish$/, (route) => {
     write(route);
     const body = (route.request().postDataJSON() ?? {}) as { version?: string };
-    return json(route, { key: new URL(route.request().url()).pathname.split('/')[3], version: body.version ?? '1.0' });
+    return json(route, {
+      key: new URL(route.request().url()).pathname.split('/')[3],
+      version: body.version ?? '1.0',
+    });
   });
   await page.route(/\/v1\/project-templates\/([^/]+)\/versions$/, (route) => {
     read(route);
@@ -7170,35 +7188,38 @@ export async function stubL67Admin(
       drift: { trackersAdded: [], trackers: [], total: 0 },
     });
   });
-  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade-preview$`), (route) => {
-    write(route);
-    return json(route, {
-      project,
-      template: 'qualite',
-      from: '1.0',
-      to: '2.0',
-      trackers: [
-        {
-          key: 'REQ',
-          name: 'Exigences',
-          action: 'update',
-          items: 3,
-          fieldsAdded: [{ key: 'priority', label: 'Priorité', type: 'select', required: false }],
-          fieldsRelabeled: [],
-          fieldsKept: [],
-          statusesAdded: [{ key: 'reviewed', name: 'Revu' }],
-          statusesRenamed: [],
-          statusesRemoved: [],
-          transitionsAdded: ['Valider'],
-        },
-      ],
-      rules: { added: ['req-couverte'], updated: [], keptLocal: [], retired: [] },
-      phases: { added: [], removed: [], current: null, nextCurrent: null },
-      blockers: [],
-      warnings: [],
-      itemsConcerned: 3,
-    });
-  });
+  await page.route(
+    new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade-preview$`),
+    (route) => {
+      write(route);
+      return json(route, {
+        project,
+        template: 'qualite',
+        from: '1.0',
+        to: '2.0',
+        trackers: [
+          {
+            key: 'REQ',
+            name: 'Exigences',
+            action: 'update',
+            items: 3,
+            fieldsAdded: [{ key: 'priority', label: 'Priorité', type: 'select', required: false }],
+            fieldsRelabeled: [],
+            fieldsKept: [],
+            statusesAdded: [{ key: 'reviewed', name: 'Revu' }],
+            statusesRenamed: [],
+            statusesRemoved: [],
+            transitionsAdded: ['Valider'],
+          },
+        ],
+        rules: { added: ['req-couverte'], updated: [], keptLocal: [], retired: [] },
+        phases: { added: [], removed: [], current: null, nextCurrent: null },
+        blockers: [],
+        warnings: [],
+        itemsConcerned: 3,
+      });
+    },
+  );
   await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade$`), (route) => {
     write(route);
     return json(route, {
@@ -7274,7 +7295,10 @@ export async function stubL67Admin(
     }
     if (request.method() === 'POST') {
       write(route);
-      coverageRules = [...coverageRules, { ...(request.postDataJSON() as object), scope: 'organization' }];
+      coverageRules = [
+        ...coverageRules,
+        { ...(request.postDataJSON() as object), scope: 'organization' },
+      ];
       return json(route, { key: (request.postDataJSON() as { key: string }).key });
     }
     return json(route, { error: 'méthode' }, 405);
@@ -7287,14 +7311,22 @@ export async function stubL67Admin(
     }
     if (request.method() === 'DELETE') {
       write(route);
-      coverageRules = coverageRules.filter((r) => r['key'] !== new URL(request.url()).pathname.split('/').pop());
+      coverageRules = coverageRules.filter(
+        (r) => r['key'] !== new URL(request.url()).pathname.split('/').pop(),
+      );
       return ok204(route);
     }
     return json(route, { error: 'méthode' }, 405);
   });
 
   let sharedFields: Record<string, unknown>[] = [
-    { key: 'priorite', label: 'Priorité', type: 'select', config: { options: ['haute', 'basse'] }, scope: 'organization' },
+    {
+      key: 'priorite',
+      label: 'Priorité',
+      type: 'select',
+      config: { options: ['haute', 'basse'] },
+      scope: 'organization',
+    },
   ];
   await page.route(/\/v1\/shared-fields(\?.*)?$/, (route) => {
     read(route);
@@ -7320,7 +7352,16 @@ export async function stubL67Admin(
   });
   await page.route(/\/v1\/field-types$/, (route) => {
     read(route);
-    return json(route, ['text', 'richtext', 'number', 'date', 'select', 'multiselect', 'checkbox', 'user']);
+    return json(route, [
+      'text',
+      'richtext',
+      'number',
+      'date',
+      'select',
+      'multiselect',
+      'checkbox',
+      'user',
+    ]);
   });
   return calls;
 }
