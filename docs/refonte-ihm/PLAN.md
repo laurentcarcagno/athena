@@ -650,7 +650,7 @@ Motifs M-Synthèse et M-Temps. Volume de test : 300 projets.
 #### L60 [x] Finances, première partie
 - **Livrables** : `/finances` (rôle `athena-finance` seul) : catégories, taux par profil, budget, engagements.
 
-#### L61 [ ] Finances, deuxième partie
+#### L61 [x] Finances, deuxième partie
 - **Livrables** :
   - réels : saisie et import CSV idempotent ;
   - prévisions, coût du temps, EAC et alertes.
