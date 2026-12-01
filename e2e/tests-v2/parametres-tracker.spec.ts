@@ -324,12 +324,12 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
         .toBe(false);
 
       // — section Champs partagés : ajout puis suppression d'un champ du projet, vérifiés à l'API —
+      // (la seed e2e n'a aucun champ partagé : la liste est vide au départ, le tableau n'apparaît qu'après l'ajout)
       await page.goto(CHAMPS_PARTAGES);
       await expectStart(page);
-      const sharedTable = page.getByRole('grid', {
-        name: 'Champs partagés du projet et de l’organisation',
-      });
-      await expect(sharedTable).toBeVisible();
+      await expect(
+        page.getByRole('heading', { level: 2, name: 'Champs partagés' }),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Ajouter un champ partagé' }).click();
       const add = page.getByRole('dialog', { name: 'Ajouter un champ partagé' });
       await expect(add.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
@@ -344,6 +344,11 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
           (await sharedApi()).some((f) => f.key === 'gravite' && f.scope === 'project'),
         )
         .toBe(true);
+      const sharedTable = page.getByRole('grid', {
+        name: 'Champs partagés du projet et de l’organisation',
+      });
+      await expect(sharedTable).toBeVisible();
+      await expect(sharedTable.getByText('gravite')).toBeVisible();
       const srow = sharedTable.getByRole('row').filter({ hasText: 'gravite' });
       await srow.getByRole('button', { name: 'Actions du champ partagé gravite' }).click();
       await page.getByRole('menuitem', { name: 'Supprimer' }).click();
