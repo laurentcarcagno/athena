@@ -716,7 +716,7 @@ Fin de phase : point d'étape.
 
 ### Phase K : profil, parité, retrait (R11)
 
-#### L70 [ ] Profil et préférences
+#### L70 [x] Profil et préférences
 - **Livrables** :
   - préférences : thème, mode, densité, accueil, langue ;
   - jetons d'accès personnels ;
