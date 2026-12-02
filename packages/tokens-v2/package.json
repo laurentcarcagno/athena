@@ -24,6 +24,7 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
+    "login-theme": "node scripts/build-login.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "contrast": "node scripts/check-contrast.mjs",
     "lint-v2": "node scripts/lint-v2.mjs",
