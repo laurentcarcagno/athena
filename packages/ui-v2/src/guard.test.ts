@@ -71,7 +71,7 @@ describe('indépendance de @athena/ui-v2', () => {
 
   it('a des fichiers à contrôler, et les dossiers interdits existent', () => {
     expect(files.length).toBeGreaterThan(15);
-    expect(existsSync(join(ROOT, 'apps', 'web', 'src'))).toBe(true);
+    expect(existsSync(join(ROOT, 'apps', 'web-v2', 'src'))).toBe(true);
     expect(existsSync(join(ROOT, 'packages', 'ui'))).toBe(true);
   });
 
