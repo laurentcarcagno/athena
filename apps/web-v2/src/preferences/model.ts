@@ -24,6 +24,52 @@ export interface OrganizationAppearance {
   allowedThemes: string[];
 }
 
+// — Écriture des préférences (`PUT /v1/me/preferences`, écran Profil L70) ————————
+
+export const HOME_CHOICES = ['work', 'projects'] as const;
+export type HomeChoice = (typeof HOME_CHOICES)[number];
+
+/** Un patch de préférences : chaque clé est facultative, `null` efface la préférence. */
+export interface PreferencePatch {
+  home?: HomeChoice | null;
+  locale?: Locale | null;
+  theme?: ModeSetting | null;
+  density?: 'normal' | 'compact' | 'comfortable' | null;
+  family?: string | null;
+}
+
+/** `PreferenceInput.family` de l'API : `^[a-z][a-z0-9-]{1,30}$`. */
+export const FAMILY_PATTERN = /^[a-z][a-z0-9-]{1,30}$/;
+
+const isHome = (v: unknown): v is HomeChoice => v === 'work' || v === 'projects';
+const isThemeSetting = (v: unknown): v is ModeSetting =>
+  v === 'system' || v === 'light' || v === 'dark';
+const isDensityPref = (v: unknown): v is 'normal' | 'compact' | 'comfortable' =>
+  v === 'normal' || v === 'compact' || v === 'comfortable';
+
+/**
+ * Le corps du `PUT /v1/me/preferences` : schéma strict de l'API (`PreferenceInput`), seules les clés présentes
+ * sont gardées, `null` est transmis (efface la préférence), une valeur invalide vaut `null`. `null` : aucune
+ * clé transmise, aucun appel à faire.
+ */
+export function preferenceBodyOf(patch: PreferencePatch): Record<string, unknown> | null {
+  const body: Record<string, unknown> = {};
+  if (patch.home !== undefined)
+    body['home'] = patch.home === null ? null : isHome(patch.home) ? patch.home : null;
+  if (patch.locale !== undefined)
+    body['locale'] = patch.locale === null ? null : isLocale(patch.locale) ? patch.locale : null;
+  if (patch.theme !== undefined)
+    body['theme'] = patch.theme === null ? null : isThemeSetting(patch.theme) ? patch.theme : null;
+  if (patch.density !== undefined)
+    body['density'] = patch.density === null ? null : isDensityPref(patch.density) ? patch.density : null;
+  if (patch.family !== undefined) {
+    const family = patch.family;
+    body['family'] =
+      family === null ? null : typeof family === 'string' && FAMILY_PATTERN.test(family) ? family : null;
+  }
+  return Object.keys(body).length ? body : null;
+}
+
 /** Réglage résolu : une famille connue, un mode (éventuellement système), une densité, une langue. */
 export interface Setting {
   family: ThemeId;

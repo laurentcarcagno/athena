@@ -3,6 +3,15 @@ import { paramOf, withParam } from '../portfolio/portfolio-model';
 import { hasAny, type Role } from '../shell/roles';
 import type { OrganizationAppearance } from '../preferences/model';
 
+// Le patch de préférences vit avec le modèle des préférences du compte ; recopié ici pour l'écran.
+export {
+  FAMILY_PATTERN,
+  HOME_CHOICES,
+  preferenceBodyOf,
+  type HomeChoice,
+  type PreferencePatch,
+} from '../preferences/model';
+
 /**
  * Le modèle de l'écran Profil (`/profil?onglet=preferences|notifications|jetons|donnees`, lot L70, phase K) :
  * fonctions pures, sans rendu ni appel d'API. Lectures : `GET /v1/me/preferences` et `PUT` (thème, mode,
@@ -55,49 +64,8 @@ export const canWriteProfile = (roles: ReadonlySet<Role>): boolean =>
   hasAny(roles, PROFILE_WRITE_ROLES);
 
 // — Préférences (`GET/PUT /v1/me/preferences`, `PreferenceInput` de l'API) ————
-
-export const HOME_CHOICES = ['work', 'projects'] as const;
-export type HomeChoice = (typeof HOME_CHOICES)[number];
-
-/** Un patch de préférences : chaque clé est facultative, `null` efface la préférence. */
-export interface PreferencePatch {
-  home?: HomeChoice | null;
-  locale?: 'fr' | 'en' | null;
-  theme?: 'system' | 'light' | 'dark' | null;
-  density?: 'normal' | 'compact' | 'comfortable' | null;
-  family?: string | null;
-}
-
-/** `PreferenceInput.family` : `^[a-z][a-z0-9-]{1,30}$`. */
-export const FAMILY_PATTERN = /^[a-z][a-z0-9-]{1,30}$/;
-
-const isHome = (v: unknown): v is HomeChoice => v === 'work' || v === 'projects';
-const isLocale = (v: unknown): v is 'fr' | 'en' => v === 'fr' || v === 'en';
-const isThemeSetting = (v: unknown): v is 'system' | 'light' | 'dark' =>
-  v === 'system' || v === 'light' || v === 'dark';
-const isDensityPref = (v: unknown): v is 'normal' | 'compact' | 'comfortable' =>
-  v === 'normal' || v === 'compact' || v === 'comfortable';
-
-/**
- * Le corps du `PUT /v1/me/preferences` : schéma strict de l'API, seules les clés valides sont gardées,
- * `null` est transmis (efface la préférence). `null` : aucune clé valide, aucun appel à faire.
- */
-export function preferenceBodyOf(patch: PreferencePatch): Record<string, unknown> | null {
-  const body: Record<string, unknown> = {};
-  if (patch.home !== undefined) body['home'] = patch.home === null ? null : isHome(patch.home) ? patch.home : null;
-  if (patch.locale !== undefined)
-    body['locale'] = patch.locale === null ? null : isLocale(patch.locale) ? patch.locale : null;
-  if (patch.theme !== undefined)
-    body['theme'] = patch.theme === null ? null : isThemeSetting(patch.theme) ? patch.theme : null;
-  if (patch.density !== undefined)
-    body['density'] = patch.density === null ? null : isDensityPref(patch.density) ? patch.density : null;
-  if (patch.family !== undefined) {
-    const family = patch.family;
-    body['family'] =
-      family === null ? null : typeof family === 'string' && FAMILY_PATTERN.test(family) ? family : null;
-  }
-  return Object.keys(body).length ? body : null;
-}
+// `PreferencePatch`, `HOME_CHOICES`, `FAMILY_PATTERN` et `preferenceBodyOf` sont recopiés depuis
+// `../preferences/model` (écriture sur le compte, écran Profil).
 
 /** Les familles de thème proposées : toutes celles des jetons, filtrées par les thèmes autorisés de l'organisation (liste vide : toutes). */
 export function themeChoicesOf(appearance: OrganizationAppearance | null): readonly ThemeId[] {
