@@ -6242,7 +6242,7 @@ export const fr = {
       retry: 'Réessayer',
     },
     empty: 'Aucun portefeuille pour le moment.',
-    emptyHint: 'Un administrateur ou le PMO en crée un depuis l’interface actuelle.',
+    emptyHint: 'Un administrateur ou le PMO en crée un.',
     journalUsage: 'Journal d’usage',
     tabs: {
       label: 'Onglets de la page Portefeuilles',

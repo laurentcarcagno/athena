@@ -6181,7 +6181,7 @@ export const en: Dictionary = {
       retry: 'Retry',
     },
     empty: 'No portfolio yet.',
-    emptyHint: 'An administrator or the PMO creates one from the current interface.',
+    emptyHint: 'An administrator or the PMO creates one.',
     journalUsage: 'Usage journal',
     tabs: {
       label: 'Tabs of the Portfolios page',
