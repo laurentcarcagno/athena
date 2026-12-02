@@ -14,12 +14,11 @@ test.describe('coque', () => {
     const errors = watchErrors(page);
     const unexpected = await stubApi(page);
     // la vue d'ensemble étant livrée (L35), le fil d'Ariane lit la liste des projets (route par défaut de `stubApi`) ;
-    // les paramètres du projet (L62) et du tracker (L63) étant livrés, on visite une route encore en squelette
-    // (le profil, comme Shell.test.tsx) pour voir le squelette
-    await page.goto(`${BASE}profil`);
+    // le profil étant livré (L70), on visite une route encore en squelette (l'aide, comme Shell.test.tsx)
+    await page.goto(`${BASE}help`);
     await expectStart(page);
     await expect(
-      page.locator('main#content').getByRole('heading', { level: 1, name: 'Profil' }),
+      page.locator('main#content').getByRole('heading', { level: 1, name: 'Aide' }),
     ).toBeVisible();
     await expect(
       page.getByText(

@@ -7807,3 +7807,163 @@ export async function stubL69Settings(
   });
   return calls;
 }
+
+/**
+ * L'écran Profil (`/profil`, lot L70) : préférences du compte (`GET/PUT /v1/me/preferences`), favoris
+ * (`GET /v1/me/pins`, `PUT …/order`), notifications par événement (`GET/PUT /v1/me/notification-prefs[/{event}]`),
+ * résumé par courriel (`GET/PUT /v1/me/notification-digest`) et jetons d'accès (`GET/POST /v1/me/tokens`,
+ * `DELETE …/{id}`). Les écritures sont consignées et appliquées à l'état simulé. Appelé après `stubApi`
+ * (ses routes, enregistrées plus tard, priment).
+ */
+export async function stubL70Profile(
+  page: Page,
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    let body: unknown = null;
+    try {
+      body = route.request().postDataJSON();
+    } catch {
+      body = route.request().postData();
+    }
+    calls.writes.push({
+      method: route.request().method(),
+      url: `${url.pathname}${url.search}`,
+      body,
+    });
+  };
+  const ok204 = (route: Route) => route.fulfill({ status: 204 });
+
+  let preferences: Record<string, unknown> = {
+    home: 'work',
+    locale: 'fr',
+    theme: 'system',
+    density: 'normal',
+    family: 'encre',
+  };
+  await page.route(/\/v1\/me\/preferences$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, preferences);
+    }
+    write(route);
+    preferences = { ...preferences, ...(route.request().postDataJSON() as object) };
+    return json(route, preferences);
+  });
+
+  const FAV_A = '11111111-1111-4111-8111-111111111111';
+  const FAV_B = '22222222-2222-4222-8222-222222222222';
+  let pins = {
+    favorites: [
+      {
+        id: FAV_A,
+        kind: 'project',
+        project: 'ARI',
+        ref: 'ARI',
+        label: 'Projet ARI',
+        favorite: true,
+      },
+      {
+        id: FAV_B,
+        kind: 'tracker',
+        project: 'ARI',
+        ref: 'BUG',
+        label: 'Tracker BUG',
+        favorite: true,
+      },
+    ],
+    recents: [],
+  };
+  await page.route(/\/v1\/me\/pins\/order$/, (route) => {
+    write(route);
+    const ids = (route.request().postDataJSON() as { ids: string[] }).ids;
+    pins = {
+      ...pins,
+      favorites: [...pins.favorites].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)),
+    };
+    return ok204(route);
+  });
+  await page.route(/\/v1\/me\/pins$/, (route) => {
+    read(route);
+    return json(route, pins);
+  });
+
+  let prefs: Record<string, boolean> = {
+    transition: true,
+    mention: false,
+    suspect: true,
+    comment: true,
+    approval: true,
+    weather: true,
+    decision: true,
+  };
+  await page.route(/\/v1\/me\/notification-prefs\/([a-z]+)$/, (route) => {
+    write(route);
+    const event = new URL(route.request().url()).pathname.split('/').pop()!;
+    prefs = { ...prefs, [event]: (route.request().postDataJSON() as { enabled: boolean }).enabled };
+    return json(route, { event, enabled: prefs[event] });
+  });
+  await page.route(/\/v1\/me\/notification-prefs$/, (route) => {
+    read(route);
+    return json(route, prefs);
+  });
+
+  let digest = { enabled: true, hour: 8, timezone: 'UTC', locale: 'fr', available: true };
+  await page.route(/\/v1\/me\/notification-digest$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, digest);
+    }
+    write(route);
+    digest = { ...digest, ...(route.request().postDataJSON() as object) };
+    return json(route, digest);
+  });
+
+  let tokens = [
+    {
+      id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      name: 'CI nocturne',
+      scope: 'write',
+      prefix: 'athp_abc12345',
+      expiresAt: '2027-06-01T00:00:00.000Z',
+      lastUsedAt: null,
+      revokedAt: null,
+      createdAt: '2026-05-01T00:00:00.000Z',
+    },
+  ];
+  await page.route(/\/v1\/me\/tokens\/([^/]+)$/, (route) => {
+    write(route);
+    const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!);
+    tokens = tokens.map((t) => (t.id === id ? { ...t, revokedAt: '2026-12-02T00:00:00.000Z' } : t));
+    return ok204(route);
+  });
+  await page.route(/\/v1\/me\/tokens$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, tokens);
+    }
+    write(route);
+    const body = route.request().postDataJSON() as { name: string; scope: string };
+    const view = {
+      id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      name: body.name,
+      scope: body.scope,
+      prefix: 'athp_new12345',
+      expiresAt: '2027-01-01T00:00:00.000Z',
+      lastUsedAt: null,
+      revokedAt: null,
+      createdAt: '2026-12-01T00:00:00.000Z',
+    };
+    tokens = [view, ...tokens];
+    return json(route, { token: 'athp_secretsecretsecret', view }, 201);
+  });
+  return calls;
+}
