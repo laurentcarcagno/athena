@@ -22,10 +22,11 @@ verify:
     # la refonte) sont exclus de `verify`. Les paquets eux-mêmes ne sont pas modifiés ; voir docs/dev/CI.md.
     - pnpm check --filter='!@athena/e2e' --filter='!@athena/sdk'
 
-# Interface v2 (refonte) : adresses externes dans les paquets construits, puis smoke e2e sous les en-têtes de production (CSP de
-# deploy/docker/headers.inc, servie par `vite preview` sous /v2/). Mode `stub` : l'API est simulée dans le navigateur, le job n'a besoin ni de
-# Keycloak, ni de PostgreSQL, ni de MinIO. Les parcours réels (connexion, flux, rôles) tournent sur le poste de développement : `pnpm --filter
-# @athena/e2e test:v2`. L'image est celle de Playwright, à la version exacte de @playwright/test (e2e/package.json).
+# Interface (v2, seule depuis le retrait de la v1 en L72, servie à la racine) : adresses externes dans les paquets construits, puis
+# smoke e2e sous les en-têtes de production (CSP de deploy/docker/headers.inc, servie par `vite preview` à la racine `/`). Mode `stub` :
+# l'API est simulée dans le navigateur, le job n'a besoin ni de Keycloak, ni de PostgreSQL, ni de MinIO. Les parcours réels (connexion,
+# flux, rôles) tournent sur le poste de développement : `pnpm --filter @athena/e2e test:v2`. L'image est celle de Playwright, à la
+# version exacte de @playwright/test (e2e/package.json).
 e2e-v2:
   stage: verify
   image: mcr.microsoft.com/playwright:v1.55.1-jammy

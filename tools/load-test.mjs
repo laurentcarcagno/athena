@@ -1,6 +1,6 @@
 // Mesure de charge concurrente de l'API (jeton Keycloak de développement, base e2e déjà migrée et amorcée).
-// Prérequis : infra de dev démarrée, `pnpm --filter @athena/e2e test` exécuté au moins une fois (base athena_e2e),
-// puis API lancée avec les variables de e2e/playwright.config.ts sur le port 3001.
+// Prérequis : infra de dev démarrée, `pnpm --filter @athena/e2e test:v2` exécuté au moins une fois (base athena_e2e),
+// puis API lancée avec les variables de e2e/playwright.v2.config.ts sur le port 3001.
 // Usage : node tools/load-test.mjs [--seed 50000] [--seconds 15] [--levels 10,50,200]
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
