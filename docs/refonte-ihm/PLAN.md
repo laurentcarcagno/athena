@@ -724,7 +724,7 @@ Fin de phase : point d'étape.
   - préférences de notification (par événement, résumé par courriel) ;
   - favoris (ordre).
 
-#### L71 [ ] Vérification de parité
+#### L71 [x] Vérification de parité
 - **Livrables** :
   - inventaire 358 sur 358 « Implémenté » ;
   - correspondance de l'ancienne suite e2e avec `tests-v2` ;
