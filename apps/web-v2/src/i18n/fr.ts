@@ -7976,7 +7976,7 @@ export const fr = {
       notFound: 'Page introuvable',
     },
     skeleton: {
-      body: 'Cet écran arrive dans un prochain lot de la refonte. Votre thème, votre densité et votre langue sont déjà appliqués.',
+      body: 'Cet écran arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
       loading: 'Vérification des droits',
     },
     projectNotFound: {

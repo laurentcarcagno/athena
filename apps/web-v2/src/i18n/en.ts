@@ -7903,7 +7903,7 @@ export const en: Dictionary = {
       notFound: 'Page not found',
     },
     skeleton: {
-      body: 'This screen arrives in a later batch of the redesign. Your theme, density and language are already applied.',
+      body: 'This screen arrives in a later batch of the new interface. Your theme, density and language are already applied.',
       loading: 'Checking your access',
     },
     projectNotFound: {

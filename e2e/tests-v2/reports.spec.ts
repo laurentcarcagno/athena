@@ -113,9 +113,10 @@ test.describe('Rapports — Avancement : API simulée (L47)', () => {
     await expect(
       page.getByText(/Ce rapport arrive dans un prochain lot/, { exact: false }),
     ).toBeVisible();
+    // plus de v1 : aucun lien « Ouvrir dans l'interface actuelle » (retiré en L72)
     await expect(
       page.getByRole('link', { name: 'Ouvrir dans l’interface actuelle' }),
-    ).toBeVisible();
+    ).toHaveCount(0);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
