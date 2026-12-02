@@ -691,7 +691,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
   - gabarits de projet versionnés (publication, export, import, aperçu, montée de version) ;
   - types de liens, règles de couverture, champs partagés de l'organisation.
 
-#### L68 [ ] Administration, deuxième partie
+#### L68 [x] Administration, deuxième partie
 - **Livrables** :
   - cycle de vie ;
   - calendrier ouvré ;
