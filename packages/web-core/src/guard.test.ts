@@ -77,7 +77,7 @@ describe('indépendance de la logique partagée', () => {
 
   it('a des fichiers à contrôler', () => {
     expect(files.length).toBeGreaterThan(20);
-    expect(existsSync(join(ROOT, 'apps', 'web', 'src'))).toBe(true); // le contrôle vise bien un dossier qui existe
+    expect(existsSync(join(ROOT, 'apps', 'web-v2', 'src'))).toBe(true); // le contrôle vise bien un dossier qui existe
   });
 
   it('aucun fichier n’importe l’ancienne interface, ses composants, son moteur de thèmes ou le routeur', () => {
