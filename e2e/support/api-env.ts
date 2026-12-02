@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-/** Environnement de l'API démarrée pour les parcours réels (v1 et v2) : base jetable `athena_e2e`, Keycloak et MinIO de développement. */
+/** Environnement de l'API démarrée pour les parcours réels : base jetable `athena_e2e`, Keycloak et MinIO de développement. */
 export const ISSUER = 'http://localhost:8080/realms/athena';
 
 /** Lit une variable de `deploy/dev/.env` (fichier non versionné, secrets factices) ; appelé seulement quand l'API est démarrée. */
@@ -10,11 +10,11 @@ function fromDev(name: string): string {
 }
 
 /**
- * Construit l'environnement à l'appel, pas à l'import : le mode `stub` de la v2 (CI) importe ce module sans que `deploy/dev/.env`
+ * Construit l'environnement à l'appel, pas à l'import : le mode `stub` (CI) importe ce module sans que `deploy/dev/.env`
  * existe, et ne doit pas le lire.
  */
 export function apiEnv(): Record<string, string> {
-  // Origine du BFF : celle de la v2 en test. 3000 par défaut ; `E2E_V2_PORT` la change quand ce port est tenu par un autre programme
+  // Origine du BFF : celle de l'interface en test. 3000 par défaut ; `E2E_V2_PORT` la change quand ce port est tenu par un autre programme
   // (Keycloak ne redirige pas vers cette origine pendant la connexion : le rappel est celui de l'API, sur 3001).
   const web = `http://localhost:${process.env['E2E_V2_PORT'] ?? '3000'}`;
   return {
