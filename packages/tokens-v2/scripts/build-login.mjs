@@ -33,10 +33,17 @@ if (!themeId || !themeIds.includes(themeId)) {
 }
 
 const v = themeVariables(model, themeId);
+/**
+ * @param {import('./lib/emit.mjs').Variable[]} vars
+ * @param {string} indent
+ */
 const decl = (vars, indent = '  ') => vars.map((x) => `${indent}${x.name}: ${x.css};`).join('\n');
 const light = MODE_FILES[0];
 const dark = MODE_FILES[1];
-const density = v.densities['normal'] ? 'normal' : Object.keys(v.densities)[0];
+// `compile` garantit au moins une densité par thème : le repli n'est jamais `undefined`.
+const density = v.densities['normal']
+  ? 'normal'
+  : /** @type {string} */ (Object.keys(v.densities)[0]);
 
 const blocks = [
   `/* Généré par packages/tokens-v2/scripts/build-login.mjs depuis tokens/ et login.source.css. Ne pas modifier. */`,
