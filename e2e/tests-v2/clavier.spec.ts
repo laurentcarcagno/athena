@@ -119,7 +119,8 @@ test.describe('tiroir de détail', () => {
       await stubApi(page);
       await stubTickets(page);
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${BASE}projets`);
+      // écran livré avec des liens dans la page (la v1 étant retirée en L72, le squelette n'a plus de lien)
+      await page.goto(`${BASE}p/SAT1`);
       // à 390 px le rail est une superposition : on attend la page, pas le rail
       await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
       const origin = page.locator('main#content').getByRole('link').first();
