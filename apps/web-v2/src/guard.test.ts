@@ -4,9 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Garde d'indépendance de l'application v2 : elle n'importe jamais l'ancienne interface (`apps/web`), ses composants
- * (`packages/ui`), son moteur de thèmes (`@nuance/*`, `packages/theming*`, `packages/themes`) ni ses styles. Elle ne les déclare pas
- * non plus en dépendance. Les composants de la v2 viendront de `@athena/ui-v2` (lot L10), qui n'est donc pas interdit ici.
+ * Garde d'indépendance de l'application : elle n'importe jamais les anciens paquets de l'interface retirée en L72
+ * (`apps/web` supprimé, `packages/ui`), ni l'ancien moteur de thèmes (`@nuance/*`, `packages/theming*`, `packages/themes`), ni leurs
+ * styles. Elle ne les déclare pas non plus en dépendance. Les composants viennent de `@athena/ui-v2`, qui n'est donc pas interdit ici.
  */
 const PACKAGE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(PACKAGE, '../..');
@@ -15,8 +15,9 @@ const SRC = join(PACKAGE, 'src');
 const SELF = 'guard.test.ts';
 
 const FORBIDDEN_PACKAGES = [/^@athena\/ui(\/|$)/, /^@athena\/web(\/|$)/, /^@nuance\//];
-/** Dossiers qu'aucun fichier du paquet n'atteint par un chemin relatif. `packages/ui` n'est pas `packages/ui-v2`. */
-const FORBIDDEN_DIRS = ['apps/web', 'packages/ui', 'packages/theming', 'packages/themes'].map((d) =>
+/** Dossiers qu'aucun fichier du paquet n'atteint par un chemin relatif (`apps/web` n'existe plus depuis L72).
+ *  `packages/ui` n'est pas `packages/ui-v2`. */
+const FORBIDDEN_DIRS = ['packages/ui', 'packages/theming', 'packages/themes'].map((d) =>
   join(ROOT, ...d.split('/')),
 );
 /** Fichiers de code lus : les sources, les scripts et les deux configurations. */
@@ -68,8 +69,9 @@ describe('indépendance de l’application v2', () => {
 
   it('a des fichiers à contrôler, et les dossiers interdits existent', () => {
     expect(files.length).toBeGreaterThan(30);
-    expect(existsSync(join(ROOT, 'apps', 'web', 'src'))).toBe(true);
     expect(existsSync(join(ROOT, 'packages', 'ui'))).toBe(true);
+    expect(existsSync(join(ROOT, 'packages', 'theming'))).toBe(true);
+    expect(existsSync(join(ROOT, 'packages', 'themes'))).toBe(true);
   });
 
   it('aucun fichier n’importe l’ancienne interface, ses composants ni son moteur de thèmes', () => {

@@ -61,11 +61,11 @@ describe('accès à l’application', () => {
     expect(leaveTo).not.toHaveBeenCalled();
   });
 
-  it('renvoie une personne anonyme vers l’identification, avec l’adresse complète, préfixe compris', async () => {
+  it('renvoie une personne anonyme vers l’identification, avec l’adresse complète de retour', async () => {
     stubSession(json(200, { authenticated: false }));
     render(<App />);
     await waitFor(() => expect(leaveTo).toHaveBeenCalledTimes(1));
-    expect(leaveTo).toHaveBeenCalledWith('/auth/login?returnTo=%2Fv2%2Fprofil%3Ftri%3D-key%23haut');
+    expect(leaveTo).toHaveBeenCalledWith('/auth/login?returnTo=%2Fprofil%3Ftri%3D-key%23haut');
     expect(screen.getByRole('status').textContent).toBe(fr.session.redirecting);
     expect(screen.queryByRole('heading', { name: fr.shell.screens.profile })).toBeNull();
   });
