@@ -1,12 +1,12 @@
 # @athena/web-v2
 
-Interface v2 d'Athena : application Vite et React 18, servie sous `/v2/` pendant la refonte (`ATHENA_BASE=/` la sert à la racine). Les écrans arrivent à partir du lot L12 ; ce lot livre l'application qui démarre, avec ses thèmes, ses langues et la galerie des jetons. Décisions : `docs/ui-v2/decisions.md`, D-15.
+Interface d'Athena (v2, seule depuis le retrait de la v1 en L72) : application Vite et React 18, servie à la racine `/` (base Vite par défaut `/` ; `ATHENA_BASE` peut encore la servir sous un préfixe). Les écrans arrivent à partir du lot L12 ; ce lot livre l'application qui démarre, avec ses thèmes, ses langues et la galerie des jetons. Décisions : `docs/ui-v2/decisions.md`, D-15.
 
 ## Commandes
 
 | Commande                                  | Effet                                                                                                                         |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm --filter @athena/web-v2 dev`        | Serveur de développement sur `http://127.0.0.1:3000/v2/` ; `/auth`, `/v1` et `/healthz` sont relayés vers `ATHENA_API`.       |
+| `pnpm --filter @athena/web-v2 dev`        | Serveur de développement sur `http://127.0.0.1:3000/` ; `/auth`, `/v1` et `/healthz` sont relayés vers `ATHENA_API`.          |
 | `pnpm --filter @athena/web-v2 build`      | Contrôle des types, `vite build`, puis `scripts/check-dist.mjs` (CSP de production, galerie absente, aucune adresse externe). |
 | `pnpm --filter @athena/web-v2 test`       | Tests (Vitest) : préférences, langues, galerie, session, contrat des documents de cadrage, garde d'indépendance.              |
 | `pnpm --filter @athena/web-v2 lint`       | Prettier puis lint-v2 (aucun littéral de couleur ou de taille hors des jetons).                                               |

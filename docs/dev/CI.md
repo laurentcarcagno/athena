@@ -5,7 +5,7 @@ Pipeline GitLab : `.gitlab-ci.yml`. Étapes : `verify`, `security`, `package`, `
 | Job | Quand | Contrôle | Bloquant |
 |---|---|---|---|
 | `verify` | toujours | lint, types, tests (PostgreSQL de service), build, hors `@athena/e2e` et `@athena/sdk` (provisoire, voir plus bas) | oui |
-| `e2e-v2` | toujours | interface v2 : `check-external-urls --dist`, puis smoke e2e sous les en-têtes CSP de production (`vite preview`, mode `stub`, sans Keycloak ni base) | oui |
+| `e2e-v2` | toujours | interface (v2, seule depuis L72, servie à la racine `/`) : `check-external-urls --dist`, puis e2e complet en mode `stub` sous les en-têtes CSP de production (`vite preview` à la racine, sans Keycloak ni base) | oui |
 | `commit-authors` | merge request | auteur et committer uniques (§ 13.4) | oui |
 | `commit-signatures` | merge request | chaque commit est signé par une clé de `tools/allowed_signers` (SSH) ou du trousseau (GPG) | oui |
 | `secrets` | toujours | gitleaks sur le dépôt et l'historique | oui |
@@ -20,9 +20,9 @@ Pipeline GitLab : `.gitlab-ci.yml`. Étapes : `verify`, `security`, `package`, `
 | `contract-schemathesis` | étiquette, si `RECETTE_URL` et `RECETTE_TOKEN` | contrat OpenAPI : pas d'erreur serveur, conformité des réponses | oui |
 | `charge-k6` | planification nocturne | `tools/k6/athena.js` : liste, recherche, création, rafale de webhooks ; seuils du plan | oui |
 
-Interface v2 (voir D-16 de `docs/ui-v2/decisions.md`) : `pnpm --filter @athena/e2e test:v2:stub` rejoue le smoke sous la CSP de production sans infrastructure (c'est le job `e2e-v2`) ; `pnpm --filter @athena/e2e test:v2` ajoute les parcours réels (connexion Keycloak, flux de notifications, rôles) et exige l'infra de `deploy/dev/` démarrée. `node tools/check-external-urls.mjs --dist` contrôle aussi les paquets construits de la v2.
+Interface (v2, seule depuis le retrait de la v1 en L72 ; voir D-16 de `docs/ui-v2/decisions.md`) : `pnpm --filter @athena/e2e test:v2:stub` rejoue la suite e2e complète en mode `stub` sous la CSP de production, sans infrastructure (c'est le job `e2e-v2`) ; `pnpm --filter @athena/e2e test:v2` ajoute les parcours réels (connexion Keycloak, flux de notifications, rôles) et exige l'infra de `deploy/dev/` démarrée. `node tools/check-external-urls.mjs --dist` contrôle aussi les paquets construits.
 
-**Mesure provisoire, à revoir plus tard (décision de l'utilisateur, L09).** `pnpm check` inclut `@athena/e2e#test` (Keycloak, MinIO et base complète requis) et `@athena/sdk#test` (en échec avant la refonte) : il ne passait pas sur le seul service PostgreSQL du job. Le job `verify` exécute donc `pnpm check --filter='!@athena/e2e' --filter='!@athena/sdk'`. Les deux paquets ne sont pas modifiés et ne sont plus contrôlés en CI : `@athena/e2e` tourne sur le poste de développement (`pnpm --filter @athena/e2e test`, `test:v2`) et, pour la v2, par le job `e2e-v2` ; `@athena/sdk` reste à réparer. À retirer du filtre quand l'infra ou le test sera prête.
+**Mesure provisoire, à revoir plus tard (décision de l'utilisateur, L09).** `pnpm check` inclut `@athena/e2e#test` (Keycloak, MinIO et base complète requis) et `@athena/sdk#test` (en échec avant la refonte) : il ne passait pas sur le seul service PostgreSQL du job. Le job `verify` exécute donc `pnpm check --filter='!@athena/e2e' --filter='!@athena/sdk'`. Les deux paquets ne sont pas modifiés et ne sont plus contrôlés en CI : depuis L72, `@athena/e2e` n'a plus de script `test` par défaut (l'ancienne suite v1 est supprimée) et tourne sur le poste de développement (`test:v2`, `test:v2:stub`) ; pour la CI, par le job `e2e-v2` ; `@athena/sdk` reste à réparer. À retirer du filtre quand l'infra ou le test sera prête.
 
 Le fuzzing des analyseurs (ATQL, mappeurs de webhooks entrants, import YAML des tickets, lecteur `.sdoc`) est dans la suite de tests (`apps/api/src/security/fuzz.test.ts`) : il tourne dans `verify`.
 

@@ -504,8 +504,8 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs ; bascule de l'interface (clé `ui.v2`, « Revenir à l'ancienne interface », L22) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules (L68) : activer ou désactiver un module (masque rail et routes, aperçu d’impact avant Valider) ; « Revenir à l'ancienne interface » écrit `ui.v2` (L22) | admin | — | oui |
+| `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs (la bascule d'interface `ui.v2`, retirée en L72 avec la v1, n'est plus une clé) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules (L68) : activer ou désactiver un module (masque rail et routes, aperçu d’impact avant Valider) | admin | — | oui |
 | `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier (L68) ; Planning, Gantt (L44) : légende du calendrier ouvré | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier (L68) : modifier le calendrier ouvré (jours ouvrés, jours fériés, aperçu d’impact avant validation) | admin | — | oui |
 | `Appearance_get` | `GET /v1/appearance` | Administration, Apparence (L68) : thèmes de la v2, thème par défaut et thèmes autorisés ; Profil, Préférences : thèmes autorisés et thème par défaut de l’organisation | admin, pm, pmo, director, manager, qa, team-member | — | oui |
