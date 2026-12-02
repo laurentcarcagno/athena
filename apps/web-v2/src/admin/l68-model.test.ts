@@ -224,15 +224,19 @@ describe('apparence (l68)', () => {
   });
 
   it('appearanceBodyOf : corps strict, dédoublonné, null si invalide', () => {
-    expect(
-      appearanceBodyOf({ defaultTheme: 'encre', allowedThemes: ['encre', 'encre'] }),
-    ).toEqual({ defaultTheme: 'encre', allowedThemes: ['encre'] });
+    expect(appearanceBodyOf({ defaultTheme: 'encre', allowedThemes: ['encre', 'encre'] })).toEqual({
+      defaultTheme: 'encre',
+      allowedThemes: ['encre'],
+    });
     expect(appearanceBodyOf({ defaultTheme: 'x', allowedThemes: [] })).toBeNull();
   });
 
   it('appearanceImpactOf : liste vide = tous les thèmes proposés', () => {
     const before = { defaultTheme: 'encre', allowedThemes: ['encre'] };
-    const impact = appearanceImpactOf(before, { defaultTheme: 'encre-contraste', allowedThemes: [] });
+    const impact = appearanceImpactOf(before, {
+      defaultTheme: 'encre-contraste',
+      allowedThemes: [],
+    });
     expect(impact.defaultChanged).toEqual({ from: 'encre', to: 'encre-contraste' });
     expect(impact.offeredAdded).toEqual(['encre-contraste']);
     expect(impact.offeredRemoved).toEqual([]);
@@ -247,8 +251,20 @@ describe('apparence (l68)', () => {
 
 describe('icône de marque (l68)', () => {
   const entries = readBrand([
-    { theme: '*', kind: 'mark', contentType: 'image/png', size: 1200, updatedAt: '2026-01-01T00:00:00.000Z' },
-    { theme: 'encre', kind: 'logo', contentType: 'image/svg+xml', size: 800, updatedAt: '2026-01-02T00:00:00.000Z' },
+    {
+      theme: '*',
+      kind: 'mark',
+      contentType: 'image/png',
+      size: 1200,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      theme: 'encre',
+      kind: 'logo',
+      contentType: 'image/svg+xml',
+      size: 800,
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    },
     { theme: 'Invalide', kind: 'mark' },
     { theme: 'encre', kind: 'inconnu' },
   ]);
@@ -367,7 +383,12 @@ describe('cycle de vie (l68)', () => {
 
   it('lifecycleBodyOf : corps sans position, null si invalide', () => {
     const body = lifecycleBodyOf(baseConfig) as { states: unknown[]; transitions: unknown[] };
-    expect(body.states[0]).toEqual({ key: 'idea', name: 'Idée', category: 'pipeline', hidden: false });
+    expect(body.states[0]).toEqual({
+      key: 'idea',
+      name: 'Idée',
+      category: 'pipeline',
+      hidden: false,
+    });
     expect(body.transitions).toContainEqual({ from: 'idea', to: 'in_progress', roles: ['pmo'] });
     expect(JSON.stringify(body)).not.toContain('position');
     expect(lifecycleBodyOf({ ...baseConfig, states: [] })).toBeNull();
@@ -392,11 +413,22 @@ describe('cycle de vie (l68)', () => {
     };
     const impact = lifecycleImpactOf(baseConfig, after);
     expect(impact.statesAdded.map((s) => s.key)).toEqual(['done']);
-    expect(impact.statesRemoved.map((s) => s.key)).toEqual(['on_hold', 'completed', 'cancelled', 'archived']);
-    expect(impact.statesRenamed).toEqual([{ key: 'in_progress', from: 'En cours', to: 'En développement' }]);
+    expect(impact.statesRemoved.map((s) => s.key)).toEqual([
+      'on_hold',
+      'completed',
+      'cancelled',
+      'archived',
+    ]);
+    expect(impact.statesRenamed).toEqual([
+      { key: 'in_progress', from: 'En cours', to: 'En développement' },
+    ]);
     expect(impact.statesHiddenChanged).toEqual([{ key: 'in_progress', hidden: true }]);
-    expect(impact.transitionsAdded).toEqual([{ from: 'in_progress', to: 'done', roles: ['manager'] }]);
-    expect(impact.transitionsRemoved).toEqual([{ from: 'in_progress', to: 'on_hold', roles: ['manager', 'pmo'] }]);
+    expect(impact.transitionsAdded).toEqual([
+      { from: 'in_progress', to: 'done', roles: ['manager'] },
+    ]);
+    expect(impact.transitionsRemoved).toEqual([
+      { from: 'in_progress', to: 'on_hold', roles: ['manager', 'pmo'] },
+    ]);
     expect(impact.transitionsRolesChanged).toEqual([
       { from: 'idea', to: 'in_progress', added: ['manager'], removed: [] },
     ]);
@@ -442,17 +474,24 @@ describe('réglages PPM (l68)', () => {
     expect(ppmProblemsOf({ ...PPM_DEFAULTS_VIEW, snapshotWeeklyRetentionWeeks: 521 })).toContain(
       'outOfRange',
     );
-    expect(
-      ppmProblemsOf({ ...PPM_DEFAULTS_VIEW, snapshotReviewRetentionMonths: 601 }),
-    ).toContain('outOfRange');
+    expect(ppmProblemsOf({ ...PPM_DEFAULTS_VIEW, snapshotReviewRetentionMonths: 601 })).toContain(
+      'outOfRange',
+    );
     expect(ppmProblemsOf({ ...PPM_DEFAULTS_VIEW, snapshotFrequency: 'daily' as never })).toContain(
       'badFrequency',
     );
   });
 
   it('ppmBodyOf : correctif partiel, seuls les champs changés partent', () => {
-    const after: PpmSettingsView = { ...PPM_DEFAULTS_VIEW, workdayMinutes: 480, overloadPercent: 120 };
-    expect(ppmBodyOf(PPM_DEFAULTS_VIEW, after)).toEqual({ workdayMinutes: 480, overloadPercent: 120 });
+    const after: PpmSettingsView = {
+      ...PPM_DEFAULTS_VIEW,
+      workdayMinutes: 480,
+      overloadPercent: 120,
+    };
+    expect(ppmBodyOf(PPM_DEFAULTS_VIEW, after)).toEqual({
+      workdayMinutes: 480,
+      overloadPercent: 120,
+    });
     expect(ppmBodyOf(PPM_DEFAULTS_VIEW, PPM_DEFAULTS_VIEW)).toEqual({});
     expect(ppmBodyOf(PPM_DEFAULTS_VIEW, { ...PPM_DEFAULTS_VIEW, workdayMinutes: 0 })).toBeNull();
   });

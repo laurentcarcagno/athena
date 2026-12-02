@@ -292,7 +292,10 @@ export interface AppearanceImpact {
   unchanged: boolean;
 }
 
-export function appearanceImpactOf(before: AppearanceView, after: AppearanceDraft): AppearanceImpact {
+export function appearanceImpactOf(
+  before: AppearanceView,
+  after: AppearanceDraft,
+): AppearanceImpact {
   const beforeAllowed = before.allowedThemes.length === 0 ? [...V2_THEMES] : before.allowedThemes;
   const afterAllowed = after.allowedThemes.length === 0 ? [...V2_THEMES] : after.allowedThemes;
   const setBefore = new Set(beforeAllowed);
@@ -349,7 +352,11 @@ export function readBrand(raw: unknown): BrandEntry[] {
 }
 
 /** L'entrée de la liste pour une portée et un kind (la sienne, sinon celle de `*`). */
-export function brandEntryOf(entries: readonly BrandEntry[], theme: string, kind: BrandKind): BrandEntry | null {
+export function brandEntryOf(
+  entries: readonly BrandEntry[],
+  theme: string,
+  kind: BrandKind,
+): BrandEntry | null {
   return (
     entries.find((e) => e.kind === kind && e.theme === theme) ??
     entries.find((e) => e.kind === kind && e.theme === '*') ??
@@ -565,7 +572,10 @@ export interface LifecycleImpact {
 const sameEdge = (a: LifecycleTransitionView, b: LifecycleTransitionView) =>
   a.from === b.from && a.to === b.to;
 
-export function lifecycleImpactOf(before: LifecycleConfigView, after: LifecycleDraft): LifecycleImpact {
+export function lifecycleImpactOf(
+  before: LifecycleConfigView,
+  after: LifecycleDraft,
+): LifecycleImpact {
   const statesBefore = new Map(before.states.map((s) => [s.key, s]));
   const statesAfter = new Map(after.states.map((s) => [s.key, s]));
   const edgesBefore = new Map(before.transitions.map((t) => [`${t.from}>${t.to}`, t]));
@@ -683,7 +693,9 @@ export function readPpmSettings(raw: unknown): PpmSettingsView {
 export type PpmField = keyof PpmSettingsView;
 
 /** Bornes des champs, reprises du schéma zod `PpmSettingsInput`. */
-export const PPM_RANGES: Readonly<Record<PpmField, { min: number; max: number; nullable?: boolean }>> = {
+export const PPM_RANGES: Readonly<
+  Record<PpmField, { min: number; max: number; nullable?: boolean }>
+> = {
   workdayMinutes: { min: 1, max: 1440 },
   snapshotFrequency: { min: 0, max: 0 },
   snapshotWeeklyRetentionWeeks: { min: 1, max: 520 },
@@ -734,7 +746,8 @@ export interface PpmImpact {
 export function ppmImpactOf(before: PpmSettingsView, after: PpmSettingsView): PpmImpact {
   const changes: PpmImpact['changes'] = [];
   for (const field of Object.keys(PPM_RANGES) as PpmField[]) {
-    if (before[field] !== after[field]) changes.push({ field, from: before[field], to: after[field] });
+    if (before[field] !== after[field])
+      changes.push({ field, from: before[field], to: after[field] });
   }
   return { changes, unchanged: changes.length === 0 };
 }

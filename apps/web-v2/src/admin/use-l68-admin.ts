@@ -147,19 +147,17 @@ export function useBrandWrites(reload: () => void) {
   /** `PUT /v1/admin/brand/:theme/:kind` : l'image part en octets bruts (`application/octet-stream`). */
   const uploadBrand = useCallback(
     async (theme: string, kind: BrandKind, file: File): Promise<BrandEntry> => {
-      const raw = await upload<unknown>(
-        `/v1/admin/brand/${enc(theme)}/${enc(kind)}`,
-        file,
-        'PUT',
-      );
+      const raw = await upload<unknown>(`/v1/admin/brand/${enc(theme)}/${enc(kind)}`, file, 'PUT');
       reload();
-      return readBrand([raw])[0] ?? {
-        theme,
-        kind,
-        contentType: file.type,
-        size: file.size,
-        updatedAt: new Date().toISOString(),
-      };
+      return (
+        readBrand([raw])[0] ?? {
+          theme,
+          kind,
+          contentType: file.type,
+          size: file.size,
+          updatedAt: new Date().toISOString(),
+        }
+      );
     },
     [reload],
   );
