@@ -303,6 +303,26 @@
   }
 }
 
+/* — sections L69 (plugins, webhooks, état de la plateforme, RGPD) ——————————————— */
+
+.ath-admin__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-admin__head .ath-btn {
+  margin-inline-start: auto;
+}
+
+.ath-admin__status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--ath-size-col-xl), 1fr));
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
 /* — sections L68 (modules, calendrier, apparence et marque, cycle de vie, réglages PPM) ———————— */
 
 .ath-admin__rows {

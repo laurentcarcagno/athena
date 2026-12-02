@@ -24,7 +24,7 @@ export interface AdminSection {
   /** Segment d'adresse (`/admin/:s`). */
   segment: string;
   group: AdminGroupId;
-  /** Livrée (L40 : gabarits de tableau de bord ; L67 : les six sections d'organisation ; L68 : modules, calendrier, apparence, cycle de vie, réglages PPM) : seules les sections livrées ont un contenu. */
+  /** Livrée (L40 : gabarits de tableau de bord ; L67 : les six sections d'organisation ; L68 : modules, calendrier, apparence, cycle de vie, réglages PPM ; L69 : plugins, webhooks, état de la plateforme, RGPD) : seules les sections livrées ont un contenu. */
   delivered: boolean;
 }
 
@@ -33,10 +33,10 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { segment: 'modules', group: 'organisation', delivered: true },
   { segment: 'calendrier', group: 'organisation', delivered: true },
   { segment: 'apparence', group: 'organisation', delivered: true },
-  { segment: 'etat-de-la-plateforme', group: 'organisation', delivered: false },
-  { segment: 'plugins', group: 'organisation', delivered: false },
-  { segment: 'webhooks', group: 'organisation', delivered: false },
-  { segment: 'rgpd', group: 'organisation', delivered: false },
+  { segment: 'etat-de-la-plateforme', group: 'organisation', delivered: true },
+  { segment: 'plugins', group: 'organisation', delivered: true },
+  { segment: 'webhooks', group: 'organisation', delivered: true },
+  { segment: 'rgpd', group: 'organisation', delivered: true },
   { segment: 'types-de-tracker', group: 'gabarits', delivered: true },
   { segment: 'gabarits-de-tracker', group: 'gabarits', delivered: true },
   { segment: 'gabarits-de-projet', group: 'gabarits', delivered: true },

@@ -56,12 +56,16 @@ const TPL = (over: Partial<Template> = {}): Template => ({
 });
 
 describe('sections de l’administration', () => {
-  it('les 16 sections du contrat, douze livrées (L40 + L67 + L68)', () => {
+  it('les 16 sections du contrat, toutes livrées (L40 + L67 + L68 + L69)', () => {
     expect(ADMIN_SECTIONS).toHaveLength(16);
     expect(ADMIN_SECTIONS.filter((s) => s.delivered).map((s) => s.segment)).toEqual([
       'modules',
       'calendrier',
       'apparence',
+      'etat-de-la-plateforme',
+      'plugins',
+      'webhooks',
+      'rgpd',
       'types-de-tracker',
       'gabarits-de-tracker',
       'gabarits-de-projet',
@@ -77,7 +81,10 @@ describe('sections de l’administration', () => {
   it('sectionOf : segment connu, inconnu ou vide retombe sur la section livrée', () => {
     expect(sectionOf('modules').segment).toBe('modules');
     expect(sectionOf('modules').delivered).toBe(true);
-    expect(sectionOf('etat-de-la-plateforme').delivered).toBe(false);
+    expect(sectionOf('etat-de-la-plateforme').delivered).toBe(true);
+    expect(sectionOf('plugins').delivered).toBe(true);
+    expect(sectionOf('webhooks').delivered).toBe(true);
+    expect(sectionOf('rgpd').delivered).toBe(true);
     expect(sectionOf('inconnu').segment).toBe('gabarits-de-tableau-de-bord');
     expect(sectionOf('').segment).toBe('gabarits-de-tableau-de-bord');
   });
