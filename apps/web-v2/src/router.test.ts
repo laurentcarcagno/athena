@@ -15,17 +15,17 @@ describe('préfixe du routeur', () => {
     expect(routerBasename('./')).toBe('/.');
   });
 
-  it('lit le préfixe de la construction : `/v2/` par défaut, donc `/v2`', () => {
-    expect(import.meta.env.BASE_URL).toBe('/v2/');
-    expect(BASENAME).toBe('/v2');
+  it('lit la base de la construction : `/` (la v2 est servie à la racine depuis L72)', () => {
+    expect(import.meta.env.BASE_URL).toBe('/');
+    expect(BASENAME).toBe('/');
   });
 });
 
 describe('adresse de retour', () => {
-  it('garde le chemin, la recherche et l’ancre, préfixe compris', () => {
-    expect(returnToOf({ pathname: '/v2/p/SAT1', search: '?tri=-key', hash: '#haut' })).toBe(
-      '/v2/p/SAT1?tri=-key#haut',
+  it('garde le chemin, la recherche et l’ancre', () => {
+    expect(returnToOf({ pathname: '/p/SAT1', search: '?tri=-key', hash: '#haut' })).toBe(
+      '/p/SAT1?tri=-key#haut',
     );
-    expect(returnToOf({ pathname: '/v2/', search: '', hash: '' })).toBe('/v2/');
+    expect(returnToOf({ pathname: '/', search: '', hash: '' })).toBe('/');
   });
 });

@@ -4,7 +4,7 @@ import './profile.css';
 /**
  * L'onglet « Mes données » de `/profil` (lot L70) : l'export de ses propres données (`GET /v1/me/data-export`,
  * droit d'accès) par un lien de téléchargement brut vers l'API — jamais un lien de routeur, qui préfixerait
- * le `basename` `/v2/` (même règle que l'export RGPD de l'administration, D-64). L'effacement d'un compte
+ * le `basename` (même règle que l'export RGPD de l'administration, D-64). L'effacement d'un compte
  * relève de l'administrateur (section RGPD de `/admin/rgpd`) : seul un rappel est affiché ici.
  */
 export function DataView() {

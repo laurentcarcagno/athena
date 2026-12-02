@@ -33,7 +33,7 @@ const stubSession = (...replies: (Response | Error)[]) => {
 beforeEach(() => {
   localStorage.clear();
   vi.mocked(leaveTo).mockClear();
-  window.history.pushState({}, '', '/v2/profil?tri=-key#haut');
+  window.history.pushState({}, '', '/profil?tri=-key#haut');
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
   window.matchMedia = (() => ({
     matches: false,
@@ -98,7 +98,7 @@ describe('accès à l’application', () => {
   });
 
   it('rend la galerie des jetons sans exiger de session (développement)', async () => {
-    window.history.pushState({}, '', '/v2/_galerie');
+    window.history.pushState({}, '', '/_galerie');
     stubSession(json(200, { authenticated: false }));
     render(<App />);
     // la galerie est un chargement différé : la première transformation du fichier peut dépasser la seconde par défaut sous charge

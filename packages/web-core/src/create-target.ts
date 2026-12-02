@@ -18,7 +18,7 @@ export interface Created {
 
 /**
  * Cible de création déduite de l'adresse : le tracker de la page s'il est connu, sinon le projet, sinon aucune.
- * `basename` : préfixe de l'application (`/v2`), si `pathname` le porte.
+ * `basename` : préfixe de l'application, si `pathname` le porte (la racine `/` depuis L72).
  */
 export function targetOf(pathname: string, basename = ''): CreateTarget {
   const place = placeOf(pathname, basename);

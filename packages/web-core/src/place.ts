@@ -20,7 +20,7 @@ const decode = (segment: string): string => {
   }
 };
 
-/** Retire le préfixe de l'application (`/v2`) ; l'adresse hors préfixe est renvoyée telle quelle. */
+/** Retire le préfixe de l'application, s'il y en a un ; l'adresse hors préfixe est renvoyée telle quelle. */
 export function withoutBasename(pathname: string, basename: string): string {
   const base = basename.replace(/\/+$/, '');
   if (!base) return pathname;

@@ -175,23 +175,20 @@ describe('lectures de l’API', () => {
 });
 
 describe('redirection d’accueil (préférence home)', () => {
-  const base = { basename: '/v2', navType: 'navigate', home: 'projects' as const };
+  const base = { basename: '/', navType: 'navigate', home: 'projects' as const };
   it('arrivée sur la racine depuis l’extérieur : /projets', () => {
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2/' })).toBe('/projets');
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2' })).toBe('/projets');
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2/', navType: 'redirect' })).toBe(
-      '/projets',
-    );
+    expect(homeRedirectTarget({ ...base, initialPath: '/' })).toBe('/projets');
+    expect(homeRedirectTarget({ ...base, initialPath: '', navType: 'redirect' })).toBe('/projets');
   });
-  it('pas de redirection : préférence work ou aucune, adresse profonde, rechargement, retour arrière, clic interne (basename / racine non chargée)', () => {
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2/', home: 'work' })).toBeNull();
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2/', home: null })).toBeNull();
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2/p/ARI' })).toBeNull();
-    expect(homeRedirectTarget({ ...base, initialPath: '/v2/', navType: 'reload' })).toBeNull();
+  it('pas de redirection : préférence work ou aucune, adresse profonde, rechargement, retour arrière, clic interne', () => {
+    expect(homeRedirectTarget({ ...base, initialPath: '/', home: 'work' })).toBeNull();
+    expect(homeRedirectTarget({ ...base, initialPath: '/', home: null })).toBeNull();
+    expect(homeRedirectTarget({ ...base, initialPath: '/p/ARI' })).toBeNull();
+    expect(homeRedirectTarget({ ...base, initialPath: '/', navType: 'reload' })).toBeNull();
     expect(
-      homeRedirectTarget({ ...base, initialPath: '/v2/', navType: 'back_forward' }),
+      homeRedirectTarget({ ...base, initialPath: '/', navType: 'back_forward' }),
     ).toBeNull();
-    // basename de développement (racine) : l'adresse du document est la racine
-    expect(homeRedirectTarget({ ...base, basename: '/', initialPath: '/' })).toBe('/projets');
+    // un préfixe reste accepté : l'adresse du document sous ce préfixe se réduit à la racine
+    expect(homeRedirectTarget({ ...base, basename: '/v2', initialPath: '/v2/' })).toBe('/projets');
   });
 });

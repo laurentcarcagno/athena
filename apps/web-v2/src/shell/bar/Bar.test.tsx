@@ -145,7 +145,7 @@ function stubApi(world: World = {}) {
   return { calls };
 }
 
-const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
+const open = (path: string) => window.history.pushState({}, '', path);
 /** La fenêtre de création contextuelle (L30) est-elle ouverte ? */
 const createOpen = () => screen.queryByRole('dialog', { name: fr.create.title }) !== null;
 const bellButton = () => screen.getByRole('button', { name: /^Notifications/ });
@@ -542,7 +542,7 @@ describe('cloche en direct', () => {
       render(<App />);
       await user.click(await screen.findByRole('button', { name: bar.bell.label(2) }));
       const link = await screen.findByRole('link', { name: /Bob a commenté ARI-1/ });
-      expect(link.getAttribute('href')).toBe('/v2/p/ARI/a/ARI-1');
+      expect(link.getAttribute('href')).toBe('/p/ARI/a/ARI-1');
     } finally {
       undo();
     }

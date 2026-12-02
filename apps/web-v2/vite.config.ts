@@ -4,10 +4,10 @@ import { defineConfig } from 'vite';
 import { productionHeaders } from './prod-headers';
 
 /**
- * Pendant la refonte, la v2 est servie sous `/v2/` à la même origine que la v1 (plan, constat C2) : le BFF ne connaît qu'une origine.
- * `ATHENA_BASE=/` la sert à la racine, au retrait de la v1. Le routeur lit le même préfixe dans `import.meta.env.BASE_URL`.
+ * La v2 est servie à la racine `/` (retrait de la v1, lot L72) : le BFF ne connaît qu'une origine. `ATHENA_BASE` permet encore de
+ * la servir sous un préfixe pour un besoin ponctuel. Le routeur lit le même préfixe dans `import.meta.env.BASE_URL`.
  */
-const base = process.env['ATHENA_BASE'] ?? '/v2/';
+const base = process.env['ATHENA_BASE'] ?? '/';
 const api = process.env['ATHENA_API'] ?? 'http://127.0.0.1:3001';
 const proxy = { '/auth': api, '/v1': api, '/healthz': api };
 /** Port du serveur de développement et de prévisualisation : 3000 (l'origine du BFF, `WEB_ORIGIN`), ou `ATHENA_WEB_PORT` quand il est tenu ailleurs. */

@@ -219,7 +219,7 @@ export async function logout(): Promise<string> {
 
 /**
  * Adresse de connexion. `returnTo` est l'adresse complète à retrouver après la connexion, préfixe de l'application compris
- * (`/v2/…` pendant la refonte) : le BFF ramène à cette adresse telle quelle.
+ * (la racine `/` depuis le retrait de la v1, L72) : le BFF ramène à cette adresse telle quelle.
  */
 export const loginUrl = (returnTo: string) =>
   `/auth/login?returnTo=${encodeURIComponent(returnTo)}`;

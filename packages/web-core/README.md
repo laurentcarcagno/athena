@@ -55,8 +55,8 @@ avec une attente de 1 s qui double jusqu'à 30 s, plus 20 % de hasard. Deux ongl
 ## Écarts avec l'ancienne interface
 
 - **`writeActivity`** : le suivi des écritures est injecté (`setWriteActivity`), et non importé de `@athena/ui`.
-- **`placeOf`** : réécrit d'après `docs/ui-v2/urls.md` (routes et anciennes adresses), avec un paramètre `basename` pour le préfixe `/v2`. Le
-  test relit le contrat et vérifie chaque route.
+- **`placeOf`** : réécrit d'après `docs/ui-v2/urls.md` (routes et anciennes adresses), avec un paramètre `basename` pour un éventuel préfixe
+  (aucun depuis L72 : l'application est servie à la racine). Le test relit le contrat et vérifie chaque route.
 - **`origin`** : sans `useOrigin` ni import du routeur. L'application appelle `originOf(useLocation())`.
 - **`ticket-events`** : `publishTicketChange` et l'événement du navigateur disparaissent, `useTicketChanges` lit le flux partagé.
 - **`schedule`** : `ROW_HEIGHT`, `HEAD_HEIGHT` et `DAY_WIDTH` disparaissent. `axisOf(tasks, dayWidth)` et `visibleWindow(…, rowHeight)` reçoivent la

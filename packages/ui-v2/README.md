@@ -27,7 +27,7 @@ Composants de l'interface v2 d'Athena, sur React Aria Components. Les lots L10 �
 | Temps       | `Timer` (pilule de la barre haute : pause et reprise, durée `h:mm:ss`, état tenu par l'appelant) ; modèle pur `startTimer`, `toggleTimer`, `elapsedAt`, `formatElapsed`.                                                                                                                               |
 | Graphique   | `Chart` (barres, piles, courbes, aires ; ECharts 5.6 en SVG chargé à la demande, jetons `chart.*`, motifs, vue tableau, export CSV marqué, point = lien, états chargement, vide, partiel, calculé le) ; modèle pur `toCsv`, `peak`, `slotOf`.                                                          |
 
-La galerie de `apps/web-v2` (`/v2/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
+La galerie de `apps/web-v2` (`/_galerie`, en développement) les montre dans les deux thèmes, les deux modes et les deux densités.
 
 ## Utilisation
 

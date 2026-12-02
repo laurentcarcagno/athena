@@ -1,6 +1,6 @@
 /**
- * Préfixe du routeur, tiré de `import.meta.env.BASE_URL` : `/v2/` pendant la refonte (plan, C2), `/` après le retrait de la v1.
- * React Router attend un préfixe sans barre finale (`/v2`) ; la racine reste `/`.
+ * Préfixe du routeur, tiré de `import.meta.env.BASE_URL` : `/` (la v2 est servie à la racine depuis le retrait de la v1, L72).
+ * React Router attend un préfixe sans barre finale (`/v2` s'il y en avait un) ; la racine reste `/`.
  */
 export function routerBasename(baseUrl: string): string {
   const trimmed = baseUrl.replace(/\/+$/, '');

@@ -374,25 +374,25 @@ describe('Mon travail : sections fixes (L38)', () => {
 describe('Mon travail : accueil selon la préférence « home » (L38)', () => {
   it('préférence « projects » + arrivée sur la racine depuis l’extérieur : /projets (entrée remplacée)', async () => {
     stubWorkApi({ home: 'projects' });
-    stubNavigation('http://localhost/v2/', 'navigate');
-    window.history.replaceState(null, '', '/v2/');
+    stubNavigation('http://localhost/', 'navigate');
+    window.history.replaceState(null, '', '/');
     mount('/');
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/projets'));
   });
 
   it('préférence « work » + arrivée sur la racine : reste sur Mon travail', async () => {
     stubWorkApi({ home: 'work' });
-    stubNavigation('http://localhost/v2/', 'navigate');
-    window.history.replaceState(null, '', '/v2/');
+    stubNavigation('http://localhost/', 'navigate');
+    window.history.replaceState(null, '', '/');
     mount('/');
     await screen.findByRole('heading', { level: 1, name: 'Mon travail' });
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'));
   });
 
-  it('document chargé ailleurs (ex. /v2/p/ARI) puis navigation interne sur `/` : pas de redirection (D-04)', async () => {
+  it('document chargé ailleurs (ex. /p/ARI) puis navigation interne sur `/` : pas de redirection (D-04)', async () => {
     stubWorkApi({ home: 'projects' });
-    stubNavigation('http://localhost/v2/p/ARI', 'navigate');
-    window.history.replaceState(null, '', '/v2/p/ARI');
+    stubNavigation('http://localhost/p/ARI', 'navigate');
+    window.history.replaceState(null, '', '/p/ARI');
     mount('/');
     await screen.findByRole('heading', { level: 1, name: 'Mon travail' });
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'));
@@ -400,8 +400,8 @@ describe('Mon travail : accueil selon la préférence « home » (L38)', () => {
 
   it('rechargement de la racine (navigation « reload ») : pas de redirection', async () => {
     stubWorkApi({ home: 'projects' });
-    stubNavigation('http://localhost/v2/', 'reload');
-    window.history.replaceState(null, '', '/v2/');
+    stubNavigation('http://localhost/', 'reload');
+    window.history.replaceState(null, '', '/');
     mount('/');
     await screen.findByRole('heading', { level: 1, name: 'Mon travail' });
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/'));

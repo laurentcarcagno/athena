@@ -312,7 +312,7 @@ describe('écran interdit : qui peut agir', () => {
     await screen.findByRole('heading', { level: 2, name: fr.shell.refused.title });
     expect(screen.getByRole('heading', { level: 1, name: fr.shell.screens.load })).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.shell.refused.back }).getAttribute('href')).toMatch(
-      /^\/v2\/?$/,
+      /^\/?$/,
     );
   });
 });

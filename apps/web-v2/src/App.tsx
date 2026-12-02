@@ -28,9 +28,8 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 
 /**
- * Les liens de React Aria (`Link`, `ButtonLink`, `Breadcrumbs`…) naviguent par le routeur, préfixe compris : sans lui, un lien du rail
- * rechargerait la page et son adresse, sans `/v2`, mènerait à la v1. Une adresse absolue (autre origine, interface actuelle) n'est
- * jamais préfixée ni prise par le routeur.
+ * Les liens de React Aria (`Link`, `ButtonLink`, `Breadcrumbs`…) naviguent par le routeur, préfixe compris (la racine `/` depuis L72).
+ * Une adresse absolue (autre origine) n'est jamais préfixée ni prise par le routeur.
  */
 export function AriaRouter({ children }: { children: ReactNode }) {
   const navigate = useNavigate();

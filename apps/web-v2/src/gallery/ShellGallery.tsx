@@ -21,7 +21,7 @@ import { saveSettings, useShortcutSettings } from '../shell/keys/settings';
 import { notify } from '../shell/toasts';
 
 /**
- * La coque avec des données d'essai, en développement seulement (`/v2/_coque`) : tout y est « livré », pour voir le rail complet
+ * La coque avec des données d'essai, en développement seulement (`/_coque`) : tout y est « livré », pour voir le rail complet
  * (global, favoris, récents, projet, trackers) comme dans les planches Main et MonTravail. Réglages dans l'adresse :
  * `?role=pm` (admin, pm, pmo, director, manager, qa, finance, team-member), `?ecran=/p/SAT1/board` (page courante du rail),
  * `?marquage=Diffusion restreinte`, `?replie=1`, `?tiroir=1`, `?chrono=1` (un chronomètre en cours sur SAT1-TSK-0108), `?reseau=hors-ligne` ou `?reseau=perdu` (le bandeau du réseau), `?cloche=0` (aucune non lue), `?favoris=0` (sans favoris ni récents : les trackers tiennent à l'écran). Le thème, le mode, la densité et la langue sont ceux de la personne

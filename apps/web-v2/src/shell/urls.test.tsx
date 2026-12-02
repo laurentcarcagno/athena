@@ -159,13 +159,13 @@ const originalMatchMedia = window.matchMedia;
 /** Va à une adresse sans recharger : l'historique reçoit l'entrée, le routeur l'apprend par `popstate` (comme un retour arrière). */
 async function go(address: string) {
   await act(async () => {
-    window.history.pushState({}, '', `/v2${address}`);
+    window.history.pushState({}, '', address);
     window.dispatchEvent(new PopStateEvent('popstate'));
   });
 }
 
-/** L'adresse courante sans le préfixe de l'application (`/v2`), la racine s'écrit `/`. */
-const here = () => `${window.location.pathname.replace(/^\/v2\/?/, '/')}${window.location.search}`;
+/** L'adresse courante de l'application (servie à la racine depuis L72). */
+const here = () => `${window.location.pathname}${window.location.search}`;
 
 /** Le titre du ticket que lit `test-world.ts` : le niveau 1 de la fiche ticket. */
 const TICKET_TITLE = 'Délai de reprise';
@@ -195,7 +195,7 @@ beforeEach(() => {
   localStorage.clear();
   reloadSettings();
   setFeatures(null);
-  window.history.pushState({}, '', '/v2/');
+  window.history.pushState({}, '', '/');
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR']);
   stubApi({ roles: ['athena-admin', 'athena-team-member'], modules: ALL_MODULES });
 });
@@ -274,7 +274,7 @@ describe('urls.md : chaque redirection aboutit', () => {
     const target = expected(to, '');
     await waitFor(() =>
       expect(window.location.pathname.replace(/\/$/, '')).toBe(
-        `/v2${target.path}`.replace(/\/$/, ''),
+        target.path.replace(/\/$/, ''),
       ),
     );
     expect(window.location.search === '' ? '' : window.location.search).toBe(
@@ -299,7 +299,7 @@ describe('urls.md : chaque redirection aboutit', () => {
       const target = expected(to, 'probe=1&ticket=SAT1-REQ-0042');
       await waitFor(() =>
         expect(window.location.pathname.replace(/\/$/, '')).toBe(
-          `/v2${target.path}`.replace(/\/$/, ''),
+          target.path.replace(/\/$/, ''),
         ),
       );
       const search = new URLSearchParams(window.location.search);
@@ -325,7 +325,7 @@ describe('urls.md : les valeurs de :vue', () => {
       await go(`/p/SAT1/t/SRS/${vue}`);
       // la vue du tracker est livrée (L29) : le niveau 1 est le nom du tracker (test-world.ts)
       await waitFor(() => expect(heading()).toBe(headingFor(SCREEN_NAMES.trackerViews)));
-      expect(window.location.pathname).toBe(`/v2/p/SAT1/t/SRS/${vue}`);
+      expect(window.location.pathname).toBe(`/p/SAT1/t/SRS/${vue}`);
     },
   );
 
@@ -333,7 +333,7 @@ describe('urls.md : les valeurs de :vue', () => {
     render(<App />);
     await screen.findByRole('navigation', { name: fr.shell.rail.label });
     await go('/p/SAT1/t/SRS/graphique?filtre=v1');
-    await waitFor(() => expect(window.location.pathname).toBe('/v2/p/SAT1/t/SRS/tableau'));
+    await waitFor(() => expect(window.location.pathname).toBe('/p/SAT1/t/SRS/tableau'));
     expect(window.location.search).toBe('?filtre=v1');
   });
 });

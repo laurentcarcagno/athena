@@ -135,4 +135,4 @@ export function stubApi(world: World = {}) {
   return { fetchMock, calls };
 }
 
-export const open = (path: string) => window.history.pushState({}, '', `/v2${path}`);
+export const open = (path: string) => window.history.pushState({}, '', path);

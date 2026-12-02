@@ -228,10 +228,10 @@ describe('routes : squelettes, redirections, accès', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: fr.shell.screens.notFound });
     const back = screen.getByRole('link', { name: fr.shell.notFound.back });
-    expect(back.getAttribute('href')).toMatch(/^\/v2\/?$/);
+    expect(back.getAttribute('href')).toMatch(/^\/?$/);
     await user.click(back);
     await screen.findByRole('heading', { level: 1, name: fr.shell.screens.work });
-    expect(window.location.pathname).toMatch(/^\/v2\/?$/);
+    expect(window.location.pathname).toMatch(/^\/?$/);
   });
 
   it('une adresse inconnue d’un projet est aussi introuvable', async () => {
@@ -262,8 +262,8 @@ describe('routes : squelettes, redirections, accès', () => {
       render(<App />);
       await screen.findByRole('heading', { level: 1, name: title });
       expect(
-        `${window.location.pathname}${window.location.search}`.replace(/^\/v2\/(?=$|\?)/, '/v2'),
-      ).toBe(to === '/' ? '/v2' : `/v2${to}`);
+        `${window.location.pathname}${window.location.search}`,
+      ).toBe(to);
       expect(window.history.length).toBe(before);
     },
   );
@@ -273,7 +273,7 @@ describe('routes : squelettes, redirections, accès', () => {
     stubApi();
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
-    expect(window.location.pathname).toBe('/v2/p/SAT1/t/SRS/tableau');
+    expect(window.location.pathname).toBe('/p/SAT1/t/SRS/tableau');
     expect(window.location.search).toBe('?filtre=a');
   });
 
@@ -284,7 +284,7 @@ describe('routes : squelettes, redirections, accès', () => {
       stubApi();
       render(<App />);
       await screen.findByRole('heading', { level: 1, name: fr.shell.screens.trackerViews });
-      expect(window.location.pathname).toBe(`/v2/p/SAT1/t/SRS/${vue}`);
+      expect(window.location.pathname).toBe(`/p/SAT1/t/SRS/${vue}`);
     },
   );
 
@@ -293,10 +293,10 @@ describe('routes : squelettes, redirections, accès', () => {
     stubApi({ roles: ['athena-team-member'] });
     render(<App />);
     await screen.findByRole('heading', { level: 2, name: fr.shell.refused.title });
-    expect(window.location.pathname).toBe('/v2/admin');
+    expect(window.location.pathname).toBe('/admin');
     expect(screen.getByText('Administrateur')).toBeTruthy();
     expect(screen.getByRole('link', { name: fr.shell.refused.back }).getAttribute('href')).toMatch(
-      /^\/v2\/?$/,
+      /^\/?$/,
     );
   });
 
@@ -498,7 +498,7 @@ describe('tiroir de détail piloté par l’adresse', () => {
     expect(within(aside).getByText('En revue')).toBeTruthy();
     // La page reste là, son adresse aussi.
     expect(screen.getByRole('heading', { level: 1, name: fr.shell.screens.projects })).toBeTruthy();
-    expect(window.location.pathname).toBe('/v2/projets');
+    expect(window.location.pathname).toBe('/projets');
   });
 
   it('sans ticket, ou avec une clé mal formée, aucun tiroir', async () => {
@@ -532,7 +532,7 @@ describe('tiroir de détail piloté par l’adresse', () => {
     await user.click(within(aside).getByRole('button', { name: fr.shell.ticketDrawer.openPage }));
     // la fiche ticket est livrée (L23) : son titre de niveau 1 est celui du ticket (test-world.ts)
     await screen.findByRole('heading', { level: 1, name: 'Délai de reprise' });
-    expect(window.location.pathname).toBe('/v2/p/SAT1/a/SAT1-REQ-0042');
+    expect(window.location.pathname).toBe('/p/SAT1/a/SAT1-REQ-0042');
     expect(window.location.search).toBe('');
     expect(screen.queryByRole('complementary', { name: /Détail de/ })).toBeNull();
   });
@@ -543,7 +543,7 @@ describe('tiroir de détail piloté par l’adresse', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: fr.shell.screens.projects });
     act(() => {
-      window.history.pushState({}, '', '/v2/projets?ticket=SAT1-REQ-0042');
+      window.history.pushState({}, '', '/projets?ticket=SAT1-REQ-0042');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await screen.findByRole('complementary', { name: drawerName });
@@ -589,7 +589,7 @@ describe('tiroir de détail sous 1024 px : la page est inerte, le focus lui revi
     link.focus();
     expect(document.activeElement).toBe(link);
     act(() => {
-      window.history.pushState({}, '', '/v2/projets?ticket=SAT1-REQ-0042');
+      window.history.pushState({}, '', '/projets?ticket=SAT1-REQ-0042');
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await screen.findByRole('complementary', {
