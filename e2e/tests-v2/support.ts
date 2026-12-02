@@ -7365,3 +7365,183 @@ export async function stubL67Admin(
   });
   return calls;
 }
+
+/**
+ * Simule l'API des cinq sections de l'Administration livrées en L68 (`/admin/:s`) : modules
+ * (`GET /v1/features`, `PUT /v1/admin/features/:key`), calendrier ouvré (`GET /v1/calendar`,
+ * `PUT /v1/admin/calendar`), apparence (`GET /v1/appearance`, `PUT /v1/admin/appearance`), icône de
+ * marque (`GET /v1/brand`, image `GET /v1/brand/:theme/:kind`, `PUT/DELETE /v1/admin/brand/:theme/:kind`),
+ * cycle de vie (`GET /v1/lifecycle`, `PUT/DELETE /v1/admin/lifecycle`) et réglages PPM
+ * (`GET /v1/ppm-settings`, `PUT /v1/admin/ppm-settings`). Les écritures sont consignées.
+ * Poser après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubL68Admin(
+  page: Page,
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.writes.push({
+      method: route.request().method(),
+      url: `${url.pathname}${url.search}`,
+      body: route.request().postDataJSON() ?? route.request().postData(),
+    });
+  };
+  const ok204 = (route: Route) => route.fulfill({ status: 204 });
+  // PNG 1×1 valide (servi pour l'aperçu <img> de la marque).
+  const PNG_1PX = Buffer.from(
+    '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c626001000000ffff03000006000557bfabd40000000049454e44ae426082',
+    'hex',
+  );
+
+  const features: Record<string, boolean> = {
+    'ppm.portfolios': true,
+    'ppm.roadmap': true,
+    'ppm.finance': false,
+    'ppm.demand': false,
+    'ui.v2': true,
+  };
+  await page.route(/\/v1\/features(\?.*)?$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, features);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/admin\/features\/([^/]+)$/, (route) => {
+    if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const key = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!);
+    features[key] = (route.request().postDataJSON() as { enabled: boolean }).enabled;
+    return json(route, features);
+  });
+
+  let calendar = {
+    workDays: [1, 2, 3, 4, 5],
+    holidays: [{ day: '2026-05-01', label: 'Fête du travail' }],
+  };
+  await page.route(/\/v1\/calendar(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, calendar);
+  });
+  await page.route(/\/v1\/admin\/calendar$/, (route) => {
+    if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    calendar = route.request().postDataJSON() as typeof calendar;
+    return json(route, calendar);
+  });
+
+  let appearance = { defaultTheme: 'encre', allowedThemes: [] as string[] };
+  await page.route(/\/v1\/appearance(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, appearance);
+  });
+  await page.route(/\/v1\/admin\/appearance$/, (route) => {
+    if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    appearance = route.request().postDataJSON() as typeof appearance;
+    return json(route, appearance);
+  });
+
+  let brand = [
+    {
+      theme: '*',
+      kind: 'mark',
+      contentType: 'image/png',
+      size: 1200,
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+  ];
+  await page.route(/\/v1\/brand(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, brand);
+  });
+  await page.route(/\/v1\/brand\/([^/]+)\/([^/]+)$/, (route) => {
+    read(route);
+    return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX });
+  });
+  await page.route(/\/v1\/admin\/brand\/([^/]+)\/([^/]+)$/, (route) => {
+    const parts = new URL(route.request().url()).pathname.split('/');
+    const theme = decodeURIComponent(parts[4]!);
+    const kind = decodeURIComponent(parts[5]!);
+    if (route.request().method() === 'PUT') {
+      write(route);
+      const entry = {
+        theme,
+        kind,
+        contentType: route.request().headers()['x-file-type'] ?? 'image/png',
+        size: route.request().postData()?.length ?? 0,
+        updatedAt: '2026-02-01T00:00:00.000Z',
+      };
+      brand = [...brand.filter((b) => !(b.theme === theme && b.kind === kind)), entry];
+      return json(route, entry);
+    }
+    if (route.request().method() === 'DELETE') {
+      write(route);
+      brand = brand.filter((b) => !(b.theme === theme && b.kind === kind));
+      return ok204(route);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+
+  let lifecycle = {
+    customized: true,
+    states: [
+      { key: 'idea', name: 'Idée', category: 'pipeline', position: 0, hidden: false },
+      { key: 'in_progress', name: 'En cours', category: 'active', position: 1, hidden: false },
+      { key: 'on_hold', name: 'Suspendu', category: 'suspended', position: 2, hidden: true },
+      { key: 'completed', name: 'Terminé', category: 'closed', position: 3, hidden: false },
+      { key: 'cancelled', name: 'Annulé', category: 'cancelled', position: 4, hidden: false },
+      { key: 'archived', name: 'Archivé', category: 'archived', position: 5, hidden: false },
+    ],
+    transitions: [
+      { from: 'idea', to: 'in_progress', roles: ['pmo'] },
+      { from: 'in_progress', to: 'on_hold', roles: ['manager', 'pmo'] },
+    ],
+  };
+  await page.route(/\/v1\/lifecycle(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, lifecycle);
+  });
+  await page.route(/\/v1\/admin\/lifecycle$/, (route) => {
+    if (route.request().method() === 'PUT') {
+      write(route);
+      lifecycle = { ...(route.request().postDataJSON() as typeof lifecycle), customized: true };
+      return json(route, lifecycle);
+    }
+    if (route.request().method() === 'DELETE') {
+      write(route);
+      lifecycle = { ...lifecycle, customized: false };
+      return json(route, lifecycle);
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+
+  let ppm = {
+    workdayMinutes: 468,
+    snapshotFrequency: 'weekly',
+    snapshotWeeklyRetentionWeeks: 26,
+    snapshotReviewRetentionMonths: null,
+    overloadPercent: 110,
+    statusNoteStaleDays: 30,
+  };
+  await page.route(/\/v1\/ppm-settings(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, ppm);
+  });
+  await page.route(/\/v1\/admin\/ppm-settings$/, (route) => {
+    if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    ppm = { ...ppm, ...(route.request().postDataJSON() as object) };
+    return json(route, ppm);
+  });
+
+  return calls;
+}
