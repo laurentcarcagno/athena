@@ -684,7 +684,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
 #### L66 [x] Intégrations du projet
 - **Livrables** : GitLab, dépôts, sources d'historique, reconstruction depuis Git, migration des clés.
 
-#### L67 [ ] Administration, première partie
+#### L67 [x] Administration, première partie
 - **Livrables** :
   - `/admin` ;
   - types et gabarits de tracker ;
