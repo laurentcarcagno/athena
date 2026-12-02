@@ -12,13 +12,21 @@ import {
   TypesDeTrackerView,
 } from './L67ConfigSections';
 import { GabaritsDeProjetView, GabaritsDeTrackerView } from './L67TemplateSections';
+import {
+  ApparenceView,
+  CalendrierView,
+  CycleDeVieView,
+  ModulesView,
+  ReglagesPpmView,
+} from './L68Sections';
 import './admin.css';
 
 /**
  * L'écran Administration (`/admin` et `/admin/:s`, réservé à `athena-admin`) : la navigation de section verticale
  * groupée (les 16 sections du contrat `urls.md`) et le corps de la section courante. Livrée en L40 avec sa première
  * section, Gabarits de tableau de bord, puis en L67 avec les six sections d'organisation (types et gabarits de
- * tracker, gabarits de projet versionnés, types de lien, règles de couverture, champs partagés) ; les autres
+ * tracker, gabarits de projet versionnés, types de lien, règles de couverture, champs partagés), et en L68
+ * avec modules, calendrier, apparence (thèmes et icône de marque), cycle de vie et réglages PPM ; les autres
  * montrent la note de squelette, comme toute route non livrée (règle 7 : aucune entrée du rail ne mène à un
  * refus — la route elle-même est réservée à l'administrateur).
  *
@@ -72,6 +80,16 @@ export function AdminScreen() {
             <TypesDeLienView />
           ) : section.segment === 'regles-de-couverture' ? (
             <ReglesDeCouvertureView />
+          ) : section.segment === 'modules' ? (
+            <ModulesView />
+          ) : section.segment === 'calendrier' ? (
+            <CalendrierView />
+          ) : section.segment === 'apparence' ? (
+            <ApparenceView />
+          ) : section.segment === 'cycle-de-vie' ? (
+            <CycleDeVieView />
+          ) : section.segment === 'reglages-ppm' ? (
+            <ReglagesPpmView />
           ) : section.delivered ? (
             <TemplatesSection />
           ) : (

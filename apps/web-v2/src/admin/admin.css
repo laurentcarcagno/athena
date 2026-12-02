@@ -302,3 +302,56 @@
     min-inline-size: 0;
   }
 }
+
+/* — sections L68 (modules, calendrier, apparence et marque, cycle de vie, réglages PPM) ———————— */
+
+.ath-admin__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-admin__subsection-title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-admin__theme-swatches {
+  display: inline-flex;
+  gap: var(--ath-gap-xs);
+  vertical-align: middle;
+  margin-inline-end: var(--ath-gap-sm);
+}
+
+.ath-admin__theme-swatch {
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-sm);
+  display: block;
+}
+
+.ath-admin__brand-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--ath-size-col-sm);
+  block-size: var(--ath-field-height);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-sm);
+  background: var(--ath-color-bg-muted);
+  overflow: hidden;
+}
+
+.ath-admin__brand-preview img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+  display: block;
+}

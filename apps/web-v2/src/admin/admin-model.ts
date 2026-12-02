@@ -24,15 +24,15 @@ export interface AdminSection {
   /** Segment d'adresse (`/admin/:s`). */
   segment: string;
   group: AdminGroupId;
-  /** Livrée (L40 : gabarits de tableau de bord ; L67 : les six sections d'organisation) : seules les sections livrées ont un contenu. */
+  /** Livrée (L40 : gabarits de tableau de bord ; L67 : les six sections d'organisation ; L68 : modules, calendrier, apparence, cycle de vie, réglages PPM) : seules les sections livrées ont un contenu. */
   delivered: boolean;
 }
 
 /** Les 16 sections du contrat, groupées pour la navigation verticale (le regroupement est un choix de L40, D-21). */
 export const ADMIN_SECTIONS: readonly AdminSection[] = [
-  { segment: 'modules', group: 'organisation', delivered: false },
-  { segment: 'calendrier', group: 'organisation', delivered: false },
-  { segment: 'apparence', group: 'organisation', delivered: false },
+  { segment: 'modules', group: 'organisation', delivered: true },
+  { segment: 'calendrier', group: 'organisation', delivered: true },
+  { segment: 'apparence', group: 'organisation', delivered: true },
   { segment: 'etat-de-la-plateforme', group: 'organisation', delivered: false },
   { segment: 'plugins', group: 'organisation', delivered: false },
   { segment: 'webhooks', group: 'organisation', delivered: false },
@@ -44,8 +44,8 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
   { segment: 'champs-partages', group: 'configuration', delivered: true },
   { segment: 'types-de-lien', group: 'configuration', delivered: true },
   { segment: 'regles-de-couverture', group: 'configuration', delivered: true },
-  { segment: 'cycle-de-vie', group: 'configuration', delivered: false },
-  { segment: 'reglages-ppm', group: 'configuration', delivered: false },
+  { segment: 'cycle-de-vie', group: 'configuration', delivered: true },
+  { segment: 'reglages-ppm', group: 'configuration', delivered: true },
 ];
 
 export const TEMPLATES_SECTION = 'gabarits-de-tableau-de-bord';
