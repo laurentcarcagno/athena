@@ -38,7 +38,8 @@ import {
  * Les captures vont dans `docs/refonte-ihm/captures/L71/` (versionnées, relues par l'utilisateur à l'arrêt de fin
  * de lot). Le thème et le mode sont posés comme pour une vraie personne (`localStorage` avant le chargement,
  * `theme-boot.js` avant le premier rendu) ; `data-theme`/`data-mode` sont contrôlés. Masquage des éléments
- * temporels (`time`, repère « aujourd'hui » du Gantt), animations désactivées, caret caché.
+ * temporels (`time`, repère « aujourd'hui » du Gantt, pied de performance de la Recherche
+ * `.ath-recherche__perf` — `last`/`p95` mesurés à chaque run), animations désactivées, caret caché.
  */
 
 test.skip(
@@ -141,7 +142,11 @@ for (const { label, family, mode } of CONTEXTS) {
             fullPage: true,
             animations: 'disabled',
             caret: 'hide',
-            mask: [page.locator('time'), page.locator('.ath-gantt-today')],
+            mask: [
+              page.locator('time'),
+              page.locator('.ath-gantt-today'),
+              page.locator('.ath-recherche__perf'),
+            ],
           });
         }
       });
