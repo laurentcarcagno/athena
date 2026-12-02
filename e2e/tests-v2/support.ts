@@ -7388,10 +7388,17 @@ export async function stubL68Admin(
   };
   const write = (route: Route) => {
     const url = new URL(route.request().url());
+    // `postDataJSON()` lève sur un corps non JSON (envoi d'icône de marque en octets bruts) : repli sur `postData()`.
+    let body: unknown = null;
+    try {
+      body = route.request().postDataJSON();
+    } catch {
+      body = route.request().postData();
+    }
     calls.writes.push({
       method: route.request().method(),
       url: `${url.pathname}${url.search}`,
-      body: route.request().postDataJSON() ?? route.request().postData(),
+      body: body ?? route.request().postData(),
     });
   };
   const ok204 = (route: Route) => route.fulfill({ status: 204 });
