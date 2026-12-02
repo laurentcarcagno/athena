@@ -253,7 +253,10 @@ describe('inventaire OpenAPI vers interface', () => {
       new URL('../../../docs/ui-v2/decisions.md', import.meta.url),
       'utf8',
     );
-    const plan = readFileSync(new URL('../../../docs/refonte-ihm/PLAN.md', import.meta.url), 'utf8');
+    const plan = readFileSync(
+      new URL('../../../docs/refonte-ihm/PLAN.md', import.meta.url),
+      'utf8',
+    );
     const known = new Set<string>();
     for (const m of besoins.matchAll(/^## (B-\d+)/gm)) known.add(m[1]!);
     for (const m of decisions.matchAll(/^## (D-\d+)/gm)) known.add(m[1]!);
