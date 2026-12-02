@@ -6,13 +6,13 @@ import { BASE, ORIGIN, STUB, expectStart, login, watchCsp, watchErrors, watchOri
 
 /**
  * Parcours réels de la v2 : Keycloak, API et base de développement (voir `playwright.v2.config.ts`, mode `live`).
- * Ils couvrent ce que le mode `stub` ne peut pas montrer : le BFF qui renvoie sur `/v2/...` après la connexion, le cookie de session
+ * Ils couvrent ce que le mode `stub` ne peut pas montrer : le BFF qui renvoie à la racine après la connexion, le cookie de session
  * et le proxy de `vite preview`, sous les mêmes en-têtes de production.
  */
 test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
 test.describe('connexion réelle', () => {
-  test('connexion, retour sur /v2/ et écran de démarrage sans violation de CSP', async ({ page }) => {
+  test('connexion, retour sur / et écran de démarrage sans violation de CSP', async ({ page }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
     await login(page, BASE);
@@ -23,12 +23,12 @@ test.describe('connexion réelle', () => {
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('une adresse profonde est retrouvée après la connexion, préfixe compris', async ({ page }) => {
+  test('une adresse profonde est retrouvée après la connexion', async ({ page }) => {
     const csp = await watchCsp(page);
     await login(page, `${BASE}p/ARI?vue=board`);
     await expectStart(page);
     const url = new URL(page.url());
-    expect(url.pathname + url.search).toBe('/v2/p/ARI?vue=board');
+    expect(url.pathname + url.search).toBe('/p/ARI?vue=board');
     expect(csp).toEqual([]);
   });
 
@@ -55,7 +55,7 @@ test.describe('barre haute réelle (L18)', () => {
   test('la cloche lit les notifications, le flux en direct s’ouvre, la palette s’ouvre par Ctrl K, sans violation de CSP', async ({ page }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
-    const events = page.waitForResponse((r) => new URL(r.url()).pathname === '/v1/me/events');
+    const events = page.waitForResponse((r) => new URL(r.url()).pathname === '?1/me/events');
     await login(page, BASE);
     await expectStart(page);
     const bar = page.locator('header.ath-shell__bar');
@@ -92,7 +92,7 @@ test.describe('flux de notifications réel (L18)', () => {
     await page.evaluate(() => {
       const seen: string[] = [];
       (window as unknown as { __flux: string[] }).__flux = seen;
-      const source = new EventSource('/v1/me/events');
+      const source = new EventSource('?1/me/events');
       for (const type of ['notification', 'unread']) source.addEventListener(type, () => seen.push(type));
     });
     await page.waitForTimeout(1500);

@@ -60,7 +60,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await expect(sectionNav.getByRole('link', { name: 'Statuts' })).toBeVisible();
 
     // la liste des champs : clé, libellé, type, droits
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/trackers/SRS');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/trackers/SRS');
     const table = page.getByRole('grid', { name: 'Champs du tracker SRS' });
     await expect(table).toBeVisible();
     await expect(table.getByText('severity')).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await expect(dialog).toContainText('est ajouté au tracker SRS (2 tickets)');
     await expect(dialog).toContainText('Copié du champ partagé « severity »');
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('POST /v1/projects/ARI/trackers/SRS/fields');
+    await expect.poll(() => sim.writes).toContain('POST ?1/projects/ARI/trackers/SRS/fields');
     await expect(table.getByText('sev2')).toBeVisible();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -109,7 +109,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await expect(dialog.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect
       .poll(() => sim.gets)
-      .toContain('GET /v1/projects/ARI/trackers/SRS/fields/severity/impact');
+      .toContain('GET ?1/projects/ARI/trackers/SRS/fields/severity/impact');
     await expect(dialog).toContainText('2 tickets dans le tracker.');
     await expect(dialog).toContainText('1 avec une valeur pour ce champ.');
     await dialog.getByRole('textbox', { name: 'Libellé' }).fill('Gravité');
@@ -117,7 +117,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect
       .poll(() => sim.writes)
-      .toContain('PATCH /v1/projects/ARI/trackers/SRS/fields/severity');
+      .toContain('PATCH ?1/projects/ARI/trackers/SRS/fields/severity');
     await expect(table.getByText('Gravité')).toBeVisible();
 
     // — suppression : purge proposée (1 ticket a une valeur), validation bloquée sans purge —
@@ -134,7 +134,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await alert.getByRole('button', { name: 'Supprimer' }).click();
     await expect
       .poll(() => sim.writes)
-      .toContain('DELETE /v1/projects/ARI/trackers/SRS/fields/severity?purge=true');
+      .toContain('DELETE ?1/projects/ARI/trackers/SRS/fields/severity?purge=true');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -159,7 +159,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await expect(table.getByText('SRS')).toBeVisible();
     await expect(table.getByRole('link', { name: 'Configurer' })).toHaveAttribute(
       'href',
-      '/v2/p/ARI/parametres/trackers/SRS?onglet=champs',
+      '/p/ARI/parametres/trackers/SRS?onglet=champs',
     );
     expect(sim.writes).toEqual([]);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -175,7 +175,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await page.goto(CHAMPS_PARTAGES);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/shared-fields');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/shared-fields');
     const table = page.getByRole('grid', {
       name: 'Champs partagés du projet et de l’organisation',
     });
@@ -196,7 +196,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await expect(dialog).toContainText('est ajouté à la bibliothèque du projet ARI');
     await expect(dialog).toContainText('Les champs déjà copiés dans les trackers ne changent pas');
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('PUT /v1/projects/ARI/shared-fields/priority');
+    await expect.poll(() => sim.writes).toContain('PUT ?1/projects/ARI/shared-fields/priority');
     await expect(
       page
         .getByRole('grid', { name: 'Champs partagés du projet et de l’organisation' })
@@ -214,7 +214,7 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     await expect(alert.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect(alert).toContainText('est supprimé de la bibliothèque du projet ARI');
     await alert.getByRole('button', { name: 'Supprimer' }).click();
-    await expect.poll(() => sim.writes).toContain('DELETE /v1/projects/ARI/shared-fields/priority');
+    await expect.poll(() => sim.writes).toContain('DELETE ?1/projects/ARI/shared-fields/priority');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -262,7 +262,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
       '« closed » (Fermé, catégorie À faire, teinte Teinte de la catégorie) est ajouté au tracker SRS',
     );
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('POST /v1/projects/ARI/trackers/SRS/statuses');
+    await expect.poll(() => sim.writes).toContain('POST ?1/projects/ARI/trackers/SRS/statuses');
     await expect(table.getByText('closed')).toBeVisible();
 
     // modification du statut « open » : aperçu de→vers, PATCH consigné
@@ -278,7 +278,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
     await edit.getByRole('button', { name: 'Valider' }).click();
     await expect
       .poll(() => sim.writes)
-      .toContain('PATCH /v1/projects/ARI/trackers/SRS/statuses/open');
+      .toContain('PATCH ?1/projects/ARI/trackers/SRS/statuses/open');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -324,7 +324,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
       'La transition « Ouvert → En revue » de « Ouvert » vers « En revue » est ajoutée au tracker SRS',
     );
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('POST /v1/projects/ARI/trackers/SRS/transitions');
+    await expect.poll(() => sim.writes).toContain('POST ?1/projects/ARI/trackers/SRS/transitions');
 
     // la transition apparaît dans le tableau
     const table = page.getByRole('grid', { name: 'Transitions du tracker SRS' });
@@ -360,7 +360,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
     await expect(dialog.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect(dialog).toContainText('1 section ajoutée.');
     await dialog.getByRole('button', { name: 'Enregistrer la disposition' }).click();
-    await expect.poll(() => sim.writes).toContain('PATCH /v1/projects/ARI/trackers/SRS/layout');
+    await expect.poll(() => sim.writes).toContain('PATCH ?1/projects/ARI/trackers/SRS/layout');
     await expect(page.getByText('Actuellement : disposition personnalisée.')).toBeVisible();
 
     // retour à la disposition automatique : aperçu puis PATCH layout null
@@ -407,10 +407,10 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
     await expect(page.locator('main#content')).toContainText('2 tickets dans le tracker');
 
     await page.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('PATCH /v1/projects/ARI/trackers/SRS/type');
+    await expect.poll(() => sim.writes).toContain('PATCH ?1/projects/ARI/trackers/SRS/type');
     await expect
       .poll(() => sim.writes)
-      .toContain('PATCH /v1/projects/ARI/trackers/SRS/history-mode');
+      .toContain('PATCH ?1/projects/ARI/trackers/SRS/history-mode');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -442,7 +442,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
       'Chef Projet (pm.dev) devient administrateur du tracker SRS',
     );
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('PUT /v1/projects/ARI/trackers/SRS/admins/u3');
+    await expect.poll(() => sim.writes).toContain('PUT ?1/projects/ARI/trackers/SRS/admins/u3');
     await expect(table.getByText('Chef Projet')).toBeVisible();
 
     // retrait : fenêtre de confirmation avec aperçu, DELETE consigné
@@ -455,7 +455,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
     await expect(alert.getByText('Aperçu d’impact', { exact: true })).toBeVisible();
     await expect(alert).toContainText('Autre Personne n’est plus administrateur du tracker SRS');
     await alert.getByRole('button', { name: 'Retirer' }).click();
-    await expect.poll(() => sim.writes).toContain('DELETE /v1/projects/ARI/trackers/SRS/admins/u9');
+    await expect.poll(() => sim.writes).toContain('DELETE ?1/projects/ARI/trackers/SRS/admins/u9');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -502,12 +502,12 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
     const fieldsApi = async () =>
       (
         (await (
-          await page.request.get('/v1/projects/ARI/trackers/BUG', { headers: apiHeaders })
+          await page.request.get('?1/projects/ARI/trackers/BUG', { headers: apiHeaders })
         ).json()) as { fields: { key: string; label: string; required: boolean }[] }
       ).fields;
     const sharedApi = async () =>
       (await (
-        await page.request.get('/v1/projects/ARI/shared-fields', { headers: apiHeaders })
+        await page.request.get('?1/projects/ARI/shared-fields', { headers: apiHeaders })
       ).json()) as { key: string; scope: string }[];
 
     const CHAMPS_LIVE = `${BASE}p/ARI/parametres/trackers/BUG?onglet=champs`;
@@ -598,14 +598,14 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
         .toBe(false);
     } finally {
       // nettoyage : champ priority retiré, libellé de severity rendu, champ partagé gravite retiré
-      await page.request.delete('/v1/projects/ARI/trackers/BUG/fields/priority?purge=true', {
+      await page.request.delete('?1/projects/ARI/trackers/BUG/fields/priority?purge=true', {
         headers,
       });
-      await page.request.patch('/v1/projects/ARI/trackers/BUG/fields/severity', {
+      await page.request.patch('?1/projects/ARI/trackers/BUG/fields/severity', {
         data: { label: 'Sévérité' },
         headers,
       });
-      await page.request.delete('/v1/projects/ARI/shared-fields/gravite', { headers });
+      await page.request.delete('?1/projects/ARI/shared-fields/gravite', { headers });
     }
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -636,20 +636,20 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
     }
     const defApi = async () =>
       (await (
-        await page.request.get('/v1/projects/ARI/trackers/BUG', { headers: apiHeaders })
+        await page.request.get('?1/projects/ARI/trackers/BUG', { headers: apiHeaders })
       ).json()) as DefApi;
     const adminsApi = async () =>
       (await (
-        await page.request.get('/v1/projects/ARI/trackers/BUG/admins', { headers: apiHeaders })
+        await page.request.get('?1/projects/ARI/trackers/BUG/admins', { headers: apiHeaders })
       ).json()) as { subject: string }[];
     const usersApi = async () =>
-      (await (await page.request.get('/v1/users', { headers: apiHeaders })).json()) as {
+      (await (await page.request.get('?1/users', { headers: apiHeaders })).json()) as {
         subject: string;
         username: string;
         displayName: string;
       }[];
     const typesApi = async () =>
-      (await (await page.request.get('/v1/tracker-types', { headers: apiHeaders })).json()) as {
+      (await (await page.request.get('?1/tracker-types', { headers: apiHeaders })).json()) as {
         key: string;
         name: string;
       }[];
@@ -756,23 +756,23 @@ test.describe('Paramètres du tracker : live sur 3100 (L63)', () => {
     } finally {
       // nettoyage : nom du statut rendu, disposition automatique, type et mode d'historique rendus, admin retiré
       const st = before.statuses[0]!;
-      await page.request.patch(`/v1/projects/ARI/trackers/BUG/statuses/${st.key}`, {
+      await page.request.patch(`?1/projects/ARI/trackers/BUG/statuses/${st.key}`, {
         data: { name: st.name },
         headers,
       });
-      await page.request.patch('/v1/projects/ARI/trackers/BUG/layout', {
+      await page.request.patch('?1/projects/ARI/trackers/BUG/layout', {
         data: { layout: null },
         headers,
       });
-      await page.request.patch('/v1/projects/ARI/trackers/BUG/type', {
+      await page.request.patch('?1/projects/ARI/trackers/BUG/type', {
         data: { typeKey: before.typeKey },
         headers,
       });
-      await page.request.patch('/v1/projects/ARI/trackers/BUG/history-mode', {
+      await page.request.patch('?1/projects/ARI/trackers/BUG/history-mode', {
         data: { mode: before.historyMode },
         headers,
       });
-      await page.request.delete(`/v1/projects/ARI/trackers/BUG/admins/${userDev.subject}`, {
+      await page.request.delete(`?1/projects/ARI/trackers/BUG/admins/${userDev.subject}`, {
         headers,
       });
     }

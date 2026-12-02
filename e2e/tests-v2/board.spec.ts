@@ -35,7 +35,7 @@ test.describe('board : API simulée (L31)', () => {
     const errors = watchErrors(page);
     await stubApi(page);
     await stubBoard(page);
-    await page.route(/\/v1\/projects\/ARI\/overview$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/overview$/, (route) =>
       json(route, {
         trackers: [
           { key: 'SRS', name: 'Exigences logicielles', typeKey: 'bug', category: 'development', artifacts: 2, mine: 0, lastActivity: null, statuses: [] },
@@ -60,7 +60,7 @@ test.describe('board : API simulée (L31)', () => {
     await stubApi(page);
     await stubTicketMeta(page); // le tiroir, si une carte est ouverte
     // le ticket ouvert dans le tiroir
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-SRS-0040$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-SRS-0040$/, (route) =>
       json(route, {
         id: 'a40',
         key: KEY,
@@ -175,7 +175,7 @@ test.describe('board : API réelle (L31)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const stamp = Date.now();
     // un board sur le tracker BUG : « Ouvert » (limite WIP 1) et « Fini »
-    const made = await page.request.post('/v1/projects/ARI/boards', {
+    const made = await page.request.post('?1/projects/ARI/boards', {
       data: {
         key: `l31-${stamp % 100000}`,
         name: `Board L31 ${stamp}`,
@@ -190,7 +190,7 @@ test.describe('board : API réelle (L31)', () => {
     expect(made.ok(), `POST boards : ${made.status()} ${await made.text()}`).toBeTruthy();
     const boardKey = `l31-${stamp % 100000}`;
     // un bug créé par l'API, à déplacer
-    const bug = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+    const bug = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
       data: { values: { title: `Bug board L31 ${stamp}`, severity: 'mineure' } },
       headers,
     });
@@ -216,7 +216,7 @@ test.describe('board : API réelle (L31)', () => {
       // relu par l'API : le bug est « Fini » (transition du workflow appliquée par le serveur)
       await expect
         .poll(async () => {
-          const read = await page.request.get(`/v1/projects/ARI/artifacts/${bugKey}`);
+          const read = await page.request.get(`?1/projects/ARI/artifacts/${bugKey}`);
           return ((await read.json()) as { status: string }).status;
         })
         .toBe('done');

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { BASE, ORIGIN, expectStart, productionCsp, stubApi, stubTrackerView, watchCsp, watchErrors, watchOrigins } from './support';
 
 /**
- * Smoke de la v2 servie comme en production : `vite preview` sous `/v2/`, avec les en-têtes de `deploy/docker/headers.inc`.
+ * Smoke de la v2 servie comme en production : `vite preview` sous `/`, avec les en-têtes de `deploy/docker/headers.inc`.
  * Ces specs ne demandent aucun service : l'API est simulée dans le navigateur (mode `stub` de la CI ou mode `live`, au choix).
  * Toute violation de CSP les fait échouer.
  */
@@ -46,7 +46,7 @@ test.describe('v2 sous les en-têtes de production', () => {
     expect(csp).toEqual([]);
   });
 
-  test('sans session, l’identification est demandée avec l’adresse de retour, préfixe compris', async ({ page }) => {
+  test('sans session, l’identification est demandée avec l’adresse de retour comprise', async ({ page }) => {
     await stubApi(page, { authenticated: false });
     await page.route((url) => url.pathname === '/auth/login', (route) =>
       route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Identification</title>' }),
@@ -54,7 +54,7 @@ test.describe('v2 sous les en-têtes de production', () => {
     const asked = page.waitForRequest((request) => new URL(request.url()).pathname === '/auth/login');
     await page.goto(`${BASE}p/ARI?vue=board`);
     const login = new URL((await asked).url());
-    expect(login.searchParams.get('returnTo')).toBe('/v2/p/ARI?vue=board');
+    expect(login.searchParams.get('returnTo')).toBe('/p/ARI?vue=board');
     await expect(page).toHaveTitle('Identification'); // la page simulée est affichée : plus aucune requête en attente à la fin du test
   });
 

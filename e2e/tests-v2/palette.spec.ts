@@ -28,15 +28,15 @@ const HIT = {
 async function stubPalette(page: Page): Promise<string[]> {
   await stubTicketMeta(page);
   const searches: string[] = [];
-  await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
-  await page.route(/\/v1\/search\?/, (route) => {
+  await page.route(/\?1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
+  await page.route(/\?1\/search\?/, (route) => {
     searches.push(decodeURIComponent(new URL(route.request().url()).searchParams.get('q') ?? ''));
     return json(route, { total: 1, hits: [HIT] });
   });
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) =>
     json(route, { id: 'a1', key: KEY, trackerKey: 'SRS', status: 'review', version: 3, values: {} }),
   );
-  await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/trackers\/SRS$/, (route) =>
     json(route, {
       key: 'SRS',
       name: 'Exigences logicielles',
@@ -110,7 +110,7 @@ test.describe('palette de commandes', () => {
     await stubApi(page);
     await stubPalette(page);
     let posted: unknown;
-    await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/, (route) => {
+    await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/, (route) => {
       posted = route.request().postDataJSON();
       return json(route, { ...HIT, status: 'validated' });
     });

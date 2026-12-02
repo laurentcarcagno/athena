@@ -45,12 +45,12 @@ test.describe('Gantt : API simulée (L44)', () => {
     await expect(tabs.getByRole('tab', { name: 'Gantt' })).toHaveAttribute('aria-selected', 'true');
     await expect(tabs.getByRole('tab', { name: 'Versions' })).toHaveAttribute(
       'href',
-      /vue=versions$/,
+      ?ue=versions$/,
     );
     // lectures consignées
-    expect(sim.gets).toContain('GET /v1/projects/ARI/schedule');
-    expect(sim.gets).toContain('GET /v1/projects/ARI/schedule/baselines');
-    expect(sim.gets).toContain('GET /v1/calendar');
+    expect(sim.gets).toContain('GET ?1/projects/ARI/schedule');
+    expect(sim.gets).toContain('GET ?1/projects/ARI/schedule/baselines');
+    expect(sim.gets).toContain('GET ?1/calendar');
     // diagramme : en-tête des colonnes, graduations étiquetées, repère du jour
     const section = page.getByRole('region', { name: 'Diagramme de Gantt' });
     await expect(section).toBeVisible();
@@ -137,7 +137,7 @@ test.describe('Gantt : API simulée (L44)', () => {
     await page.goto(`${GANTT}&baseline=CDR&zoom=mois`);
     await expectStart(page);
     // le calque est demandé à l'API et l'échelle est posée dans l'adresse
-    expect(sim.gets).toContain('GET /v1/projects/ARI/schedule?baseline=CDR');
+    expect(sim.gets).toContain('GET ?1/projects/ARI/schedule?baseline=CDR');
     await expect(page).toHaveURL(/zoom=mois/);
     await expect(page.locator('.ath-gantt--mois')).toBeVisible();
     const section = page.getByRole('region', { name: 'Diagramme de Gantt' });
@@ -224,7 +224,7 @@ test.describe('Gantt : édition (L45), API simulée', () => {
     await expect
       .poll(() =>
         sim.writes.some((w) =>
-          w.includes('PATCH /v1/projects/ARI/schedule/tasks/ARI-TASK-0131 {"start":"2026-12-08"}'),
+          w.includes('PATCH ?1/projects/ARI/schedule/tasks/ARI-TASK-0131 {"start":"2026-12-08"}'),
         ),
       )
       .toBe(true);
@@ -242,7 +242,7 @@ test.describe('Gantt : édition (L45), API simulée', () => {
     await expect
       .poll(() =>
         sim.writes.some((w) =>
-          w.includes('PATCH /v1/projects/ARI/schedule/tasks/ARI-TASK-0131 {"due":"'),
+          w.includes('PATCH ?1/projects/ARI/schedule/tasks/ARI-TASK-0131 {"due":"'),
         ),
       )
       .toBe(true);
@@ -261,7 +261,7 @@ test.describe('Gantt : édition (L45), API simulée', () => {
     await expect
       .poll(() =>
         sim.writes.some((w) =>
-          w.includes('PATCH /v1/projects/ARI/schedule/tasks/ARI-TASK-0108 {"start":"2026-12-03"}'),
+          w.includes('PATCH ?1/projects/ARI/schedule/tasks/ARI-TASK-0108 {"start":"2026-12-03"}'),
         ),
       )
       .toBe(true);
@@ -276,24 +276,24 @@ test.describe('Gantt : édition (L45), API simulée', () => {
     await expect
       .poll(() =>
         sim.writes.some((w) =>
-          w.startsWith('POST /v1/projects/ARI/artifacts/ARI-TASK-0131/links {"to"'),
+          w.startsWith('POST ?1/projects/ARI/artifacts/ARI-TASK-0131/links {"to"'),
         ),
       )
       .toBe(true);
     await expect
-      .poll(() => sim.writes.some((w) => w === 'POST /v1/projects/ARI/schedule/apply'))
+      .poll(() => sim.writes.some((w) => w === 'POST ?1/projects/ARI/schedule/apply'))
       .toBe(true);
     // « Annuler » : retire le lien créé et rend la date saisie d'avant (déjà modifiée par le glisser)
     await page.getByRole('button', { name: 'Annuler' }).first().click();
     await expect
-      .poll(() => sim.writes.some((w) => w === 'DELETE /v1/projects/ARI/links/l2'))
+      .poll(() => sim.writes.some((w) => w === 'DELETE ?1/projects/ARI/links/l2'))
       .toBe(true);
     await expect
       .poll(
         () =>
           sim.writes.filter((w) =>
             w.includes(
-              'PATCH /v1/projects/ARI/schedule/tasks/ARI-TASK-0131 {"start":"2026-12-08"}',
+              'PATCH ?1/projects/ARI/schedule/tasks/ARI-TASK-0131 {"start":"2026-12-08"}',
             ),
           ).length,
       )
@@ -315,10 +315,10 @@ test.describe('Gantt : édition (L45), API simulée', () => {
     await expect(page.getByText(/créerait un cycle de dépendances/).first()).toBeVisible();
     // une seule tentative de lien depuis le jalon, refusée : pas de apply derrière
     expect(
-      sim.writes.filter((w) => w.startsWith('POST /v1/projects/ARI/artifacts/ARI-MS-0004/links'))
+      sim.writes.filter((w) => w.startsWith('POST ?1/projects/ARI/artifacts/ARI-MS-0004/links'))
         .length,
     ).toBe(1);
-    expect(sim.writes.filter((w) => w === 'POST /v1/projects/ARI/schedule/apply').length).toBe(1); // seulement celui du « Lier à… »
+    expect(sim.writes.filter((w) => w === 'POST ?1/projects/ARI/schedule/apply').length).toBe(1); // seulement celui du « Lier à… »
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -344,7 +344,7 @@ test.describe('Gantt : API réelle (L44)', () => {
     const stamp = Date.now();
 
     // un tracker de planification (début + échéance) et des tickets datés, créés par l'API
-    const tracker = await page.request.post('/v1/projects/ARI/trackers', {
+    const tracker = await page.request.post('?1/projects/ARI/trackers', {
       data: {
         key: 'PLN',
         name: `Planification L44 ${stamp}`,
@@ -371,7 +371,7 @@ test.describe('Gantt : API réelle (L44)', () => {
       [`Réaliser L44 ${stamp}`, '2026-12-09', '2026-12-16'],
       [`Jalon L44 ${stamp}`, null, '2026-12-18'],
     ] as const) {
-      const made = await page.request.post('/v1/projects/ARI/trackers/PLN/artifacts', {
+      const made = await page.request.post('?1/projects/ARI/trackers/PLN/artifacts', {
         data: { values: { title, ...(start === null ? {} : { start }), due } },
         headers,
       });
@@ -380,7 +380,7 @@ test.describe('Gantt : API réelle (L44)', () => {
     }
 
     // la référence : GET …/schedule par l'API
-    const reference = (await (await page.request.get('/v1/projects/ARI/schedule')).json()) as {
+    const reference = (await (await page.request.get('?1/projects/ARI/schedule')).json()) as {
       tasks: { key: string; milestone: boolean; critical: boolean }[];
       projectEnd: string | null;
     };
@@ -409,7 +409,7 @@ test.describe('Gantt : API réelle (L44)', () => {
 
     // la liste des baselines est lue (Planning_baselines) ; vide ici : aucune baseline figée sur ARI
     const choices = (await (
-      await page.request.get('/v1/projects/ARI/schedule/baselines')
+      await page.request.get('?1/projects/ARI/schedule/baselines')
     ).json()) as { name: string }[];
     expect(Array.isArray(choices)).toBe(true);
 
@@ -444,7 +444,7 @@ test.describe('Gantt : édition (L45), API réelle', () => {
     const stamp = Date.now();
 
     // un tracker de planification et trois tickets datés (deux tâches, un jalon), créés par l'API
-    const tracker = await page.request.post('/v1/projects/ARI/trackers', {
+    const tracker = await page.request.post('?1/projects/ARI/trackers', {
       data: {
         key: 'P45',
         name: `Planification L45 ${stamp}`,
@@ -471,7 +471,7 @@ test.describe('Gantt : édition (L45), API réelle', () => {
       [`Réaliser L45 ${stamp}`, '2026-12-09', '2026-12-16'],
       [`Jalon L45 ${stamp}`, null, '2026-12-18'],
     ] as const) {
-      const made = await page.request.post('/v1/projects/ARI/trackers/P45/artifacts', {
+      const made = await page.request.post('?1/projects/ARI/trackers/P45/artifacts', {
         data: { values: { title, ...(start === null ? {} : { start }), due } },
         headers,
       });
@@ -480,14 +480,14 @@ test.describe('Gantt : édition (L45), API réelle', () => {
     }
     const [a, b, m] = keys;
     // A précède B (lien « précède » créé par l'API)
-    const linked = await page.request.post(`/v1/projects/ARI/artifacts/${a}/links`, {
+    const linked = await page.request.post(`?1/projects/ARI/artifacts/${a}/links`, {
       data: { to: b, type: 'precedes' },
       headers,
     });
     expect(linked.ok(), `POST links : ${linked.status()} ${await linked.text()}`).toBeTruthy();
 
     const scheduleOf = async () =>
-      (await (await page.request.get('/v1/projects/ARI/schedule')).json()) as {
+      (await (await page.request.get('?1/projects/ARI/schedule')).json()) as {
         tasks: { key: string; plannedStart: string | null; plannedEnd: string | null }[];
         links: { from: string; to: string }[];
       };

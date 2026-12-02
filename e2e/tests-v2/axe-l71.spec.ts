@@ -167,7 +167,7 @@ for (const { family, mode } of CONTEXTS) {
     await stubApi(page); // posé en premier : les stubs d'écran posés ensuite gagnent (dernière route posée)
     // préférences du compte : la famille et le mode du contexte (le compte l'emporte sur le réglage local une fois chargé)
     const posePreferences = () =>
-      page.route('**/v1/me/preferences', (route) =>
+      page.route('**?1/me/preferences', (route) =>
         route.fulfill({
           status: 200,
           contentType: 'application/json',

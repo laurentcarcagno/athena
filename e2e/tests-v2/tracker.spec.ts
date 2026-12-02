@@ -68,7 +68,7 @@ test.describe('vue du tracker : API simulée (L29)', () => {
     await stubApi(page);
     // le tiroir lit le ticket ouvert et sa fiche
     await stubTicketMeta(page);
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-SRS-0042$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-SRS-0042$/, (route) =>
       json(route, { id: 'a1', key: KEY, trackerKey: 'SRS', status: 'review', version: 4, values: { title: 'Délai de reprise après reset watchdog' } }),
     );
     // posée en dernier : sa route de recherche gagne sur celle de `stubTicketMeta`
@@ -94,7 +94,7 @@ test.describe('vue du tracker : API simulée (L29)', () => {
     await stubApi(page);
     const sim = await stubTrackerView(page);
     // le flux émet un changement de ticket du projet puis un battement
-    await page.route('**/v1/me/events', (route) =>
+    await page.route('**?1/me/events', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'text/event-stream',
@@ -137,7 +137,7 @@ test.describe('vue du tracker : API simulée (L29)', () => {
     await expect(page.getByRole('heading', { name: 'Développement' })).toBeVisible();
     const link = page.locator('main#content').getByRole('link', { name: /Exigences logicielles/ });
     await expect(link).toBeVisible();
-    expect(new URL((await link.getAttribute('href'))!, ORIGIN).pathname).toBe('/v2/p/ARI/t/SRS/tableau');
+    expect(new URL((await link.getAttribute('href'))!, ORIGIN).pathname).toBe('/p/ARI/t/SRS/tableau');
     expect(csp).toEqual([]);
     expect(errors).toEqual([]);
   });
@@ -151,7 +151,7 @@ test.describe('création contextuelle et actions de masse : API simulée (L30)',
     await stubApi(page);
     const sim = await stubTrackerView(page);
     await stubTicketMeta(page);
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-SRS-0100$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-SRS-0100$/, (route) =>
       json(route, { id: 'a100', key: 'ARI-SRS-0100', trackerKey: 'SRS', status: 'open', version: 1, values: { title: 'Nouveau délai' } }),
     );
     await page.goto(VIEW);
@@ -165,7 +165,7 @@ test.describe('création contextuelle et actions de masse : API simulée (L30)',
     await dialog.getByRole('button', { name: 'Créer', exact: true }).click();
     await expect.poll(() => sim.writes.length).toBe(1);
     expect(sim.writes[0]!.method).toBe('POST');
-    expect(sim.writes[0]!.url).toContain('/v1/projects/ARI/trackers/SRS/artifacts');
+    expect(sim.writes[0]!.url).toContain('?1/projects/ARI/trackers/SRS/artifacts');
     expect(sim.writes[0]!.body).toMatchObject({ values: { title: 'Nouveau délai' } });
     // on reste sur la page, le toast propose « Ouvrir ARI-SRS-0100 »
     await expect(page).toHaveURL(new RegExp(`${BASE}p/ARI/t/SRS/tableau`));
@@ -214,7 +214,7 @@ test.describe('création contextuelle et actions de masse : API simulée (L30)',
     await stubApi(page);
     const sim = await stubTrackerView(page);
     // la recherche de tickets citables (champ « Ticket cible » de « Lier ») passe par la recherche globale
-    await page.route(/\/v1\/search\?/, (route) => json(route, { total: 0, hits: [] }));
+    await page.route(/\?1\/search\?/, (route) => json(route, { total: 0, hits: [] }));
     await page.goto(VIEW);
     await expectStart(page);
     await page.getByRole('checkbox', { name: 'Sélectionner ARI-SRS-0042' }).click({ force: true });
@@ -272,7 +272,7 @@ test.describe('vue du tracker : API réelle (L29)', () => {
     // un filtre enregistré sur le tracker BUG, posé par l'API (nom unique à chaque passage)
     const name = `Majeures L29 ${Date.now()}`;
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
-    const created = await page.request.post('/v1/projects/ARI/filters', {
+    const created = await page.request.post('?1/projects/ARI/filters', {
       data: { name, query: 'severity = "majeure"', trackerKey: 'BUG', shared: true },
       headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
     });
@@ -294,7 +294,7 @@ test.describe('vue du tracker : API réelle (L29)', () => {
       // bandeau de workflow avec les statuts du tracker
       await expect(page.getByRole('group', { name: 'Workflow' })).toBeVisible();
       // puce depuis ?atql= : la requête envoyée contient le fragment
-      const statuses = (await (await page.request.get('/v1/projects/ARI/trackers/BUG')).json()) as {
+      const statuses = (await (await page.request.get('?1/projects/ARI/trackers/BUG')).json()) as {
         statuses: { key: string; name: string }[];
       };
       const first = statuses.statuses[0]!;
@@ -310,7 +310,7 @@ test.describe('vue du tracker : API réelle (L29)', () => {
       expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
       expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
     } finally {
-      await page.request.delete(`/v1/projects/ARI/filters/${filter.id}`, {
+      await page.request.delete(`?1/projects/ARI/filters/${filter.id}`, {
         headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
       });
     }
@@ -324,7 +324,7 @@ test.describe('vue du tracker : API réelle (L29)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     // un ticket créé par l'API pour la transition de masse
     const stamp = Date.now();
-    const made = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+    const made = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
       data: { values: { title: `Bug masse L30 ${stamp}`, severity: 'mineure' } },
       headers,
     });
@@ -343,7 +343,7 @@ test.describe('vue du tracker : API réelle (L29)', () => {
       const open = page.getByRole('button', { name: /^Ouvrir ARI-BUG-\d+$/ });
       await expect(open).toBeVisible();
       const createdKey = (await open.textContent())!.replace('Ouvrir ', '');
-      const read = await page.request.get(`/v1/projects/ARI/artifacts/${createdKey}`);
+      const read = await page.request.get(`?1/projects/ARI/artifacts/${createdKey}`);
       expect(read.ok()).toBeTruthy();
       expect(((await read.json()) as { values: { title: string }; status: string }).values.title).toBe(title);
       // le toast ouvre le tiroir
@@ -364,7 +364,7 @@ test.describe('vue du tracker : API réelle (L29)', () => {
       await mass.getByRole('button', { name: 'Exécuter' }).click();
       await expect(page.getByText(/passé par « Terminer »/)).toBeVisible();
       await expect.poll(async () => {
-        const artifact = await page.request.get(`/v1/projects/ARI/artifacts/${massKey}`);
+        const artifact = await page.request.get(`?1/projects/ARI/artifacts/${massKey}`);
         return ((await artifact.json()) as { status: string }).status;
       }, 'done').toBe('done');
       // pas de transition inverse « Fini → Ouvert » sur ce tracker : pas de toast « Annuler »

@@ -4,7 +4,7 @@ import { expect, type Page, type Route } from '@playwright/test';
 /** Origine de la v2 en test : celle du BFF (`WEB_ORIGIN`), le serveur de prévisualisation la sert sur le même port. */
 export const ORIGIN = `http://localhost:${process.env['E2E_V2_PORT'] ?? '3000'}`;
 /** Préfixe de la v2 pendant la refonte (plan, C2). */
-export const BASE = '/v2/';
+export const BASE = '/';
 /** Mode sans service (CI) : l'API est simulée dans le navigateur, les specs `live` sont ignorées. */
 export const STUB = process.env['E2E_V2_MODE'] === 'stub';
 
@@ -77,7 +77,7 @@ const json = (route: Route, body: unknown, status = 200) =>
 
 /**
  * Simule l'API pour le mode `stub` (CI sans Keycloak) : la session, les préférences, l'apparence et ce que lit la coque.
- * Toute autre requête `/v1` est refusée en 501 et consignée dans la liste rendue : le test échoue si l'écran appelle autre chose.
+ * Toute autre requête `?1` est refusée en 501 et consignée dans la liste rendue : le test échoue si l'écran appelle autre chose.
  */
 export async function stubApi(
   page: Page,
@@ -85,7 +85,7 @@ export async function stubApi(
 ): Promise<string[]> {
   const unexpected: string[] = [];
   // Playwright essaie les routes de la dernière à la première : le filet est posé en premier.
-  await page.route('**/v1/**', (route) => {
+  await page.route('**?1/**', (route) => {
     unexpected.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
     return json(route, { error: 'simulé' }, 501);
   });
@@ -109,35 +109,35 @@ export async function stubApi(
     ),
   );
   // Verrou d'édition d'un ticket (L24c) : la fiche le lit à l'ouverture ; libre par défaut (une spec qui l'essaie pose sa propre route).
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/lock$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/lock$/, (route) =>
     route.request().method() === 'GET'
       ? json(route, { lock: null })
       : route.fulfill({ status: 204 }),
   );
-  await page.route('**/v1/me/preferences', (route) => json(route, {}));
-  await page.route('**/v1/appearance', (route) =>
+  await page.route('**?1/me/preferences', (route) => json(route, {}));
+  await page.route('**?1/appearance', (route) =>
     json(route, { defaultTheme: 'encre', allowedThemes: [] }),
   );
   // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
-  await page.route('**/v1/features', (route) => json(route, {}));
-  await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
+  await page.route('**?1/features', (route) => json(route, {}));
+  await page.route('**?1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
   // la carte « À approuver » d'une disposition simulée (L37) : aucune approbation en attente par défaut
-  await page.route('**/v1/me/approvals', (route) => json(route, { items: [] }));
+  await page.route('**?1/me/approvals', (route) => json(route, { items: [] }));
   // la feuille de temps de Mon travail (L38) : journée de 468 min (7 h 48) par défaut
-  await page.route('**/v1/ppm-settings', (route) => json(route, { workdayMinutes: 468 }));
+  await page.route('**?1/ppm-settings', (route) => json(route, { workdayMinutes: 468 }));
   // La liste des projets, que le fil d'Ariane lit sur toute page de projet depuis que la vue d'ensemble est livrée (L35).
-  await page.route(/\/v1\/projects(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects(\?.*)?$/, (route) =>
     json(route, [{ key: 'ARI', name: 'Ariane' }]),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/modules$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/modules$/, (route) =>
     json(route, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/trackers$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/trackers$/, (route) => json(route, []));
   // Ce que lit la barre haute (L18) : notifications, flux en direct (un battement, puis la connexion se ferme et le gestionnaire la rouvre).
-  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) =>
+  await page.route(/\?1\/me\/notifications(\?.*)?$/, (route) =>
     json(route, { unread: 0, items: [] }),
   );
-  await page.route('**/v1/me/events', (route) =>
+  await page.route('**?1/me/events', (route) =>
     route.fulfill({
       status: 200,
       contentType: 'text/event-stream',
@@ -146,20 +146,20 @@ export async function stubApi(
   );
   // Ce que lit le moteur de tableaux de bord (L35) sur `/` et `/p/:p` : disposition vide par défaut (les specs qui
   // l’exercent posent `stubDashboard` après `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/me\/dashboard\/tabs(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/dashboard\/tabs(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') return json(route, { tabs: [{ id: '', title: null }] });
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/me\/dashboard\/catalog$/, (route) => json(route, { kinds: [] }));
+  await page.route(/\?1\/me\/dashboard\/catalog$/, (route) => json(route, { kinds: [] }));
   // la section Gabarits de tableau de bord de l'Administration (L40), lue sur `/admin` : liste vide par défaut
   // (les specs qui l'exercent posent `stubTemplates` après `stubApi`, la dernière route posée gagne)
-  await page.route(/\/v1\/dashboard-templates(\?.*)?$/, (route) => {
+  await page.route(/\?1\/dashboard-templates(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') return json(route, { templates: [], defaults: [] });
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/dashboard(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT')
       return json(route, { widgets: request.postDataJSON()?.widgets ?? [], isDefault: false });
@@ -168,8 +168,8 @@ export async function stubApi(
   });
   // lectures des cartes de tableau de bord (L36) : liste, graphique, activité (les specs qui les éprouvent posent leurs
   // propres routes après `stubApi` : la dernière route posée gagne)
-  await page.route(/\/v1\/search\?/, (route) => json(route, { total: 0, hits: [] }));
-  await page.route(/\/v1\/search\/facets\?/, (route) => {
+  await page.route(/\?1\/search\?/, (route) => json(route, { total: 0, hits: [] }));
+  await page.route(/\?1\/search\/facets\?/, (route) => {
     const url = new URL(route.request().url());
     return json(route, {
       field: url.searchParams.get('field') ?? 'status',
@@ -178,16 +178,16 @@ export async function stubApi(
       others: 0,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
     json(route, { items: [], next: null, people: [] }),
   );
   // la recherche du projet (L34 et carte « à traiter par moi » de la vue d'ensemble, L41)
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, (route) =>
     json(route, { total: 0, hits: [] }),
   );
   // Ce que lit la vue d'ensemble du projet (L41) sur `/p/:p` : méta, notes de statut, KPI, avancement par tracker,
   // versions. Les specs qui l'exercent posent `stubOverview` après `stubApi` (la dernière route posée gagne).
-  await page.route(/\/v1\/projects\/[^/]+\/meta$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/meta$/, (route) =>
     json(route, {
       plannedStart: null,
       plannedEnd: null,
@@ -198,11 +198,11 @@ export async function stubApi(
       updatedAt: null,
     }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
     if (route.request().method() === 'POST') return json(route, {}, 201);
     return json(route, []);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/kpis$/, (route) =>
     json(route, {
       project: {
         key: 'ARI',
@@ -222,27 +222,27 @@ export async function stubApi(
       health: { state: 'ok', reasons: [] },
     }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => json(route, { trackers: [] }));
-  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/overview$/, (route) => json(route, { trackers: [] }));
+  await page.route(/\?1\/projects\/[^/]+\/roadmap$/, (route) => json(route, []));
   // Ce que lit le rapport Avancement des Rapports (L47) sur `/p/:p/rapports/avancement` : vélocité, flux cumulé,
   // répartition courante, qualité — vides par défaut (les specs qui l’exercent posent `stubReports` après `stubApi`).
-  await page.route(/\/v1\/projects\/[^/]+\/velocity(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\?elocity(\?.*)?$/, (route) =>
     json(route, { sprints: [], average: 0, forecast: 0 }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/flow(\?.*)?$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/dashboard$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/flow(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/dashboard$/, (route) =>
     json(route, { byCategory: { todo: 0, in_progress: 0, done: 0 } }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/quality$/, (route) =>
     json(route, { connected: false, provider: null, measures: null }),
   );
   // Ce que lit le rapport Livraison des Rapports (L51) sur `/p/:p/rapports/livraison` : dépôts vides, pipelines
   // non configurés, DORA nul — vides par défaut (les specs qui l’exercent posent `stubLivraison` après `stubApi`).
-  await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/pipelines$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/pipelines$/, (route) =>
     json(route, { configured: false, successRate: null, running: false, repos: [] }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/dora(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/dora(\?.*)?$/, (route) =>
     json(route, {
       windowDays: Number(new URL(route.request().url()).searchParams.get('days') ?? '30'),
       deployments: 0,
@@ -255,24 +255,24 @@ export async function stubApi(
   // Ce que lit le rapport Charge des Rapports (L52) sur `/p/:p/rapports/charge` : allocations vides, planifié/consommé
   // vide, finances 404 (module `ppm.finance` inactif) — vides par défaut (les specs qui l’exercent posent `stubCharge`
   // après `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/planned-vs-consumed(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/allocations$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/planned-vs-consumed(\?.*)?$/, (route) =>
     json(route, { granularity: 'month', periods: [], byPerson: [] }),
   );
-  await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) =>
+  await page.route(/\?1\/finance\/projects\/[^/]+\/time-cost$/, (route) =>
     json(route, { error: 'not_found' }, 404),
   );
   // Ce que lit l'écran Finances (L60) sur `/finances` : catégories et taux vides par défaut (les specs qui
   // les exercent posent `stubFinance` après `stubApi`, la dernière route posée gagne) ; l'état « module inactif »
   // (404) de ces lectures est couvert en unitaire et en live avant amorçage.
-  await page.route(/\/v1\/finance\/categories$/, (route) => json(route, []));
-  await page.route(/\/v1\/finance\/rates$/, (route) => json(route, []));
-  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) =>
+  await page.route(/\?1\/finance\/categories$/, (route) => json(route, []));
+  await page.route(/\?1\/finance\/rates$/, (route) => json(route, []));
+  await page.route(/\?1\/finance\/projects\/[^/]+$/, (route) =>
     json(route, { error: 'not_found' }, 404),
   );
   // Ce que lit la fiche projet imprimable (L52) sur `/p/:p/fiche` : cycle de vie et gabarit vides par défaut
   // (les specs qui l’exercent posent `stubSheet` après `stubApi`).
-  await page.route(/\/v1\/projects\/[^/]+\/lifecycle$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/lifecycle$/, (route) =>
     json(route, {
       state: {
         key: 'development',
@@ -285,7 +285,7 @@ export async function stubApi(
       history: [],
     }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/template$/, (route) =>
     json(route, {
       templateKey: null,
       version: null,
@@ -300,8 +300,8 @@ export async function stubApi(
   );
   // Ce que lit la vue Gantt du planning (L44) sur `/p/:p/planning?vue=gantt` : planning vide par défaut
   // (les specs qui l'exercent posent `stubGantt` après `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/schedule\/baselines$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) =>
     json(route, {
       tasks: [],
       links: [],
@@ -311,15 +311,15 @@ export async function stubApi(
       baseline: null,
     }),
   );
-  await page.route('**/v1/calendar', (route) =>
+  await page.route('**?1/calendar', (route) =>
     json(route, { workDays: [1, 2, 3, 4, 5], holidays: [] }),
   );
   // Ce que lisent les écrans de portefeuille (L53) sur `/portefeuilles` et `/portefeuilles/:clé` : liste vide,
   // portefeuille « obs » avec tableau de santé vide, pas d'instantané précédent, aucune alerte, aucune matrice
   // de risques — vides par défaut (les specs qui les exercent posent `stubPortfolios`/`stubPortfolio` après
   // `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/portfolios\/summary(\?.*)?$/, (route) => json(route, []));
-  await page.route(/\/v1\/portfolios\/[^/]+$/, (route) =>
+  await page.route(/\?1\/portfolios\/summary(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/portfolios\/[^/]+$/, (route) =>
     json(route, {
       portfolio: { key: 'obs', name: 'Observation', description: '', owner: null, projects: 0 },
       projects: [],
@@ -333,7 +333,7 @@ export async function stubApi(
       },
     }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/health(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/health(\?.*)?$/, (route) =>
     json(route, {
       portfolio: { key: 'obs', name: 'Observation', description: '', owner: null, projects: 0 },
       rows: [],
@@ -349,19 +349,19 @@ export async function stubApi(
       hiddenByState: 0,
     }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/trend(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/trend(\?.*)?$/, (route) =>
     json(route, { previous: null, series: {} }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/alerts(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/alerts(\?.*)?$/, (route) =>
     json(route, { alerts: [] }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/risks(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/risks(\?.*)?$/, (route) =>
     json(route, { cells: [], top: [], total: 0 }),
   );
   // Ce que lisent les sections Roadmap, Gates et Jalons du portefeuille (L54) : roadmap vide, pas de gate,
   // pas d'historique de jalons — vides par défaut (les specs qui les exercent posent `stubRoadmap` après
   // `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/portfolios\/[^/]+\/roadmap(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/roadmap(\?.*)?$/, (route) =>
     json(route, {
       portfolio: { key: 'obs', name: 'Observation' },
       projects: [],
@@ -369,16 +369,16 @@ export async function stubApi(
       hiddenByState: 0,
     }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/gates(\?.*)?$/, (route) => json(route, { rows: [] }));
-  await page.route(/\/v1\/portfolios\/[^/]+\/milestone-trend\/[^/]+(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/gates(\?.*)?$/, (route) => json(route, { rows: [] }));
+  await page.route(/\?1\/portfolios\/[^/]+\/milestone-trend\/[^/]+(\?.*)?$/, (route) =>
     json(route, { series: [] }),
   );
   // Ce que lisent les sections Instantanés et Revues du portefeuille (L55) : pas d'instantané, pas de revue,
   // pas de dossier — vides par défaut (les specs qui les exercent posent `stubRevues` après `stubApi`,
   // la dernière route posée gagne). `snapshots/compare` est posé après `snapshots/:id` pour l'emporter.
-  await page.route(/\/v1\/portfolios\/[^/]+\/snapshots(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/portfolios\/[^/]+\/snapshots(\?.*)?$/, (route) => json(route, []));
   // Détail et dossier vides (200, pas 404 : un 404 produirait une erreur de console comptée par `urls.spec.ts`).
-  await page.route(/\/v1\/portfolios\/[^/]+\/snapshots\/[^/]+(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/snapshots\/[^/]+(\?.*)?$/, (route) =>
     json(route, {
       id: '00000000-0000-4000-8000-000000000000',
       kind: 'manual',
@@ -398,11 +398,11 @@ export async function stubApi(
       },
     }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/snapshots\/compare(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/snapshots\/compare(\?.*)?$/, (route) =>
     json(route, { from: null, to: null, changes: [] }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/reviews(\?.*)?$/, (route) => json(route, []));
-  await page.route(/\/v1\/portfolios\/[^/]+\/reviews\/[^/]+(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/reviews(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/portfolios\/[^/]+\/reviews\/[^/]+(\?.*)?$/, (route) =>
     json(route, {
       review: {
         id: '00000000-0000-4000-8000-000000000000',
@@ -437,15 +437,15 @@ export async function stubApi(
   // Ce que lisent les sections Risques, Actions, Alertes et Décisions du portefeuille (L56) : pas de suivi
   // d'actions, pas de décision — vides par défaut (les specs qui les exercent posent `stubGouvernance` après
   // `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/portfolios\/[^/]+\/actions(\?.*)?$/, (route) =>
+  await page.route(/\?1\/portfolios\/[^/]+\/actions(\?.*)?$/, (route) =>
     json(route, { projects: [], overdue: [] }),
   );
-  await page.route(/\/v1\/portfolios\/[^/]+\/decisions(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/portfolios\/[^/]+\/decisions(\?.*)?$/, (route) => json(route, []));
   // Ce que lisent les écrans Charge et Capacité (L59) : équipes vides, vue de capacité vide, disponibilités,
   // absences, comptes et allocations vides par défaut (les specs qui les exercent posent `stubCapacity` après
   // `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/teams(\?.*)?$/, (route) => json(route, []));
-  await page.route(/\/v1\/teams\/[^/]+\/load$/, (route) => {
+  await page.route(/\?1\/teams(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/teams\/[^/]+\/load$/, (route) => {
     const key = new URL(route.request().url()).pathname.split('/')[3]!;
     return json(route, {
       team: { key, name: key },
@@ -454,11 +454,11 @@ export async function stubApi(
       average: 0,
     });
   });
-  await page.route(/\/v1\/teams\/[^/]+$/, (route) => {
+  await page.route(/\?1\/teams\/[^/]+$/, (route) => {
     const key = new URL(route.request().url()).pathname.split('/')[3]!;
     return json(route, { key, name: key, description: '', members: [] });
   });
-  await page.route(/\/v1\/capacity(\?.*)?$/, (route) =>
+  await page.route(/\?1\/capacity(\?.*)?$/, (route) =>
     json(route, {
       granularity: 'month',
       overloadPercent: 110,
@@ -469,10 +469,10 @@ export async function stubApi(
       bottlenecks: [],
     }),
   );
-  await page.route(/\/v1\/capacity\/availability(\?.*)?$/, (route) => json(route, []));
-  await page.route(/\/v1\/capacity\/absences(\?.*)?$/, (route) => json(route, []));
-  await page.route(/\/v1\/users$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => json(route, []));
+  await page.route(/\?1\/capacity\/availability(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/capacity\/absences(\?.*)?$/, (route) => json(route, []));
+  await page.route(/\?1\/users$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/allocations$/, (route) => json(route, []));
   return unexpected;
 }
 
@@ -481,33 +481,33 @@ export async function stubApi(
  * tracker. Les deux sont facultatifs pour la fiche, mais une réponse 501 du filet de `stubApi` ferait une erreur de console.
  */
 export async function stubTicketMeta(page: Page): Promise<void> {
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/history$/, (route) => json(route, []));
-  await page.route(/\/v1\/tracker-types$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/history$/, (route) => json(route, []));
+  await page.route(/\?1\/tracker-types$/, (route) => json(route, []));
   // les liens et les citations de documents de la fiche (onglet Liens, bandeau « Citation suspecte ») : aucun
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(links|doc-links)$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/(links|doc-links)$/, (route) =>
     json(route, []),
   );
   // le code et le temps de la fiche (onglet Code, onglet Temps, blocs de la colonne des champs) : aucun
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) =>
     json(route, []),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/worklog$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/worklog$/, (route) =>
     json(route, { rows: [] }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/code-repos$/, (route) => json(route, []));
   // la discussion de la fiche (onglet Discussion, L27) : aucun commentaire ni pièce jointe, membres et tickets citables du projet
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/comments$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/comments$/, (route) =>
     json(route, []),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/attachments$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/attachments$/, (route) =>
     json(route, []),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/members$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/members$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, (route) =>
     json(route, { total: 0, hits: [] }),
   );
   // le circuit d'approbation de la fiche (onglet Approbation, L28) : aucun circuit défini par défaut
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/approval$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/approval$/, (route) =>
     json(route, {
       configured: false,
       enabled: false,
@@ -612,7 +612,7 @@ export async function stubTrackerView(
     queries: [] as string[],
     writes: [] as { method: string; url: string; body: unknown }[],
   };
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   // posées après `stubApi` : la dernière route posée gagne
   await page.route(new RegExp(`^${ORIGIN}${base}/trackers$`), (route) =>
     json(route, [
@@ -629,7 +629,7 @@ export async function stubTrackerView(
   await page.route(new RegExp(`^${ORIGIN}${base}/trackers/${tracker}$`), (route) =>
     json(route, sim.def),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/overview$/, (route) =>
     json(route, {
       trackers: [
         {
@@ -648,7 +648,7 @@ export async function stubTrackerView(
       ],
     }),
   );
-  await page.route('**/v1/tracker-types', (route) =>
+  await page.route('**?1/tracker-types', (route) =>
     json(route, [
       {
         key: 'bug',
@@ -801,7 +801,7 @@ export async function stubBoard(
 }> {
   const project = options.project ?? 'ARI';
   const board = options.board ?? 'kanban';
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   const sim = {
     reads: 0,
     writes: [] as { method: string; url: string; body: unknown }[],
@@ -961,7 +961,7 @@ export async function stubTree(
   const tracker = options.tracker ?? 'SRS';
   const sim = await stubTrackerView(page, { project, tracker });
   sim.def.typeKey = 'requirement';
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   const K = (n: number) => `${project}-${tracker}-${String(n).padStart(4, '0')}`;
   const nodes: Record<string, Record<string, unknown>> = {
     [K(1)]: {
@@ -1023,7 +1023,7 @@ export async function stubTree(
     links.some((l) => l.from === from && l.to === to) ||
     links.some((l) => l.from === from && reaches(l.to, to));
   // le type « requirement » propose la vue arbre
-  await page.route('**/v1/tracker-types', (route) =>
+  await page.route('**?1/tracker-types', (route) =>
     json(route, [
       {
         key: 'requirement',
@@ -1114,7 +1114,7 @@ export async function stubTree(
     return route.fulfill({ status: 204 });
   });
   // recherche globale de la fenêtre « Rattacher à… » : les tickets du tracker
-  await page.route(/\/v1\/search\?/, (route) =>
+  await page.route(/\?1\/search\?/, (route) =>
     json(route, {
       total: Object.keys(nodes).length,
       totalCapped: false,
@@ -1140,7 +1140,7 @@ export async function stubDocs(
   treeReads: number;
 }> {
   const project = options.project ?? 'ARI';
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   const sim = {
     writes: [] as { method: string; url: string; body: unknown }[],
     searches: [] as string[],
@@ -1350,8 +1350,8 @@ export async function stubDocs(
 }
 
 /**
- * Ce que lit l'écran Recherche (L34) en plus de la coque : la recherche globale (`GET /v1/search`), les facettes
- * (`GET /v1/search/facets`), les recherches enregistrées (`/v1/searches`, état simulé), la liste des projets et, dans un
+ * Ce que lit l'écran Recherche (L34) en plus de la coque : la recherche globale (`GET ?1/search`), les facettes
+ * (`GET ?1/search/facets`), les recherches enregistrées (`?1/searches`, état simulé), la liste des projets et, dans un
  * projet, ses trackers et leurs définitions (périmètre de l'auto-complétion ATQL). Les requêtes de recherche sont consignées
  * (`sim.queries`), les écritures de recherches enregistrées dans `sim.writes`.
  */
@@ -1408,7 +1408,7 @@ export async function stubSearch(
       updatedAt: '2026-11-23T10:00:00.000Z',
     },
   ];
-  await page.route(/\/v1\/search\?/, (route) => {
+  await page.route(/\?1\/search\?/, (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams.get('q') ?? '';
     sim.queries.push(q);
@@ -1421,7 +1421,7 @@ export async function stubSearch(
       );
     return json(route, { total: hits.length, totalCapped: false, hits });
   });
-  await page.route(/\/v1\/search\/facets\?/, (route) => {
+  await page.route(/\?1\/search\/facets\?/, (route) => {
     const url = new URL(route.request().url());
     sim.facetCalls.push(url.search);
     return json(route, {
@@ -1434,7 +1434,7 @@ export async function stubSearch(
       others: 0,
     });
   });
-  await page.route(new RegExp(`^${ORIGIN}/v1/searches$`), (route) => {
+  await page.route(new RegExp(`^${ORIGIN}?1/searches$`), (route) => {
     const request = route.request();
     if (request.method() === 'POST') {
       const body = request.postDataJSON() as Record<string, unknown>;
@@ -1445,7 +1445,7 @@ export async function stubSearch(
     }
     return json(route, sim.saved);
   });
-  await page.route(new RegExp(`^${ORIGIN}/v1/searches/[^/]+$`), (route) => {
+  await page.route(new RegExp(`^${ORIGIN}?1/searches/[^/]+$`), (route) => {
     const request = route.request();
     sim.writes.push({ method: request.method(), url: request.url(), body: null });
     if (request.method() === 'DELETE') {
@@ -1456,14 +1456,14 @@ export async function stubSearch(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects$`), (route) =>
+  await page.route(new RegExp(`^${ORIGIN}?1/projects$`), (route) =>
     json(route, [
       { key: project, name: 'Ariane' },
       { key: 'NOVA', name: 'Nova' },
     ]),
   );
   // recherche du projet (Core_search) et périmètre de l'auto-complétion
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   await page.route(new RegExp(`^${ORIGIN}${base}/search\\?`), (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams.get('q') ?? '';
@@ -1561,7 +1561,7 @@ export async function stubDashboard(page: Page): Promise<{
       { kind: 'health', project: true, size: 'M', h: 4 },
     ],
   };
-  await page.route(/\/v1\/me\/dashboard\/tabs(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/dashboard\/tabs(\?.*)?$/, (route) => {
     const request = route.request();
     sim.gets.push(`${request.method()} ${request.url()}`);
     if (request.method() === 'GET') return json(route, { tabs });
@@ -1574,7 +1574,7 @@ export async function stubDashboard(page: Page): Promise<{
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/me\/dashboard\/tabs\/[^/?]+(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/dashboard\/tabs\/[^/?]+(\?.*)?$/, (route) => {
     const request = route.request();
     const id = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() ?? '');
     sim.writes.push({ method: request.method(), url: request.url(), body: request.postDataJSON() });
@@ -1591,8 +1591,8 @@ export async function stubDashboard(page: Page): Promise<{
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/me\/dashboard\/catalog$/, (route) => json(route, CATALOG));
-  await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/dashboard\/catalog$/, (route) => json(route, CATALOG));
+  await page.route(/\?1\/me\/dashboard(\?.*)?$/, (route) => {
     const request = route.request();
     sim.gets.push(`${request.method()} ${request.url()}`);
     if (request.method() === 'PUT') {
@@ -1607,7 +1607,7 @@ export async function stubDashboard(page: Page): Promise<{
     const tab = new URL(request.url()).searchParams.get('tab');
     return json(route, { widgets: tab === 'cdr' ? WIDGETS_CDR : WIDGETS, isDefault: true });
   });
-  await page.route(/\/v1\/searches$/, (route) =>
+  await page.route(/\?1\/searches$/, (route) =>
     json(route, [{ id: 's1', name: 'Mes ouverts', query: 'status = "open"', projects: ['ARI'] }]),
   );
   return sim;
@@ -1615,11 +1615,11 @@ export async function stubDashboard(page: Page): Promise<{
 
 /**
  * Pose une disposition de cartes au-dessus de celle de `stubDashboard` (la dernière route posée gagne), pour éprouver le
- * contenu des cartes (L36) : `GET /v1/me/dashboard` rend ces cartes. Les lectures de contenu (`/v1/search`, facettes,
+ * contenu des cartes (L36) : `GET ?1/me/dashboard` rend ces cartes. Les lectures de contenu (`?1/search`, facettes,
  * activité, notifications) se posent à part, après `stubApi`.
  */
 export async function stubWidgets(page: Page, widgets: Record<string, unknown>[]): Promise<void> {
-  await page.route(/\/v1\/me\/dashboard(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/dashboard(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() !== 'GET') return json(route, { error: 'méthode' }, 405);
     return json(route, { widgets, isDefault: true });
@@ -1631,7 +1631,7 @@ export async function stubCardData(
   page: Page,
 ): Promise<{ facetCalls: string[]; searchCalls: string[] }> {
   const sim = { facetCalls: [] as string[], searchCalls: [] as string[] };
-  await page.route(/\/v1\/search\?/, (route) => {
+  await page.route(/\?1\/search\?/, (route) => {
     const url = new URL(route.request().url());
     sim.searchCalls.push(url.search);
     return json(route, {
@@ -1667,7 +1667,7 @@ export async function stubCardData(
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, (route) => {
     const url = new URL(route.request().url());
     sim.searchCalls.push(url.search);
     return json(route, {
@@ -1689,7 +1689,7 @@ export async function stubCardData(
       ],
     });
   });
-  await page.route(/\/v1\/search\/facets\?/, (route) => {
+  await page.route(/\?1\/search\/facets\?/, (route) => {
     const url = new URL(route.request().url());
     sim.facetCalls.push(url.search);
     return json(route, {
@@ -1702,7 +1702,7 @@ export async function stubCardData(
       others: 0,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
+  await page.route(/\?1\/projects\/[^/]+\/activity(\?.*)?$/, (route) =>
     json(route, {
       items: [
         {
@@ -1722,7 +1722,7 @@ export async function stubCardData(
       people: [{ subject: 'alice', name: 'Alice' }],
     }),
   );
-  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/notifications(\?.*)?$/, (route) => {
     const url = new URL(route.request().url());
     if (url.searchParams.get('event') !== 'mention') return json(route, { unread: 0, items: [] });
     return json(route, {
@@ -1743,7 +1743,7 @@ export async function stubCardData(
     });
   });
   // la carte « À approuver » de la disposition simulée (L37) : aucune approbation en attente
-  await page.route(/\/v1\/me\/approvals(\?.*)?$/, (route) => json(route, { items: [] }));
+  await page.route(/\?1\/me\/approvals(\?.*)?$/, (route) => json(route, { items: [] }));
   return sim;
 }
 
@@ -1784,13 +1784,13 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
     },
     health: { state: 'attention', reasons: ['retards'] },
   };
-  await page.route(/\/v1\/me\/approvals(\?.*)?$/, (route) => {
+  await page.route(/\?1\/me\/approvals(\?.*)?$/, (route) => {
     track(route);
     return json(route, {
       items: [{ project: 'ARI', key: 'ARI-BUG-0009', tracker: 'BUG', step: 'Revue QA' }],
     });
   });
-  await page.route(/\/v1\/me\/pins$/, (route) => {
+  await page.route(/\?1\/me\/pins$/, (route) => {
     track(route);
     return json(route, {
       favorites: [
@@ -1808,17 +1808,17 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       ],
     });
   });
-  await page.route(/\/v1\/me\/dashboard\/portfolios$/, (route) => {
+  await page.route(/\?1\/me\/dashboard\/portfolios$/, (route) => {
     track(route);
     return json(route, {
       portfolios: [{ key: 'spatial', name: 'Spatial', projects: ['ARI', 'LUMEN'] }],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/kpis$/, (route) => {
     track(route);
     return json(route, kpis);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/overview$/, (route) => {
     track(route);
     return json(route, {
       trackers: [
@@ -1835,14 +1835,14 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/flow\?/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/flow\?/, (route) => {
     track(route);
     return json(route, [
       { date: '2999-11-19', todo: 4, in_progress: 1, done: 2 },
       { date: '2999-11-26', todo: 3, in_progress: 2, done: 5 },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/dashboard$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/dashboard$/, (route) => {
     track(route);
     return json(route, {
       byCategory: { todo: 3, in_progress: 2, done: 5 },
@@ -1851,7 +1851,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       recent: [],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/velocity$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\?elocity$/, (route) => {
     track(route);
     return json(route, {
       sprints: [
@@ -1862,7 +1862,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       forecast: 5,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/roadmap$/, (route) => {
     track(route);
     return json(route, [
       {
@@ -1891,7 +1891,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/pipelines$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/pipelines$/, (route) => {
     track(route);
     return json(route, {
       configured: true,
@@ -1921,7 +1921,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/quality$/, (route) => {
     track(route);
     return json(route, {
       connected: true,
@@ -1937,7 +1937,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       },
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/template$/, (route) => {
     track(route);
     return json(route, {
       templateKey: 'space-software',
@@ -1970,7 +1970,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       drift: { trackersAdded: [], trackers: [], total: 0 },
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/risk-matrix$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/risk-matrix$/, (route) => {
     track(route);
     return json(route, {
       cells: [{ probability: 5, impact: 4, count: 2 }],
@@ -1978,7 +1978,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       total: 2,
     });
   });
-  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
+  await page.route(/\?1\/finance\/projects\/[^/]+$/, (route) => {
     track(route);
     const totals = {
       budget: 100000,
@@ -1999,7 +1999,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       curve: [],
     });
   });
-  await page.route(/\/v1\/capacity\?/, (route) => {
+  await page.route(/\?1\/capacity\?/, (route) => {
     track(route);
     return json(route, {
       granularity: 'week',
@@ -2034,7 +2034,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       ],
     });
   });
-  await page.route(/\/v1\/portfolios\/[^/]+\/health$/, (route) => {
+  await page.route(/\?1\/portfolios\/[^/]+\/health$/, (route) => {
     track(route);
     return json(route, {
       portfolio: { key: 'spatial', name: 'Spatial', projects: 1 },
@@ -2075,7 +2075,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       hiddenByState: 0,
     });
   });
-  await page.route(/\/v1\/portfolios\/[^/]+\/gates$/, (route) => {
+  await page.route(/\?1\/portfolios\/[^/]+\/gates$/, (route) => {
     track(route);
     return json(route, {
       rows: [
@@ -2094,7 +2094,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       ],
     });
   });
-  await page.route(/\/v1\/portfolios\/[^/]+\/decisions$/, (route) => {
+  await page.route(/\?1\/portfolios\/[^/]+\/decisions$/, (route) => {
     track(route);
     return json(route, [
       {
@@ -2109,7 +2109,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       },
     ]);
   });
-  await page.route(/\/v1\/portfolios\/[^/]+\/ranking$/, (route) => {
+  await page.route(/\?1\/portfolios\/[^/]+\/ranking$/, (route) => {
     track(route);
     return json(route, {
       model: null,
@@ -2128,7 +2128,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       ],
     });
   });
-  await page.route(/\/v1\/portfolios\/[^/]+\/risks$/, (route) => {
+  await page.route(/\?1\/portfolios\/[^/]+\/risks$/, (route) => {
     track(route);
     return json(route, {
       cells: [{ probability: 4, impact: 5, count: 1 }],
@@ -2138,7 +2138,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       total: 1,
     });
   });
-  await page.route(/\/v1\/portfolios\/[^/]+\/roadmap$/, (route) => {
+  await page.route(/\?1\/portfolios\/[^/]+\/roadmap$/, (route) => {
     track(route);
     return json(route, {
       portfolio: { key: 'spatial', name: 'Spatial' },
@@ -2162,7 +2162,7 @@ export async function stubPilotData(page: Page): Promise<{ calls: string[] }> {
       hiddenByState: 0,
     });
   });
-  await page.route(/\/v1\/admin\/platform-status$/, (route) => {
+  await page.route(/\?1\/admin\/platform-status$/, (route) => {
     track(route);
     return json(route, {
       history: { pending: 3, oldestMinutes: 42, reconcileErrors: 1 },
@@ -2251,7 +2251,7 @@ export async function stubInbox(page: Page): Promise<{
     { id: 's1', scope: 'item', ref: 'ARI-BUG-0001', label: 'ARI-BUG-0001' },
     { id: 's2', scope: 'tracker', ref: 'BUG', label: 'BUG' },
   ] as { id: string; scope: string; ref: string; label: string }[];
-  await page.route(/\/v1\/me\/notifications(\?|$)/, (route) => {
+  await page.route(/\?1\/me\/notifications(\?|$)/, (route) => {
     const request = route.request();
     const url = new URL(request.url());
     calls.gets.push(`${request.method()} ${url.pathname}${url.search}`);
@@ -2262,7 +2262,7 @@ export async function stubInbox(page: Page): Promise<{
     return json(route, { unread: notes.items.filter((i) => !i.read).length, items });
   });
   // l'écriture de lecture est posée après : la dernière route posée gagne
-  await page.route(/\/v1\/me\/notifications\/read$/, (route) => {
+  await page.route(/\?1\/me\/notifications\/read$/, (route) => {
     const body = route.request().postDataJSON() as {
       ids?: string[];
       all?: boolean;
@@ -2279,7 +2279,7 @@ export async function stubInbox(page: Page): Promise<{
     };
     return json(route, { updated: 1 });
   });
-  await page.route(/\/v1\/projects\/ARI\/subscriptions$/, (route) => {
+  await page.route(/\?1\/projects\/ARI\/subscriptions$/, (route) => {
     const request = route.request();
     if (request.method() === 'POST') {
       const body = request.postDataJSON() as { scope: string; ref: string };
@@ -2296,7 +2296,7 @@ export async function stubInbox(page: Page): Promise<{
     calls.gets.push(`GET ${new URL(request.url()).pathname}`);
     return json(route, subs);
   });
-  await page.route(/\/v1\/subscriptions\/[^/]+$/, (route) => {
+  await page.route(/\?1\/subscriptions\/[^/]+$/, (route) => {
     calls.writes.push({ method: route.request().method(), url: route.request().url(), body: null });
     subs = subs.filter((s) => !route.request().url().endsWith(`/${s.id}`));
     return route.fulfill({ status: 204 });
@@ -2306,9 +2306,9 @@ export async function stubInbox(page: Page): Promise<{
 
 /**
  * Ce que lit l'administration des gabarits de tableaux de bord (L40), posé après `stubApi` (la dernière route posée
- * gagne) : la liste des gabarits et les défauts (`GET /v1/dashboard-templates`), les écritures (créer, dupliquer,
+ * gagne) : la liste des gabarits et les défauts (`GET ?1/dashboard-templates`), les écritures (créer, dupliquer,
  * masquer, supprimer, défauts) consignées et appliquées au magasin simulé, et l'aperçu (`POST …/:key/preview`) qui
- * rend un onglet résolu. Les portefeuilles visibles (`GET /v1/me/dashboard/portfolios`) servent de cible d'aperçu.
+ * rend un onglet résolu. Les portefeuilles visibles (`GET ?1/me/dashboard/portfolios`) servent de cible d'aperçu.
  */
 export async function stubTemplates(page: Page): Promise<{
   gets: string[];
@@ -2400,7 +2400,7 @@ export async function stubTemplates(page: Page): Promise<{
     'mon-gabarit': { scope: '', truncated: 0, tabs: [{ name: 'Principal', widgets: [] }] },
   };
   // la liste et la création (une route pour l'adresse nue)
-  await page.route(/\/v1\/dashboard-templates(\?|$)/, (route) => {
+  await page.route(/\?1\/dashboard-templates(\?|$)/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
       calls.gets.push(`GET ${new URL(request.url()).pathname}`);
@@ -2422,7 +2422,7 @@ export async function stubTemplates(page: Page): Promise<{
     return json(route, { error: 'méthode' }, 405);
   });
   // les routes à un segment, de la moins à la plus spécifique (la dernière posée gagne)
-  await page.route(/\/v1\/dashboard-templates\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/dashboard-templates\/([^/]+)$/, (route) => {
     const request = route.request();
     const key = decodeURIComponent(new URL(request.url()).pathname.split('/').pop()!);
     if (request.method() === 'DELETE') {
@@ -2438,7 +2438,7 @@ export async function stubTemplates(page: Page): Promise<{
       templates.some((t) => t['key'] === key) ? 200 : 404,
     );
   });
-  await page.route(/\/v1\/dashboard-templates\/([^/]+)\/duplicate$/, (route) => {
+  await page.route(/\?1\/dashboard-templates\/([^/]+)\/duplicate$/, (route) => {
     const request = route.request();
     const key = decodeURIComponent(new URL(request.url()).pathname.split('/')[3]!);
     const body = (request.postDataJSON() ?? {}) as { name?: string };
@@ -2456,7 +2456,7 @@ export async function stubTemplates(page: Page): Promise<{
     templates = [...templates, made];
     return json(route, made, 201);
   });
-  await page.route(/\/v1\/dashboard-templates\/([^/]+)\/hidden$/, (route) => {
+  await page.route(/\?1\/dashboard-templates\/([^/]+)\/hidden$/, (route) => {
     const request = route.request();
     const key = decodeURIComponent(new URL(request.url()).pathname.split('/')[3]!);
     const body = request.postDataJSON() as { hidden: boolean };
@@ -2467,7 +2467,7 @@ export async function stubTemplates(page: Page): Promise<{
       templates.find((t) => t['key'] === key),
     );
   });
-  await page.route(/\/v1\/dashboard-templates\/([^/]+)\/preview$/, (route) => {
+  await page.route(/\?1\/dashboard-templates\/([^/]+)\/preview$/, (route) => {
     const request = route.request();
     const key = decodeURIComponent(new URL(request.url()).pathname.split('/')[3]!);
     const body = request.postDataJSON() ?? {};
@@ -2477,7 +2477,7 @@ export async function stubTemplates(page: Page): Promise<{
     return json(route, previews[key]);
   });
   // les défauts : type × rôle (posés après, donc prioritaires sur les routes à un segment)
-  await page.route(/\/v1\/dashboard-templates\/defaults\/([^/]+)\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/dashboard-templates\/defaults\/([^/]+)\/([^/]+)$/, (route) => {
     const request = route.request();
     const parts = new URL(request.url()).pathname.split('/');
     const type = decodeURIComponent(parts[4]!);
@@ -2499,7 +2499,7 @@ export async function stubTemplates(page: Page): Promise<{
     return json(route, { error: 'méthode' }, 405);
   });
   // la cible d'aperçu d'un portefeuille
-  await page.route(/\/v1\/me\/dashboard\/portfolios(\?.*)?$/, (route) =>
+  await page.route(/\?1\/me\/dashboard\/portfolios(\?.*)?$/, (route) =>
     json(route, { portfolios: [{ key: 'spatial', name: 'Spatial', projects: ['ARI'] }] }),
   );
   return calls;
@@ -2532,8 +2532,8 @@ export async function stubOverview(
       comment: 'CDR en bonne voie.',
     },
   ];
-  const base = `/v1/projects/${project}`;
-  await page.route(/\/v1\/projects\/[^/]+\/meta$/, (route) => {
+  const base = `?1/projects/${project}`;
+  await page.route(/\?1\/projects\/[^/]+\/meta$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       plannedStart: '2026-01-12',
@@ -2545,7 +2545,7 @@ export async function stubOverview(
       updatedAt: null,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'POST') {
       const body = request.postDataJSON() as Record<string, unknown>;
@@ -2563,7 +2563,7 @@ export async function stubOverview(
     calls.gets.push(`GET ${new URL(request.url()).pathname}`);
     return json(route, notes);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/kpis$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       project: {
@@ -2584,7 +2584,7 @@ export async function stubOverview(
       health: { state: 'attention', reasons: ['3 tickets bloqués'] },
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/overview$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/overview$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       trackers: [
@@ -2618,7 +2618,7 @@ export async function stubOverview(
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/activity(\?.*)?$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       items: [
@@ -2651,7 +2651,7 @@ export async function stubOverview(
       people: [{ subject: 'ada', name: 'Alice' }],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/roadmap$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, [
       {
@@ -2668,7 +2668,7 @@ export async function stubOverview(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       total: 2,
@@ -2714,7 +2714,7 @@ export async function stubBacklog(
         body: request.postDataJSON() ?? null,
       });
   };
-  await page.route(/\/v1\/projects\/[^/]+\/backlog$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/backlog$/, (route) => {
     record(route);
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
@@ -2758,11 +2758,11 @@ export async function stubBacklog(
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/backlog\/rank$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/backlog\/rank$/, (route) => {
     record(route);
     return json(route, { items: [] });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/sprints$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/sprints$/, (route) => {
     record(route);
     if (route.request().method() === 'POST') return json(route, { id: 's-new' });
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
@@ -2793,7 +2793,7 @@ export async function stubBacklog(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/sprints\/[^/]+$/, (route) => {
     record(route);
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
@@ -2825,7 +2825,7 @@ export async function stubBacklog(
       donePoints: 2,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/burndown$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/sprints\/[^/]+\/burndown$/, (route) => {
     record(route);
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, [
@@ -2834,15 +2834,15 @@ export async function stubBacklog(
       { date: '2026-11-26', remaining: 8, ideal: 6.67 },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/items$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/sprints\/[^/]+\/items$/, (route) => {
     record(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/items\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/sprints\/[^/]+\/items\/[^/]+$/, (route) => {
     record(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/sprints\/[^/]+\/(start|close)$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/sprints\/[^/]+\/(start|close)$/, (route) => {
     record(route);
     return json(route, { completed: 1, returned: [`${project}-TASK-0011`] });
   });
@@ -2871,7 +2871,7 @@ export async function stubVersions(
         body: request.postDataJSON() ?? null,
       });
   };
-  await page.route(/\/v1\/projects\/[^/]+\/roadmap$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/roadmap$/, (route) => {
     record(route);
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, [
@@ -2901,12 +2901,12 @@ export async function stubVersions(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/releases$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/releases$/, (route) => {
     record(route);
     if (route.request().method() === 'POST') return json(route, { id: 'rel-new' });
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/items$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/releases\/[^/]+\/items$/, (route) => {
     record(route);
     if (route.request().method() === 'GET') {
       calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
@@ -2929,15 +2929,15 @@ export async function stubVersions(
     }
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/items\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/releases\/[^/]+\/items\/[^/]+$/, (route) => {
     record(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/publish$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/releases\/[^/]+\/publish$/, (route) => {
     record(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/releases\/[^/]+\/notes$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/releases\/[^/]+\/notes$/, (route) => {
     record(route);
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
@@ -2949,7 +2949,7 @@ export async function stubVersions(
 
 /**
  * Simule le planning du Gantt (L44) pour le mode `stub` : `GET …/schedule[?baseline=…]`,
- * `GET …/schedule/baselines` et `GET /v1/calendar`. Les lectures sont consignées dans `gets`.
+ * `GET …/schedule/baselines` et `GET ?1/calendar`. Les lectures sont consignées dans `gets`.
  * `tasks` permet de poser un grand nombre de tâches (virtualisation) ; avec `baseline`, la réponse
  * `…/schedule?baseline=…` porte le calque (dates figées et écart en jours ouvrés).
  */
@@ -3075,7 +3075,7 @@ export async function stubGantt(
   const addDays = (iso: string, n: number) =>
     new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   if (opts.writes) {
-    await page.route(/\/v1\/projects\/[^/]+\/schedule\/tasks\/[^/]+$/, (route) => {
+    await page.route(/\?1\/projects\/[^/]+\/schedule\/tasks\/[^/]+$/, (route) => {
       const req = route.request();
       const key = new URL(req.url()).pathname.split('/').pop()!;
       const body = JSON.parse(req.postData() ?? '{}') as Record<string, unknown>;
@@ -3100,13 +3100,13 @@ export async function stubGantt(
       batchN += 1;
       return json(route, { moved: 2, keys: [key, `${project}-MS-0004`], batch: `b${batchN}` });
     });
-    await page.route(/\/v1\/projects\/[^/]+\/schedule\/apply$/, (route) => {
+    await page.route(/\?1\/projects\/[^/]+\/schedule\/apply$/, (route) => {
       const req = route.request();
       calls.writes.push(`${req.method()} ${new URL(req.url()).pathname}`);
       batchN += 1;
       return json(route, { moved: 1, keys: [`${project}-TASK-0131`], batch: `b${batchN}` });
     });
-    await page.route(/\/v1\/projects\/[^/]+\/schedule\/links\/[^/]+$/, (route) => {
+    await page.route(/\?1\/projects\/[^/]+\/schedule\/links\/[^/]+$/, (route) => {
       const req = route.request();
       const id = new URL(req.url()).pathname.split('/').pop()!;
       const body = JSON.parse(req.postData() ?? '{}') as { lagDays?: number };
@@ -3116,7 +3116,7 @@ export async function stubGantt(
       batchN += 1;
       return json(route, { moved: 1, keys: [], batch: `b${batchN}` });
     });
-    await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/links$/, (route) => {
+    await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/links$/, (route) => {
       const req = route.request();
       const from = new URL(req.url()).pathname.split('/').at(-2)!;
       const body = JSON.parse(req.postData() ?? '{}') as {
@@ -3142,7 +3142,7 @@ export async function stubGantt(
       links.push({ id, from, to, lag: body.lagDays ?? 0 });
       return json(route, { id });
     });
-    await page.route(/\/v1\/projects\/[^/]+\/links\/[^/]+$/, (route) => {
+    await page.route(/\?1\/projects\/[^/]+\/links\/[^/]+$/, (route) => {
       const req = route.request();
       if (req.method() === 'DELETE') {
         const id = new URL(req.url()).pathname.split('/').pop()!;
@@ -3158,12 +3158,12 @@ export async function stubGantt(
     { name: 'CDR', createdAt: '2026-11-20T09:00:00.000Z', tasks: 12 },
     { name: 'PDR', createdAt: '2026-10-02T09:00:00.000Z', tasks: 9 },
   ];
-  await page.route(/\/v1\/projects\/[^/]+\/schedule\/baselines$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/schedule\/baselines$/, (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, scheduleBaselines);
   });
   // — « Figer une baseline » (L46) : POST …/baselines consigné, 409 si le nom existe déjà, 503 « sans GitLab » —
-  await page.route(/\/v1\/projects\/[^/]+\/baselines$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/baselines$/, (route) => {
     const req = route.request();
     if (req.method() !== 'POST') return json(route, { error: 'simulé' }, 501);
     const pathname = new URL(req.url()).pathname;
@@ -3200,7 +3200,7 @@ export async function stubGantt(
       createdAt: '2026-12-09T10:00:00.000Z',
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/schedule(\?.*)?$/, (route) => {
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
     const baselineParam = url.searchParams.get('baseline');
@@ -3216,7 +3216,7 @@ export async function stubGantt(
           : { name: baselineParam, createdAt: '2026-11-20T09:00:00.000Z' },
     });
   });
-  await page.route('**/v1/calendar', (route) => {
+  await page.route('**?1/calendar', (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       workDays: [1, 2, 3, 4, 5],
@@ -3237,7 +3237,7 @@ export async function stubReports(page: Page, project = 'ARI'): Promise<{ gets: 
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
-  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/kpis$/, (route) => {
     read(route);
     return json(route, {
       project: {
@@ -3258,11 +3258,11 @@ export async function stubReports(page: Page, project = 'ARI'): Promise<{ gets: 
       health: { state: 'attention', reasons: ['3 tickets bloqués'] },
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/dashboard$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/dashboard$/, (route) => {
     read(route);
     return json(route, { byCategory: { todo: 392, in_progress: 300, done: 412 } });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/velocity(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\?elocity(\?.*)?$/, (route) => {
     read(route);
     return json(route, {
       sprints: [
@@ -3274,7 +3274,7 @@ export async function stubReports(page: Page, project = 'ARI'): Promise<{ gets: 
       forecast: 44,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/flow(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/flow(\?.*)?$/, (route) => {
     read(route);
     return json(route, [
       { date: '2026-11-23', todo: 400, in_progress: 290, done: 400 },
@@ -3286,7 +3286,7 @@ export async function stubReports(page: Page, project = 'ARI'): Promise<{ gets: 
       { date: '2026-11-29', todo: 392, in_progress: 300, done: 412 },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/quality$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/quality$/, (route) => {
     read(route);
     return json(route, {
       connected: true,
@@ -3328,19 +3328,19 @@ export async function stubTracabilite(
     });
   };
   // le module traceability est actif (la coque n’accepte l’adresse que si le module est là)
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/modules$`), (route) =>
     json(route, {
       modules: ['overview', 'trackers', 'planning', 'traceability', 'activity', 'members'],
     }),
   );
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/trackers$`), (route) => {
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/trackers$`), (route) => {
     read(route);
     return json(route, [
       { key: 'REQ', name: 'Exigences' },
       { key: 'TST', name: 'Tests' },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/link-types$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/link-types$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -3361,7 +3361,7 @@ export async function stubTracabilite(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/coverage$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/coverage$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -3389,7 +3389,7 @@ export async function stubTracabilite(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/matrix(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/matrix(\?.*)?$/, (route) => {
     read(route);
     const url = new URL(route.request().url());
     if (
@@ -3464,7 +3464,7 @@ export async function stubTracabilite(
       links: [],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, (route) => {
     read(route);
     const q = new URL(route.request().url()).searchParams.get('q') ?? '';
     return q === 'suspect()'
@@ -3489,7 +3489,7 @@ export async function stubTracabilite(
         })
       : json(route, { total: 0, totalCapped: false, hits: [] });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/links$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/links$/, (route) => {
     if (route.request().method() === 'POST') {
       write(route);
       return json(route, { id: 'l-cree' }, 201);
@@ -3522,7 +3522,7 @@ export async function stubTracabilite(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/links\/[^/]+\/clear-suspect$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/links\/[^/]+\/clear-suspect$/, (route) => {
     write(route);
     return route.fulfill({ status: 204 });
   });
@@ -3553,7 +3553,7 @@ export async function stubConformite(
     });
   };
   // le module conformity est actif (la coque n’accepte l’adresse que si le module est là)
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/modules$`), (route) =>
     json(route, {
       modules: [
         'overview',
@@ -3566,14 +3566,14 @@ export async function stubConformite(
       ],
     }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/conformity\/export(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/conformity\/export(\?.*)?$/, (route) => {
     read(route);
     return json(route, {
       filename: 'conformite-ari-C.csv',
       csv: '﻿reference,title,standard,applicability,justification,evidence,covered\n5.2.1,Gestion de configuration,ECSS-M-ST-10C,applicable,,ARI-DOC-0007,yes\n',
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/conformity(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/conformity(\?.*)?$/, (route) => {
     read(route);
     return json(route, {
       category: 'C',
@@ -3619,7 +3619,7 @@ export async function stubConformite(
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/tailoring$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/tailoring$/, (route) => {
     if (route.request().method() === 'PUT') {
       write(route);
       return json(route, route.request().postDataJSON());
@@ -3644,11 +3644,11 @@ export async function stubConformite(
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/tailoring\/[^/]+\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/tailoring\/[^/]+\/[^/]+$/, (route) => {
     write(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/clauses\/import$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/clauses\/import$/, (route) => {
     write(route);
     return json(route, {
       created: 1,
@@ -3663,15 +3663,15 @@ export async function stubConformite(
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/template\/phase\/criteria$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/template\/phase\/criteria$/, (route) => {
     write(route);
     return json(route, {});
   });
-  await page.route(/\/v1\/projects\/[^/]+\/template\/phase\/advance$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/template\/phase\/advance$/, (route) => {
     write(route);
     return json(route, { from: 'build', to: 'acceptance' });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/template$/, (route) => {
     read(route);
     return json(route, {
       templateKey: 'spatial',
@@ -3806,7 +3806,7 @@ export async function stubRisques(page: Page, project = 'ARI'): Promise<{ gets: 
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
-  await page.route(/\/v1\/projects\/[^/]+\/risk-matrix$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/risk-matrix$/, (route) => {
     read(route);
     return json(route, {
       cells: [
@@ -3822,7 +3822,7 @@ export async function stubRisques(page: Page, project = 'ARI'): Promise<{ gets: 
       total: 3,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, async (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, async (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams.get('q') ?? '';
     if (!q.startsWith('type = risk')) return route.fallback();
@@ -3960,12 +3960,12 @@ export async function stubActivite(page: Page, project = 'ARI'): Promise<{ gets:
     { subject: 'u2', name: 'Bob' },
   ];
   // le module activity est actif (comme dans stubApi, mais posé ici pour les specs qui ne passent pas par stubApi)
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/modules$`), (route) =>
     json(route, {
       modules: ['overview', 'trackers', 'planning', 'activity', 'members'],
     }),
   );
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/trackers$`), (route) => {
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/trackers$`), (route) => {
     read(route);
     return json(route, [
       { key: 'RSK', name: 'Risques' },
@@ -3973,7 +3973,7 @@ export async function stubActivite(page: Page, project = 'ARI'): Promise<{ gets:
       { key: 'BUG', name: 'Anomalies' },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/activity(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/activity(\?.*)?$/, (route) => {
     read(route);
     const url = new URL(route.request().url());
     const q = url.searchParams;
@@ -4026,19 +4026,19 @@ export async function stubLivraison(page: Page, project = 'ARI'): Promise<{ gets
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
   // le module code est actif (comme dans stubApi, mais posé ici pour les specs qui ne passent pas par stubApi)
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/modules$`), (route) =>
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/modules$`), (route) =>
     json(route, {
       modules: ['overview', 'trackers', 'planning', 'code', 'activity', 'members'],
     }),
   );
-  await page.route(/\/v1\/projects\/[^/]+\/code-repos$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/code-repos$/, (route) => {
     read(route);
     return json(route, [
       { path: 'ariane/ariane', defaultBranch: 'main' },
       { path: 'ariane/ariane-doc', defaultBranch: 'master' },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/pipelines$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/pipelines$/, (route) => {
     read(route);
     return json(route, {
       configured: true,
@@ -4080,7 +4080,7 @@ export async function stubLivraison(page: Page, project = 'ARI'): Promise<{ gets
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/dora(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/dora(\?.*)?$/, (route) => {
     read(route);
     const url = new URL(route.request().url());
     const days = Number(url.searchParams.get('days') ?? '30');
@@ -4094,14 +4094,14 @@ export async function stubLivraison(page: Page, project = 'ARI'): Promise<{ gets
       mttrHours: incident ? 4.5 : null,
     });
   });
-  await page.route(new RegExp(`^${ORIGIN}/v1/projects/${project}/trackers$`), (route) => {
+  await page.route(new RegExp(`^${ORIGIN}?1/projects/${project}/trackers$`), (route) => {
     read(route);
     return json(route, [
       { key: 'REQ', name: 'Exigences' },
       { key: 'INC', name: 'Incidents' },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, async (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, async (route) => {
     const url = new URL(route.request().url());
     const q = url.searchParams.get('q') ?? '';
     if (q !== 'ORDER BY updated DESC') return route.fallback();
@@ -4115,7 +4115,7 @@ export async function stubLivraison(page: Page, project = 'ARI'): Promise<{ gets
       ],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/backports$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/backports$/, (route) => {
     read(route);
     const key =
       /\/artifacts\/([^/]+)\/backports$/.exec(new URL(route.request().url()).pathname)?.[1] ?? '';
@@ -4143,7 +4143,7 @@ export async function stubCharge(page: Page, project = 'ARI'): Promise<{ gets: s
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
-  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/allocations$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -4168,7 +4168,7 @@ export async function stubCharge(page: Page, project = 'ARI'): Promise<{ gets: s
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/planned-vs-consumed(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/planned-vs-consumed(\?.*)?$/, (route) => {
     read(route);
     const now = new Date();
     const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -4190,11 +4190,11 @@ export async function stubCharge(page: Page, project = 'ARI'): Promise<{ gets: s
       byPerson: [{ subject: 'ada.dev', name: 'Ada', consumedMinutes: 16320 }],
     });
   });
-  await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) => {
+  await page.route(/\?1\/finance\/projects\/[^/]+\/time-cost$/, (route) => {
     read(route);
     return json(route, { cost: 1224, minutes: 16320, unpricedMinutes: 0 });
   });
-  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
+  await page.route(/\?1\/finance\/projects\/[^/]+$/, (route) => {
     read(route);
     return json(route, {
       project,
@@ -4247,7 +4247,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
-  await page.route(/\/v1\/projects\/[^/]+\/kpis$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/kpis$/, (route) => {
     read(route);
     return json(route, {
       project: {
@@ -4268,7 +4268,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
       health: { state: 'attention', reasons: ['3 tickets bloqués'] },
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/meta$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/meta$/, (route) => {
     read(route);
     return json(route, {
       plannedStart: '2026-01-12',
@@ -4280,7 +4280,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
       updatedAt: null,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/status-notes(\?.*)?$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -4297,7 +4297,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
       },
     ]);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/lifecycle$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/lifecycle$/, (route) => {
     read(route);
     return json(route, {
       state: {
@@ -4311,7 +4311,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
       history: [],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/template$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/template$/, (route) => {
     read(route);
     const record = {
       plannedStart: null,
@@ -4344,7 +4344,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
       phaseHistory: [],
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/search\?/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/search\?/, (route) => {
     const url = new URL(route.request().url());
     if (!url.searchParams.get('q')?.startsWith('type = risk')) return route.fallback();
     read(route);
@@ -4398,7 +4398,7 @@ export async function stubSheet(page: Page, project = 'ARI'): Promise<{ gets: st
 
 /**
  * Les lectures de la liste des portefeuilles (L53) sur `/portefeuilles`, pour les specs qui l’exercent :
- * `GET /v1/portfolios/summary` avec deux portefeuilles (santé et avancement). Les lectures GET sont consignées.
+ * `GET ?1/portfolios/summary` avec deux portefeuilles (santé et avancement). Les lectures GET sont consignées.
  */
 export async function stubPortfolios(page: Page): Promise<{ gets: string[] }> {
   const calls = { gets: [] as string[] };
@@ -4406,7 +4406,7 @@ export async function stubPortfolios(page: Page): Promise<{ gets: string[] }> {
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
-  await page.route(/\/v1\/portfolios\/summary(\?.*)?$/, (route) => {
+  await page.route(/\?1\/portfolios\/summary(\?.*)?$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -4446,7 +4446,7 @@ export async function stubPortfolios(page: Page): Promise<{ gets: string[] }> {
 
 /**
  * Les lectures de la page d’un portefeuille (L53) sur `/portefeuilles/:clé` (section Santé), pour les specs qui
- * l’exercent : en-tête (`GET /v1/portfolios/:clé`), tableau de santé (`…/health`, cinq projets comme la maquette :
+ * l’exercent : en-tête (`GET ?1/portfolios/:clé`), tableau de santé (`…/health`, cinq projets comme la maquette :
  * une santé forcée avec note, phases, prochaines revues, risques maximaux), tendance (`…/trend`, instantané de
  * revue précédent avec d’autres santés pour les flèches), alertes (`…/alerts`, trois sortes) et risques
  * (`…/risks`, matrice avec deux majeurs et un élevé). Les lectures GET sont consignées.
@@ -4481,7 +4481,7 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
     maxRisk: null,
     ...over,
   });
-  await page.route(new RegExp(`\/v1\/portfolios/${key}$`), (route) => {
+  await page.route(new RegExp(`\?1\/portfolios/${key}$`), (route) => {
     read(route);
     return json(route, {
       portfolio: {
@@ -4502,7 +4502,7 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
       },
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/health(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/health(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       portfolio: {
@@ -4580,7 +4580,7 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
       hiddenByState: 0,
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/trend(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/trend(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       previous: {
@@ -4599,7 +4599,7 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
       series: {},
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/alerts(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/alerts(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       alerts: [
@@ -4609,7 +4609,7 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
       ],
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/risks(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/risks(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       cells: [
@@ -4632,7 +4632,7 @@ export async function stubPortfolio(page: Page, key = 'obs'): Promise<{ gets: st
 
 /**
  * Les lectures des sections Roadmap, Gates et Jalons de la page d’un portefeuille (L54), pour les specs qui les
- * exercent : roadmap consolidée (`GET /v1/portfolios/:clé/roadmap` — trois projets comme la maquette : SAT1 daté
+ * exercent : roadmap consolidée (`GET ?1/portfolios/:clé/roadmap` — trois projets comme la maquette : SAT1 daté
  * avec phases, revues, versions et une baseline « Préparation CDR » (écart +3 j ouvrés, fin calculée au-delà), CRY1
  * en gate, SOL1 non planifié ; `?includeClosed=1` ajoute le projet clos SAT2, `?baseline=…` change la baseline de
  * SAT1), tableau de passage (`…/gates` — deux gates) et tendance des jalons (`…/milestone-trend/:projet` — SAT1 a
@@ -4660,7 +4660,7 @@ export async function stubRoadmap(page: Page, key = 'obs'): Promise<{ gets: stri
     heldLate: false,
     ...over,
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/roadmap(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/roadmap(\\?.*)?$`), (route) => {
     read(route);
     const params = new URL(route.request().url()).searchParams;
     const includeClosed =
@@ -4765,7 +4765,7 @@ export async function stubRoadmap(page: Page, key = 'obs'): Promise<{ gets: stri
       hiddenByState: includeClosed ? 0 : 1,
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/gates(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/gates(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       rows: [
@@ -4797,7 +4797,7 @@ export async function stubRoadmap(page: Page, key = 'obs'): Promise<{ gets: stri
     });
   });
   await page.route(
-    new RegExp(`\\/v1\\/portfolios/${key}\\/milestone-trend\\/[^/]+(\\?.*)?$`),
+    new RegExp(`\\?1\\/portfolios/${key}\\/milestone-trend\\/[^/]+(\\?.*)?$`),
     (route) => {
       read(route);
       const project = new URL(route.request().url()).pathname.split('/').pop()!;
@@ -4834,11 +4834,11 @@ export async function stubRoadmap(page: Page, key = 'obs'): Promise<{ gets: stri
 
 /**
  * Les lectures et écritures des sections Instantanés et Revues de la page d’un portefeuille (L55), pour les specs
- * qui les exercent : instantanés (`GET /v1/portfolios/:clé/snapshots` — trois instantanés comme la maquette : un de
+ * qui les exercent : instantanés (`GET ?1/portfolios/:clé/snapshots` — trois instantanés comme la maquette : un de
  * revue, un manuel « Avant comité », un hebdomadaire « 2026-W48 » ; `…/snapshots/:id` — le détail figé avec cinq
  * lignes et ses totaux ; `…/snapshots/compare?a=…&b=…` — les écarts quand `a` est le manuel et `b` celui de revue :
  * SAT1 et CRY1 modifiés, BSP1 retiré, SOL1 inchangé ; `POST …/snapshots` — prise d’un instantané manuel ;
- * `PUT …/snapshot-retention` — écho), rétention de l’organisation (`GET /v1/ppm-settings` re-posé avec les durées),
+ * `PUT …/snapshot-retention` — écho), rétention de l’organisation (`GET ?1/ppm-settings` re-posé avec les durées),
  * revues (`GET …/reviews` — une tenue et un brouillon ; `GET …/reviews/:id` — le dossier : la revue et son instantané
  * figé ; `POST …/reviews` — création ; `PATCH …/reviews/:id` — tenue). Les lectures GET sont consignées (avec leur
  * requête), les écritures dans `writes` (méthode + adresse). Les routes sont posées dans l’ordre de priorité inverse
@@ -4987,7 +4987,7 @@ export async function stubRevues(
     },
   ];
   // Instantanés : racine (liste GET + prise POST), puis `/:id` (détail), puis `/compare` (posée après pour l'emporter).
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/snapshots$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/snapshots$`), (route) => {
     if (route.request().method() === 'POST') {
       write(route);
       return json(
@@ -5009,14 +5009,14 @@ export async function stubRevues(
     return json(route, snapshots);
   });
   await page.route(
-    new RegExp(`\\/v1\\/portfolios/${key}\\/snapshots\\/[^/]+(\\?.*)?$`),
+    new RegExp(`\\?1\\/portfolios/${key}\\/snapshots\\/[^/]+(\\?.*)?$`),
     (route) => {
       read(route);
       return json(route, detail);
     },
   );
   await page.route(
-    new RegExp(`\\/v1\\/portfolios/${key}\\/snapshots\\/compare(\\?.*)?$`),
+    new RegExp(`\\?1\\/portfolios/${key}\\/snapshots\\/compare(\\?.*)?$`),
     (route) => {
       read(route);
       const params = new URL(route.request().url()).searchParams;
@@ -5072,12 +5072,12 @@ export async function stubRevues(
       return json(route, { from: snapshots[2], to: snapshots[2], changes: [] });
     },
   );
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/snapshot-retention$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/snapshot-retention$`), (route) => {
     write(route);
     return json(route, { weeks: 12, reviewMonths: 120 });
   });
   // La rétention de l’organisation, pour préremplir la modale (la dernière route posée gagne).
-  await page.route('**/v1/ppm-settings', (route) =>
+  await page.route('**?1/ppm-settings', (route) =>
     json(route, {
       workdayMinutes: 468,
       snapshotFrequency: 'weekly',
@@ -5088,7 +5088,7 @@ export async function stubRevues(
     }),
   );
   // Revues : racine (liste GET + création POST), puis `/:id` (dossier GET + tenue PATCH).
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/reviews(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/reviews(\\?.*)?$`), (route) => {
     if (route.request().method() === 'POST') {
       write(route);
       return json(route, reviews[1], 201);
@@ -5096,7 +5096,7 @@ export async function stubRevues(
     read(route);
     return json(route, reviews);
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/reviews\\/[^/]+(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/reviews\\/[^/]+(\\?.*)?$`), (route) => {
     if (route.request().method() === 'PATCH') {
       write(route);
       return json(route, { ...reviews[1], state: 'held' });
@@ -5164,7 +5164,7 @@ export async function stubGouvernance(
       proposedState: 'on_hold',
     },
   ];
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/actions(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/actions(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       projects: [
@@ -5179,7 +5179,7 @@ export async function stubGouvernance(
       ],
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/decisions(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/decisions(\\?.*)?$`), (route) => {
     if (route.request().method() === 'POST') {
       write(route);
       const body = route.request().postDataJSON() as Record<string, unknown>;
@@ -5224,7 +5224,7 @@ export async function stubGouvernance(
     );
   });
   await page.route(
-    new RegExp(`\\/v1\\/portfolios/${key}\\/decisions\\/[^/]+\\/apply(\\?.*)?$`),
+    new RegExp(`\\?1\\/portfolios/${key}\\/decisions\\/[^/]+\\/apply(\\?.*)?$`),
     (route) => {
       write(route);
       const id = new URL(route.request().url()).pathname.split('/').slice(-2)[0]!;
@@ -5238,8 +5238,8 @@ export async function stubGouvernance(
 
 /**
  * Les lectures et écritures des sections L57 du portefeuille (dépendances, objectifs, scoring, scénarios,
- * valeur acquise) : `GET …/dependencies`, `POST /v1/dependencies`, `DELETE /v1/dependencies/:id`,
- * `POST …/dependencies/propagate`, `GET …/objectives`, `POST /v1/objectives`, `POST …/objectives/:key/projects`,
+ * valeur acquise) : `GET …/dependencies`, `POST ?1/dependencies`, `DELETE ?1/dependencies/:id`,
+ * `POST …/dependencies/propagate`, `GET …/objectives`, `POST ?1/objectives`, `POST …/objectives/:key/projects`,
  * `GET …/ranking[?version=]`, `POST …/scoring-model`, `POST …/scores`, `GET …/scenarios`,
  * `GET …/scenarios/:id/evaluate`, `GET …/earned-value`. GET et écritures consignés.
  */
@@ -5417,11 +5417,11 @@ export async function stubPrioritization(
       ],
     },
   };
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/dependencies(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/dependencies(\\?.*)?$`), (route) => {
     read(route);
     return json(route, graph);
   });
-  await page.route(/\/v1\/dependencies(\?.*)?$/, (route) => {
+  await page.route(/\?1\/dependencies(\?.*)?$/, (route) => {
     write(route);
     const body = route.request().postDataJSON() as Record<string, unknown>;
     const from = String(body['from'] ?? '');
@@ -5439,11 +5439,11 @@ export async function stubPrioritization(
       201,
     );
   });
-  await page.route(/\/v1\/dependencies\/[^/]+$/, (route) => {
+  await page.route(/\?1\/dependencies\/[^/]+$/, (route) => {
     write(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/dependencies\/propagate(\?.*)?$/, (route) => {
+  await page.route(/\?1\/dependencies\/propagate(\?.*)?$/, (route) => {
     write(route);
     return json(route, {
       origin: 'SAT1-REQ-0001',
@@ -5466,7 +5466,7 @@ export async function stubPrioritization(
       ],
     });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/objectives(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/objectives(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       objectives: [
@@ -5482,15 +5482,15 @@ export async function stubPrioritization(
       unlinked: ['SOL1'],
     });
   });
-  await page.route(/\/v1\/objectives$/, (route) => {
+  await page.route(/\?1\/objectives$/, (route) => {
     write(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/objectives\/[^/]+\/projects$/, (route) => {
+  await page.route(/\?1\/objectives\/[^/]+\/projects$/, (route) => {
     write(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/ranking(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/ranking(\\?.*)?$`), (route) => {
     read(route);
     const version = new URL(route.request().url()).searchParams.get('version');
     if (version === '1')
@@ -5504,26 +5504,26 @@ export async function stubPrioritization(
       });
     return json(route, ranking);
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/scoring-model$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/scoring-model$`), (route) => {
     write(route);
     return json(route, { ...ranking.model, version: ranking.model.version + 1 }, 201);
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/scores$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/scores$`), (route) => {
     write(route);
     return route.fulfill({ status: 204 });
   });
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/scenarios(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/scenarios(\\?.*)?$`), (route) => {
     read(route);
     return json(route, scenarios);
   });
   await page.route(
-    new RegExp(`\\/v1\\/portfolios/${key}\\/scenarios\\/[^/]+\\/evaluate(\\?.*)?$`),
+    new RegExp(`\\?1\\/portfolios/${key}\\/scenarios\\/[^/]+\\/evaluate(\\?.*)?$`),
     (route) => {
       read(route);
       return json(route, evaluation);
     },
   );
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/earned-value(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/earned-value(\\?.*)?$`), (route) => {
     read(route);
     return json(route, {
       rows: [
@@ -5579,10 +5579,10 @@ export async function stubPrioritization(
 
 /**
  * Demandes et journal d'usage (L58), posé après `stubApi` (la dernière route posée gagne) : le classement
- * `GET /v1/portfolios/:key/ranking` (trois demandes : une ouverte, une convertie, une refusée), les écritures
- * `POST /v1/requests/:ticket/convert` et `POST /v1/requests/:ticket/refuse` (décision rendue ; la clé de projet
+ * `GET ?1/portfolios/:key/ranking` (trois demandes : une ouverte, une convertie, une refusée), les écritures
+ * `POST ?1/requests/:ticket/convert` et `POST ?1/requests/:ticket/refuse` (décision rendue ; la clé de projet
  * `DEJA` répond 409 « déjà décidée » pour exercer l'échec dans la modale), et le journal d'usage
- * `GET /v1/portfolios/usage?days=…`. Lectures et écritures consignées.
+ * `GET ?1/portfolios/usage?days=…`. Lectures et écritures consignées.
  */
 export async function stubDemandes(
   page: Page,
@@ -5645,11 +5645,11 @@ export async function stubDemandes(
       { day: '2026-12-18', role: 'director', route: 'health_csv', hits: 1 },
     ],
   };
-  await page.route(new RegExp(`\\/v1\\/portfolios/${key}\\/ranking(\\?.*)?$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/portfolios/${key}\\/ranking(\\?.*)?$`), (route) => {
     read(route);
     return json(route, ranking);
   });
-  await page.route(/\/v1\/requests\/[^/]+\/convert$/, (route) => {
+  await page.route(/\?1\/requests\/[^/]+\/convert$/, (route) => {
     write(route);
     const body = route.request().postDataJSON() as Record<string, unknown>;
     const ticket = new URL(route.request().url()).pathname.split('/')[3]!;
@@ -5667,7 +5667,7 @@ export async function stubDemandes(
       reason: '',
     });
   });
-  await page.route(/\/v1\/requests\/[^/]+\/refuse$/, (route) => {
+  await page.route(/\?1\/requests\/[^/]+\/refuse$/, (route) => {
     write(route);
     const body = route.request().postDataJSON() as Record<string, unknown>;
     const ticket = new URL(route.request().url()).pathname.split('/')[3]!;
@@ -5679,7 +5679,7 @@ export async function stubDemandes(
       reason: body['reason'] ?? '',
     });
   });
-  await page.route(/\/v1\/portfolios\/usage(\?.*)?$/, (route) => {
+  await page.route(/\?1\/portfolios\/usage(\?.*)?$/, (route) => {
     read(route);
     return json(route, usage);
   });
@@ -5688,9 +5688,9 @@ export async function stubDemandes(
 
 /**
  * Ce que lisent et écrivent les écrans Charge et Capacité (L59), pour les specs qui les exercent :
- * `GET /v1/teams`, `GET /v1/teams/:key`, `GET /v1/teams/:key/load`, `GET /v1/capacity?…`,
- * `GET/POST/DELETE /v1/capacity/availability`, `GET/POST/DELETE /v1/capacity/absences`, `GET /v1/users`,
- * `GET/POST/DELETE /v1/projects/:p/allocations`, `POST/PATCH/DELETE /v1/teams…`, `PUT/DELETE …/members/:subject`.
+ * `GET ?1/teams`, `GET ?1/teams/:key`, `GET ?1/teams/:key/load`, `GET ?1/capacity?…`,
+ * `GET/POST/DELETE ?1/capacity/availability`, `GET/POST/DELETE ?1/capacity/absences`, `GET ?1/users`,
+ * `GET/POST/DELETE ?1/projects/:p/allocations`, `POST/PATCH/DELETE ?1/teams…`, `PUT/DELETE …/members/:subject`.
  * Les lectures GET et les écritures sont consignées. Une équipe « plateforme » avec deux membres, une charge,
  * une vue de capacité à deux périodes, une disponibilité, une absence et deux allocations (ARI).
  */
@@ -5874,17 +5874,17 @@ export async function stubCapacity(
       fte: 2,
     },
   ];
-  await page.route(/\/v1\/teams\/[^/]+\/load$/, (route) => {
+  await page.route(/\?1\/teams\/[^/]+\/load$/, (route) => {
     read(route);
     return json(route, load);
   });
-  await page.route(/\/v1\/teams\/[^/]+\/members\/[^/]+$/, (route) => {
+  await page.route(/\?1\/teams\/[^/]+\/members\/[^/]+$/, (route) => {
     write(route);
     return route.request().method() === 'PUT'
       ? json(route, { key: 'plateforme', name: 'Plateforme', description: '', members: [] })
       : json(route, {});
   });
-  await page.route(/\/v1\/teams\/[^/]+$/, (route) => {
+  await page.route(/\?1\/teams\/[^/]+$/, (route) => {
     const method = route.request().method();
     const url = new URL(route.request().url());
     if (method === 'GET') {
@@ -5905,7 +5905,7 @@ export async function stubCapacity(
       ? json(route, {})
       : json(route, { key: 'plateforme', name: 'Plateforme', description: '', members: [] });
   });
-  await page.route(/\/v1\/teams$/, (route) => {
+  await page.route(/\?1\/teams$/, (route) => {
     if (route.request().method() === 'POST') {
       write(route);
       const body = route.request().postDataJSON() as { key?: string; name?: string };
@@ -5918,11 +5918,11 @@ export async function stubCapacity(
     read(route);
     return json(route, teams);
   });
-  await page.route(/\/v1\/capacity(\?.*)?$/, (route) => {
+  await page.route(/\?1\/capacity(\?.*)?$/, (route) => {
     read(route);
     return json(route, view);
   });
-  await page.route(/\/v1\/capacity\/availability(\?.*)?$/, (route) => {
+  await page.route(/\?1\/capacity\/availability(\?.*)?$/, (route) => {
     const method = route.request().method();
     if (method === 'GET') {
       read(route);
@@ -5931,11 +5931,11 @@ export async function stubCapacity(
     write(route);
     return method === 'POST' ? json(route, availability[0], 201) : json(route, {});
   });
-  await page.route(/\/v1\/capacity\/availability\/[^/]+$/, (route) => {
+  await page.route(/\?1\/capacity\/availability\/[^/]+$/, (route) => {
     write(route);
     return json(route, {});
   });
-  await page.route(/\/v1\/capacity\/absences(\?.*)?$/, (route) => {
+  await page.route(/\?1\/capacity\/absences(\?.*)?$/, (route) => {
     const method = route.request().method();
     if (method === 'GET') {
       read(route);
@@ -5944,15 +5944,15 @@ export async function stubCapacity(
     write(route);
     return method === 'POST' ? json(route, absences[0], 201) : json(route, {});
   });
-  await page.route(/\/v1\/capacity\/absences\/[^/]+$/, (route) => {
+  await page.route(/\?1\/capacity\/absences\/[^/]+$/, (route) => {
     write(route);
     return json(route, {});
   });
-  await page.route(/\/v1\/users$/, (route) => {
+  await page.route(/\?1\/users$/, (route) => {
     read(route);
     return json(route, users);
   });
-  await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/allocations$/, (route) => {
     const method = route.request().method();
     if (method === 'GET') {
       read(route);
@@ -5961,7 +5961,7 @@ export async function stubCapacity(
     write(route);
     return method === 'POST' ? json(route, allocations[0], 201) : json(route, {});
   });
-  await page.route(/\/v1\/projects\/[^/]+\/allocations\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/allocations\/[^/]+$/, (route) => {
     write(route);
     return json(route, {});
   });
@@ -5970,9 +5970,9 @@ export async function stubCapacity(
 
 /**
  * Ce que lit et écrit l'écran Finances (`/finances?onglet=categories|taux|projet`, L60) : catégories
- * (`GET/PUT /v1/finance/categories`), taux (`GET/POST /v1/finance/rates`), comptes (`GET /v1/users`), budget
- * (`POST /v1/finance/budget`), engagements (`POST /v1/finance/commitments`) et finances du projet
- * (`GET /v1/finance/projects/:p`, qui surclasse le 404 par défaut posé par `stubApi`). Lectures et écritures
+ * (`GET/PUT ?1/finance/categories`), taux (`GET/POST ?1/finance/rates`), comptes (`GET ?1/users`), budget
+ * (`POST ?1/finance/budget`), engagements (`POST ?1/finance/commitments`) et finances du projet
+ * (`GET ?1/finance/projects/:p`, qui surclasse le 404 par défaut posé par `stubApi`). Lectures et écritures
  * consignées ; à poser après `stubApi` (la dernière route posée gagne).
  */
 export async function stubFinance(
@@ -6036,7 +6036,7 @@ export async function stubFinance(
       { period: '2026-11', actualCumulative: 57000, forecastCumulative: 87000 },
     ],
   };
-  await page.route(/\/v1\/finance\/categories$/, (route) => {
+  await page.route(/\?1\/finance\/categories$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, categories);
@@ -6044,7 +6044,7 @@ export async function stubFinance(
     write(route);
     return json(route, categories);
   });
-  await page.route(/\/v1\/finance\/rates$/, (route) => {
+  await page.route(/\?1\/finance\/rates$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, rates);
@@ -6052,24 +6052,24 @@ export async function stubFinance(
     write(route);
     return json(route, {}, 201);
   });
-  await page.route(/\/v1\/finance\/budget$/, (route) => {
+  await page.route(/\?1\/finance\/budget$/, (route) => {
     write(route);
     return json(route, {}, 201);
   });
-  await page.route(/\/v1\/finance\/commitments$/, (route) => {
+  await page.route(/\?1\/finance\/commitments$/, (route) => {
     write(route);
     return json(route, {}, 201);
   });
   // L61 : réel (POST), prévision (PUT), import CSV idempotent (POST + compte rendu) et coût du temps passé
-  await page.route(/\/v1\/finance\/actuals$/, (route) => {
+  await page.route(/\?1\/finance\/actuals$/, (route) => {
     write(route);
     return json(route, {}, 201);
   });
-  await page.route(/\/v1\/finance\/forecasts$/, (route) => {
+  await page.route(/\?1\/finance\/forecasts$/, (route) => {
     write(route);
     return json(route, {}, 200);
   });
-  await page.route(/\/v1\/finance\/actuals\/import$/, (route) => {
+  await page.route(/\?1\/finance\/actuals\/import$/, (route) => {
     write(route);
     return json(route, {
       batchId: 'batch-stub',
@@ -6080,15 +6080,15 @@ export async function stubFinance(
       alreadyImported: false,
     });
   });
-  await page.route(/\/v1\/finance\/projects\/[^/]+$/, (route) => {
+  await page.route(/\?1\/finance\/projects\/[^/]+$/, (route) => {
     read(route);
     return json(route, finance);
   });
-  await page.route(/\/v1\/finance\/projects\/[^/]+\/time-cost$/, (route) => {
+  await page.route(/\?1\/finance\/projects\/[^/]+\/time-cost$/, (route) => {
     read(route);
     return json(route, { cost: 6375, minutes: 5100, unpricedMinutes: 480 });
   });
-  await page.route(/\/v1\/users$/, (route) => {
+  await page.route(/\?1\/users$/, (route) => {
     read(route);
     return json(route, users);
   });
@@ -6104,14 +6104,14 @@ export async function stubMarking(
   project = 'ARI',
 ): Promise<{ gets: string[]; writes: string[] }> {
   const calls = { gets: [] as string[], writes: [] as string[] };
-  await page.route(new RegExp(`/v1/projects/${project}/export-control$`), (route) => {
+  await page.route(new RegExp(`?1/projects/${project}/export-control$`), (route) => {
     calls.gets.push(`GET ${new URL(route.request().url()).pathname}`);
     return json(route, {
       members: [{ subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' }],
       marked: 2,
     });
   });
-  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/marking$/, (route) => {
+  await page.route(/\?1\/projects\/[^/]+\/artifacts\/[^/]+\/marking$/, (route) => {
     const url = new URL(route.request().url());
     calls.writes.push(`${route.request().method()} ${url.pathname}`);
     const body = route.request().postDataJSON() as { exportControl: string | null };
@@ -6125,7 +6125,7 @@ export async function stubMarking(
 }
 
 /**
- * L'écran Paramètres du projet (L62) : membres (`GET/PUT/DELETE …/members…`), comptes (`GET /v1/users`),
+ * L'écran Paramètres du projet (L62) : membres (`GET/PUT/DELETE …/members…`), comptes (`GET ?1/users`),
  * listes d'ayants droit (`GET/PUT/DELETE …/access-lists`), contrôle export et marquage (`stubMarking`).
  * Les écritures sont consignées (`writes`) et appliquées à l'état simulé. Le tracker `BUG` est posé comme
  * tracker du projet (la dernière route posée gagne : appeler après `stubApi`).
@@ -6177,7 +6177,7 @@ export async function stubSettings(
       members: [{ subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev' }],
     },
   ];
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   // marquage posé d'abord : la dernière route posée gagne, ce sont les routes ci-dessous (notamment
   // `export-control`) qui doivent servir et consigner dans `calls`
   await stubMarking(page, project);
@@ -6214,7 +6214,7 @@ export async function stubSettings(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/users$/, (route) => {
+  await page.route(/\?1\/users$/, (route) => {
     read(route);
     return json(route, users);
   });
@@ -6275,7 +6275,7 @@ export async function stubSettings(
  * L'écran Paramètres du tracker (L63 : section Champs ; L64 : sections Statuts, Workflow, Disposition, Général,
  * Administrateurs) et la section Champs partagés du projet : définition du tracker (`GET …/trackers/:t`), liste
  * des trackers (compteur de tickets), administrateurs délégués (`GET/PUT/DELETE …/admins…`), types de champ
- * (`GET /v1/field-types`), types de tracker (`GET /v1/tracker-types`), comptes (`GET /v1/users`), champs partagés
+ * (`GET ?1/field-types`), types de tracker (`GET ?1/tracker-types`), comptes (`GET ?1/users`), champs partagés
  * du projet (`GET/PUT/DELETE …/shared-fields…`), aperçu d'impact d'un champ (`GET …/fields/:f/impact`), écritures
  * sur les champs (`POST/PATCH/DELETE …/fields…`), les statuts (`POST/PATCH …/statuses…`), les transitions
  * (`POST …/transitions`), la disposition (`PATCH …/layout`), le type (`PATCH …/type`) et le mode d'historique
@@ -6297,7 +6297,7 @@ export async function stubTrackerSettings(
     const url = new URL(route.request().url());
     calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
   };
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   let fields: Array<Record<string, unknown>> = [
     {
       id: '1',
@@ -6385,7 +6385,7 @@ export async function stubTrackerSettings(
     read(route);
     return json(route, admins);
   });
-  await page.route(/\/v1\/tracker-types$/, (route) => {
+  await page.route(/\?1\/tracker-types$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -6406,14 +6406,14 @@ export async function stubTrackerSettings(
       },
     ]);
   });
-  await page.route(/\/v1\/users$/, (route) => {
+  await page.route(/\?1\/users$/, (route) => {
     read(route);
     return json(route, [
       { subject: 'u1', username: 'admin.dev', displayName: 'Admin Dev', email: null },
       { subject: 'u3', username: 'pm.dev', displayName: 'Chef Projet', email: null },
     ]);
   });
-  await page.route(/\/v1\/field-types$/, (route) => {
+  await page.route(/\?1\/field-types$/, (route) => {
     read(route);
     return json(route, [
       'checkbox',
@@ -6606,7 +6606,7 @@ export async function stubTrackerSettings(
 
 /**
  * Les quatre sections L65 de `/p/:p/parametres/:s` : boards (`GET/POST …/boards`), automatisations
- * (`GET/POST …/automations`, `POST /v1/automations/:id/:state`, `GET /v1/automations/:id/runs`), baselines
+ * (`GET/POST …/automations`, `POST ?1/automations/:id/:state`, `GET ?1/automations/:id/runs`), baselines
  * (`GET/POST …/baselines`, `GET …/baselines-diff[/export]`) et approbations (`GET …/approvals`,
  * `PUT …/approvals/:type/:ref/required`, `POST …/decision`). Lectures et écritures consignées (`gets`, `writes`),
  * écritures appliquées à l'état simulé. À appeler après `stubApi` (la dernière route posée gagne).
@@ -6625,7 +6625,7 @@ export async function stubL65Settings(
     const url = new URL(route.request().url());
     calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
   };
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   let boards: Array<Record<string, unknown>> = [
     { key: 'kanban', name: 'Kanban', trackerKeys: ['BUG'] },
   ];
@@ -6652,7 +6652,7 @@ export async function stubL65Settings(
   let baselines: Array<Record<string, unknown>> = [
     {
       name: 'v2.0',
-      gitTag: 'refs/tags/v2.0',
+      gitTag: 'refs/tags?.0',
       gitSha: 'abcdef1234567890',
       docShas: { urd: 'sha1111111' },
       createdBy: 'u1',
@@ -6660,7 +6660,7 @@ export async function stubL65Settings(
     },
     {
       name: 'v1.0',
-      gitTag: 'refs/tags/v1.0',
+      gitTag: 'refs/tags?1.0',
       gitSha: '1234567890abcdef',
       docShas: { urd: 'sha0000000' },
       createdBy: 'u1',
@@ -6724,7 +6724,7 @@ export async function stubL65Settings(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/automations\/([^/]+)\/(enable|disable)$/, (route) => {
+  await page.route(/\?1\/automations\/([^/]+)\/(enable|disable)$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const url = new URL(route.request().url());
@@ -6733,7 +6733,7 @@ export async function stubL65Settings(
     rules = rules.map((r) => (r['id'] === id ? { ...r, enabled: state === 'enable' } : r));
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/automations\/([^/]+)\/runs$/, (route) => {
+  await page.route(/\?1\/automations\/([^/]+)\/runs$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -6883,7 +6883,7 @@ export async function stubL66Settings(
     const url = new URL(route.request().url());
     calls.writes.push(`${route.request().method()} ${url.pathname}${url.search}`);
   };
-  const base = `/v1/projects/${project}`;
+  const base = `?1/projects/${project}`;
   let repos: Array<Record<string, unknown>> = [
     { path: 'groupe/ariane', defaultBranch: 'main' },
     { path: 'groupe/ariane-docs', defaultBranch: 'release' },
@@ -6989,7 +6989,7 @@ export async function stubL67Admin(
       modified: false,
     },
   ];
-  await page.route(/\/v1\/tracker-types(\?.*)?$/, (route) => {
+  await page.route(/\?1\/tracker-types(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
       read(route);
@@ -7001,7 +7001,7 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/tracker-types\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/tracker-types\/([^/]+)$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT') {
       write(route);
@@ -7038,7 +7038,7 @@ export async function stubL67Admin(
       tracker: { key: 'TASK', name: 'Tâches', fields: [], statuses: [], transitions: [] },
     },
   ];
-  await page.route(/\/v1\/tracker-templates(\?.*)?$/, (route) => {
+  await page.route(/\?1\/tracker-templates(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
       read(route);
@@ -7050,7 +7050,7 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/tracker-templates\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/tracker-templates\/([^/]+)$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT') {
       write(route);
@@ -7062,11 +7062,11 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/trackers$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/projects\\/${project}\\/trackers$`), (route) => {
     read(route);
     return json(route, [{ key: 'BUG', name: 'Anomalies' }]);
   });
-  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/trackers\\/([^/]+)$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/projects\\/${project}\\/trackers\\/([^/]+)$`), (route) => {
     read(route);
     return json(route, {
       key: 'BUG',
@@ -7103,7 +7103,7 @@ export async function stubL67Admin(
       versions: [],
     },
   ] as Record<string, unknown>[];
-  await page.route(/\/v1\/project-templates(\?.*)?$/, (route) => {
+  await page.route(/\?1\/project-templates(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
       read(route);
@@ -7130,7 +7130,7 @@ export async function stubL67Admin(
     return json(route, { error: 'méthode' }, 405);
   });
   // la route générique `…/:key` est posée AVANT les routes spécifiques : Playwright essaie de la dernière posée à la première
-  await page.route(/\/v1\/project-templates\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/project-templates\/([^/]+)$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT') {
       write(route);
@@ -7142,11 +7142,11 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/project-templates\/import$/, (route) => {
+  await page.route(/\?1\/project-templates\/import$/, (route) => {
     write(route);
     return json(route, { key: 'importe', created: true });
   });
-  await page.route(/\/v1\/project-templates\/([^/]+)\/publish$/, (route) => {
+  await page.route(/\?1\/project-templates\/([^/]+)\/publish$/, (route) => {
     write(route);
     const body = (route.request().postDataJSON() ?? {}) as { version?: string };
     return json(route, {
@@ -7154,26 +7154,26 @@ export async function stubL67Admin(
       version: body.version ?? '1.0',
     });
   });
-  await page.route(/\/v1\/project-templates\/([^/]+)\/versions$/, (route) => {
+  await page.route(/\?1\/project-templates\/([^/]+)\?ersions$/, (route) => {
     read(route);
     return json(route, [
       { version: '1.0', publishedBy: 'admin.dev', publishedAt: '2026-11-06T00:00:00.000Z' },
       { version: '2.0', publishedBy: 'admin.dev', publishedAt: '2026-11-07T00:00:00.000Z' },
     ]);
   });
-  await page.route(/\/v1\/project-templates\/([^/]+)\/resolved$/, (route) => {
+  await page.route(/\?1\/project-templates\/([^/]+)\/resolved$/, (route) => {
     read(route);
     return json(route, {
       trackers: [{ key: 'REQ', name: 'Exigences', fields: [], statuses: [], transitions: [] }],
       parent: null,
     });
   });
-  await page.route(/\/v1\/project-templates\/([^/]+)\/export$/, (route) => {
+  await page.route(/\?1\/project-templates\/([^/]+)\/export$/, (route) => {
     read(route);
     const key = new URL(route.request().url()).pathname.split('/')[3];
     return json(route, { key, yaml: `key: ${key}\nname: Exporté\n` });
   });
-  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/projects\\/${project}\\/template$`), (route) => {
     read(route);
     return json(route, {
       templateKey: 'qualite',
@@ -7189,7 +7189,7 @@ export async function stubL67Admin(
     });
   });
   await page.route(
-    new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade-preview$`),
+    new RegExp(`\\?1\\/projects\\/${project}\\/template\\/upgrade-preview$`),
     (route) => {
       write(route);
       return json(route, {
@@ -7220,7 +7220,7 @@ export async function stubL67Admin(
       });
     },
   );
-  await page.route(new RegExp(`\\/v1\\/projects\\/${project}\\/template\\/upgrade$`), (route) => {
+  await page.route(new RegExp(`\\?1\\/projects\\/${project}\\/template\\/upgrade$`), (route) => {
     write(route);
     return json(route, {
       project,
@@ -7249,7 +7249,7 @@ export async function stubL67Admin(
       modified: false,
     },
   ];
-  await page.route(/\/v1\/link-types(\?.*)?$/, (route) => {
+  await page.route(/\?1\/link-types(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
       read(route);
@@ -7261,7 +7261,7 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/link-types\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/link-types\/([^/]+)$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT') {
       write(route);
@@ -7287,7 +7287,7 @@ export async function stubL67Admin(
       threshold: { target: 90, warning: 50 },
     },
   ];
-  await page.route(/\/v1\/coverage-rules(\?.*)?$/, (route) => {
+  await page.route(/\?1\/coverage-rules(\?.*)?$/, (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
       read(route);
@@ -7303,7 +7303,7 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/coverage-rules\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/coverage-rules\/([^/]+)$/, (route) => {
     const request = route.request();
     if (request.method() === 'PUT') {
       write(route);
@@ -7328,11 +7328,11 @@ export async function stubL67Admin(
       scope: 'organization',
     },
   ];
-  await page.route(/\/v1\/shared-fields(\?.*)?$/, (route) => {
+  await page.route(/\?1\/shared-fields(\?.*)?$/, (route) => {
     read(route);
     return json(route, sharedFields);
   });
-  await page.route(/\/v1\/shared-fields\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/shared-fields\/([^/]+)$/, (route) => {
     const request = route.request();
     const key = new URL(request.url()).pathname.split('/').pop()!;
     if (request.method() === 'PUT') {
@@ -7350,7 +7350,7 @@ export async function stubL67Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/field-types$/, (route) => {
+  await page.route(/\?1\/field-types$/, (route) => {
     read(route);
     return json(route, [
       'text',
@@ -7368,11 +7368,11 @@ export async function stubL67Admin(
 
 /**
  * Simule l'API des cinq sections de l'Administration livrées en L68 (`/admin/:s`) : modules
- * (`GET /v1/features`, `PUT /v1/admin/features/:key`), calendrier ouvré (`GET /v1/calendar`,
- * `PUT /v1/admin/calendar`), apparence (`GET /v1/appearance`, `PUT /v1/admin/appearance`), icône de
- * marque (`GET /v1/brand`, image `GET /v1/brand/:theme/:kind`, `PUT/DELETE /v1/admin/brand/:theme/:kind`),
- * cycle de vie (`GET /v1/lifecycle`, `PUT/DELETE /v1/admin/lifecycle`) et réglages PPM
- * (`GET /v1/ppm-settings`, `PUT /v1/admin/ppm-settings`). Les écritures sont consignées.
+ * (`GET ?1/features`, `PUT ?1/admin/features/:key`), calendrier ouvré (`GET ?1/calendar`,
+ * `PUT ?1/admin/calendar`), apparence (`GET ?1/appearance`, `PUT ?1/admin/appearance`), icône de
+ * marque (`GET ?1/brand`, image `GET ?1/brand/:theme/:kind`, `PUT/DELETE ?1/admin/brand/:theme/:kind`),
+ * cycle de vie (`GET ?1/lifecycle`, `PUT/DELETE ?1/admin/lifecycle`) et réglages PPM
+ * (`GET ?1/ppm-settings`, `PUT ?1/admin/ppm-settings`). Les écritures sont consignées.
  * Poser après `stubApi` (la dernière route posée gagne).
  */
 export async function stubL68Admin(
@@ -7414,14 +7414,14 @@ export async function stubL68Admin(
     'ppm.finance': false,
     'ppm.demand': false,
   };
-  await page.route(/\/v1\/features(\?.*)?$/, (route) => {
+  await page.route(/\?1\/features(\?.*)?$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, features);
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/admin\/features\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/admin\/features\/([^/]+)$/, (route) => {
     if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
     write(route);
     const key = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!);
@@ -7433,11 +7433,11 @@ export async function stubL68Admin(
     workDays: [1, 2, 3, 4, 5],
     holidays: [{ day: '2026-05-01', label: 'Fête du travail' }],
   };
-  await page.route(/\/v1\/calendar(\?.*)?$/, (route) => {
+  await page.route(/\?1\/calendar(\?.*)?$/, (route) => {
     read(route);
     return json(route, calendar);
   });
-  await page.route(/\/v1\/admin\/calendar$/, (route) => {
+  await page.route(/\?1\/admin\/calendar$/, (route) => {
     if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
     write(route);
     calendar = route.request().postDataJSON() as typeof calendar;
@@ -7445,11 +7445,11 @@ export async function stubL68Admin(
   });
 
   let appearance = { defaultTheme: 'encre', allowedThemes: [] as string[] };
-  await page.route(/\/v1\/appearance(\?.*)?$/, (route) => {
+  await page.route(/\?1\/appearance(\?.*)?$/, (route) => {
     read(route);
     return json(route, appearance);
   });
-  await page.route(/\/v1\/admin\/appearance$/, (route) => {
+  await page.route(/\?1\/admin\/appearance$/, (route) => {
     if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
     write(route);
     appearance = route.request().postDataJSON() as typeof appearance;
@@ -7465,15 +7465,15 @@ export async function stubL68Admin(
       updatedAt: '2026-01-01T00:00:00.000Z',
     },
   ];
-  await page.route(/\/v1\/brand(\?.*)?$/, (route) => {
+  await page.route(/\?1\/brand(\?.*)?$/, (route) => {
     read(route);
     return json(route, brand);
   });
-  await page.route(/\/v1\/brand\/([^/]+)\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/brand\/([^/]+)\/([^/]+)$/, (route) => {
     read(route);
     return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX });
   });
-  await page.route(/\/v1\/admin\/brand\/([^/]+)\/([^/]+)(\?.*)?$/, (route) => {
+  await page.route(/\?1\/admin\/brand\/([^/]+)\/([^/]+)(\?.*)?$/, (route) => {
     const parts = new URL(route.request().url()).pathname.split('/');
     const theme = decodeURIComponent(parts[4]!);
     const kind = decodeURIComponent(parts[5]!);
@@ -7512,11 +7512,11 @@ export async function stubL68Admin(
       { from: 'in_progress', to: 'on_hold', roles: ['manager', 'pmo'] },
     ],
   };
-  await page.route(/\/v1\/lifecycle(\?.*)?$/, (route) => {
+  await page.route(/\?1\/lifecycle(\?.*)?$/, (route) => {
     read(route);
     return json(route, lifecycle);
   });
-  await page.route(/\/v1\/admin\/lifecycle$/, (route) => {
+  await page.route(/\?1\/admin\/lifecycle$/, (route) => {
     if (route.request().method() === 'PUT') {
       write(route);
       lifecycle = { ...(route.request().postDataJSON() as typeof lifecycle), customized: true };
@@ -7538,11 +7538,11 @@ export async function stubL68Admin(
     overloadPercent: 110,
     statusNoteStaleDays: 30,
   };
-  await page.route(/\/v1\/ppm-settings(\?.*)?$/, (route) => {
+  await page.route(/\?1\/ppm-settings(\?.*)?$/, (route) => {
     read(route);
     return json(route, ppm);
   });
-  await page.route(/\/v1\/admin\/ppm-settings$/, (route) => {
+  await page.route(/\?1\/admin\/ppm-settings$/, (route) => {
     if (route.request().method() !== 'PUT') return json(route, { error: 'méthode' }, 405);
     write(route);
     ppm = { ...ppm, ...(route.request().postDataJSON() as object) };
@@ -7555,9 +7555,9 @@ export async function stubL68Admin(
 /**
  * Ce que lisent et écrivent les quatre sections de l'Administration livrées en L69 (`/admin/plugins`,
  * `/admin/webhooks` avec livraisons et rejeu, `/admin/etat-de-la-plateforme`, `/admin/rgpd`) : plugins
- * (`GET/POST /v1/plugins`, `POST …/:id/:state`, `DELETE …/:id`), types de champ (`GET /v1/field-types`), webhooks
- * (`GET/POST /v1/webhooks`, `GET …/:id/deliveries`, `POST …/deliveries/:id/replay`), état de la plateforme
- * (`GET /v1/admin/platform-status`), comptes (`GET /v1/users`) et effacement RGPD (`POST …/users/:subject/erase`).
+ * (`GET/POST ?1/plugins`, `POST …/:id/:state`, `DELETE …/:id`), types de champ (`GET ?1/field-types`), webhooks
+ * (`GET/POST ?1/webhooks`, `GET …/:id/deliveries`, `POST …/deliveries/:id/replay`), état de la plateforme
+ * (`GET ?1/admin/platform-status`), comptes (`GET ?1/users`) et effacement RGPD (`POST …/users/:subject/erase`).
  * Les écritures sont consignées et appliquées à l'état simulé. Poser après `stubApi` (la dernière route posée gagne).
  */
 export async function stubL69Admin(
@@ -7596,7 +7596,7 @@ export async function stubL69Admin(
       name: 'Couleurs',
     },
   ];
-  await page.route(/\/v1\/plugins(\?.*)?$/, (route) => {
+  await page.route(/\?1\/plugins(\?.*)?$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, plugins);
@@ -7620,7 +7620,7 @@ export async function stubL69Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/plugins\/([^/]+)\/(enable|disable)$/, (route) => {
+  await page.route(/\?1\/plugins\/([^/]+)\/(enable|disable)$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const parts = new URL(route.request().url()).pathname.split('/');
@@ -7629,14 +7629,14 @@ export async function stubL69Admin(
     plugins = plugins.map((p) => (p.id === id ? { ...p, enabled: state === 'enable' } : p));
     return ok204(route);
   });
-  await page.route(/\/v1\/plugins\/([^/?]+)(\?.*)?$/, (route) => {
+  await page.route(/\?1\/plugins\/([^/?]+)(\?.*)?$/, (route) => {
     if (route.request().method() !== 'DELETE') return json(route, { error: 'méthode' }, 405);
     write(route);
     const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!);
     plugins = plugins.filter((p) => p.id !== id);
     return ok204(route);
   });
-  await page.route(/\/v1\/field-types(\?.*)?$/, (route) => {
+  await page.route(/\?1\/field-types(\?.*)?$/, (route) => {
     read(route);
     return json(route, [
       'text',
@@ -7678,7 +7678,7 @@ export async function stubL69Admin(
       lastError: null,
     },
   ];
-  await page.route(/\/v1\/webhooks(\?.*)?$/, (route) => {
+  await page.route(/\?1\/webhooks(\?.*)?$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, webhooks);
@@ -7702,11 +7702,11 @@ export async function stubL69Admin(
     }
     return json(route, { error: 'méthode' }, 405);
   });
-  await page.route(/\/v1\/webhooks\/([^/]+)\/deliveries$/, (route) => {
+  await page.route(/\?1\/webhooks\/([^/]+)\/deliveries$/, (route) => {
     read(route);
     return json(route, deliveries);
   });
-  await page.route(/\/v1\/webhooks\/deliveries\/([^/]+)\/replay$/, (route) => {
+  await page.route(/\?1\/webhooks\/deliveries\/([^/]+)\/replay$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[4]!);
@@ -7716,7 +7716,7 @@ export async function stubL69Admin(
     return ok204(route);
   });
 
-  await page.route(/\/v1\/admin\/platform-status$/, (route) => {
+  await page.route(/\?1\/admin\/platform-status$/, (route) => {
     read(route);
     return json(route, {
       history: { pending: 2, oldestMinutes: 12, reconcileErrors: 0 },
@@ -7726,7 +7726,7 @@ export async function stubL69Admin(
     });
   });
 
-  await page.route(/\/v1\/users(\?.*)?$/, (route) => {
+  await page.route(/\?1\/users(\?.*)?$/, (route) => {
     read(route);
     return json(route, [
       {
@@ -7738,7 +7738,7 @@ export async function stubL69Admin(
       { subject: 'sub-2', username: 'admin.dev', displayName: 'Admin Dev', email: null },
     ]);
   });
-  await page.route(/\/v1\/admin\/users\/([^/]+)\/erase$/, (route) => {
+  await page.route(/\?1\/admin\/users\/([^/]+)\/erase$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     return json(route, {
@@ -7753,7 +7753,7 @@ export async function stubL69Admin(
 
 /**
  * Ce que lisent et écrivent les deux livrables L69 des Paramètres du projet : la source entrante
- * (`POST /v1/projects/:p/inbound-sources`) et l'import Jira/Tuleap (`POST /v1/projects/:p/import`, simulation
+ * (`POST ?1/projects/:p/inbound-sources`) et l'import Jira/Tuleap (`POST ?1/projects/:p/import`, simulation
  * `dryRun` puis appliqué). Les écritures sont consignées et appliquées à l'état simulé.
  * Poser après `stubApi` (la dernière route posée gagne).
  */
@@ -7778,7 +7778,7 @@ export async function stubL69Settings(
       body,
     });
   };
-  await page.route(/\/v1\/projects\/([^/]+)\/inbound-sources$/, (route) => {
+  await page.route(/\?1\/projects\/([^/]+)\/inbound-sources$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const project = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!);
@@ -7788,7 +7788,7 @@ export async function stubL69Settings(
       path: `/hooks/in/source/org/${project}/${body.name}`,
     });
   });
-  await page.route(/\/v1\/projects\/([^/]+)\/import$/, (route) => {
+  await page.route(/\?1\/projects\/([^/]+)\/import$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const body = route.request().postDataJSON() as { dryRun: boolean };
@@ -7808,9 +7808,9 @@ export async function stubL69Settings(
 }
 
 /**
- * L'écran Profil (`/profil`, lot L70) : préférences du compte (`GET/PUT /v1/me/preferences`), favoris
- * (`GET /v1/me/pins`, `PUT …/order`), notifications par événement (`GET/PUT /v1/me/notification-prefs[/{event}]`),
- * résumé par courriel (`GET/PUT /v1/me/notification-digest`) et jetons d'accès (`GET/POST /v1/me/tokens`,
+ * L'écran Profil (`/profil`, lot L70) : préférences du compte (`GET/PUT ?1/me/preferences`), favoris
+ * (`GET ?1/me/pins`, `PUT …/order`), notifications par événement (`GET/PUT ?1/me/notification-prefs[/{event}]`),
+ * résumé par courriel (`GET/PUT ?1/me/notification-digest`) et jetons d'accès (`GET/POST ?1/me/tokens`,
  * `DELETE …/{id}`). Les écritures sont consignées et appliquées à l'état simulé. Appelé après `stubApi`
  * (ses routes, enregistrées plus tard, priment).
  */
@@ -7848,7 +7848,7 @@ export async function stubL70Profile(
     density: 'normal',
     family: 'encre',
   };
-  await page.route(/\/v1\/me\/preferences$/, (route) => {
+  await page.route(/\?1\/me\/preferences$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, preferences);
@@ -7881,7 +7881,7 @@ export async function stubL70Profile(
     ],
     recents: [],
   };
-  await page.route(/\/v1\/me\/pins\/order$/, (route) => {
+  await page.route(/\?1\/me\/pins\/order$/, (route) => {
     write(route);
     const ids = (route.request().postDataJSON() as { ids: string[] }).ids;
     pins = {
@@ -7890,7 +7890,7 @@ export async function stubL70Profile(
     };
     return ok204(route);
   });
-  await page.route(/\/v1\/me\/pins$/, (route) => {
+  await page.route(/\?1\/me\/pins$/, (route) => {
     read(route);
     return json(route, pins);
   });
@@ -7904,19 +7904,19 @@ export async function stubL70Profile(
     weather: true,
     decision: true,
   };
-  await page.route(/\/v1\/me\/notification-prefs\/([a-z]+)$/, (route) => {
+  await page.route(/\?1\/me\/notification-prefs\/([a-z]+)$/, (route) => {
     write(route);
     const event = new URL(route.request().url()).pathname.split('/').pop()!;
     prefs = { ...prefs, [event]: (route.request().postDataJSON() as { enabled: boolean }).enabled };
     return json(route, { event, enabled: prefs[event] });
   });
-  await page.route(/\/v1\/me\/notification-prefs$/, (route) => {
+  await page.route(/\?1\/me\/notification-prefs$/, (route) => {
     read(route);
     return json(route, prefs);
   });
 
   let digest = { enabled: true, hour: 8, timezone: 'UTC', locale: 'fr', available: true };
-  await page.route(/\/v1\/me\/notification-digest$/, (route) => {
+  await page.route(/\?1\/me\/notification-digest$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, digest);
@@ -7938,13 +7938,13 @@ export async function stubL70Profile(
       createdAt: '2026-05-01T00:00:00.000Z',
     },
   ];
-  await page.route(/\/v1\/me\/tokens\/([^/]+)$/, (route) => {
+  await page.route(/\?1\/me\/tokens\/([^/]+)$/, (route) => {
     write(route);
     const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop()!);
     tokens = tokens.map((t) => (t.id === id ? { ...t, revokedAt: '2026-12-02T00:00:00.000Z' } : t));
     return ok204(route);
   });
-  await page.route(/\/v1\/me\/tokens$/, (route) => {
+  await page.route(/\?1\/me\/tokens$/, (route) => {
     if (route.request().method() === 'GET') {
       read(route);
       return json(route, tokens);

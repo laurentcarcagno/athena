@@ -17,16 +17,16 @@ import {
 /**
  * Finances, première partie (L60, phase I, motif M-Temps et R9) : `/finances` (module `ppm.finance`, garde de
  * route existante : rôles admin, pm, pmo, director, finance) a trois onglets dans l'adresse — `?onglet=categories`
- * (défaut : `GET /v1/finance/categories`, création/modification par `PUT`), `?onglet=taux` (`GET /v1/finance/rates`,
+ * (défaut : `GET ?1/finance/categories`, création/modification par `PUT`), `?onglet=taux` (`GET ?1/finance/rates`,
  * définition d'un taux par `POST`, par personne ou par profil) et `?onglet=projet` (`?projet=` posé sur le premier
- * projet de `GET /v1/projects`, `GET /v1/finance/projects/:p` rendu comme le rapport Charge L52 — tableau par
+ * projet de `GET ?1/projects`, `GET ?1/finance/projects/:p` rendu comme le rapport Charge L52 — tableau par
  * catégorie avec totaux, alertes nommées, courbe en S SVG maison et sa vue tableau —, `POST …/budget` et
  * `POST …/commitments`). Les sections sont réservées à admin, pmo et finance (`urls.md`) : un autre rôle voit
  * « réservé » sans aucun appel.
  *
- * Deuxième partie (L61) sur l'onglet Projet : réels (saisie `POST /v1/finance/actuals` et import CSV idempotent
- * `POST /v1/finance/actuals/import` avec compte rendu des lignes retenues et refusées), prévisions
- * (`PUT /v1/finance/forecasts`) et coût du temps passé (`GET /v1/finance/projects/:p/time-cost`, rendu comme
+ * Deuxième partie (L61) sur l'onglet Projet : réels (saisie `POST ?1/finance/actuals` et import CSV idempotent
+ * `POST ?1/finance/actuals/import` avec compte rendu des lignes retenues et refusées), prévisions
+ * (`PUT ?1/finance/forecasts`) et coût du temps passé (`GET ?1/finance/projects/:p/time-cost`, rendu comme
  * le rapport Charge L52).
  *
  * En mode `stub`, l'API est simulée (`stubFinance`, lectures et écritures consignées) ; en mode `live`, le module
@@ -56,7 +56,7 @@ test.describe('Finances : API simulée (L60)', () => {
       page.locator('main#content').getByRole('heading', { level: 1, name: 'Finances' }),
     ).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
-    await expect.poll(() => sim.gets).toContain('GET /v1/finance/categories');
+    await expect.poll(() => sim.gets).toContain('GET ?1/finance/categories');
 
     // table des catégories : clés, noms, sortes nommées
     const table = page.getByRole('table', { name: 'Catégories de coût de l’organisation' });
@@ -67,14 +67,14 @@ test.describe('Finances : API simulée (L60)', () => {
     await expect(table.getByRole('cell', { name: 'Interne', exact: true })).toBeVisible();
     await expect(table.getByRole('cell', { name: 'Licence', exact: true })).toBeVisible();
 
-    // création d'une catégorie : PUT /v1/finance/categories consigné, clé en minuscules
+    // création d'une catégorie : PUT ?1/finance/categories consigné, clé en minuscules
     await page.getByRole('button', { name: 'Créer une catégorie' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Clé').fill('Nouvelle-Cat');
     await dialog.getByLabel('Nom').fill('Nouvelle catégorie');
     await dialog.getByRole('button', { name: 'Créer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('PUT /v1/finance/categories')))
+      .poll(() => sim.writes.some((w) => w.startsWith('PUT ?1/finance/categories')))
       .toBe(true);
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -89,7 +89,7 @@ test.describe('Finances : API simulée (L60)', () => {
     const sim = await stubFinance(page);
     await page.goto(`${FINANCES}?onglet=taux`);
     await expectStart(page);
-    await expect.poll(() => sim.gets).toContain('GET /v1/finance/rates');
+    await expect.poll(() => sim.gets).toContain('GET ?1/finance/rates');
 
     const table = page.getByRole('table', { name: 'Taux en vigueur, par personne ou par profil' });
     await expect(table).toBeVisible();
@@ -99,7 +99,7 @@ test.describe('Finances : API simulée (L60)', () => {
     await expect(table.getByRole('cell', { name: 'Personne', exact: true })).toBeVisible();
     await expect(table.getByRole('cell', { name: 'Profil', exact: true })).toBeVisible();
 
-    // définir un taux par profil : POST /v1/finance/rates consigné (roleLabel seul)
+    // définir un taux par profil : POST ?1/finance/rates consigné (roleLabel seul)
     await page.getByRole('button', { name: 'Définir un taux' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /Sorte de taux/ }).click();
@@ -108,7 +108,7 @@ test.describe('Finances : API simulée (L60)', () => {
     await dialog.getByLabel('Taux horaire (€)').fill('80');
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('POST /v1/finance/rates')))
+      .poll(() => sim.writes.some((w) => w.startsWith('POST ?1/finance/rates')))
       .toBe(true);
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -124,9 +124,9 @@ test.describe('Finances : API simulée (L60)', () => {
     await page.goto(`${FINANCES}?onglet=projet`);
     await expectStart(page);
 
-    // le premier projet de GET /v1/projects est posé dans l'adresse et ses finances lues
+    // le premier projet de GET ?1/projects est posé dans l'adresse et ses finances lues
     await expect(page).toHaveURL(new RegExp('\\?onglet=projet&projet=ARI$'));
-    await expect.poll(() => sim.gets).toContain('GET /v1/finance/projects/ARI');
+    await expect.poll(() => sim.gets).toContain('GET ?1/finance/projects/ARI');
 
     // tableau par catégorie avec totaux et alerte de dépassement nommée
     const table = page.getByRole('table', {
@@ -141,7 +141,7 @@ test.describe('Finances : API simulée (L60)', () => {
     // lien vers la vue d'ensemble du projet
     await expect(page.getByRole('link', { name: 'Ouvrir le projet' })).toHaveAttribute(
       'href',
-      '/v2/p/ARI',
+      '/p/ARI',
     );
 
     // courbe en S : SVG décrit, deux polylines titrées, légende nommée, vue tableau équivalente
@@ -158,7 +158,7 @@ test.describe('Finances : API simulée (L60)', () => {
     await expect(curveTable.getByText(/57\D?000/)).toBeVisible();
     await expect(curveTable.getByText(/87\D?000/)).toBeVisible();
 
-    // saisir le budget : POST /v1/finance/budget consigné
+    // saisir le budget : POST ?1/finance/budget consigné
     await page.getByRole('button', { name: 'Saisir le budget' }).click();
     let dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /Catégorie/ }).click();
@@ -166,10 +166,10 @@ test.describe('Finances : API simulée (L60)', () => {
     await dialog.getByLabel('Montant (€)').fill('50000');
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('POST /v1/finance/budget')))
+      .poll(() => sim.writes.some((w) => w.startsWith('POST ?1/finance/budget')))
       .toBe(true);
 
-    // ajouter un engagement : POST /v1/finance/commitments consigné
+    // ajouter un engagement : POST ?1/finance/commitments consigné
     await page.getByRole('button', { name: 'Ajouter un engagement' }).click();
     dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /Catégorie/ }).click();
@@ -178,18 +178,18 @@ test.describe('Finances : API simulée (L60)', () => {
     await dialog.getByLabel('Référence (facultatif)').fill('BC-42');
     await dialog.getByRole('button', { name: 'Ajouter' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('POST /v1/finance/commitments')))
+      .poll(() => sim.writes.some((w) => w.startsWith('POST ?1/finance/commitments')))
       .toBe(true);
 
     // L61 : coût du temps passé lu et rendu (5 100 min = 85:00, dont 480 min = 8:00 non valorisées)
-    await expect.poll(() => sim.gets).toContain('GET /v1/finance/projects/ARI/time-cost');
+    await expect.poll(() => sim.gets).toContain('GET ?1/finance/projects/ARI/time-cost');
     const tcTable = page.getByRole('table', { name: 'Coût du temps passé du projet ARI' });
     await expect(tcTable).toBeVisible();
     await expect(tcTable.getByText(/6\D?375/)).toBeVisible();
     await expect(tcTable.getByText('85:00')).toBeVisible();
     await expect(tcTable.getByText('8:00')).toBeVisible();
 
-    // L61 — ajouter un réel : POST /v1/finance/actuals consigné
+    // L61 — ajouter un réel : POST ?1/finance/actuals consigné
     await page.getByRole('button', { name: 'Ajouter un réel' }).click();
     dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /Catégorie/ }).click();
@@ -199,11 +199,11 @@ test.describe('Finances : API simulée (L60)', () => {
     await dialog.getByLabel('Montant (€)').fill('1200');
     await dialog.getByRole('button', { name: 'Ajouter' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('POST /v1/finance/actuals')))
+      .poll(() => sim.writes.some((w) => w.startsWith('POST ?1/finance/actuals')))
       .toBe(true);
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    // L61 — saisir la prévision : PUT /v1/finance/forecasts consigné
+    // L61 — saisir la prévision : PUT ?1/finance/forecasts consigné
     await page.getByRole('button', { name: 'Saisir la prévision' }).click();
     dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: /Catégorie/ }).click();
@@ -213,11 +213,11 @@ test.describe('Finances : API simulée (L60)', () => {
     await dialog.getByLabel('Montant (€)').fill('3000');
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('PUT /v1/finance/forecasts')))
+      .poll(() => sim.writes.some((w) => w.startsWith('PUT ?1/finance/forecasts')))
       .toBe(true);
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
-    // L61 — importer des réels (CSV) : POST /v1/finance/actuals/import consigné, compte rendu rendu
+    // L61 — importer des réels (CSV) : POST ?1/finance/actuals/import consigné, compte rendu rendu
     await page.getByRole('button', { name: 'Importer des réels (CSV)' }).click();
     dialog = page.getByRole('dialog');
     await dialog.locator('input[type="file"]').setInputFiles({
@@ -231,7 +231,7 @@ test.describe('Finances : API simulée (L60)', () => {
     await expect(dialog.getByText(/2 lignes de données/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Importer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.startsWith('POST /v1/finance/actuals/import')))
+      .poll(() => sim.writes.some((w) => w.startsWith('POST ?1/finance/actuals/import')))
       .toBe(true);
     await expect(dialog.getByText('2 lignes lues : 1 retenue, 1 refusée.')).toBeVisible();
     const reportTable = dialog.getByRole('table', { name: 'Compte rendu de l’import reels.csv' });
@@ -275,14 +275,14 @@ test.describe('Finances : API simulée (L60)', () => {
     await expect(page.getByText('Finance', { exact: true })).toBeVisible();
     await expect(page.getByText('PMO', { exact: true })).toBeVisible();
     await expect(page.getByText('Administrateur', { exact: true })).toBeVisible();
-    expect(unexpected.some((u) => u.includes('/v1/finance'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('?1/finance'))).toBe(false);
   });
 
   test('/finances : module ppm.finance inactif dit « module désactivé », sans appel', async ({
     page,
   }) => {
     const unexpected = await stubApi(page);
-    await page.route('**/v1/features', (route) =>
+    await page.route('**?1/features', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -292,7 +292,7 @@ test.describe('Finances : API simulée (L60)', () => {
     await page.goto(FINANCES);
     await expectStart(page);
     await expect(page.getByText('Le module Finances est désactivé')).toBeVisible();
-    expect(unexpected.some((u) => u.includes('/v1/finance'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('?1/finance'))).toBe(false);
   });
 });
 
@@ -360,7 +360,7 @@ test.describe('Finances : API réelle (L60)', () => {
 
     // ppm.finance éteint (état par défaut en live ARI, posé explicitement pour un rejeu idempotent) :
     // la route dit « module désactivé », sans appel
-    const off = await page.request.put('/v1/admin/features/ppm.finance', {
+    const off = await page.request.put('?1/admin/features/ppm.finance', {
       data: { enabled: false },
       headers,
     });
@@ -370,7 +370,7 @@ test.describe('Finances : API réelle (L60)', () => {
     await expect(page.getByText('Le module Finances est désactivé')).toBeVisible();
 
     // Amorçage par l'API (admin.dev) : module allumé, une catégorie, un budget, un engagement, un taux.
-    const feat = await page.request.put('/v1/admin/features/ppm.finance', {
+    const feat = await page.request.put('?1/admin/features/ppm.finance', {
       data: { enabled: true },
       headers,
     });
@@ -378,12 +378,12 @@ test.describe('Finances : API réelle (L60)', () => {
       feat.ok(),
       `PUT feature ppm.finance : ${feat.status()} ${await feat.text()}`,
     ).toBeTruthy();
-    const cat = await page.request.put('/v1/finance/categories', {
+    const cat = await page.request.put('?1/finance/categories', {
       data: { key: 'e2el60', name: 'Catégorie L60', kind: 'service' },
       headers,
     });
     expect(cat.ok(), `PUT catégorie : ${cat.status()} ${await cat.text()}`).toBeTruthy();
-    const budget = await page.request.post('/v1/finance/budget', {
+    const budget = await page.request.post('?1/finance/budget', {
       data: {
         project: 'ARI',
         category: 'e2el60',
@@ -394,7 +394,7 @@ test.describe('Finances : API réelle (L60)', () => {
       headers,
     });
     expect(budget.ok(), `POST budget : ${budget.status()} ${await budget.text()}`).toBeTruthy();
-    const commitment = await page.request.post('/v1/finance/commitments', {
+    const commitment = await page.request.post('?1/finance/commitments', {
       data: {
         project: 'ARI',
         category: 'e2el60',
@@ -408,24 +408,24 @@ test.describe('Finances : API réelle (L60)', () => {
       commitment.ok(),
       `POST engagement : ${commitment.status()} ${await commitment.text()}`,
     ).toBeTruthy();
-    const rate = await page.request.post('/v1/finance/rates', {
+    const rate = await page.request.post('?1/finance/rates', {
       data: { roleLabel: 'Profil L60', hourlyRate: 65, validFrom: today },
       headers,
     });
     expect(rate.ok(), `POST taux : ${rate.status()} ${await rate.text()}`).toBeTruthy();
 
     // Amorçage L61 : une catégorie, un réel saisi, une prévision et un import CSV (réimporté ensuite)
-    const cat61 = await page.request.put('/v1/finance/categories', {
+    const cat61 = await page.request.put('?1/finance/categories', {
       data: { key: 'e2el61', name: 'Catégorie L61', kind: 'service' },
       headers,
     });
     expect(cat61.ok(), `PUT catégorie L61 : ${cat61.status()} ${await cat61.text()}`).toBeTruthy();
-    const actual = await page.request.post('/v1/finance/actuals', {
+    const actual = await page.request.post('?1/finance/actuals', {
       data: { project: 'ARI', category: 'e2el61', period: '2026-01', amount: 4321 },
       headers,
     });
     expect(actual.ok(), `POST réel : ${actual.status()} ${await actual.text()}`).toBeTruthy();
-    const forecast = await page.request.put('/v1/finance/forecasts', {
+    const forecast = await page.request.put('?1/finance/forecasts', {
       data: { project: 'ARI', category: 'e2el61', period: '2027-12', amount: 999 },
       headers,
     });
@@ -435,7 +435,7 @@ test.describe('Finances : API réelle (L60)', () => {
     ).toBeTruthy();
     const csv61 =
       'projet;catégorie;période;montant\nARI;e2el61;2026-02;777\nARI;e2el61;2026-02;888\n';
-    const import1 = await page.request.post('/v1/finance/actuals/import', {
+    const import1 = await page.request.post('?1/finance/actuals/import', {
       data: { fileName: 'e2el61.csv', content: csv61 },
       headers,
     });
@@ -447,7 +447,7 @@ test.describe('Finances : API réelle (L60)', () => {
     expect(import1.ok(), `POST import : ${import1.status()} ${await import1.text()}`).toBeTruthy();
     expect(report1).toMatchObject({ rows: 2, imported: 2, alreadyImported: false });
     // import idempotent : même empreinte, aucune ligne réimportée
-    const import2 = await page.request.post('/v1/finance/actuals/import', {
+    const import2 = await page.request.post('?1/finance/actuals/import', {
       data: { fileName: 'e2el61.csv', content: csv61 },
       headers,
     });
@@ -458,10 +458,10 @@ test.describe('Finances : API réelle (L60)', () => {
 
     // les références de l'API réelle
     const categories = (await (
-      await page.request.get('/v1/finance/categories', { headers })
+      await page.request.get('?1/finance/categories', { headers })
     ).json()) as { key: string; name: string; kind: string }[];
     expect(categories.some((c) => c.key === 'e2el60')).toBe(true);
-    const rates = (await (await page.request.get('/v1/finance/rates', { headers })).json()) as {
+    const rates = (await (await page.request.get('?1/finance/rates', { headers })).json()) as {
       subject: string | null;
       roleLabel: string | null;
       hourlyRate: number;
@@ -469,7 +469,7 @@ test.describe('Finances : API réelle (L60)', () => {
     const rateL60 = rates.find((r) => r.roleLabel === 'Profil L60');
     expect(rateL60, 'le taux amorcé est lu').toBeTruthy();
     const finance = (await (
-      await page.request.get('/v1/finance/projects/ARI', { headers })
+      await page.request.get('?1/finance/projects/ARI', { headers })
     ).json()) as {
       lines: {
         category: string;
@@ -492,7 +492,7 @@ test.describe('Finances : API réelle (L60)', () => {
     expect(lineL61!.forecast).toBe(999);
     expect(lineL61!.eac).toBe(6985);
     const timeCostRef = (await (
-      await page.request.get('/v1/finance/projects/ARI/time-cost', { headers })
+      await page.request.get('?1/finance/projects/ARI/time-cost', { headers })
     ).json()) as { cost: number; minutes: number; unpricedMinutes: number };
     expect(timeCostRef.minutes).toBeGreaterThanOrEqual(0);
 

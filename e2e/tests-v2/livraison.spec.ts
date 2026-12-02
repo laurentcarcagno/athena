@@ -50,13 +50,13 @@ test.describe('Rapports — Livraison : API simulée (L51)', () => {
 
     // les lectures du rapport, consignées
     for (const got of [
-      'GET /v1/projects/ARI/code-repos',
-      'GET /v1/projects/ARI/pipelines',
-      'GET /v1/projects/ARI/dora?days=30',
-      'GET /v1/projects/ARI/trackers',
-      `GET /v1/projects/ARI/search?q=${encodeURIComponent('ORDER BY updated DESC')}&limit=50&offset=0`,
-      'GET /v1/projects/ARI/artifacts/ARI-REQ-0002/backports',
-      'GET /v1/projects/ARI/artifacts/ARI-BUG-0007/backports',
+      'GET ?1/projects/ARI/code-repos',
+      'GET ?1/projects/ARI/pipelines',
+      'GET ?1/projects/ARI/dora?days=30',
+      'GET ?1/projects/ARI/trackers',
+      `GET ?1/projects/ARI/search?q=${encodeURIComponent('ORDER BY updated DESC')}&limit=50&offset=0`,
+      'GET ?1/projects/ARI/artifacts/ARI-REQ-0002/backports',
+      'GET ?1/projects/ARI/artifacts/ARI-BUG-0007/backports',
     ])
       await expect.poll(() => sim.gets, got).toContain(got);
 
@@ -103,14 +103,14 @@ test.describe('Rapports — Livraison : API simulée (L51)', () => {
     await page.locator('.ath-reports__select .ath-select__button').first().click();
     await page.getByRole('option', { name: '90 jours' }).click();
     await expect(page).toHaveURL(/[?&]jours=90/);
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/dora?days=90');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/dora?days=90');
     await expect(page.getByText('Fenêtre : 90 jours')).toBeVisible();
 
     // le tracker d'incidents se règle dans l'adresse et mesure le MTTR
     await page.locator('.ath-reports__select .ath-select__button').nth(1).click();
     await page.getByRole('option', { name: 'Incidents (INC)' }).click();
     await expect(page).toHaveURL(/[?&]incident=INC/);
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/dora?days=90&incident=INC');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/dora?days=90&incident=INC');
     await expect(dora.getByRole('row', { name: /Temps de rétablissement/ })).toContainText('4.5 h');
 
     // rétroportages : 3 lignes, en attente d'abord, ticket en lien vers la fiche, MR nommée
@@ -120,7 +120,7 @@ test.describe('Rapports — Livraison : API simulée (L51)', () => {
     await expect(backports.getByRole('row')).toHaveCount(4); // en-tête + 3
     await expect(backports.getByRole('link', { name: 'ARI-REQ-0002' }).first()).toHaveAttribute(
       'href',
-      '/v2/p/ARI/a/ARI-REQ-0002',
+      '/p/ARI/a/ARI-REQ-0002',
     );
     await expect(backports.getByText('En attente', { exact: true })).toHaveCount(2);
     await expect(backports.getByText('Fait', { exact: true })).toBeVisible();
@@ -218,20 +218,20 @@ test.describe('Rapports — Livraison : API réelle (L51)', () => {
     });
 
     // les références de l'API réelle
-    const reposResponse = await page.request.get('/v1/projects/ARI/code-repos', { headers });
+    const reposResponse = await page.request.get('?1/projects/ARI/code-repos', { headers });
     const repos =
       reposResponse.status() === 200
         ? ((await reposResponse.json()) as { path: string; defaultBranch: string }[])
         : null;
     const pipelines = (await (
-      await page.request.get('/v1/projects/ARI/pipelines', { headers })
+      await page.request.get('?1/projects/ARI/pipelines', { headers })
     ).json()) as {
       configured: boolean;
       successRate: number | null;
       repos: { repo: string; runs: { id: number; state: string; ref: string }[] }[];
     };
     const dora = (await (
-      await page.request.get('/v1/projects/ARI/dora?days=30', { headers })
+      await page.request.get('?1/projects/ARI/dora?days=30', { headers })
     ).json()) as {
       windowDays: number;
       deployments: number;
@@ -241,18 +241,18 @@ test.describe('Rapports — Livraison : API réelle (L51)', () => {
       mttrHours: number | null;
     };
     const trackers = (await (
-      await page.request.get('/v1/projects/ARI/trackers', { headers })
+      await page.request.get('?1/projects/ARI/trackers', { headers })
     ).json()) as { key: string; name: string }[];
     const scan = (await (
       await page.request.get(
-        `/v1/projects/ARI/search?q=${encodeURIComponent('ORDER BY updated DESC')}&limit=50&offset=0`,
+        `?1/projects/ARI/search?q=${encodeURIComponent('ORDER BY updated DESC')}&limit=50&offset=0`,
         { headers },
       )
     ).json()) as { hits: { key: string }[] };
     const expectedBackports: { key: string; branch: string; state: string }[] = [];
     for (const hit of scan.hits.slice(0, 50)) {
       const backports = (await (
-        await page.request.get(`/v1/projects/ARI/artifacts/${hit.key}/backports`, { headers })
+        await page.request.get(`?1/projects/ARI/artifacts/${hit.key}/backports`, { headers })
       ).json()) as { branch: string; state: string }[];
       for (const bp of backports) expectedBackports.push({ key: hit.key, ...bp });
     }
@@ -320,7 +320,7 @@ test.describe('Rapports — Livraison : API réelle (L51)', () => {
 
     // la période se règle dans l'adresse et relit l'API
     const dora90 = (await (
-      await page.request.get('/v1/projects/ARI/dora?days=90', { headers })
+      await page.request.get('?1/projects/ARI/dora?days=90', { headers })
     ).json()) as typeof dora;
     await page.locator('.ath-reports__select .ath-select__button').first().click();
     await page.getByRole('option', { name: '90 jours' }).click();
@@ -333,7 +333,7 @@ test.describe('Rapports — Livraison : API réelle (L51)', () => {
     if (trackers.length > 0) {
       const incident = trackers[0]!.key;
       const doraIncident = (await (
-        await page.request.get(`/v1/projects/ARI/dora?days=90&incident=${incident}`, { headers })
+        await page.request.get(`?1/projects/ARI/dora?days=90&incident=${incident}`, { headers })
       ).json()) as typeof dora;
       await page.locator('.ath-reports__select .ath-select__button').nth(1).click();
       await page.getByRole('option', { name: `${trackers[0]!.name} (${incident})` }).click();

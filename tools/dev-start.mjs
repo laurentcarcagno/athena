@@ -311,7 +311,7 @@ const apiEnv = {
 const procs = [
   ['api', process.execPath, [join(apiDir, 'dist/main.js')], apiEnv, apiDir],
   ['worker', process.execPath, [join(apiDir, 'dist/worker.js')], { ...apiEnv, WORKER_HEALTH_PORT: '3002' }, apiDir],
-  ['web', process.execPath, [join(root, 'apps/web/node_modules/vite/bin/vite.js'), '--port', String(WEB_PORT), '--strictPort'], { ...process.env, ATHENA_API_URL: 'http://127.0.0.1:3001' }, join(root, 'apps/web')],
+  ['web', process.execPath, [join(root, 'apps/web-v2/node_modules/vite/bin/vite.js'), '--port', String(WEB_PORT), '--strictPort'], { ...process.env, ATHENA_API_URL: 'http://127.0.0.1:3001' }, join(root, 'apps/web-v2')],
 ].map(([name, cmd, args, e, cwd]) => {
   const child = spawn(cmd, args, { env: e, cwd, stdio: ['ignore', 'pipe', 'pipe'] });
   const log = (d) => String(d).split('\n').filter((l) => l.trim()).forEach((l) => console.log(`[${name}] ${l.replace(/\x1b\[[0-9;]*m/g, '').slice(0, 200)}`));

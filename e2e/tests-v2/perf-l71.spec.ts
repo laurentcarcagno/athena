@@ -50,7 +50,7 @@ test.describe('mesures de performance (L71)', () => {
       await run.click();
       // la requête est partie (consignée) et l'URL porte la requête encodée
       await expect.poll(() => sim.queries.length).toBeGreaterThanOrEqual(i + 2); // +1 : la recherche à vide du chargement
-      await expect(page).toHaveURL(/\/v2\/recherche\?q=/);
+      await expect(page).toHaveURL(/\?\/recherche\?q=/);
     }
     // 5 requêtes consignées, p95 affiché en pied
     expect(sim.queries.length).toBeGreaterThanOrEqual(6);
@@ -72,7 +72,7 @@ test.describe('mesures de performance (L71)', () => {
     await stubApi(page);
     await stubTicketMeta(page);
     // définition du tracker (champ titre éditable) et fiche du ticket ; l'écriture part aussitôt (204 simulé)
-    await page.route(/\/v1\/projects\/ARI\/trackers\/BUG$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/trackers\/BUG$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -97,7 +97,7 @@ test.describe('mesures de performance (L71)', () => {
         }),
       }),
     );
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-BUG-0001$/, (route) => {
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-BUG-0001$/, (route) => {
       if (route.request().method() === 'PATCH') return route.fulfill({ status: 204 });
       return route.fulfill({
         status: 200,
@@ -122,7 +122,7 @@ test.describe('mesures de performance (L71)', () => {
     await expect(input).toBeVisible();
     const t0 = Date.now();
     const sent = page.waitForRequest(
-      (r) => r.method() === 'PATCH' && /\/v1\/projects\/ARI\/artifacts\/ARI-BUG-0001/.test(r.url()),
+      (r) => r.method() === 'PATCH' && /\?1\/projects\/ARI\/artifacts\/ARI-BUG-0001/.test(r.url()),
     );
     await input.fill('Crash au démarrage (mesuré L71)');
     await input.press('Enter');

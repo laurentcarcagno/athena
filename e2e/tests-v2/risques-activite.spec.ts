@@ -49,8 +49,8 @@ test.describe('Rapports — Risques : API simulée (L50)', () => {
 
     // les lectures du rapport, consignées
     for (const got of [
-      'GET /v1/projects/ARI/risk-matrix',
-      'GET /v1/projects/ARI/search?q=type%20%3D%20risk%20ORDER%20BY%20criticality%20DESC&limit=200&offset=0',
+      'GET ?1/projects/ARI/risk-matrix',
+      'GET ?1/projects/ARI/search?q=type%20%3D%20risk%20ORDER%20BY%20criticality%20DESC&limit=200&offset=0',
     ])
       await expect.poll(() => sim.gets, got).toContain(got);
 
@@ -97,7 +97,7 @@ test.describe('Rapports — Risques : API simulée (L50)', () => {
     await expect(rows).toHaveCount(5); // en-tête + 4 risques (le clos est rendu aussi)
     await expect(register.getByRole('link', { name: 'ARI-RSK-0001' })).toHaveAttribute(
       'href',
-      '/v2/p/ARI/a/ARI-RSK-0001',
+      '/p/ARI/a/ARI-RSK-0001',
     );
     await expect(register.getByRole('row', { name: /ARI-RSK-0001/ })).toContainText('25');
     await expect(register.getByRole('row', { name: /ARI-RSK-0001/ })).toContainText('Critique');
@@ -132,8 +132,8 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
     );
 
     // les lectures consignées : trackers (filtre) et première page du flux
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/trackers');
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/activity');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/trackers');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/activity');
 
     // les trois filtres
     const filters = page.getByRole('search', { name: 'Filtres du flux d’activité' });
@@ -154,13 +154,13 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ }).first()).toContainText('Bob');
     await expect(
       table.getByRole('link', { name: 'Ticket ARI-RSK-0001 du tracker RSK' }),
-    ).toHaveAttribute('href', '/v2/p/ARI/a/ARI-RSK-0001');
+    ).toHaveAttribute('href', '/p/ARI/a/ARI-RSK-0001');
 
     // filtre type « Transitions » : posé dans l’adresse, le flux est relu filtré
     await page.getByRole('button', { name: 'Type d’événement' }).click();
     await page.getByRole('option', { name: 'Transitions' }).click();
     await expect(page).toHaveURL(/\?k=transition$/);
-    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/activity?kind=transition');
+    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/activity?kind=transition');
     await expect(table.getByRole('row')).toHaveCount(2); // en-tête + la seule transition
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ })).toContainText('open');
     await expect(table.getByRole('row', { name: /ARI-REQ-0002/ })).toContainText('in_progress');
@@ -170,12 +170,12 @@ test.describe('Rapports — Activité : API simulée (L50)', () => {
     await page.getByRole('option', { name: 'Tous' }).click();
     await expect(page).toHaveURL(`${ACTIVITE}`);
     await expect
-      .poll(() => sim.gets.filter((g) => g === 'GET /v1/projects/ARI/activity').length)
+      .poll(() => sim.gets.filter((g) => g === 'GET ?1/projects/ARI/activity').length)
       .toBeGreaterThanOrEqual(2);
     await page.getByRole('button', { name: 'Voir les événements plus anciens' }).click();
     await expect
       .poll(() => sim.gets)
-      .toContain('GET /v1/projects/ARI/activity?before=2026-11-29T10%3A00%3A00.000Z%7Ce4');
+      .toContain('GET ?1/projects/ARI/activity?before=2026-11-29T10%3A00%3A00.000Z%7Ce4');
     await expect(table.getByRole('row')).toHaveCount(6); // la seconde page est ajoutée
     await expect(
       page.getByRole('button', { name: 'Voir les événements plus anciens' }),
@@ -201,7 +201,7 @@ test.describe('Rapports — Risques : API réelle (L50)', () => {
 
     // les références de l'API réelle
     const matrix = (await (
-      await page.request.get('/v1/projects/ARI/risk-matrix', { headers })
+      await page.request.get('?1/projects/ARI/risk-matrix', { headers })
     ).json()) as {
       cells: { probability: number; impact: number; count: number }[];
       top: { key: string; probability: number; impact: number; criticality: number }[];
@@ -209,7 +209,7 @@ test.describe('Rapports — Risques : API réelle (L50)', () => {
     };
     const search = (await (
       await page.request.get(
-        `/v1/projects/ARI/search?q=${encodeURIComponent('type = risk ORDER BY criticality DESC')}&limit=200&offset=0`,
+        `?1/projects/ARI/search?q=${encodeURIComponent('type = risk ORDER BY criticality DESC')}&limit=200&offset=0`,
         { headers },
       )
     ).json()) as { total: number; hits: { key: string; risk?: { criticality: number | null } }[] };
@@ -278,14 +278,14 @@ test.describe('Rapports — Activité : API réelle (L50)', () => {
 
     // la première page de l'API (30 événements par défaut)
     const feed = (await (
-      await page.request.get('/v1/projects/ARI/activity', { headers })
+      await page.request.get('?1/projects/ARI/activity', { headers })
     ).json()) as {
       items: { id: string; kind: string; key: string; actorName: string }[];
       next: string | null;
       people: { subject: string; name: string }[];
     };
     const trackers = (await (
-      await page.request.get('/v1/projects/ARI/trackers', { headers })
+      await page.request.get('?1/projects/ARI/trackers', { headers })
     ).json()) as { key: string; name: string }[];
 
     await page.goto(ACTIVITE);
@@ -321,7 +321,7 @@ test.describe('Rapports — Activité : API réelle (L50)', () => {
     // filtre par type : l’adresse porte ?k= et la lecture est filtrée (comparaison à l’API filtrée)
     const kind = 'transition';
     const filtered = (await (
-      await page.request.get(`/v1/projects/ARI/activity?kind=${kind}`, { headers })
+      await page.request.get(`?1/projects/ARI/activity?kind=${kind}`, { headers })
     ).json()) as typeof feed;
     await page.getByRole('button', { name: 'Type d’événement' }).click();
     await page.getByRole('option', { name: 'Transitions' }).click();

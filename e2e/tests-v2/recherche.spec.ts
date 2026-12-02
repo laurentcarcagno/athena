@@ -35,7 +35,7 @@ test.describe('Recherche : API simulée (L34)', () => {
     const unexpected = await stubApi(page);
     // le tiroir lit le ticket ouvert (fiche, verrou, historique…)
     await stubTicketMeta(page);
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-BUG-0001$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-BUG-0001$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -71,7 +71,7 @@ test.describe('Recherche : API simulée (L34)', () => {
     // texte libre : `?q=` et requête composée (clé, titre, plein texte)
     await page.getByRole('textbox', { name: 'Recherche en texte libre' }).fill('watchdog');
     await page.locator('main#content').getByRole('button', { name: 'Rechercher' }).click();
-    await expect(page).toHaveURL(/\/v2\/recherche\?q=watchdog$/);
+    await expect(page).toHaveURL(/\?\/recherche\?q=watchdog$/);
     await expect
       .poll(() =>
         sim.queries.some((q) => q.includes('text ~ "watchdog"') && q.includes('key ~ "watchdog"')),
@@ -111,7 +111,7 @@ test.describe('Recherche : API simulée (L34)', () => {
     await expect(input).toHaveValue('status');
     // soumission en `?atql=`
     await page.locator('main#content').getByRole('button', { name: 'Rechercher' }).click();
-    await expect(page).toHaveURL(/\/v2\/recherche\?atql=status$/);
+    await expect(page).toHaveURL(/\?\/recherche\?atql=status$/);
     // requête invalide : alerte avec le message du serveur et la position
     await input.fill('status =');
     await page.locator('main#content').getByRole('button', { name: 'Rechercher' }).click();
@@ -135,9 +135,9 @@ test.describe('Recherche : API simulée (L34)', () => {
     await dialog.getByLabel('Nom de la recherche').fill('Ma recherche L34');
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.method === 'POST' && w.url.endsWith('/v1/searches')))
+      .poll(() => sim.writes.some((w) => w.method === 'POST' && w.url.endsWith('?1/searches')))
       .toBe(true);
-    expect(sim.writes.find((w) => w.url.endsWith('/v1/searches'))?.body).toMatchObject({
+    expect(sim.writes.find((w) => w.url.endsWith('?1/searches'))?.body).toMatchObject({
       name: 'Ma recherche L34',
     });
     await expect(page).toHaveURL(/filtre=s2/);
@@ -149,12 +149,12 @@ test.describe('Recherche : API simulée (L34)', () => {
       .click();
     await expect
       .poll(() =>
-        sim.writes.some((w) => w.method === 'DELETE' && /\/v1\/searches\/s\d+$/.test(w.url)),
+        sim.writes.some((w) => w.method === 'DELETE' && /\?1\/searches\/s\d+$/.test(w.url)),
       )
       .toBe(true);
     await expect(page).not.toHaveURL(/filtre=/);
     // la requête invalide envoyée volontairement (422) est une erreur de console attendue du navigateur
-    const attendues = errors.filter((e) => !e.includes('422') || !e.includes('/v1/search'));
+    const attendues = errors.filter((e) => !e.includes('422') || !e.includes('?1/search'));
     expect(attendues, `erreurs : ${attendues.join(' | ')}`).toEqual([]);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
@@ -190,7 +190,7 @@ test.describe('Recherche : live (L34)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     // crée un ticket par l'API sur ARI/BUG
     const stamp = Date.now();
-    const created = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+    const created = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
       data: { values: { title: `L34 recherche watchdog ${stamp}` } },
       headers,
     });
@@ -239,7 +239,7 @@ test.describe('Recherche : live (L34)', () => {
     await dialog.getByLabel('Nom de la recherche').fill(name);
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page).toHaveURL(/filtre=/);
-    const listed = await page.request.get('/v1/searches');
+    const listed = await page.request.get('?1/searches');
     expect((await listed.json()) as unknown[]).toEqual(
       expect.arrayContaining([expect.objectContaining({ name, projects: ['ARI'] })]),
     );

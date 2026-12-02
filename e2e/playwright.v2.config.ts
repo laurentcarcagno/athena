@@ -2,9 +2,9 @@ import { defineConfig } from '@playwright/test';
 import { apiEnv } from './support/api-env';
 
 /**
- * Parcours de la v2, servie comme en production : `vite preview` sert `apps/web-v2/dist` sous `/v2/`, avec les en-têtes de
- * `deploy/docker/headers.inc` (CSP comprise), et relaie `/auth`, `/v1` et `/healthz` vers l'API, comme nginx. Même port 3000 que la v1
- * (le BFF ne connaît qu'une origine) : les deux suites ne tournent jamais en même temps.
+ * Parcours de l'interface, servie comme en production : `vite preview` sert `apps/web-v2/dist` à la racine (`/`, base Vite par
+ * défaut depuis le retrait de la v1, L72), avec les en-têtes de `deploy/docker/headers.inc` (CSP comprise), et relaie `/auth`,
+ * `/v1` et `/healthz` vers l'API, comme nginx.
  *
  * Deux modes, choisis par `E2E_V2_MODE` :
  *  - `live` (défaut) : API, Keycloak, PostgreSQL et MinIO de développement (`deploy/dev`), base préparée par `global-setup.mjs` ;
@@ -39,6 +39,6 @@ export default defineConfig({
     ...(stub
       ? []
       : [{ command: 'node ../apps/api/dist/main.js', url: 'http://127.0.0.1:3001/healthz', env: apiEnv(), reuseExistingServer: false, timeout: 60_000 }]),
-    { command: `pnpm --filter @athena/web-v2 exec vite preview --port ${PORT} --strictPort`, url: `http://localhost:${PORT}/v2/`, reuseExistingServer: false, timeout: 60_000 },
+    { command: `pnpm --filter @athena/web-v2 exec vite preview --port ${PORT} --strictPort`, url: `http://localhost:${PORT}/`, reuseExistingServer: false, timeout: 60_000 },
   ],
 });

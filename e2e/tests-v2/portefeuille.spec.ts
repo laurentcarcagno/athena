@@ -14,7 +14,7 @@ import {
 
 /**
  * Portefeuilles et page de portefeuille, phase I (L53, maquette « Portefeuille ») : `/portefeuilles` (liste,
- * `GET /v1/portfolios/summary`) et `/portefeuilles/:clé` (section Santé : tableau de santé `GET …/health` avec
+ * `GET ?1/portfolios/summary`) et `/portefeuilles/:clé` (section Santé : tableau de santé `GET …/health` avec
  * santé forcée et note, tendance comparée à l’instantané précédent `GET …/trend`, filtres « tous » / « à risque »
  * en `?sante=risque`, alertes `GET …/alerts` et risques majeurs `GET …/risks`, réservés aux rôles de pilotage).
  *
@@ -39,7 +39,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
     await page.goto(LIST);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/summary');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/summary');
 
     // entrée du rail visible (écran livré, module ppm.portfolios actif par défaut en stub)
     const rail = page.getByRole('navigation', { name: 'Navigation principale' });
@@ -53,7 +53,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
     await expect(table.getByRole('row')).toHaveCount(3); // en-tête + 2
     const obs = table.getByRole('link', { name: 'Observation' });
     await expect(obs).toBeVisible();
-    await expect(obs).toHaveAttribute('href', '/v2/portefeuilles/obs');
+    await expect(obs).toHaveAttribute('href', '/portefeuilles/obs');
     await expect(table.getByRole('row', { name: /obs/ }).getByText('5')).toBeVisible();
     await expect(
       table.getByRole('row', { name: /spatial/ }).getByRole('link', { name: 'Spatial' }),
@@ -83,11 +83,11 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
     await expect(crumbs.getByRole('link', { name: 'Portefeuilles' })).toBeVisible();
 
     // les lectures de la section Santé, consignées
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs');
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/health');
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/trend');
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/alerts');
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/risks');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/health');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/trend');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/alerts');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/risks');
 
     // navigation des 16 sections, Santé courante
     const nav = page.getByRole('navigation', { name: 'Sections du portefeuille' });
@@ -141,7 +141,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
     // panneau Risques majeurs : les majeurs (20, 16, 12) en liens vers les fiches, le modéré (9) exclu
     const risks = page.getByRole('region', { name: 'Risques majeurs' });
     const link = risks.getByRole('link', { name: 'CRY1-RSK-0004' });
-    await expect(link).toHaveAttribute('href', '/v2/p/CRY1/a/CRY1-RSK-0004');
+    await expect(link).toHaveAttribute('href', '/p/CRY1/a/CRY1-RSK-0004');
     await expect(risks.getByText(/criticité 20 \(4 × 5\)/)).toBeVisible();
     await expect(risks.getByText('critique', { exact: true })).toBeVisible();
     await expect(risks.getByText('élevé', { exact: true })).toHaveCount(2);
@@ -196,10 +196,10 @@ test.describe('Portefeuilles et Portefeuille — Santé : API simulée (L53)', (
     await page.goto(PAGE);
     await expectStart(page);
     // le tableau de santé est lu (la finance lit la santé), les panneaux réservés sont dits
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/health');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/health');
     await expect(page.getByText(/Réservé aux rôles de pilotage/)).toHaveCount(2);
-    expect(sim.gets).not.toContain('GET /v1/portfolios/obs/alerts');
-    expect(sim.gets).not.toContain('GET /v1/portfolios/obs/risks');
+    expect(sim.gets).not.toContain('GET ?1/portfolios/obs/alerts');
+    expect(sim.gets).not.toContain('GET ?1/portfolios/obs/risks');
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
 
@@ -227,7 +227,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
     if (STUB) return;
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
-    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
   });
 
   test('la page est lue contre la vraie pile et comparée aux réponses de l’API', async ({
@@ -242,14 +242,14 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // Amorçage par l’API (admin.dev) : portefeuille créé, projet ARI rattaché avec santé forcée et note.
-    const created = await page.request.post('/v1/portfolios', {
+    const created = await page.request.post('?1/portfolios', {
       data: { key: KEY, name: 'L53 e2e' },
       headers,
     });
-    expect([200, 201, 409], `POST /v1/portfolios : ${created.status()}`).toContain(
+    expect([200, 201, 409], `POST ?1/portfolios : ${created.status()}`).toContain(
       created.status(),
     );
-    const set = await page.request.put(`/v1/portfolios/${KEY}/projects/ARI`, {
+    const set = await page.request.put(`?1/portfolios/${KEY}/projects/ARI`, {
       data: { health: 'attention', note: 'amorçage L53 : santé forcée avec note' },
       headers,
     });
@@ -257,13 +257,13 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
 
     // les références de l’API réelle
     const summary = (await (
-      await page.request.get(`/v1/portfolios/${KEY}`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}`, { headers })
     ).json()) as {
       portfolio: { key: string; name: string };
       projects: { key: string; health: string; overridden: boolean; note: string }[];
     };
     const health = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/health`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/health`, { headers })
     ).json()) as {
       rows: {
         key: string;
@@ -278,12 +278,12 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
       hiddenByState: number;
     };
     const alerts = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/alerts`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/alerts`, { headers })
     ).json()) as {
       alerts: { kind: string; project: string | null; team: string | null; value: number }[];
     };
     const risks = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/risks`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/risks`, { headers })
     ).json()) as {
       top: {
         key: string;
@@ -294,7 +294,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
       }[];
       total: number;
     };
-    const list = (await (await page.request.get('/v1/portfolios/summary', { headers })).json()) as {
+    const list = (await (await page.request.get('?1/portfolios/summary', { headers })).json()) as {
       portfolio: { key: string; name: string };
       totals: { projects: number; byHealth: Record<string, number> };
     }[];
@@ -306,7 +306,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
     const row = table.getByRole('row', { name: new RegExp(KEY) });
     await expect(row.getByRole('link', { name: 'L53 e2e' })).toHaveAttribute(
       'href',
-      `/v2/portefeuilles/${KEY}`,
+      `/portefeuilles/${KEY}`,
     );
     const mine = list.find((s) => s.portfolio.key === KEY);
     expect(mine?.totals.projects).toBe(health.totals.projects);
@@ -346,7 +346,7 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
     for (const m of majors)
       await expect(risksPanel.getByRole('link', { name: m.key })).toHaveAttribute(
         'href',
-        `/v2/p/${m.project}/a/${m.key}`,
+        `/p/${m.project}/a/${m.key}`,
       );
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -374,11 +374,11 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
     const token = ((await tokenResponse.json()) as { access_token: string }).access_token;
     const bearer = { Authorization: `Bearer ${token}` };
     const KEY2 = 'l53-fin';
-    await request.post('http://127.0.0.1:3001/v1/portfolios', {
+    await request.post('http://127.0.0.1:3001?1/portfolios', {
       headers: bearer,
       data: { key: KEY2, name: 'L53 finance' },
     });
-    const set = await request.put(`http://127.0.0.1:3001/v1/portfolios/${KEY2}/projects/ARI`, {
+    const set = await request.put(`http://127.0.0.1:3001?1/portfolios/${KEY2}/projects/ARI`, {
       headers: bearer,
       data: { health: 'attention', note: 'amorçage L53 finance' },
     });
@@ -398,10 +398,10 @@ test.describe('Portefeuilles et Portefeuille — Santé : API réelle (L53)', ()
     await expect(page.getByText(/Réservé aux rôles de pilotage/)).toHaveCount(2);
 
     // nettoyage
-    await request.delete(`http://127.0.0.1:3001/v1/portfolios/${KEY2}`, { headers: bearer });
+    await request.delete(`http://127.0.0.1:3001?1/portfolios/${KEY2}`, { headers: bearer });
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     // B-04 : un compte finance seul se voit refuser les lectures de base de la coque (403 tolérés par la coque)
-    const refusCoque = ['/v1/appearance', '/v1/me/preferences', '/v1/me/events'];
+    const refusCoque = ['?1/appearance', '?1/me/preferences', '?1/me/events'];
     expect(
       errors.filter((e) => !refusCoque.some((p) => e.includes(`403 (Forbidden) (${ORIGIN}${p})`))),
       `erreurs : ${errors.join(' | ')}`,

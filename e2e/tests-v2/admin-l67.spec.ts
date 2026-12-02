@@ -59,7 +59,7 @@ test.describe('Administration L67 : API simulée', () => {
     await expect(table.getByText('bug', { exact: true })).toBeVisible();
     await expect(table.getByText('Livré')).toBeVisible();
     await expect(table.getByText('Organisation')).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/tracker-types');
+    expect(calls.gets).toContain('GET ?1/tracker-types');
 
     // création : aperçu d'impact avant le bouton Valider
     await page.getByRole('button', { name: 'Créer un type' }).click();
@@ -71,7 +71,7 @@ test.describe('Administration L67 : API simulée', () => {
     await expect(dialog.getByText(/Le type type-e2e « Type e2e » est créé/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« type-e2e » créé.')).toBeVisible();
-    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '/v1/tracker-types');
+    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '?1/tracker-types');
     expect(post?.body).toMatchObject({ key: 'type-e2e', name: 'Type e2e' });
 
     // suppression avec aperçu dans une fenêtre alertdialog
@@ -83,7 +83,7 @@ test.describe('Administration L67 : API simulée', () => {
     await confirm.getByRole('button', { name: 'Supprimer' }).click();
     await expect(page.getByText('« mon-type » supprimé.')).toBeVisible();
     expect(
-      calls.writes.some((w) => w.method === 'DELETE' && w.url === '/v1/tracker-types/mon-type'),
+      calls.writes.some((w) => w.method === 'DELETE' && w.url === '?1/tracker-types/mon-type'),
     ).toBe(true);
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -114,7 +114,7 @@ test.describe('Administration L67 : API simulée', () => {
     await expect(dialog.getByText(/Le gabarit gab-e2e reprend le tracker BUG/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« gab-e2e » créé.')).toBeVisible();
-    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '/v1/tracker-templates');
+    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '?1/tracker-templates');
     expect(post?.body).toMatchObject({
       key: 'gab-e2e',
       fromTracker: { project: 'ARI', tracker: 'BUG' },
@@ -148,7 +148,7 @@ test.describe('Administration L67 : API simulée', () => {
     await expect(page.getByText('Version 1.0 de « mon-gabarit » publiée.')).toBeVisible();
     expect(
       calls.writes.some(
-        (w) => w.method === 'POST' && w.url === '/v1/project-templates/mon-gabarit/publish',
+        (w) => w.method === 'POST' && w.url === '?1/project-templates/mon-gabarit/publish',
       ),
     ).toBe(true);
 
@@ -176,7 +176,7 @@ test.describe('Administration L67 : API simulée', () => {
     await imp.getByRole('button', { name: 'Importer' }).click();
     await expect(page.getByText('Gabarit « importe » créé depuis le YAML.')).toBeVisible();
     expect(
-      calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/project-templates/import'),
+      calls.writes.some((w) => w.method === 'POST' && w.url === '?1/project-templates/import'),
     ).toBe(true);
 
     // montée de version du projet ARI (?projet=ARI) : rapport d'impact de l'API avant « Appliquer »
@@ -190,12 +190,12 @@ test.describe('Administration L67 : API simulée', () => {
     await expect(page.getByText('Montée de version appliquée : version 2.0.')).toBeVisible();
     expect(
       calls.writes.some(
-        (w) => w.method === 'POST' && w.url === `/v1/projects/ARI/template/upgrade`,
+        (w) => w.method === 'POST' && w.url === `?1/projects/ARI/template/upgrade`,
       ),
     ).toBe(true);
     expect(
       calls.writes.some(
-        (w) => w.method === 'POST' && w.url === `/v1/projects/ARI/template/upgrade-preview`,
+        (w) => w.method === 'POST' && w.url === `?1/projects/ARI/template/upgrade-preview`,
       ),
     ).toBe(true);
 
@@ -225,7 +225,7 @@ test.describe('Administration L67 : API simulée', () => {
     ).toBeVisible();
     await ld.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« relates_e2e » créé.')).toBeVisible();
-    expect(calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/link-types')).toBe(true);
+    expect(calls.writes.some((w) => w.method === 'POST' && w.url === '?1/link-types')).toBe(true);
 
     await page.goto(COVERAGE);
     const coverage = page.getByRole('grid', { name: 'Règles de couverture' });
@@ -244,7 +244,7 @@ test.describe('Administration L67 : API simulée', () => {
     await cd.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« regle-e2e » créé.')).toBeVisible();
     const postRule = calls.writes.find(
-      (w) => w.method === 'POST' && w.url === '/v1/coverage-rules',
+      (w) => w.method === 'POST' && w.url === '?1/coverage-rules',
     );
     expect(postRule?.body).toMatchObject({
       key: 'regle-e2e',
@@ -266,7 +266,7 @@ test.describe('Administration L67 : API simulée', () => {
     await sd.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« site_e2e » créé.')).toBeVisible();
     expect(
-      calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/shared-fields/site_e2e'),
+      calls.writes.some((w) => w.method === 'PUT' && w.url === '?1/shared-fields/site_e2e'),
     ).toBe(true);
 
     expect(errors).toEqual([]);
@@ -291,7 +291,7 @@ test.describe('Administration L67 : live', () => {
     // la liste de l'organisation est servie par l'API (éventuellement vide à l'amorçage)
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
-    const before = (await (await page.request.get('/v1/coverage-rules', { headers })).json()) as {
+    const before = (await (await page.request.get('?1/coverage-rules', { headers })).json()) as {
       key: string;
     }[];
     expect(Array.isArray(before)).toBe(true);
@@ -310,7 +310,7 @@ test.describe('Administration L67 : live', () => {
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('« e2e-l67 » créé.')).toBeVisible();
-    const after = (await (await page.request.get('/v1/coverage-rules', { headers })).json()) as {
+    const after = (await (await page.request.get('?1/coverage-rules', { headers })).json()) as {
       key: string;
       name: string;
     }[];
@@ -326,7 +326,7 @@ test.describe('Administration L67 : live', () => {
     await confirm.getByRole('button', { name: 'Supprimer' }).click();
     await expect(page.getByText('« e2e-l67 » supprimé.')).toBeVisible();
     const afterDelete = (await (
-      await page.request.get('/v1/coverage-rules', { headers })
+      await page.request.get('?1/coverage-rules', { headers })
     ).json()) as {
       key: string;
     }[];

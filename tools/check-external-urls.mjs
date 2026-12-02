@@ -16,12 +16,12 @@ export const ALLOWED_HOSTS = [/^[^.]+$/, /^localhost$/, /^127\.0\.0\.1$/, /^\[?:
 /** Dossiers de données de référence : liens de documentation des normes, affichés mais jamais interrogés. */
 export const REFERENCE_DATA = ['apps/api/src/core/templates/'];
 /**
- * Interface v1 (`apps/web`, `packages/ui`) et interface v2 (`apps/web-v2`, `packages/ui-v2`, `packages/tokens-v2`, `packages/web-core`) : sources, puis
- * `dist` avec `--dist`. Un paquet qui n'existe pas encore (`packages/ui-v2` avant le lot L10) est ignoré.
+ * L'interface (`apps/web-v2`, `packages/ui-v2`, `packages/tokens-v2`, `packages/web-core` — la v1 `apps/web` a été retirée en L72) :
+ * sources, puis `dist` avec `--dist`. Un dossier absent est ignoré.
  * `tools/ui-v2` est contrôlé aussi : c'est lui qui rend les maquettes, il ne doit contacter aucun hôte.
  */
-export const SOURCES = ['apps/web/src', 'apps/web/index.html', 'packages/ui/src', 'apps/api/src', 'deploy/helm', 'deploy/docker', 'apps/web-v2', 'packages/ui-v2', 'packages/tokens-v2', 'packages/web-core', 'tools/ui-v2'];
-export const DISTS = ['apps/web/dist', 'packages/ui/dist', 'apps/web-v2/dist', 'packages/ui-v2/dist', 'packages/tokens-v2/dist', 'packages/web-core/dist'];
+export const SOURCES = ['apps/api/src', 'deploy/helm', 'deploy/docker', 'apps/web-v2', 'packages/ui-v2', 'packages/tokens-v2', 'packages/web-core', 'tools/ui-v2'];
+export const DISTS = ['apps/web-v2/dist', 'packages/ui-v2/dist', 'packages/tokens-v2/dist', 'packages/web-core/dist'];
 /**
  * Exceptions par fichier : hôtes nommés dans le code sans jamais être joints. `render-maquettes.mjs` reconnaît la requête de polices des
  * maquettes (Google Fonts) pour la remplacer par les polices locales : l'adresse sert de motif d'interception, la requête est interrompue.

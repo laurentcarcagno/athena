@@ -72,7 +72,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await expectStart(page);
 
     // liste consignées : 3 instantanés, sortes et libellés rendus
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/snapshots');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/snapshots');
     await expect(page.getByText('3 instantanés')).toBeVisible();
     const grid = page.getByRole('grid', { name: /Instantanés du portefeuille Observation/ });
     await expect(grid.getByRole('row')).toHaveCount(4); // en-tête + 3
@@ -85,7 +85,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     // détail dans l’adresse : `?id=` relit `…/snapshots/:id`, lignes figées et totaux
     await page.goto(`${PAGE}/instantanes?id=${SNAP_REVIEW}`);
     await expectStart(page);
-    await expect.poll(() => sim.gets).toContain(`GET /v1/portfolios/obs/snapshots/${SNAP_REVIEW}`);
+    await expect.poll(() => sim.gets).toContain(`GET ?1/portfolios/obs/snapshots/${SNAP_REVIEW}`);
     const detail = page.getByRole('grid', {
       name: /Projets figés dans l’instantané du portefeuille/,
     });
@@ -101,7 +101,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await expect
       .poll(() =>
         sim.gets.includes(
-          `GET /v1/portfolios/obs/snapshots/compare?a=${SNAP_MANUAL}&b=${SNAP_REVIEW}`,
+          `GET ?1/portfolios/obs/snapshots/compare?a=${SNAP_MANUAL}&b=${SNAP_REVIEW}`,
         ),
       )
       .toBe(true);
@@ -118,7 +118,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await page.goto(`${PAGE}/instantanes`);
     await expectStart(page);
     await page.getByRole('button', { name: 'Figer un instantané' }).click();
-    await expect.poll(() => sim.writes).toContain('POST /v1/portfolios/obs/snapshots');
+    await expect.poll(() => sim.writes).toContain('POST ?1/portfolios/obs/snapshots');
     await expect(page).toHaveURL(new RegExp(`instantanes\\?id=${SNAP_TAKEN}$`));
 
     // la rétention se règle en modale (préremplie du réglage de l’organisation), PUT consigné
@@ -129,7 +129,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await expect(dialog.getByLabel('Semaines (périodiques et manuels)')).toHaveValue('12');
     await expect(dialog.getByLabel('Mois (instantanés de revue)')).toHaveValue('120');
     await dialog.getByRole('button', { name: 'Enregistrer' }).click();
-    await expect.poll(() => sim.writes).toContain('PUT /v1/portfolios/obs/snapshot-retention');
+    await expect.poll(() => sim.writes).toContain('PUT ?1/portfolios/obs/snapshot-retention');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -149,7 +149,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     // liste des revues
     await page.goto(`${PAGE}/revues`);
     await expectStart(page);
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/reviews');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/reviews');
     await expect(page.getByText('2 revues')).toBeVisible();
     const grid = page.getByRole('grid', { name: /Revues du portefeuille Observation/ });
     await expect(grid.getByRole('row')).toHaveCount(3); // en-tête + 2
@@ -163,12 +163,12 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await dialog.getByLabel('Date de tenue (AAAA-MM-JJ)').fill('2027-01-15');
     await dialog.getByLabel('Compte rendu (facultatif)').fill('CR saisi');
     await dialog.getByRole('button', { name: 'Préparer la revue' }).click();
-    await expect.poll(() => sim.writes).toContain('POST /v1/portfolios/obs/reviews');
+    await expect.poll(() => sim.writes).toContain('POST ?1/portfolios/obs/reviews');
     await expect(page).toHaveURL(new RegExp(`revues/${REVIEW_DRAFT}$`));
     await expectStart(page);
 
     // le dossier : lecture consignées, compte rendu, tuiles, tableau figé, projet en difficulté, marquage, PDF
-    await expect.poll(() => sim.gets).toContain(`GET /v1/portfolios/obs/reviews/${REVIEW_DRAFT}`);
+    await expect.poll(() => sim.gets).toContain(`GET ?1/portfolios/obs/reviews/${REVIEW_DRAFT}`);
     const article = page.getByLabel(/Dossier de revue du portefeuille Observation/);
     await expect(article).toBeVisible();
     await expect(
@@ -177,7 +177,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await expect(page.getByRole('button', { name: 'Exporter en PDF' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Retour aux revues' })).toHaveAttribute(
       'href',
-      '/v2/portefeuilles/obs/revues',
+      '/portefeuilles/obs/revues',
     );
     await expect(article.getByText('Brouillon')).toBeVisible();
     await expect(article.getByText(/Préparée par Pierre/)).toBeVisible();
@@ -189,7 +189,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await page.getByRole('button', { name: 'Marquer comme tenue' }).click();
     await expect
       .poll(() => sim.writes)
-      .toContain(`PATCH /v1/portfolios/obs/reviews/${REVIEW_DRAFT}`);
+      .toContain(`PATCH ?1/portfolios/obs/reviews/${REVIEW_DRAFT}`);
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -229,7 +229,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     await page.goto(`${PAGE}/revues/${REVIEW_HELD}`);
     await expectStart(page);
     await expect(page.getByText(/Réservé aux rôles de pilotage/)).toBeVisible();
-    await expect.poll(() => simP.gets).toContain('GET /v1/portfolios/obs');
+    await expect.poll(() => simP.gets).toContain('GET ?1/portfolios/obs');
     expect(sim.gets.some((g) => g.includes('/snapshots'))).toBe(false);
     expect(sim.gets.some((g) => g.includes('/reviews'))).toBe(false);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -247,10 +247,10 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     if (STUB) return;
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
-    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
     // la santé forcée posée sur ARI est retirée (note remise à zéro)
     await page.request
-      .put(`/v1/portfolios/${KEY}/projects/${PROJECT}`, { data: {}, headers })
+      .put(`?1/portfolios/${KEY}/projects/${PROJECT}`, { data: {}, headers })
       .catch(() => undefined);
   });
 
@@ -264,15 +264,15 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // Amorçage par l'API (admin.dev) : portefeuille créé, projet ARI rattaché (amorçage idempotent).
-    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
-    const created = await page.request.post('/v1/portfolios', {
+    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    const created = await page.request.post('?1/portfolios', {
       data: { key: KEY, name: 'L55 e2e' },
       headers,
     });
-    expect([200, 201, 409], `POST /v1/portfolios : ${created.status()}`).toContain(
+    expect([200, 201, 409], `POST ?1/portfolios : ${created.status()}`).toContain(
       created.status(),
     );
-    const set = await page.request.put(`/v1/portfolios/${KEY}/projects/${PROJECT}`, {
+    const set = await page.request.put(`?1/portfolios/${KEY}/projects/${PROJECT}`, {
       data: {},
       headers,
     });
@@ -283,12 +283,12 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
 
     // Deux instantanés manuels, avec une santé forcée différente entre les deux (écart de comparaison).
     const snapA = (await (
-      await page.request.post(`/v1/portfolios/${KEY}/snapshots`, {
+      await page.request.post(`?1/portfolios/${KEY}/snapshots`, {
         data: { kind: 'manual', label: 'Avant' },
         headers,
       })
     ).json()) as { id: string };
-    const forced = await page.request.put(`/v1/portfolios/${KEY}/projects/${PROJECT}`, {
+    const forced = await page.request.put(`?1/portfolios/${KEY}/projects/${PROJECT}`, {
       data: { health: 'attention', note: 'Forcée pour le test L55' },
       headers,
     });
@@ -297,14 +297,14 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
       `PUT santé forcée : ${forced.status()} ${await forced.text()}`,
     ).toBeTruthy();
     const snapB = (await (
-      await page.request.post(`/v1/portfolios/${KEY}/snapshots`, {
+      await page.request.post(`?1/portfolios/${KEY}/snapshots`, {
         data: { kind: 'manual', label: 'Après' },
         headers,
       })
     ).json()) as { id: string };
     expect(snapA.id).not.toBe(snapB.id);
     // Rétention propre au portefeuille.
-    const ret = await page.request.put(`/v1/portfolios/${KEY}/snapshot-retention`, {
+    const ret = await page.request.put(`?1/portfolios/${KEY}/snapshot-retention`, {
       data: { weeks: 26, reviewMonths: 60 },
       headers,
     });
@@ -312,7 +312,7 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     // Une revue (qui fige aussi un instantané « revue »).
     const today = new Date().toISOString().slice(0, 10);
     const review = (await (
-      await page.request.post(`/v1/portfolios/${KEY}/reviews`, {
+      await page.request.post(`?1/portfolios/${KEY}/reviews`, {
         data: { heldOn: today, summary: 'Revue L55 e2e' },
         headers,
       })
@@ -321,14 +321,14 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
 
     // Les références de l'API réelle.
     const list = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/snapshots`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/snapshots`, { headers })
     ).json()) as { id: string; label: string; kind: string }[];
     const detailB = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/snapshots/${snapB.id}`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/snapshots/${snapB.id}`, { headers })
     ).json()) as { lines: { key: string; health: string }[]; totals: { projects: number } };
     const cmp = (await (
       await page.request.get(
-        `/v1/portfolios/${KEY}/snapshots/compare?a=${snapA.id}&b=${snapB.id}`,
+        `?1/portfolios/${KEY}/snapshots/compare?a=${snapA.id}&b=${snapB.id}`,
         { headers },
       )
     ).json()) as {
@@ -339,10 +339,10 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
       }[];
     };
     const reviews = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/reviews`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/reviews`, { headers })
     ).json()) as { id: string; heldOn: string; state: string }[];
     const dossier = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/reviews/${review.id}`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/reviews/${review.id}`, { headers })
     ).json()) as {
       review: { id: string; state: string; summary: string };
       portfolio: { key: string; name: string };
@@ -404,12 +404,12 @@ test.describe('Portefeuille — Instantanés, Revues et dossier imprimable : API
     else await expect(page.locator('.ath-dossier__marking')).toHaveCount(0);
 
     // Le brouillon se marque comme tenue par l'API, puis n'est plus modifiable (409).
-    const held = await page.request.patch(`/v1/portfolios/${KEY}/reviews/${review.id}`, {
+    const held = await page.request.patch(`?1/portfolios/${KEY}/reviews/${review.id}`, {
       data: { state: 'held' },
       headers,
     });
     expect(held.ok(), `PATCH tenue : ${held.status()} ${await held.text()}`).toBeTruthy();
-    const again = await page.request.patch(`/v1/portfolios/${KEY}/reviews/${review.id}`, {
+    const again = await page.request.patch(`?1/portfolios/${KEY}/reviews/${review.id}`, {
       data: { summary: 'non' },
       headers,
     });

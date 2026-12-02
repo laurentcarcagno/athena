@@ -288,7 +288,7 @@ async function stubTicket(page: Page): Promise<Sim> {
       expiresAt: '2026-11-26T10:05:00.000Z',
       mine: sim.lock.holder === 'u1',
     };
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/lock$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/lock$/, (route) => {
     const method = route.request().method();
     if (method === 'GET') return json(route, { lock: lockView() });
     sim.lockCalls.push(method);
@@ -310,27 +310,27 @@ async function stubTicket(page: Page): Promise<Sim> {
     sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
     return json(route, { lock: lockView() });
   });
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/lock\/takeover$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/lock\/takeover$/, (route) => {
     sim.lockCalls.push('POST');
     sim.lock = { holder: 'u1', holderName: 'Admin Dev' };
     return json(route, { lock: lockView(), previousHolder: 'u-alice' });
   });
   // le code et le temps de la fiche (onglet Code, onglet Temps, blocs de la colonne des champs) : aucun
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/(code-refs|backports)$/, (route) =>
     json(route, []),
   );
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/worklog$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/worklog$/, (route) =>
     json(route, { rows: [] }),
   );
-  await page.route(/\/v1\/projects\/SAT1\/code-repos$/, (route) => json(route, []));
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/links$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/code-repos$/, (route) => json(route, []));
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/links$/, (route) =>
     json(route, sim.links),
   );
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) =>
     json(route, sim.docLinks),
   );
   // la discussion (L27) : commentaires et pièces jointes, écrits par POST/DELETE simulés
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/comments$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/comments$/, (route) => {
     const method = route.request().method();
     sim.discussionCalls.push(`${method} comments`);
     if (method === 'GET') return json(route, sim.comments);
@@ -345,7 +345,7 @@ async function stubTicket(page: Page): Promise<Sim> {
     sim.comments = [...sim.comments, comment];
     return json(route, comment, 201);
   });
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/attachments$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/attachments$/, (route) => {
     const method = route.request().method();
     sim.discussionCalls.push(`${method} attachments`);
     if (method === 'GET') return json(route, sim.attachments);
@@ -362,7 +362,7 @@ async function stubTicket(page: Page): Promise<Sim> {
     sim.attachments = [...sim.attachments, att];
     return json(route, att, 201);
   });
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/attachments\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/attachments\/[^/]+$/, (route) => {
     const id = route.request().url().split('/').pop()!;
     sim.discussionCalls.push(`${route.request().method()} attachments/${id}`);
     if (route.request().method() === 'DELETE') {
@@ -375,7 +375,7 @@ async function stubTicket(page: Page): Promise<Sim> {
       body: 'Contenu **en gras**',
     });
   });
-  await page.route(/\/v1\/projects\/SAT1\/search\?/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/search\?/, (route) =>
     json(route, {
       total: 1,
       hits: [
@@ -395,7 +395,7 @@ async function stubTicket(page: Page): Promise<Sim> {
     }),
   );
   await page.route(
-    /\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links\/[^/]+\/[^/]+\/acknowledge$/,
+    /\?1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links\/[^/]+\/[^/]+\/acknowledge$/,
     (route) => {
       sim.linkCalls.push(
         `POST ${new URL(route.request().url()).pathname.split('/').slice(-3).join('/')}`,
@@ -407,7 +407,7 @@ async function stubTicket(page: Page): Promise<Sim> {
       return route.fulfill({ status: 204 });
     },
   );
-  await page.route(/\/v1\/projects\/SAT1\/links\/[^/]+(\/clear-suspect)?$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/links\/[^/]+(\/clear-suspect)?$/, (route) => {
     const parts = new URL(route.request().url()).pathname.split('/');
     const clearing = parts[parts.length - 1] === 'clear-suspect';
     const id = clearing ? parts[parts.length - 2] : parts[parts.length - 1];
@@ -419,25 +419,25 @@ async function stubTicket(page: Page): Promise<Sim> {
       : (sim.links as { id: string }[]).filter((l) => l.id !== id);
     return route.fulfill({ status: 204 });
   });
-  await page.route(/\/v1\/projects\/SAT1\/trackers\/TC$/, (route) => json(route, TEST_TRACKER));
-  await page.route(/\/v1\/projects$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/trackers\/TC$/, (route) => json(route, TEST_TRACKER));
+  await page.route(/\?1\/projects$/, (route) =>
     json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]),
   );
-  await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) => json(route, TRACKER));
-  await page.route(/\/v1\/tracker-types$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/trackers\/SRS$/, (route) => json(route, TRACKER));
+  await page.route(/\?1\/tracker-types$/, (route) =>
     json(route, [{ key: 'requirement', name: 'Exigence' }]),
   );
-  await page.route(/\/v1\/projects\/SAT1\/members$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/members$/, (route) =>
     json(route, [
       { subject: 'u-1', username: 'laurent', displayName: 'Laurent C.', role: 'manager' },
       { subject: 'u-2', username: 'chloe', displayName: 'Chloé R.', role: 'member' },
     ]),
   );
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/history$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/history$/, (route) =>
     json(route, sim.history),
   );
   // l'onglet Historique (L28) : restauration (POST …/restore, verrouillée) et baselines du projet
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/restore$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/restore$/, (route) => {
     const body = route.request().postDataJSON() as { version: number; expectedVersion: number };
     sim.restoreCalls.push(body);
     const target = (sim.history as { version: number }[]).find((r) => r.version === body.version);
@@ -456,9 +456,9 @@ async function stubTicket(page: Page): Promise<Sim> {
     sim.artifact = { ...sim.artifact, version: sim.artifact.version + 1 };
     return json(route, sim.artifact);
   });
-  await page.route(/\/v1\/projects\/SAT1\/baselines$/, (route) => json(route, sim.baselines));
+  await page.route(/\?1\/projects\/SAT1\/baselines$/, (route) => json(route, sim.baselines));
   // l'onglet Approbation (L28) : circuit d'approbation et décisions
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/approval$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/approval$/, (route) =>
     json(
       route,
       sim.approval ?? {
@@ -472,7 +472,7 @@ async function stubTicket(page: Page): Promise<Sim> {
       },
     ),
   );
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/approval\/decision$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/approval\/decision$/, (route) => {
     const body = route.request().postDataJSON() as { decision: string; comment: string };
     sim.approvalCalls.push(body);
     sim.approval = {
@@ -506,11 +506,11 @@ async function stubTicket(page: Page): Promise<Sim> {
     };
     return json(route, sim.approval);
   });
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+\/transitions$/, (route) => {
     sim.artifact = { ...sim.artifact, status: 'done', version: sim.artifact.version + 1 };
     return json(route, sim.artifact);
   });
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) => {
     if (route.request().method() === 'PATCH') {
       const body = route.request().postDataJSON() as {
         values: Record<string, unknown>;
@@ -543,7 +543,7 @@ async function stubTicket(page: Page): Promise<Sim> {
     return json(route, sim.artifact);
   });
   // les tickets reliés (après la route générale du ticket : Playwright essaie la dernière en premier)
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/SAT1-TST-000[34]$/, (route) => {
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/SAT1-TST-000[34]$/, (route) => {
     const key = route.request().url().endsWith('0003') ? 'SAT1-TST-0003' : 'SAT1-TST-0004';
     return json(route, neighbor(key, 'TC', key.endsWith('3') ? 'passed' : 'todo'));
   });
@@ -665,7 +665,7 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(comments.getByRole('listitem')).toHaveCount(1);
     await expect(comments.getByRole('link', { name: 'SAT1-REQ-0043' })).toHaveAttribute(
       'href',
-      `/v2/p/SAT1/a/SAT1-REQ-0043`,
+      `/p/SAT1/a/SAT1-REQ-0043`,
     );
     await expect(comments).toContainText('@Chloé R.');
     // publier un commentaire : POST, relecture, champ vidé
@@ -916,7 +916,7 @@ test.describe('fiche ticket : API simulée', () => {
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect
       .poll(() => marking.writes)
-      .toContain(`PUT /v1/projects/SAT1/artifacts/${KEY}/marking`);
+      .toContain(`PUT ?1/projects/SAT1/artifacts/${KEY}/marking`);
     // la pastille de l'en-tête passe à ITAR sans attendre le flux
     await expect(page.locator('.ath-ticket__protection')).toHaveAttribute('data-level', 'ITAR');
 
@@ -1056,7 +1056,7 @@ test.describe('fiche ticket : API simulée', () => {
 /** Un ticket neuf dans le tracker `BUG` de la base de développement (créé par l'API, avec le jeton CSRF de la session). */
 async function createBug(page: Page, title: string): Promise<string> {
   const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
-  const response = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+  const response = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
     data: { values: { title, severity: 'mineure' } },
     headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
   });
@@ -1086,7 +1086,7 @@ async function readBug(
   page: Page,
   key: string,
 ): Promise<{ status: string; version: number; values: Record<string, unknown> }> {
-  return (await (await page.request.get(`/v1/projects/ARI/artifacts/${key}`)).json()) as {
+  return (await (await page.request.get(`?1/projects/ARI/artifacts/${key}`)).json()) as {
     status: string;
     version: number;
     values: Record<string, unknown>;
@@ -1126,7 +1126,7 @@ test.describe('fiche ticket : API réelle', () => {
     };
     const lockOf = async (page: Page, key: string) =>
       (
-        (await (await page.request.get(`/v1/projects/ARI/artifacts/${key}/lock`)).json()) as {
+        (await (await page.request.get(`?1/projects/ARI/artifacts/${key}/lock`)).json()) as {
           lock: { mine: boolean; holderName: string } | null;
         }
       ).lock;
@@ -1136,20 +1136,20 @@ test.describe('fiche ticket : API réelle', () => {
     try {
       await login(editor, `${BASE}`, 'admin.dev', 'dev-only-admin');
       const key = await createBug(editor, TITLE);
-      const path = `/v1/projects/ARI/artifacts/${key}`;
+      const path = `?1/projects/ARI/artifacts/${key}`;
       await login(reader, `${BASE}`, 'pm.dev', 'dev-only-pm');
-      await reader.request.get('/v1/projects'); // le compte est connu de l'API (premier appel) avant d'être ajouté au projet
+      await reader.request.get('?1/projects'); // le compte est connu de l'API (premier appel) avant d'être ajouté au projet
       const pmId = (
         (await (await reader.request.get('/auth/session')).json()) as { user: { id: string } }
       ).user.id;
-      const members = (await (await editor.request.get('/v1/projects/ARI/members')).json()) as {
+      const members = (await (await editor.request.get('?1/projects/ARI/members')).json()) as {
         subject: string;
         role: string;
       }[];
       const already = members.find((m) => m.subject === pmId);
       pmRestore = { id: pmId, before: already ? { role: already.role } : null };
       expect(
-        (await write(editor, 'PUT', `/v1/projects/ARI/members/${pmId}`, { role: 'manager' }))
+        (await write(editor, 'PUT', `?1/projects/ARI/members/${pmId}`, { role: 'manager' }))
           .status,
       ).toBeLessThan(300);
 
@@ -1268,7 +1268,7 @@ test.describe('fiche ticket : API réelle', () => {
           csrf: string;
         };
         const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
-        const url = `/v1/projects/ARI/members/${pmRestore.id}`;
+        const url = `?1/projects/ARI/members/${pmRestore.id}`;
         if (pmRestore.before === null)
           await editor.request.delete(url, { headers }).catch(() => undefined);
         else
@@ -1329,7 +1329,7 @@ test.describe('fiche ticket : API réelle', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Fiche : conflit' })).toBeVisible();
     // « l'autre personne » : même compte, par l'API, avec la version lue par la page (1)
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
-    const other = await page.request.patch(`/v1/projects/ARI/artifacts/${key}`, {
+    const other = await page.request.patch(`?1/projects/ARI/artifacts/${key}`, {
       data: { values: { severity: 'bloquante' }, version: 1 },
       headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
     });
@@ -1373,7 +1373,7 @@ test.describe('fiche ticket : API réelle', () => {
     await expect
       .poll(async () => {
         const links = (await (
-          await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)
+          await page.request.get(`?1/projects/ARI/artifacts/${from}/links`)
         ).json()) as unknown[];
         return JSON.stringify(links).includes(to);
       })
@@ -1388,13 +1388,13 @@ test.describe('fiche ticket : API réelle', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const from = await createBug(page, 'Fiche : liens, origine');
     const to = await createBug(page, 'Fiche : liens, cible');
-    const made = await page.request.post(`/v1/projects/ARI/artifacts/${from}/links`, {
+    const made = await page.request.post(`?1/projects/ARI/artifacts/${from}/links`, {
       data: { to, type: 'blocks' },
       headers,
     });
     expect(made.ok(), `lien : ${made.status()}`).toBe(true);
     const linksOf = async () =>
-      (await (await page.request.get(`/v1/projects/ARI/artifacts/${from}/links`)).json()) as {
+      (await (await page.request.get(`?1/projects/ARI/artifacts/${from}/links`)).json()) as {
         id: string;
         suspect: boolean;
       }[];
@@ -1431,18 +1431,18 @@ test.describe('fiche ticket : API réelle', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const key = await createBug(page, 'Fiche : discussion');
-    const base = `/v1/projects/ARI/artifacts/${key}`;
+    const base = `?1/projects/ARI/artifacts/${key}`;
     // le compte connecté devient membre du projet (sinon la liste des membres est vide et aucune mention n'est reconnue)
     const me = (
       (await (await page.request.get('/auth/session')).json()) as { user: { id: string } }
     ).user.id;
-    const joined = await page.request.put(`/v1/projects/ARI/members/${me}`, {
+    const joined = await page.request.put(`?1/projects/ARI/members/${me}`, {
       data: { role: 'manager' },
       headers,
     });
     expect(joined.ok(), `membre : ${joined.status()}`).toBe(true);
     // un membre du projet, pour la mention rendue en puce
-    const members = (await (await page.request.get('/v1/projects/ARI/members')).json()) as {
+    const members = (await (await page.request.get('?1/projects/ARI/members')).json()) as {
       subject: string;
       username: string;
       displayName: string;
@@ -1517,7 +1517,7 @@ test.describe('fiche ticket : API réelle', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const key = await createBug(page, 'Fiche : historique');
-    const base = `/v1/projects/ARI/artifacts/${key}`;
+    const base = `?1/projects/ARI/artifacts/${key}`;
     // une modification par l’API : le ticket passe en version 2 avec une révision
     const patched = await page.request.patch(`${base}`, {
       data: { values: { severity: 'majeure' }, version: 1 },
@@ -1600,7 +1600,7 @@ test.describe('fiche ticket : API réelle', () => {
       },
     ];
     for (const field of fields) {
-      const added = await page.request.post('/v1/projects/ARI/trackers/BUG/fields', {
+      const added = await page.request.post('?1/projects/ARI/trackers/BUG/fields', {
         data: field,
         headers,
       });
@@ -1608,12 +1608,12 @@ test.describe('fiche ticket : API réelle', () => {
         added.status(),
       );
     }
-    const member = await page.request.put(`/v1/projects/ARI/members/${session.user.id}`, {
+    const member = await page.request.put(`?1/projects/ARI/members/${session.user.id}`, {
       data: { role: 'member' },
       headers,
     });
     expect(member.ok(), `membre : ${member.status()}`).toBe(true);
-    const people = (await (await page.request.get('/v1/projects/ARI/members')).json()) as {
+    const people = (await (await page.request.get('?1/projects/ARI/members')).json()) as {
       subject: string;
       displayName: string;
     }[];

@@ -71,7 +71,7 @@ test.describe('Backlog : API simulée (L42)', () => {
     const panel = page.getByRole('complementary', { name: 'Sprints' });
     await expect(
       panel.getByRole('link', { name: 'Ouvrir le sprint « Sprint 14 »' }),
-    ).toHaveAttribute('href', '/v2/p/ARI/sprints/s-active');
+    ).toHaveAttribute('href', '/p/ARI/sprints/s-active');
     await expect(panel.getByText('Actif')).toBeVisible();
     await expect(panel.getByText('Planifié')).toBeVisible();
     await expect(panel.getByText('Clos')).toBeVisible();
@@ -81,9 +81,9 @@ test.describe('Backlog : API simulée (L42)', () => {
     await card.getByRole('button', { name: 'Actions de ARI-TASK-0002' }).click();
     await page.getByRole('menuitem', { name: 'Monter' }).click();
     await expect
-      .poll(() => sim.writes.filter((w) => w.url === '/v1/projects/ARI/backlog/rank').length)
+      .poll(() => sim.writes.filter((w) => w.url === '?1/projects/ARI/backlog/rank').length)
       .toBe(1);
-    expect(sim.writes.find((w) => w.url === '/v1/projects/ARI/backlog/rank')?.body).toEqual({
+    expect(sim.writes.find((w) => w.url === '?1/projects/ARI/backlog/rank')?.body).toEqual({
       key: 'ARI-TASK-0002',
       after: 'ARI-TASK-0003',
     });
@@ -100,12 +100,12 @@ test.describe('Backlog : API simulée (L42)', () => {
       .poll(
         () =>
           sim.writes.filter(
-            (w) => w.url === '/v1/projects/ARI/sprints/s-active/items' && w.method === 'POST',
+            (w) => w.url === '?1/projects/ARI/sprints/s-active/items' && w.method === 'POST',
           ).length,
       )
       .toBe(1);
     expect(
-      sim.writes.find((w) => w.url === '/v1/projects/ARI/sprints/s-active/items')?.body,
+      sim.writes.find((w) => w.url === '?1/projects/ARI/sprints/s-active/items')?.body,
     ).toEqual({ artifact: KEY3 });
 
     // — retrait du sprint depuis la carte du sprint actif —
@@ -119,7 +119,7 @@ test.describe('Backlog : API simulée (L42)', () => {
         () =>
           sim.writes.filter(
             (w) =>
-              w.method === 'DELETE' && w.url === `/v1/projects/ARI/sprints/s-active/items/${KEY11}`,
+              w.method === 'DELETE' && w.url === `?1/projects/ARI/sprints/s-active/items/${KEY11}`,
           ).length,
       )
       .toBe(1);
@@ -138,17 +138,17 @@ test.describe('Backlog : API simulée (L42)', () => {
     );
     await page.keyboard.press('Space');
     await expect
-      .poll(() => sim.writes.filter((w) => w.url === '/v1/projects/ARI/backlog/rank').length)
+      .poll(() => sim.writes.filter((w) => w.url === '?1/projects/ARI/backlog/rank').length)
       .toBeGreaterThanOrEqual(2);
     expect(
-      sim.writes.filter((w) => w.url === '/v1/projects/ARI/backlog/rank').at(-1)?.body,
+      sim.writes.filter((w) => w.url === '?1/projects/ARI/backlog/rank').at(-1)?.body,
     ).toEqual({
       key: KEY3,
       after: 'ARI-TASK-0001',
     });
 
     // — un ticket s'ouvre dans le tiroir (?ticket=) —
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-TASK-0003$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-TASK-0003$/, (route) =>
       json(route, {
         id: 'a3',
         key: KEY3,
@@ -158,7 +158,7 @@ test.describe('Backlog : API simulée (L42)', () => {
         values: { title: 'Préparer le banc de test' },
       }),
     );
-    await page.route(/\/v1\/projects\/ARI\/trackers\/TSK$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/trackers\/TSK$/, (route) =>
       json(route, {
         key: 'TSK',
         name: 'Tâches',
@@ -226,11 +226,11 @@ test.describe('Backlog : API simulée (L42)', () => {
     await expect
       .poll(
         () =>
-          sim.writes.filter((w) => w.method === 'POST' && w.url === '/v1/projects/ARI/sprints')
+          sim.writes.filter((w) => w.method === 'POST' && w.url === '?1/projects/ARI/sprints')
             .length,
       )
       .toBe(1);
-    expect(sim.writes.find((w) => w.url === '/v1/projects/ARI/sprints')?.body).toEqual({
+    expect(sim.writes.find((w) => w.url === '?1/projects/ARI/sprints')?.body).toEqual({
       name: 'Sprint 16',
       startsOn: '2026-12-08',
       endsOn: '2026-12-19',
@@ -243,7 +243,7 @@ test.describe('Backlog : API simulée (L42)', () => {
     await row15.getByRole('button', { name: 'Démarrer' }).click();
     await expect
       .poll(
-        () => sim.writes.filter((w) => w.url === '/v1/projects/ARI/sprints/s-next/start').length,
+        () => sim.writes.filter((w) => w.url === '?1/projects/ARI/sprints/s-next/start').length,
       )
       .toBe(1);
     // clôturer « Sprint 14 » (actif) avec report vers « Sprint 15 »
@@ -257,11 +257,11 @@ test.describe('Backlog : API simulée (L42)', () => {
     await close.getByRole('button', { name: 'Clôturer le sprint' }).click();
     await expect
       .poll(
-        () => sim.writes.filter((w) => w.url === '/v1/projects/ARI/sprints/s-active/close').length,
+        () => sim.writes.filter((w) => w.url === '?1/projects/ARI/sprints/s-active/close').length,
       )
       .toBe(1);
     expect(
-      sim.writes.find((w) => w.url === '/v1/projects/ARI/sprints/s-active/close')?.body,
+      sim.writes.find((w) => w.url === '?1/projects/ARI/sprints/s-active/close')?.body,
     ).toEqual({
       moveTo: 's-next',
     });
@@ -286,14 +286,14 @@ test.describe('Backlog : API simulée (L42)', () => {
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Retour au backlog' })).toHaveAttribute(
       'href',
-      '/v2/p/ARI/backlog',
+      '/p/ARI/backlog',
     );
     await expect(page.getByText('Stabiliser le noyau')).toBeVisible();
     await expect(page.getByText('2 sur 10 pts terminés')).toBeVisible();
     // tickets du sprint
     await expect(page.getByText(KEY11)).toBeVisible();
     // burndown lu et tracé en SVG (courbe + légende + vue tableau)
-    expect(sim.gets.some((g) => g === 'GET /v1/projects/ARI/sprints/s-active/burndown')).toBe(true);
+    expect(sim.gets.some((g) => g === 'GET ?1/projects/ARI/sprints/s-active/burndown')).toBe(true);
     await expect(page.getByRole('heading', { name: 'Burndown' })).toBeVisible();
     await expect(page.locator('svg.ath-backlog__burndown-svg')).toBeVisible();
     const legend = page.locator('.ath-backlog__burndown-legend');
@@ -313,7 +313,7 @@ test.describe('Backlog : API simulée (L42)', () => {
         () =>
           sim.writes.filter(
             (w) =>
-              w.method === 'DELETE' && w.url === `/v1/projects/ARI/sprints/s-active/items/${KEY11}`,
+              w.method === 'DELETE' && w.url === `?1/projects/ARI/sprints/s-active/items/${KEY11}`,
           ).length,
       )
       .toBe(1);
@@ -332,7 +332,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     try {
       const session = (await (await page.request.get('/auth/session')).json()) as { csrf?: string };
       if (!session.csrf) return;
-      await page.request.patch('/v1/projects/ARI/trackers/BUG/type', {
+      await page.request.patch('?1/projects/ARI/trackers/BUG/type', {
         data: { typeKey: null },
         headers: { 'X-CSRF-Token': session.csrf, Origin: ORIGIN },
       });
@@ -351,13 +351,13 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const stamp = Date.now();
     // le tracker BUG d'ARI devient un tracker de type Tâche : ses tickets ouverts entrent au backlog
-    const typed = await page.request.patch('/v1/projects/ARI/trackers/BUG/type', {
+    const typed = await page.request.patch('?1/projects/ARI/trackers/BUG/type', {
       data: { typeKey: 'task' },
       headers,
     });
     expect(typed.ok(), `PATCH type : ${typed.status()} ${await typed.text()}`).toBeTruthy();
     const mkBug = async (title: string) => {
-      const made = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+      const made = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
         data: { values: { title, severity: 'mineure' } },
         headers,
       });
@@ -367,7 +367,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     const bugA = await mkBug(`Bug backlog A ${stamp}`);
     const bugB = await mkBug(`Bug backlog B ${stamp}`);
     // un sprint planifié créé par l'API
-    const sprint = await page.request.post('/v1/projects/ARI/sprints', {
+    const sprint = await page.request.post('?1/projects/ARI/sprints', {
       data: { name: `Sprint L42 ${stamp}`, startsOn: '2026-11-24', endsOn: '2026-12-19' },
       headers,
     });
@@ -381,7 +381,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     await expect(backlogCol.getByText(bugB)).toBeVisible();
 
     // réordonnancement au clavier : « Monter » sur le second ticket créé, relu par GET /backlog
-    const before = (await (await page.request.get('/v1/projects/ARI/backlog')).json()) as {
+    const before = (await (await page.request.get('?1/projects/ARI/backlog')).json()) as {
       items: { key: string }[];
     };
     const at = before.items.findIndex((i) => i.key === bugB);
@@ -393,7 +393,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     await page.getByRole('menuitem', { name: 'Monter' }).click();
     await expect
       .poll(async () => {
-        const after = (await (await page.request.get('/v1/projects/ARI/backlog')).json()) as {
+        const after = (await (await page.request.get('?1/projects/ARI/backlog')).json()) as {
           items: { key: string }[];
         };
         return after.items.findIndex((i) => i.key === bugB);
@@ -413,7 +413,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     await expect
       .poll(async () => {
         const view = (await (
-          await page.request.get(`/v1/projects/ARI/sprints/${sprintId}`)
+          await page.request.get(`?1/projects/ARI/sprints/${sprintId}`)
         ).json()) as { items: { key: string }[] };
         return view.items.some((i) => i.key === bugA);
       })
@@ -421,7 +421,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     // le ticket a quitté le backlog
     await expect
       .poll(async () => {
-        const after = (await (await page.request.get('/v1/projects/ARI/backlog')).json()) as {
+        const after = (await (await page.request.get('?1/projects/ARI/backlog')).json()) as {
           items: { key: string }[];
         };
         return after.items.some((i) => i.key === bugA);
@@ -444,7 +444,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     await page.getByRole('menuitem', { name: `Retirer ${bugA} du sprint` }).click();
     await expect
       .poll(async () => {
-        const after = (await (await page.request.get('/v1/projects/ARI/backlog')).json()) as {
+        const after = (await (await page.request.get('?1/projects/ARI/backlog')).json()) as {
           items: { key: string }[];
         };
         return after.items.some((i) => i.key === bugA);
@@ -463,18 +463,18 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const stamp = Date.now();
-    const typed = await page.request.patch('/v1/projects/ARI/trackers/BUG/type', {
+    const typed = await page.request.patch('?1/projects/ARI/trackers/BUG/type', {
       data: { typeKey: 'task' },
       headers,
     });
     expect(typed.ok()).toBeTruthy();
-    const made = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+    const made = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
       data: { values: { title: `Bug sprint L42 ${stamp}`, severity: 'mineure' } },
       headers,
     });
     const bug = ((await made.json()) as { key: string }).key;
     const mkSprint = async (name: string) => {
-      const r = await page.request.post('/v1/projects/ARI/sprints', {
+      const r = await page.request.post('?1/projects/ARI/sprints', {
         data: { name, startsOn: '2026-11-24', endsOn: '2026-12-19' },
         headers,
       });
@@ -483,7 +483,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     };
     const s1 = await mkSprint(`Sprint L42a ${stamp}`);
     const s2 = await mkSprint(`Sprint L42b ${stamp}`);
-    const added = await page.request.post(`/v1/projects/ARI/sprints/${s1}/items`, {
+    const added = await page.request.post(`?1/projects/ARI/sprints/${s1}/items`, {
       data: { artifact: bug },
       headers,
     });
@@ -499,7 +499,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     await row1.getByRole('button', { name: 'Démarrer' }).click();
     await expect
       .poll(async () => {
-        const view = (await (await page.request.get(`/v1/projects/ARI/sprints/${s1}`)).json()) as {
+        const view = (await (await page.request.get(`?1/projects/ARI/sprints/${s1}`)).json()) as {
           state: string;
         };
         return view.state;
@@ -518,7 +518,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
     // relu par l'API : s1 clos, le ticket non terminé est passé à s2
     await expect
       .poll(async () => {
-        const view = (await (await page.request.get(`/v1/projects/ARI/sprints/${s1}`)).json()) as {
+        const view = (await (await page.request.get(`?1/projects/ARI/sprints/${s1}`)).json()) as {
           state: string;
         };
         return view.state;
@@ -526,7 +526,7 @@ test.describe('Backlog et sprints : API réelle (L42)', () => {
       .toBe('closed');
     await expect
       .poll(async () => {
-        const view = (await (await page.request.get(`/v1/projects/ARI/sprints/${s2}`)).json()) as {
+        const view = (await (await page.request.get(`?1/projects/ARI/sprints/${s2}`)).json()) as {
           items: { key: string }[];
         };
         return view.items.some((i) => i.key === bug);

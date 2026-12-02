@@ -3,7 +3,7 @@ import { BASE, expectStart, stubApi, stubTrackerView, watchCsp, watchErrors } fr
 
 /**
  * Coque de la v2 (L17), sous les en-têtes de production : l'API est simulée dans le navigateur, aucun service n'est requis.
- * Ces parcours couvrent ce que jsdom ne montre pas : le routeur sous `/v2/`, le repli retrouvé au rechargement, la superposition du
+ * Ces parcours couvrent ce que jsdom ne montre pas : le routeur sous `/`, le repli retrouvé au rechargement, la superposition du
  * rail sous 1024 px, la CSP.
  */
 test.describe('coque', () => {
@@ -91,7 +91,7 @@ test.describe('coque', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
     await page.getByRole('link', { name: 'Revenir à Mon travail' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
-    expect(new URL(page.url()).pathname).toMatch(/^\/v2\/?$/);
+    expect(new URL(page.url()).pathname).toMatch(/^\?\/?$/);
   });
 
   test('le repli du rail est retrouvé après un rechargement', async ({ page }) => {

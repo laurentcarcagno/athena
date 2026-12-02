@@ -26,9 +26,9 @@ const HIT = {
 
 async function stubTickets(page: Page): Promise<void> {
   await stubTicketMeta(page);
-  await page.route(/\/v1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
-  await page.route(/\/v1\/search\?/, (route) => json(route, { total: 1, hits: [HIT] }));
-  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) =>
+  await page.route(/\?1\/projects$/, (route) => json(route, [{ key: 'SAT1', name: 'Logiciel de vol' }]));
+  await page.route(/\?1\/search\?/, (route) => json(route, { total: 1, hits: [HIT] }));
+  await page.route(/\?1\/projects\/SAT1\/artifacts\/[^/]+$/, (route) =>
     json(route, {
       id: 'a1',
       key: decodeURIComponent(route.request().url().split('/').pop() ?? KEY),
@@ -38,7 +38,7 @@ async function stubTickets(page: Page): Promise<void> {
       values: { title: 'Délai de reprise après reset watchdog' },
     }),
   );
-  await page.route(/\/v1\/projects\/SAT1\/trackers\/SRS$/, (route) =>
+  await page.route(/\?1\/projects\/SAT1\/trackers\/SRS$/, (route) =>
     json(route, {
       key: 'SRS',
       name: 'Exigences logicielles',
@@ -240,7 +240,7 @@ test.describe('tiroir de détail : API réelle', () => {
     // l'en-tête de la fiche dit le tracker et la version (le tracker n'a pas de type : son nom tient lieu de type)
     await expect(aside.getByText(/Bugs · version 1/)).toBeVisible();
     // la même lecture, faite par l'API : le titre vient bien de `values.title`
-    const artifact = await page.evaluate(async (key) => (await fetch(`/v1/projects/ARI/artifacts/${key}`, { credentials: 'include' })).json(), REAL) as {
+    const artifact = await page.evaluate(async (key) => (await fetch(`?1/projects/ARI/artifacts/${key}`, { credentials: 'include' })).json(), REAL) as {
       values: { title: string };
     };
     expect(artifact.values.title).toBe('Crash au démarrage');

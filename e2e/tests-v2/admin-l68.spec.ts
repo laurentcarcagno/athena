@@ -53,7 +53,7 @@ test.describe('Administration L68 : API simulée', () => {
     await expect(table).toBeVisible();
     await expect(table.getByText('ppm.finance', { exact: true })).toBeVisible();
     await expect(table.getByText('ppm.portfolios', { exact: true })).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/features');
+    expect(calls.gets).toContain('GET ?1/features');
 
     // activer Finances : aperçu des adresses qui apparaissent avant le bouton Valider
     const row = table.getByRole('row', { name: /ppm\.finance/ });
@@ -66,7 +66,7 @@ test.describe('Administration L68 : API simulée', () => {
     await dialog.getByRole('button', { name: 'Activer' }).click();
     await expect(page.getByText('Le module Finances est activé.')).toBeVisible();
     const put = calls.writes.find(
-      (w) => w.method === 'PUT' && w.url === '/v1/admin/features/ppm.finance',
+      (w) => w.method === 'PUT' && w.url === '?1/admin/features/ppm.finance',
     );
     expect(put?.body).toEqual({ enabled: true });
 
@@ -86,7 +86,7 @@ test.describe('Administration L68 : API simulée', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Calendrier' })).toBeVisible();
     await expect(page.getByRole('checkbox', { name: 'Lundi', exact: true })).toBeChecked();
     await expect(page.getByText('2026-05-01')).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/calendar');
+    expect(calls.gets).toContain('GET ?1/calendar');
 
     await page.getByRole('checkbox', { name: 'Samedi', exact: true }).check({ force: true });
     await page.getByLabel('Date').fill('2026-07-14');
@@ -101,7 +101,7 @@ test.describe('Administration L68 : API simulée', () => {
     await expect(dialog.getByText(/Jour férié ajouté : 2026-07-14 — Fête nationale/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('Calendrier enregistré.')).toBeVisible();
-    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '/v1/admin/calendar');
+    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '?1/admin/calendar');
     expect(put?.body).toMatchObject({
       workDays: [1, 2, 3, 4, 5, 6],
       holidays: [
@@ -125,7 +125,7 @@ test.describe('Administration L68 : API simulée', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Apparence' })).toBeVisible();
     await expect(page.getByRole('radio', { name: 'Encre', exact: true })).toBeChecked();
     await expect(page.getByRole('radio', { name: 'Encre contraste', exact: true })).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/appearance');
+    expect(calls.gets).toContain('GET ?1/appearance');
 
     await page.getByRole('radio', { name: 'Encre contraste', exact: true }).check({ force: true });
     await page
@@ -140,7 +140,7 @@ test.describe('Administration L68 : API simulée', () => {
     await expect(dialog.getByText(/Thèmes retirés de la liste : Encre/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('Apparence enregistrée.')).toBeVisible();
-    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '/v1/admin/appearance');
+    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '?1/admin/appearance');
     expect(put?.body).toEqual({
       defaultTheme: 'encre-contraste',
       allowedThemes: ['encre-contraste'],
@@ -159,11 +159,11 @@ test.describe('Administration L68 : API simulée', () => {
     await page.goto(APPARENCE);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Icône de marque' })).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/brand');
+    expect(calls.gets).toContain('GET ?1/brand');
     // aperçu de l'image de « tous les thèmes » servie par l'API simulée
     await expect(page.locator('.ath-admin__brand-preview img').first()).toHaveAttribute(
       'src',
-      /\/v1\/brand\/\*\/mark\?v=/,
+      /\?1\/brand\/\*\/mark\?v=/,
     );
 
     // envoi d'une image pour tous les thèmes : aperçu (remplace) avant « Envoyer »
@@ -182,7 +182,7 @@ test.describe('Administration L68 : API simulée', () => {
     await dialog.getByRole('button', { name: 'Envoyer' }).click();
     await expect(page.getByText('Image de marque envoyée.')).toBeVisible();
     expect(
-      calls.writes.some((w) => w.method === 'PUT' && w.url.startsWith('/v1/admin/brand/*/mark')),
+      calls.writes.some((w) => w.method === 'PUT' && w.url.startsWith('?1/admin/brand/*/mark')),
     ).toBe(true);
 
     // retrait de l'image de « tous les thèmes » : fenêtre alertdialog avec aperçu, puis DELETE
@@ -194,7 +194,7 @@ test.describe('Administration L68 : API simulée', () => {
       page.getByText('Image de marque retirée : la marque du thème revient.'),
     ).toBeVisible();
     expect(
-      calls.writes.some((w) => w.method === 'DELETE' && w.url.startsWith('/v1/admin/brand/*/mark')),
+      calls.writes.some((w) => w.method === 'DELETE' && w.url.startsWith('?1/admin/brand/*/mark')),
     ).toBe(true);
 
     expect(errors).toEqual([]);
@@ -213,7 +213,7 @@ test.describe('Administration L68 : API simulée', () => {
     const states = page.getByRole('grid', { name: 'États du cycle de vie' });
     await expect(states).toBeVisible();
     await expect(states.getByText('idea', { exact: true })).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/lifecycle');
+    expect(calls.gets).toContain('GET ?1/lifecycle');
 
     // renommer « En cours »
     const name = page.getByRole('textbox', { name: 'Nom in_progress' });
@@ -235,7 +235,7 @@ test.describe('Administration L68 : API simulée', () => {
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('Cycle de vie enregistré.')).toBeVisible();
-    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '/v1/admin/lifecycle');
+    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '?1/admin/lifecycle');
     const body = put?.body as { states: { key: string; name: string }[]; transitions: unknown[] };
     expect(body.states.some((s) => s.key === 'in_progress' && s.name === 'En développement')).toBe(
       true,
@@ -259,7 +259,7 @@ test.describe('Administration L68 : API simulée', () => {
     await page.goto(PPM);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Réglages PPM' })).toBeVisible();
-    expect(calls.gets).toContain('GET /v1/ppm-settings');
+    expect(calls.gets).toContain('GET ?1/ppm-settings');
     await expect(page.getByText(/Soit 7 h 48/)).toBeVisible();
 
     await page.getByLabel(/Durée de la journée ouvrée/).fill('480');
@@ -269,7 +269,7 @@ test.describe('Administration L68 : API simulée', () => {
     await expect(dialog.getByText(/Journée ouvrée : 7 h 48 devient 8 h 00/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('Réglages PPM enregistrés.')).toBeVisible();
-    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '/v1/admin/ppm-settings');
+    const put = calls.writes.find((w) => w.method === 'PUT' && w.url === '?1/admin/ppm-settings');
     expect(put?.body).toEqual({ workdayMinutes: 480 });
 
     expect(errors).toEqual([]);
@@ -293,11 +293,11 @@ test.describe('Administration L68 : live', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
     for (const [address, title, api] of [
-      [MODULES, 'Modules', '/v1/features'],
-      [CALENDRIER, 'Calendrier', '/v1/calendar'],
-      [APPARENCE, 'Apparence', '/v1/appearance'],
-      [CYCLE, 'Cycle de vie', '/v1/lifecycle'],
-      [PPM, 'Réglages PPM', '/v1/ppm-settings'],
+      [MODULES, 'Modules', '?1/features'],
+      [CALENDRIER, 'Calendrier', '?1/calendar'],
+      [APPARENCE, 'Apparence', '?1/appearance'],
+      [CYCLE, 'Cycle de vie', '?1/lifecycle'],
+      [PPM, 'Réglages PPM', '?1/ppm-settings'],
     ] as const) {
       await page.goto(address);
       await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
@@ -308,7 +308,7 @@ test.describe('Administration L68 : live', () => {
     // réglages PPM : la journée ouvrée est modifiée par l'interface (aperçu avant Valider), relue par l'API
     await page.goto(PPM);
     await expect(page.getByRole('heading', { level: 2, name: 'Réglages PPM' })).toBeVisible();
-    const before = (await (await page.request.get('/v1/ppm-settings', { headers })).json()) as {
+    const before = (await (await page.request.get('?1/ppm-settings', { headers })).json()) as {
       workdayMinutes: number;
     };
     const workday = page.getByLabel(/Durée de la journée ouvrée/);
@@ -318,12 +318,12 @@ test.describe('Administration L68 : live', () => {
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page.getByText('Réglages PPM enregistrés.')).toBeVisible();
-    const after = (await (await page.request.get('/v1/ppm-settings', { headers })).json()) as {
+    const after = (await (await page.request.get('?1/ppm-settings', { headers })).json()) as {
       workdayMinutes: number;
     };
     expect(after.workdayMinutes).toBe(480);
     // rétablissement par l'API (nettoyage)
-    await page.request.put('/v1/admin/ppm-settings', {
+    await page.request.put('?1/admin/ppm-settings', {
       headers,
       data: { workdayMinutes: before.workdayMinutes },
     });
@@ -344,7 +344,7 @@ test.describe('Administration L68 : live', () => {
     await expect(upload.getByText('Aperçu d’impact')).toBeVisible();
     await upload.getByRole('button', { name: 'Envoyer' }).click();
     await expect(page.getByText('Image de marque envoyée.')).toBeVisible();
-    const brand = (await (await page.request.get('/v1/brand', { headers })).json()) as {
+    const brand = (await (await page.request.get('?1/brand', { headers })).json()) as {
       theme: string;
       kind: string;
     }[];
@@ -355,7 +355,7 @@ test.describe('Administration L68 : live', () => {
     await expect(
       page.getByText('Image de marque retirée : la marque du thème revient.'),
     ).toBeVisible();
-    const brandAfter = (await (await page.request.get('/v1/brand', { headers })).json()) as {
+    const brandAfter = (await (await page.request.get('?1/brand', { headers })).json()) as {
       theme: string;
       kind: string;
     }[];

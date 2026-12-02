@@ -87,7 +87,7 @@ test.describe('urls.md', () => {
     await stubSearch(page);
     // les écrans Backlog et Page du sprint sont livrés (L42) : backlog, sprints, burndown
     await stubBacklog(page);
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/[^/]+$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/artifacts\/[^/]+$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -101,7 +101,7 @@ test.describe('urls.md', () => {
         }),
       }),
     );
-    await page.route(/\/v1\/projects\/ARI\/trackers\/SRS$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/trackers\/SRS$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -115,10 +115,10 @@ test.describe('urls.md', () => {
       }),
     );
     // l'écran Paramètres du tracker est livré (L63) : administrateurs délégués, types de champ, champs partagés
-    await page.route(/\/v1\/projects\/ARI\/trackers\/SRS\/admins$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/trackers\/SRS\/admins$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
     );
-    await page.route(/\/v1\/field-types$/, (route) =>
+    await page.route(/\?1\/field-types$/, (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -134,7 +134,7 @@ test.describe('urls.md', () => {
         ]),
       }),
     );
-    await page.route(/\/v1\/projects\/ARI\/shared-fields$/, (route) =>
+    await page.route(/\?1\/projects\/ARI\/shared-fields$/, (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
     );
     const failures: string[] = [];

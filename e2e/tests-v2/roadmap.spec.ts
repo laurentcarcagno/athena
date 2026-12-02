@@ -15,7 +15,7 @@ import {
 /**
  * Portefeuille, sections Roadmap, Gates et Jalons (L54, maquettes « Planning » et « Portefeuille » de
  * `design/`) : `/portefeuilles/:clé/roadmap` (frise SVG, vue Projets, vue Jalons ; `?vue=`, `?baseline=`,
- * `?clos=1` — lecture `GET /v1/portfolios/:clé/roadmap[?includeClosed=1][&baseline=…]`), `/portefeuilles/:clé/gates`
+ * `?clos=1` — lecture `GET ?1/portfolios/:clé/roadmap[?includeClosed=1][&baseline=…]`), `/portefeuilles/:clé/gates`
  * (tableau de passage, `GET …/gates`) et `/portefeuilles/:clé/jalons` (analyse de tendance des jalons, MTA ;
  * `?projet=` — `GET …/milestone-trend/:projet`). Toutes ces lectures sont réservées aux rôles de pilotage
  * (admin, pm, pmo, director).
@@ -42,7 +42,7 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API simulée (L54)', ()
     await expectStart(page);
 
     // lecture de la roadmap consignée, section courante dans la navigation verticale
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/roadmap');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/roadmap');
     const nav = page.getByRole('navigation', { name: 'Sections du portefeuille' });
     await expect(nav.getByRole('link', { name: 'Feuille de route' })).toHaveAttribute(
       'aria-current',
@@ -66,7 +66,7 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API simulée (L54)', ()
     // « Inclure les projets clos » : ?clos=1 dans l'adresse, relecture avec includeClosed=1, 4 couloirs
     await page.getByRole('button', { name: 'Inclure les projets clos' }).click();
     await expect(page).toHaveURL(/[?&]clos=1/);
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/roadmap?includeClosed=1');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/roadmap?includeClosed=1');
     await expect(page.getByText('4 projets')).toBeVisible();
     await expect(
       page.getByRole('img', { name: /4 projets/ }).locator('.ath-portfolio__lane-key'),
@@ -120,7 +120,7 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API simulée (L54)', ()
     await page.goto(`${PAGE}/gates`);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/gates');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/gates');
     await expect(page.getByText(/2 projets à gabarit/)).toBeVisible();
     const grid = page.getByRole('grid', { name: /Tableau de passage des gates du portefeuille/ });
     await expect(grid.getByRole('row')).toHaveCount(3); // en-tête + 2 gates
@@ -150,8 +150,8 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API simulée (L54)', ()
     await expectStart(page);
 
     // la liste des projets vient de la roadmap, la tendance du premier projet (SAT1)
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/roadmap');
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/milestone-trend/SAT1');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/roadmap');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/milestone-trend/SAT1');
     const chart = page.getByRole('img', { name: /Tendance des jalons de SAT1/ });
     await expect(chart).toBeVisible();
     await expect(chart.locator('.ath-portfolio__mta-line')).toHaveCount(2); // fin prévue + revue prévue
@@ -163,7 +163,7 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API simulée (L54)', ()
     // un autre projet dans l'adresse : relecture, état vide dit (pas d'historique)
     await page.goto(`${PAGE}/jalons?projet=CRY1`);
     await expectStart(page);
-    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/milestone-trend/CRY1');
+    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/milestone-trend/CRY1');
     await expect(
       page.getByText('Aucun changement de date prévue enregistré pour ce projet.'),
     ).toBeVisible();
@@ -208,9 +208,9 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API simulée (L54)', ()
     await expectStart(page);
     await expect(page.getByText(/Réservé aux rôles de pilotage/)).toBeVisible();
     // l'en-tête du portefeuille reste lu, mais aucune des lectures réservées n'est faite
-    await expect.poll(() => simP.gets).toContain('GET /v1/portfolios/obs');
+    await expect.poll(() => simP.gets).toContain('GET ?1/portfolios/obs');
     expect([...simP.gets, ...sim.gets].some((g) => g.includes('/roadmap'))).toBe(false);
-    expect(sim.gets).not.toContain('GET /v1/portfolios/obs/gates');
+    expect(sim.gets).not.toContain('GET ?1/portfolios/obs/gates');
     expect(sim.gets.some((g) => g.includes('/milestone-trend/'))).toBe(false);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
@@ -228,9 +228,9 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
     if (STUB) return;
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
-    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
-    await page.request.delete(`/v1/projects/${PROJECT}`, { headers }).catch(() => undefined);
-    await page.request.delete(`/v1/project-templates/${TPL}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/projects/${PROJECT}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/project-templates/${TPL}`, { headers }).catch(() => undefined);
   });
 
   test('roadmap, gates et MTA sont lus contre la vraie pile et comparés aux réponses de l’API', async ({
@@ -245,10 +245,10 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
     // Amorçage par l'API (admin.dev) : gabarit publié avec deux phases et deux revues, projet créé dessus,
     // portefeuille créé et projet rattaché, dates de la phase courante modifiées deux fois (historique MTA).
     // Nettoyage d'abord, pour rendre le test rejouable sans recréer la base (amorçage idempotent).
-    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
-    await page.request.delete(`/v1/projects/${PROJECT}`, { headers }).catch(() => undefined);
-    await page.request.delete(`/v1/project-templates/${TPL}`, { headers }).catch(() => undefined);
-    const tpl = await page.request.post('/v1/project-templates', {
+    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/projects/${PROJECT}`, { headers }).catch(() => undefined);
+    await page.request.delete(`?1/project-templates/${TPL}`, { headers }).catch(() => undefined);
+    const tpl = await page.request.post('?1/project-templates', {
       data: {
         key: TPL,
         name: 'Gabarit L54',
@@ -266,8 +266,8 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
       },
       headers,
     });
-    expect([200, 201, 409], `POST /v1/project-templates : ${tpl.status()}`).toContain(tpl.status());
-    const pub = await page.request.post(`/v1/project-templates/${TPL}/publish`, {
+    expect([200, 201, 409], `POST ?1/project-templates : ${tpl.status()}`).toContain(tpl.status());
+    const pub = await page.request.post(`?1/project-templates/${TPL}/publish`, {
       data: { version: '1.0' },
       headers,
     });
@@ -275,19 +275,19 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
     expect([200, 201, 409], `POST …/publish : ${pub.status()} ${await pub.text()}`).toContain(
       pub.status(),
     );
-    const proj = await page.request.post('/v1/projects', {
+    const proj = await page.request.post('?1/projects', {
       data: { key: PROJECT, name: 'Projet L54', template: TPL, templateVersion: '1.0' },
       headers,
     });
-    expect([200, 201, 409], `POST /v1/projects : ${proj.status()}`).toContain(proj.status());
-    const created = await page.request.post('/v1/portfolios', {
+    expect([200, 201, 409], `POST ?1/projects : ${proj.status()}`).toContain(proj.status());
+    const created = await page.request.post('?1/portfolios', {
       data: { key: KEY, name: 'L54 e2e' },
       headers,
     });
-    expect([200, 201, 409], `POST /v1/portfolios : ${created.status()}`).toContain(
+    expect([200, 201, 409], `POST ?1/portfolios : ${created.status()}`).toContain(
       created.status(),
     );
-    const set = await page.request.put(`/v1/portfolios/${KEY}/projects/${PROJECT}`, {
+    const set = await page.request.put(`?1/portfolios/${KEY}/projects/${PROJECT}`, {
       data: {},
       headers,
     });
@@ -297,7 +297,7 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
     ).toBeTruthy();
     // deux changements de dates prévues sur la phase courante → historique MTA
     for (const end of ['2027-03-31', '2027-04-14']) {
-      const dates = await page.request.put(`/v1/projects/${PROJECT}/template/phases/pdr`, {
+      const dates = await page.request.put(`?1/projects/${PROJECT}/template/phases/pdr`, {
         data: { plannedStart: '2026-10-01', plannedEnd: end, reviewPlannedOn: end },
         headers,
       });
@@ -309,14 +309,14 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
 
     // Les références de l'API réelle
     const roadmap = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/roadmap`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/roadmap`, { headers })
     ).json()) as {
       projects: { key: string; phases: { key: string; current: boolean }[] }[];
       baselines: string[];
       hiddenByState: number;
     };
     const gates = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/gates`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/gates`, { headers })
     ).json()) as {
       rows: {
         project: string;
@@ -326,7 +326,7 @@ test.describe('Portefeuille — Roadmap, Gates, Jalons : API réelle (L54)', () 
       }[];
     };
     const trend = (await (
-      await page.request.get(`/v1/portfolios/${KEY}/milestone-trend/${PROJECT}`, { headers })
+      await page.request.get(`?1/portfolios/${KEY}/milestone-trend/${PROJECT}`, { headers })
     ).json()) as {
       series: { phase: string; field: string; points: { at: string; planned: string }[] }[];
     };

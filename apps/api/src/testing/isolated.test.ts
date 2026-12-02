@@ -27,10 +27,10 @@ describe('contrôle des URL externes (réseau isolé)', () => {
   it('échoue (code 1) sur un fichier d’interface qui référence un hôte public', async () => {
     const { scan } = await load('check-external-urls.mjs');
     const fake = join(tmp, 'repo');
-    mkdirSync(join(fake, 'apps/web/src'), { recursive: true });
-    writeFileSync(join(fake, 'apps/web/src/Banner.tsx'), 'export const logo = "https://cdn.public-site.net/logo.svg";');
-    writeFileSync(join(fake, 'apps/web/src/Banner.test.tsx'), 'const x = "https://ignored.example.net";'); // les tests sont ignorés
-    expect(scan({ root: fake })).toEqual([{ file: 'apps/web/src/Banner.tsx', url: 'https://cdn.public-site.net/logo.svg' }]);
+    mkdirSync(join(fake, 'apps/web-v2/src'), { recursive: true });
+    writeFileSync(join(fake, 'apps/web-v2/src/Banner.tsx'), 'export const logo = "https://cdn.public-site.net/logo.svg";');
+    writeFileSync(join(fake, 'apps/web-v2/src/Banner.test.tsx'), 'const x = "https://ignored.example.net";'); // les tests sont ignorés
+    expect(scan({ root: fake })).toEqual([{ file: 'apps/web-v2/src/Banner.tsx', url: 'https://cdn.public-site.net/logo.svg' }]);
   });
 });
 

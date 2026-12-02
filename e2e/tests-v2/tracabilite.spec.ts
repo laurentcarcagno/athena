@@ -45,17 +45,17 @@ test.describe('Rapports — Traçabilité : API simulée (L48)', () => {
 
     // les lectures du rapport, consignées
     for (const got of [
-      'GET /v1/projects/ARI/coverage',
-      'GET /v1/projects/ARI/trackers',
-      'GET /v1/projects/ARI/link-types',
-      'GET /v1/projects/ARI/search?q=suspect()&limit=200',
-      'GET /v1/projects/ARI/artifacts/ARI-REQ-0002/links',
+      'GET ?1/projects/ARI/coverage',
+      'GET ?1/projects/ARI/trackers',
+      'GET ?1/projects/ARI/link-types',
+      'GET ?1/projects/ARI/search?q=suspect()&limit=200',
+      'GET ?1/projects/ARI/artifacts/ARI-REQ-0002/links',
     ])
       await expect.poll(() => sim.gets, got).toContain(got);
     expect(
       sim.gets.some(
         (g) =>
-          g.startsWith('GET /v1/projects/ARI/matrix?') &&
+          g.startsWith('GET ?1/projects/ARI/matrix?') &&
           g.includes('rows=REQ') &&
           g.includes('cols=TST') &&
           g.includes('type=verifies'),
@@ -94,11 +94,11 @@ test.describe('Rapports — Traçabilité : API simulée (L48)', () => {
     await expect
       .poll(() => sim.posts)
       .toContainEqual({
-        url: 'POST /v1/projects/ARI/artifacts/ARI-REQ-0003/links',
+        url: 'POST ?1/projects/ARI/artifacts/ARI-REQ-0003/links',
         body: { to: 'ARI-TST-0001', type: 'verifies' },
       });
     await expect
-      .poll(() => sim.gets.filter((g) => g.startsWith('GET /v1/projects/ARI/matrix?')).length)
+      .poll(() => sim.gets.filter((g) => g.startsWith('GET ?1/projects/ARI/matrix?')).length)
       .toBeGreaterThanOrEqual(2);
 
     // liens suspects : la case est présélectionnée, « Acquitter 1 lien » poste clear-suspect
@@ -107,7 +107,7 @@ test.describe('Rapports — Traçabilité : API simulée (L48)', () => {
     await page.getByRole('button', { name: 'Acquitter 1 lien' }).click();
     await expect
       .poll(() => sim.posts)
-      .toContainEqual({ url: 'POST /v1/projects/ARI/links/l-suspect/clear-suspect', body: null });
+      .toContainEqual({ url: 'POST ?1/projects/ARI/links/l-suspect/clear-suspect', body: null });
 
     // export CSV : le bouton télécharge `tracabilite-ari.csv`
     const [download] = await Promise.all([
@@ -138,7 +138,7 @@ test.describe('Rapports — Traçabilité : API réelle (L48)', () => {
     // `resolveLinkType`) : un lien créé puis retiré entre deux bugs, sans effet durable
     const bugs = (await (
       await page.request.get(
-        `/v1/projects/ARI/search?q=${encodeURIComponent('tracker = BUG')}&limit=10`,
+        `?1/projects/ARI/search?q=${encodeURIComponent('tracker = BUG')}&limit=10`,
         {
           headers,
         },
@@ -148,7 +148,7 @@ test.describe('Rapports — Traçabilité : API réelle (L48)', () => {
     let to = bugs.hits[1]?.key;
     if (!to) {
       const created = (await (
-        await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
+        await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
           headers,
           data: { values: { title: 'Bug de amorçage traçabilité' } },
         })
@@ -157,30 +157,30 @@ test.describe('Rapports — Traçabilité : API réelle (L48)', () => {
     }
     if (from && to) {
       const link = (await (
-        await page.request.post(`/v1/projects/ARI/artifacts/${from}/links`, {
+        await page.request.post(`?1/projects/ARI/artifacts/${from}/links`, {
           headers,
           data: { to, type: 'verifies' },
         })
       ).json()) as { id: string };
-      await page.request.delete(`/v1/projects/ARI/links/${link.id}`, { headers });
+      await page.request.delete(`?1/projects/ARI/links/${link.id}`, { headers });
     }
 
     // les références de l'API réelle, avec la même matrice par défaut que la vue (premier tracker en lignes,
     // premier autre en colonnes, type « vérifie »)
     const coverage = (await (
-      await page.request.get('/v1/projects/ARI/coverage', { headers })
+      await page.request.get('?1/projects/ARI/coverage', { headers })
     ).json()) as { name: string; rate: number | null }[];
     const trackers = (await (
-      await page.request.get('/v1/projects/ARI/trackers', { headers })
+      await page.request.get('?1/projects/ARI/trackers', { headers })
     ).json()) as { key: string; name: string }[];
     const rowsKey = trackers[0]?.key ?? '';
     const colsKey = (trackers.find((t) => t.key !== rowsKey) ?? trackers[0])?.key ?? '';
     const suspects = (await (
-      await page.request.get('/v1/projects/ARI/search?q=suspect()&limit=200', { headers })
+      await page.request.get('?1/projects/ARI/search?q=suspect()&limit=200', { headers })
     ).json()) as { total: number };
     const matrix = (await (
       await page.request.get(
-        `/v1/projects/ARI/matrix?rows=${rowsKey}&cols=${colsKey}&type=verifies&offset=0&rowOffset=0`,
+        `?1/projects/ARI/matrix?rows=${rowsKey}&cols=${colsKey}&type=verifies&offset=0&rowOffset=0`,
         { headers },
       )
     ).json()) as {

@@ -39,10 +39,10 @@ const NOTES = {
 /** Notifications simulées ; les écritures sont consignées. */
 async function stubNotes(page: Page): Promise<unknown[]> {
   const writes: unknown[] = [];
-  await page.route(/\/v1\/me\/notifications(\?.*)?$/, (route) =>
+  await page.route(/\?1\/me\/notifications(\?.*)?$/, (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(NOTES) }),
   );
-  await page.route('**/v1/me/notifications/read', (route) => {
+  await page.route('**?1/me/notifications/read', (route) => {
     writes.push(route.request().postDataJSON());
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"updated":2}' });
   });
@@ -119,7 +119,7 @@ test.describe('barre haute', () => {
   }) => {
     await stubApi(page);
     const posts: unknown[] = [];
-    await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-1\/worklog$/, (route) => {
+    await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-1\/worklog$/, (route) => {
       posts.push(route.request().postDataJSON());
       return route.fulfill({ status: 201, contentType: 'application/json', body: '{"id":"w1"}' });
     });
@@ -205,7 +205,7 @@ test.describe('barre haute', () => {
 
 /**
  * Le fil d'Ariane doit rester entier et ne jamais passer sous le champ (revue L18). Dans le paquet de production aucun écran n'est
- * livré : le fil n'a ni racine ni sélecteur. On le mesure donc dans la galerie de la coque (`/v2/_coque`, développement), où tout est
+ * livré : le fil n'a ni racine ni sélecteur. On le mesure donc dans la galerie de la coque (`/_coque`, développement), où tout est
  * livré, servie par un serveur Vite lancé pour ces tests, avec un chronomètre en cours et des noms longs (tracker « Exigences
  * logicielles »).
  */

@@ -48,13 +48,13 @@ test.describe('Documents : API simulée (L33)', () => {
     await expect(urd.getByText('URD-2')).toBeVisible();
     const orphan = urd.getByRole('link', { name: 'ARI-BUG-0001' });
     await expect(orphan).toBeVisible();
-    expect(await orphan.getAttribute('href')).toBe('/v2/p/ARI/a/ARI-BUG-0001');
+    expect(await orphan.getAttribute('href')).toBe('/p/ARI/a/ARI-BUG-0001');
     // recherche par UID : un résultat menant au document ancré
     await page.getByRole('searchbox', { name: 'UID ou texte' }).fill('URD-1');
     await page.getByRole('button', { name: 'Rechercher', exact: true }).click();
     const hit = page.getByRole('link', { name: /URD-1/ });
     await expect(hit).toBeVisible();
-    expect(await hit.getAttribute('href')).toBe('/v2/p/ARI/documents/urd.docs-urd#URD-1');
+    expect(await hit.getAttribute('href')).toBe('/p/ARI/documents/urd.docs-urd#URD-1');
     expect(sim.searches).toContain('URD-1');
     // admin (admin.dev) : synchroniser la source urd par la modale, écriture consignée
     await page.getByRole('button', { name: 'Synchroniser la source…' }).nth(1).click();
@@ -122,7 +122,7 @@ test.describe('Documents : API simulée (L33)', () => {
     await expect(region).toBeVisible();
     const ticket = region.getByRole('link', { name: /ARI-BUG-0001/ });
     await expect(ticket).toBeVisible();
-    expect(await ticket.getAttribute('href')).toBe('/v2/p/ARI/a/ARI-BUG-0001');
+    expect(await ticket.getAttribute('href')).toBe('/p/ARI/a/ARI-BUG-0001');
     await expect(region.getByText('Lien suspect')).toBeVisible();
     // recherche limitée au document (?doc=)
     await page.getByRole('searchbox', { name: /UID ou texte/ }).fill('URD-1');
@@ -169,13 +169,13 @@ Chaque connexion est journalisée.\r
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     // indexe la source urd (admin) : le module documents devient actif
-    const indexed = await page.request.post('/v1/projects/ARI/docs/urd/index', {
+    const indexed = await page.request.post('?1/projects/ARI/docs/urd/index', {
       data: { files: [{ path: 'docs/urd.sdoc', content: URD }], gitSha: 'a1b2c3d4e5f6a7b8' },
       headers,
     });
     expect(indexed.ok(), `POST index : ${indexed.status()} ${await indexed.text()}`).toBeTruthy();
     // lie le bug seed ARI-BUG-0001 à l'exigence URD-1
-    const linked = await page.request.post('/v1/projects/ARI/artifacts/ARI-BUG-0001/doc-links', {
+    const linked = await page.request.post('?1/projects/ARI/artifacts/ARI-BUG-0001/doc-links', {
       data: { source: 'urd', uid: 'URD-1' },
       headers,
     });
@@ -202,7 +202,7 @@ Chaque connexion est journalisée.\r
     const region = page.getByRole('region', { name: 'Tickets citant URD-1' });
     await expect(region.getByRole('link', { name: /ARI-BUG-0001/ })).toBeVisible();
     // relu par l'API : le lien documentaire existe bien, de ARI-BUG-0001 vers URD-1
-    const relu = await page.request.get('/v1/projects/ARI/artifacts/ARI-BUG-0001/doc-links');
+    const relu = await page.request.get('?1/projects/ARI/artifacts/ARI-BUG-0001/doc-links');
     expect((await relu.json()) as unknown[]).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ uid: 'URD-1', source: 'urd', suspect: false }),

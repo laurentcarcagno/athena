@@ -1,7 +1,8 @@
 /**
  * Visibilité conditionnelle d'un champ (plan § 15.2) : `config.visibleWhen = { field, in: [valeurs] }` rend le champ visible seulement si la valeur du champ
  * `field` du même ticket est l'une des valeurs listées. Un champ masqué n'est jamais obligatoire. Une seule profondeur : le champ pilote ne peut pas être lui-même conditionnel.
- * La même règle est évaluée côté serveur (obligation) et dans l'interface (affichage) : `apps/web/src/lib/visibility.ts` en est la copie.
+ * La même règle est évaluée côté serveur (obligation) et dans l'interface (affichage) : `apps/web-v2` en est la copie
+ * (l'ancienne copie `apps/web/src/lib/visibility.ts` a été retirée avec la v1, lot L72).
  */
 export interface VisibleWhen { field: string; in: string[] }
 
