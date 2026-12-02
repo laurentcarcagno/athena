@@ -479,22 +479,22 @@ Source : tag Integrations (règles, webhooks, sources entrantes, import, plugins
 | `Integrations_createRule` | `POST /v1/projects/{project}/automations` | Paramètres du projet, Automatisations (livrée L65) : Créer une règle depuis l’un des 3 modèles ou « quand / si / alors », aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
 | `Integrations_toggleRule` | `POST /v1/automations/{id}/{state}` | Paramètres du projet, Automatisations (livrée L65) : activer ou désactiver une règle, aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
 | `Integrations_ruleRuns` | `GET /v1/automations/{id}/runs` | Paramètres du projet, Automatisations (livrée L65) : historique des exécutions d’une règle | admin, pm | responsable du projet | oui |
-| `Integrations_listWebhooks` | `GET /v1/webhooks` | Administration, Webhooks : liste | admin | — | non |
-| `Integrations_createWebhook` | `POST /v1/webhooks` | Administration, Webhooks : Créer un webhook | admin | — | non |
-| `Integrations_deliveries` | `GET /v1/webhooks/{id}/deliveries` | Administration, Webhooks : livraisons d’un webhook | admin | — | non |
-| `Integrations_replay` | `POST /v1/webhooks/deliveries/{id}/replay` | Administration, Webhooks : rejouer une livraison | admin | — | non |
-| `Integrations_createInbound` | `POST /v1/projects/{project}/inbound-sources` | Paramètres du projet, Intégrations : Créer une source entrante (l’adresse d’appel s’affiche) | admin | — | non |
+| `Integrations_listWebhooks` | `GET /v1/webhooks` | Administration, Webhooks : liste (L69) | admin | — | oui |
+| `Integrations_createWebhook` | `POST /v1/webhooks` | Administration, Webhooks : Créer (secret affiché une seule fois, aperçu d’impact avant validation, L69) | admin | — | oui |
+| `Integrations_deliveries` | `GET /v1/webhooks/{id}/deliveries` | Administration, Webhooks : livraisons d’un webhook (L69) | admin | — | oui |
+| `Integrations_replay` | `POST /v1/webhooks/deliveries/{id}/replay` | Administration, Webhooks : rejouer une livraison (aperçu avant validation, L69) | admin | — | oui |
+| `Integrations_createInbound` | `POST /v1/projects/{project}/inbound-sources` | Paramètres du projet, Intégrations : Créer une source entrante (adresse d’appel + secret affichés une seule fois, aperçu avant validation, L69) | admin | — | oui |
 | `Integrations_receiveInbound` | `POST /hooks/in/source/{org}/{project}/{name}` | Aucun écran : appelé par la source entrante ; l’adresse s’affiche dans Paramètres du projet, Intégrations | public | — | non |
-| `Integrations_importData` | `POST /v1/projects/{project}/import` | Paramètres du projet, Import : importer depuis Jira ou Tuleap, rapport d’import | admin | — | non |
-| `Integrations_listPlugins` | `GET /v1/plugins` | Administration, Plugins : liste | admin | — | non |
-| `Integrations_installPlugin` | `POST /v1/plugins` | Administration, Plugins : Installer un plugin | admin | — | non |
-| `Integrations_togglePlugin` | `POST /v1/plugins/{id}/{state}` | Administration, Plugins : activer ou désactiver un plugin | admin | — | non |
-| `Integrations_uninstallPlugin` | `DELETE /v1/plugins/{id}` | Administration, Plugins : Supprimer un plugin (confirmation) | admin | — | non |
+| `Integrations_importData` | `POST /v1/projects/{project}/import` | Paramètres du projet, Import (livrée L69) : importer depuis Jira ou Tuleap ; simulation `dryRun` = aperçu d’impact avant « Importer », rapport d’import rendu | admin | — | oui |
+| `Integrations_listPlugins` | `GET /v1/plugins` | Administration, Plugins : liste (L69) | admin | — | oui |
+| `Integrations_installPlugin` | `POST /v1/plugins` | Administration, Plugins : Installer un paquet signé (aperçu avant validation, L69) | admin | — | oui |
+| `Integrations_togglePlugin` | `POST /v1/plugins/{id}/{state}` | Administration, Plugins : activer ou désactiver (aperçu avant validation, L69) | admin | — | oui |
+| `Integrations_uninstallPlugin` | `DELETE /v1/plugins/{id}` | Administration, Plugins : Désinstaller (confirmation + aperçu, option `keepData`, L69) | admin | — | oui |
 | `Integrations_pluginAction` | `POST /v1/plugins/{id}/actions/{name}` | Fiche ticket et listes : action fournie par un plugin (menu d’actions) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_pluginConnector` | `POST /v1/projects/{project}/plugins/{id}/connectors/{name}` | Paramètres du projet, Intégrations : appeler le connecteur d’un plugin (tester, synchroniser) | admin, pm, pmo, manager, qa, team-member | — | non |
 | `Integrations_pluginWidget` | `GET /v1/plugins/{id}/widgets/{name}` | Mon travail et Vue d’ensemble du projet : carte fournie par un plugin | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Integrations_listWidgets` | `GET /v1/widgets` | Mon travail, Ajouter une carte : cartes de plugins du catalogue | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs (livrée L63) : types de champ proposés (dont ceux des plugins) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Integrations_fieldTypeNames` | `GET /v1/field-types` | Paramètres du tracker, Champs (livrée L63) : types de champ proposés (dont ceux des plugins) ; aussi listés dans Administration, Plugins (natif vs « · plugin », L69) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 
 ## Administration
 
@@ -512,9 +512,9 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 | `Brand_image` | `GET /v1/brand/{theme}/{kind}` | Administration, Apparence (L68) : aperçu de l’image (URL avec `?v=` anti-cache) ; Coque : image de marque d’un thème (logo, icône) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Brand_upload` | `PUT /v1/admin/brand/{theme}/{kind}` | Administration, Apparence (L68) : Envoyer une icône de marque (octets bruts, ≤ 64 Ko, aperçu avant Valider) | admin | — | oui |
 | `Brand_remove` | `DELETE /v1/admin/brand/{theme}/{kind}` | Administration, Apparence (L68) : Retirer une icône de marque (retour à l’icône livrée du thème, aperçu avant Valider) | admin | — | oui |
-| `PlatformStatus_get` | `GET /v1/admin/platform-status` | Administration, État de la plateforme : services, files et versions ; Mon travail : carte État de la plateforme du tableau de bord (L37) | admin | — | oui |
-| `Privacy_exportOf` | `GET /v1/admin/users/{subject}/data-export` | Administration, RGPD : Exporter les données d’un compte | admin | — | non |
-| `Privacy_erase` | `POST /v1/admin/users/{subject}/erase` | Administration, RGPD : Effacer un compte (confirmation renforcée, audité) | admin | — | non |
+| `PlatformStatus_get` | `GET /v1/admin/platform-status` | Administration, État de la plateforme : services, files et versions, lecture seule (L69) ; Mon travail : carte État de la plateforme du tableau de bord (L37) | admin | — | oui |
+| `Privacy_exportOf` | `GET /v1/admin/users/{subject}/data-export` | Administration, RGPD : Exporter les données d’un compte (lien de téléchargement, L69) | admin | — | oui |
+| `Privacy_erase` | `POST /v1/admin/users/{subject}/erase` | Administration, RGPD : Supprimer un compte (confirmation renforcée « effacer » + aperçu d’impact avant validation, audité, L69) | admin | — | oui |
 
 ## Projets
 

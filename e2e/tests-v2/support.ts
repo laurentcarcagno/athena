@@ -7552,3 +7552,182 @@ export async function stubL68Admin(
 
   return calls;
 }
+
+/**
+ * Ce que lisent et écrivent les quatre sections de l'Administration livrées en L69 (`/admin/plugins`,
+ * `/admin/webhooks` avec livraisons et rejeu, `/admin/etat-de-la-plateforme`, `/admin/rgpd`) : plugins
+ * (`GET/POST /v1/plugins`, `POST …/:id/:state`, `DELETE …/:id`), types de champ (`GET /v1/field-types`), webhooks
+ * (`GET/POST /v1/webhooks`, `GET …/:id/deliveries`, `POST …/deliveries/:id/replay`), état de la plateforme
+ * (`GET /v1/admin/platform-status`), comptes (`GET /v1/users`) et effacement RGPD (`POST …/users/:subject/erase`).
+ * Les écritures sont consignées et appliquées à l'état simulé. Poser après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubL69Admin(
+  page: Page,
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const read = (route: Route) => {
+    const url = new URL(route.request().url());
+    calls.gets.push(`GET ${url.pathname}${url.search}`);
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    let body: unknown = null;
+    try {
+      body = route.request().postDataJSON();
+    } catch {
+      body = route.request().postData();
+    }
+    calls.writes.push({ method: route.request().method(), url: `${url.pathname}${url.search}`, body });
+  };
+  const ok204 = (route: Route) => route.fulfill({ status: 204 });
+
+  let plugins = [
+    { id: 'com.exemple.couleurs', version: '1.2.0', enabled: true, permissions: ['storage'], name: 'Couleurs' },
+  ];
+  await page.route(/\/v1\/plugins(\?.*)?$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, plugins);
+    }
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as { package: { manifest: { id: string; version: string } } };
+      plugins = [
+        ...plugins.filter((p) => p.id !== body.package.manifest.id),
+        { id: body.package.manifest.id, version: body.package.manifest.version, enabled: true, permissions: ['storage'], name: 'Couleurs' },
+      ];
+      return json(route, { id: body.package.manifest.id, version: body.package.manifest.version });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/plugins\/([^/]+)\/(enable|disable)$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const parts = new URL(route.request().url()).pathname.split('/');
+    const id = decodeURIComponent(parts[3]!);
+    const state = parts[4]!;
+    plugins = plugins.map((p) => (p.id === id ? { ...p, enabled: state === 'enable' } : p));
+    return ok204(route);
+  });
+  await page.route(/\/v1\/plugins\/([^/?]+)(\?.*)?$/, (route) => {
+    if (route.request().method() !== 'DELETE') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!);
+    plugins = plugins.filter((p) => p.id !== id);
+    return ok204(route);
+  });
+  await page.route(/\/v1\/field-types(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, ['text', 'richtext', 'number', 'date', 'select', 'multiselect', 'checkbox', 'user', 'hex-color']);
+  });
+
+  let webhooks = [
+    { id: 'w1', url: 'https://hooks.example/athena', eventTypes: ['artifact.*'], active: true, description: 'Prod' },
+  ];
+  let deliveries = [
+    { id: 'd1', eventType: 'artifact.created', status: 'failed', attempts: 6, lastStatus: 500, lastError: 'timeout' },
+    { id: 'd2', eventType: 'artifact.updated', status: 'delivered', attempts: 1, lastStatus: 200, lastError: null },
+  ];
+  await page.route(/\/v1\/webhooks(\?.*)?$/, (route) => {
+    if (route.request().method() === 'GET') {
+      read(route);
+      return json(route, webhooks);
+    }
+    if (route.request().method() === 'POST') {
+      write(route);
+      const body = route.request().postDataJSON() as { url: string; eventTypes: string[]; description?: string };
+      const endpoint = { id: 'w2', url: body.url, eventTypes: body.eventTypes, active: true, description: body.description ?? '' };
+      webhooks = [...webhooks, endpoint];
+      return json(route, { endpoint, secret: 'whsec_stub' });
+    }
+    return json(route, { error: 'méthode' }, 405);
+  });
+  await page.route(/\/v1\/webhooks\/([^/]+)\/deliveries$/, (route) => {
+    read(route);
+    return json(route, deliveries);
+  });
+  await page.route(/\/v1\/webhooks\/deliveries\/([^/]+)\/replay$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[4]!);
+    deliveries = deliveries.map((d) => (d.id === id ? { ...d, status: 'pending', attempts: 0, lastError: null } : d));
+    return ok204(route);
+  });
+
+  await page.route(/\/v1\/admin\/platform-status$/, (route) => {
+    read(route);
+    return json(route, {
+      history: { pending: 2, oldestMinutes: 12, reconcileErrors: 0 },
+      webhooks: { failed: 1, late: 3 },
+      plugins: { installed: 1, disabled: 0 },
+      tokens: { expiring: 2 },
+    });
+  });
+
+  await page.route(/\/v1\/users(\?.*)?$/, (route) => {
+    read(route);
+    return json(route, [
+      { subject: 'sub-1', username: 'jean.dupont', displayName: 'Jean Dupont', email: 'jean@exemple.fr' },
+      { subject: 'sub-2', username: 'admin.dev', displayName: 'Admin Dev', email: null },
+    ]);
+  });
+  await page.route(/\/v1\/admin\/users\/([^/]+)\/erase$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    return json(route, { pseudonym: 'effacé-abc123', deleted: { user_pin: 2, notification: 5 }, tokensRevoked: 1 });
+  });
+
+  return calls;
+}
+
+/**
+ * Ce que lisent et écrivent les deux livrables L69 des Paramètres du projet : la source entrante
+ * (`POST /v1/projects/:p/inbound-sources`) et l'import Jira/Tuleap (`POST /v1/projects/:p/import`, simulation
+ * `dryRun` puis appliqué). Les écritures sont consignées et appliquées à l'état simulé.
+ * Poser après `stubApi` (la dernière route posée gagne).
+ */
+export async function stubL69Settings(
+  page: Page,
+): Promise<{ gets: string[]; writes: { method: string; url: string; body: unknown }[] }> {
+  const calls = {
+    gets: [] as string[],
+    writes: [] as { method: string; url: string; body: unknown }[],
+  };
+  const write = (route: Route) => {
+    const url = new URL(route.request().url());
+    let body: unknown = null;
+    try {
+      body = route.request().postDataJSON();
+    } catch {
+      body = route.request().postData();
+    }
+    calls.writes.push({ method: route.request().method(), url: `${url.pathname}${url.search}`, body });
+  };
+  await page.route(/\/v1\/projects\/([^/]+)\/inbound-sources$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const project = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!);
+    const body = route.request().postDataJSON() as { name: string };
+    return json(route, { secret: 'inb_stub', path: `/hooks/in/source/org/${project}/${body.name}` });
+  });
+  await page.route(/\/v1\/projects\/([^/]+)\/import$/, (route) => {
+    if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
+    write(route);
+    const body = route.request().postDataJSON() as { dryRun: boolean };
+    return json(route, {
+      dryRun: body.dryRun,
+      total: 1,
+      created: body.dryRun ? 0 : 1,
+      skipped: 0,
+      linked: 0,
+      errors: [],
+      warnings: [],
+      unmappedStatuses: [],
+      parseErrors: [],
+    });
+  });
+  return calls;
+}

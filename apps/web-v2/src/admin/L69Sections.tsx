@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   Button,
-  ButtonLink,
   Checkbox,
   EmptyState,
   Modal,
@@ -925,13 +924,14 @@ export function RgpdView() {
           <div className="ath-admin__stack">
             <p className="ath-admin__muted">{R.exportHint}</p>
             <div className="ath-admin__toolbar">
-              <ButtonLink
-                variant="secondary"
+              {/* Lien brut vers l'API (téléchargement) : pas un lien de routeur, qui préfixerait le basename. */}
+              <a
+                className="ath-btn ath-btn--secondary"
                 href={dataExportUrlOf(chosen.subject)}
                 download="athena-donnees-utilisateur.json"
               >
                 {R.export}
-              </ButtonLink>
+              </a>
               <Button variant="danger" onPress={() => setEraseOpen(true)}>
                 {R.erase}
               </Button>

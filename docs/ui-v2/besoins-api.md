@@ -200,3 +200,11 @@ Gabarit :
 - Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`moduleImpactOf`, `calendarImpactOf`, `appearanceImpactOf`, `brandImpactOf`, `lifecycleImpactOf`, `lifecycleResetImpactOf`, `ppmImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-63).
 - Lot qui le découvre : L68.
 - Statut : à traiter
+
+## B-25 : aperçu d'impact des sections de l'Administration, troisième partie, et de la source entrante / l'import (lot L69)
+
+- Écrans concernés : Administration, sections Plugins, Webhooks, RGPD (`/admin/:s`) ; Paramètres du projet, sections Intégrations (source entrante) et Import (`/p/:p/parametres/import`).
+- Besoin : la règle de la phase J exige que toute modification affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit (`ProjectTemplate_preview`) et le gabarit de tableau de bord (`DashboardTemplate_preview`) : rien pour les plugins (`POST /v1/plugins`, `POST /v1/plugins/:id/:state`, `DELETE /v1/plugins/:id`), les webhooks (`POST /v1/webhooks`, `POST /v1/webhooks/deliveries/:id/replay`), la source entrante (`POST …/inbound-sources`) ni l'effacement RGPD (`POST /v1/admin/users/:subject/erase`).
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures et le formulaire (`webhookImpactOf`, `replayImpactOf`, `pluginInstallImpactOf`, `pluginToggleImpactOf`, `pluginUninstallImpactOf`, `inboundImpactOf`, `eraseImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-64) ; pour l'import (`POST …/import`), l'aperçu est la simulation `dryRun` elle-même de l'API (rapport sans écriture), affichée avant « Importer ».
+- Lot qui le découvre : L69.
+- Statut : à traiter
