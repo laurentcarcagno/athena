@@ -329,6 +329,8 @@ Livrées en L67 (aperçu d’impact avant validation, règle de la phase J) : Ty
 | Profil | Jetons d’accès | `/profil?onglet=jetons` | — | tous |
 | Profil | Mes données | `/profil?onglet=donnees` | — | tous |
 
+Les quatre onglets sont livrés (L70, D-65) : Préférences (thème, mode, densité, langue, accueil — `PUT /v1/me/preferences` — et ordre des favoris — `PUT /v1/me/pins/order`), Notifications (par événement — `PUT /v1/me/notification-prefs/{event}` — et résumé par courriel — `PUT /v1/me/notification-digest`), Jetons d’accès (`GET/POST/DELETE /v1/me/tokens`, jeton en clair affiché une seule fois) et Mes données (export par lien brut `GET /v1/me/data-export`). L’onglet par défaut (`preferences`) n’est pas écrit dans l’adresse.
+
 ### Finances
 
 Les trois onglets sont livrés (L60) : Catégories (liste, création et modification par `PUT`), Taux (taux en vigueur, définition d’un taux par `POST` par personne ou par profil) et Projet (`?projet=`, finances du projet, courbe en S, budget `POST /v1/finance/budget` et engagement `POST /v1/finance/commitments`). L61 ajoute sur l’onglet Projet : réels (saisie `POST /v1/finance/actuals`, import CSV idempotent `POST /v1/finance/actuals/import` avec compte rendu), prévisions (`PUT /v1/finance/forecasts`) et coût du temps passé (`GET /v1/finance/projects/:p/time-cost`).

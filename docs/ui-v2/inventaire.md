@@ -454,20 +454,20 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 | `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : ajouter un abonnement (L39) ; Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Boîte de réception, Abonnements : retirer un abonnement (L39) ; Fiche ticket, en-tête : Ne plus suivre | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, onglet Discussion : liste des personnes mentionnables (@) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement (L70) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement (L70) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel (L70) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Notify_setDigest` | `PUT /v1/me/notification-digest` | Profil, Notifications : modifier le résumé par courriel (L70) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Pin_list` | `GET /v1/me/pins` | Rail : Favoris et Récents ; Mon travail : cartes Favoris et Récents du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Pin_favorite` | `PUT /v1/me/pins/favorite` | Rail : ajouter aux favoris ou retirer des favoris (étoile) | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Pin_order` | `PUT /v1/me/pins/order` | Rail, Favoris : réordonner (glisser, clavier) | admin, pm, pmo, manager, qa, team-member | — | non |
+| `Pin_order` | `PUT /v1/me/pins/order` | Profil, Préférences : ordre des favoris (L70) ; Rail, Favoris : réordonner (glisser, clavier) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Pin_visit` | `POST /v1/me/pins/visit` | Rail, Récents : enregistrer la visite d’un projet ou d’un ticket | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Preference_get` | `GET /v1/me/preferences` | Profil, Préférences : thème, mode, densité, accueil ; coque : apparence ; Mon travail : redirection d’accueil d’après « home » (L38) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Preference_put` | `PUT /v1/me/preferences` | Profil, Préférences : modifier thème, mode, densité et accueil (projet choisi comme accueil) | admin, pm, pmo, manager, qa, team-member | — | non |
-| `Pat_list` | `GET /v1/me/tokens` | Profil, Jetons d’accès : liste de mes jetons | tous | — | non |
-| `Pat_create` | `POST /v1/me/tokens` | Profil, Jetons d’accès : Créer un jeton (affiché une seule fois) | tous | — | non |
-| `Pat_revoke` | `DELETE /v1/me/tokens/{id}` | Profil, Jetons d’accès : Révoquer un jeton (confirmation) | tous | — | non |
-| `Privacy_exportMine` | `GET /v1/me/data-export` | Profil, Mes données : Exporter mes données | tous | — | non |
+| `Preference_get` | `GET /v1/me/preferences` | Profil, Préférences : thème, mode, densité, accueil, langue (L70) ; coque : apparence ; Mon travail : redirection d’accueil d’après « home » (L38) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Preference_put` | `PUT /v1/me/preferences` | Profil, Préférences : modifier thème, mode, densité, accueil et langue (L70) | admin, pm, pmo, manager, qa, team-member | — | oui |
+| `Pat_list` | `GET /v1/me/tokens` | Profil, Jetons d’accès : liste de mes jetons (L70) | tous | — | oui |
+| `Pat_create` | `POST /v1/me/tokens` | Profil, Jetons d’accès : Créer un jeton, affiché une seule fois (L70) | tous | — | oui |
+| `Pat_revoke` | `DELETE /v1/me/tokens/{id}` | Profil, Jetons d’accès : Révoquer un jeton, avec confirmation (L70) | tous | — | oui |
+| `Privacy_exportMine` | `GET /v1/me/data-export` | Profil, Mes données : Exporter mes données (L70) | tous | — | oui |
 
 ## Automatisation
 
