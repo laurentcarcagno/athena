@@ -3925,7 +3925,8 @@ export const en: Dictionary = {
             codeTooLong: 'The package code exceeds 300,000 characters.',
             signatureEmpty: 'The package signature is empty.',
             signatureTooLong: 'The signature exceeds 200 characters.',
-            manifest: 'The manifest is invalid (identifier, name, version, publisher, permissions).',
+            manifest:
+              'The manifest is invalid (identifier, name, version, publisher, permissions).',
             grantedNotDeclared: 'A granted permission is not declared by the manifest.',
           } as Record<string, string>,
           confirm: 'Install',
@@ -3937,7 +3938,8 @@ export const en: Dictionary = {
         toggleDialog: {
           titleOn: (name: string) => `Enable the plugin ${name}?`,
           titleOff: (name: string) => `Disable the plugin ${name}?`,
-          enable: 'Enable the plugin: it runs and registers its field types, hooks, actions, widgets and connectors.',
+          enable:
+            'Enable the plugin: it runs and registers its field types, hooks, actions, widgets and connectors.',
           disable:
             'Disable the plugin: it stops running; the values of its field types are refused (fail closed) while it is stopped.',
           confirmOn: 'Enable',
@@ -4058,8 +4060,10 @@ export const en: Dictionary = {
         } as Record<string, string>,
         history: {
           pending: (n: number) => `${n} event${n > 1 ? 's' : ''} pending for more than 5 minutes`,
-          oldest: (minutes: number) => `the oldest is ${minutes} minute${minutes > 1 ? 's' : ''} old`,
-          reconcileErrors: (n: number) => `${n} project${n > 1 ? 's' : ''} with failed reconciliation`,
+          oldest: (minutes: number) =>
+            `the oldest is ${minutes} minute${minutes > 1 ? 's' : ''} old`,
+          reconcileErrors: (n: number) =>
+            `${n} project${n > 1 ? 's' : ''} with failed reconciliation`,
           none: 'No late event.',
         },
         webhooks: {
@@ -5477,8 +5481,10 @@ export const en: Dictionary = {
         },
         impact: {
           title: 'Impact preview',
-          path: (path: string) => `The call address will be ${path} (the organization key is resolved by the API).`,
-          action: (action: string) => `The mapping runs the “${action}” command on each signed call.`,
+          path: (path: string) =>
+            `The call address will be ${path} (the organization key is resolved by the API).`,
+          action: (action: string) =>
+            `The mapping runs the “${action}” command on each signed call.`,
           once: 'The secret will be shown only once after confirmation.',
           clientNote: 'Preview computed client-side (the API has no preview operation, B-25).',
         },
@@ -5491,7 +5497,10 @@ export const en: Dictionary = {
       readOnly: 'This section is reserved to the administrator.',
       form: {
         source: { label: 'Source', jira: 'Jira (CSV export)', tuleap: 'Tuleap (tickets JSON)' },
-        content: { label: 'Content to import', hint: 'Paste here the CSV export (Jira) or the tickets JSON (Tuleap).' },
+        content: {
+          label: 'Content to import',
+          hint: 'Paste here the CSV export (Jira) or the tickets JSON (Tuleap).',
+        },
         config: {
           label: 'Configuration (JSON)',
           hintJira:
@@ -5499,14 +5508,18 @@ export const en: Dictionary = {
           hintTuleap:
             '`{"tracker":"BUG","statusMap":{…},"fieldMap":{"Summary":"title"},"valueMaps":{…},"externalKeyField":"tuleapId"}`.',
         },
-        statusMap: { label: 'Status map (JSON)', hint: 'External status → Athena status key, e.g. `{"To Do":"idea","Done":"completed"}`.' },
+        statusMap: {
+          label: 'Status map (JSON)',
+          hint: 'External status → Athena status key, e.g. `{"To Do":"idea","Done":"completed"}`.',
+        },
         dryRun: 'Dry run (no writes, recommended first)',
         problems: {
           sourceInvalid: 'The source must be Jira or Tuleap.',
           contentEmpty: 'The content to import is empty.',
           configJson: 'The configuration is not valid JSON.',
           configNotObject: 'The configuration must be a JSON object.',
-          trackerMissing: 'The configuration must name a tracker (`trackerByType`/`defaultTracker` for Jira, `tracker` for Tuleap).',
+          trackerMissing:
+            'The configuration must name a tracker (`trackerByType`/`defaultTracker` for Jira, `tracker` for Tuleap).',
           statusMapJson: 'The status map is not valid JSON.',
           statusMapInvalid: 'The status map must be a `text → text` object.',
         } as Record<string, string>,
@@ -5544,7 +5557,8 @@ export const en: Dictionary = {
       },
       notifications: {
         simulated: 'Simulation done: check the report before importing.',
-        imported: (created: number) => `Import done: ${created} ticket${created > 1 ? 's' : ''} created.`,
+        imported: (created: number) =>
+          `Import done: ${created} ticket${created > 1 ? 's' : ''} created.`,
       },
     },
   },

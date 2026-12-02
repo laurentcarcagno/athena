@@ -26,18 +26,54 @@ const FEATURES = {
 };
 
 const PLUGINS = [
-  { id: 'com.exemple.couleurs', version: '1.2.0', enabled: true, permissions: ['storage'], name: 'Couleurs' },
+  {
+    id: 'com.exemple.couleurs',
+    version: '1.2.0',
+    enabled: true,
+    permissions: ['storage'],
+    name: 'Couleurs',
+  },
 ];
 
-const FIELD_TYPES = ['text', 'richtext', 'number', 'date', 'select', 'multiselect', 'checkbox', 'user', 'hex-color'];
+const FIELD_TYPES = [
+  'text',
+  'richtext',
+  'number',
+  'date',
+  'select',
+  'multiselect',
+  'checkbox',
+  'user',
+  'hex-color',
+];
 
 const WEBHOOKS = [
-  { id: 'w1', url: 'https://hooks.example/athena', eventTypes: ['artifact.*'], active: true, description: 'Prod' },
+  {
+    id: 'w1',
+    url: 'https://hooks.example/athena',
+    eventTypes: ['artifact.*'],
+    active: true,
+    description: 'Prod',
+  },
 ];
 
 const DELIVERIES = [
-  { id: 'd1', eventType: 'artifact.created', status: 'failed', attempts: 6, lastStatus: 500, lastError: 'timeout' },
-  { id: 'd2', eventType: 'artifact.updated', status: 'delivered', attempts: 1, lastStatus: 200, lastError: null },
+  {
+    id: 'd1',
+    eventType: 'artifact.created',
+    status: 'failed',
+    attempts: 6,
+    lastStatus: 500,
+    lastError: 'timeout',
+  },
+  {
+    id: 'd2',
+    eventType: 'artifact.updated',
+    status: 'delivered',
+    attempts: 1,
+    lastStatus: 200,
+    lastError: null,
+  },
 ];
 
 const STATUS = {
@@ -48,7 +84,12 @@ const STATUS = {
 };
 
 const USERS = [
-  { subject: 'sub-1', username: 'jean.dupont', displayName: 'Jean Dupont', email: 'jean@exemple.fr' },
+  {
+    subject: 'sub-1',
+    username: 'jean.dupont',
+    displayName: 'Jean Dupont',
+    email: 'jean@exemple.fr',
+  },
   { subject: 'sub-2', username: 'admin.dev', displayName: 'Admin Dev', email: null },
 ];
 
@@ -59,10 +100,20 @@ const MANIFEST = {
   athena: '1.0',
   publisher: 'exemple',
   permissions: ['storage', 'artifacts:read'],
-  contributes: { fieldTypes: ['hex-color'], hooks: ['artifact.created'], actions: [], widgets: [], connectors: [] },
+  contributes: {
+    fieldTypes: ['hex-color'],
+    hooks: ['artifact.created'],
+    actions: [],
+    widgets: [],
+    connectors: [],
+  },
 };
 const PACKAGE = JSON.stringify({
-  package: { manifest: MANIFEST, code: 'athena.registerFieldType("hex-color", v)', signature: 'c2ln' },
+  package: {
+    manifest: MANIFEST,
+    code: 'athena.registerFieldType("hex-color", v)',
+    signature: 'c2ln',
+  },
 });
 
 interface Calls {
@@ -87,7 +138,14 @@ function stubL69() {
         return json(200, {
           authenticated: true,
           csrf: 'x',
-          user: { id: 'u1', username: 'admin.dev', name: 'Admin', email: null, roles: ['athena-admin'], groups: [] },
+          user: {
+            id: 'u1',
+            username: 'admin.dev',
+            name: 'Admin',
+            email: null,
+            roles: ['athena-admin'],
+            groups: [],
+          },
         });
       if (url === '/v1/features') return json(200, FEATURES);
       if (url === '/v1/field-types') return json(200, FIELD_TYPES);
@@ -98,10 +156,16 @@ function stubL69() {
       if (url === '/v1/plugins' && method === 'POST') {
         calls.writes.push({ method, url, body });
         const b = body as { package: { manifest: { id: string; version: string } } };
-        plugins = [...plugins.filter((p) => p.id !== b.package.manifest.id), {
-          id: b.package.manifest.id, version: b.package.manifest.version, enabled: true,
-          permissions: ['storage'], name: 'Couleurs',
-        }];
+        plugins = [
+          ...plugins.filter((p) => p.id !== b.package.manifest.id),
+          {
+            id: b.package.manifest.id,
+            version: b.package.manifest.version,
+            enabled: true,
+            permissions: ['storage'],
+            name: 'Couleurs',
+          },
+        ];
         return json(200, { id: b.package.manifest.id, version: b.package.manifest.version });
       }
       const toggle = /^\/v1\/plugins\/([^/]+)\/(enable|disable)$/.exec(url);
@@ -122,7 +186,13 @@ function stubL69() {
       if (url === '/v1/webhooks' && method === 'POST') {
         calls.writes.push({ method, url, body });
         const b = body as { url: string; eventTypes: string[]; description?: string };
-        const endpoint = { id: 'w2', url: b.url, eventTypes: b.eventTypes, active: true, description: b.description ?? '' };
+        const endpoint = {
+          id: 'w2',
+          url: b.url,
+          eventTypes: b.eventTypes,
+          active: true,
+          description: b.description ?? '',
+        };
         webhooks = [...webhooks, endpoint];
         return json(200, { endpoint, secret: 'whsec_test' });
       }
@@ -132,14 +202,20 @@ function stubL69() {
       if (rp && method === 'POST') {
         calls.writes.push({ method, url, body });
         const id = decodeURIComponent(rp[1]!);
-        deliveries = deliveries.map((d) => (d.id === id ? { ...d, status: 'pending', attempts: 0, lastError: null } : d));
+        deliveries = deliveries.map((d) =>
+          d.id === id ? { ...d, status: 'pending', attempts: 0, lastError: null } : d,
+        );
         return new Response(null, { status: 204 });
       }
 
       const er = /^\/v1\/admin\/users\/([^/]+)\/erase$/.exec(url);
       if (er && method === 'POST') {
         calls.writes.push({ method, url, body });
-        return json(200, { pseudonym: 'effacé-abc123', deleted: { user_pin: 2, notification: 5 }, tokensRevoked: 1 });
+        return json(200, {
+          pseudonym: 'effacé-abc123',
+          deleted: { user_pin: 2, notification: 5 },
+          tokensRevoked: 1,
+        });
       }
 
       if (url.startsWith('/v1/search')) return json(200, { total: 0, hits: [] });
@@ -189,8 +265,24 @@ beforeAll(() => {
   });
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const probe = this.dataset['probe'];
-    const height = probe === 'row' ? ROW : probe === 'head' ? HEAD : this.classList.contains('ath-table') ? 600 : 0;
-    return { x: 0, y: 0, top: 0, left: 0, right: 800, bottom: height, width: 800, height } as DOMRect;
+    const height =
+      probe === 'row'
+        ? ROW
+        : probe === 'head'
+          ? HEAD
+          : this.classList.contains('ath-table')
+            ? 600
+            : 0;
+    return {
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 800,
+      bottom: height,
+      width: 800,
+      height,
+    } as DOMRect;
   } as typeof HTMLElement.prototype.getBoundingClientRect;
 });
 
@@ -276,7 +368,9 @@ describe('Administration L69 — plugins (/admin/plugins)', () => {
     const post = calls.writes.find((w) => w.url === '/v1/plugins');
     expect((post?.body as { granted: string[] }).granted).toEqual(['storage']);
     await waitFor(() =>
-      expect(screen.getByText(L.plugins.dialog.installed('com.exemple.couleurs', '1.3.0'))).toBeTruthy(),
+      expect(
+        screen.getByText(L.plugins.dialog.installed('com.exemple.couleurs', '1.3.0')),
+      ).toBeTruthy(),
     );
   });
 
@@ -286,13 +380,17 @@ describe('Administration L69 — plugins (/admin/plugins)', () => {
     mount('/admin/plugins');
     const table = await screen.findByRole('grid', { name: L.plugins.table.label });
     const row = within(table).getByRole('row', { name: /com\.exemple\.couleurs/ });
-    await user.click(within(row).getByRole('switch', { name: L.plugins.switchLabel('Couleurs', true) }));
+    await user.click(
+      within(row).getByRole('switch', { name: L.plugins.switchLabel('Couleurs', true) }),
+    );
     const dialog = await screen.findByRole('alertdialog', {
       name: L.plugins.toggleDialog.titleOff('Couleurs'),
     });
     expect(within(dialog).getByText(L.common.impactTitle)).toBeTruthy();
     expect(within(dialog).getByText(L.plugins.toggleDialog.disable)).toBeTruthy();
-    await user.click(within(dialog).getByRole('button', { name: L.plugins.toggleDialog.confirmOff }));
+    await user.click(
+      within(dialog).getByRole('button', { name: L.plugins.toggleDialog.confirmOff }),
+    );
     await waitFor(() =>
       expect(
         calls.writes.some(
@@ -313,12 +411,15 @@ describe('Administration L69 — plugins (/admin/plugins)', () => {
       name: L.plugins.removeDialog.title('Couleurs'),
     });
     expect(within(dialog).getByText(L.common.impactTitle)).toBeTruthy();
-    await user.click(within(dialog).getByRole('checkbox', { name: L.plugins.removeDialog.keepData }));
+    await user.click(
+      within(dialog).getByRole('checkbox', { name: L.plugins.removeDialog.keepData }),
+    );
     await user.click(within(dialog).getByRole('button', { name: L.plugins.removeDialog.confirm }));
     await waitFor(() =>
       expect(
         calls.writes.some(
-          (w) => w.method === 'DELETE' && w.url === '/v1/plugins/com.exemple.couleurs?keepData=true',
+          (w) =>
+            w.method === 'DELETE' && w.url === '/v1/plugins/com.exemple.couleurs?keepData=true',
         ),
       ).toBe(true),
     );
@@ -338,8 +439,14 @@ describe('Administration L69 — webhooks (/admin/webhooks)', () => {
     await user.click(screen.getByRole('button', { name: L.webhooks.create }));
     const dialog = await screen.findByRole('dialog', { name: L.webhooks.dialog.title });
     expect(within(dialog).getByText(L.common.impactTitle)).toBeTruthy();
-    await user.type(within(dialog).getByLabelText(L.webhooks.dialog.url), 'https://hooks2.example/athena');
-    await user.type(within(dialog).getByLabelText(L.webhooks.dialog.events), 'artifact.created, comment.created');
+    await user.type(
+      within(dialog).getByLabelText(L.webhooks.dialog.url),
+      'https://hooks2.example/athena',
+    );
+    await user.type(
+      within(dialog).getByLabelText(L.webhooks.dialog.events),
+      'artifact.created, comment.created',
+    );
     await user.click(within(dialog).getByRole('button', { name: L.webhooks.dialog.confirm }));
     await waitFor(() =>
       expect(calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/webhooks')).toBe(true),
@@ -361,11 +468,16 @@ describe('Administration L69 — webhooks (/admin/webhooks)', () => {
     await screen.findByRole('grid', { name: L.webhooks.table.label });
     await user.click(screen.getByRole('button', { name: L.webhooks.create }));
     const dialog = await screen.findByRole('dialog', { name: L.webhooks.dialog.title });
-    await user.type(within(dialog).getByLabelText(L.webhooks.dialog.url), 'http://insecure.example/h');
+    await user.type(
+      within(dialog).getByLabelText(L.webhooks.dialog.url),
+      'http://insecure.example/h',
+    );
     await user.type(within(dialog).getByLabelText(L.webhooks.dialog.events), 'artifact.*');
     expect(within(dialog).getByText(L.webhooks.dialog.problems['https'] ?? 'https')).toBeTruthy();
     expect(
-      within(dialog).getByRole('button', { name: L.webhooks.dialog.confirm }).getAttribute('disabled'),
+      within(dialog)
+        .getByRole('button', { name: L.webhooks.dialog.confirm })
+        .getAttribute('disabled'),
     ).not.toBeNull();
     expect(calls.writes.some((w) => w.url === '/v1/webhooks')).toBe(false);
   });
@@ -376,9 +488,13 @@ describe('Administration L69 — webhooks (/admin/webhooks)', () => {
     mount('/admin/webhooks');
     const table = await screen.findByRole('grid', { name: L.webhooks.table.label });
     await user.click(
-      within(table).getByRole('button', { name: L.webhooks.deliveries('https://hooks.example/athena') }),
+      within(table).getByRole('button', {
+        name: L.webhooks.deliveries('https://hooks.example/athena'),
+      }),
     );
-    const deliveriesTable = await screen.findByRole('grid', { name: L.webhooks.deliveriesTable.label });
+    const deliveriesTable = await screen.findByRole('grid', {
+      name: L.webhooks.deliveriesTable.label,
+    });
     expect(within(deliveriesTable).getByText('artifact.created')).toBeTruthy();
     expect(within(deliveriesTable).getByText(L.webhooks.status['failed'] ?? 'failed')).toBeTruthy();
     expect(calls.urls).toContain('GET /v1/webhooks/w1/deliveries');
@@ -436,7 +552,9 @@ describe('Administration L69 — RGPD (/admin/rgpd)', () => {
     });
     // le bouton Valider est inactif tant que la confirmation ne correspond pas
     expect(
-      within(dialog).getByRole('button', { name: L.rgpd.eraseDialog.confirm }).getAttribute('disabled'),
+      within(dialog)
+        .getByRole('button', { name: L.rgpd.eraseDialog.confirm })
+        .getAttribute('disabled'),
     ).not.toBeNull();
     expect(within(dialog).getByText(L.common.impactTitle)).toBeTruthy();
     expect(within(dialog).getByText(L.rgpd.impact.pseudonymise('Jean Dupont'))).toBeTruthy();
@@ -445,9 +563,7 @@ describe('Administration L69 — RGPD (/admin/rgpd)', () => {
     await user.click(within(dialog).getByRole('button', { name: L.rgpd.eraseDialog.confirm }));
     await waitFor(() =>
       expect(
-        calls.writes.some(
-          (w) => w.method === 'POST' && w.url === '/v1/admin/users/sub-1/erase',
-        ),
+        calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/admin/users/sub-1/erase'),
       ).toBe(true),
     );
     const post = calls.writes.find((w) => w.url === '/v1/admin/users/sub-1/erase');

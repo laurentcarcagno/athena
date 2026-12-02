@@ -141,7 +141,14 @@ export const emptyWebhookDraft: WebhookDraft = {
 
 /** Les types d'événements saisis, dédoublonnés et sans les vides. */
 export function parseEventTypes(text: string): string[] {
-  return [...new Set(text.split(/[,\s]+/).map((x) => x.trim()).filter(Boolean))];
+  return [
+    ...new Set(
+      text
+        .split(/[,\s]+/)
+        .map((x) => x.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
 
 /** Les problèmes de saisie d'un webhook (miroir de `WebhookBody` + règles du service). */
@@ -306,7 +313,9 @@ export interface PluginDraft {
 export const emptyPluginDraft: PluginDraft = { raw: '', granted: [] };
 
 /** Le paquet saisi, s'il a la forme `{ package: { manifest, code, signature } }` (sans valider le manifeste). */
-export function parsePluginPackage(raw: string): { manifest: unknown; code: string; signature: string } | null {
+export function parsePluginPackage(
+  raw: string,
+): { manifest: unknown; code: string; signature: string } | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -415,7 +424,10 @@ export interface PluginUninstallImpact {
   keepData: boolean;
 }
 
-export function pluginUninstallImpactOf(plugin: PluginView, keepData: boolean): PluginUninstallImpact {
+export function pluginUninstallImpactOf(
+  plugin: PluginView,
+  keepData: boolean,
+): PluginUninstallImpact {
   return { id: plugin.id, name: plugin.name, keepData };
 }
 
@@ -536,7 +548,11 @@ export interface EraseImpact {
   displayName: string;
 }
 
-export function eraseImpactOf(user: { subject: string; username: string; displayName: string }): EraseImpact {
+export function eraseImpactOf(user: {
+  subject: string;
+  username: string;
+  displayName: string;
+}): EraseImpact {
   return { subject: user.subject, username: user.username, displayName: user.displayName };
 }
 

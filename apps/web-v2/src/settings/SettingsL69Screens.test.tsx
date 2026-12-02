@@ -52,7 +52,14 @@ function stubL69Api(): Calls {
         return json(200, {
           authenticated: true,
           csrf: 'x',
-          user: { id: 'u1', username: 'admin.dev', name: 'Admin Dev', email: null, roles: ['athena-admin'], groups: [] },
+          user: {
+            id: 'u1',
+            username: 'admin.dev',
+            name: 'Admin Dev',
+            email: null,
+            roles: ['athena-admin'],
+            groups: [],
+          },
         });
       if (url === '/v1/me/preferences') return json(200, { locale: 'fr' });
       if (url === '/v1/appearance') return json(200, { defaultTheme: 'encre', allowedThemes: [] });
@@ -110,8 +117,24 @@ beforeAll(() => {
   });
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     const probe = this.dataset['probe'];
-    const height = probe === 'row' ? ROW : probe === 'head' ? HEAD : this.classList.contains('ath-table') ? 600 : 0;
-    return { x: 0, y: 0, top: 0, left: 0, right: 800, bottom: height, width: 800, height } as DOMRect;
+    const height =
+      probe === 'row'
+        ? ROW
+        : probe === 'head'
+          ? HEAD
+          : this.classList.contains('ath-table')
+            ? 600
+            : 0;
+    return {
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: 800,
+      bottom: height,
+      width: 800,
+      height,
+    } as DOMRect;
   } as typeof HTMLElement.prototype.getBoundingClientRect;
 });
 
@@ -147,7 +170,11 @@ function mount(entry: string, roles: string[] = ['athena-admin']) {
           <Routes>
             <Route path="/p/:p/parametres/:s" element={<ProjectSettingsScreen />} />
           </Routes>
-          <ToastRegion queue={toastQueue} label={fr.shell.toasts} closeLabel={fr.shell.closeToast} />
+          <ToastRegion
+            queue={toastQueue}
+            label={fr.shell.toasts}
+            closeLabel={fr.shell.closeToast}
+          />
         </MemoryRouter>
       </SessionProvider>
     </ShellContext.Provider>,
@@ -174,14 +201,14 @@ describe('Paramètres du projet — source entrante (L69, section Intégrations)
     await user.click(within(dialog).getByRole('button', { name: I.inbound.dialog.confirm }));
     await waitFor(() =>
       expect(
-        calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/projects/ARI/inbound-sources'),
+        calls.writes.some(
+          (w) => w.method === 'POST' && w.url === '/v1/projects/ARI/inbound-sources',
+        ),
       ).toBe(true),
     );
     const post = calls.writes.find((w) => w.url === '/v1/projects/ARI/inbound-sources');
     expect((post?.body as { name: string }).name).toBe('github-issues');
-    expect(
-      within(dialog).getByText(/hooks\/in\/source\/org\/ARI\/github-issues/),
-    ).toBeTruthy();
+    expect(within(dialog).getByText(/hooks\/in\/source\/org\/ARI\/github-issues/)).toBeTruthy();
     expect(within(dialog).getByText('inb_test')).toBeTruthy();
     expect(within(dialog).getByText(I.inbound.created.onceNote)).toBeTruthy();
   });
@@ -196,9 +223,13 @@ describe('Paramètres du projet — source entrante (L69, section Intégrations)
     const mappingField = within(dialog).getByLabelText(I.inbound.dialog.mapping);
     await user.click(mappingField);
     await user.paste('{"action":"create","tracker":"bug","values":{}}');
-    expect(within(dialog).getByText(I.inbound.dialog.problems['trackerInvalid'] ?? 'trackerInvalid')).toBeTruthy();
     expect(
-      within(dialog).getByRole('button', { name: I.inbound.dialog.confirm }).getAttribute('disabled'),
+      within(dialog).getByText(I.inbound.dialog.problems['trackerInvalid'] ?? 'trackerInvalid'),
+    ).toBeTruthy();
+    expect(
+      within(dialog)
+        .getByRole('button', { name: I.inbound.dialog.confirm })
+        .getAttribute('disabled'),
     ).not.toBeNull();
     expect(calls.writes.some((w) => w.url === '/v1/projects/ARI/inbound-sources')).toBe(false);
   });
@@ -236,8 +267,10 @@ describe('Paramètres du projet — import Jira/Tuleap (L69, section Import)', (
     await user.click(within(dialog).getByRole('button', { name: M.applyDialog.confirm }));
     await waitFor(() =>
       expect(
-        calls.writes.filter((w) => w.url === '/v1/projects/ARI/import' && (w.body as { dryRun: boolean }).dryRun === false)
-          .length,
+        calls.writes.filter(
+          (w) =>
+            w.url === '/v1/projects/ARI/import' && (w.body as { dryRun: boolean }).dryRun === false,
+        ).length,
       ).toBe(1),
     );
     expect(await screen.findByText(M.report.appliedBadge)).toBeTruthy();

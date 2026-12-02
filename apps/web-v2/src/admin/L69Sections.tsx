@@ -163,7 +163,8 @@ export function PluginsView() {
 
   const problems = installOpen ? pluginInstallProblemsOf(draft) : [];
   const impact = installOpen ? pluginInstallImpactOf(draft) : null;
-  const toggleImpact = toggleFor !== null ? pluginToggleImpactOf(toggleFor.plugin, toggleFor.enable) : null;
+  const toggleImpact =
+    toggleFor !== null ? pluginToggleImpactOf(toggleFor.plugin, toggleFor.enable) : null;
   const removeImpact = removeFor !== null ? pluginUninstallImpactOf(removeFor, keepData) : null;
 
   const submitInstall = async () => {
@@ -264,7 +265,9 @@ export function PluginsView() {
                 <li key={name} className="ath-admin__mono">
                   {name}{' '}
                   <span className="ath-admin__muted">
-                    {fieldTypeOriginOf(name) === 'native' ? P.fieldTypes.native : P.fieldTypes.plugin}
+                    {fieldTypeOriginOf(name) === 'native'
+                      ? P.fieldTypes.native
+                      : P.fieldTypes.plugin}
                   </span>
                 </li>
               ))}
@@ -283,11 +286,17 @@ export function PluginsView() {
         title={P.dialog.title}
         closeLabel={C.cancel}
         footer={(close) =>
-          dialogFooter(close, pending, problems.length > 0 || impact === null, {
-            cancel: C.cancel,
-            confirm: P.dialog.confirm,
-            saving: P.dialog.saving,
-          }, () => void submitInstall())
+          dialogFooter(
+            close,
+            pending,
+            problems.length > 0 || impact === null,
+            {
+              cancel: C.cancel,
+              confirm: P.dialog.confirm,
+              saving: P.dialog.saving,
+            },
+            () => void submitInstall(),
+          )
         }
       >
         <div className="ath-admin__stack">
@@ -522,7 +531,13 @@ export function WebhooksView() {
           <StatusPill tone={deliveryToneOf(r.status)} label={W.status[r.status] ?? r.status} />
         ),
       },
-      { id: 'attempts', header: W.deliveriesTable.attempts, accessor: (r) => r.attempts, kind: 'number', width: 'sm' },
+      {
+        id: 'attempts',
+        header: W.deliveriesTable.attempts,
+        accessor: (r) => r.attempts,
+        kind: 'number',
+        width: 'sm',
+      },
       {
         id: 'lastStatus',
         header: W.deliveriesTable.lastStatus,
@@ -659,11 +674,17 @@ export function WebhooksView() {
         title={W.dialog.title}
         closeLabel={C.cancel}
         footer={(close) =>
-          dialogFooter(close, pending, problems.length > 0 || impact === null, {
-            cancel: C.cancel,
-            confirm: W.dialog.confirm,
-            saving: W.dialog.saving,
-          }, () => void submitCreate())
+          dialogFooter(
+            close,
+            pending,
+            problems.length > 0 || impact === null,
+            {
+              cancel: C.cancel,
+              confirm: W.dialog.confirm,
+              saving: W.dialog.saving,
+            },
+            () => void submitCreate(),
+          )
         }
       >
         <div className="ath-admin__stack">
@@ -704,7 +725,9 @@ export function WebhooksView() {
             {impact !== null ? (
               <>
                 <p className="ath-admin__mono">{impact.url}</p>
-                <p className="ath-admin__mono">{parseEventTypes(impact.eventTypes.join(', ')).join(', ')}</p>
+                <p className="ath-admin__mono">
+                  {parseEventTypes(impact.eventTypes.join(', ')).join(', ')}
+                </p>
                 {impact.exportControlOk ? <p>{W.dialog.exportControlOk}</p> : null}
                 <p className="ath-admin__impact-note">{C.impactClientNote}</p>
               </>
@@ -819,7 +842,9 @@ export function EtatView() {
                 ? E.history.pending(value.history.pending)
                 : E.history.none}
             </p>
-            {value.history.oldestMinutes !== null ? <p>{E.history.oldest(value.history.oldestMinutes)}</p> : null}
+            {value.history.oldestMinutes !== null ? (
+              <p>{E.history.oldest(value.history.oldestMinutes)}</p>
+            ) : null}
             {value.history.reconcileErrors > 0 ? (
               <p>{E.history.reconcileErrors(value.history.reconcileErrors)}</p>
             ) : null}
@@ -828,12 +853,16 @@ export function EtatView() {
             <h3 className="ath-admin__subsection">{E.cards.webhooks}</h3>
             <p>{value.webhooks.failed > 0 ? E.webhooks.failed(value.webhooks.failed) : null}</p>
             <p>{value.webhooks.late > 0 ? E.webhooks.late(value.webhooks.late) : null}</p>
-            {value.webhooks.failed === 0 && value.webhooks.late === 0 ? <p>{E.webhooks.none}</p> : null}
+            {value.webhooks.failed === 0 && value.webhooks.late === 0 ? (
+              <p>{E.webhooks.none}</p>
+            ) : null}
           </section>
           <section className="ath-admin__panel" aria-label={E.cards.plugins}>
             <h3 className="ath-admin__subsection">{E.cards.plugins}</h3>
             <p>{E.plugins.installed(value.plugins.installed)}</p>
-            {value.plugins.disabled > 0 ? <p>{E.plugins.disabled(value.plugins.disabled)}</p> : null}
+            {value.plugins.disabled > 0 ? (
+              <p>{E.plugins.disabled(value.plugins.disabled)}</p>
+            ) : null}
           </section>
           <section className="ath-admin__panel" aria-label={E.cards.tokens}>
             <h3 className="ath-admin__subsection">{E.cards.tokens}</h3>
@@ -994,7 +1023,9 @@ export function RgpdView() {
             value={confirm}
             onChange={setConfirm}
             isInvalid={confirm !== '' && !confirmOk}
-            {...(confirm !== '' && !confirmOk ? { errorMessage: R.eraseDialog.confirmMismatch } : {})}
+            {...(confirm !== '' && !confirmOk
+              ? { errorMessage: R.eraseDialog.confirmMismatch }
+              : {})}
           />
           {failure !== null ? (
             <p className="ath-form__error" role="alert">
@@ -1022,11 +1053,7 @@ export function RgpdView() {
         {result !== null ? (
           <div className="ath-admin__stack">
             <p className="ath-admin__mono">{R.result.pseudonym(result.pseudonym)}</p>
-            <p>
-              {R.result.deleted(
-                Object.values(result.deleted).reduce((a, b) => a + b, 0),
-              )}
-            </p>
+            <p>{R.result.deleted(Object.values(result.deleted).reduce((a, b) => a + b, 0))}</p>
             <p>{R.result.tokens(result.tokensRevoked)}</p>
           </div>
         ) : null}

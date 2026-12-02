@@ -63,7 +63,8 @@ function valueSpecProblemsOf(spec: unknown): string[] {
   if (isRecord(spec)) {
     if (typeof spec['from'] !== 'string' || spec['from'] === '') return ['fromMissing'];
     if (spec['map'] !== undefined && !isRecord(spec['map'])) return ['mapInvalid'];
-    if (spec['default'] !== undefined && typeof spec['default'] !== 'string') return ['defaultInvalid'];
+    if (spec['default'] !== undefined && typeof spec['default'] !== 'string')
+      return ['defaultInvalid'];
     return [];
   }
   return ['valueInvalid'];
@@ -79,26 +80,29 @@ export function inboundMappingProblemsOf(mapping: unknown): string[] {
     if (typeof mapping['tracker'] !== 'string' || !TRACKER_KEY_RE.test(mapping['tracker']))
       problems.push('trackerInvalid');
     if (!isRecord(mapping['values'])) problems.push('valuesMissing');
-    else for (const spec of Object.values(mapping['values'])) problems.push(...valueSpecProblemsOf(spec));
+    else
+      for (const spec of Object.values(mapping['values']))
+        problems.push(...valueSpecProblemsOf(spec));
   } else {
     if (typeof mapping['key'] !== 'string' || mapping['key'] === '') problems.push('keyMissing');
     if (action === 'comment') {
-      if (typeof mapping['body'] !== 'string' || mapping['body'] === '') problems.push('bodyMissing');
+      if (typeof mapping['body'] !== 'string' || mapping['body'] === '')
+        problems.push('bodyMissing');
       else if (mapping['body'].length > 5000) problems.push('bodyTooLong');
     }
     if (action === 'transition') {
-      if (typeof mapping['name'] !== 'string' || mapping['name'] === '') problems.push('nameMissing');
+      if (typeof mapping['name'] !== 'string' || mapping['name'] === '')
+        problems.push('nameMissing');
       else if (mapping['name'].length > 200) problems.push('nameTooLong');
     }
     if (action === 'update') {
       if (!isRecord(mapping['values'])) problems.push('valuesMissing');
-      else for (const spec of Object.values(mapping['values'])) problems.push(...valueSpecProblemsOf(spec));
+      else
+        for (const spec of Object.values(mapping['values']))
+          problems.push(...valueSpecProblemsOf(spec));
     }
   }
-  if (
-    mapping['idempotencyKey'] !== undefined &&
-    typeof mapping['idempotencyKey'] !== 'string'
-  )
+  if (mapping['idempotencyKey'] !== undefined && typeof mapping['idempotencyKey'] !== 'string')
     problems.push('idempotencyInvalid');
   return [...new Set(problems)];
 }
@@ -107,7 +111,8 @@ export function inboundMappingProblemsOf(mapping: unknown): string[] {
 export function inboundProblemsOf(draft: InboundDraft): string[] {
   const problems: string[] = [];
   const name = draft.name.trim();
-  if (name.length < 2 || name.length > 40 || !INBOUND_NAME_RE.test(name)) problems.push('nameInvalid');
+  if (name.length < 2 || name.length > 40 || !INBOUND_NAME_RE.test(name))
+    problems.push('nameInvalid');
   let mapping: unknown = null;
   try {
     mapping = JSON.parse(draft.mappingText);
@@ -135,9 +140,10 @@ export interface InboundImpact {
 export function inboundImpactOf(draft: InboundDraft, project: string): InboundImpact | null {
   const body = inboundBodyOf(draft);
   if (body === null) return null;
-  const action = isRecord(body.mapping) && isInboundAction(body.mapping['action'])
-    ? body.mapping['action']
-    : null;
+  const action =
+    isRecord(body.mapping) && isInboundAction(body.mapping['action'])
+      ? body.mapping['action']
+      : null;
   return {
     name: body.name,
     action,
@@ -208,9 +214,16 @@ export function importProblemsOf(draft: ImportDraft): string[] {
   if (config === undefined) problems.push('configJson');
   else if (!isRecord(config)) problems.push('configNotObject');
   else {
-    if (draft.source === 'tuleap' && (typeof config['tracker'] !== 'string' || config['tracker'] === ''))
+    if (
+      draft.source === 'tuleap' &&
+      (typeof config['tracker'] !== 'string' || config['tracker'] === '')
+    )
       problems.push('trackerMissing');
-    if (draft.source === 'jira' && config['trackerByType'] === undefined && config['defaultTracker'] === undefined)
+    if (
+      draft.source === 'jira' &&
+      config['trackerByType'] === undefined &&
+      config['defaultTracker'] === undefined
+    )
       problems.push('trackerMissing');
   }
   const statusMap = parseJson(draft.statusMapText || '{}');

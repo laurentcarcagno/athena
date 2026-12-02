@@ -7580,12 +7580,22 @@ export async function stubL69Admin(
     } catch {
       body = route.request().postData();
     }
-    calls.writes.push({ method: route.request().method(), url: `${url.pathname}${url.search}`, body });
+    calls.writes.push({
+      method: route.request().method(),
+      url: `${url.pathname}${url.search}`,
+      body,
+    });
   };
   const ok204 = (route: Route) => route.fulfill({ status: 204 });
 
   let plugins = [
-    { id: 'com.exemple.couleurs', version: '1.2.0', enabled: true, permissions: ['storage'], name: 'Couleurs' },
+    {
+      id: 'com.exemple.couleurs',
+      version: '1.2.0',
+      enabled: true,
+      permissions: ['storage'],
+      name: 'Couleurs',
+    },
   ];
   await page.route(/\/v1\/plugins(\?.*)?$/, (route) => {
     if (route.request().method() === 'GET') {
@@ -7594,10 +7604,18 @@ export async function stubL69Admin(
     }
     if (route.request().method() === 'POST') {
       write(route);
-      const body = route.request().postDataJSON() as { package: { manifest: { id: string; version: string } } };
+      const body = route.request().postDataJSON() as {
+        package: { manifest: { id: string; version: string } };
+      };
       plugins = [
         ...plugins.filter((p) => p.id !== body.package.manifest.id),
-        { id: body.package.manifest.id, version: body.package.manifest.version, enabled: true, permissions: ['storage'], name: 'Couleurs' },
+        {
+          id: body.package.manifest.id,
+          version: body.package.manifest.version,
+          enabled: true,
+          permissions: ['storage'],
+          name: 'Couleurs',
+        },
       ];
       return json(route, { id: body.package.manifest.id, version: body.package.manifest.version });
     }
@@ -7621,15 +7639,45 @@ export async function stubL69Admin(
   });
   await page.route(/\/v1\/field-types(\?.*)?$/, (route) => {
     read(route);
-    return json(route, ['text', 'richtext', 'number', 'date', 'select', 'multiselect', 'checkbox', 'user', 'hex-color']);
+    return json(route, [
+      'text',
+      'richtext',
+      'number',
+      'date',
+      'select',
+      'multiselect',
+      'checkbox',
+      'user',
+      'hex-color',
+    ]);
   });
 
   let webhooks = [
-    { id: 'w1', url: 'https://hooks.example/athena', eventTypes: ['artifact.*'], active: true, description: 'Prod' },
+    {
+      id: 'w1',
+      url: 'https://hooks.example/athena',
+      eventTypes: ['artifact.*'],
+      active: true,
+      description: 'Prod',
+    },
   ];
   let deliveries = [
-    { id: 'd1', eventType: 'artifact.created', status: 'failed', attempts: 6, lastStatus: 500, lastError: 'timeout' },
-    { id: 'd2', eventType: 'artifact.updated', status: 'delivered', attempts: 1, lastStatus: 200, lastError: null },
+    {
+      id: 'd1',
+      eventType: 'artifact.created',
+      status: 'failed',
+      attempts: 6,
+      lastStatus: 500,
+      lastError: 'timeout',
+    },
+    {
+      id: 'd2',
+      eventType: 'artifact.updated',
+      status: 'delivered',
+      attempts: 1,
+      lastStatus: 200,
+      lastError: null,
+    },
   ];
   await page.route(/\/v1\/webhooks(\?.*)?$/, (route) => {
     if (route.request().method() === 'GET') {
@@ -7638,8 +7686,18 @@ export async function stubL69Admin(
     }
     if (route.request().method() === 'POST') {
       write(route);
-      const body = route.request().postDataJSON() as { url: string; eventTypes: string[]; description?: string };
-      const endpoint = { id: 'w2', url: body.url, eventTypes: body.eventTypes, active: true, description: body.description ?? '' };
+      const body = route.request().postDataJSON() as {
+        url: string;
+        eventTypes: string[];
+        description?: string;
+      };
+      const endpoint = {
+        id: 'w2',
+        url: body.url,
+        eventTypes: body.eventTypes,
+        active: true,
+        description: body.description ?? '',
+      };
       webhooks = [...webhooks, endpoint];
       return json(route, { endpoint, secret: 'whsec_stub' });
     }
@@ -7653,7 +7711,9 @@ export async function stubL69Admin(
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[4]!);
-    deliveries = deliveries.map((d) => (d.id === id ? { ...d, status: 'pending', attempts: 0, lastError: null } : d));
+    deliveries = deliveries.map((d) =>
+      d.id === id ? { ...d, status: 'pending', attempts: 0, lastError: null } : d,
+    );
     return ok204(route);
   });
 
@@ -7670,14 +7730,23 @@ export async function stubL69Admin(
   await page.route(/\/v1\/users(\?.*)?$/, (route) => {
     read(route);
     return json(route, [
-      { subject: 'sub-1', username: 'jean.dupont', displayName: 'Jean Dupont', email: 'jean@exemple.fr' },
+      {
+        subject: 'sub-1',
+        username: 'jean.dupont',
+        displayName: 'Jean Dupont',
+        email: 'jean@exemple.fr',
+      },
       { subject: 'sub-2', username: 'admin.dev', displayName: 'Admin Dev', email: null },
     ]);
   });
   await page.route(/\/v1\/admin\/users\/([^/]+)\/erase$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
-    return json(route, { pseudonym: 'effacé-abc123', deleted: { user_pin: 2, notification: 5 }, tokensRevoked: 1 });
+    return json(route, {
+      pseudonym: 'effacé-abc123',
+      deleted: { user_pin: 2, notification: 5 },
+      tokensRevoked: 1,
+    });
   });
 
   return calls;
@@ -7704,14 +7773,21 @@ export async function stubL69Settings(
     } catch {
       body = route.request().postData();
     }
-    calls.writes.push({ method: route.request().method(), url: `${url.pathname}${url.search}`, body });
+    calls.writes.push({
+      method: route.request().method(),
+      url: `${url.pathname}${url.search}`,
+      body,
+    });
   };
   await page.route(/\/v1\/projects\/([^/]+)\/inbound-sources$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);
     write(route);
     const project = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]!);
     const body = route.request().postDataJSON() as { name: string };
-    return json(route, { secret: 'inb_stub', path: `/hooks/in/source/org/${project}/${body.name}` });
+    return json(route, {
+      secret: 'inb_stub',
+      path: `/hooks/in/source/org/${project}/${body.name}`,
+    });
   });
   await page.route(/\/v1\/projects\/([^/]+)\/import$/, (route) => {
     if (route.request().method() !== 'POST') return json(route, { error: 'méthode' }, 405);

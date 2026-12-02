@@ -3960,7 +3960,8 @@ export const fr = {
             codeTooLong: 'Le code du paquet dépasse 300 000 caractères.',
             signatureEmpty: 'La signature du paquet est vide.',
             signatureTooLong: 'La signature dépasse 200 caractères.',
-            manifest: 'Le manifeste est invalide (identifiant, nom, version, éditeur, permissions).',
+            manifest:
+              'Le manifeste est invalide (identifiant, nom, version, éditeur, permissions).',
             grantedNotDeclared: 'Une permission accordée n’est pas déclarée par le manifeste.',
           } as Record<string, string>,
           confirm: 'Installer',
@@ -3972,7 +3973,8 @@ export const fr = {
         toggleDialog: {
           titleOn: (name: string) => `Activer le plugin ${name} ?`,
           titleOff: (name: string) => `Désactiver le plugin ${name} ?`,
-          enable: 'Activer le plugin : il s’exécute et enregistre ses types de champ, hooks, actions, widgets et connecteurs.',
+          enable:
+            'Activer le plugin : il s’exécute et enregistre ses types de champ, hooks, actions, widgets et connecteurs.',
           disable:
             'Désactiver le plugin : il cesse de s’exécuter ; les valeurs de ses types de champ sont refusées (échec fermé) tant qu’il est arrêté.',
           confirmOn: 'Activer',
@@ -4058,7 +4060,8 @@ export const fr = {
             urlTooLong: 'L’adresse dépasse 2 000 caractères.',
             eventTypesEmpty: 'Au moins un type d’événement est requis.',
             eventTypesTooMany: '50 types d’événements au plus.',
-            eventTypesInvalid: 'Un type d’événement est invalide (`*`, `famille.*` ou `famille.action`).',
+            eventTypesInvalid:
+              'Un type d’événement est invalide (`*`, `famille.*` ou `famille.action`).',
             descriptionTooLong: 'La description dépasse 500 caractères.',
           } as Record<string, string>,
           confirm: 'Créer',
@@ -4092,14 +4095,19 @@ export const fr = {
           tokens: 'Jetons d’accès',
         } as Record<string, string>,
         history: {
-          pending: (n: number) => `${n} événement${n > 1 ? 's' : ''} en attente depuis plus de 5 minutes`,
-          oldest: (minutes: number) => `le plus ancien a ${minutes} minute${minutes > 1 ? 's' : ''}`,
-          reconcileErrors: (n: number) => `${n} projet${n > 1 ? 's' : ''} en échec de réconciliation`,
+          pending: (n: number) =>
+            `${n} événement${n > 1 ? 's' : ''} en attente depuis plus de 5 minutes`,
+          oldest: (minutes: number) =>
+            `le plus ancien a ${minutes} minute${minutes > 1 ? 's' : ''}`,
+          reconcileErrors: (n: number) =>
+            `${n} projet${n > 1 ? 's' : ''} en échec de réconciliation`,
           none: 'Aucun événement en retard.',
         },
         webhooks: {
-          failed: (n: number) => `${n} livraison${n > 1 ? 's' : ''} définitivement en échec (7 jours)`,
-          late: (n: number) => `${n} livraison${n > 1 ? 's' : ''} en attente depuis plus de 5 minutes`,
+          failed: (n: number) =>
+            `${n} livraison${n > 1 ? 's' : ''} définitivement en échec (7 jours)`,
+          late: (n: number) =>
+            `${n} livraison${n > 1 ? 's' : ''} en attente depuis plus de 5 minutes`,
           none: 'Toutes les livraisons sont à jour.',
         },
         plugins: {
@@ -4107,7 +4115,8 @@ export const fr = {
           disabled: (n: number) => `${n} désactivé${n > 1 ? 's' : ''}`,
         },
         tokens: {
-          expiring: (n: number) => `${n} jeton${n > 1 ? 's' : ''} expire${n > 1 ? 'nt' : ''} dans les 14 jours`,
+          expiring: (n: number) =>
+            `${n} jeton${n > 1 ? 's' : ''} expire${n > 1 ? 'nt' : ''} dans les 14 jours`,
           none: 'Aucun jeton proche de l’expiration.',
         },
       },
@@ -4145,7 +4154,8 @@ export const fr = {
         result: {
           title: 'Compte supprimé',
           pseudonym: (pseudonym: string) => `Pseudonyme retenu : ${pseudonym}`,
-          deleted: (total: number) => `${total} ligne${total > 1 ? 's' : ''} supprimée${total > 1 ? 's' : ''} au total`,
+          deleted: (total: number) =>
+            `${total} ligne${total > 1 ? 's' : ''} supprimée${total > 1 ? 's' : ''} au total`,
           tokens: (n: number) => `${n} jeton${n > 1 ? 's' : ''} révoqué${n > 1 ? 's' : ''}`,
           close: 'Fermer',
           erased: 'Le compte a été supprimé (pseudonymisé).',
@@ -5520,8 +5530,10 @@ export const fr = {
         },
         impact: {
           title: 'Aperçu d’impact',
-          path: (path: string) => `L’adresse d’appel sera ${path} (la clé d’organisation est résolue par l’API).`,
-          action: (action: string) => `Le mappage exécute l’action « ${action} » à chaque appel signé.`,
+          path: (path: string) =>
+            `L’adresse d’appel sera ${path} (la clé d’organisation est résolue par l’API).`,
+          action: (action: string) =>
+            `Le mappage exécute l’action « ${action} » à chaque appel signé.`,
           once: 'Le secret sera affiché une seule fois après validation.',
           clientNote: 'Aperçu calculé côté client (l’API n’a pas d’opération d’aperçu, B-25).',
         },
@@ -5534,7 +5546,10 @@ export const fr = {
       readOnly: 'Cette section est réservée à l’administrateur.',
       form: {
         source: { label: 'Source', jira: 'Jira (export CSV)', tuleap: 'Tuleap (JSON des tickets)' },
-        content: { label: 'Contenu à importer', hint: 'Collez ici l’export CSV (Jira) ou le JSON des tickets (Tuleap).' },
+        content: {
+          label: 'Contenu à importer',
+          hint: 'Collez ici l’export CSV (Jira) ou le JSON des tickets (Tuleap).',
+        },
         config: {
           label: 'Configuration (JSON)',
           hintJira:
@@ -5542,14 +5557,18 @@ export const fr = {
           hintTuleap:
             '`{"tracker":"BUG","statusMap":{…},"fieldMap":{"Summary":"title"},"valueMaps":{…},"externalKeyField":"tuleapId"}`.',
         },
-        statusMap: { label: 'Correspondance des statuts (JSON)', hint: 'Statut externe → clé de statut Athena, ex. `{"To Do":"idea","Done":"completed"}`.' },
+        statusMap: {
+          label: 'Correspondance des statuts (JSON)',
+          hint: 'Statut externe → clé de statut Athena, ex. `{"To Do":"idea","Done":"completed"}`.',
+        },
         dryRun: 'Simulation sans écriture (recommandé d’abord)',
         problems: {
           sourceInvalid: 'La source doit être Jira ou Tuleap.',
           contentEmpty: 'Le contenu à importer est vide.',
           configJson: 'La configuration n’est pas un JSON valide.',
           configNotObject: 'La configuration doit être un objet JSON.',
-          trackerMissing: 'La configuration doit désigner un tracker (`trackerByType`/`defaultTracker` pour Jira, `tracker` pour Tuleap).',
+          trackerMissing:
+            'La configuration doit désigner un tracker (`trackerByType`/`defaultTracker` pour Jira, `tracker` pour Tuleap).',
           statusMapJson: 'La correspondance des statuts n’est pas un JSON valide.',
           statusMapInvalid: 'La correspondance des statuts doit être un objet `texte → texte`.',
         } as Record<string, string>,
@@ -5573,7 +5592,8 @@ export const fr = {
         appliedBadge: 'Import appliqué',
         total: (n: number) => `${n} ligne${n > 1 ? 's' : ''} lue${n > 1 ? 's' : ''}`,
         created: (n: number) => `${n} ticket${n > 1 ? 's' : ''} créé${n > 1 ? 's' : ''}`,
-        skipped: (n: number) => `${n} ignorée${n > 1 ? 's' : ''} (déjà importée${n > 1 ? 's' : ''})`,
+        skipped: (n: number) =>
+          `${n} ignorée${n > 1 ? 's' : ''} (déjà importée${n > 1 ? 's' : ''})`,
         linked: (n: number) => `${n} lien${n > 1 ? 's' : ''} créé${n > 1 ? 's' : ''}`,
         errors: 'Erreurs',
         warnings: 'Avertissements',
@@ -5587,7 +5607,8 @@ export const fr = {
       },
       notifications: {
         simulated: 'Simulation terminée : consultez le rapport avant d’importer.',
-        imported: (created: number) => `Import terminé : ${created} ticket${created > 1 ? 's' : ''} créé${created > 1 ? 's' : ''}.`,
+        imported: (created: number) =>
+          `Import terminé : ${created} ticket${created > 1 ? 's' : ''} créé${created > 1 ? 's' : ''}.`,
       },
     },
   },

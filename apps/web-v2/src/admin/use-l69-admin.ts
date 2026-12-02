@@ -150,10 +150,7 @@ export function usePluginWrites(reload: () => void) {
   /** `DELETE /v1/plugins/:id?keepData=true` → 204 (désinstallation, données du plugin conservées ou non). */
   const uninstall = useCallback(
     async (id: string, keepData: boolean): Promise<void> => {
-      await api<void>(
-        'DELETE',
-        `/v1/plugins/${enc(id)}${keepData ? '?keepData=true' : ''}`,
-      );
+      await api<void>('DELETE', `/v1/plugins/${enc(id)}${keepData ? '?keepData=true' : ''}`);
       reload();
     },
     [reload],

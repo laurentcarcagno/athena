@@ -59,7 +59,13 @@ export function ImportView({ project, canWrite }: { project: string; canWrite: b
 
   const errorColumns = useMemo<TableColumn<ImportReportView['errors'][number]>[]>(
     () => [
-      { id: 'row', header: I.report.rowHeader, accessor: (r) => r.row, kind: 'number', width: 'sm' },
+      {
+        id: 'row',
+        header: I.report.rowHeader,
+        accessor: (r) => r.row,
+        kind: 'number',
+        width: 'sm',
+      },
       { id: 'key', header: I.report.keyHeader, accessor: (r) => r.key, kind: 'key' },
       { id: 'message', header: I.report.messageHeader, accessor: (r) => r.message },
     ],
@@ -89,7 +95,9 @@ export function ImportView({ project, canWrite }: { project: string; canWrite: b
       setReport(result);
       setDraft(next);
       notify({
-        message: result.dryRun ? I.notifications.simulated : I.notifications.imported(result.created),
+        message: result.dryRun
+          ? I.notifications.simulated
+          : I.notifications.imported(result.created),
       });
       if (!dryRun) setApplyOpen(false);
     } catch (error) {
@@ -194,23 +202,35 @@ export function ImportView({ project, canWrite }: { project: string; canWrite: b
               <li>{I.report.skipped(impact.skipped)}</li>
               <li>{I.report.linked(impact.linked)}</li>
               {impact.parseErrorCount > 0 ? (
-                <li>{I.report.parseErrors} : {impact.parseErrorCount}</li>
+                <li>
+                  {I.report.parseErrors} : {impact.parseErrorCount}
+                </li>
               ) : null}
               {impact.errorCount > 0 ? (
-                <li>{I.report.errors} : {impact.errorCount}</li>
+                <li>
+                  {I.report.errors} : {impact.errorCount}
+                </li>
               ) : null}
               {impact.warningCount > 0 ? (
-                <li>{I.report.warnings} : {impact.warningCount}</li>
+                <li>
+                  {I.report.warnings} : {impact.warningCount}
+                </li>
               ) : null}
               {impact.unmappedCount > 0 ? (
-                <li>{I.report.unmapped} : {impact.unmappedCount}</li>
+                <li>
+                  {I.report.unmapped} : {impact.unmappedCount}
+                </li>
               ) : null}
             </ul>
             {report.parseErrors.length > 0 ? (
               <Table
                 label={I.report.parseErrors}
                 columns={errorColumns.map((c) =>
-                  c.id === 'key' ? { ...c, header: '' } : c.id === 'message' ? { ...c, header: I.report.parseErrors } : c,
+                  c.id === 'key'
+                    ? { ...c, header: '' }
+                    : c.id === 'message'
+                      ? { ...c, header: I.report.parseErrors }
+                      : c,
                 )}
                 rows={report.parseErrors.map((e) => ({ ...e, key: '' }))}
                 getRowId={(r) => `${r.row}`}
