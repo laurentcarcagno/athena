@@ -185,9 +185,7 @@ describe('redirection d’accueil (préférence home)', () => {
     expect(homeRedirectTarget({ ...base, initialPath: '/', home: null })).toBeNull();
     expect(homeRedirectTarget({ ...base, initialPath: '/p/ARI' })).toBeNull();
     expect(homeRedirectTarget({ ...base, initialPath: '/', navType: 'reload' })).toBeNull();
-    expect(
-      homeRedirectTarget({ ...base, initialPath: '/', navType: 'back_forward' }),
-    ).toBeNull();
+    expect(homeRedirectTarget({ ...base, initialPath: '/', navType: 'back_forward' })).toBeNull();
     // un préfixe reste accepté : l'adresse du document sous ce préfixe se réduit à la racine
     expect(homeRedirectTarget({ ...base, basename: '/v2', initialPath: '/v2/' })).toBe('/projets');
   });

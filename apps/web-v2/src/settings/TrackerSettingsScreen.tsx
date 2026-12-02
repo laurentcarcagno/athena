@@ -1,12 +1,6 @@
 import { useMemo } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
-import {
-  ErrorState,
-  KeyChip,
-  SectionNav,
-  Skeleton,
-  type SectionNavGroup,
-} from '@athena/ui-v2';
+import { ErrorState, KeyChip, SectionNav, Skeleton, type SectionNavGroup } from '@athena/ui-v2';
 import { useProjectManager } from '@athena/web-core';
 import { useT } from '../i18n';
 import { useSession } from '../session/session';

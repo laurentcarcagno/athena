@@ -273,9 +273,7 @@ describe('urls.md : chaque redirection aboutit', () => {
     // Le routeur remplace l'entrée : l'ancienne adresse n'est pas gardée dans l'historique, Retour ne la rejoue pas.
     const target = expected(to, '');
     await waitFor(() =>
-      expect(window.location.pathname.replace(/\/$/, '')).toBe(
-        target.path.replace(/\/$/, ''),
-      ),
+      expect(window.location.pathname.replace(/\/$/, '')).toBe(target.path.replace(/\/$/, '')),
     );
     expect(window.location.search === '' ? '' : window.location.search).toBe(
       target.query.size > 0 ? `?${target.query.toString()}` : '',
@@ -298,9 +296,7 @@ describe('urls.md : chaque redirection aboutit', () => {
       await go(`${sample(from)}?probe=1&ticket=SAT1-REQ-0042`);
       const target = expected(to, 'probe=1&ticket=SAT1-REQ-0042');
       await waitFor(() =>
-        expect(window.location.pathname.replace(/\/$/, '')).toBe(
-          target.path.replace(/\/$/, ''),
-        ),
+        expect(window.location.pathname.replace(/\/$/, '')).toBe(target.path.replace(/\/$/, '')),
       );
       const search = new URLSearchParams(window.location.search);
       expect(search.get('probe')).toBe('1');

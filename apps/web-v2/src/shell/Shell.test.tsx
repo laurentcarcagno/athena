@@ -258,9 +258,7 @@ describe('routes : squelettes, redirections, accès', () => {
       const before = window.history.length;
       render(<App />);
       await screen.findByRole('heading', { level: 1, name: title });
-      expect(
-        `${window.location.pathname}${window.location.search}`,
-      ).toBe(to);
+      expect(`${window.location.pathname}${window.location.search}`).toBe(to);
       expect(window.history.length).toBe(before);
     },
   );
