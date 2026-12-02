@@ -823,6 +823,11 @@ export function ApparenceView() {
           }}
         />
         <p className="ath-admin__muted">{B.acceptNote}</p>
+        {uploadProblem !== null ? (
+          <p className="ath-form__error" role="alert">
+            {uploadProblem}
+          </p>
+        ) : null}
       </section>
 
       {/* aperçu d'impact avant validation de l'envoi (règle de la phase J) */}
@@ -1495,7 +1500,7 @@ export function ReglagesPpmView() {
     return (
       <section className="ath-admin__section" aria-labelledby="admin-ppm-off-title">
         <h2 className="ath-admin__section-title" id="admin-ppm-off-title">
-          {P.title}
+          {P.moduleOffTitle}
         </h2>
         <p className="ath-page__lead">{P.moduleOffBody}</p>
         <div className="ath-admin__toolbar">
