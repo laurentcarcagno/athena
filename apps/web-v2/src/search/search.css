@@ -121,6 +121,8 @@
   width: 100%;
   align-items: center;
   gap: var(--ath-gap-sm);
+  /* WCAG 2.5.8 : cible tactile ≥ 24 px (audit axe L71) */
+  min-block-size: var(--ath-size-target-fine);
   padding: var(--ath-gap-hair) var(--ath-gap-xs);
   border: var(--ath-size-border) solid transparent;
   border-radius: var(--ath-radius-sm);

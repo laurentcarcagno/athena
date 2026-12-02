@@ -478,6 +478,11 @@
   background: var(--ath-color-bg-surface);
 }
 
+/* role="row" d'une grille CSS : display: contents laisse les cases participer à la grille (audit axe L71) */
+.ath-portfolio__matrix-row {
+  display: contents;
+}
+
 .ath-portfolio__matrix-colhead {
   display: flex;
   align-items: center;

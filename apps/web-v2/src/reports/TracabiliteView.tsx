@@ -387,14 +387,16 @@ function MatrixBody({
             } as CSSProperties
           }
         >
-          <span role="columnheader" />
-          {data.cols.map((c) => (
-            <span role="columnheader" key={c.key} className="ath-reports__matrix-colhead">
-              <Link className="ath-reports__mono" to={ticketHref(c.key)}>
-                {c.key}
-              </Link>
-            </span>
-          ))}
+          <span role="row" className="ath-reports__matrix-row">
+            <span role="columnheader" />
+            {data.cols.map((c) => (
+              <span role="columnheader" key={c.key} className="ath-reports__matrix-colhead">
+                <Link className="ath-reports__mono" to={ticketHref(c.key)}>
+                  {c.key}
+                </Link>
+              </span>
+            ))}
+          </span>
           {data.rows.map((r) => (
             <MatrixRowCells
               key={r.key}
@@ -430,7 +432,7 @@ function MatrixRowCells({
   const t = useT();
   const T = t.reports.tracabilite.matrix;
   return (
-    <>
+    <span role="row" className="ath-reports__matrix-row">
       <span
         role="rowheader"
         className={
@@ -481,7 +483,7 @@ function MatrixRowCells({
           </span>
         );
       })}
-    </>
+    </span>
   );
 }
 

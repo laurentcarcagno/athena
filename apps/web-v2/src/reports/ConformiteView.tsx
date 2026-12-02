@@ -443,12 +443,14 @@ function TailoringSection({
             } as CSSProperties
           }
         >
-          <span role="columnheader">{T.clauseColumn}</span>
-          {matrix.categories.map((c) => (
-            <span role="columnheader" key={c} className="ath-reports__matrix-colhead">
-              {c}
-            </span>
-          ))}
+          <span role="row" className="ath-reports__matrix-row">
+            <span role="columnheader">{T.clauseColumn}</span>
+            {matrix.categories.map((c) => (
+              <span role="columnheader" key={c} className="ath-reports__matrix-colhead">
+                {c}
+              </span>
+            ))}
+          </span>
           {matrix.rows.map((row) => (
             <TailoringRowCells
               key={row.key}
@@ -479,7 +481,7 @@ function TailoringRowCells({
   const T = t.reports.conformite.tailoring;
   const C = t.reports.conformite.conformity;
   return (
-    <>
+    <span role="row" className="ath-reports__matrix-row">
       <span role="rowheader" className="ath-reports__matrix-rowhead">
         <span className="ath-reports__mono">{row.reference}</span>
         <span className="ath-reports__matrix-title" title={row.title}>
@@ -524,7 +526,7 @@ function TailoringRowCells({
           </span>
         );
       })}
-    </>
+    </span>
   );
 }
 

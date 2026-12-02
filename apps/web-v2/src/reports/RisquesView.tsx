@@ -116,14 +116,16 @@ function RiskMatrixBody({ data, counts }: { data: RiskMatrix; counts: Record<Ris
             } as CSSProperties
           }
         >
-          <span role="columnheader" className="ath-reports__matrix-colhead">
-            {M.probabilityImpact}
-          </span>
-          {RISK_LEVELS.map((i) => (
-            <span role="columnheader" key={i} className="ath-reports__matrix-colhead">
-              {M.impact} {i}
+          <span role="row" className="ath-reports__matrix-row">
+            <span role="columnheader" className="ath-reports__matrix-colhead">
+              {M.probabilityImpact}
             </span>
-          ))}
+            {RISK_LEVELS.map((i) => (
+              <span role="columnheader" key={i} className="ath-reports__matrix-colhead">
+                {M.impact} {i}
+              </span>
+            ))}
+          </span>
           {MATRIX_PROBABILITIES.map((p) => (
             <RiskMatrixRow key={p} probability={p} data={data} />
           ))}
@@ -137,7 +139,7 @@ function RiskMatrixRow({ probability, data }: { probability: number; data: RiskM
   const t = useT();
   const M = t.reports.risques.matrix;
   return (
-    <>
+    <span role="row" className="ath-reports__matrix-row">
       <span role="rowheader" className="ath-reports__matrix-rowhead">
         {M.probability} {probability}
       </span>
@@ -157,7 +159,7 @@ function RiskMatrixRow({ probability, data }: { probability: number; data: RiskM
           </span>
         );
       })}
-    </>
+    </span>
   );
 }
 

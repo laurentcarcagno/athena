@@ -768,9 +768,10 @@
   position: absolute;
   inset-block-start: 50%;
   transform: translateY(-50%);
-  inset-inline-start: calc(var(--gantt-x, 0%) - var(--ath-gap-md) / 2);
-  inline-size: var(--ath-gap-md);
-  block-size: var(--ath-gantt-bar-height);
+  /* WCAG 2.5.8 : cible tactile ≥ 24 px, centrée sur le bout de la barre (audit axe L71) */
+  inset-inline-start: calc(var(--gantt-x, 0%) - var(--ath-size-target-fine) / 2);
+  inline-size: var(--ath-size-target-fine);
+  block-size: var(--ath-size-target-fine);
   padding: 0;
   border: 0;
   border-radius: var(--ath-radius-sm);
@@ -796,8 +797,9 @@
   inset-block-start: 50%;
   transform: translate(-50%, -50%);
   inset-inline-start: calc(var(--gantt-x, 0%) + var(--ath-gap-md));
-  inline-size: calc(var(--ath-gantt-milestone-size) / 2);
-  block-size: calc(var(--ath-gantt-milestone-size) / 2);
+  /* WCAG 2.5.8 : cible tactile ≥ 24 px (audit axe L71) */
+  inline-size: var(--ath-size-target-fine);
+  block-size: var(--ath-size-target-fine);
   padding: 0;
   border: var(--ath-size-border) solid var(--ath-color-border-strong);
   border-radius: var(--ath-radius-full);

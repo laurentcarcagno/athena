@@ -166,17 +166,21 @@ for (const { family, mode } of CONTEXTS) {
     const csp = await watchCsp(page);
     await stubApi(page); // posé en premier : les stubs d'écran posés ensuite gagnent (dernière route posée)
     // préférences du compte : la famille et le mode du contexte (le compte l'emporte sur le réglage local une fois chargé)
-    await page.route('**/v1/me/preferences', (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ family, theme: mode, density: 'normal', locale: 'fr' }),
-      }),
-    );
+    const posePreferences = () =>
+      page.route('**/v1/me/preferences', (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ family, theme: mode, density: 'normal', locale: 'fr' }),
+        }),
+      );
+    await posePreferences();
     const found: string[] = [];
     for (const screen of SCREENS) {
       await test.step(`${screen.name}`, async () => {
         if (screen.stub) await screen.stub(page);
+        // reposé après le stub de l'écran : stubL70Profile pose ses propres préférences, la dernière route posée gagne
+        await posePreferences();
         await page.goto(screen.path);
         await expectStart(page);
         await expect(page.locator('html')).toHaveAttribute('data-theme', family);

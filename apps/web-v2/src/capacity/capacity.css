@@ -114,6 +114,10 @@
 }
 
 .ath-capacity__project-link {
+  /* WCAG 2.5.8 : cible tactile ≥ 24 px (audit axe L71) */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ath-size-target-fine);
   font-family: var(--ath-text-mono-family);
   font-size: var(--ath-text-mono-size);
 }
@@ -196,8 +200,8 @@
 }
 
 .ath-capacity__cell small {
+  /* pas d'opacité : le contraste fg/bg des paliers doit rester ≥ 4.5:1 (audit axe L71) */
   color: inherit;
-  opacity: 0.85;
 }
 
 .ath-capacity__cell--free {
