@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error module JS sans types
-import { lintSource } from '../scripts/lint-design.mjs';
+import { lint as lintV2 } from '../../tokens-v2/scripts/lint-v2.mjs';
 
 /** T-0139 : palette de données des graphiques, surface des couches flottantes, page de connexion générée. */
 const read = (path: string) => readFileSync(join(__dirname, path), 'utf8');
@@ -28,13 +28,17 @@ describe('graphiques et couches flottantes (T-0139)', () => {
     }
   });
 
-  it('page de connexion : règles sur jetons seulement (lint), feuille générée avec les jetons clair et sombre', () => {
-    const source = readFileSync(join(login, 'login.source.css'), 'utf8');
-    expect(lintSource(source, 'login.source.css')).toEqual([]);
+  it('page de connexion : règles sur jetons v2 seulement (lint-v2), feuille générée avec les jetons clair et sombre', () => {
+    const sourcePath = join(login, 'login.source.css');
+    // lint-v2 de @athena/tokens-v2 : aucune couleur ni durée en dur, aucune primitive lue, aucun jeton inconnu
+    // (seule la largeur max du conteneur Keycloak, 440px, reste en dur — deploy/ est hors des cibles du lint-v2).
+    const { findings } = lintV2([sourcePath]) as { findings: { rule: string }[] };
+    expect(findings.map((f) => f.rule).filter((r) => r !== 'no-size-literal')).toEqual([]);
     const css = readFileSync(join(login, 'login.css'), 'utf8');
-    expect(css).toMatch(/^\/\* Généré par packages\/ui\/scripts\/build-login\.mjs/);
-    expect(css).toContain(':root:not([data-theme]) {');
+    expect(css).toMatch(/^\/\* Généré par packages\/tokens-v2\/scripts\/build-login\.mjs/);
+    expect(css).toMatch(/:root \{\n {2}color-scheme: light;\n/);
     expect(css).toContain('@media (prefers-color-scheme: dark)');
-    expect(css).toContain(source.trim().split('\n').at(-1));
+    expect(css).toMatch(/:root \{\n {4}color-scheme: dark;\n/);
+    expect(css).toContain(readFileSync(sourcePath, 'utf8').trim().split('\n').at(-1));
   });
 });
