@@ -61,11 +61,16 @@ export function preferenceBodyOf(patch: PreferencePatch): Record<string, unknown
   if (patch.theme !== undefined)
     body['theme'] = patch.theme === null ? null : isThemeSetting(patch.theme) ? patch.theme : null;
   if (patch.density !== undefined)
-    body['density'] = patch.density === null ? null : isDensityPref(patch.density) ? patch.density : null;
+    body['density'] =
+      patch.density === null ? null : isDensityPref(patch.density) ? patch.density : null;
   if (patch.family !== undefined) {
     const family = patch.family;
     body['family'] =
-      family === null ? null : typeof family === 'string' && FAMILY_PATTERN.test(family) ? family : null;
+      family === null
+        ? null
+        : typeof family === 'string' && FAMILY_PATTERN.test(family)
+          ? family
+          : null;
   }
   return Object.keys(body).length ? body : null;
 }
