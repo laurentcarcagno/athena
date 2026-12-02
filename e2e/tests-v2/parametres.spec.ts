@@ -71,7 +71,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect(sectionNav.getByRole('link', { name: 'Accès' })).toBeVisible();
 
     // la liste des membres et de leur rôle
-    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/members');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/members');
     const table = page.getByRole('grid', { name: 'Membres du projet' });
     await expect(table).toBeVisible();
     await expect(table.getByText('Admin Dev')).toBeVisible();
@@ -91,7 +91,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
       'Chef Projet rejoint le projet ARI avec le rôle « Responsable »',
     );
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('PUT ?1/projects/ARI/members/u3');
+    await expect.poll(() => sim.writes).toContain('PUT /v1/projects/ARI/members/u3');
     // la liste relue montre le nouveau membre
     await expect(table.getByText('Chef Projet')).toBeVisible();
 
@@ -111,7 +111,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expectStart(page);
 
     // les listes : le projet (droits du projet) et le tracker BUG (liste propre)
-    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/access-lists');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/access-lists');
     const table = page.getByRole('grid', {
       name: 'Listes d’ayants droit du projet et des trackers',
     });
@@ -121,7 +121,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect(table.getByText('BUG')).toBeVisible();
     await expect(table.getByText('Admin Dev')).toBeVisible();
     // le contrôle export : ayants droit et tickets marqués
-    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/export-control');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/export-control');
     await expect(page.getByText('2 tickets du projet marqués sous contrôle export.')).toBeVisible();
 
     // modifier la liste du tracker BUG : ajouter Chef Projet, aperçu d'impact, PUT consigné
@@ -135,7 +135,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect(dialog).toContainText('Ajoutés : Chef Projet');
     await expect(dialog).toContainText('Seuls ces ayants droit pourront lire le tracker BUG');
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('PUT ?1/projects/ARI/access-lists');
+    await expect.poll(() => sim.writes).toContain('PUT /v1/projects/ARI/access-lists');
 
     // retirer la liste du tracker BUG : confirmation avec aperçu, DELETE consigné
     const row2 = table.getByRole('row').filter({ hasText: 'BUG' });
@@ -146,7 +146,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await alert.getByRole('button', { name: 'Retirer la liste' }).click();
     await expect
       .poll(() => sim.writes)
-      .toContain('DELETE ?1/projects/ARI/access-lists?tracker=BUG');
+      .toContain('DELETE /v1/projects/ARI/access-lists?tracker=BUG');
 
     // modifier les ayants droit du contrôle export : PUT consigné
     await page.getByRole('button', { name: 'Modifier les ayants droit' }).click();
@@ -155,7 +155,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await exportDialog.getByRole('button', { name: /Ajouter une personne/ }).click();
     await page.getByRole('listbox').getByRole('option', { name: 'Chef Projet (pm.dev)' }).click();
     await exportDialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => sim.writes).toContain('PUT ?1/projects/ARI/export-control');
+    await expect.poll(() => sim.writes).toContain('PUT /v1/projects/ARI/export-control');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -199,7 +199,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await page.goto(BOARDS);
     await expectStart(page);
 
-    await expect.poll(() => l65.gets).toContain('GET ?1/projects/ARI/boards');
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/boards');
     const table = page.getByRole('grid', { name: 'Boards du projet ARI' });
     await expect(table).toBeVisible();
     await expect(table.getByText('kanban', { exact: true })).toBeVisible();
@@ -219,7 +219,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
       'Le board « Suivi hebdo » (suivi) sera créé avec 3 colonnes sur 1 tracker',
     );
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l65.writes).toContain('POST ?1/projects/ARI/boards');
+    await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/boards');
     await expect(table.getByText('suivi', { exact: true })).toBeVisible();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -238,7 +238,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await page.goto(AUTOMATISATIONS);
     await expectStart(page);
 
-    await expect.poll(() => l65.gets).toContain('GET ?1/projects/ARI/automations');
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/automations');
     const table = page.getByRole('grid', { name: 'Automatisations du projet ARI' });
     await expect(table).toBeVisible();
     await expect(table.getByText('Bug bloquant signalé')).toBeVisible();
@@ -254,7 +254,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
     await expect(dialog).toContainText('sera créée active et exécutera 1 action');
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l65.writes).toContain('POST ?1/projects/ARI/automations');
+    await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/automations');
     await expect(table.getByText('Vérification à planifier')).toBeVisible();
 
     // désactivation de la règle active : aperçu avant validation, POST consigné
@@ -265,14 +265,14 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await expect(alert.getByText('Aperçu d’impact')).toBeVisible();
     await expect(alert).toContainText('sera désactivée : elle n’exécutera plus aucune action');
     await alert.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l65.writes).toContain('POST ?1/automations/r1/disable');
+    await expect.poll(() => l65.writes).toContain('POST /v1/automations/r1/disable');
 
     // historique des exécutions
     await row.getByRole('button', { name: 'Actions — Bug bloquant signalé' }).click();
     await page.getByRole('menuitem', { name: 'Exécutions' }).click();
     const runs = page.getByRole('dialog', { name: 'Exécutions de « Bug bloquant signalé »' });
     await expect(runs.getByText('ARI-BUG-0001')).toBeVisible();
-    await expect.poll(() => l65.gets).toContain('GET ?1/automations/r1/runs');
+    await expect.poll(() => l65.gets).toContain('GET /v1/automations/r1/runs');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -289,7 +289,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await page.goto(BASELINES);
     await expectStart(page);
 
-    await expect.poll(() => l65.gets).toContain('GET ?1/projects/ARI/baselines');
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/baselines');
     const table = page.getByRole('grid', { name: 'Baselines du projet ARI' });
     await expect(table).toBeVisible();
     await expect(table.getByText('v2.0')).toBeVisible();
@@ -301,7 +301,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await expect(page.getByText('v1.0 → v2.0 : 6 différences.')).toBeVisible();
     await expect
       .poll(() => l65.gets)
-      .toContain('GET ?1/projects/ARI/baselines-diff?from=v1.0&to=v2.0');
+      .toContain('GET /v1/projects/ARI/baselines-diff?from=v1.0&to=v2.0');
     await expect(page.getByText('ARI-BUG-0007')).toBeVisible();
     await expect(page.getByText('URD-12')).toBeVisible();
 
@@ -313,7 +313,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     expect(download.suggestedFilename()).toBe('baselines-ARI-v1.0-v2.0.csv');
     await expect
       .poll(() => l65.gets)
-      .toContain('GET ?1/projects/ARI/baselines-diff/export?from=v1.0&to=v2.0');
+      .toContain('GET /v1/projects/ARI/baselines-diff/export?from=v1.0&to=v2.0');
 
     // création avec aperçu d'impact avant validation, POST consigné
     await page.getByRole('button', { name: 'Figer une baseline' }).click();
@@ -322,7 +322,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await page.getByRole('textbox', { name: 'Nom', exact: true }).fill('e2e-v3');
     await expect(dialog).toContainText('La baseline « e2e-v3 » figera l’état courant du projet');
     await dialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l65.writes).toContain('POST ?1/projects/ARI/baselines');
+    await expect.poll(() => l65.writes).toContain('POST /v1/projects/ARI/baselines');
     await expect(table.getByText('e2e-v3', { exact: true })).toBeVisible();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -359,7 +359,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await page.goto(APPROBATIONS);
     await expectStart(page);
 
-    await expect.poll(() => l65.gets).toContain('GET ?1/projects/ARI/approvals');
+    await expect.poll(() => l65.gets).toContain('GET /v1/projects/ARI/approvals');
     const table = page.getByRole('grid', { name: 'Approbations du projet ARI' });
     await expect(table).toBeVisible();
     await expect(table.getByText('V2.0')).toBeVisible();
@@ -375,7 +375,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await alert.getByRole('button', { name: 'Valider' }).click();
     await expect
       .poll(() => l65.writes)
-      .toContain('PUT ?1/projects/ARI/approvals/release/V2.0/required');
+      .toContain('PUT /v1/projects/ARI/approvals/release/V2.0/required');
 
     // décision d'approbation (rôle qa) : aperçu avant validation, POST consigné
     await page.getByRole('button', { name: 'Approuver v1.0' }).click();
@@ -386,7 +386,7 @@ test.describe('Paramètres du projet : API simulée (L65 — boards, automatisat
     await dialog.getByRole('button', { name: 'Approuver' }).click();
     await expect
       .poll(() => l65.writes)
-      .toContain('POST ?1/projects/ARI/approvals/baseline?1.0/decision');
+      .toContain('POST /v1/projects/ARI/approvals/baseline/v1.0/decision');
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -416,7 +416,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
     );
 
     // dépôts : liste lue, ajout avec aperçu d'impact avant validation, POST consigné, liste relue
-    await expect.poll(() => l66.gets).toContain('GET ?1/projects/ARI/code-repos');
+    await expect.poll(() => l66.gets).toContain('GET /v1/projects/ARI/code-repos');
     const table = page.getByRole('grid', {
       name: 'Dépôts de code reliés au projet ARI',
     });
@@ -434,7 +434,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
       'Le dépôt GitLab « groupe/ariane-tools » (branche par défaut « develop ») sera relié au projet',
     );
     await addDialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l66.writes).toContain('POST ?1/projects/ARI/code-repos');
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/code-repos');
     await expect(table.getByText('groupe/ariane-tools', { exact: true })).toBeVisible();
 
     // branchement GitLab : aperçu, POST consigné, adresse absolue et secret affichés une seule fois
@@ -443,7 +443,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
     await expect(gitlabDialog.getByText('Aperçu d’impact')).toBeVisible();
     await expect(gitlabDialog).toContainText('Un nouveau secret de webhook GitLab sera créé');
     await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l66.writes).toContain('POST ?1/projects/ARI/integrations/gitlab');
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/integrations/gitlab');
     await expect(gitlabDialog).toContainText('/hooks/in/gitlab/demo/ARI');
     await expect(
       gitlabDialog.getByText('glhook_simule0123456789abcdef0123456789abcdef'),
@@ -458,7 +458,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
     });
     await expect(historyDialog.getByText('Aperçu d’impact')).toBeVisible();
     await historyDialog.getByRole('button', { name: 'Valider' }).click();
-    await expect.poll(() => l66.writes).toContain('POST ?1/projects/ARI/integrations/history');
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/integrations/history');
     await expect(historyDialog).toContainText('/hooks/in/history/demo/ARI');
     await expect(
       historyDialog.getByText('glhook_hist0123456789abcdef0123456789abcdef'),
@@ -479,7 +479,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
     const l66 = await stubL66Settings(page);
     await page.goto(INTEGRATIONS);
     await expectStart(page);
-    await expect.poll(() => l66.gets).toContain('GET ?1/projects/ARI/code-repos');
+    await expect.poll(() => l66.gets).toContain('GET /v1/projects/ARI/code-repos');
 
     // reconstruction : aperçu avant validation, POST consigné, résultat affiché
     await page.getByRole('button', { name: 'Reconstruire depuis Git' }).click();
@@ -491,7 +491,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
       'Le projet ARI sera reconstruit depuis le dépôt d’historique Git',
     );
     await rebuildDialog.getByRole('button', { name: 'Reconstruire' }).click();
-    await expect.poll(() => l66.writes).toContain('POST ?1/projects/ARI/rebuild');
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/rebuild');
     await expect(rebuildDialog).toContainText('Reconstruit depuis Git : 2 trackers, 5 tickets.');
     await rebuildDialog.getByRole('button', { name: 'Fermer' }).click();
 
@@ -505,7 +505,7 @@ test.describe('Paramètres du projet : API simulée (L66 — intégrations)', ()
       'ancien format de clé seront renommés en un seul commit',
     );
     await migrateDialog.getByRole('button', { name: 'Migrer' }).click();
-    await expect.poll(() => l66.writes).toContain('POST ?1/projects/ARI/history/migrate-keys');
+    await expect.poll(() => l66.writes).toContain('POST /v1/projects/ARI/history/migrate-keys');
     await expect(migrateDialog).toContainText(
       'Migration des clés : 3 fichiers renommés, 1 supprimé, commit abc1234d.',
     );
@@ -558,9 +558,9 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
 
     // Amorçage idempotent : admin.dev responsable du projet ARI ; pm.dev connu de l'organisation (compte créé à sa première authentification).
     const pm = await tokenOf(request, 'pm.dev', 'dev-only-pm');
-    await request.get('?1/me', { headers: { Authorization: `Bearer ${pm.token}` } });
+    await request.get('/v1/me', { headers: { Authorization: `Bearer ${pm.token}` } });
     const putManager = await page.request.put(
-      `?1/projects/ARI/members/${encodeURIComponent(me)}`,
+      `/v1/projects/ARI/members/${encodeURIComponent(me)}`,
       {
         data: { role: 'manager' },
         headers,
@@ -572,19 +572,19 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
     ).toBeTruthy();
 
     const membersApi = async () =>
-      (await (await page.request.get('?1/projects/ARI/members', { headers })).json()) as {
+      (await (await page.request.get('/v1/projects/ARI/members', { headers })).json()) as {
         subject: string;
         username: string;
         role: string;
       }[];
     const listsApi = async () =>
-      (await (await page.request.get('?1/projects/ARI/access-lists', { headers })).json()) as {
+      (await (await page.request.get('/v1/projects/ARI/access-lists', { headers })).json()) as {
         scope: string;
         tracker: string | null;
         members: { subject: string }[];
       }[];
     const exportApi = async () =>
-      (await (await page.request.get('?1/projects/ARI/export-control', { headers })).json()) as {
+      (await (await page.request.get('/v1/projects/ARI/export-control', { headers })).json()) as {
         members: { subject: string }[];
         marked: number;
       };
@@ -702,7 +702,7 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
       await expect
         .poll(async () => {
           const artifact = (await (
-            await page.request.get('?1/projects/ARI/artifacts/ARI-BUG-0001', { headers })
+            await page.request.get('/v1/projects/ARI/artifacts/ARI-BUG-0001', { headers })
           ).json()) as { exportControl: string | null };
           return artifact.exportControl;
         })
@@ -720,15 +720,15 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
       await expect
         .poll(async () => {
           const artifact = (await (
-            await page.request.get('?1/projects/ARI/artifacts/ARI-BUG-0001', { headers })
+            await page.request.get('/v1/projects/ARI/artifacts/ARI-BUG-0001', { headers })
           ).json()) as { exportControl: string | null };
           return artifact.exportControl;
         })
         .toBeNull();
     } finally {
       // nettoyage : liste BUG, ayants droit du contrôle export, membre e2el62
-      await page.request.delete('?1/projects/ARI/access-lists?tracker=BUG', { headers });
-      await page.request.put('?1/projects/ARI/export-control', {
+      await page.request.delete('/v1/projects/ARI/access-lists?tracker=BUG', { headers });
+      await page.request.put('/v1/projects/ARI/export-control', {
         data: {
           members: (await exportApi()).members
             .map((m) => m.subject)
@@ -736,10 +736,10 @@ test.describe('Paramètres du projet : live sur 3100 (L62)', () => {
         },
         headers,
       });
-      await page.request.delete(`?1/projects/ARI/members/${encodeURIComponent(pm.subject)}`, {
+      await page.request.delete(`/v1/projects/ARI/members/${encodeURIComponent(pm.subject)}`, {
         headers,
       });
-      await page.request.put(`?1/projects/ARI/artifacts/ARI-BUG-0001/marking`, {
+      await page.request.put(`/v1/projects/ARI/artifacts/ARI-BUG-0001/marking`, {
         data: { exportControl: null },
         headers,
       });
@@ -771,7 +771,7 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
 
     try {
       // — section Boards : la page rend la même liste que l'API —
-      const apiBoards = (await getJson('?1/projects/ARI/boards')) as {
+      const apiBoards = (await getJson('/v1/projects/ARI/boards')) as {
         key: string;
         name: string;
       }[];
@@ -786,7 +786,7 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
       }
 
       // — section Automatisations : la page rend les mêmes règles que l'API —
-      const apiRules = (await getJson('?1/projects/ARI/automations')) as {
+      const apiRules = (await getJson('/v1/projects/ARI/automations')) as {
         id: string;
         name: string;
         enabled: boolean;
@@ -808,7 +808,7 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
           .click();
         await page.getByRole('menuitem', { name: 'Exécutions' }).click();
         const runs = page.getByRole('dialog', { name: `Exécutions de « ${apiRules[0]!.name} »` });
-        const apiRuns = (await getJson(`?1/automations/${apiRules[0]!.id}/runs`)) as {
+        const apiRuns = (await getJson(`/v1/automations/${apiRules[0]!.id}/runs`)) as {
           artifactKey: string;
         }[];
         if (apiRuns.length === 0)
@@ -821,7 +821,7 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
 
       // — section Baselines : en live ARI, pas de dépôt GitLab → 503, dit tel quel par la page —
       const baselinesStatus = (
-        await page.request.get('?1/projects/ARI/baselines', { headers })
+        await page.request.get('/v1/projects/ARI/baselines', { headers })
       ).status();
       await page.goto(BASELINES);
       await expectStart(page);
@@ -834,14 +834,14 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
           ),
         ).toBeVisible();
       } else {
-        const apiBaselines = (await getJson('?1/projects/ARI/baselines')) as { name: string }[];
+        const apiBaselines = (await getJson('/v1/projects/ARI/baselines')) as { name: string }[];
         const baselineTable = page.getByRole('grid', { name: 'Baselines du projet ARI' });
         await expect(baselineTable).toBeVisible();
         for (const b of apiBaselines) await expect(baselineTable.getByText(b.name)).toBeVisible();
       }
 
       // — section Approbations : la page rend les mêmes objets que l'API ; exigence posée depuis la page, vérifiée à l'API, puis rendue —
-      const apiApprovals = (await getJson('?1/projects/ARI/approvals')) as {
+      const apiApprovals = (await getJson('/v1/projects/ARI/approvals')) as {
         type: string;
         ref: string;
         requiresApproval: boolean;
@@ -868,7 +868,7 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
         await alert.getByRole('button', { name: 'Valider' }).click();
         await expect
           .poll(async () => {
-            const list = (await getJson('?1/projects/ARI/approvals')) as {
+            const list = (await getJson('/v1/projects/ARI/approvals')) as {
               type: string;
               ref: string;
               requiresApproval: boolean;
@@ -879,7 +879,7 @@ test.describe('Paramètres du projet : live sur 3100 (L65)', () => {
           .toBe(want);
         // rendu à l'état de départ
         await page.request.put(
-          `?1/projects/ARI/approvals/${target.type}/${encodeURIComponent(target.ref)}/required`,
+          `/v1/projects/ARI/approvals/${target.type}/${encodeURIComponent(target.ref)}/required`,
           { data: { required: target.requiresApproval }, headers },
         );
       }
@@ -914,7 +914,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
 
     // — dépôts : la page rend la même liste que l'API, ou dit la 503 tel quel (live ARI : pas de GitLab) —
     const reposStatus = (
-      await page.request.get('?1/projects/ARI/code-repos', { headers })
+      await page.request.get('/v1/projects/ARI/code-repos', { headers })
     ).status();
     await page.goto(INTEGRATIONS);
     await expectStart(page);
@@ -928,7 +928,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
       ).toBeVisible();
     } else {
       const apiRepos = (await (
-        await page.request.get('?1/projects/ARI/code-repos', { headers })
+        await page.request.get('/v1/projects/ARI/code-repos', { headers })
       ).json()) as { path: string; defaultBranch: string }[];
       const table = page.getByRole('grid', { name: 'Dépôts de code reliés au projet ARI' });
       if (apiRepos.length === 0) {
@@ -947,7 +947,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     await expect(gitlabDialog).toContainText('Un nouveau secret de webhook GitLab sera créé');
     const gitlabPostPromise = page.waitForResponse(
       (r) =>
-        r.request().method() === 'POST' && r.url().includes('?1/projects/ARI/integrations/gitlab'),
+        r.request().method() === 'POST' && r.url().includes('/v1/projects/ARI/integrations/gitlab'),
     );
     await gitlabDialog.getByRole('button', { name: 'Valider' }).click();
     const gitlabPost = await gitlabPostPromise;
@@ -977,7 +977,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     });
     await expect(rebuildDialog.getByText('Aperçu d’impact')).toBeVisible();
     const rebuildPostPromise = page.waitForResponse(
-      (r) => r.request().method() === 'POST' && r.url().includes('?1/projects/ARI/rebuild'),
+      (r) => r.request().method() === 'POST' && r.url().includes('/v1/projects/ARI/rebuild'),
     );
     await rebuildDialog.getByRole('button', { name: 'Reconstruire' }).click();
     const rebuildPost = await rebuildPostPromise;
@@ -996,7 +996,7 @@ test.describe('Paramètres du projet : live sur 3100 (L66 — intégrations)', (
     const migratePostPromise = page.waitForResponse(
       (r) =>
         r.request().method() === 'POST' &&
-        r.url().includes('?1/projects/ARI/history/migrate-keys'),
+        r.url().includes('/v1/projects/ARI/history/migrate-keys'),
     );
     await migrateDialog.getByRole('button', { name: 'Migrer' }).click();
     const migratePost = await migratePostPromise;

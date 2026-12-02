@@ -13,7 +13,7 @@ import { STUB } from './support';
 test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
 const API = 'http://127.0.0.1:3001';
-const TICKET = '?1/projects/ARI/artifacts/ARI-BUG-0001';
+const TICKET = '/v1/projects/ARI/artifacts/ARI-BUG-0001';
 
 async function login(request: APIRequestContext, username: string, password: string): Promise<{ token: string; subject: string }> {
   const response = await request.post('http://localhost:8080/realms/athena/protocol/openid-connect/token', {
@@ -31,7 +31,7 @@ function watchLocks(token: string): { events: Array<Record<string, unknown>>; cl
   let opened!: () => void;
   const ready = new Promise<void>((r) => { opened = r; });
   void (async () => {
-    const response = await fetch(`${API}?1/me/events`, { headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' }, signal: controller.signal });
+    const response = await fetch(`${API}/v1/me/events`, { headers: { Authorization: `Bearer ${token}`, Accept: 'text/event-stream' }, signal: controller.signal });
     opened();
     const reader = response.body!.getReader();
     const decoder = new TextDecoder();
@@ -117,7 +117,7 @@ test('deux sessions concurrentes : prise, refus, lecture seule, libération, rep
       expect((await call(user, 'PUT', `${TICKET}/lock`)).status()).toBe(200);
       expect((await call(user, 'POST', `${TICKET}/lock/takeover`)).status()).toBe(403); // simple membre
       expect((await call(pm, 'POST', `${TICKET}/lock/takeover`)).status()).toBe(403); // chef de projet, mais pas du projet ARI
-      expect((await call(admin, 'PUT', `?1/projects/ARI/members/${pm.subject}`, { role: 'manager' })).status()).toBeLessThan(300);
+      expect((await call(admin, 'PUT', `/v1/projects/ARI/members/${pm.subject}`, { role: 'manager' })).status()).toBeLessThan(300);
       const byPm = await call(pm, 'POST', `${TICKET}/lock/takeover`);
       expect(byPm.status()).toBe(200);
       expect(await byPm.json()).toMatchObject({ previousHolder: user.subject, lock: { holder: pm.subject, mine: true } });
@@ -125,7 +125,7 @@ test('deux sessions concurrentes : prise, refus, lecture seule, libération, rep
       const byAdmin = await call(admin, 'POST', `${TICKET}/lock/takeover`);
       expect(byAdmin.status()).toBe(200);
       expect(await byAdmin.json()).toMatchObject({ previousHolder: pm.subject, lock: { holder: admin.subject } });
-      await call(admin, 'DELETE', `?1/projects/ARI/members/${pm.subject}`); // l'état de départ est rétabli
+      await call(admin, 'DELETE', `/v1/projects/ARI/members/${pm.subject}`); // l'état de départ est rétabli
     });
 
     await test.step('expiration : un verrou non renouvelé ne verrouille plus', async () => {

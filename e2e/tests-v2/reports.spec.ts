@@ -17,7 +17,7 @@ import {
  * de non-livraison. Les graphiques sont en SVG maison (arbitrage D-43), avec légende nommée et vue tableau.
  *
  * En mode `stub`, l'API est simulée (`stubReports`, lectures consignées) ; en mode `live`, la page est lue contre
- * la vraie pile et comparée aux réponses de l'API (`…/kpis`, `…/dashboard`, `…?elocity`, `…/flow`, `…/quality`).
+ * la vraie pile et comparée aux réponses de l'API (`…/kpis`, `…/dashboard`, `…/velocity`, `…/flow`, `…/quality`).
  */
 
 const RAPPORTS = `${BASE}p/ARI/rapports`;
@@ -50,11 +50,11 @@ test.describe('Rapports — Avancement : API simulée (L47)', () => {
 
     // les cinq lectures du rapport, avec la période par défaut du flux (30 jours)
     for (const got of [
-      'GET ?1/projects/ARI/kpis',
-      'GET ?1/projects/ARI/dashboard',
-      'GET ?1/projects/ARI?elocity?last=10',
-      'GET ?1/projects/ARI/flow?days=30',
-      'GET ?1/projects/ARI/quality',
+      'GET /v1/projects/ARI/kpis',
+      'GET /v1/projects/ARI/dashboard',
+      'GET /v1/projects/ARI/velocity?last=10',
+      'GET /v1/projects/ARI/flow?days=30',
+      'GET /v1/projects/ARI/quality',
     ])
       expect(sim.gets, got).toContain(got);
 
@@ -86,7 +86,7 @@ test.describe('Rapports — Avancement : API simulée (L47)', () => {
     await page.locator('.ath-reports__select .ath-select__button').click();
     await page.getByRole('option', { name: '90 jours' }).click();
     await expect(page).toHaveURL(/[?&]jours=90/);
-    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/flow?days=90');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/flow?days=90');
 
     // qualité : couverture, gate, faits
     await expect(page.getByRole('heading', { level: 2, name: 'Qualité' })).toBeVisible();
@@ -143,25 +143,25 @@ test.describe('Rapports — Avancement : API réelle (L47)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // les références de l'API réelle
-    const kpis = (await (await page.request.get('?1/projects/ARI/kpis', { headers })).json()) as {
+    const kpis = (await (await page.request.get('/v1/projects/ARI/kpis', { headers })).json()) as {
       project: { name: string };
       progress: { percent: number; done: number; total: number };
       health: { state: string };
     };
     const dash = (await (
-      await page.request.get('?1/projects/ARI/dashboard', { headers })
+      await page.request.get('/v1/projects/ARI/dashboard', { headers })
     ).json()) as { byCategory: { todo: number; in_progress: number; done: number } };
     const velocity = (await (
-      await page.request.get('?1/projects/ARI?elocity?last=10', { headers })
+      await page.request.get('/v1/projects/ARI/velocity?last=10', { headers })
     ).json()) as {
       sprints: { sprint: string; committed: number; completed: number }[];
       average: number;
     };
     const flow = (await (
-      await page.request.get('?1/projects/ARI/flow?days=30', { headers })
+      await page.request.get('/v1/projects/ARI/flow?days=30', { headers })
     ).json()) as { date: string; todo: number; in_progress: number; done: number }[];
     const quality = (await (
-      await page.request.get('?1/projects/ARI/quality', { headers })
+      await page.request.get('/v1/projects/ARI/quality', { headers })
     ).json()) as { connected: boolean; measures: { coverage: number | null; gate: string } | null };
 
     await page.goto(AVANCEMENT);
@@ -203,7 +203,7 @@ test.describe('Rapports — Avancement : API réelle (L47)', () => {
     await page.getByRole('option', { name: '90 jours' }).click();
     await expect(page).toHaveURL(/[?&]jours=90/);
     await page.waitForResponse(
-      (r) => r.url().includes('?1/projects/ARI/flow?days=90') && r.request().method() === 'GET',
+      (r) => r.url().includes('/v1/projects/ARI/flow?days=90') && r.request().method() === 'GET',
     );
     // qualité : connectée ou non, la section le dit
     if (quality.connected && quality.measures) {

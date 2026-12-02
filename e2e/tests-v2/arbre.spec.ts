@@ -153,7 +153,7 @@ test.describe('vue Arbre : API réelle (L32)', () => {
     const stamp = Date.now();
     // deux bugs créés par l'API (le tracker BUG d'ARI n'a pas de type : la vue arbre est proposée)
     const mk = async (title: string) => {
-      const made = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
+      const made = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
         data: { values: { title, severity: 'mineure' } },
         headers,
       });
@@ -182,7 +182,7 @@ test.describe('vue Arbre : API réelle (L32)', () => {
       // relu par l'API : un lien hiérarchique « raffine », sortant de l'enfant vers le parent
       await expect
         .poll(async () => {
-          const read = await page.request.get(`?1/projects/ARI/artifacts/${child}/links`);
+          const read = await page.request.get(`/v1/projects/ARI/artifacts/${child}/links`);
           const rows = (await read.json()) as {
             type: string;
             direction: string;

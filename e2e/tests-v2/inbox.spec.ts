@@ -13,9 +13,9 @@ import {
 
 /**
  * Boîte de réception (L39, motif M-Liste) : `/notifications` — liste dense des notifications, filtres par type (`?type=`)
- * et par non lues (`?etat=nonlues`), tri par date (`?tri=`), marquage lu/non lu (`POST ?1/me/notifications/read`),
+ * et par non lues (`?etat=nonlues`), tri par date (`?tri=`), marquage lu/non lu (`POST /v1/me/notifications/read`),
  * « Tout marquer comme lu », tiroir `?ticket=` avec `J`/`K` ; onglet Abonnements (`?onglet=abonnements`) — abonnements du
- * projet (`?projet=`), ajout (`POST ?1/projects/:p/subscriptions`) et retrait (`DELETE ?1/subscriptions/:id`).
+ * projet (`?projet=`), ajout (`POST /v1/projects/:p/subscriptions`) et retrait (`DELETE /v1/subscriptions/:id`).
  * L'archivage n'existe pas dans l'API (B-06) : pas d'action « Archiver ».
  *
  * En mode `stub`, l'API est simulée dans le navigateur (`stubInbox`) et les écritures consignées ; en mode `live`,
@@ -36,7 +36,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
     await stubTicketMeta(page);
     // le tiroir lit le ticket ouvert (fiche, verrou, historique…) et la définition de son tracker
     for (const key of ['ARI-BUG-0001', 'ARI-REQ-0042'])
-      await page.route(new RegExp(`\\?1\\/projects\\/ARI\\/artifacts\\/${key}$`), (route) =>
+      await page.route(new RegExp(`\\/v1\\/projects\\/ARI\\/artifacts\\/${key}$`), (route) =>
         route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -51,7 +51,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
         }),
       );
     for (const tracker of ['BUG', 'REQ'])
-      await page.route(new RegExp(`\\?1\\/projects\\/ARI\\/trackers\\/${tracker}$`), (route) =>
+      await page.route(new RegExp(`\\/v1\\/projects\\/ARI\\/trackers\\/${tracker}$`), (route) =>
         route.fulfill({
           status: 200,
           contentType: 'application/json',
@@ -91,37 +91,37 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
     await expect(grid.getByRole('row', { name: /Mention/ })).toBeVisible();
     await expect(grid.getByRole('row', { name: /Transition/ })).toBeVisible();
     await expect(grid.getByRole('row', { name: /Météo/ })).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/me/notifications?limit=200');
+    expect(calls.gets).toContain('GET /v1/me/notifications?limit=200');
     await expect(page.getByText('3 notifications · 2 non lues')).toBeVisible();
 
     // filtre par type : « + Filtre » → « Mention » pose `?type=mention` et interroge avec `event=mention`
     await page.getByRole('button', { name: 'Ajouter un filtre' }).click();
     const menu = page.getByRole('dialog', { name: 'Ajouter un filtre' });
     await menu.getByRole('button', { name: 'Mention' }).click();
-    await expect(page).toHaveURL(/\?\/notifications\?type=mention$/);
+    await expect(page).toHaveURL(/\/notifications\?type=mention$/);
     await expect
-      .poll(() => calls.gets.some((g) => g === 'GET ?1/me/notifications?limit=200&event=mention'))
+      .poll(() => calls.gets.some((g) => g === 'GET /v1/me/notifications?limit=200&event=mention'))
       .toBe(true);
     // la puce retire le filtre
     await page.getByRole('button', { name: 'Retirer le filtre Type : Mention' }).click();
-    await expect(page).toHaveURL(/\?\/notifications$/);
+    await expect(page).toHaveURL(/\/notifications$/);
     // filtre « Non lues » : `?etat=nonlues` et `unread=1`
     await page.getByRole('button', { name: 'Ajouter un filtre' }).click();
     await page
       .getByRole('dialog', { name: 'Ajouter un filtre' })
       .getByRole('button', { name: 'Non lues' })
       .click();
-    await expect(page).toHaveURL(/\?\/notifications\?etat=nonlues$/);
+    await expect(page).toHaveURL(/\/notifications\?etat=nonlues$/);
     await expect
-      .poll(() => calls.gets.some((g) => g === 'GET ?1/me/notifications?limit=200&unread=1'))
+      .poll(() => calls.gets.some((g) => g === 'GET /v1/me/notifications?limit=200&unread=1'))
       .toBe(true);
     await page.getByRole('button', { name: 'Retirer le filtre Non lues' }).click();
 
     // tri : l'en-tête « Reçue » pose `?tri=date` (croissant), un second clic revient au défaut
     await page.getByRole('columnheader', { name: 'Reçue' }).click();
-    await expect(page).toHaveURL(/\?\/notifications\?tri=date$/);
+    await expect(page).toHaveURL(/\/notifications\?tri=date$/);
     await page.getByRole('columnheader', { name: 'Reçue' }).click();
-    await expect(page).toHaveURL(/\?\/notifications$/);
+    await expect(page).toHaveURL(/\/notifications$/);
 
     // marquage d'une ligne comme lue : POST consigné + toast
     await grid.getByRole('button', { name: 'Marquer comme lu' }).first().click();
@@ -130,7 +130,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
         calls.writes.some(
           (w) =>
             w.method === 'POST' &&
-            w.url.includes('?1/me/notifications/read') &&
+            w.url.includes('/v1/me/notifications/read') &&
             Array.isArray((w.body as { ids?: string[] }).ids) &&
             (w.body as { read?: boolean }).read === true,
         ),
@@ -144,7 +144,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
         calls.writes.some(
           (w) =>
             w.method === 'POST' &&
-            w.url.includes('?1/me/notifications/read') &&
+            w.url.includes('/v1/me/notifications/read') &&
             (w.body as { all?: boolean }).all === true,
         ),
       )
@@ -175,7 +175,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
     // le projet ARI est lu, puis ses abonnements
     await expect(page).toHaveURL(/onglet=abonnements/);
     await expect
-      .poll(() => calls.gets.some((g) => g === 'GET ?1/projects/ARI/subscriptions'))
+      .poll(() => calls.gets.some((g) => g === 'GET /v1/projects/ARI/subscriptions'))
       .toBe(true);
     const list = page.getByRole('list', { name: 'Abonnements sur ce projet' });
     await expect(list.getByText('ARI-BUG-0001')).toBeVisible();
@@ -188,7 +188,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
         calls.writes.some(
           (w) =>
             w.method === 'POST' &&
-            w.url.endsWith('?1/projects/ARI/subscriptions') &&
+            w.url.endsWith('/v1/projects/ARI/subscriptions') &&
             JSON.stringify(w.body) === JSON.stringify({ scope: 'tracker', ref: 'REQ' }),
         ),
       )
@@ -198,7 +198,7 @@ test.describe('Boîte de réception : API simulée (L39)', () => {
     await page.getByRole('button', { name: 'Retirer l’abonnement ARI-BUG-0001' }).click();
     await expect
       .poll(() =>
-        calls.writes.some((w) => w.method === 'DELETE' && w.url.endsWith('?1/subscriptions/s1')),
+        calls.writes.some((w) => w.method === 'DELETE' && w.url.endsWith('/v1/subscriptions/s1')),
       )
       .toBe(true);
     await expect(page.getByText('Abonnement retiré : ARI-BUG-0001.')).toBeVisible();
@@ -233,7 +233,7 @@ test.describe('Boîte de réception (L39) : live', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
     const subs = (await (
-      await page.request.get('?1/projects/ARI/subscriptions', { headers })
+      await page.request.get('/v1/projects/ARI/subscriptions', { headers })
     ).json()) as { id: string; scope: string; ref: string; label: string }[];
     const trackerSub = subs.find((s) => s.scope === 'tracker' && s.ref === 'BUG');
     expect(
@@ -244,7 +244,7 @@ test.describe('Boîte de réception (L39) : live', () => {
     await page.getByRole('button', { name: 'Retirer l’abonnement BUG' }).click();
     await expect(page.getByText('Abonnement retiré : BUG.')).toBeVisible();
     const after = (await (
-      await page.request.get('?1/projects/ARI/subscriptions', { headers })
+      await page.request.get('/v1/projects/ARI/subscriptions', { headers })
     ).json()) as typeof subs;
     expect(after.some((s) => s.id === trackerSub!.id)).toBe(false);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);

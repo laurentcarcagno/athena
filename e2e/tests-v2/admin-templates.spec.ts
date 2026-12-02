@@ -69,7 +69,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
     ).toBeVisible();
     await expect(table.getByText('Masqué')).toBeVisible();
     await expect(page.getByText('3 gabarits sur 3')).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/dashboard-templates');
+    expect(calls.gets).toContain('GET /v1/dashboard-templates');
 
     // filtre `?type=home` + `?q=pmo` : puce et une seule ligne
     await page.goto(`${SECTION}?type=home&q=pmo`);
@@ -88,7 +88,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
     expect(
       calls.writes.some(
         (w) =>
-          w.method === 'POST' && w.url.includes('?1/dashboard-templates/home-essentiel/preview'),
+          w.method === 'POST' && w.url.includes('/v1/dashboard-templates/home-essentiel/preview'),
       ),
     ).toBe(true);
 
@@ -102,7 +102,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
     await create.getByRole('button', { name: 'Créer' }).click();
     await expect(page.getByText('Gabarit « Gabarit de test » créé.')).toBeVisible();
     const post = calls.writes.find(
-      (w) => w.method === 'POST' && w.url.endsWith('?1/dashboard-templates'),
+      (w) => w.method === 'POST' && w.url.endsWith('/v1/dashboard-templates'),
     );
     expect(post?.body).toMatchObject({
       type: 'home',
@@ -123,7 +123,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
     expect(
       calls.writes.some(
         (w) =>
-          w.method === 'POST' && w.url.includes('?1/dashboard-templates/home-essentiel/duplicate'),
+          w.method === 'POST' && w.url.includes('/v1/dashboard-templates/home-essentiel/duplicate'),
       ),
     ).toBe(true);
 
@@ -135,7 +135,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
       calls.writes.some(
         (w) =>
           w.method === 'PUT' &&
-          w.url.includes('?1/dashboard-templates/home-pmo/hidden') &&
+          w.url.includes('/v1/dashboard-templates/home-pmo/hidden') &&
           (w.body as { hidden: boolean }).hidden === false,
       ),
     ).toBe(true);
@@ -162,7 +162,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
       calls.writes.some(
         (w) =>
           w.method === 'PUT' &&
-          w.url.includes('?1/dashboard-templates/defaults/home/athena-pm') &&
+          w.url.includes('/v1/dashboard-templates/defaults/home/athena-pm') &&
           (w.body as { template: string }).template === 'mon-gabarit',
       ),
     ).toBe(true);
@@ -174,7 +174,7 @@ test.describe('Administration, gabarits de tableau de bord : API simulée (L40)'
       calls.writes.some(
         (w) =>
           w.method === 'DELETE' &&
-          w.url.includes('?1/dashboard-templates/defaults/home/athena-team-member'),
+          w.url.includes('/v1/dashboard-templates/defaults/home/athena-team-member'),
       ),
     ).toBe(true);
 
@@ -205,7 +205,7 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
     const listed = (await (
-      await page.request.get('?1/dashboard-templates', { headers })
+      await page.request.get('/v1/dashboard-templates', { headers })
     ).json()) as {
       templates: { key: string; builtin: boolean; hidden: boolean }[];
       defaults: { type: string; role: string; templateKey: string }[];
@@ -229,7 +229,7 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
     await dup.getByRole('button', { name: 'Dupliquer' }).click();
     await expect(page.getByText('Gabarit « Copie e2e L40 » créé par copie.')).toBeVisible();
     const after = (await (
-      await page.request.get('?1/dashboard-templates', { headers })
+      await page.request.get('/v1/dashboard-templates', { headers })
     ).json()) as typeof listed;
     const copy = after.templates.find(
       (t) => !t.builtin && t.name === 'Copie e2e L40' && t.derivedFrom === 'home-essentiel',
@@ -249,7 +249,7 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
     await confirm.getByRole('button', { name: 'Supprimer' }).click();
     await expect(page.getByText('Gabarit « Copie e2e L40 » supprimé.')).toBeVisible();
     const afterDelete = (await (
-      await page.request.get('?1/dashboard-templates', { headers })
+      await page.request.get('/v1/dashboard-templates', { headers })
     ).json()) as typeof listed;
     expect(afterDelete.templates.some((t) => t.key === copy!.key)).toBe(false);
 
@@ -272,7 +272,7 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
     await listbox.getByRole('option', { name: 'Essentiel (home-essentiel)' }).click();
     await expect(page.getByText('est le défaut Mon travail pour Membre d’équipe.')).toBeVisible();
     const withDefault = (await (
-      await page.request.get('?1/dashboard-templates', { headers })
+      await page.request.get('/v1/dashboard-templates', { headers })
     ).json()) as typeof listed;
     expect(withDefault.defaults).toContainEqual({
       type: 'home',
@@ -283,7 +283,7 @@ test.describe('Administration, gabarits de tableau de bord (L40) : live', () => 
       .getByRole('button', { name: 'Retirer le défaut Mon travail pour Membre d’équipe' })
       .click();
     const cleared = (await (
-      await page.request.get('?1/dashboard-templates', { headers })
+      await page.request.get('/v1/dashboard-templates', { headers })
     ).json()) as typeof listed;
     expect(cleared.defaults).toEqual([]);
 

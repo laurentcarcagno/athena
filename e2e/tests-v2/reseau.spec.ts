@@ -22,7 +22,7 @@ test('coupure de plus de 15 s puis retour : « hors ligne » pendant, rien qui t
   const errors = watchErrors(page);
   const streams: number[] = [];
   page.on('request', (request) => {
-    if (request.url().endsWith('?1/me/events')) streams.push(Date.now());
+    if (request.url().endsWith('/v1/me/events')) streams.push(Date.now());
   });
   await login(page, BASE);
   await expectStart(page);

@@ -23,7 +23,7 @@ import {
  * carte vers sa recherche source.
  *
  * En mode `stub`, l'API est simulée dans le navigateur (`stubDashboard`, `stubCardData`) ; en mode `live`, la
- * disposition est écrite par l'interface puis relue par l'API (`GET ?1/me/dashboard`), un onglet est créé puis supprimé
+ * disposition est écrite par l'interface puis relue par l'API (`GET /v1/me/dashboard`), un onglet est créé puis supprimé
  * par l'interface (L35), et une disposition écrite par l'API rend le contenu des cartes — liste, indicateur, anneau,
  * mentions (L36).
  */
@@ -78,11 +78,11 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
     );
     expect(list[1]).toMatchObject({ title: 'À approuver', link: `${BASE}notifications` });
     // lecture de la portée personnelle
-    expect(sim.gets.some((g) => g === 'GET ' + `${ORIGIN}?1/me/dashboard`)).toBe(true);
-    expect(sim.gets.some((g) => g.startsWith(`GET ${ORIGIN}?1/me/dashboard/tabs`))).toBe(true);
+    expect(sim.gets.some((g) => g === 'GET ' + `${ORIGIN}/v1/me/dashboard`)).toBe(true);
+    expect(sim.gets.some((g) => g.startsWith(`GET ${ORIGIN}/v1/me/dashboard/tabs`))).toBe(true);
     // `?tab=cdr` : disposition de l'onglet nommé, posée par un clic sur l'onglet
     await page.getByRole('tab', { name: 'Préparation CDR' }).click();
-    await expect(page).toHaveURL(/\?\?tab=cdr$/);
+    await expect(page).toHaveURL(/\?tab=cdr$/);
     await expect(page.locator('.ath-dashboard__card')).toHaveCount(1);
     expect((await cards(page))[0]).toMatchObject({ title: 'En retard' });
     expect(sim.gets.some((g) => g.includes('tab=cdr'))).toBe(true);
@@ -103,8 +103,8 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Ariane' })).toBeVisible();
     await expect(page.locator('.ath-dashboard__card')).toHaveCount(2);
-    expect(sim.gets.some((g) => g.includes('?1/me/dashboard?project=ARI'))).toBe(true);
-    expect(sim.gets.some((g) => g.includes('?1/me/dashboard/tabs?project=ARI'))).toBe(true);
+    expect(sim.gets.some((g) => g.includes('/v1/me/dashboard?project=ARI'))).toBe(true);
+    expect(sim.gets.some((g) => g.includes('/v1/me/dashboard/tabs?project=ARI'))).toBe(true);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
 
@@ -152,7 +152,7 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
     // enregistrer : PUT consigné avec la position déplacée et la largeur changée
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect
-      .poll(() => sim.writes.some((w) => w.method === 'PUT' && w.url.includes('?1/me/dashboard')))
+      .poll(() => sim.writes.some((w) => w.method === 'PUT' && w.url.includes('/v1/me/dashboard')))
       .toBe(true);
     const put = sim.writes.find((w) => w.method === 'PUT')!;
     const widgets = (put.body as { widgets: { id: string; x: number; w: number }[] }).widgets;
@@ -179,10 +179,10 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
     const dialog = page.getByRole('dialog', { name: 'Créer un onglet' });
     await dialog.getByLabel('Nom de l’onglet').fill('Équipe bord');
     await dialog.getByRole('button', { name: 'Créer' }).click();
-    await expect(page).toHaveURL(/\?\?tab=equipe-bord$/);
+    await expect(page).toHaveURL(/\?tab=equipe-bord$/);
     await expect
       .poll(() =>
-        sim.writes.some((w) => w.method === 'POST' && w.url.includes('?1/me/dashboard/tabs')),
+        sim.writes.some((w) => w.method === 'POST' && w.url.includes('/v1/me/dashboard/tabs')),
       )
       .toBe(true);
     expect(sim.writes.find((w) => w.method === 'POST')?.body).toEqual({ title: 'Équipe bord' });
@@ -206,7 +206,7 @@ test.describe('Tableau de bord : API simulée (L35)', () => {
     await page.getByRole('button', { name: 'Supprimer cet onglet' }).click();
     const del = page.getByRole('alertdialog', { name: /Supprimer l’onglet/ });
     await del.getByRole('button', { name: 'Supprimer' }).click();
-    await expect(page).toHaveURL(/\?\/?$/);
+    await expect(page).toHaveURL(/\/?$/);
     await expect
       .poll(() =>
         sim.writes.some((w) => w.method === 'DELETE' && /\/tabs\/equipe-bord/.test(w.url)),
@@ -394,12 +394,12 @@ test.describe('Tableau de bord : cartes de pilotage, API simulée (L37)', () => 
     const favorites = page.locator('.ath-dashboard__card', { hasText: 'Projets favoris' });
     await expect(favorites.getByRole('link', { name: 'Ariane' })).toHaveAttribute(
       'href',
-      /\?\/p\/ARI$/,
+      /\/p\/ARI$/,
     );
     const recents = page.locator('.ath-dashboard__card', { hasText: 'Récents' });
     await expect(recents.getByRole('link', { name: 'Crash au démarrage' })).toHaveAttribute(
       'href',
-      /\?\/p\/ARI\/a\/ARI-BUG-0001$/,
+      /\/p\/ARI\/a\/ARI-BUG-0001$/,
     );
 
     // état de la plateforme : lignes nommées avec compteurs
@@ -445,8 +445,8 @@ test.describe('Tableau de bord : cartes de pilotage, API simulée (L37)', () => 
     const pfinance = page.locator('.ath-dashboard__card', { hasText: 'Finances du portefeuille' });
     await expect(pfinance.getByText('ARI', { exact: true }).first()).toBeVisible();
     await expect(pfinance.getByText('LUMEN', { exact: true }).first()).toBeVisible();
-    expect(pilot.calls.some((c) => c === 'GET ?1/finance/projects/ARI')).toBe(true);
-    expect(pilot.calls.some((c) => c === 'GET ?1/finance/projects/LUMEN')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/finance/projects/ARI')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/finance/projects/LUMEN')).toBe(true);
 
     // santé du portefeuille : tuiles + ligne par projet
     const phealth = page.locator('.ath-dashboard__card', { hasText: 'Santé du portefeuille' });
@@ -467,11 +467,11 @@ test.describe('Tableau de bord : cartes de pilotage, API simulée (L37)', () => 
     }
 
     // lectures attendues posées, aucune autre
-    expect(pilot.calls.some((c) => c === 'GET ?1/projects/ARI/kpis')).toBe(true);
-    expect(pilot.calls.some((c) => c === 'GET ?1/projects/ARI/overview')).toBe(true);
-    expect(pilot.calls.some((c) => c === 'GET ?1/projects/ARI/risk-matrix')).toBe(true);
-    expect(pilot.calls.some((c) => c === 'GET ?1/portfolios/spatial/health')).toBe(true);
-    expect(pilot.calls.some((c) => c === 'GET ?1/admin/platform-status')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/projects/ARI/kpis')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/projects/ARI/overview')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/projects/ARI/risk-matrix')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/portfolios/spatial/health')).toBe(true);
+    expect(pilot.calls.some((c) => c === 'GET /v1/admin/platform-status')).toBe(true);
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
@@ -504,7 +504,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.getByText('Tableau de bord enregistré.')).toBeVisible();
     // relue par l'API : la carte est dans la disposition
-    const relu = await page.request.get('?1/me/dashboard', { headers });
+    const relu = await page.request.get('/v1/me/dashboard', { headers });
     expect(relu.ok(), `GET dashboard : ${relu.status()}`).toBeTruthy();
     const layout = (await relu.json()) as {
       widgets: { id: string; kind: string; x: number; w: number }[];
@@ -515,7 +515,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     // (la carte Mentions affiche maintenant son contenu L36 : état vide avec sa propre action « Ouvrir »)
     await expect(
       page.locator('.ath-dashboard__card a.ath-card__link', { hasText: 'Ouvrir' }),
-    ).toHaveAttribute('href', /\?\/notifications$/);
+    ).toHaveAttribute('href', /\/notifications$/);
 
     // un onglet créé par l'interface est retrouvé par l'API, puis supprimé par l'interface
     await page.getByRole('button', { name: 'Ajouter un onglet' }).click();
@@ -524,7 +524,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     await dialog.getByLabel('Nom de l’onglet').fill(`L35 live ${stamp}`);
     await dialog.getByRole('button', { name: 'Créer' }).click();
     await expect(page).toHaveURL(/tab=l35-live-/);
-    const tabs = await page.request.get('?1/me/dashboard/tabs', { headers });
+    const tabs = await page.request.get('/v1/me/dashboard/tabs', { headers });
     const listed = (await tabs.json()) as { tabs: { id: string; title: string | null }[] };
     const made = listed.tabs.find((t) => t.title === `L35 live ${stamp}`);
     expect(made, `onglet « L35 live ${stamp} » dans ${JSON.stringify(listed)}`).toBeTruthy();
@@ -533,7 +533,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     await catalog.getByRole('button', { name: /Ajouter la carte « Mentions »/ }).click();
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.getByText('Tableau de bord enregistré.')).toBeVisible();
-    const tabLayout = await page.request.get(`?1/me/dashboard?tab=${made!.id}`, { headers });
+    const tabLayout = await page.request.get(`/v1/me/dashboard?tab=${made!.id}`, { headers });
     expect(
       ((await tabLayout.json()) as { widgets: { kind: string }[] }).widgets.some(
         (w) => w.kind === 'mentions',
@@ -546,8 +546,8 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
       .getByRole('alertdialog', { name: /Supprimer l’onglet/ })
       .getByRole('button', { name: 'Supprimer' })
       .click();
-    await expect(page).toHaveURL(/\?\/?$/);
-    const after = (await (await page.request.get('?1/me/dashboard/tabs', { headers })).json()) as {
+    await expect(page).toHaveURL(/\/?$/);
+    const after = (await (await page.request.get('/v1/me/dashboard/tabs', { headers })).json()) as {
       tabs: { id: string }[];
     };
     expect(after.tabs.some((t) => t.id === made!.id)).toBe(false);
@@ -556,7 +556,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     await page.goto(OVERVIEW);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Ariane' })).toBeVisible();
-    const projectLayout = await page.request.get('?1/me/dashboard?project=ARI', { headers });
+    const projectLayout = await page.request.get('/v1/me/dashboard?project=ARI', { headers });
     expect(projectLayout.ok()).toBe(true);
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -574,7 +574,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
 
     // un ticket créé par l’API, retrouvé par la carte liste
     const stamp = Date.now();
-    const created = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
+    const created = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
       data: { values: { title: `L36 carte ${stamp}` } },
       headers,
     });
@@ -585,7 +585,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     const artifact = (await created.json()) as { key: string };
 
     // disposition écrite par l’API sur la portée du projet ARI : liste, indicateur, anneau, mentions
-    const put = await page.request.put('?1/me/dashboard?project=ARI', {
+    const put = await page.request.put('/v1/me/dashboard?project=ARI', {
       data: {
         widgets: [
           {
@@ -670,7 +670,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     }
 
     // remise en état : la disposition du projet revient à celle par défaut
-    const del = await page.request.delete('?1/me/dashboard?project=ARI', { headers });
+    const del = await page.request.delete('/v1/me/dashboard?project=ARI', { headers });
     expect(del.ok(), `DELETE dashboard : ${del.status()}`).toBeTruthy();
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -687,7 +687,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // la fonctionnalité ppm.finance est éteinte par défaut dans l'environnement de test : on l'allume pour ce scénario
-    const feat = await page.request.put('?1/admin/features/ppm.finance', {
+    const feat = await page.request.put('/v1/admin/features/ppm.finance', {
       data: { enabled: true },
       headers,
     });
@@ -697,7 +697,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     ).toBeTruthy();
 
     // disposition écrite par l'API sur la portée du projet ARI : cartes de pilotage L37 + une liste (compteur)
-    const put = await page.request.put('?1/me/dashboard?project=ARI', {
+    const put = await page.request.put('/v1/me/dashboard?project=ARI', {
       data: {
         widgets: [
           {
@@ -767,7 +767,7 @@ test.describe('Tableau de bord : live (L35, L36, L37)', () => {
     }
 
     // remise en état : la disposition du projet revient à celle par défaut
-    const del = await page.request.delete('?1/me/dashboard?project=ARI', { headers });
+    const del = await page.request.delete('/v1/me/dashboard?project=ARI', { headers });
     expect(del.ok(), `DELETE dashboard : ${del.status()}`).toBeTruthy();
 
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);

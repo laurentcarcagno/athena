@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { BASE, STUB, expectStart, login } from './support';
 
 /**
- * Mesure du flux temps réel (`GET ?1/me/events`) sur un compte sans activité : délai entre l'ouverture de la connexion et le premier
+ * Mesure du flux temps réel (`GET /v1/me/events`) sur un compte sans activité : délai entre l'ouverture de la connexion et le premier
  * message réel. Le gestionnaire de `@athena/web-core` n'émet `resync` qu'à ce premier message (revue L07) : ce délai est celui d'une
  * reprise sur flux calme. L'API n'envoie rien à l'ouverture : le premier message est le battement, toutes les 25 s au plus
  * (`event-stream.ts`, `heartbeatMs`), relevé à chaque passage de la boucle de lecture (3 s).
@@ -19,7 +19,7 @@ test('flux calme : délai du premier message après l’ouverture', async ({ pag
     () =>
       new Promise<{ openMs: number; firstMessageMs: number; type: string }>((resolve, reject) => {
         const start = performance.now();
-        const source = new EventSource('?1/me/events');
+        const source = new EventSource('/v1/me/events');
         let openMs = -1;
         source.onopen = () => (openMs = performance.now() - start);
         source.onerror = () => {

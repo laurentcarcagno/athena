@@ -43,7 +43,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API simulée', () => {
     // onglet Board actif ; lecture du même périmètre que le Gantt
     const tabs = page.getByRole('tablist', { name: 'Vues du planning' });
     await expect(tabs.getByRole('tab', { name: 'Board' })).toHaveAttribute('aria-selected', 'true');
-    expect(sim.gets).toContain('GET ?1/projects/ARI/schedule');
+    expect(sim.gets).toContain('GET /v1/projects/ARI/schedule');
     // board : une colonne « À faire » (toutes les tâches simulées sont « todo »), cartes avec clé et titre
     const region = page.getByRole('region', { name: 'Board du planning' });
     await expect(region).toBeVisible();
@@ -81,7 +81,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API simulée', () => {
     await expect(region.getByText('ARI-TASK-0108')).toBeVisible();
 
     // les onglets portent les filtres dans leur adresse (gardés d’un onglet à l’autre)
-    await expect(tabs.getByRole('tab', { name: 'Liste' })).toHaveAttribute('href', ?ue=liste$/);
+    await expect(tabs.getByRole('tab', { name: 'Liste' })).toHaveAttribute('href', /vue=liste$/);
 
     // un clic sur une carte ouvre le ticket dans le tiroir (?ticket=)
     await region
@@ -110,7 +110,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API simulée', () => {
     await expectStart(page);
     const tabs = page.getByRole('tablist', { name: 'Vues du planning' });
     await expect(tabs.getByRole('tab', { name: 'Liste' })).toHaveAttribute('aria-selected', 'true');
-    expect(sim.gets).toContain('GET ?1/projects/ARI/schedule');
+    expect(sim.gets).toContain('GET /v1/projects/ARI/schedule');
     const grid = page.getByRole('grid', { name: 'Tâches du planning' });
     await expect(grid).toBeVisible();
     for (const head of [
@@ -162,7 +162,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API simulée', () => {
     await dialog.getByRole('button', { name: 'Figer', exact: true }).click();
     await expect(page).toHaveURL(/[?&]baseline=REVUE-1/);
     expect(sim.writes).toEqual([
-      `POST ?1/projects/ARI/baselines ${JSON.stringify({ name: 'REVUE-1' })}`,
+      `POST /v1/projects/ARI/baselines ${JSON.stringify({ name: 'REVUE-1' })}`,
     ]);
     await expect(page.getByText(/Baseline « REVUE-1 » figée/)).toBeVisible();
     await page.goto(`${PLANNING}?vue=gantt`); // la vue Gantt relit la liste des baselines
@@ -213,7 +213,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API réelle', () => {
     const stamp = Date.now();
 
     // un tracker de planification et trois tickets datés (deux tâches, un jalon), créés par l'API
-    const tracker = await page.request.post('?1/projects/ARI/trackers', {
+    const tracker = await page.request.post('/v1/projects/ARI/trackers', {
       data: {
         key: 'P46',
         name: `Planification L46 ${stamp}`,
@@ -240,7 +240,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API réelle', () => {
       [`Réaliser L46 ${stamp}`, '2026-12-09', '2026-12-16'],
       [`Jalon L46 ${stamp}`, null, '2026-12-18'],
     ] as const) {
-      const made = await page.request.post('?1/projects/ARI/trackers/P46/artifacts', {
+      const made = await page.request.post('/v1/projects/ARI/trackers/P46/artifacts', {
         data: { values: { title, ...(start === null ? {} : { start }), due } },
         headers,
       });
@@ -249,7 +249,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API réelle', () => {
     }
 
     // la référence : GET …/schedule par l'API
-    const reference = (await (await page.request.get('?1/projects/ARI/schedule')).json()) as {
+    const reference = (await (await page.request.get('/v1/projects/ARI/schedule')).json()) as {
       tasks: { key: string; milestone: boolean; scheduled: boolean }[];
     };
     const planned = reference.tasks.filter((t) => t.scheduled);
@@ -289,7 +289,7 @@ test.describe('Planning Board/Liste/Figer (L46) : API réelle', () => {
     if (created) {
       // l’infra GitLab de dev est saine : la baseline est listée par Planning_baselines
       const choices = (await (
-        await page.request.get('?1/projects/ARI/schedule/baselines')
+        await page.request.get('/v1/projects/ARI/schedule/baselines')
       ).json()) as { name: string }[];
       expect(choices.some((b) => b.name === name)).toBe(true);
     } else {

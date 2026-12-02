@@ -91,7 +91,7 @@ test.describe('coque', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible();
     await page.getByRole('link', { name: 'Revenir à Mon travail' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
-    expect(new URL(page.url()).pathname).toMatch(/^\?\/?$/);
+    expect(new URL(page.url()).pathname).toMatch(/^\/?$/);
   });
 
   test('le repli du rail est retrouvé après un rechargement', async ({ page }) => {

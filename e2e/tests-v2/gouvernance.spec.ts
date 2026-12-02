@@ -41,7 +41,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await page.goto(`${PAGE}/risques`);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/risks');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/risks');
     const nav = page.getByRole('navigation', { name: 'Sections du portefeuille' });
     await expect(nav.getByRole('link', { name: 'Risques' })).toHaveAttribute('aria-current', 'page');
 
@@ -77,7 +77,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await page.goto(`${PAGE}/actions`);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/actions');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/actions');
     const nav = page.getByRole('navigation', { name: 'Sections du portefeuille' });
     await expect(nav.getByRole('link', { name: 'Actions' })).toHaveAttribute('aria-current', 'page');
 
@@ -105,7 +105,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await page.goto(`${PAGE}/alertes`);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/alerts');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/alerts');
     const nav = page.getByRole('navigation', { name: 'Sections du portefeuille' });
     await expect(nav.getByRole('link', { name: 'Alertes' })).toHaveAttribute('aria-current', 'page');
 
@@ -131,7 +131,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await page.goto(`${PAGE}/decisions`);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/decisions');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/decisions');
     const nav = page.getByRole('navigation', { name: 'Sections du portefeuille' });
     await expect(nav.getByRole('link', { name: 'Décisions' })).toHaveAttribute('aria-current', 'page');
 
@@ -147,7 +147,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await page.getByRole('button', { name: 'Sorte', exact: false }).click();
     await page.getByRole('option', { name: 'Suspendre' }).click();
     await expect(page).toHaveURL(/\?sorte=suspend$/);
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/decisions?kind=suspend');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/decisions?kind=suspend');
     await expect(grid.getByRole('row')).toHaveCount(2);
     await page.getByRole('button', { name: 'Sorte', exact: false }).click();
     await page.getByRole('option', { name: 'Toutes les sortes' }).click();
@@ -162,7 +162,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await dialog.getByLabel(/Écart de coût/).fill('12000');
     await dialog.getByLabel('Catégorie budgétaire').fill('opex');
     await dialog.getByRole('button', { name: 'Enregistrer la décision' }).click();
-    await expect.poll(() => sim.writes).toContain('POST ?1/portfolios/obs/decisions');
+    await expect.poll(() => sim.writes).toContain('POST /v1/portfolios/obs/decisions');
     await expect(page.getByText('Décision enregistrée.')).toBeVisible();
 
     // « Appliquer l’avenant » sur le changement chiffré simulé : modale de confirmation, POST consigné
@@ -172,7 +172,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
     await apply.getByRole('button', { name: 'Appliquer l’avenant' }).click();
     await expect
       .poll(() => sim.writes)
-      .toContain('POST ?1/portfolios/obs/decisions/cccccccc-cccc-4ccc-8ccc-cccccccccccc/apply');
+      .toContain('POST /v1/portfolios/obs/decisions/cccccccc-cccc-4ccc-8ccc-cccccccccccc/apply');
     await expect(page.getByText('Avenant appliqué au budget.')).toBeVisible();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -210,10 +210,10 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API simu
       await expectStart(page);
       await expect(page.getByText(/Réservé aux rôles de pilotage/)).toBeVisible();
     }
-    expect(sim.gets).not.toContain('GET ?1/portfolios/obs/risks');
-    expect(sim.gets).not.toContain('GET ?1/portfolios/obs/actions');
-    expect(sim.gets).not.toContain('GET ?1/portfolios/obs/alerts');
-    expect(sim.gets.some((g) => g.startsWith('GET ?1/portfolios/obs/decisions'))).toBe(false);
+    expect(sim.gets).not.toContain('GET /v1/portfolios/obs/risks');
+    expect(sim.gets).not.toContain('GET /v1/portfolios/obs/actions');
+    expect(sim.gets).not.toContain('GET /v1/portfolios/obs/alerts');
+    expect(sim.gets.some((g) => g.startsWith('GET /v1/portfolios/obs/decisions'))).toBe(false);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
 });
@@ -228,7 +228,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     if (STUB) return;
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
-    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
   });
 
   test('les quatre sections sont lues contre la vraie pile et comparées aux réponses de l’API ; une décision est créée puis appliquée par l’interface', async ({
@@ -241,25 +241,25 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // Amorçage par l’API (admin.dev) : portefeuille créé, projet ARI rattaché.
-    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
-    const created = await page.request.post('?1/portfolios', {
+    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    const created = await page.request.post('/v1/portfolios', {
       data: { key: KEY, name: 'L56 e2e' },
       headers,
     });
-    expect([200, 201, 409], `POST ?1/portfolios : ${created.status()}`).toContain(created.status());
-    const set = await page.request.put(`?1/portfolios/${KEY}/projects/ARI`, {
+    expect([200, 201, 409], `POST /v1/portfolios : ${created.status()}`).toContain(created.status());
+    const set = await page.request.put(`/v1/portfolios/${KEY}/projects/ARI`, {
       data: {},
       headers,
     });
     expect(set.ok(), `PUT …/projects/ARI : ${set.status()} ${await set.text()}`).toBeTruthy();
     // Pour l'application de l'avenant : module ppm.finance allumé et une catégorie de dépense existante
     // (budget_line a une clé étrangère vers expense_category), comme charge.spec.ts.
-    const feat = await page.request.put('?1/admin/features/ppm.finance', {
+    const feat = await page.request.put('/v1/admin/features/ppm.finance', {
       data: { enabled: true },
       headers,
     });
     expect(feat.ok(), `PUT feature ppm.finance : ${feat.status()}`).toBeTruthy();
-    const cat = await page.request.put('?1/finance/categories', {
+    const cat = await page.request.put('/v1/finance/categories', {
       data: { key: 'dev', name: 'Développement', kind: 'internal' },
       headers,
     });
@@ -267,16 +267,16 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
 
     // les références de l’API réelle
     const risks = (await (
-      await page.request.get(`?1/portfolios/${KEY}/risks`, { headers })
+      await page.request.get(`/v1/portfolios/${KEY}/risks`, { headers })
     ).json()) as { cells: unknown[]; top: { key: string; project: string; criticality: number }[]; total: number };
     const actions = (await (
-      await page.request.get(`?1/portfolios/${KEY}/actions`, { headers })
+      await page.request.get(`/v1/portfolios/${KEY}/actions`, { headers })
     ).json()) as { projects: { project: string }[]; overdue: { key: string; project: string }[] };
     const alerts = (await (
-      await page.request.get(`?1/portfolios/${KEY}/alerts`, { headers })
+      await page.request.get(`/v1/portfolios/${KEY}/alerts`, { headers })
     ).json()) as { alerts: { kind: string; project: string | null; team: string | null }[] };
     const decisions = (await (
-      await page.request.get(`?1/portfolios/${KEY}/decisions`, { headers })
+      await page.request.get(`/v1/portfolios/${KEY}/decisions`, { headers })
     ).json()) as { id: string; project: string; kind: string; appliedAt: string | null }[];
 
     // section Risques : la matrice et le registre rendent les compteurs de l’API
@@ -341,7 +341,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     await dialog.getByRole('button', { name: 'Enregistrer la décision' }).click();
     await expect(page.getByText('Décision enregistrée.')).toBeVisible();
     const after = (await (
-      await page.request.get(`?1/portfolios/${KEY}/decisions`, { headers })
+      await page.request.get(`/v1/portfolios/${KEY}/decisions`, { headers })
     ).json()) as { id: string; kind: string; appliedAt: string | null }[];
     const mine = after.find((d) => d.kind === 'change' && d.appliedAt === null);
     expect(mine, 'décision créée par l’interface').toBeTruthy();
@@ -354,7 +354,7 @@ test.describe('Portefeuille — Risques, Actions, Alertes, Décisions : API rée
     await expect
       .poll(async () => {
         const list = (await (
-          await page.request.get(`?1/portfolios/${KEY}/decisions`, { headers })
+          await page.request.get(`/v1/portfolios/${KEY}/decisions`, { headers })
         ).json()) as { id: string; appliedAt: string | null }[];
         return list.find((d) => d.id === mine!.id)?.appliedAt ?? null;
       })

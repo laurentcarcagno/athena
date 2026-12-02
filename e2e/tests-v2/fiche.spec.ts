@@ -76,16 +76,16 @@ test.describe('Fiche projet imprimable : API simulée (L52)', () => {
 
     // les lectures de la fiche, consignées
     for (const got of [
-      'GET ?1/projects/ARI/kpis',
-      'GET ?1/projects/ARI/meta',
-      'GET ?1/projects/ARI/status-notes?limit=1',
-      'GET ?1/projects/ARI/lifecycle',
-      'GET ?1/projects/ARI/template',
+      'GET /v1/projects/ARI/kpis',
+      'GET /v1/projects/ARI/meta',
+      'GET /v1/projects/ARI/status-notes?limit=1',
+      'GET /v1/projects/ARI/lifecycle',
+      'GET /v1/projects/ARI/template',
     ])
       await expect.poll(() => sim.gets).toContain(got);
     await expect
       .poll(() =>
-        sim.gets.some((g) => g.startsWith('GET ?1/projects/ARI/search?q=') && g.includes('risk')),
+        sim.gets.some((g) => g.startsWith('GET /v1/projects/ARI/search?q=') && g.includes('risk')),
       )
       .toBe(true);
 
@@ -156,25 +156,25 @@ test.describe('Fiche projet imprimable : API réelle (L52)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // les références de l’API réelle
-    const kpis = (await (await page.request.get('?1/projects/ARI/kpis', { headers })).json()) as {
+    const kpis = (await (await page.request.get('/v1/projects/ARI/kpis', { headers })).json()) as {
       project: { name: string; managers: string[] };
       progress: { percent: number };
       health: { state: string };
     };
-    const meta = (await (await page.request.get('?1/projects/ARI/meta', { headers })).json()) as {
+    const meta = (await (await page.request.get('/v1/projects/ARI/meta', { headers })).json()) as {
       plannedStart: string | null;
       plannedEnd: string | null;
       sponsorName: string | null;
     };
     const notes = (await (
-      await page.request.get('?1/projects/ARI/status-notes?limit=1', { headers })
+      await page.request.get('/v1/projects/ARI/status-notes?limit=1', { headers })
     ).json()) as { schedule: string; scope: string; risk: string; comment: string }[];
     const life = (await (
-      await page.request.get('?1/projects/ARI/lifecycle', { headers })
+      await page.request.get('/v1/projects/ARI/lifecycle', { headers })
     ).json()) as { state: { name: string } };
     const risks = (await (
       await page.request.get(
-        `?1/projects/ARI/search?q=${encodeURIComponent('type = risk ORDER BY criticality DESC')}&limit=50&offset=0`,
+        `/v1/projects/ARI/search?q=${encodeURIComponent('type = risk ORDER BY criticality DESC')}&limit=50&offset=0`,
         { headers },
       )
     ).json()) as {

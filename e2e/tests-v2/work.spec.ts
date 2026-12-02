@@ -84,14 +84,14 @@ async function stubWork(page: import('@playwright/test').Page, days: string[]): 
   const calls: WorkCalls = { writes: [], gets: [] };
   const json = (route: import('@playwright/test').Route, body: unknown, status = 200) =>
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
-  await page.route(/\?1\/search\?.*$/, (route) => {
+  await page.route(/\/v1\/search\?.*$/, (route) => {
     const url = new URL(route.request().url());
     calls.gets.push(`${route.request().method()} ${url.pathname}${url.search}`);
     const q = url.searchParams.get('q') ?? '';
     if (q.includes('suspect()')) return json(route, { total: 2, hits: [] });
     return json(route, HITS);
   });
-  await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-TSK-0108\/worklog$/, (route) => {
+  await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-TSK-0108\/worklog$/, (route) => {
     if (route.request().method() === 'GET')
       return json(route, {
         rows: [
@@ -123,7 +123,7 @@ async function stubWork(page: import('@playwright/test').Page, days: string[]): 
     });
     return json(route, { id: 'w-new', ticket: 'ARI-TSK-0108' }, 201);
   });
-  await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-REQ-0042\/worklog$/, (route) =>
+  await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-REQ-0042\/worklog$/, (route) =>
     route.request().method() === 'GET'
       ? json(route, { rows: [], totalMinutes: 0 })
       : (calls.writes.push({
@@ -133,16 +133,16 @@ async function stubWork(page: import('@playwright/test').Page, days: string[]): 
         }),
         json(route, { id: 'w-new-2' }, 201)),
   );
-  await page.route(/\?1\/projects\/ARI\/worklog\/[^/]+$/, (route) => {
+  await page.route(/\/v1\/projects\/ARI\/worklog\/[^/]+$/, (route) => {
     calls.writes.push({ method: 'DELETE', url: route.request().url(), body: null });
     return route.fulfill({ status: 204 });
   });
-  await page.route('**?1/me/approvals', (route) =>
+  await page.route('**/v1/me/approvals', (route) =>
     json(route, {
       items: [{ project: 'ARI', key: 'ARI-BUG-0009', tracker: 'BUG', step: 'Revue QA' }],
     }),
   );
-  await page.route(/\?1\/projects\/ARI\/artifacts\/ARI-BUG-0009\/approval\/decision$/, (route) => {
+  await page.route(/\/v1\/projects\/ARI\/artifacts\/ARI-BUG-0009\/approval\/decision$/, (route) => {
     calls.writes.push({
       method: route.request().method(),
       url: route.request().url(),
@@ -205,13 +205,13 @@ test.describe('Mon travail : sections fixes et actions (L38), API simulée', () 
     await expect.poll(() => calls.writes.filter((w) => w.method === 'POST').length).toBe(2);
     const posts = calls.writes.filter((w) => w.method === 'POST');
     expect(posts.map((w) => w.url)).toEqual([
-      `${ORIGIN}?1/projects/ARI/artifacts/ARI-TSK-0108/worklog`,
-      `${ORIGIN}?1/projects/ARI/artifacts/ARI-REQ-0042/worklog`,
+      `${ORIGIN}/v1/projects/ARI/artifacts/ARI-TSK-0108/worklog`,
+      `${ORIGIN}/v1/projects/ARI/artifacts/ARI-REQ-0042/worklog`,
     ]);
     expect(posts[0]!.body).toEqual({ day: days[0], minutes: 360, comment: '' });
     expect(posts[1]!.body).toEqual({ day: days[0], minutes: 120, comment: '' });
     expect(calls.writes.filter((w) => w.method === 'DELETE').map((w) => w.url)).toEqual([
-      `${ORIGIN}?1/projects/ARI/worklog/w1`,
+      `${ORIGIN}/v1/projects/ARI/worklog/w1`,
     ]);
     await expect(page.getByText(/Feuille de temps soumise/)).toBeVisible();
 
@@ -253,7 +253,7 @@ test.describe('Mon travail : sections fixes et actions (L38), API simulée', () 
     await stubDashboard(page);
     await stubWork(page, weekDays());
     // préférence « accueil » = projects
-    await page.route('**?1/me/preferences', (route) =>
+    await page.route('**/v1/me/preferences', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -269,7 +269,7 @@ test.describe('Mon travail : sections fixes et actions (L38), API simulée', () 
       .getByRole('navigation', { name: 'Navigation principale' })
       .getByRole('link', { name: 'Mon travail', exact: true })
       .click();
-    await expect(page).toHaveURL(/\?\/?$/);
+    await expect(page).toHaveURL(/\/?$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
@@ -284,7 +284,7 @@ test.describe('Mon travail : sections fixes et actions (L38), API simulée', () 
     await page.goto(HOME);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Mon travail' })).toBeVisible();
-    await expect(page).toHaveURL(/\?\/?$/);
+    await expect(page).toHaveURL(/\/?$/);
   });
 });
 
@@ -320,7 +320,7 @@ test.describe('Mon travail (L38) : live', () => {
     // L'écriture passe par `page.request` : il faut le jeton CSRF de la session BFF (comme le fait le navigateur).
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const csrfHeaders = { 'X-CSRF-Token': session.csrf };
-    await page.request.put('?1/me/preferences', {
+    await page.request.put('/v1/me/preferences', {
       data: { home: 'projects' },
       headers: csrfHeaders,
     });
@@ -329,7 +329,7 @@ test.describe('Mon travail (L38) : live', () => {
     await expect(page2).toHaveURL(`${BASE}projets`);
     await page2.close();
     // restaurée : l'arrivée suivante reste sur Mon travail
-    await page.request.put('?1/me/preferences', { data: { home: null }, headers: csrfHeaders });
+    await page.request.put('/v1/me/preferences', { data: { home: null }, headers: csrfHeaders });
     const page3 = await page.context().newPage();
     await page3.goto(BASE);
     await expectStart(page3);

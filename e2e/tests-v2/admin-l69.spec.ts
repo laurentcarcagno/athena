@@ -91,8 +91,8 @@ test.describe('Administration L69 : API simulée', () => {
     // types de champ : natifs et « · plugin »
     await expect(page.getByText('hex-color')).toBeVisible();
     await expect(page.getByText('· plugin', { exact: true })).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/plugins');
-    expect(calls.gets).toContain('GET ?1/field-types');
+    expect(calls.gets).toContain('GET /v1/plugins');
+    expect(calls.gets).toContain('GET /v1/field-types');
 
     // installation : aperçu d'impact avant « Installer »
     await page.getByRole('button', { name: 'Installer un plugin' }).click();
@@ -105,7 +105,7 @@ test.describe('Administration L69 : API simulée', () => {
     ).toBeVisible();
     await dialog.getByRole('button', { name: 'Installer' }).click();
     await expect(page.getByText(/est installé\./)).toBeVisible();
-    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '?1/plugins');
+    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '/v1/plugins');
     expect((post?.body as { granted: string[] }).granted).toEqual(['storage']);
 
     // désactivation : aperçu avant « Désactiver », POST …/:id/disable consigné
@@ -117,7 +117,7 @@ test.describe('Administration L69 : API simulée', () => {
     await toggle.getByRole('button', { name: 'Désactiver' }).click();
     await expect(
       calls.writes.some(
-        (w) => w.method === 'POST' && w.url === '?1/plugins/com.exemple.couleurs/disable',
+        (w) => w.method === 'POST' && w.url === '/v1/plugins/com.exemple.couleurs/disable',
       ),
     ).toBe(true);
 
@@ -138,7 +138,7 @@ test.describe('Administration L69 : API simulée', () => {
     await expect(table).toBeVisible();
     await expect(table.getByText('https://hooks.example/athena').first()).toBeVisible();
     await expect(table.getByText('artifact.*').first()).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/webhooks');
+    expect(calls.gets).toContain('GET /v1/webhooks');
 
     // création : aperçu avant « Créer », puis secret affiché une seule fois
     await page.getByRole('button', { name: 'Créer un webhook' }).click();
@@ -149,7 +149,7 @@ test.describe('Administration L69 : API simulée', () => {
       .getByLabel('Types d’événements (séparés par des virgules)')
       .fill('artifact.created, comment.created');
     await dialog.getByRole('button', { name: 'Créer' }).click();
-    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '?1/webhooks');
+    const post = calls.writes.find((w) => w.method === 'POST' && w.url === '/v1/webhooks');
     expect(post?.body).toEqual({
       url: 'https://hooks2.example/athena',
       eventTypes: ['artifact.created', 'comment.created'],
@@ -167,7 +167,7 @@ test.describe('Administration L69 : API simulée', () => {
     await expect(deliveriesTable).toBeVisible();
     await expect(deliveriesTable.getByText('artifact.created')).toBeVisible();
     await expect(deliveriesTable.getByText('En échec')).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/webhooks/w1/deliveries');
+    expect(calls.gets).toContain('GET /v1/webhooks/w1/deliveries');
     const row = deliveriesTable.getByRole('row', { name: /artifact\.created/ });
     await row.getByRole('button', { name: 'Rejouer' }).click();
     const replay = page.getByRole('alertdialog', { name: 'Rejouer cette livraison ?' });
@@ -176,7 +176,7 @@ test.describe('Administration L69 : API simulée', () => {
     await replay.getByRole('button', { name: 'Rejouer' }).click();
     await expect(
       calls.writes.some(
-        (w) => w.method === 'POST' && w.url === '?1/webhooks/deliveries/d1/replay',
+        (w) => w.method === 'POST' && w.url === '/v1/webhooks/deliveries/d1/replay',
       ),
     ).toBe(true);
 
@@ -199,7 +199,7 @@ test.describe('Administration L69 : API simulée', () => {
     await expect(page.getByText(/2 événements en attente/)).toBeVisible();
     await expect(page.getByText(/1 livraison définitivement en échec/)).toBeVisible();
     await expect(page.getByText(/2 jetons expirent/)).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/admin/platform-status');
+    expect(calls.gets).toContain('GET /v1/admin/platform-status');
     expect(calls.writes).toEqual([]);
     expect(errors).toEqual([]);
     expect(unexpected).toEqual([]);
@@ -214,12 +214,12 @@ test.describe('Administration L69 : API simulée', () => {
     await page.goto(RGPD);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 2, name: 'RGPD' })).toBeVisible();
-    expect(calls.gets).toContain('GET ?1/users');
+    expect(calls.gets).toContain('GET /v1/users');
 
     await page.getByLabel('Compte concerné').click();
     await page.getByRole('option', { name: 'Jean Dupont (jean.dupont)' }).click();
     const exportLink = page.getByRole('link', { name: 'Exporter les données du compte' });
-    await expect(exportLink).toHaveAttribute('href', '?1/admin/users/sub-1/data-export');
+    await expect(exportLink).toHaveAttribute('href', '/v1/admin/users/sub-1/data-export');
 
     await page.getByRole('button', { name: 'Supprimer le compte' }).click();
     const dialog = page.getByRole('alertdialog', { name: 'Supprimer le compte de Jean Dupont ?' });
@@ -231,7 +231,7 @@ test.describe('Administration L69 : API simulée', () => {
     await dialog.getByLabel('Confirmation').fill('effacer');
     await dialog.getByRole('button', { name: 'Supprimer définitivement' }).click();
     const post = calls.writes.find(
-      (w) => w.method === 'POST' && w.url === '?1/admin/users/sub-1/erase',
+      (w) => w.method === 'POST' && w.url === '/v1/admin/users/sub-1/erase',
     );
     expect(post?.body).toEqual({ confirm: 'effacer' });
     const result = page.getByRole('dialog', { name: 'Compte supprimé' });
@@ -260,7 +260,7 @@ test.describe('Administration L69 : API simulée', () => {
     await expect(dialog.getByText(/\/hooks\/in\/source\/<org>\/ARI\/github-issues/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Créer' }).click();
     const post = calls.writes.find(
-      (w) => w.method === 'POST' && w.url === '?1/projects/ARI/inbound-sources',
+      (w) => w.method === 'POST' && w.url === '/v1/projects/ARI/inbound-sources',
     );
     expect((post?.body as { name: string }).name).toBe('github-issues');
     const created = page.getByRole('alertdialog', { name: 'Source entrante créée' });
@@ -286,7 +286,7 @@ test.describe('Administration L69 : API simulée', () => {
     await page.getByRole('button', { name: 'Simuler' }).click();
     await expect(page.getByText('Simulation (rien n’a été écrit)')).toBeVisible();
     await expect(page.getByText('1 ligne lue', { exact: true })).toBeVisible();
-    const sim = calls.writes.find((w) => w.url === '?1/projects/ARI/import');
+    const sim = calls.writes.find((w) => w.url === '/v1/projects/ARI/import');
     expect((sim?.body as { dryRun: boolean }).dryRun).toBe(true);
 
     // import appliqué : la fenêtre rappelle la simulation avant « Importer », POST dryRun=false
@@ -300,7 +300,7 @@ test.describe('Administration L69 : API simulée', () => {
     expect(
       calls.writes.filter(
         (w) =>
-          w.url === '?1/projects/ARI/import' && (w.body as { dryRun: boolean }).dryRun === false,
+          w.url === '/v1/projects/ARI/import' && (w.body as { dryRun: boolean }).dryRun === false,
       ).length,
     ).toBe(1);
 
@@ -324,10 +324,10 @@ test.describe('Administration L69 : live', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
     for (const [address, title, api] of [
-      [PLUGINS, 'Plugins', '?1/plugins'],
-      [WEBHOOKS, 'Webhooks', '?1/webhooks'],
-      [ETAT, 'État de la plateforme', '?1/admin/platform-status'],
-      [RGPD, 'RGPD', '?1/users'],
+      [PLUGINS, 'Plugins', '/v1/plugins'],
+      [WEBHOOKS, 'Webhooks', '/v1/webhooks'],
+      [ETAT, 'État de la plateforme', '/v1/admin/platform-status'],
+      [RGPD, 'RGPD', '/v1/users'],
     ] as const) {
       await page.goto(address);
       await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
@@ -338,7 +338,7 @@ test.describe('Administration L69 : live', () => {
     await page.goto(PLUGINS);
     await expect(page.getByRole('heading', { level: 2, name: 'Plugins' })).toBeVisible();
     const fieldTypes = (await (
-      await page.request.get('?1/field-types', { headers })
+      await page.request.get('/v1/field-types', { headers })
     ).json()) as string[];
     expect(fieldTypes.length).toBeGreaterThanOrEqual(8);
     await expect(page.getByRole('heading', { name: 'Types de champ' })).toBeVisible();

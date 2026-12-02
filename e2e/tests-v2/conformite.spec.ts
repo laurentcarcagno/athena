@@ -47,9 +47,9 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
 
     // les lectures du rapport, consignées
     for (const got of [
-      'GET ?1/projects/ARI/conformity',
-      'GET ?1/projects/ARI/tailoring',
-      'GET ?1/projects/ARI/template',
+      'GET /v1/projects/ARI/conformity',
+      'GET /v1/projects/ARI/tailoring',
+      'GET /v1/projects/ARI/template',
     ])
       await expect.poll(() => sim.gets, got).toContain(got);
 
@@ -87,7 +87,7 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
     await expect
       .poll(() => sim.posts)
       .toContainEqual({
-        url: 'PUT ?1/projects/ARI/tailoring',
+        url: 'PUT /v1/projects/ARI/tailoring',
         body: {
           clause: '5.2.1',
           category: 'C',
@@ -103,7 +103,7 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
     await dialog2.getByRole('button', { name: 'Enregistrer' }).click();
     await expect
       .poll(() => sim.posts)
-      .toContainEqual({ url: 'DELETE ?1/projects/ARI/tailoring/C/5.2.2', body: null });
+      .toContainEqual({ url: 'DELETE /v1/projects/ARI/tailoring/C/5.2.2', body: null });
 
     // import de clauses : POST …/clauses/import avec le CSV, rapport ligne par ligne
     await page.getByRole('button', { name: 'Importer des clauses' }).click();
@@ -118,7 +118,7 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
     await expect
       .poll(() => sim.posts)
       .toContainEqual({
-        url: 'POST ?1/projects/ARI/clauses/import',
+        url: 'POST /v1/projects/ARI/clauses/import',
         body: {
           csv: 'référence,titre,texte\n5.2.10,Clause neuve,Texte\n',
           standard: 'ECSS-M-ST-10C',
@@ -133,7 +133,7 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
     await expect
       .poll(() => sim.posts)
       .toContainEqual({
-        url: 'PUT ?1/projects/ARI/template/phase/criteria',
+        url: 'PUT /v1/projects/ARI/template/phase/criteria',
         body: { stage: 'exit', label: 'Revue de sécurité tenue', checked: true },
       });
     await expect(page.getByText('Toutes les exigences sont vérifiées')).toBeVisible();
@@ -146,7 +146,7 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
     await expect
       .poll(() => sim.posts)
       .toContainEqual({
-        url: 'POST ?1/projects/ARI/template/phase/advance',
+        url: 'POST /v1/projects/ARI/template/phase/advance',
         body: { decision: 'no_go', note: 'critères non remplis' },
       });
 
@@ -163,7 +163,7 @@ test.describe('Rapports — Conformité : API simulée (L49)', () => {
     ]);
     expect(download.suggestedFilename()).toBe('conformite-ari-C.csv');
     await expect
-      .poll(() => sim.gets.some((g) => g.startsWith('GET ?1/projects/ARI/conformity/export')))
+      .poll(() => sim.gets.some((g) => g.startsWith('GET /v1/projects/ARI/conformity/export')))
       .toBe(true);
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -185,7 +185,7 @@ test.describe('Rapports — Conformité : API réelle (L49)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
 
     // un tracker NORM (le module conformity s’active dessus), puis deux clauses importées par l’API
-    const tracker = await page.request.post('?1/projects/ARI/trackers', {
+    const tracker = await page.request.post('/v1/projects/ARI/trackers', {
       headers,
       data: {
         key: 'NORM',
@@ -223,7 +223,7 @@ test.describe('Rapports — Conformité : API réelle (L49)', () => {
       `POST trackers : ${tracker.status()} ${await tracker.text()}`,
     ).toBeTruthy();
     const imported = (await (
-      await page.request.post('?1/projects/ARI/clauses/import', {
+      await page.request.post('/v1/projects/ARI/clauses/import', {
         headers,
         data: {
           csv: 'référence,titre,texte\n5.2.1,Gestion de configuration,Texte de la clause\n5.2.2,Vérification des exigences,Autre texte',
@@ -235,7 +235,7 @@ test.describe('Rapports — Conformité : API réelle (L49)', () => {
     expect(imported.errors).toBe(0);
 
     // un tailoring posé puis retiré (la clause redevient applicable)
-    const put = await page.request.put('?1/projects/ARI/tailoring', {
+    const put = await page.request.put('/v1/projects/ARI/tailoring', {
       headers,
       data: {
         clause: '5.2.1',
@@ -245,12 +245,12 @@ test.describe('Rapports — Conformité : API réelle (L49)', () => {
       },
     });
     expect(put.ok(), `PUT tailoring : ${put.status()}`).toBeTruthy();
-    const del = await page.request.delete('?1/projects/ARI/tailoring/_all/5.2.1', { headers });
+    const del = await page.request.delete('/v1/projects/ARI/tailoring/_all/5.2.1', { headers });
     expect(del.ok(), `DELETE tailoring : ${del.status()}`).toBeTruthy();
 
     // les références de l'API réelle
     const conformity = (await (
-      await page.request.get('?1/projects/ARI/conformity', { headers })
+      await page.request.get('/v1/projects/ARI/conformity', { headers })
     ).json()) as {
       category: string | null;
       categories: string[];
@@ -258,10 +258,10 @@ test.describe('Rapports — Conformité : API réelle (L49)', () => {
       rows: { reference: string; title: string; applicability: string }[];
     };
     const tailoring = (await (
-      await page.request.get('?1/projects/ARI/tailoring', { headers })
+      await page.request.get('/v1/projects/ARI/tailoring', { headers })
     ).json()) as unknown[];
     const template = (await (
-      await page.request.get('?1/projects/ARI/template', { headers })
+      await page.request.get('/v1/projects/ARI/template', { headers })
     ).json()) as { templateKey: string | null; phases?: unknown[] };
 
     await page.goto(CONFORMITE);

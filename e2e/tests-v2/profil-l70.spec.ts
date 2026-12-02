@@ -52,7 +52,7 @@ test.describe('Profil L70 : API simulée', () => {
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
   });
 
-  test('préférences : mode et densité enregistrés sur le compte (PUT ?1/me/preferences), favoris réordonnés (PUT ?1/me/pins/order)', async ({
+  test('préférences : mode et densité enregistrés sur le compte (PUT /v1/me/preferences), favoris réordonnés (PUT /v1/me/pins/order)', async ({
     page,
   }) => {
     const csp = await watchCsp(page);
@@ -65,10 +65,10 @@ test.describe('Profil L70 : API simulée', () => {
     await page.getByRole('button', { name: /Mode/ }).click();
     await page.getByRole('option', { name: 'Sombre' }).click();
     await expect
-      .poll(() => calls.writes.some((w) => w.method === 'PUT' && w.url === '?1/me/preferences'))
+      .poll(() => calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/me/preferences'))
       .toBe(true);
     expect(
-      calls.writes.find((w) => w.method === 'PUT' && w.url === '?1/me/preferences')?.body,
+      calls.writes.find((w) => w.method === 'PUT' && w.url === '/v1/me/preferences')?.body,
     ).toEqual({ theme: 'dark' });
     // densité « Compacte » : PUT consignée
     await page.getByRole('button', { name: /Densité/ }).click();
@@ -76,7 +76,7 @@ test.describe('Profil L70 : API simulée', () => {
     await expect
       .poll(() =>
         calls.writes.some(
-          (w) => w.url === '?1/me/preferences' && (w.body as { density?: string }).density,
+          (w) => w.url === '/v1/me/preferences' && (w.body as { density?: string }).density,
         ),
       )
       .toBe(true);
@@ -84,9 +84,9 @@ test.describe('Profil L70 : API simulée', () => {
     await expect(page.getByRole('link', { name: 'Projet ARI', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Descendre le favori' }).first().click();
     await expect
-      .poll(() => calls.writes.some((w) => w.method === 'PUT' && w.url === '?1/me/pins/order'))
+      .poll(() => calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/me/pins/order'))
       .toBe(true);
-    expect(calls.writes.find((w) => w.url === '?1/me/pins/order')?.body).toEqual({
+    expect(calls.writes.find((w) => w.url === '/v1/me/pins/order')?.body).toEqual({
       ids: [FAV_B, FAV_A],
     });
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -111,11 +111,11 @@ test.describe('Profil L70 : API simulée', () => {
     await expect
       .poll(() =>
         calls.writes.some(
-          (w) => w.method === 'PUT' && w.url === '?1/me/notification-prefs/mention',
+          (w) => w.method === 'PUT' && w.url === '/v1/me/notification-prefs/mention',
         ),
       )
       .toBe(true);
-    expect(calls.writes.find((w) => w.url === '?1/me/notification-prefs/mention')?.body).toEqual({
+    expect(calls.writes.find((w) => w.url === '/v1/me/notification-prefs/mention')?.body).toEqual({
       enabled: true,
     });
     // résumé : heure 18 h puis « Enregistrer le résumé »
@@ -124,10 +124,10 @@ test.describe('Profil L70 : API simulée', () => {
     await page.getByRole('button', { name: 'Enregistrer le résumé' }).click();
     await expect
       .poll(() =>
-        calls.writes.some((w) => w.method === 'PUT' && w.url === '?1/me/notification-digest'),
+        calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/me/notification-digest'),
       )
       .toBe(true);
-    expect(calls.writes.find((w) => w.url === '?1/me/notification-digest')?.body).toEqual({
+    expect(calls.writes.find((w) => w.url === '/v1/me/notification-digest')?.body).toEqual({
       enabled: true,
       hour: 18,
       timezone: 'UTC',
@@ -158,10 +158,10 @@ test.describe('Profil L70 : API simulée', () => {
     await dialog.getByRole('radio', { name: 'Lecture et écriture' }).check({ force: true });
     await dialog.getByRole('button', { name: 'Créer' }).click();
     await expect
-      .poll(() => calls.writes.some((w) => w.method === 'POST' && w.url === '?1/me/tokens'))
+      .poll(() => calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/me/tokens'))
       .toBe(true);
     expect(
-      calls.writes.find((w) => w.method === 'POST' && w.url === '?1/me/tokens')?.body,
+      calls.writes.find((w) => w.method === 'POST' && w.url === '/v1/me/tokens')?.body,
     ).toEqual({
       name: 'CI de test',
       scope: 'write',
@@ -176,7 +176,7 @@ test.describe('Profil L70 : API simulée', () => {
     await confirm.getByRole('button', { name: 'Révoquer' }).click();
     await expect
       .poll(() =>
-        calls.writes.some((w) => w.method === 'DELETE' && w.url.startsWith('?1/me/tokens/')),
+        calls.writes.some((w) => w.method === 'DELETE' && w.url.startsWith('/v1/me/tokens/')),
       )
       .toBe(true);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -194,7 +194,7 @@ test.describe('Profil L70 : API simulée', () => {
     await expectStart(page);
     const link = page.getByRole('link', { name: 'Exporter mes données' });
     await expect(link).toBeVisible();
-    await expect(link).toHaveAttribute('href', /\?1\/me\/data-export$/);
+    await expect(link).toHaveAttribute('href', /\/v1\/me\/data-export$/);
     await expect(link).toHaveAttribute('download', 'athena-mes-donnees.json');
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -215,11 +215,11 @@ test.describe('Profil L70 : pile réelle', () => {
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf };
     for (const api of [
-      '?1/me/preferences',
-      '?1/me/notification-prefs',
-      '?1/me/notification-digest',
-      '?1/me/tokens',
-      '?1/me/pins',
+      '/v1/me/preferences',
+      '/v1/me/notification-prefs',
+      '/v1/me/notification-digest',
+      '/v1/me/tokens',
+      '/v1/me/pins',
     ]) {
       const body = await page.request.get(api, { headers });
       expect(body.ok(), `${api} répond`).toBe(true);

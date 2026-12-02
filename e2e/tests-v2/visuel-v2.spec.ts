@@ -25,7 +25,7 @@ import {
 
 /**
  * Nouvelles références visuelles de la v2 (lot L71) : à la place des 96 captures de la v1
- * (`e2e/tests?isuel.spec.ts`, 13 écrans × 2 modes × 4 largeurs), 96 captures de la v2 :
+ * (`e2e/tests/visuel.spec.ts`, 13 écrans × 2 modes × 4 largeurs), 96 captures de la v2 :
  *
  *   12 écrans principaux × 4 contextes (encre clair, encre sombre, contraste élevé clair, contraste élevé sombre —
  *   les « 3 thèmes × 2 modes » du plan, Q5) × 2 largeurs (1440×940 bureau, 390×844 téléphone).
@@ -115,7 +115,7 @@ for (const { label, family, mode } of CONTEXTS) {
     await stubApi(page); // posé en premier : les stubs d'écran posés ensuite gagnent
     // préférences du compte : la famille et le mode du contexte (le compte l'emporte sur le réglage local une fois chargé)
     const posePreferences = () =>
-      page.route('**?1/me/preferences', (route) =>
+      page.route('**/v1/me/preferences', (route) =>
         route.fulfill({
           status: 200,
           contentType: 'application/json',

@@ -56,7 +56,7 @@ test.describe('Versions : API simulée (L43)', () => {
         .getByRole('link', { name: 'Planning' }),
     ).toBeVisible();
     // frise lue et tracée : deux barres, repère du jour
-    expect(sim.gets).toContain('GET ?1/projects/ARI/roadmap');
+    expect(sim.gets).toContain('GET /v1/projects/ARI/roadmap');
     const frise = page.getByRole('group', { name: /Frise de 2 versions/ });
     await expect(frise).toBeVisible();
     await expect(frise.locator('.ath-planning__frise-bar')).toHaveCount(2);
@@ -70,8 +70,8 @@ test.describe('Versions : API simulée (L43)', () => {
     // détail de la première version non publiée (V2.0) ; la sélection explicite pose `version` dans l'adresse
     const detail = page.getByRole('region', { name: 'Version « V2.0 »' });
     await expect(detail).toBeVisible();
-    expect(sim.gets).toContain('GET ?1/projects/ARI/releases/rel-2/items');
-    expect(sim.gets).toContain('GET ?1/projects/ARI/releases/rel-2/notes');
+    expect(sim.gets).toContain('GET /v1/projects/ARI/releases/rel-2/items');
+    expect(sim.gets).toContain('GET /v1/projects/ARI/releases/rel-2/notes');
     await expect(
       detail.locator('.ath-planning__item-row', { hasText: 'ARI-TASK-0011' }),
     ).toBeVisible();
@@ -85,11 +85,11 @@ test.describe('Versions : API simulée (L43)', () => {
       .poll(
         () =>
           sim.writes.filter(
-            (w) => w.url === '?1/projects/ARI/releases/rel-2/items' && w.method === 'POST',
+            (w) => w.url === '/v1/projects/ARI/releases/rel-2/items' && w.method === 'POST',
           ).length,
       )
       .toBe(1);
-    expect(sim.writes.find((w) => w.url === '?1/projects/ARI/releases/rel-2/items')?.body).toEqual(
+    expect(sim.writes.find((w) => w.url === '/v1/projects/ARI/releases/rel-2/items')?.body).toEqual(
       { artifact: 'ARI-TASK-0042' },
     );
     await expect(page.getByText('ARI-TASK-0042 a rejoint la version « V2.0 ».')).toBeVisible();
@@ -106,7 +106,7 @@ test.describe('Versions : API simulée (L43)', () => {
           sim.writes.filter(
             (w) =>
               w.method === 'DELETE' &&
-              w.url === '?1/projects/ARI/releases/rel-2/items/ARI-TASK-0011',
+              w.url === '/v1/projects/ARI/releases/rel-2/items/ARI-TASK-0011',
           ).length,
       )
       .toBe(1);
@@ -120,7 +120,7 @@ test.describe('Versions : API simulée (L43)', () => {
       .poll(
         () =>
           sim.writes.filter(
-            (w) => w.method === 'POST' && w.url === '?1/projects/ARI/releases/rel-2/publish',
+            (w) => w.method === 'POST' && w.url === '/v1/projects/ARI/releases/rel-2/publish',
           ).length,
       )
       .toBe(1);
@@ -140,11 +140,11 @@ test.describe('Versions : API simulée (L43)', () => {
     await expect
       .poll(
         () =>
-          sim.writes.filter((w) => w.method === 'POST' && w.url === '?1/projects/ARI/releases')
+          sim.writes.filter((w) => w.method === 'POST' && w.url === '/v1/projects/ARI/releases')
             .length,
       )
       .toBe(1);
-    expect(sim.writes.find((w) => w.url === '?1/projects/ARI/releases')?.body).toEqual({
+    expect(sim.writes.find((w) => w.url === '/v1/projects/ARI/releases')?.body).toEqual({
       name: 'V3.0',
       startsOn: '2027-02-01',
       endsOn: '2027-03-22',
@@ -173,7 +173,7 @@ test.describe('Versions : API simulée (L43)', () => {
     const bar = page.locator('.ath-planning__frise-bar', { hasText: 'V2.0' });
     await bar.focus();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(?ersion=rel-2/);
+    await expect(page).toHaveURL(/version=rel-2/);
     await expect(page.getByRole('region', { name: 'Version « V2.0 »' })).toBeVisible();
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -194,14 +194,14 @@ test.describe('Versions : API réelle (L43)', () => {
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
     const stamp = Date.now();
     // un ticket créé par l'API dans le tracker BUG d'ARI (aucun changement de type : tout artefact du projet convient)
-    const made = await page.request.post('?1/projects/ARI/trackers/BUG/artifacts', {
+    const made = await page.request.post('/v1/projects/ARI/trackers/BUG/artifacts', {
       data: { values: { title: `Bug version L43 ${stamp}`, severity: 'mineure' } },
       headers,
     });
     expect(made.ok(), `POST artifacts : ${made.status()} ${await made.text()}`).toBeTruthy();
     const bug = ((await made.json()) as { key: string }).key;
     // une version créée par l'API
-    const rel = await page.request.post('?1/projects/ARI/releases', {
+    const rel = await page.request.post('/v1/projects/ARI/releases', {
       data: { name: `V-L43-${stamp}`, startsOn: '2026-11-24', endsOn: '2027-01-30' },
       headers,
     });
@@ -229,7 +229,7 @@ test.describe('Versions : API réelle (L43)', () => {
     await expect
       .poll(async () => {
         const items = (await (
-          await page.request.get(`?1/projects/ARI/releases/${releaseId}/items`)
+          await page.request.get(`/v1/projects/ARI/releases/${releaseId}/items`)
         ).json()) as { key: string }[];
         return items.some((i) => i.key === bug);
       })
@@ -249,7 +249,7 @@ test.describe('Versions : API réelle (L43)', () => {
     await expect
       .poll(async () => {
         const items = (await (
-          await page.request.get(`?1/projects/ARI/releases/${releaseId}/items`)
+          await page.request.get(`/v1/projects/ARI/releases/${releaseId}/items`)
         ).json()) as { key: string }[];
         return items.some((i) => i.key === bug);
       })
@@ -261,7 +261,7 @@ test.describe('Versions : API réelle (L43)', () => {
     await expect
       .poll(async () => {
         const items = (await (
-          await page.request.get(`?1/projects/ARI/releases/${releaseId}/items`)
+          await page.request.get(`/v1/projects/ARI/releases/${releaseId}/items`)
         ).json()) as { key: string }[];
         return items.some((i) => i.key === bug);
       })
@@ -271,7 +271,7 @@ test.describe('Versions : API réelle (L43)', () => {
     await dialog.getByRole('button', { name: 'Publier la version' }).click();
     await expect
       .poll(async () => {
-        const roadmap = (await (await page.request.get('?1/projects/ARI/roadmap')).json()) as {
+        const roadmap = (await (await page.request.get('/v1/projects/ARI/roadmap')).json()) as {
           id: string;
           state: string;
         }[];

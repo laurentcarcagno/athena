@@ -55,7 +55,7 @@ test.describe('barre haute réelle (L18)', () => {
   test('la cloche lit les notifications, le flux en direct s’ouvre, la palette s’ouvre par Ctrl K, sans violation de CSP', async ({ page }) => {
     const csp = await watchCsp(page);
     const errors = watchErrors(page);
-    const events = page.waitForResponse((r) => new URL(r.url()).pathname === '?1/me/events');
+    const events = page.waitForResponse((r) => new URL(r.url()).pathname === '/v1/me/events');
     await login(page, BASE);
     await expectStart(page);
     const bar = page.locator('header.ath-shell__bar');
@@ -92,7 +92,7 @@ test.describe('flux de notifications réel (L18)', () => {
     await page.evaluate(() => {
       const seen: string[] = [];
       (window as unknown as { __flux: string[] }).__flux = seen;
-      const source = new EventSource('?1/me/events');
+      const source = new EventSource('/v1/me/events');
       for (const type of ['notification', 'unread']) source.addEventListener(type, () => seen.push(type));
     });
     await page.waitForTimeout(1500);

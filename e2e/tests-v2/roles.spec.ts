@@ -23,16 +23,16 @@ const statusOf = async (request: APIRequestContext, token: string, method: 'GET'
 
 /** Lectures de la coque (B-04) : `Feature_list`, `Appearance_get`, `Preference_get`, `Pin_list`, `Notify_list`, `Notify_stream`, `Core_listProjects`… */
 const SHELL_READS = [
-  '?1/features',
-  '?1/appearance',
-  '?1/me/preferences',
-  '?1/me/pins',
-  '?1/me/notifications',
-  '?1/me/events',
-  '?1/projects',
-  '?1/calendar',
-  '?1/lifecycle',
-  '?1/ppm-settings',
+  '/v1/features',
+  '/v1/appearance',
+  '/v1/me/preferences',
+  '/v1/me/pins',
+  '/v1/me/notifications',
+  '/v1/me/events',
+  '/v1/projects',
+  '/v1/calendar',
+  '/v1/lifecycle',
+  '/v1/ppm-settings',
 ];
 
 test.describe('B-04 : rôle finance seul (finance.dev)', () => {
@@ -42,16 +42,16 @@ test.describe('B-04 : rôle finance seul (finance.dev)', () => {
     for (const path of SHELL_READS) if ((await statusOf(request, token, 'GET', path)) !== 403) refused.push(path);
     expect(refused, 'lectures de la coque non refusées (B-04 a peut-être été réglé : mettre à jour besoins-api.md)').toEqual([]);
     // le rôle ouvre les écrans de finance : 200, ou 404 quand le module `ppm.finance` n'est pas activé dans la base de test (jamais 401 ni 403)
-    expect([200, 404]).toContain(await statusOf(request, token, 'GET', '?1/finance/categories'));
+    expect([200, 404]).toContain(await statusOf(request, token, 'GET', '/v1/finance/categories'));
   });
 });
 
 test.describe('B-05 : directeur (director.dev)', () => {
   test('lit ses préférences et le catalogue de la coque, n’écrit pas ses préférences', async ({ request }) => {
     const token = await tokenOf(request, 'director.dev', 'dev-only-director');
-    for (const path of ['?1/features', '?1/me/preferences', '?1/appearance']) expect(await statusOf(request, token, 'GET', path), path).toBe(200);
-    expect(await statusOf(request, token, 'PUT', '?1/me/preferences', {})).toBe(403);
-    expect(await statusOf(request, token, 'PUT', '?1/me/pins/favorite', {})).toBe(403);
+    for (const path of ['/v1/features', '/v1/me/preferences', '/v1/appearance']) expect(await statusOf(request, token, 'GET', path), path).toBe(200);
+    expect(await statusOf(request, token, 'PUT', '/v1/me/preferences', {})).toBe(403);
+    expect(await statusOf(request, token, 'PUT', '/v1/me/pins/favorite', {})).toBe(403);
   });
 });
 
@@ -62,7 +62,7 @@ test.describe('D-06 : chef de projet (pm.dev)', () => {
       realm_access?: { roles?: string[] };
     };
     expect(claims.realm_access?.roles).toEqual(expect.arrayContaining(['athena-pm', 'athena-team-member']));
-    for (const path of ['?1/features', '?1/me/preferences', '?1/me/notifications']) expect(await statusOf(request, token, 'GET', path), path).toBe(200);
+    for (const path of ['/v1/features', '/v1/me/preferences', '/v1/me/notifications']) expect(await statusOf(request, token, 'GET', path), path).toBe(200);
   });
 });
 
@@ -76,15 +76,15 @@ test.describe('L17 : lectures du rail', () => {
 
   test('administrateur : modules, trackers et favoris ont la forme lue par la coque', async ({ request }) => {
     const token = await tokenOf(request, 'admin.dev', 'dev-only-admin');
-    const modules = await read(request, token, '?1/projects/ARI/modules');
+    const modules = await read(request, token, '/v1/projects/ARI/modules');
     expect(modules.status()).toBe(200);
     const body = (await modules.json()) as { modules: string[] };
     expect(body.modules).toEqual(expect.arrayContaining(['overview', 'trackers', 'planning', 'activity', 'members']));
-    const trackers = await read(request, token, '?1/projects/ARI/trackers');
+    const trackers = await read(request, token, '/v1/projects/ARI/trackers');
     expect(trackers.status()).toBe(200);
     const rows = (await trackers.json()) as { key: string; name: string; category: string | null }[];
     expect(rows.find((r) => r.key === 'BUG')).toMatchObject({ key: 'BUG', name: 'Bugs' });
-    const pins = await read(request, token, '?1/me/pins');
+    const pins = await read(request, token, '/v1/me/pins');
     expect(pins.status()).toBe(200);
     const lists = (await pins.json()) as { favorites: unknown[]; recents: unknown[] };
     expect(Array.isArray(lists.favorites) && Array.isArray(lists.recents)).toBe(true);
@@ -92,23 +92,23 @@ test.describe('L17 : lectures du rail', () => {
 
   test('un projet inexistant, ou dont on n’est pas membre, répond 404 : la coque dit « Projet introuvable », pas une panne', async ({ request }) => {
     const token = await tokenOf(request, 'pm.dev', 'dev-only-pm');
-    expect((await read(request, token, '?1/projects/NOPE/modules')).status()).toBe(404);
+    expect((await read(request, token, '/v1/projects/NOPE/modules')).status()).toBe(404);
     // `pm.dev` n'est pas membre de `ARI` : même réponse, l'API ne distingue pas les deux cas
-    expect((await read(request, token, '?1/projects/ARI/modules')).status()).toBe(404);
+    expect((await read(request, token, '/v1/projects/ARI/modules')).status()).toBe(404);
   });
 
   test('finance seul n’ouvre aucun projet (B-04) ; le directeur lit modules, trackers et favoris (B-05)', async ({ request }) => {
     const finance = await tokenOf(request, 'finance.dev', 'dev-only-finance');
-    expect((await read(request, finance, '?1/projects/ARI/modules')).status()).toBe(403);
-    expect((await read(request, finance, '?1/projects/ARI/trackers')).status()).toBe(403);
+    expect((await read(request, finance, '/v1/projects/ARI/modules')).status()).toBe(403);
+    expect((await read(request, finance, '/v1/projects/ARI/trackers')).status()).toBe(403);
     const director = await tokenOf(request, 'director.dev', 'dev-only-director');
-    for (const path of ['?1/projects/ARI/modules', '?1/projects/ARI/trackers', '?1/me/pins'])
+    for (const path of ['/v1/projects/ARI/modules', '/v1/projects/ARI/trackers', '/v1/me/pins'])
       expect(await statusOf(request, director, 'GET', path), path).toBe(200);
   });
 });
 
 /**
- * La cloche (L18) lit `GET ?1/me/notifications` et ouvre `GET ?1/me/events` : relevé, par compte réel, de qui y a droit. La coque
+ * La cloche (L18) lit `GET /v1/me/notifications` et ouvre `GET /v1/me/events` : relevé, par compte réel, de qui y a droit. La coque
  * n'affiche la cloche qu'aux rôles qui lisent les données des projets ; un refus (403) la retire, il n'est pas une panne.
  */
 test.describe('L18 : notifications et flux en direct', () => {
@@ -123,7 +123,7 @@ test.describe('L18 : notifications et flux en direct', () => {
   test('tous les comptes de projet lisent leurs notifications : la forme est celle que lit la cloche', async ({ request }) => {
     for (const [user, password] of ACCOUNTS) {
       const token = await tokenOf(request, user, password);
-      const response = await request.fetch(`${API}?1/me/notifications?limit=20`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await request.fetch(`${API}/v1/me/notifications?limit=20`, { headers: { Authorization: `Bearer ${token}` } });
       expect(response.status(), user).toBe(200);
       const body = (await response.json()) as { unread: unknown; items: unknown };
       expect(typeof body.unread, user).toBe('number');
@@ -133,7 +133,7 @@ test.describe('L18 : notifications et flux en direct', () => {
 
   test('un compte finance seul est refusé (la coque ne lui montre pas de cloche) ', async ({ request }) => {
     const token = await tokenOf(request, 'finance.dev', 'dev-only-finance');
-    expect(await statusOf(request, token, 'GET', '?1/me/notifications?limit=20')).toBe(403);
-    expect(await statusOf(request, token, 'GET', '?1/me/events')).toBe(403);
+    expect(await statusOf(request, token, 'GET', '/v1/me/notifications?limit=20')).toBe(403);
+    expect(await statusOf(request, token, 'GET', '/v1/me/events')).toBe(403);
   });
 });

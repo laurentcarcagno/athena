@@ -17,10 +17,10 @@ import {
  * Portefeuille — Demandes et journal d'usage (L58, maquette « Portefeuille » de `design/`, motif M-Synthèse) :
  * la section `/portefeuilles/:clé/demandes` (derrière le module `ppm.demand`, réservée à admin et pmo) liste les
  * demandes du classement `GET …/ranking` (dernière version du modèle) et offre sur les demandes ouvertes
- * « Convertir en projet » (`POST ?1/requests/:ticket/convert` : clé, nom, gabarit facultatif — la demande reste
- * liée au projet créé) et « Refuser » (`POST ?1/requests/:ticket/refuse`, motif obligatoire) ; et sur la page
+ * « Convertir en projet » (`POST /v1/requests/:ticket/convert` : clé, nom, gabarit facultatif — la demande reste
+ * liée au projet créé) et « Refuser » (`POST /v1/requests/:ticket/refuse`, motif obligatoire) ; et sur la page
  * Portefeuilles l'onglet `/portefeuilles?onglet=journal-usage` (réservé à admin et pmo) rend le journal d'usage
- * `GET ?1/portfolios/usage?days=…` — synthèse par route, graphique SVG maison des accès par jour (D-43) et
+ * `GET /v1/portfolios/usage?days=…` — synthèse par route, graphique SVG maison des accès par jour (D-43) et
  * tableau détaillé, avec la fenêtre dans l'adresse (`?jours=7|30|90|365`).
  *
  * En mode `stub`, l'API est simulée (`stubPortfolio` + `stubDemandes`, lectures et écritures consignées) ; en
@@ -45,7 +45,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
     await page.goto(`${PAGE}/demandes`);
     await expectStart(page);
 
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/obs/ranking');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/obs/ranking');
     await expect(page.getByText('3 demandes · 1 ouverte · 1 convertie · 1 refusée')).toBeVisible();
     const grid = page.getByRole('grid', { name: /Demandes du portefeuille Observation/ });
     await expect(grid.getByRole('row')).toHaveCount(4); // en-tête + 3 demandes
@@ -67,7 +67,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
     await convert.getByLabel('Nom du projet').fill('Nouveau segment');
     await convert.getByLabel('Gabarit (facultatif)').fill('spatial-project');
     await convert.getByRole('button', { name: 'Convertir en projet' }).click();
-    await expect.poll(() => sim.writes).toContain('POST ?1/requests/SAT1-DEM-0003/convert');
+    await expect.poll(() => sim.writes).toContain('POST /v1/requests/SAT1-DEM-0003/convert');
     await expect(page.getByText('Demande convertie en projet NOVA2.')).toBeVisible();
 
     // « Refuser » : motif obligatoire, POST consigné
@@ -76,7 +76,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
     const refuse = page.getByRole('dialog', { name: 'Refuser la demande' });
     await refuse.getByLabel('Motif du refus').fill('Hors périmètre 2027');
     await refuse.getByRole('button', { name: 'Refuser la demande' }).click();
-    await expect.poll(() => sim.writes).toContain('POST ?1/requests/SAT1-DEM-0003/refuse');
+    await expect.poll(() => sim.writes).toContain('POST /v1/requests/SAT1-DEM-0003/refuse');
     await expect(page.getByText('Demande refusée.')).toBeVisible();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -99,7 +99,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
     await convert.getByLabel('Clé du projet').fill('DEJA');
     await convert.getByLabel('Nom du projet').fill('Déjà pris');
     await convert.getByRole('button', { name: 'Convertir en projet' }).click();
-    await expect.poll(() => sim.writes).toContain('POST ?1/requests/SAT1-DEM-0003/convert');
+    await expect.poll(() => sim.writes).toContain('POST /v1/requests/SAT1-DEM-0003/convert');
     await expect(convert.getByText(/déjà convertie/)).toBeVisible();
     await expect(convert).toBeVisible(); // la modale reste ouverte
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -139,7 +139,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
     await stubPortfolio(page);
     const sim = await stubDemandes(page);
     // interrupteur éteint (la dernière route posée gagne)
-    await page.route('**?1/features', (route) =>
+    await page.route('**/v1/features', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -171,8 +171,8 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
       'aria-selected',
       'true',
     );
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/usage?days=30');
-    expect(portfolios.gets).not.toContain('GET ?1/portfolios/summary');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/usage?days=30');
+    expect(portfolios.gets).not.toContain('GET /v1/portfolios/summary');
     await expect(page.getByText('16 accès journalisés sur les 30 derniers jours')).toBeVisible();
     // synthèse par route nommée (le libellé apparaît aussi dans le tableau)
     await expect(page.getByText('Accès par route')).toBeVisible();
@@ -191,15 +191,15 @@ test.describe('Portefeuille — Demandes et journal d’usage : API simulée (L5
     await page.getByRole('button', { name: 'Fenêtre', exact: false }).click();
     await page.getByRole('option', { name: '90 jours' }).click();
     await expect(page).toHaveURL(/\?onglet=journal-usage&jours=90$/);
-    await expect.poll(() => sim.gets).toContain('GET ?1/portfolios/usage?days=90');
+    await expect.poll(() => sim.gets).toContain('GET /v1/portfolios/usage?days=90');
     await expect(
       page.getByRole('grid', { name: 'Journal d’usage des 90 derniers jours' }),
     ).toBeVisible();
 
     // retour à l’onglet Portefeuilles : la liste est lue, le journal ne l’est plus
     await tabs.getByRole('tab', { name: 'Portefeuilles' }).click();
-    await expect(page).toHaveURL(/\?\/portefeuilles$/);
-    await expect.poll(() => portfolios.gets).toContain('GET ?1/portfolios/summary');
+    await expect(page).toHaveURL(/\/portefeuilles$/);
+    await expect.poll(() => portfolios.gets).toContain('GET /v1/portfolios/summary');
     await expect(page.getByRole('table', { name: 'Portefeuilles' })).toBeVisible();
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
@@ -250,7 +250,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
     if (STUB) return;
     const session = (await (await page.request.get('/auth/session')).json()) as { csrf: string };
     const headers = { 'X-CSRF-Token': session.csrf, Origin: ORIGIN };
-    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
   });
 
   test('la section Demandes est lue contre la vraie pile ; une demande est convertie et une refusée par l’interface, revérifiées à l’API ; le journal d’usage est comparé à l’API', async ({
@@ -264,27 +264,27 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
 
     // Amorçage par l’API (admin.dev) : module ppm.demand allumé, portefeuille créé, projet avec un tracker
     // de type « request » créé, deux demandes saisies, projet rattaché au portefeuille.
-    const feat = await page.request.put('?1/admin/features/ppm.demand', {
+    const feat = await page.request.put('/v1/admin/features/ppm.demand', {
       data: { enabled: true },
       headers,
     });
     expect(feat.ok(), `PUT feature ppm.demand : ${feat.status()}`).toBeTruthy();
-    await page.request.delete(`?1/portfolios/${KEY}`, { headers }).catch(() => undefined);
-    const created = await page.request.post('?1/portfolios', {
+    await page.request.delete(`/v1/portfolios/${KEY}`, { headers }).catch(() => undefined);
+    const created = await page.request.post('/v1/portfolios', {
       data: { key: KEY, name: 'L58 e2e' },
       headers,
     });
-    expect([200, 201, 409], `POST ?1/portfolios : ${created.status()}`).toContain(
+    expect([200, 201, 409], `POST /v1/portfolios : ${created.status()}`).toContain(
       created.status(),
     );
-    const proj = await page.request.post('?1/projects', {
+    const proj = await page.request.post('/v1/projects', {
       data: { key: PROJ, name: 'L58 e2e demandes' },
       headers,
     });
-    expect([200, 201, 409], `POST ?1/projects : ${proj.status()} ${await proj.text()}`).toContain(
+    expect([200, 201, 409], `POST /v1/projects : ${proj.status()} ${await proj.text()}`).toContain(
       proj.status(),
     );
-    const tracker = await page.request.post(`?1/projects/${PROJ}/trackers`, {
+    const tracker = await page.request.post(`/v1/projects/${PROJ}/trackers`, {
       data: {
         key: 'DEM',
         name: 'Demandes',
@@ -301,25 +301,25 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
       tracker.ok(),
       `POST trackers : ${tracker.status()} ${await tracker.text()}`,
     ).toBeTruthy();
-    const d1 = await page.request.post(`?1/projects/${PROJ}/trackers/DEM/artifacts`, {
+    const d1 = await page.request.post(`/v1/projects/${PROJ}/trackers/DEM/artifacts`, {
       data: { values: { title: 'Demande convertie L58' } },
       headers,
     });
     expect(d1.ok(), `POST artifacts 1 : ${d1.status()} ${await d1.text()}`).toBeTruthy();
-    const d2 = await page.request.post(`?1/projects/${PROJ}/trackers/DEM/artifacts`, {
+    const d2 = await page.request.post(`/v1/projects/${PROJ}/trackers/DEM/artifacts`, {
       data: { values: { title: 'Demande refusée L58' } },
       headers,
     });
     expect(d2.ok(), `POST artifacts 2 : ${d2.status()} ${await d2.text()}`).toBeTruthy();
     const key1 = ((await d1.json()) as { key: string }).key;
     const key2 = ((await d2.json()) as { key: string }).key;
-    const set = await page.request.put(`?1/portfolios/${KEY}/projects/${PROJ}`, {
+    const set = await page.request.put(`/v1/portfolios/${KEY}/projects/${PROJ}`, {
       data: {},
       headers,
     });
     expect(set.ok(), `PUT …/projects/${PROJ} : ${set.status()} ${await set.text()}`).toBeTruthy();
     // Le classement ne rend les demandes que si un modèle de scoring est publié (sinon `requests: []`)
-    const model = await page.request.post(`?1/portfolios/${KEY}/scoring-model`, {
+    const model = await page.request.post(`/v1/portfolios/${KEY}/scoring-model`, {
       data: {
         criteria: [
           {
@@ -341,7 +341,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
 
     // La référence de l’API : le classement contient les deux demandes, ouvertes
     const ranking = (await (
-      await page.request.get(`?1/portfolios/${KEY}/ranking`, { headers })
+      await page.request.get(`/v1/portfolios/${KEY}/ranking`, { headers })
     ).json()) as {
       requests: { key: string; project: string; converted: string | null }[];
     };
@@ -375,12 +375,12 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
     await expect
       .poll(async () => {
         const r = (await (
-          await page.request.get(`?1/portfolios/${KEY}/ranking`, { headers })
+          await page.request.get(`/v1/portfolios/${KEY}/ranking`, { headers })
         ).json()) as { requests: { key: string; converted: string | null }[] };
         return r.requests.find((x) => x.key === key1)?.converted;
       })
       .toBe('converted');
-    const newProj = await page.request.get('?1/projects', { headers });
+    const newProj = await page.request.get('/v1/projects', { headers });
     expect(
       ((await newProj.json()) as { key: string }[]).some((p) => p.key === NEWPROJ),
       'projet créé par la conversion',
@@ -400,7 +400,7 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
     await expect
       .poll(async () => {
         const r = (await (
-          await page.request.get(`?1/portfolios/${KEY}/ranking`, { headers })
+          await page.request.get(`/v1/portfolios/${KEY}/ranking`, { headers })
         ).json()) as { requests: { key: string; converted: string | null }[] };
         return r.requests.find((x) => x.key === key2)?.converted;
       })
@@ -412,13 +412,13 @@ test.describe('Portefeuille — Demandes et journal d’usage : API réelle (L58
     await expect
       .poll(async () => {
         const r = (await (
-          await page.request.get('?1/portfolios/usage?days=30', { headers })
+          await page.request.get('/v1/portfolios/usage?days=30', { headers })
         ).json()) as { rows: unknown[] };
         return r.rows.length;
       })
       .toBeGreaterThan(0);
     const rows = (
-      (await (await page.request.get('?1/portfolios/usage?days=30', { headers })).json()) as {
+      (await (await page.request.get('/v1/portfolios/usage?days=30', { headers })).json()) as {
         rows: unknown[];
       }
     ).rows;

@@ -16,10 +16,10 @@ import {
 
 /**
  * Charge et Capacité (L59, phase I, motifs M-Temps et M-Synthèse) : `/charge` (module `ppm.portfolios`, rôles
- * admin, pm, pmo, director, manager) liste les équipes (`GET ?1/teams`) et rend la charge de l'équipe choisie
- * dans l'adresse (`?equipe=`, `GET ?1/teams/:key/load` : ouverts, en retard, reste à faire, projets, paliers
+ * admin, pm, pmo, director, manager) liste les équipes (`GET /v1/teams`) et rend la charge de l'équipe choisie
+ * dans l'adresse (`?equipe=`, `GET /v1/teams/:key/load` : ouverts, en retard, reste à faire, projets, paliers
  * nommés) ; `/capacite` (tous comptes connectés, `ppm.capacity` toujours actif, D-07) a deux onglets dans
- * l'adresse — `?onglet=capacite` (défaut : `GET ?1/capacity?from&to&granularity[&team]` fenêtre et filtres dans
+ * l'adresse — `?onglet=capacite` (défaut : `GET /v1/capacity?from&to&granularity[&team]` fenêtre et filtres dans
  * l'adresse, carte de chaleur personne × période, graphique SVG maison capacité contre charge (D-43), goulots,
  * disponibilités et absences de la personne choisie `?personne=`, allocations en ETP du projet `?projet=`) et
  * `?onglet=equipes` (réservé au pilotage derrière `ppm.portfolios` : liste, fiche, membres, écritures admin/pmo).
@@ -56,8 +56,8 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await expect(page).toHaveURL(
       new RegExp(`${CHARGE.replace(/\//g, '\\/')}\\?equipe=plateforme$`),
     );
-    await expect.poll(() => sim.gets).toContain('GET ?1/teams');
-    await expect.poll(() => sim.gets).toContain('GET ?1/teams/plateforme/load');
+    await expect.poll(() => sim.gets).toContain('GET /v1/teams');
+    await expect.poll(() => sim.gets).toContain('GET /v1/teams/plateforme/load');
 
     // tableau de charge : Ada à 9 ouverts, palier « Élevée » nommé, projets en liens
     const grid = page.getByRole('grid', { name: 'Charge des membres de l’équipe plateforme' });
@@ -107,14 +107,14 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
       page.locator('main#content').getByRole('heading', { level: 1, name: 'Charge' }),
     ).toBeVisible();
     await expect(page.getByText('Cet écran n’est pas ouvert à votre compte')).toBeVisible();
-    expect(unexpected.some((u) => u.includes('?1/teams'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('/v1/teams'))).toBe(false);
   });
 
   test('/charge : module ppm.portfolios inactif dit « module désactivé », sans appel', async ({
     page,
   }) => {
     const unexpected = await stubApi(page);
-    await page.route('**?1/features', (route) =>
+    await page.route('**/v1/features', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -124,7 +124,7 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await page.goto(CHARGE);
     await expectStart(page);
     await expect(page.getByText('Le module Portefeuilles est désactivé')).toBeVisible();
-    expect(unexpected.some((u) => u.includes('?1/teams'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('/v1/teams'))).toBe(false);
   });
 
   test('/capacite : onglet Capacité — fenêtre dans la requête, carte de chaleur, graphique SVG, goulots, disponibilités, absences, allocations', async ({
@@ -144,7 +144,7 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await expect
       .poll(() =>
         sim.gets.some((g) =>
-          /^GET \?1\/capacity\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}&granularity=month$/.test(
+          /^GET \/v1\/capacity\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}&granularity=month$/.test(
             g,
           ),
         ),
@@ -168,13 +168,13 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
       '/p/ARI',
     );
     // disponibilités et absences de soi (u1), lues avec ?subject=
-    await expect.poll(() => sim.gets).toContain('GET ?1/capacity/availability?subject=u1');
-    await expect.poll(() => sim.gets).toContain('GET ?1/capacity/absences?subject=u1');
+    await expect.poll(() => sim.gets).toContain('GET /v1/capacity/availability?subject=u1');
+    await expect.poll(() => sim.gets).toContain('GET /v1/capacity/absences?subject=u1');
     await expect(page.getByRole('table', { name: 'Disponibilités déclarées de u1' })).toBeVisible();
     await expect(page.getByRole('table', { name: 'Absences déclarées de u1' })).toBeVisible();
     await expect(page.getByText('Congés')).toBeVisible();
     // allocations du projet ARI, en ETP
-    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/allocations');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/allocations');
     const alloc = page.getByRole('table', { name: 'Allocations du projet ARI' });
     await expect(alloc).toBeVisible();
     await expect(page.getByText('2 allocations · 2,5 ETP au total')).toBeVisible();
@@ -199,7 +199,7 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await expectStart(page);
     await expect
       .poll(() =>
-        sim.gets.some((g) => /\?1\/capacity\?.*granularity=week&team=plateforme$/.test(g)),
+        sim.gets.some((g) => /\/v1\/capacity\?.*granularity=week&team=plateforme$/.test(g)),
       )
       .toBe(true);
     expect(unexpected).toEqual([]);
@@ -217,8 +217,8 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
 
     // la première équipe est posée dans l'adresse, liste et fiche lues
     await expect(page).toHaveURL(new RegExp('\\?onglet=equipes&equipe=plateforme$'));
-    await expect.poll(() => sim.gets).toContain('GET ?1/teams');
-    await expect.poll(() => sim.gets).toContain('GET ?1/teams/plateforme');
+    await expect.poll(() => sim.gets).toContain('GET /v1/teams');
+    await expect.poll(() => sim.gets).toContain('GET /v1/teams/plateforme');
     const grid = page.getByRole('grid', { name: 'Équipes de l’organisation' });
     await expect(grid).toBeVisible();
     await expect(grid.getByRole('button', { name: 'Plateforme' })).toBeVisible();
@@ -228,13 +228,13 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await expect(members.getByText('Manager')).toBeVisible();
     await expect(members.getByText('Membre')).toBeVisible();
 
-    // création d'une équipe (admin) : POST ?1/teams consigné, clé en minuscules
+    // création d'une équipe (admin) : POST /v1/teams consigné, clé en minuscules
     await page.getByRole('button', { name: 'Créer une équipe' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Clé').fill('Nouvelle-Equipe');
     await dialog.getByLabel('Nom').fill('Nouvelle équipe');
     await dialog.getByRole('button', { name: 'Créer' }).click();
-    await expect.poll(() => sim.writes.some((w) => w.startsWith('POST ?1/teams'))).toBe(true);
+    await expect.poll(() => sim.writes.some((w) => w.startsWith('POST /v1/teams'))).toBe(true);
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -268,7 +268,7 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await expect(
       page.getByText(/Cette section est réservée au pilotage de l’organisation/),
     ).toBeVisible();
-    expect(unexpected.some((u) => u.includes('?1/teams'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('/v1/teams'))).toBe(false);
   });
 });
 
@@ -322,22 +322,22 @@ test.describe('Charge et Capacité : API réelle (L59)', () => {
     const inMonth = iso(new Date(Date.now() + 10 * 86_400_000));
 
     // Amorçage par l'API (admin.dev) : une équipe avec son manager, une absence, une disponibilité, une allocation.
-    const team = await page.request.post('?1/teams', {
+    const team = await page.request.post('/v1/teams', {
       data: { key: 'e2el59', name: 'Équipe L59', description: 'amorçage e2e' },
       headers,
     });
     expect(team.ok(), `POST équipe : ${team.status()} ${await team.text()}`).toBeTruthy();
-    const member = await page.request.put(`?1/teams/e2el59/members/${encodeURIComponent(me)}`, {
+    const member = await page.request.put(`/v1/teams/e2el59/members/${encodeURIComponent(me)}`, {
       data: { role: 'manager' },
       headers,
     });
     expect(member.ok(), `PUT membre : ${member.status()} ${await member.text()}`).toBeTruthy();
-    const absence = await page.request.post('?1/capacity/absences', {
+    const absence = await page.request.post('/v1/capacity/absences', {
       data: { subject: me, from: today, to: inMonth, kind: 'leave', halfDay: false },
       headers,
     });
     expect(absence.ok(), `POST absence : ${absence.status()} ${await absence.text()}`).toBeTruthy();
-    const availability = await page.request.post('?1/capacity/availability', {
+    const availability = await page.request.post('/v1/capacity/availability', {
       data: { subject: me, from: today, to: null, ratio: 0.8, workdayMinutes: null },
       headers,
     });
@@ -345,33 +345,33 @@ test.describe('Charge et Capacité : API réelle (L59)', () => {
       availability.ok(),
       `POST disponibilité : ${availability.status()} ${await availability.text()}`,
     ).toBeTruthy();
-    const alloc = await page.request.post('?1/projects/ARI/allocations', {
+    const alloc = await page.request.post('/v1/projects/ARI/allocations', {
       data: { project: 'ARI', subject: me, from: today, to: null, fte: 0.5 },
       headers,
     });
     expect(alloc.ok(), `POST allocation : ${alloc.status()} ${await alloc.text()}`).toBeTruthy();
 
     // les références de l'API réelle
-    const teams = (await (await page.request.get('?1/teams', { headers })).json()) as {
+    const teams = (await (await page.request.get('/v1/teams', { headers })).json()) as {
       key: string;
       name: string;
     }[];
     expect(teams.some((t) => t.key === 'e2el59')).toBe(true);
-    const load = (await (await page.request.get('?1/teams/e2el59/load', { headers })).json()) as {
+    const load = (await (await page.request.get('/v1/teams/e2el59/load', { headers })).json()) as {
       members: { subject: string; name: string; open: number; late: number; remaining: number }[];
       totals: { open: number; late: number; remaining: number };
     };
     const absences = (await (
-      await page.request.get(`?1/capacity/absences?subject=${encodeURIComponent(me)}`, { headers })
+      await page.request.get(`/v1/capacity/absences?subject=${encodeURIComponent(me)}`, { headers })
     ).json()) as { id: string; from: string; to: string; kind: string | null }[];
     const allocations = (await (
-      await page.request.get('?1/projects/ARI/allocations', { headers })
+      await page.request.get('/v1/projects/ARI/allocations', { headers })
     ).json()) as { subject: string | null; fte: number }[];
     const now = new Date();
     const wFrom = iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)));
     const wTo = iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 6, 0)));
     const view = (await (
-      await page.request.get(`?1/capacity?from=${wFrom}&to=${wTo}&granularity=month`, { headers })
+      await page.request.get(`/v1/capacity?from=${wFrom}&to=${wTo}&granularity=month`, { headers })
     ).json()) as {
       people: { subject: string; name: string }[];
       periods: { key: string }[];

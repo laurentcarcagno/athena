@@ -17,7 +17,7 @@ import {
 /**
  * Rapport Charge (L52, motif M-Analyse, sans module) : `/p/:p/rapports/charge` — allocations du projet
  * (`GET …/allocations`, en ETP), planifié contre consommé sur six mois (`GET …/planned-vs-consumed`, barres
- * groupées SVG maison, tableau par personne) et finances du projet selon les rôles (`GET ?1/finance/projects/:p`,
+ * groupées SVG maison, tableau par personne) et finances du projet selon les rôles (`GET /v1/finance/projects/:p`,
  * module `ppm.finance` : 404 dit « module inactif », 403 « réservé » ; coût du temps passé pour la finance seule).
  *
  * En mode `stub`, l'API est simulée (`stubCharge`, lectures consignées) ; en mode `live`, la page est lue contre
@@ -45,18 +45,18 @@ test.describe('Rapports — Charge : API simulée (L52)', () => {
     await expect(nav.getByRole('link', { name: 'Charge' })).toHaveAttribute('aria-current', 'page');
 
     // les lectures du rapport, consignées (la fenêtre du planifié/consommé est posée dans la requête)
-    await expect.poll(() => sim.gets).toContain('GET ?1/projects/ARI/allocations');
+    await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/allocations');
     await expect
       .poll(() =>
         sim.gets.some((g) =>
-          /^GET \?1\/projects\/ARI\/planned-vs-consumed\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}&granularity=month$/.test(
+          /^GET \/v1\/projects\/ARI\/planned-vs-consumed\?from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}&granularity=month$/.test(
             g,
           ),
         ),
       )
       .toBe(true);
-    await expect.poll(() => sim.gets).toContain('GET ?1/finance/projects/ARI');
-    await expect.poll(() => sim.gets).toContain('GET ?1/finance/projects/ARI/time-cost');
+    await expect.poll(() => sim.gets).toContain('GET /v1/finance/projects/ARI');
+    await expect.poll(() => sim.gets).toContain('GET /v1/finance/projects/ARI/time-cost');
 
     // allocations : deux lignes (personne, équipe·rôle), total ETP
     const allocations = page.getByRole('table', { name: 'Allocations du projet · ARI' });
@@ -95,7 +95,7 @@ test.describe('Rapports — Charge : API simulée (L52)', () => {
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('un rôle sans les finances (team-member) ne voit pas la section et n’appelle pas ?1/finance', async ({
+  test('un rôle sans les finances (team-member) ne voit pas la section et n’appelle pas /v1/finance', async ({
     page,
   }) => {
     const unexpected = await stubApi(page);
@@ -130,7 +130,7 @@ test.describe('Rapports — Charge : API simulée (L52)', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Finances du projet' })).toHaveCount(
       0,
     );
-    expect(unexpected.some((u) => u.includes('?1/finance/'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('/v1/finance/'))).toBe(false);
   });
 
   test('module ppm.finance inactif : la section finances dit « module inactif », sans erreur', async ({
@@ -138,7 +138,7 @@ test.describe('Rapports — Charge : API simulée (L52)', () => {
   }) => {
     const unexpected = await stubApi(page);
     // interrupteur éteint (la dernière route posée gagne)
-    await page.route('**?1/features', (route) =>
+    await page.route('**/v1/features', (route) =>
       route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -152,7 +152,7 @@ test.describe('Rapports — Charge : API simulée (L52)', () => {
     await expect(
       page.getByText(/Le module Finances est inactif pour cette organisation/),
     ).toBeVisible();
-    expect(unexpected.some((u) => u.includes('?1/finance/'))).toBe(false);
+    expect(unexpected.some((u) => u.includes('/v1/finance/'))).toBe(false);
   });
 });
 
@@ -201,17 +201,17 @@ test.describe('Rapports — Charge : API réelle (L52)', () => {
 
     // Amorçage par l’API (admin.dev) : module ppm.finance allumé, une catégorie, un budget, un réel,
     // une allocation nominative et une saisie de temps sur le ticket amorcé.
-    const feat = await page.request.put('?1/admin/features/ppm.finance', {
+    const feat = await page.request.put('/v1/admin/features/ppm.finance', {
       data: { enabled: true },
       headers,
     });
     expect(feat.ok(), `PUT feature ppm.finance : ${feat.status()}`).toBeTruthy();
-    const cat = await page.request.put('?1/finance/categories', {
+    const cat = await page.request.put('/v1/finance/categories', {
       data: { key: 'dev', name: 'Développement', kind: 'internal' },
       headers,
     });
     expect(cat.ok(), `PUT catégorie : ${cat.status()}`).toBeTruthy();
-    const budget = await page.request.post('?1/finance/budget', {
+    const budget = await page.request.post('/v1/finance/budget', {
       data: {
         project: 'ARI',
         category: 'dev',
@@ -223,26 +223,26 @@ test.describe('Rapports — Charge : API réelle (L52)', () => {
     });
     expect(budget.ok(), `POST budget : ${budget.status()}`).toBeTruthy();
     const month = new Date().toISOString().slice(0, 7);
-    const actual = await page.request.post('?1/finance/actuals', {
+    const actual = await page.request.post('/v1/finance/actuals', {
       data: { project: 'ARI', category: 'dev', period: month, amount: 12000 },
       headers,
     });
     expect(actual.ok(), `POST réel : ${actual.status()}`).toBeTruthy();
     const from = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
-    const alloc = await page.request.post('?1/projects/ARI/allocations', {
+    const alloc = await page.request.post('/v1/projects/ARI/allocations', {
       data: { project: 'ARI', subject: me, from, fte: 0.5 },
       headers,
     });
     expect(alloc.ok(), `POST allocation : ${alloc.status()} ${await alloc.text()}`).toBeTruthy();
     const scan = (await (
       await page.request.get(
-        `?1/projects/ARI/search?q=${encodeURIComponent('ORDER BY updated DESC')}&limit=10&offset=0`,
+        `/v1/projects/ARI/search?q=${encodeURIComponent('ORDER BY updated DESC')}&limit=10&offset=0`,
         { headers },
       )
     ).json()) as { hits: { key: string }[] };
     const ticket = scan.hits[0]?.key;
     expect(ticket, 'un ticket amorcé').toBeTruthy();
-    const worklog = await page.request.post(`?1/projects/ARI/artifacts/${ticket}/worklog`, {
+    const worklog = await page.request.post(`/v1/projects/ARI/artifacts/${ticket}/worklog`, {
       data: { day: new Date().toISOString().slice(0, 10), minutes: 480, comment: 'amorçage L52' },
       headers,
     });
@@ -250,7 +250,7 @@ test.describe('Rapports — Charge : API réelle (L52)', () => {
 
     // les références de l’API réelle
     const allocations = (await (
-      await page.request.get('?1/projects/ARI/allocations', { headers })
+      await page.request.get('/v1/projects/ARI/allocations', { headers })
     ).json()) as {
       subject: string | null;
       team: string | null;
@@ -263,7 +263,7 @@ test.describe('Rapports — Charge : API réelle (L52)', () => {
     const wTo = iso(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 4, 0)));
     const pvc = (await (
       await page.request.get(
-        `?1/projects/ARI/planned-vs-consumed?from=${wFrom}&to=${wTo}&granularity=month`,
+        `/v1/projects/ARI/planned-vs-consumed?from=${wFrom}&to=${wTo}&granularity=month`,
         { headers },
       )
     ).json()) as {
@@ -271,14 +271,14 @@ test.describe('Rapports — Charge : API réelle (L52)', () => {
       byPerson: { subject: string; name: string; consumedMinutes: number }[];
     };
     const finance = (await (
-      await page.request.get('?1/finance/projects/ARI', { headers })
+      await page.request.get('/v1/finance/projects/ARI', { headers })
     ).json()) as {
       lines: { category: string; budget: number; actual: number; eac: number }[];
       totals: { budget: number; actual: number; eac: number };
       alerts: { kind: string; category: string | null; excess: number }[];
     };
     const timeCost = (await (
-      await page.request.get('?1/finance/projects/ARI/time-cost', { headers })
+      await page.request.get('/v1/finance/projects/ARI/time-cost', { headers })
     ).json()) as { cost: number; minutes: number; unpricedMinutes: number };
 
     await page.goto(CHARGE);

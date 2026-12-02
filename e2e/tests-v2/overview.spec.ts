@@ -81,9 +81,9 @@ test.describe('Vue d’ensemble du projet : API simulée (L41)', () => {
     await expect(page.locator('.ath-overview__milestone-name', { hasText: 'V2.0' })).toBeVisible();
     // le moteur de tableaux de bord est monté dessous (sa barre d'outils « Organiser »)
     await expect(page.locator('.ath-dashboard__organize').first()).toBeVisible();
-    expect(sim.gets.some((g) => g === 'GET ?1/projects/ARI/kpis')).toBe(true);
-    expect(sim.gets.some((g) => g === 'GET ?1/projects/ARI/overview')).toBe(true);
-    expect(sim.gets.some((g) => g.startsWith('GET ?1/projects/ARI/search'))).toBe(true);
+    expect(sim.gets.some((g) => g === 'GET /v1/projects/ARI/kpis')).toBe(true);
+    expect(sim.gets.some((g) => g === 'GET /v1/projects/ARI/overview')).toBe(true);
+    expect(sim.gets.some((g) => g.startsWith('GET /v1/projects/ARI/search'))).toBe(true);
 
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -111,7 +111,7 @@ test.describe('Vue d’ensemble du projet : API simulée (L41)', () => {
       sim.writes.some(
         (w) =>
           w.method === 'POST' &&
-          w.url.includes('?1/projects/ARI/status-notes') &&
+          w.url.includes('/v1/projects/ARI/status-notes') &&
           (w.body as { risk: string }).risk === 'critical' &&
           (w.body as { comment: string }).comment === 'Risque de dérive du banc.',
       ),
@@ -150,7 +150,7 @@ test.describe('Vue d’ensemble du projet : live (L41)', () => {
 
     // note de statut écrite par l'interface (admin), relue par l'API
     const before = (await (
-      await page.request.get('?1/projects/ARI/status-notes?limit=20', { headers })
+      await page.request.get('/v1/projects/ARI/status-notes?limit=20', { headers })
     ).json()) as unknown[];
     const comment = `Note e2e L41 ${Date.now()}`;
     await page.getByRole('button', { name: 'Écrire une note de statut' }).click();
@@ -159,7 +159,7 @@ test.describe('Vue d’ensemble du projet : live (L41)', () => {
     await dialog.getByRole('button', { name: 'Publier la note' }).click();
     await expect(page.getByText('Note de statut publiée.')).toBeVisible();
     const after = (await (
-      await page.request.get('?1/projects/ARI/status-notes?limit=20', { headers })
+      await page.request.get('/v1/projects/ARI/status-notes?limit=20', { headers })
     ).json()) as {
       id: string;
       comment: string;
