@@ -3688,7 +3688,8 @@ export const fr = {
           confirmOn: 'Activer',
           confirmOff: 'Désactiver',
         },
-        toggled: (name: string, on: boolean) => `Le module ${name} est ${on ? 'activé' : 'désactivé'}.`,
+        toggled: (name: string, on: boolean) =>
+          `Le module ${name} est ${on ? 'activé' : 'désactivé'}.`,
       },
       calendrier: {
         title: 'Calendrier',
@@ -3765,9 +3766,11 @@ export const fr = {
             confirmUpload: 'Envoyer',
             confirmRemove: 'Retirer',
             uploading: 'Envoi…',
+            kb: (n: number) => `${n} Ko`,
           },
           impact: {
-            upload: (file: string, size: string) => `L’image ${file} (${size}) remplace l’image actuelle.`,
+            upload: (file: string, size: string) =>
+              `L’image ${file} (${size}) remplace l’image actuelle.`,
             uploadNew: (file: string, size: string) => `L’image ${file} (${size}) est ajoutée.`,
             remove: 'L’image de l’organisation est retirée : la marque livrée du thème revient.',
           },
@@ -3861,6 +3864,7 @@ export const fr = {
         moduleOffTitle: 'Le module Portefeuilles est désactivé',
         moduleOffBody:
           'Cette section dépend du module Portefeuilles. Activez-le dans Administration, Modules pour régler le PPM.',
+        goModules: 'Ouvrir Administration, Modules',
         fields: {
           workday: 'Durée de la journée ouvrée (minutes)',
           workdayHint: (text: string) => `Soit ${text}.`,

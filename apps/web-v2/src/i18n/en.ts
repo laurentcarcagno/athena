@@ -3731,9 +3731,11 @@ export const en: Dictionary = {
             confirmUpload: 'Upload',
             confirmRemove: 'Remove',
             uploading: 'Uploading…',
+            kb: (n: number) => `${n} KB`,
           },
           impact: {
-            upload: (file: string, size: string) => `Image ${file} (${size}) replaces the current one.`,
+            upload: (file: string, size: string) =>
+              `Image ${file} (${size}) replaces the current one.`,
             uploadNew: (file: string, size: string) => `Image ${file} (${size}) is added.`,
             remove: 'The organization image is removed: the delivered theme mark is back.',
           },
@@ -3827,6 +3829,7 @@ export const en: Dictionary = {
         moduleOffTitle: 'The Portfolios module is disabled',
         moduleOffBody:
           'This section depends on the Portfolios module. Enable it in Administration, Modules to adjust PPM.',
+        goModules: 'Open Administration, Modules',
         fields: {
           workday: 'Working day length (minutes)',
           workdayHint: (text: string) => `That is ${text}.`,
