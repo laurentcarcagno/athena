@@ -40,7 +40,12 @@ const DOMAINS = [
 ] as const;
 
 const PROJECT_RIGHTS = ['—', 'responsable du projet', 'administrateur du tracker'] as const;
-const IMPLEMENTED = ['non', 'oui'] as const;
+/**
+ * Depuis L71, trois états : `oui` (fonction livrée par la v2, testée par le lot qui l'a livrée), `écart` (fonction non livrée,
+ * justifiée par une référence entre parenthèses dans la colonne « Écran ou action » : `(B-nn)` de `besoins-api.md`,
+ * `(D-nn)` de `decisions.md` ou `(Lnn)` d'un lot de `PLAN.md`) et `non` (non résolu — plus aucune ligne ne peut rester `non` depuis L71).
+ */
+const IMPLEMENTED = ['non', 'oui', 'écart'] as const;
 /** Vocabulaire (ADR-0003) : « Ticket », jamais « item » ni « artefact » dans le texte de l'interface. */
 const FORBIDDEN_WORDS = /\b(items?|artefacts?|artifacts?)\b/i;
 
@@ -228,6 +233,40 @@ describe('inventaire OpenAPI vers interface', () => {
         row.projectRight,
       );
       expect(IMPLEMENTED as readonly string[], `${row.id} : implémenté`).toContain(row.implemented);
+    }
+  });
+
+  it('L71 : aucune opération ne reste « non » — chaque ligne est « oui » ou « écart » justifié', () => {
+    const unresolved = inventory.rows.filter((r) => r.implemented === 'non');
+    expect(
+      unresolved.map((r) => r.id),
+      'opérations encore « non » (L71 exige 362/362 résolus : « oui » ou « écart » justifié)',
+    ).toEqual([]);
+  });
+
+  it('L71 : chaque « écart » cite une référence connue (B-nn, D-nn ou Lnn)', () => {
+    const besoins = readFileSync(
+      new URL('../../../docs/ui-v2/besoins-api.md', import.meta.url),
+      'utf8',
+    );
+    const decisions = readFileSync(
+      new URL('../../../docs/ui-v2/decisions.md', import.meta.url),
+      'utf8',
+    );
+    const plan = readFileSync(new URL('../../../docs/refonte-ihm/PLAN.md', import.meta.url), 'utf8');
+    const known = new Set<string>();
+    for (const m of besoins.matchAll(/^## (B-\d+)/gm)) known.add(m[1]!);
+    for (const m of decisions.matchAll(/^## (D-\d+)/gm)) known.add(m[1]!);
+    for (const m of plan.matchAll(/^#### (L\d+[a-z]?) /gm)) known.add(m[1]!);
+    for (const row of inventory.rows) {
+      if (row.implemented !== 'écart') continue;
+      const refs = [...row.screen.matchAll(/\((B-\d+|D-\d+|L\d+[a-z]?)\)/g)].map((m) => m[1]!);
+      expect(
+        refs.length,
+        `${row.id} : « écart » sans référence (B-nn, D-nn ou Lnn) dans « ${row.screen} »`,
+      ).toBeGreaterThan(0);
+      for (const ref of refs)
+        expect(known.has(ref), `${row.id} : référence inconnue (${ref})`).toBe(true);
     }
   });
 });
