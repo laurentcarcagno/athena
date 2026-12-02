@@ -163,10 +163,7 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     await expect(page.locator('.ath-capacity__legend')).toContainText('Charge');
     // goulot d'étranglement avec lien projet
     const bottlenecks = page.getByRole('table', { name: /1 goulot d’étranglement/ });
-    await expect(bottlenecks.getByRole('link', { name: 'ARI' })).toHaveAttribute(
-      'href',
-      '/p/ARI',
-    );
+    await expect(bottlenecks.getByRole('link', { name: 'ARI' })).toHaveAttribute('href', '/p/ARI');
     // disponibilités et absences de soi (u1), lues avec ?subject=
     await expect.poll(() => sim.gets).toContain('GET /v1/capacity/availability?subject=u1');
     await expect.poll(() => sim.gets).toContain('GET /v1/capacity/absences?subject=u1');
