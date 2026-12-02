@@ -61,7 +61,11 @@ function useLoad<T>(
       (raw) => {
         if (mine !== generation.current) return;
         const value = parse(raw);
-        setState(value === null ? { status: 'error', message: 'réponse illisible' } : { status: 'ready', value });
+        setState(
+          value === null
+            ? { status: 'error', message: 'réponse illisible' }
+            : { status: 'ready', value },
+        );
       },
       (error: unknown) => {
         if (mine !== generation.current) return;
@@ -132,11 +136,7 @@ export function usePats(enabled: boolean): {
   create: (form: PatForm) => Promise<{ token: string; view: PatView }>;
   revoke: (id: string) => Promise<void>;
 } {
-  const { state, reload } = useLoad<PatView[]>(
-    enabled,
-    '/v1/me/tokens',
-    readPats,
-  );
+  const { state, reload } = useLoad<PatView[]>(enabled, '/v1/me/tokens', readPats);
   const create = useCallback(async (form: PatForm) => {
     const body = patBodyOf(form);
     if (!body) throw new Error('Formulaire invalide.');

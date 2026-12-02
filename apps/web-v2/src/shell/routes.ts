@@ -236,7 +236,8 @@ export const TRACKER_VIEWS = [
  * vue d'ensemble, sans entrée de rail). L53 livre les écrans Portefeuilles et Portefeuille, section Santé : `portfolios`,
  * `portfolio`. L59 livre les écrans Charge et Capacité (section Équipes comprise) : `load`, `capacity`.
  * L60 livre l'écran Finances (onglets Catégories, Taux et Projet) : `finances`. L62 livre l'écran Paramètres du
- * projet (sections Membres et Accès) : `projectSettings`.
+ * projet (sections Membres et Accès) : `projectSettings`. L70 livre l'écran Profil (onglets Préférences,
+ * Notifications, Jetons d'accès et Mes données) : `profile`.
  */
 export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'ticket',
@@ -262,6 +263,7 @@ export const DELIVERED_SCREENS: ReadonlySet<ScreenId> = new Set<ScreenId>([
   'finances',
   'projectSettings',
   'trackerSettings',
+  'profile',
 ]);
 
 /** Vrai si l'écran de cette route est livré. Le rail et les favoris n'en montrent que ceux-là. */

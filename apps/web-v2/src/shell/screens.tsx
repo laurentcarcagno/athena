@@ -25,6 +25,7 @@ import { FinancesScreen } from '../finance/FinancesScreen';
 import { ProjectSettingsScreen } from '../settings/SettingsScreen';
 import { TrackerSettingsScreen } from '../settings/TrackerSettingsScreen';
 import { WorkScreen } from '../dashboard/DashboardBoard';
+import { ProfileScreen } from '../profile/ProfileScreen';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny, type Role } from './roles';
@@ -260,6 +261,8 @@ export function screenRoutes(): ReactElement[] {
         <SheetScreen />
       ) : route.screen === 'inbox' ? (
         <InboxScreen />
+      ) : route.screen === 'profile' ? (
+        <ProfileScreen />
       ) : route.screen === 'admin' ? (
         <AdminScreen />
       ) : route.screen === 'backlog' ? (

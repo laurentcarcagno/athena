@@ -7532,6 +7532,7 @@ export const fr = {
     readOnly:
       'Ce compte est en lecture seule : les réglages sont affichés, ils ne s’enregistrent pas sur le compte.',
     saved: 'Réglage enregistré.',
+    retry: 'Réessayer',
     saveFailed: (message: string) => `L’enregistrement a échoué. ${message}`,
     tabs: {
       label: 'Onglets de la page Profil',

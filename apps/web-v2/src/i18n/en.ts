@@ -7463,9 +7463,9 @@ export const en: Dictionary = {
     lead: 'Your personal settings, saved on your account: appearance, language, home page, notifications, access tokens and data.',
     unavailable:
       'This section is not available to this account (a “finance”-only role is refused by the server).',
-    readOnly:
-      'This account is read-only: settings are displayed but are not saved to the account.',
+    readOnly: 'This account is read-only: settings are displayed but are not saved to the account.',
     saved: 'Setting saved.',
+    retry: 'Retry',
     saveFailed: (message: string) => `Saving failed. ${message}`,
     tabs: {
       label: 'Tabs of the Profile page',
@@ -7480,8 +7480,7 @@ export const en: Dictionary = {
         title: 'Appearance',
         theme: 'Theme family',
         themeDefault: (name: string) => `Organization default: ${name}`,
-        themeUnknownDefault:
-          'The organization default theme is not a v2 theme: “Ink” is offered.',
+        themeUnknownDefault: 'The organization default theme is not a v2 theme: “Ink” is offered.',
         mode: 'Mode',
         density: 'Density',
       },
@@ -7501,8 +7500,7 @@ export const en: Dictionary = {
       favorites: {
         title: 'Favorites',
         hint: 'The order of the rail favorites: moving a favorite up or down saves the new order right away.',
-        empty:
-          'No favorites yet: pin a project, tracker, view or ticket from the rail.',
+        empty: 'No favorites yet: pin a project, tracker, view or ticket from the rail.',
         up: 'Move favorite up',
         down: 'Move favorite down',
         moved: 'Favorites order saved.',

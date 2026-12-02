@@ -1,0 +1,160 @@
+/*
+ * L'écran Profil (`/profil?onglet=preferences|notifications|jetons|donnees`, lot L70, phase K) : préférences
+ * (thème, mode, densité, langue, accueil, ordre des favoris), notifications (par événement, résumé par
+ * courriel), jetons d'accès personnels et export de mes données. Rien d'autre que des jetons (lint-v2) ;
+ * les composants (onglets, modales, champs, bascules, pastilles, états) viennent de `@athena/ui-v2`.
+ */
+
+.ath-profile {
+  min-inline-size: 0;
+}
+
+.ath-profile__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-2xl);
+  margin-block-start: var(--ath-gap-2xl);
+  min-inline-size: 0;
+}
+
+.ath-profile__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  min-inline-size: 0;
+}
+
+.ath-profile__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-md) var(--ath-gap-2xl);
+}
+
+.ath-profile__title {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  font-family: var(--ath-card-title-family);
+  font-size: var(--ath-card-title-size);
+  font-weight: var(--ath-card-title-weight);
+  letter-spacing: var(--ath-card-title-letter-spacing);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-profile__muted {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-profile__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  max-inline-size: var(--ath-size-col-xl);
+}
+
+.ath-profile__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-md);
+}
+
+.ath-profile__mono {
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-size);
+  color: var(--ath-color-text-muted);
+}
+
+.ath-profile__events {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-profile__event {
+  display: flex;
+  align-items: center;
+}
+
+.ath-profile__favs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-profile__fav {
+  display: flex;
+  align-items: center;
+  gap: var(--ath-gap-md);
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-profile__fav-link {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--ath-color-text-default);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ath-profile__fav-actions {
+  display: flex;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-profile__table {
+  overflow-x: auto;
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-surface);
+}
+
+.ath-profile__table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-profile__table caption {
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  text-align: start;
+}
+
+.ath-profile__table th,
+.ath-profile__table td {
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border-block-start: var(--ath-size-border) solid var(--ath-color-border-subtle);
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.ath-profile__table th {
+  color: var(--ath-color-text-muted);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-profile__token {
+  margin: 0;
+  padding: var(--ath-gap-sm) var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-radius-md);
+  background: var(--ath-color-bg-muted);
+  font-family: var(--ath-text-mono-family);
+  font-size: var(--ath-text-mono-size);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

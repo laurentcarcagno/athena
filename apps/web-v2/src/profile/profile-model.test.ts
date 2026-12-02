@@ -118,7 +118,9 @@ describe('notifications par événement', () => {
       weather: true,
       decision: true,
     });
-    expect(readNotifyPrefs({ mention: false, decision: false, bidon: false, comment: 'x' })).toMatchObject({
+    expect(
+      readNotifyPrefs({ mention: false, decision: false, bidon: false, comment: 'x' }),
+    ).toMatchObject({
       mention: false,
       decision: false,
       comment: true,
@@ -135,7 +137,13 @@ describe('résumé par courriel', () => {
     expect(readDigest(null)).toBeNull();
     expect(readDigest({})).toBeNull();
     expect(
-      readDigest({ enabled: true, hour: 8, timezone: 'Europe/Paris', locale: 'fr', available: true }),
+      readDigest({
+        enabled: true,
+        hour: 8,
+        timezone: 'Europe/Paris',
+        locale: 'fr',
+        available: true,
+      }),
     ).toEqual({ enabled: true, hour: 8, timezone: 'Europe/Paris', locale: 'fr', available: true });
     expect(readDigest({ enabled: true, hour: 24, timezone: 'UTC', locale: 'fr' })).toBeNull();
     expect(readDigest({ enabled: true, hour: 8.5, timezone: 'UTC', locale: 'fr' })).toBeNull();
@@ -148,7 +156,9 @@ describe('résumé par courriel', () => {
 
   it('digestBodyOf reprend DigestInput (heure 0–23, fuseau 1–64, fr|en)', () => {
     expect(DIGEST_HOURS).toHaveLength(24);
-    expect(digestBodyOf({ enabled: true, hour: 8, timezone: 'Europe/Paris', locale: 'fr' })).toEqual({
+    expect(
+      digestBodyOf({ enabled: true, hour: 8, timezone: 'Europe/Paris', locale: 'fr' }),
+    ).toEqual({
       enabled: true,
       hour: 8,
       timezone: 'Europe/Paris',
@@ -156,8 +166,12 @@ describe('résumé par courriel', () => {
     });
     expect(digestBodyOf({ enabled: true, hour: -1, timezone: 'UTC', locale: 'fr' })).toBeNull();
     expect(digestBodyOf({ enabled: true, hour: 23.5, timezone: 'UTC', locale: 'fr' })).toBeNull();
-    expect(digestBodyOf({ enabled: true, hour: 8, timezone: 'x'.repeat(65), locale: 'fr' })).toBeNull();
-    expect(digestBodyOf({ enabled: true, hour: 8, timezone: 'UTC', locale: 'en' as const })).toMatchObject({
+    expect(
+      digestBodyOf({ enabled: true, hour: 8, timezone: 'x'.repeat(65), locale: 'fr' }),
+    ).toBeNull();
+    expect(
+      digestBodyOf({ enabled: true, hour: 8, timezone: 'UTC', locale: 'en' as const }),
+    ).toMatchObject({
       locale: 'en',
     });
   });

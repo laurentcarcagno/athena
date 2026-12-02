@@ -96,7 +96,10 @@ export const isNotifyEvent = (value: unknown): value is NotifyEvent =>
  */
 export function readNotifyPrefs(raw: unknown): Record<NotifyEvent, boolean> | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-  const out = Object.fromEntries(NOTIFY_EVENTS.map((e) => [e, true])) as Record<NotifyEvent, boolean>;
+  const out = Object.fromEntries(NOTIFY_EVENTS.map((e) => [e, true])) as Record<
+    NotifyEvent,
+    boolean
+  >;
   for (const [event, value] of Object.entries(raw as Record<string, unknown>))
     if (isNotifyEvent(event) && typeof value === 'boolean') out[event] = value;
   return out;
@@ -121,9 +124,15 @@ export function readDigest(raw: unknown): DigestSettings | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const o = raw as Record<string, unknown>;
   if (typeof o['enabled'] !== 'boolean') return null;
-  if (typeof o['hour'] !== 'number' || !Number.isInteger(o['hour']) || o['hour'] < 0 || o['hour'] > 23)
+  if (
+    typeof o['hour'] !== 'number' ||
+    !Number.isInteger(o['hour']) ||
+    o['hour'] < 0 ||
+    o['hour'] > 23
+  )
     return null;
-  if (typeof o['timezone'] !== 'string' || o['timezone'] === '' || o['timezone'].length > 64) return null;
+  if (typeof o['timezone'] !== 'string' || o['timezone'] === '' || o['timezone'].length > 64)
+    return null;
   if (o['locale'] !== 'fr' && o['locale'] !== 'en') return null;
   return {
     enabled: o['enabled'],
@@ -147,9 +156,15 @@ export interface DigestForm {
  */
 export function digestBodyOf(form: DigestForm): DigestForm | null {
   if (!Number.isInteger(form.hour) || form.hour < 0 || form.hour > 23) return null;
-  if (typeof form.timezone !== 'string' || form.timezone === '' || form.timezone.length > 64) return null;
+  if (typeof form.timezone !== 'string' || form.timezone === '' || form.timezone.length > 64)
+    return null;
   if (form.locale !== 'fr' && form.locale !== 'en') return null;
-  return { enabled: form.enabled === true, hour: form.hour, timezone: form.timezone, locale: form.locale };
+  return {
+    enabled: form.enabled === true,
+    hour: form.hour,
+    timezone: form.timezone,
+    locale: form.locale,
+  };
 }
 
 export const DIGEST_HOURS = Array.from({ length: 24 }, (_, h) => h);
@@ -168,7 +183,9 @@ export const FALLBACK_TIMEZONES = [
 ] as const;
 
 /** Les fuseaux proposés : la liste IANA du navigateur quand elle existe, sinon la liste de repli. */
-export function timezoneChoicesOf(supported: readonly string[] | null | undefined): readonly string[] {
+export function timezoneChoicesOf(
+  supported: readonly string[] | null | undefined,
+): readonly string[] {
   return supported && supported.length > 0 ? supported : FALLBACK_TIMEZONES;
 }
 
@@ -239,7 +256,9 @@ export interface PatForm {
  * Le corps du `POST /v1/me/tokens` (`PatInput`) : nom 1–100 caractères (tronqué), portée `read` ou
  * `write`, expiration entière 1–365 jours. `null` : formulaire invalide.
  */
-export function patBodyOf(form: PatForm): { name: string; scope: PatScope; expiresInDays: number } | null {
+export function patBodyOf(
+  form: PatForm,
+): { name: string; scope: PatScope; expiresInDays: number } | null {
   const name = form.name.trim();
   if (name === '' || name.length > 100) return null;
   if (!isScope(form.scope)) return null;
@@ -261,8 +280,7 @@ export function readPatCreated(raw: unknown): { token: string; view: PatView } |
 // — Favoris, ordre (`GET /v1/me/pins`, `PUT /v1/me/pins/order`, `OrderBody`) ————
 
 /** `z.string().uuid()` de l'API. */
-export const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Les identifiants des favoris, dans l'ordre rendu par `Pin_list`. */
 export function favoriteIdsOf(favorites: readonly { id: string }[]): string[] {
