@@ -5,6 +5,4 @@ deploy/dev/.env
 **/.env
 **/perf-report.txt
 docs
-# Le guide utilisateur est importé par la page d'aide de l'interface v1 (`?raw`) : il doit être dans le contexte de construction.
-!docs/user/GUIDE.md
 *.md

@@ -24,8 +24,8 @@ import {
 } from './support';
 
 /**
- * Nouvelles références visuelles de la v2 (lot L71) : à la place des 96 captures de la v1
- * (`e2e/tests/visuel.spec.ts`, 13 écrans × 2 modes × 4 largeurs), 96 captures de la v2 :
+ * Nouvelles références visuelles (lot L72, v2 servie à la racine) : la suite visuelle de la v1
+ * (`e2e/tests/visuel.spec.ts`) a été supprimée avec elle ; 96 captures de la v2 :
  *
  *   12 écrans principaux × 4 contextes (encre clair, encre sombre, contraste élevé clair, contraste élevé sombre —
  *   les « 3 thèmes × 2 modes » du plan, Q5) × 2 largeurs (1440×940 bureau, 390×844 téléphone).
@@ -35,7 +35,7 @@ import {
  *
  *   VISUEL_V2=1 E2E_V2_MODE=stub E2E_V2_PORT=3100 playwright test -c playwright.v2.stub.config.ts visuel-v2 --max-workers=1
  *
- * Les captures vont dans `docs/refonte-ihm/captures/L71/` (versionnées, relues par l'utilisateur à l'arrêt de fin
+ * Les captures vont dans `docs/refonte-ihm/captures/L72/` (versionnées, relues par l'utilisateur à l'arrêt de fin
  * de lot). Le thème et le mode sont posés comme pour une vraie personne (`localStorage` avant le chargement,
  * `theme-boot.js` avant le premier rendu) ; `data-theme`/`data-mode` sont contrôlés. Masquage des éléments
  * temporels (`time`, repère « aujourd'hui » du Gantt, pied de performance de la Recherche
@@ -48,7 +48,7 @@ test.skip(
 );
 test.skip(!STUB, 'captures v2 produites en mode stub (aucun service requis)');
 
-const OUT = join(process.cwd(), '..', 'docs', 'refonte-ihm', 'captures', 'L71');
+const OUT = join(process.cwd(), '..', 'docs', 'refonte-ihm', 'captures', 'L72');
 
 const STORAGE_KEY = 'athena.v2.preferences';
 

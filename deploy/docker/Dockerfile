@@ -8,7 +8,6 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json tsconfig.base.json ./
 COPY apps ./apps
 COPY packages ./packages
-COPY docs/user/GUIDE.md ./docs/user/GUIDE.md
 RUN pnpm install --frozen-lockfile
 # `...` construit aussi les dépendances de chaque paquet, dans l'ordre : @athena/tokens-v2, @athena/web-core et @athena/ui-v2
 # pour l'interface (apps/web-v2, servie à la racine depuis le retrait de la v1, lot L72 : base Vite par défaut '/').
