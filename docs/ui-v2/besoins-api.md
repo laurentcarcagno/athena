@@ -192,3 +192,11 @@ Gabarit :
 - Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`trackerTypeImpactOf`, `trackerTemplateImpactOf`, `projectTemplateImpactOf`, `linkTypeImpactOf`, `coverageRuleImpactOf`, `diffSharedField`) et rendu dans la fenêtre avant le bouton « Valider » (D-62) ; seule la montée de version d'un projet utilise l'aperçu de l'API (`POST …/template/upgrade-preview`, rendu avant « Appliquer »).
 - Lot qui le découvre : L67.
 - Statut : à traiter
+
+## B-24 : aperçu d'impact des cinq sections de configuration de l'Administration, deuxième partie (lot L68)
+
+- Écrans concernés : Administration, sections Modules, Calendrier, Apparence (thèmes et icône de marque), Cycle de vie et Réglages PPM (`/admin/:s`).
+- Besoin : la règle de la phase J exige que toute modification de configuration affiche l'aperçu d'impact **avant** validation. L'API n'a d'opération d'aperçu que pour les champs de tracker (`Core_fieldImpact`), la montée de version du gabarit (`ProjectTemplate_preview`) et le gabarit du tableau de bord (`DashboardTemplate_preview`) : rien pour les interrupteurs de modules (`PUT /v1/admin/features/:key`), le calendrier ouvré (`PUT /v1/admin/calendar`), l'apparence (`PUT /v1/admin/appearance`), l'icône de marque (`PUT/DELETE /v1/admin/brand/:theme/:kind`), le cycle de vie (`PUT/DELETE /v1/admin/lifecycle`) ni les réglages PPM (`PUT /v1/admin/ppm-settings`).
+- Contournement dans la v2 : l'aperçu est calculé côté client depuis les lectures existantes et le formulaire (`moduleImpactOf`, `calendarImpactOf`, `appearanceImpactOf`, `brandImpactOf`, `lifecycleImpactOf`, `lifecycleResetImpactOf`, `ppmImpactOf`) et rendu dans la fenêtre avant le bouton « Valider » (D-63).
+- Lot qui le découvre : L68.
+- Statut : à traiter

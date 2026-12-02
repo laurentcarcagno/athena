@@ -269,7 +269,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 
 L’Administration est réservée à `athena-admin` : toutes ses sections le sont. L’écran Équipes n’en fait pas partie, il vit dans Capacité.
 
-Livrées en L67 (aperçu d’impact avant validation, règle de la phase J) : Types de tracker, Gabarits de tracker, Gabarits de projet (brouillon, publication, versions publiées, aperçu résolu, export/import YAML, montée de version d’un projet via `?projet=`), Champs partagés, Types de lien et Règles de couverture. Livrée en L40 : Gabarits de tableau de bord.
+Livrées en L67 (aperçu d’impact avant validation, règle de la phase J) : Types de tracker, Gabarits de tracker, Gabarits de projet (brouillon, publication, versions publiées, aperçu résolu, export/import YAML, montée de version d’un projet via `?projet=`), Champs partagés, Types de lien et Règles de couverture. Livrées en L68 (aperçu d’impact avant validation, règle de la phase J) : Modules, Calendrier (calendrier ouvré), Apparence (thèmes de la v2, thème par défaut, thèmes autorisés, icône de marque), Cycle de vie et Réglages PPM (section lisible même avec `ppm.portfolios` éteint, réglages désactivés avec renvoi vers Modules). Livrée en L40 : Gabarits de tableau de bord. Le deliverable « équipes » du lot L68 est couvert hors Administration : l’écran Équipes vit dans Capacité (`/capacite?onglet=equipes`, livré L59 derrière `ppm.portfolios`), aucune section Équipes n’est ajoutée à `/admin`.
 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|

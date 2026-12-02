@@ -257,9 +257,9 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `Normative_tailoring` | `GET /v1/projects/{project}/tailoring` | Rapports, Conformité (L49) : matrice de tailoring (clause par catégorie) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Normative_setTailoring` | `PUT /v1/projects/{project}/tailoring` | Rapports, Conformité (L49) : décider un tailoring sur une clause, avec sa justification | admin, pm | — | oui |
 | `Normative_clearTailoring` | `DELETE /v1/projects/{project}/tailoring/{category}/{clause}` | Rapports, Conformité (L49) : Retirer un tailoring (la clause redevient applicable) | admin, pm | — | oui |
-| `Lifecycle_config` | `GET /v1/lifecycle` | Administration, Cycle de vie : états regroupés en catégories, transitions et historique des changements ; lu aussi par Projets (état et filtre par catégorie), Vue d’ensemble du projet (libellé et couleur de l’état, transitions permises) et Portefeuille, Santé et Roadmap (catégorie : les projets en amont s’affichent en pointillés, les états masqués sont écartés) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Lifecycle_put` | `PUT /v1/admin/lifecycle` | Administration, Cycle de vie : modifier les états et les transitions, avec aperçu d’impact avant validation | admin | — | non |
-| `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie : Rétablir la configuration d’origine (confirmation) | admin | — | non |
+| `Lifecycle_config` | `GET /v1/lifecycle` | Administration, Cycle de vie (L68) : états regroupés en catégories, transitions et historique des changements ; lu aussi par Projets (état et filtre par catégorie), Vue d’ensemble du projet (libellé et couleur de l’état, transitions permises) et Portefeuille, Santé et Roadmap (catégorie : les projets en amont s’affichent en pointillés, les états masqués sont écartés) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Lifecycle_put` | `PUT /v1/admin/lifecycle` | Administration, Cycle de vie (L68) : modifier les états et les transitions, avec aperçu d’impact avant validation | admin | — | oui |
+| `Lifecycle_reset` | `DELETE /v1/admin/lifecycle` | Administration, Cycle de vie (L68) : Rétablir la configuration d’origine (confirmation + aperçu avant Valider) | admin | — | oui |
 | `Lifecycle_forProject` | `GET /v1/projects/{p}/lifecycle` | Vue d’ensemble du projet : état du cycle de vie et historique des passages | admin, pm, pmo, director, manager, qa, team-member | — | non |
 | `Lifecycle_transition` | `POST /v1/projects/{p}/lifecycle/transition` | Vue d’ensemble du projet : changer l’état du cycle de vie (confirmation) | admin, pm, pmo | — | non |
 | `ProjectTemplate_status` | `GET /v1/projects/{project}/template` | Paramètres du projet, Gabarit : phases datées, critères d’entrée et de sortie, version du gabarit appliquée ; Vue d’ensemble du projet : cartes Phase et prochaine revue et Feuille de route du tableau de bord (L37) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
@@ -438,8 +438,8 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | `Prioritization_earnedValue` | `GET /v1/portfolios/{key}/earned-value` | Portefeuille, Valeur acquise (L57) : section livrée — BAC/VP/VA/CR, CPI, SPI, quadrants, nuage CPI × SPI | admin, pmo, director, finance | — | oui |
 | `Prioritization_convert` | `POST /v1/requests/{ticket}/convert` | Portefeuille, Demandes (L58) : section livrée — « Convertir en projet » (modale : clé, nom, gabarit facultatif) sur les demandes ouvertes | admin, pmo | — | oui |
 | `Prioritization_refuse` | `POST /v1/requests/{ticket}/refuse` | Portefeuille, Demandes (L58) : section livrée — « Refuser » (modale, motif obligatoire) sur les demandes ouvertes | admin, pmo | — | oui |
-| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM ; seuils lus par les écrans de portefeuille ; Mon travail : durée de la journée en en-tête de la feuille de temps (L38) ; Portefeuille, Instantanés (L55) : préremplissage de la rétention | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `PpmSettings_put` | `PUT /v1/admin/ppm-settings` | Administration, Réglages PPM : modifier les seuils et paramètres | admin | — | non |
+| `PpmSettings_get` | `GET /v1/ppm-settings` | Administration, Réglages PPM (L68) ; seuils lus par les écrans de portefeuille ; Mon travail : durée de la journée en en-tête de la feuille de temps (L38) ; Portefeuille, Instantanés (L55) : préremplissage de la rétention | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `PpmSettings_put` | `PUT /v1/admin/ppm-settings` | Administration, Réglages PPM (L68) : modifier les seuils et paramètres (correctif partiel, aperçu d’impact avant validation) | admin | — | oui |
 
 ## Notifications
 
@@ -503,15 +503,15 @@ Source : tags Feature, Calendar, Appearance, Brand, PlatformStatus ; Privacy (ad
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
 | `Feature_list` | `GET /v1/features` | Administration, Modules ; rail et routes : modules actifs ; bascule de l'interface (clé `ui.v2`, « Revenir à l'ancienne interface », L22) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules : activer ou désactiver un module (masque rail et routes) ; « Revenir à l'ancienne interface » écrit `ui.v2` (L22, seul usage livré, d'où `non` : l'écran Modules reste à faire) | admin | — | non |
-| `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier ; Planning, Gantt (L44) : légende du calendrier ouvré | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier : modifier le calendrier ouvré | admin | — | non |
-| `Appearance_get` | `GET /v1/appearance` | Profil, Préférences : thèmes autorisés et thème par défaut de l’organisation | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Appearance_put` | `PUT /v1/admin/appearance` | Administration, Apparence : choisir le thème par défaut et les thèmes autorisés | admin | — | non |
-| `Brand_list` | `GET /v1/brand` | Coque : icônes de marque par thème ; Administration, Apparence | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Brand_image` | `GET /v1/brand/{theme}/{kind}` | Coque : image de marque d’un thème (logo, icône) | admin, pm, pmo, director, manager, qa, team-member | — | non |
-| `Brand_upload` | `PUT /v1/admin/brand/{theme}/{kind}` | Administration, Apparence : Envoyer une icône de marque | admin | — | non |
-| `Brand_remove` | `DELETE /v1/admin/brand/{theme}/{kind}` | Administration, Apparence : Retirer une icône de marque (retour à l’icône d’Athena) | admin | — | non |
+| `Feature_set` | `PUT /v1/admin/features/{key}` | Administration, Modules (L68) : activer ou désactiver un module (masque rail et routes, aperçu d’impact avant Valider) ; « Revenir à l'ancienne interface » écrit `ui.v2` (L22) | admin | — | oui |
+| `Calendar_get` | `GET /v1/calendar` | Administration, Calendrier (L68) ; Planning, Gantt (L44) : légende du calendrier ouvré | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Calendar_put` | `PUT /v1/admin/calendar` | Administration, Calendrier (L68) : modifier le calendrier ouvré (jours ouvrés, jours fériés, aperçu d’impact avant validation) | admin | — | oui |
+| `Appearance_get` | `GET /v1/appearance` | Administration, Apparence (L68) : thèmes de la v2, thème par défaut et thèmes autorisés ; Profil, Préférences : thèmes autorisés et thème par défaut de l’organisation | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Appearance_put` | `PUT /v1/admin/appearance` | Administration, Apparence (L68) : choisir le thème par défaut et les thèmes autorisés (aperçu d’impact avant validation) | admin | — | oui |
+| `Brand_list` | `GET /v1/brand` | Administration, Apparence (L68) : liste des icônes de marque par portée et kind ; Coque : icônes de marque par thème | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Brand_image` | `GET /v1/brand/{theme}/{kind}` | Administration, Apparence (L68) : aperçu de l’image (URL avec `?v=` anti-cache) ; Coque : image de marque d’un thème (logo, icône) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Brand_upload` | `PUT /v1/admin/brand/{theme}/{kind}` | Administration, Apparence (L68) : Envoyer une icône de marque (octets bruts, ≤ 64 Ko, aperçu avant Valider) | admin | — | oui |
+| `Brand_remove` | `DELETE /v1/admin/brand/{theme}/{kind}` | Administration, Apparence (L68) : Retirer une icône de marque (retour à l’icône livrée du thème, aperçu avant Valider) | admin | — | oui |
 | `PlatformStatus_get` | `GET /v1/admin/platform-status` | Administration, État de la plateforme : services, files et versions ; Mon travail : carte État de la plateforme du tableau de bord (L37) | admin | — | oui |
 | `Privacy_exportOf` | `GET /v1/admin/users/{subject}/data-export` | Administration, RGPD : Exporter les données d’un compte | admin | — | non |
 | `Privacy_erase` | `POST /v1/admin/users/{subject}/erase` | Administration, RGPD : Effacer un compte (confirmation renforcée, audité) | admin | — | non |
