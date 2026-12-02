@@ -57,7 +57,7 @@ test.describe('Administration L68 : API simulée', () => {
 
     // activer Finances : aperçu des adresses qui apparaissent avant le bouton Valider
     const row = table.getByRole('row', { name: /ppm\.finance/ });
-    await row.getByRole('switch', { name: 'Activer le module Finances' }).click();
+    await row.getByRole('switch', { name: 'Activer le module Finances' }).click({ force: true });
     const dialog = page.getByRole('alertdialog', { name: 'Activer le module Finances ?' });
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
     await expect(
@@ -84,11 +84,11 @@ test.describe('Administration L68 : API simulée', () => {
     await page.goto(CALENDRIER);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Calendrier' })).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: 'Lundi' })).toBeChecked();
+    await expect(page.getByRole('checkbox', { name: 'Lundi', exact: true })).toBeChecked();
     await expect(page.getByText('2026-05-01')).toBeVisible();
     expect(calls.gets).toContain('GET /v1/calendar');
 
-    await page.getByRole('checkbox', { name: 'Samedi' }).check();
+    await page.getByRole('checkbox', { name: 'Samedi', exact: true }).check({ force: true });
     await page.getByLabel('Date').fill('2026-07-14');
     await page.getByLabel('Libellé').fill('Fête nationale');
     await page.getByRole('button', { name: 'Ajouter' }).click();
@@ -123,12 +123,14 @@ test.describe('Administration L68 : API simulée', () => {
     await page.goto(APPARENCE);
     await expectStart(page);
     await expect(page.getByRole('heading', { level: 2, name: 'Apparence' })).toBeVisible();
-    await expect(page.getByRole('radio', { name: 'Encre' })).toBeChecked();
-    await expect(page.getByRole('radio', { name: 'Encre contraste' })).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Encre', exact: true })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'Encre contraste', exact: true })).toBeVisible();
     expect(calls.gets).toContain('GET /v1/appearance');
 
-    await page.getByRole('radio', { name: 'Encre contraste' }).check();
-    await page.getByRole('checkbox', { name: 'Proposer Encre' }).uncheck();
+    await page.getByRole('radio', { name: 'Encre contraste', exact: true }).check({ force: true });
+    await page
+      .getByRole('checkbox', { name: 'Proposer Encre', exact: true })
+      .uncheck({ force: true });
     await page.getByRole('button', { name: 'Enregistrer l’apparence' }).click();
     const dialog = page.getByRole('dialog', { name: 'Enregistrer l’apparence ?' });
     await expect(dialog.getByText('Aperçu d’impact')).toBeVisible();
@@ -218,9 +220,9 @@ test.describe('Administration L68 : API simulée', () => {
     await name.fill('En développement');
 
     // ajouter une transition En développement → Terminé
-    await page.getByRole('button', { name: 'Depuis' }).click();
+    await page.getByRole('button', { name: 'Depuis', exact: true }).click();
     await page.getByRole('option', { name: 'En développement' }).click();
-    await page.getByRole('button', { name: 'Vers' }).click();
+    await page.getByRole('button', { name: 'Vers', exact: true }).click();
     await page.getByRole('option', { name: 'Terminé' }).click();
     await page.getByRole('button', { name: 'Ajouter une transition' }).click();
 

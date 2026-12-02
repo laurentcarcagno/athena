@@ -7467,7 +7467,7 @@ export async function stubL68Admin(
     read(route);
     return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1PX });
   });
-  await page.route(/\/v1\/admin\/brand\/([^/]+)\/([^/]+)$/, (route) => {
+  await page.route(/\/v1\/admin\/brand\/([^/]+)\/([^/]+)(\?.*)?$/, (route) => {
     const parts = new URL(route.request().url()).pathname.split('/');
     const theme = decodeURIComponent(parts[4]!);
     const kind = decodeURIComponent(parts[5]!);
