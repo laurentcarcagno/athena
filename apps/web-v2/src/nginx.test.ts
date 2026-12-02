@@ -22,30 +22,26 @@ function location(path: string): string {
   return match[1]!;
 }
 
-describe('nginx.conf : la v2 est servie sous /v2/', () => {
-  it('/v2 redirige vers /v2/', () => {
-    expect(location('= /v2')).toMatch(/return\s+301\s+\/v2\/\s*;/);
-  });
-
-  it('/v2/assets/ : fichiers hachés immuables, sans `always` (rien d’immuable sur un 404), 404 si absent', () => {
-    const block = location('/v2/assets/');
+describe('nginx.conf : l’interface est servie à la racine (depuis le retrait de la v1, L72)', () => {
+  it('/assets/ : fichiers hachés immuables, sans `always` (rien d’immuable sur un 404), 404 si absent', () => {
+    const block = location('/assets/');
     expect(block).toMatch(/add_header\s+Cache-Control\s+"[^"]*immutable[^"]*"\s*;/);
     expect(block).not.toMatch(/immutable[^;]*always/);
     expect(block).toMatch(/try_files\s+\$uri\s+=404\s*;/);
   });
 
-  it('/v2/ retombe sur /v2/index.html (jamais sur celui de la v1) et n’est pas mis en cache', () => {
-    const block = location('/v2/');
-    expect(block).toMatch(/try_files\s+\$uri\s+\/v2\/index\.html\s*;/);
+  it('/ retombe sur /index.html pour les adresses d’écran et n’est pas mis en cache', () => {
+    const block = location('/');
+    expect(block).toMatch(/try_files\s+\$uri\s+\/index\.html\s*;/);
     expect(block).toMatch(/add_header\s+Cache-Control\s+"no-store"\s+always\s*;/);
   });
 
-  it('chaque bloc de la v2 inclut les en-têtes de production (nginx n’hérite pas des en-têtes du parent)', () => {
-    for (const path of ['/v2/assets/', '/v2/'])
+  it('chaque bloc de contenu inclut les en-têtes de production (nginx n’hérite pas des en-têtes du parent)', () => {
+    for (const path of ['/assets/', '/'])
       expect(location(path)).toContain('include /etc/nginx/headers.inc;');
   });
 
-  it('la v1 garde son retour sur /index.html', () => {
-    expect(location('/')).toMatch(/try_files\s+\$uri\s+\/index\.html\s*;/);
+  it('aucun préfixe /v2 nulle part : plus de redirection, de bloc /v2/ ni de repli /v2/index.html', () => {
+    expect(conf).not.toMatch(/\/v2/);
   });
 });
