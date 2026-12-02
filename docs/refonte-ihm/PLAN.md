@@ -735,7 +735,7 @@ Fin de phase : point d'étape.
 - **Fin** : **arrêt et relecture des références par l'utilisateur.**
 - **Skills** : UX.
 
-#### L72 [ ] Retrait de l'ancienne interface
+#### L72 [x] Retrait de l'ancienne interface
 **Sur accord explicite seulement.**
 - **Livrables** :
   - la v2 passe à la racine `/` ;
