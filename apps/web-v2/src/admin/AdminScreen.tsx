@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ButtonLink, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
+import { SectionNav, type SectionNavGroup } from '@athena/ui-v2';
 import { useT } from '../i18n';
-import { BASENAME } from '../router';
 import { ADMIN_SECTIONS, sectionOf, type AdminGroupId } from './admin-model';
 import { TemplatesSection } from './TemplatesSection';
 import {
@@ -111,7 +110,7 @@ export function AdminScreen() {
   );
 }
 
-/** Une section du contrat pas encore livrée : la note de squelette, et la même section dans l'interface actuelle. */
+/** Une section du contrat pas encore livrée : la note de squelette. */
 function NotDelivered({ segment }: { segment: string }) {
   const t = useT();
   return (
@@ -120,17 +119,6 @@ function NotDelivered({ segment }: { segment: string }) {
         {t.admin.sections[segment] ?? segment}
       </h2>
       <p className="ath-page__lead">{t.admin.notDelivered}</p>
-      {BASENAME !== '/' ? (
-        <div className="ath-page__actions">
-          <ButtonLink
-            href={new URL(`/admin/${segment}`, window.location.origin).href}
-            target="_top"
-            variant="secondary"
-          >
-            {t.shell.skeleton.openCurrent}
-          </ButtonLink>
-        </div>
-      ) : null}
     </section>
   );
 }

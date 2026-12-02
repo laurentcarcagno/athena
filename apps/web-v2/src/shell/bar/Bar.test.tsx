@@ -94,8 +94,6 @@ interface World {
   roles?: string[];
   /** Réponse de `/v1/features` ; `Response` pour simuler une panne. */
   features?: Record<string, boolean> | Response;
-  /** Réponse de l'écriture d'un interrupteur (`PUT /v1/admin/features/ui.v2`). */
-  featureWrite?: () => Response | Promise<Response>;
   notifications?: Response | typeof NOTES;
   worklog?: (body: unknown) => Response;
 }
@@ -123,8 +121,6 @@ function stubApi(world: World = {}) {
       const features = world.features ?? {};
       return features instanceof Response ? features.clone() : json(200, features);
     }
-    if (url.startsWith('/v1/admin/features/'))
-      return await (world.featureWrite ?? (() => json(200, { 'ui.v2': false })))();
     if (url === '/v1/me/pins') return json(200, { favorites: [], recents: [] });
     if (url.startsWith('/v1/me/notifications/read')) return json(200, { updated: 1 });
     if (url.startsWith('/v1/me/notifications')) {
@@ -300,162 +296,6 @@ describe('barre haute', () => {
     } finally {
       undo();
     }
-  });
-});
-
-describe('« Revenir à l’ancienne interface » (L22)', () => {
-  beforeEach(() => vi.mocked(leaveTo).mockClear());
-  const entry = () => screen.queryByRole('menuitem', { name: bar.profile.legacy });
-  const openMenu = async (user: ReturnType<typeof userEvent.setup>) => {
-    await user.click(
-      await screen.findByRole('button', { name: bar.profile.label('Ada Lovelace') }),
-    );
-    await screen.findByRole('menuitem', { name: bar.profile.logout });
-  };
-
-  it('organisation sur l’ancienne interface (v2 ouverte par son adresse) : l’entrée ouvre l’ancienne interface, sans rien écrire', async () => {
-    const { calls } = stubApi({ features: { 'ppm.portfolios': true, 'ui.v2': false } });
-    const user = userEvent.setup();
-    render(<App />);
-    await waitFor(() => expect(calls.some((c) => c.url === '/v1/features')).toBe(true));
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    expect(leaveTo).toHaveBeenCalledWith('/profil');
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
-  });
-
-  it('le retour direct garde le chemin équivalent de la page courante (requête et fragment compris, sans le tiroir de ticket)', async () => {
-    open('/p/ARI/t/BUG/tableau?filtre=ouvert&ticket=ARI-BUG-0001#liste');
-    const { calls } = stubApi({ features: { 'ui.v2': false } });
-    const user = userEvent.setup();
-    render(<App />);
-    await waitFor(() => expect(calls.some((c) => c.url === '/v1/features')).toBe(true));
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    expect(leaveTo).toHaveBeenCalledWith('/p/ARI/t/BUG/tableau?filtre=ouvert#liste');
-  });
-
-  it('clé absente (API plus ancienne) : l’ancienne interface reste offerte, la v2 n’est jamais supposée active', async () => {
-    stubApi({ features: { 'ppm.portfolios': true } });
-    const user = userEvent.setup();
-    render(<App />);
-    await openMenu(user);
-    expect(await screen.findByRole('menuitem', { name: bar.profile.legacy })).toBeTruthy();
-  });
-
-  it('v2 active pour l’organisation, hors administration : pas d’entrée (elle ramènerait ici)', async () => {
-    const { calls } = stubApi({
-      features: { 'ui.v2': true },
-      roles: ['athena-pm', 'athena-team-member'],
-    });
-    const user = userEvent.setup();
-    render(<App />);
-    await waitFor(() => expect(calls.some((c) => c.url === '/v1/features')).toBe(true));
-    await openMenu(user);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(entry()).toBeNull();
-  });
-
-  it('interrupteurs en panne : pas d’entrée', async () => {
-    const { calls } = stubApi({ features: json(500, {}) });
-    const user = userEvent.setup();
-    render(<App />);
-    await waitFor(() => expect(calls.some((c) => c.url === '/v1/features')).toBe(true));
-    await openMenu(user);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(entry()).toBeNull();
-  });
-
-  it('v2 active, administration : la fenêtre dit que le retour est celui de toute l’organisation ; « Rester ici » n’écrit rien', async () => {
-    const { calls } = stubApi({ features: { 'ui.v2': true }, roles: ['athena-admin'] });
-    const user = userEvent.setup();
-    render(<App />);
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
-    expect(dialog.textContent).toContain('toute l’organisation');
-    await user.click(within(dialog).getByRole('button', { name: bar.legacy.stay }));
-    await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: bar.legacy.title })).toBeNull(),
-    );
-    expect(calls.some((c) => c.method === 'PUT')).toBe(false);
-    expect(leaveTo).not.toHaveBeenCalled();
-  });
-
-  it('v2 active, administration : confirmer rend l’ancienne interface à l’organisation (ui.v2 = false) puis l’ouvre', async () => {
-    const { calls } = stubApi({ features: { 'ui.v2': true }, roles: ['athena-admin'] });
-    const user = userEvent.setup();
-    render(<App />);
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
-    await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
-    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/profil'));
-    const writes = calls.filter((c) => c.method === 'PUT');
-    expect(writes).toEqual([
-      { method: 'PUT', url: '/v1/admin/features/ui.v2', body: { enabled: false } },
-    ]);
-  });
-
-  it('administration : après la clé rendue, l’ancienne interface s’ouvre sur le chemin équivalent', async () => {
-    open('/p/ARI/t/BUG/board?tri=cle');
-    const { calls } = stubApi({ features: { 'ui.v2': true }, roles: ['athena-admin'] });
-    const user = userEvent.setup();
-    render(<App />);
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
-    await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
-    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/p/ARI/t/BUG/board?tri=cle'));
-    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1);
-  });
-
-  it('pendant l’envoi : le bouton garde le focus (aria-disabled, pas disabled), dit ce qui se passe, et un second appui n’écrit pas deux fois', async () => {
-    let release: (r: Response) => void = () => undefined;
-    const { calls } = stubApi({
-      features: { 'ui.v2': true },
-      roles: ['athena-admin'],
-      featureWrite: () => new Promise<Response>((resolve) => (release = resolve)),
-    });
-    const user = userEvent.setup();
-    render(<App />);
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
-    await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
-    const pending = await within(dialog).findByRole('button', { name: bar.legacy.pending });
-    expect(pending.hasAttribute('disabled')).toBe(false);
-    expect(pending.getAttribute('aria-disabled')).toBe('true');
-    pending.focus();
-    await user.keyboard('{Enter}');
-    await user.keyboard('{Escape}');
-    expect(document.activeElement).toBe(pending);
-    expect(screen.queryByRole('dialog', { name: bar.legacy.title })).not.toBeNull();
-    release(json(200, { 'ui.v2': false }));
-    await waitFor(() => expect(leaveTo).toHaveBeenCalledWith('/profil'));
-    expect(calls.filter((c) => c.method === 'PUT')).toHaveLength(1);
-  });
-
-  it('l’écriture est refusée : la fenêtre reste, dit pourquoi, ne quitte pas la v2 et permet de réessayer', async () => {
-    stubApi({
-      features: { 'ui.v2': true },
-      roles: ['athena-admin'],
-      featureWrite: () => json(403, { message: 'Rôle insuffisant' }),
-    });
-    const user = userEvent.setup();
-    render(<App />);
-    await openMenu(user);
-    await user.click(await screen.findByRole('menuitem', { name: bar.profile.legacy }));
-    const dialog = await screen.findByRole('dialog', { name: bar.legacy.title });
-    await user.click(within(dialog).getByRole('button', { name: bar.legacy.confirm }));
-    const alert = await within(dialog).findByRole('alert');
-    expect(alert.textContent).toContain(bar.legacy.failed);
-    expect(leaveTo).not.toHaveBeenCalled();
-    expect(
-      (within(dialog).getByRole('button', { name: bar.legacy.confirm }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(false);
   });
 });
 

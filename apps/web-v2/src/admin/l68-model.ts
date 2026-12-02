@@ -8,7 +8,7 @@ import { THEMES, type ThemeId } from '@athena/tokens-v2';
  *
  * Contrat de l'API (toutes les écritures `@Roles('athena-admin')`) :
  * - modules : `GET /v1/features` → `Record<clé, boolean>` (liste fermée : `ppm.portfolios`, `ppm.roadmap`,
- *   `ppm.finance`, `ppm.demand`, `ui.v2` ; `ppm.capacity` est toujours actif et refusé en écriture, D-07) ;
+ *   `ppm.finance`, `ppm.demand` ; `ppm.capacity` est toujours actif et refusé en écriture, D-07) ;
  *   `PUT /v1/admin/features/:key` (`{ enabled }`) → la carte complète ;
  * - calendrier : `GET /v1/calendar` → `{ workDays, holidays }` ; `PUT /v1/admin/calendar` (corps strict) ;
  * - apparence : `GET /v1/appearance` → `{ defaultTheme, allowedThemes }` ; `PUT /v1/admin/appearance` ;
@@ -47,17 +47,14 @@ const asInt = (value: unknown): number | null =>
 // Modules (`/v1/features`, `/v1/admin/features/:key`)
 
 /**
- * Les modules d'organisation proposés dans l'Administration. `ui.v2` n'y est pas : c'est la bascule de
- * l'interface, écrite par « Revenir à l'ancienne interface » du menu du profil (L22, D-36). `ppm.capacity`
- * n'y est pas non plus : toujours actif, sans interrupteur (D-07), et refusé par l'API en écriture.
+ * Les modules d'organisation proposés dans l'Administration. `ppm.capacity` n'y est pas : toujours actif,
+ * sans interrupteur (D-07), et refusé par l'API en écriture. La bascule d'interface `ui.v2` (D-36) a été
+ * retirée avec la v1 (L72) : elle n'est plus une clé de l'API.
  */
 export const ORG_MODULES = ['ppm.portfolios', 'ppm.roadmap', 'ppm.finance', 'ppm.demand'] as const;
 export type OrgModule = (typeof ORG_MODULES)[number];
 export const isOrgModuleKey = (value: unknown): value is OrgModule =>
   typeof value === 'string' && (ORG_MODULES as readonly string[]).includes(value);
-
-/** La bascule de l'interface, lue dans la même carte mais jamais listée comme module. */
-export const V2_FEATURE_KEY = 'ui.v2';
 
 /** Carte des interrupteurs lue défensivement ; les clés inconnues de l'API sont gardées telles quelles. */
 export type FeaturesView = Record<string, boolean>;

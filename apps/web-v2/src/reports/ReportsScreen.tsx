@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ButtonLink, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
+import { SectionNav, type SectionNavGroup } from '@athena/ui-v2';
 import { useT } from '../i18n';
-import { BASENAME } from '../router';
 import { REPORT_INFOS, reportOf } from './reports-model';
 import { AvancementView } from './AvancementView';
 import { TracabiliteView } from './TracabiliteView';
@@ -82,7 +81,7 @@ export function ReportsScreen() {
   );
 }
 
-/** Un rapport du contrat pas encore livré : la note de squelette, et le même rapport dans l'interface actuelle. */
+/** Un rapport du contrat pas encore livré : la note de squelette. */
 function NotDelivered({ project, report }: { project: string; report: string }) {
   const t = useT();
   const label = t.shell.bar.reports[report as keyof typeof t.shell.bar.reports] ?? report;
@@ -92,22 +91,6 @@ function NotDelivered({ project, report }: { project: string; report: string }) 
         {label}
       </h2>
       <p className="ath-page__lead">{t.reports.notDelivered}</p>
-      {BASENAME !== '/' ? (
-        <div className="ath-page__actions">
-          <ButtonLink
-            href={
-              new URL(
-                `/p/${encodeURIComponent(project)}/rapports/${report}`,
-                window.location.origin,
-              ).href
-            }
-            target="_top"
-            variant="secondary"
-          >
-            {t.shell.skeleton.openCurrent}
-          </ButtonLink>
-        </div>
-      ) : null}
     </section>
   );
 }

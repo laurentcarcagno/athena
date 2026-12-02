@@ -7413,7 +7413,6 @@ export async function stubL68Admin(
     'ppm.roadmap': true,
     'ppm.finance': false,
     'ppm.demand': false,
-    'ui.v2': true,
   };
   await page.route(/\/v1\/features(\?.*)?$/, (route) => {
     if (route.request().method() === 'GET') {

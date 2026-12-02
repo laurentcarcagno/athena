@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ButtonLink, ForbiddenState, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
+import { ForbiddenState, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
 import { coreMessages } from '@athena/web-core';
 import { useT } from '../i18n';
-import { BASENAME } from '../router';
 import { useShell } from '../shell/shell-context';
 import { hasAny, type Role } from '../shell/roles';
 import { NotFound } from '../shell/ScreenSkeleton';
@@ -118,7 +117,7 @@ export function ProjectSettingsScreen() {
   );
 }
 
-/** Une section du contrat pas encore livrée : la note de squelette, et la même section dans l'interface actuelle. */
+/** Une section du contrat pas encore livrée : la note de squelette. */
 function NotDelivered({ project, segment }: { project: string; segment: string }) {
   const t = useT();
   return (
@@ -127,17 +126,6 @@ function NotDelivered({ project, segment }: { project: string; segment: string }
         {t.settings.sections[segment] ?? segment}
       </h2>
       <p className="ath-page__lead">{t.settings.notDelivered}</p>
-      {BASENAME !== '/' ? (
-        <div className="ath-page__actions">
-          <ButtonLink
-            href={new URL(`/p/${enc(project)}/parametres/${segment}`, window.location.origin).href}
-            target="_top"
-            variant="secondary"
-          >
-            {t.shell.skeleton.openCurrent}
-          </ButtonLink>
-        </div>
-      ) : null}
     </section>
   );
 }

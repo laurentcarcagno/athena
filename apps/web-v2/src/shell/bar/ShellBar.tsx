@@ -17,12 +17,10 @@ import { useCreate } from '../../create/CreateContext';
 import { useT } from '../../i18n';
 import { leaveTo } from '../../session/navigate';
 import { useShortcut, useShortcutAria, useShortcutLabel, useShortcuts } from '../keys/registry';
-import { LEGACY_HREF, type LegacyOffer } from '../legacy';
 import type { ProjectData } from '../rail-model';
 import type { ScreenId } from '../routes';
 import { crumbsOf } from './crumbs';
 import { useHiddenCrumbs } from './fit';
-import { LegacyDialog } from './LegacyDialog';
 import { rowsOf, type useNotifications } from './notifications';
 import { StopTimerDialog } from './StopTimerDialog';
 import { changeTimer, useStoredTimer } from './timer-store';
@@ -50,13 +48,6 @@ export interface ShellBarProps {
   project: ProjectData | null;
   notifications: ReturnType<typeof useNotifications>;
   onOpenPalette: () => void;
-  /**
-   * « Revenir à l'ancienne interface » (L22) : absent, l'entrée n'est pas dans le menu du profil. `direct` ouvre l'ancienne interface,
-   * `confirm` demande d'abord de confirmer le retour de toute l'organisation (voir `legacy.ts`).
-   */
-  legacy?: LegacyOffer | null;
-  /** Où ouvre l'ancienne interface : le chemin équivalent de la page courante (`legacyHref`) ; la racine à défaut. */
-  legacyTo?: string;
 }
 
 export function ShellBar({
@@ -70,8 +61,6 @@ export function ShellBar({
   project,
   notifications,
   onOpenPalette,
-  legacy = null,
-  legacyTo = LEGACY_HREF,
 }: ShellBarProps) {
   const t = useT();
   const bar = t.shell.bar;
@@ -107,7 +96,6 @@ export function ShellBar({
     if (!hasTimer) setFinishing(false);
   }, [hasTimer]);
   const [elapsedAtOpen, setElapsedAtOpen] = useState(0);
-  const [leaving, setLeaving] = useState(false);
 
   const bell = notifications;
 
@@ -132,9 +120,6 @@ export function ShellBar({
         { id: 'shortcuts', label: bar.profile.shortcuts, icon: 'keyboard' as const },
         ...(isDelivered('help')
           ? [{ id: 'help', label: bar.profile.help, icon: 'info' as const, href: '/help' }]
-          : []),
-        ...(legacy
-          ? [{ id: 'legacy', label: bar.profile.legacy, icon: 'arrow-left' as const }]
           : []),
         { id: 'logout', label: bar.profile.logout, icon: 'log-out' as const },
       ],
@@ -220,15 +205,8 @@ export function ShellBar({
         onAction={(id) => {
           if (id === 'logout') void logout().then(leaveTo);
           if (id === 'shortcuts') setHelpOpen(true);
-          if (id === 'legacy') {
-            if (legacy === 'confirm') setLeaving(true);
-            else leaveTo(legacyTo);
-          }
         }}
       />
-      {legacy === 'confirm' ? (
-        <LegacyDialog isOpen={leaving} onOpenChange={setLeaving} to={legacyTo} />
-      ) : null}
       {/* Annonce, poliment, une notification reçue en direct : le nombre de la cloche seul ne serait lu qu'à son focus. */}
       <span role="status" className="ath-visually-hidden">
         {/* Un nouveau nœud à chaque arrivée : le même texte (même nombre) est réannoncé. */}

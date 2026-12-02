@@ -11,15 +11,14 @@ import { audit } from '../core/tracker.service';
  * ce qui n'est pas encore construit (finances, demandes) est inactif. Ajouter une clé ici suffit à la rendre pilotable.
  * `ppm.capacity` (capacité, allocations, dépendances, temps passé) n'est pas dans cette liste : le module est toujours actif, il
  * n'a pas d'interrupteur et une ligne `organization_feature` à son nom est ignorée (B-07).
- * `ui.v2` n'est pas un module : c'est la bascule de l'interface (B-01, refonte). Inactive, l'organisation reste sur l'ancienne
- * interface ; active, l'ancienne interface renvoie vers la nouvelle (`/v2/`). Aucune route de l'API ne dépend d'elle.
+ * La clé `ui.v2` de la bascule d'interface (B-01, D-36) a été retirée avec l'ancienne interface (lot L72) : une ligne
+ * `organization_feature` à son nom est désormais ignorée, comme une clé inconnue.
  */
 export const FEATURES = {
   'ppm.portfolios': true,
   'ppm.roadmap': true,
   'ppm.finance': false,
   'ppm.demand': false,
-  'ui.v2': false,
 } as const;
 export type FeatureKey = keyof typeof FEATURES;
 export const isFeatureKey = (key: string): key is FeatureKey => Object.prototype.hasOwnProperty.call(FEATURES, key);

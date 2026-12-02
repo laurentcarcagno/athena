@@ -22,7 +22,6 @@ const FEATURES = {
   'ppm.roadmap': true,
   'ppm.finance': false,
   'ppm.demand': false,
-  'ui.v2': true,
 };
 
 const CALENDAR = {

@@ -3637,7 +3637,7 @@ export const fr = {
       modules: {
         title: 'Modules',
         intro:
-          'Les modules de l’organisation : un module inactif retire son entrée du rail et ses adresses disent « module désactivé ». La bascule entre les deux interfaces (`ui.v2`) n’est pas un module : elle se règle depuis le menu du profil (« Revenir à l’ancienne interface »).',
+          'Les modules de l’organisation : un module inactif retire son entrée du rail et ses adresses disent « module désactivé ».',
         capacityNote:
           'Le module Capacité (`ppm.capacity`) est toujours actif : il n’a pas d’interrupteur.',
         table: {
@@ -7897,20 +7897,7 @@ export const fr = {
         profile: 'Profil',
         shortcuts: 'Raccourcis clavier',
         help: 'Aide',
-        legacy: 'Revenir à l’ancienne interface',
         logout: 'Se déconnecter',
-      },
-      legacy: {
-        title: 'Revenir à l’ancienne interface ?',
-        description:
-          'L’ancienne interface redevient celle de toute l’organisation : chaque personne la retrouve à sa prochaine ouverture d’Athena. Aucune donnée n’est modifiée.',
-        hint: 'Un administrateur peut réactiver la nouvelle interface ensuite.',
-        confirm: 'Revenir à l’ancienne interface',
-        pending: 'Retour en cours…',
-        stay: 'Rester ici',
-        close: 'Fermer',
-        failed:
-          'Le retour n’a pas été enregistré : la nouvelle interface reste celle de l’organisation. Réessayez.',
       },
       palette: {
         label: 'Palette de commandes',
@@ -7989,8 +7976,7 @@ export const fr = {
       notFound: 'Page introuvable',
     },
     skeleton: {
-      body: 'Cet écran arrive dans un prochain lot de la nouvelle interface. Votre thème, votre densité et votre langue sont déjà appliqués.',
-      openCurrent: 'Ouvrir dans l’interface actuelle',
+      body: 'Cet écran arrive dans un prochain lot de la refonte. Votre thème, votre densité et votre langue sont déjà appliqués.',
       loading: 'Vérification des droits',
     },
     projectNotFound: {

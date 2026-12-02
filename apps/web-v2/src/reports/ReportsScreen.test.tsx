@@ -264,7 +264,6 @@ describe('écran Rapports (L47) : navigation et rapport Avancement', () => {
     mount('/p/ARI/rapports/finances');
     expect(await screen.findByRole('heading', { level: 2, name: 'Finances' })).toBeTruthy();
     expect(screen.getByText(T.notDelivered)).toBeTruthy();
-    expect(screen.getByRole('link', { name: fr.shell.skeleton.openCurrent })).toBeTruthy();
     // aucune lecture de rapport n’est faite
     expect(
       screen.queryByRole('heading', { level: 2, name: T.avancement.sections.velocite }),

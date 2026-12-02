@@ -22,7 +22,6 @@ const FEATURES = {
   'ppm.roadmap': true,
   'ppm.finance': true,
   'ppm.demand': true,
-  'ui.v2': true,
 };
 
 const PLUGINS = [

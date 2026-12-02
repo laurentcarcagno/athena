@@ -192,7 +192,7 @@ describe('coque', () => {
 });
 
 describe('routes : squelettes, redirections, accès', () => {
-  it('une route du contrat sans écran livré affiche son squelette et le lien vers l’interface actuelle', async () => {
+  it('une route du contrat sans écran livré affiche son squelette', async () => {
     // le profil étant livré (L70), on visite une route sans écran livré : l'aide
     open('/help');
     stubApi();
@@ -201,9 +201,6 @@ describe('routes : squelettes, redirections, accès', () => {
       await screen.findByRole('heading', { level: 1, name: fr.shell.screens.help }),
     ).toBeTruthy();
     expect(screen.getByText(fr.shell.skeleton.body)).toBeTruthy();
-    const link = screen.getByRole('link', { name: fr.shell.skeleton.openCurrent });
-    expect(link.getAttribute('href')).toBe(`${window.location.origin}/help`);
-    expect(link.getAttribute('target')).toBe('_top');
   });
 
   it('les routes qui portent une clé (:clé) sont trouvées : la fiche d’un ticket et un portefeuille', async () => {

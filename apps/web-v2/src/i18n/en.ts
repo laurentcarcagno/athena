@@ -3606,7 +3606,7 @@ export const en: Dictionary = {
       modules: {
         title: 'Modules',
         intro:
-          'The organization modules: a disabled module removes its rail entry and its addresses say “module disabled”. The switch between the two interfaces (`ui.v2`) is not a module: it is set from the profile menu (“Return to the old interface”).',
+          'The organization modules: a disabled module removes its rail entry and its addresses say “module disabled”.',
         capacityNote: 'The Capacity module (`ppm.capacity`) is always on: it has no switch.',
         table: {
           label: 'Organization modules',
@@ -7824,20 +7824,7 @@ export const en: Dictionary = {
         profile: 'Profile',
         shortcuts: 'Keyboard shortcuts',
         help: 'Help',
-        legacy: 'Go back to the previous interface',
         logout: 'Sign out',
-      },
-      legacy: {
-        title: 'Go back to the previous interface?',
-        description:
-          'The previous interface becomes the organization’s interface again: everyone gets it the next time they open Athena. No data is changed.',
-        hint: 'An administrator can turn the new interface back on afterwards.',
-        confirm: 'Go back to the previous interface',
-        pending: 'Going back…',
-        stay: 'Stay here',
-        close: 'Close',
-        failed:
-          'The change was not saved: the new interface is still the organization’s interface. Try again.',
       },
       palette: {
         label: 'Command palette',
@@ -7916,8 +7903,7 @@ export const en: Dictionary = {
       notFound: 'Page not found',
     },
     skeleton: {
-      body: 'This screen arrives in a later batch of the new interface. Your theme, density and language are already applied.',
-      openCurrent: 'Open in the current interface',
+      body: 'This screen arrives in a later batch of the redesign. Your theme, density and language are already applied.',
       loading: 'Checking your access',
     },
     projectNotFound: {

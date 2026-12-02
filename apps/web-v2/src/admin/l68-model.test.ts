@@ -48,7 +48,7 @@ import {
 // Modules
 
 describe('modules (l68)', () => {
-  it('la liste administable exclut ui.v2 et ppm.capacity', () => {
+  it('la liste administable est les quatre modules d’organisation (ppm.capacity exclu, D-07)', () => {
     expect(ORG_MODULES).toEqual(['ppm.portfolios', 'ppm.roadmap', 'ppm.finance', 'ppm.demand']);
     expect(MODULE_EFFECTS['ppm.portfolios']).toContain('/capacite?onglet=equipes');
     expect(MODULE_EFFECTS['ppm.portfolios']).toContain('/charge');
@@ -81,7 +81,7 @@ describe('modules (l68)', () => {
     expect(off.appears).toEqual([]);
   });
 
-  it('featureBodyOf refuse une clé hors liste (ui.v2, ppm.capacity, inconnu)', () => {
+  it('featureBodyOf refuse une clé hors liste (ppm.capacity, inconnu — `ui.v2` n’est plus une clé depuis L72)', () => {
     expect(featureBodyOf('ppm.finance', false)).toEqual({ enabled: false });
     expect(featureBodyOf('ui.v2', true)).toBeNull();
     expect(featureBodyOf('ppm.capacity', false)).toBeNull();

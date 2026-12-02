@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import {
-  ButtonLink,
   ErrorState,
   KeyChip,
   SectionNav,
@@ -10,7 +9,6 @@ import {
 } from '@athena/ui-v2';
 import { useProjectManager } from '@athena/web-core';
 import { useT } from '../i18n';
-import { BASENAME } from '../router';
 import { useSession } from '../session/session';
 import { useShell } from '../shell/shell-context';
 import { NotFound } from '../shell/ScreenSkeleton';
@@ -37,7 +35,7 @@ const enc = encodeURIComponent;
  * L'écran Paramètres du tracker (`/p/:p/parametres/trackers/:tracker`, lots L63-L64, phase J) : la navigation de
  * section verticale (les 7 sections du contrat `urls.md`, l'onglet lu dans `?onglet=`) et le corps de la section
  * courante. Livrées : Champs (L63), Général, Statuts, Workflow, Disposition de la fiche et Administrateurs (L64) ;
- * la section Approbation montre la note de non-livraison avec le lien vers l'interface actuelle.
+ * la section Approbation montre la note de non-livraison.
  *
  * L'écriture est réservée à l'administrateur du tracker (`urls.md`) : administrateur, responsable du projet ou
  * administrateur délégué — ce que le serveur vérifie (`requireTrackerAdmin`).
@@ -235,7 +233,7 @@ function SectionBody({
   }
 }
 
-/** Une section du contrat pas encore livrée : la note de squelette, et la même section dans l'interface actuelle. */
+/** Une section du contrat pas encore livrée : la note de squelette. */
 function NotDelivered({
   project,
   tracker,
@@ -252,20 +250,6 @@ function NotDelivered({
         {t.settings.tracker.sections[segment] ?? segment}
       </h2>
       <p className="ath-page__lead">{t.settings.tracker.notDelivered}</p>
-      {BASENAME !== '/' ? (
-        <div className="ath-page__actions">
-          <ButtonLink
-            href={
-              new URL(`/p/${enc(project)}/trackers/${enc(tracker)}/config`, window.location.origin)
-                .href
-            }
-            target="_top"
-            variant="secondary"
-          >
-            {t.shell.skeleton.openCurrent}
-          </ButtonLink>
-        </div>
-      ) : null}
     </section>
   );
 }

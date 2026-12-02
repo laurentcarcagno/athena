@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { ButtonLink, ErrorState, KeyChip, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
 import { useT } from '../i18n';
-import { BASENAME } from '../router';
 import { NotFound } from '../shell/ScreenSkeleton';
 import {
   PORTFOLIO_SECTIONS,
@@ -160,7 +159,7 @@ export function PortfolioScreen() {
   );
 }
 
-/** Une section du contrat pas encore livrée : la note, et la même section dans l'interface actuelle. */
+/** Une section du contrat pas encore livrée : la note de squelette. */
 function NotDelivered({ clé, section }: { clé: string; section: PortfolioSection }) {
   const t = useT();
   const label = t.shell.bar.portfolioSections[section] ?? section;
@@ -170,22 +169,6 @@ function NotDelivered({ clé, section }: { clé: string; section: PortfolioSecti
         {label}
       </h2>
       <p className="ath-page__lead">{t.portfolio.notDelivered}</p>
-      {BASENAME !== '/' ? (
-        <div className="ath-page__actions">
-          <ButtonLink
-            href={
-              new URL(
-                `/portefeuilles/${encodeURIComponent(clé)}/${section}`,
-                window.location.origin,
-              ).href
-            }
-            target="_top"
-            variant="secondary"
-          >
-            {t.shell.skeleton.openCurrent}
-          </ButtonLink>
-        </div>
-      ) : null}
     </section>
   );
 }

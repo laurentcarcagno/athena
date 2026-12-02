@@ -182,23 +182,19 @@ suite('API REST du noyau', () => {
     expect((await call('GET', '/v1/portfolios', await token(['athena-pmo']))).statusCode).toBe(200);
   });
 
-  it('ui.v2 : bascule de l’interface, inactive par défaut, lue par tous, réglée par l’administration, propre à chaque organisation (B-01)', async () => {
+  it('ui.v2 n’est plus une clé (bascule d’interface retirée avec la v1, L72) : absente de la lecture, refusée en écriture, ligne ignorée', async () => {
     const member = await token(['athena-team-member']);
     const admin = await token(['athena-admin']);
-    expect((await call('GET', '/v1/features', member)).json()).toMatchObject({ 'ui.v2': false });
-    expect((await call('PUT', '/v1/admin/features/ui.v2', member, { enabled: true })).statusCode).toBe(403);
-    expect((await call('PUT', '/v1/admin/features/ui.v2', await token(['athena-pm']), { enabled: true })).statusCode).toBe(403);
-    expect((await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: 'oui' })).statusCode).toBe(422);
-    const on = await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: true });
-    expect(on.statusCode).toBe(200);
-    expect(on.json()).toMatchObject({ 'ui.v2': true, 'ppm.portfolios': true });
-    expect((await call('GET', '/v1/features', member)).json()['ui.v2']).toBe(true);
-    expect((await call('GET', '/v1/features', await token(['athena-team-member'], ['/org-autre']))).json()['ui.v2']).toBe(false);
-    // la bascule ne touche aucune route : les modules restent servis dans les deux états
-    expect((await call('GET', '/v1/portfolios', await token(['athena-pmo']))).statusCode).toBe(200);
-    const off = await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: false });
-    expect(off.json()['ui.v2']).toBe(false);
-    expect((await call('GET', '/v1/features', member)).json()['ui.v2']).toBe(false);
+    expect((await call('GET', '/v1/features', member)).json()).not.toHaveProperty('ui.v2');
+    expect((await call('PUT', '/v1/admin/features/ui.v2', admin, { enabled: true })).statusCode).toBe(422);
+    const pool = new Pool({ connectionString: withDb(DB) });
+    try {
+      await pool.query("insert into organization_feature (organization_id, key, enabled, updated_by) select id, 'ui.v2', true, 'ancien-reglage' from organization where key = 'demo' on conflict (organization_id, key) do update set enabled = true");
+      expect((await call('GET', '/v1/features', member)).json()).not.toHaveProperty('ui.v2');
+    } finally {
+      await pool.query("delete from organization_feature where key = 'ui.v2'");
+      await pool.end();
+    }
   });
 
   it('ppm.capacity est toujours actif : routes servies sans condition, même avec une ancienne ligne à enabled = false (B-07)', async () => {
