@@ -337,6 +337,31 @@
   display: block;
 }
 
+/* Remplissages de la vignette de thème : jetons résolus par les data-theme/data-mode posés sur le SVG. */
+.ath-admin__swatch-canvas {
+  fill: var(--ath-color-bg-canvas);
+}
+
+.ath-admin__swatch-rail {
+  fill: var(--ath-color-bg-rail);
+}
+
+.ath-admin__swatch-surface {
+  fill: var(--ath-color-bg-surface);
+}
+
+.ath-admin__swatch-text {
+  fill: var(--ath-color-text-default);
+}
+
+.ath-admin__swatch-muted {
+  fill: var(--ath-color-text-muted);
+}
+
+.ath-admin__swatch-action {
+  fill: var(--ath-color-action-bg);
+}
+
 .ath-admin__brand-preview {
   display: inline-flex;
   align-items: center;

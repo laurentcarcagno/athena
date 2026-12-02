@@ -14,7 +14,7 @@ import {
   type TableMessages,
 } from '@athena/ui-v2';
 import { formatDuration, useFeatureState } from '@athena/web-core';
-import { resolved, type ThemeId } from '@athena/tokens-v2';
+import type { ThemeId } from '@athena/tokens-v2';
 import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
 import { readableOf } from '../settings/use-settings';
@@ -490,28 +490,33 @@ export function CalendrierView() {
 // ————————————————————————————————————————————————————————————————————————————
 // Apparence (`/admin/apparence`) : thèmes de la v2, thème par défaut, thèmes autorisés, icône de marque
 
-/** Vignette d'un thème de la v2 (SVG maison, D-43) : rail, fond, carte, texte et action, en clair et en sombre. */
+/**
+ * Vignette d'un thème de la v2 (SVG maison, D-43) : rail, fond, carte, texte et action, en clair et en sombre.
+ * Les attributs `data-theme`/`data-mode` posés sur le SVG font résoudre les jetons du thème prévisualisé
+ * (les sélecteurs de `tokens.css` ne visent pas que `<html>`) : aucune valeur en dur, et la table `resolved`
+ * du paquet de jetons ne fuit pas dans le paquet de production (dist-tokens).
+ */
 function ThemeSwatch({ theme }: { theme: ThemeId }) {
-  const swatch = (mode: 'light' | 'dark') => {
-    const c = resolved[theme][mode]['normal'] as Record<string, string>;
-    return (
-      <svg
-        key={mode}
-        className="ath-admin__theme-swatch"
-        viewBox="0 0 64 40"
-        width="64"
-        height="40"
-        aria-hidden="true"
-      >
-        <rect width="64" height="40" fill={c['--ath-color-bg-canvas']} />
-        <rect width="14" height="40" fill={c['--ath-color-bg-rail']} />
-        <rect x="20" y="6" width="38" height="28" fill={c['--ath-color-bg-surface']} />
-        <rect x="24" y="11" width="22" height="3" fill={c['--ath-color-text-default']} />
-        <rect x="24" y="18" width="30" height="2" fill={c['--ath-color-text-muted']} />
-        <rect x="24" y="25" width="12" height="5" fill={c['--ath-color-action-bg']} />
-      </svg>
-    );
-  };
+  const swatch = (mode: 'light' | 'dark') => (
+    <svg
+      key={mode}
+      className="ath-admin__theme-swatch"
+      data-theme={theme}
+      data-mode={mode}
+      data-density="normal"
+      viewBox="0 0 64 40"
+      width="64"
+      height="40"
+      aria-hidden="true"
+    >
+      <rect width="64" height="40" className="ath-admin__swatch-canvas" />
+      <rect width="14" height="40" className="ath-admin__swatch-rail" />
+      <rect x="20" y="6" width="38" height="28" className="ath-admin__swatch-surface" />
+      <rect x="24" y="11" width="22" height="3" className="ath-admin__swatch-text" />
+      <rect x="24" y="18" width="30" height="2" className="ath-admin__swatch-muted" />
+      <rect x="24" y="25" width="12" height="5" className="ath-admin__swatch-action" />
+    </svg>
+  );
   return (
     <span className="ath-admin__theme-swatches">
       {swatch('light')}
