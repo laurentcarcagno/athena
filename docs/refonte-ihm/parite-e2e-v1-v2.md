@@ -1,6 +1,6 @@
 # Correspondance de l'ancienne suite e2e (`e2e/tests`) avec `tests-v2` (lot L71)
 
-Établie en L71 (vérification de parité, phase K). L'ancienne suite compte **29 specs, 78 tests** (`e2e/tests/*.spec.ts`, la « suite actuelle de 78 tests » du prompt § 10, liste de parité fonctionnelle). La suite v2 compte **47 specs, 270 tests** (`e2e/tests-v2/*.spec.ts`), joués en mode `stub` (API simulée dans le navigateur, zéro service, `E2E_V2_MODE=stub`, port 3100 libre) ou `live` (vraie pile `deploy/dev`, `E2E_V2_PORT=3100`), toujours en série (`workers: 1`).
+Établie en L71 (vérification de parité, phase K). L'ancienne suite compte **29 specs, 78 tests** (`e2e/tests/*.spec.ts`, la « suite actuelle de 78 tests » du prompt § 10, liste de parité fonctionnelle). La suite v2 compte **50 specs, 300 tests** (`e2e/tests-v2/*.spec.ts`), joués en mode `stub` (API simulée dans le navigateur, zéro service, `E2E_V2_MODE=stub`, port 3100 libre) ou `live` (vraie pile `deploy/dev`, `E2E_V2_PORT=3100`), toujours en série (`workers: 1`).
 
 Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou live) ou un test unitaire `apps/web-v2` (`*.test.tsx`, 1 865 tests) exerce le même comportement. « Écart » : le parcours v1 n'a pas d'équivalent v2 parce que la fonction n'est pas livrée — chaque écart renvoie à une ligne « écart » de `docs/ui-v2/inventaire.md`.
 
@@ -45,5 +45,5 @@ Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou l
 ## Synthèse
 
 - **78 tests v1** : tous ont un équivalent v2 (tests-v2 ou unitaires web-v2), sauf les parcours des fonctions non livrées, tracés en « écart » dans l'inventaire (création de projet/tracker, circuit d'approbation des paramètres, règles de couverture et types de lien côté projet, ajout de citation, édition des dates de phase et de la méta du projet, gabarits de tableau de bord d'organisation édités, CRUD du portefeuille, création de scénario, favoris/visite, plugins, champ Sprint).
-- **270 tests v2** en stub (74 ignorés en stub = les parcours `live` rejoués sur la vraie pile), en série, port 3100.
+- **300 tests v2** en stub (80 ignorés en stub = les parcours `live` rejoués sur la vraie pile), en série, port 3100.
 - Les deux suites ne tournent jamais en même temps (R6, quota SSE) : la v1 sur 3000, la v2 sur `E2E_V2_PORT` (3100 ici).
