@@ -4011,7 +4011,7 @@ export const en: Dictionary = {
           url: 'HTTPS address',
           urlHint: 'HTTPS required, no credentials in the URL.',
           events: 'Event types (comma separated)',
-          eventsHint: '`*` or `family.*` to receive everything, else `family.action` (e.g. `artifact.created`). At most 50.',
+          eventsHint: '`*` or `family.*` to receive everything, else `family.action`. At most 50.',
           suggestions: 'Suggestions:',
           description: 'Description (optional, 500 characters at most)',
           exportControlOk:
@@ -4087,32 +4087,33 @@ export const en: Dictionary = {
         export: 'Export the account data',
         exportHint:
           'Downloads a JSON file (`athena-donnees-utilisateur.json`): profile, pins, subscriptions, notifications, worklogs, written comments, created tickets, tokens and audit trail.',
-        erase: 'Erase the account',
+        erase: 'Delete the account',
         eraseDialog: {
-          title: (name: string) => `Erase the account of ${name}?`,
-          confirmLabel: 'Type “effacer” to confirm (the word expected by the API)',
-          confirmPlaceholder: 'effacer',
-          confirmMismatch: 'The confirmation does not match: type “effacer”.',
+          title: (name: string) => `Delete the account of ${name}?`,
+          confirmLabel: 'Copy the confirmation word required by the API:',
+          confirmField: 'Confirmation',
+          confirmPlaceholder: 'confirmation word',
+          confirmMismatch: 'The confirmation does not match the required word.',
           cancel: 'Cancel',
-          confirm: 'Erase permanently',
+          confirm: 'Delete permanently',
           saving: 'Erasing…',
           failed: (message: string) => `The erasure was refused: ${message}`,
         },
         impact: {
           pseudonymise: (name: string) =>
-            `The profile of ${name} is pseudonymized: username replaced by “erased-…”, display name “Erased user”, email removed.`,
+            `The profile of ${name} is pseudonymized: username replaced by a pseudonym, display name masked, email removed.`,
           deleted:
             'Deleted: pins, subscriptions, notifications, notification and digest preferences, active sessions. Access tokens are revoked.',
           kept: 'Kept: the chained audit log and activity records (comments, worklogs) keep the opaque account identifier; the Git history is not rewritten (docs/admin/RGPD.md).',
-          self: 'An administrator cannot erase their own account (refused by the API).',
+          self: 'An administrator cannot delete their own account (refused by the API).',
         },
         result: {
-          title: 'Account erased',
+          title: 'Account deleted',
           pseudonym: (pseudonym: string) => `Retained pseudonym: ${pseudonym}`,
           deleted: (total: number) => `${total} row${total > 1 ? 's' : ''} deleted in total`,
           tokens: (n: number) => `${n} token${n > 1 ? 's' : ''} revoked`,
           close: 'Close',
-          erased: 'The account has been erased (pseudonymized).',
+          erased: 'The account has been deleted (pseudonymized).',
         },
         usersLoading: 'Loading accounts…',
         usersErrorTitle: 'The accounts could not be read.',
@@ -5489,8 +5490,8 @@ export const en: Dictionary = {
         `Import tickets into project ${p} from a Jira export (CSV) or Tuleap (JSON). The simulation computes the report without writing anything: it is shown before the “Import” button (phase J rule). The import is idempotent (an already imported external key is skipped) and respects the tracker schemas. Body limit: 1 MB, split larger exports.`,
       readOnly: 'This section is reserved to the administrator.',
       form: {
-        source: { label: 'Source', jira: 'Jira (CSV export)', tuleap: 'Tuleap (artifacts JSON)' },
-        content: { label: 'Content to import', hint: 'Paste here the CSV export (Jira) or the artifacts JSON (Tuleap).' },
+        source: { label: 'Source', jira: 'Jira (CSV export)', tuleap: 'Tuleap (tickets JSON)' },
+        content: { label: 'Content to import', hint: 'Paste here the CSV export (Jira) or the tickets JSON (Tuleap).' },
         config: {
           label: 'Configuration (JSON)',
           hintJira:

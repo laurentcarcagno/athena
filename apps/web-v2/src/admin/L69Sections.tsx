@@ -19,6 +19,7 @@ import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
 import { readableOf, useUsers } from '../settings/use-settings';
 import {
+  ERASE_CONFIRM_WORD,
   EVENT_TYPE_SUGGESTIONS,
   PLUGIN_PERMISSIONS,
   dataExportUrlOf,
@@ -982,8 +983,12 @@ export function RgpdView() {
               </>
             ) : null}
           </ImpactPreview>
+          <p className="ath-admin__muted">
+            {R.eraseDialog.confirmLabel}{' '}
+            <code className="ath-admin__mono">{ERASE_CONFIRM_WORD}</code>
+          </p>
           <TextField
-            label={R.eraseDialog.confirmLabel}
+            label={R.eraseDialog.confirmField}
             placeholder={R.eraseDialog.confirmPlaceholder}
             mono
             value={confirm}

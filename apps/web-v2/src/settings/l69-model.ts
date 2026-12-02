@@ -12,10 +12,10 @@
  *   Le mappage est l'union discriminée de `MappingSchema` : `create` (tracker + valeurs), `comment`,
  *   `transition`, `update` (clé + valeurs) ; une valeur est une chaîne (pointeur `$.a.b` ou gabarit
  *   `« Texte {{$.a.b}} »`), un nombre, un booléen ou `{ from, map?, default? }` ;
- * - import : `POST /v1/projects/:p/import` (`ImportDataBody` : `source` = `jira` (CSV) ou `tuleap` (JSON),
- *   `content`, `config`, `statusMap`, `dryRun`) → rapport + `parseErrors`. La simulation (`dryRun` vrai, le
- *   défaut de l'API) calcule le rapport **sans rien écrire** : c'est l'aperçu d'impact de la règle de la phase J,
- *   affiché avant le bouton « Importer » (B-25).
+ * - Import de données : `POST /v1/projects/:p/import` (schéma `ImportDataBody` : `source` = `jira` (CSV) ou
+ *   `tuleap` (JSON), `content`, `config`, `statusMap`, `dryRun`) → rapport + `parseErrors`. La simulation
+ *   (`dryRun` vrai, le défaut de l'API) calcule le rapport **sans rien écrire** : c'est l'aperçu d'impact de la
+ *   règle de la phase J, affiché avant le bouton « Importer » (B-25).
  */
 
 // ————————————————————————————————————————————————————————————————————————————
@@ -163,7 +163,7 @@ export function readInboundCreated(raw: unknown): InboundCreated | null {
 // ————————————————————————————————————————————————————————————————————————————
 // Import Jira / Tuleap (`POST /v1/projects/:p/import`)
 
-/** Les sources d'import (`ImportDataBody.source`). */
+/** Les sources d'Import (`ImportDataBody.source`). */
 export const IMPORT_SOURCES = ['jira', 'tuleap'] as const;
 export type ImportSource = (typeof IMPORT_SOURCES)[number];
 export const isImportSource = (value: unknown): value is ImportSource =>
@@ -199,7 +199,7 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** Les problèmes du brouillon d'import (miroir de `ImportDataBody` + des schémas de config). */
+/** Les problèmes du brouillon d'Import (miroir de `ImportDataBody` et des schémas de config). */
 export function importProblemsOf(draft: ImportDraft): string[] {
   const problems: string[] = [];
   if (!isImportSource(draft.source)) problems.push('sourceInvalid');

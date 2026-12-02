@@ -4046,7 +4046,7 @@ export const fr = {
           url: 'Adresse HTTPS',
           urlHint: 'HTTPS obligatoire, sans identifiants dans l’URL.',
           events: 'Types d’événements (séparés par des virgules)',
-          eventsHint: '`*` ou `famille.*` pour tout recevoir, sinon `famille.action` (ex. `artifact.created`). 50 au plus.',
+          eventsHint: '`*` ou `famille.*` pour tout recevoir, sinon `famille.action`. 50 au plus.',
           suggestions: 'Suggestions :',
           description: 'Description (facultative, 500 caractères au plus)',
           exportControlOk:
@@ -4122,32 +4122,33 @@ export const fr = {
         export: 'Exporter les données du compte',
         exportHint:
           'Télécharge un fichier JSON (`athena-donnees-utilisateur.json`) : profil, favoris, abonnements, notifications, temps passé, commentaires écrits, tickets créés, jetons et piste d’audit.',
-        erase: 'Effacer le compte',
+        erase: 'Supprimer le compte',
         eraseDialog: {
-          title: (name: string) => `Effacer le compte de ${name} ?`,
-          confirmLabel: 'Tapez « effacer » pour confirmer',
-          confirmPlaceholder: 'effacer',
-          confirmMismatch: 'La confirmation ne correspond pas : tapez « effacer ».',
+          title: (name: string) => `Supprimer le compte de ${name} ?`,
+          confirmLabel: 'Recopiez le mot de confirmation exigé par l’API :',
+          confirmField: 'Confirmation',
+          confirmPlaceholder: 'mot de confirmation',
+          confirmMismatch: 'La confirmation ne correspond pas au mot exigé.',
           cancel: 'Annuler',
-          confirm: 'Effacer définitivement',
+          confirm: 'Supprimer définitivement',
           saving: 'Effacement…',
           failed: (message: string) => `L’effacement a été refusé : ${message}`,
         },
         impact: {
           pseudonymise: (name: string) =>
-            `Le profil de ${name} est pseudonymisé : nom d’utilisateur remplacé par « effacé-… », nom affiché « Utilisateur effacé », courriel supprimé.`,
+            `Le profil de ${name} est pseudonymisé : nom d’utilisateur remplacé par un pseudonyme, nom affiché masqué, courriel supprimé.`,
           deleted:
             'Sont supprimés : favoris, abonnements, notifications, préférences de notification et de résumé, sessions actives. Les jetons d’accès sont révoqués.',
           kept: 'Conservés : la piste d’audit chaînée et les pièces d’activité (commentaires, temps passé) gardent l’identifiant opaque du compte ; l’historique Git n’est pas réécrit (docs/admin/RGPD.md).',
-          self: 'Un administrateur ne peut pas effacer son propre compte (refusé par l’API).',
+          self: 'Un administrateur ne peut pas supprimer son propre compte (refusé par l’API).',
         },
         result: {
-          title: 'Compte effacé',
+          title: 'Compte supprimé',
           pseudonym: (pseudonym: string) => `Pseudonyme retenu : ${pseudonym}`,
           deleted: (total: number) => `${total} ligne${total > 1 ? 's' : ''} supprimée${total > 1 ? 's' : ''} au total`,
           tokens: (n: number) => `${n} jeton${n > 1 ? 's' : ''} révoqué${n > 1 ? 's' : ''}`,
           close: 'Fermer',
-          erased: 'Le compte a été effacé (pseudonymisé).',
+          erased: 'Le compte a été supprimé (pseudonymisé).',
         },
         usersLoading: 'Chargement des comptes…',
         usersErrorTitle: 'Les comptes n’ont pas pu être lus.',
@@ -5532,8 +5533,8 @@ export const fr = {
         `Importer des tickets dans le projet ${p} depuis un export Jira (CSV) ou Tuleap (JSON). La simulation calcule le rapport sans rien écrire : elle s’affiche avant le bouton « Importer » (règle de la phase J). L’import est idempotent (clé externe déjà importée = ignorée) et respecte le schéma des trackers. Limite de corps : 1 Mo, découpez les gros exports.`,
       readOnly: 'Cette section est réservée à l’administrateur.',
       form: {
-        source: { label: 'Source', jira: 'Jira (export CSV)', tuleap: 'Tuleap (artefacts JSON)' },
-        content: { label: 'Contenu à importer', hint: 'Collez ici l’export CSV (Jira) ou le JSON des artefacts (Tuleap).' },
+        source: { label: 'Source', jira: 'Jira (export CSV)', tuleap: 'Tuleap (JSON des tickets)' },
+        content: { label: 'Contenu à importer', hint: 'Collez ici l’export CSV (Jira) ou le JSON des tickets (Tuleap).' },
         config: {
           label: 'Configuration (JSON)',
           hintJira:
