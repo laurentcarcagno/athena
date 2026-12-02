@@ -801,10 +801,11 @@
   position: absolute;
   inset-block-start: 50%;
   transform: translate(-50%, -50%);
-  /* WCAG 2.5.8 : cible tactile ≥ 24 px, maintenue dans la lane (overflow: hidden) — clamp (audit axe L71) */
+  /* WCAG 2.5.8 : cible tactile ≥ 24 px, maintenue dans la lane (overflow: hidden) et décalée d'une cible
+     entière à droite de la poignée d'étirement pour ne pas se chevaucher (audit axe L71) — clamp */
   inset-inline-start: clamp(
     calc(var(--ath-size-target-fine) / 2),
-    calc(var(--gantt-x, 0%) + var(--ath-gap-md)),
+    calc(var(--gantt-x, 0%) + var(--ath-size-target-fine) + var(--ath-gap-sm)),
     calc(100% - var(--ath-size-target-fine) / 2)
   );
   inline-size: var(--ath-size-target-fine);
