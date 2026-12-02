@@ -702,7 +702,7 @@ Motifs M-Liste et M-Fiche. Toute modification de configuration affiche l'aperçu
   - équipes.
 - **Skills** : TS.
 
-#### L69 [ ] Administration, troisième partie
+#### L69 [x] Administration, troisième partie
 - **Livrables** :
   - plugins ;
   - webhooks (livraisons, rejeu) ;
