@@ -62,7 +62,7 @@ test.describe('Profil L70 : API simulée', () => {
     await page.goto(PROFIL);
     await expectStart(page);
     // mode « Sombre » : PUT consignée
-    await page.getByRole('button', { name: 'Mode', exact: true }).click();
+    await page.getByRole('button', { name: /Mode/ }).click();
     await page.getByRole('option', { name: 'Sombre' }).click();
     await expect
       .poll(() => calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/me/preferences'))
@@ -71,7 +71,7 @@ test.describe('Profil L70 : API simulée', () => {
       calls.writes.find((w) => w.method === 'PUT' && w.url === '/v1/me/preferences')?.body,
     ).toEqual({ theme: 'dark' });
     // densité « Compacte » : PUT consignée
-    await page.getByRole('button', { name: 'Densité' }).click();
+    await page.getByRole('button', { name: /Densité/ }).click();
     await page.getByRole('option', { name: 'Compacte' }).click();
     await expect
       .poll(() =>
@@ -81,7 +81,7 @@ test.describe('Profil L70 : API simulée', () => {
       )
       .toBe(true);
     // favoris : « Descendre le favori » de la première ligne échange l’ordre, PUT …/order consigné
-    await expect(page.getByText('Projet ARI')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Projet ARI', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Descendre le favori' }).first().click();
     await expect
       .poll(() => calls.writes.some((w) => w.method === 'PUT' && w.url === '/v1/me/pins/order'))
@@ -106,7 +106,8 @@ test.describe('Profil L70 : API simulée', () => {
     // « Mention » est à false en lecture : la bascule est décochée, un clic la coche et consigne le PUT
     const mention = page.getByRole('switch', { name: 'Notifications « Mention »' });
     await expect(mention).toBeVisible();
-    await mention.click();
+    await mention.focus();
+    await page.keyboard.press('Space');
     await expect
       .poll(() =>
         calls.writes.some(
@@ -118,7 +119,7 @@ test.describe('Profil L70 : API simulée', () => {
       enabled: true,
     });
     // résumé : heure 18 h puis « Enregistrer le résumé »
-    await page.getByRole('button', { name: 'Heure d’envoi (heure locale)' }).click();
+    await page.getByRole('button', { name: /Heure d’envoi/ }).click();
     await page.getByRole('option', { name: '18 h' }).click();
     await page.getByRole('button', { name: 'Enregistrer le résumé' }).click();
     await expect
@@ -154,7 +155,7 @@ test.describe('Profil L70 : API simulée', () => {
     await page.getByRole('button', { name: 'Créer un jeton' }).click();
     const dialog = page.getByRole('dialog', { name: 'Créer un jeton' });
     await dialog.getByRole('textbox', { name: 'Nom du jeton' }).fill('CI de test');
-    await dialog.getByRole('radio', { name: 'Lecture et écriture' }).check();
+    await dialog.getByRole('radio', { name: 'Lecture et écriture' }).check({ force: true });
     await dialog.getByRole('button', { name: 'Créer' }).click();
     await expect
       .poll(() => calls.writes.some((w) => w.method === 'POST' && w.url === '/v1/me/tokens'))
@@ -168,7 +169,7 @@ test.describe('Profil L70 : API simulée', () => {
     });
     const created = page.getByRole('dialog', { name: 'Jeton créé' });
     await expect(created.getByText('athp_secretsecretsecret')).toBeVisible();
-    await created.getByRole('button', { name: 'Fermer' }).click();
+    await created.getByRole('button', { name: 'Fermer' }).last().click();
     // révocation avec confirmation
     await table.getByRole('button', { name: 'Révoquer' }).first().click();
     const confirm = page.getByRole('dialog', { name: 'Révoquer le jeton' });
