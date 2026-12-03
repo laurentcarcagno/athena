@@ -5037,6 +5037,155 @@ export const en: Dictionary = {
           'Preview computed in the browser from the form (the API has no preview operation, B-19).',
       },
     },
+    typesDeLien: {
+      title: 'Link types',
+      intro: (p: string) =>
+        `The link types project ${p} uses: its own, then the organization’s that no project type with the same key replaces.`,
+      loading: 'Loading the link types',
+      loadError: {
+        title: 'The link types could not be read.',
+        retry: 'Retry',
+      },
+      empty: 'No link type for this project.',
+      table: {
+        caption: (p: string) => `Link types of project ${p}`,
+        key: 'Key',
+        outward: 'Outward label',
+        inward: 'Inward label',
+        hierarchical: 'Hierarchical',
+        scope: 'Scope',
+      },
+      yes: 'Yes',
+      no: 'No',
+      scopes: { project: 'Project', organization: 'Organization' },
+      noEdit:
+        'A project link type cannot be edited or deleted here; the organization’s are managed in Administration.',
+      create: {
+        button: 'Create a link type',
+        title: 'Create a link type',
+        key: 'Key',
+        keyHint:
+          'Lower-case letters, digits and underscores, 40 characters at most (e.g. verified_by).',
+        keyInvalid:
+          'The key starts with a lower-case letter; lower-case letters, digits and underscores.',
+        keyTaken: 'A project link type already has this key.',
+        keyNormalized: (key: string) => `The saved key will be ${key}.`,
+        outward: 'Outward label',
+        outwardHint: 'Read from the source ticket (e.g. “is verified by”).',
+        inward: 'Inward label',
+        inwardHint: 'Read from the linked ticket (e.g. “verifies”).',
+        hierarchical: 'Hierarchical link (parent and child, Tree view)',
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        saving: 'Creating…',
+        failed: (message: string) => `The creation was refused: ${message}`,
+        impact: {
+          title: 'Impact preview',
+          pending: 'Enter the key and both labels: the impact shows here before you confirm.',
+          create: (key: string, p: string, outward: string, inward: string) =>
+            `Link type ${key} will be created in project ${p}: “${outward}” one way, “${inward}” the other.`,
+          hierarchical:
+            'It arranges tickets as parents and children (Tree view, coverage by level).',
+          replaces: (key: string, label: string) =>
+            `In this project, it replaces the organization’s type ${key} (“${label}”).`,
+          permanent: 'The type can no longer be edited or deleted from the interface.',
+          clientNote:
+            'Preview computed in the browser from the form (the API has no preview operation, B-19).',
+        },
+      },
+      notifications: {
+        created: (key: string, p: string) => `Link type ${key} created in project ${p}.`,
+      },
+    },
+    reglesDeCouverture: {
+      title: 'Coverage rules',
+      intro: (p: string) =>
+        `The coverage rules of project ${p}: its own, then the organization’s that no project rule with the same key replaces. The rate is read in the traceability report.`,
+      loading: 'Loading the coverage rules',
+      loadError: {
+        title: 'The coverage rules could not be read.',
+        retry: 'Retry',
+      },
+      empty: 'No coverage rule applies to this project.',
+      create: 'Create a rule',
+      table: {
+        caption: (p: string) => `Coverage rules of project ${p}`,
+        key: 'Key',
+        name: 'Name',
+        fromTracker: 'Target tracker',
+        linkType: 'Link type',
+        direction: 'Direction',
+        minCount: 'Min. links',
+        threshold: 'Thresholds',
+        scope: 'Scope',
+        actions: 'Actions',
+      },
+      directions: { in: 'Inward', out: 'Outward', any: 'Both' },
+      threshold: (target: number, warning: number | null) =>
+        warning === null ? `target ${target} %` : `target ${target} %, warning ${warning} %`,
+      scopes: { project: 'Project', organization: 'Organization' },
+      inherited: 'from the organization',
+      edit: 'Edit',
+      editOf: (key: string) => `Edit rule ${key}`,
+      remove: 'Delete',
+      removeOf: (key: string) => `Delete rule ${key}`,
+      dialog: {
+        createTitle: 'Create a coverage rule',
+        editTitle: (key: string) => `Edit rule ${key}`,
+        key: 'Key',
+        keyHint:
+          'Lower-case letters, digits, hyphens and underscores. The key of an organization rule replaces it in this project.',
+        keyTaken: 'A project rule already has this key.',
+        name: 'Name',
+        fromTracker: 'Target tracker',
+        trackerNone: 'Choose a tracker…',
+        linkType: 'Link type',
+        linkNone: 'Choose a link type…',
+        direction: 'Direction',
+        minCount: 'Required number of links (1 to 100)',
+        target: 'Target (%)',
+        warning: 'Warning threshold (%)',
+        warningHint: 'Empty: no warning. Not above the target.',
+        statuses: 'Statuses in scope',
+        statusesHint: 'Status keys separated by commas; empty: all statuses.',
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        saving: 'Saving…',
+        failed: (message: string) => `The change was refused: ${message}`,
+        impact: {
+          title: 'Impact preview',
+          pending:
+            'Enter a valid key, name, tracker, link type and thresholds: the impact shows here before you confirm.',
+          create: (key: string, from: string, link: string, min: number, target: number) =>
+            `Rule ${key} will require ${min} link${min > 1 ? 's' : ''} of type ${link} on ${from} tickets (target ${target} %).`,
+          update: (key: string, from: string, link: string, min: number, target: number) =>
+            `Rule ${key} becomes: ${from}, type ${link}, at least ${min} link${min > 1 ? 's' : ''}, target ${target} %.`,
+          replaces: (key: string, name: string) =>
+            `In this project, it replaces the organization’s rule ${key} (“${name}”).`,
+          reports:
+            'The traceability report and the project compliance read the rule as soon as you confirm.',
+          clientNote:
+            'Preview computed in the browser from the form (the API has no preview operation, B-19).',
+        },
+      },
+      removeDialog: {
+        title: (key: string) => `Delete rule ${key}`,
+        impactTitle: 'Impact preview',
+        body: (key: string, p: string) => `Rule ${key} of project ${p} is deleted.`,
+        fallback: (key: string, name: string) =>
+          `The organization’s rule ${key} (“${name}”) applies to the project again.`,
+        noFallback: 'No organization rule takes its place.',
+        cancel: 'Cancel',
+        confirm: 'Delete',
+        removing: 'Deleting…',
+        failed: (message: string) => `The deletion was refused: ${message}`,
+      },
+      notifications: {
+        created: (key: string, p: string) => `Rule ${key} created in project ${p}.`,
+        updated: (key: string) => `Rule ${key} updated.`,
+        removed: (key: string) => `Rule ${key} deleted.`,
+      },
+    },
     trackersSection: {
       title: 'Trackers',
       intro: (p: string) => `The trackers of project ${p}: “Configure” opens the tracker settings.`,

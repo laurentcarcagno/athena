@@ -5083,6 +5083,155 @@ export const fr = {
           'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
       },
     },
+    typesDeLien: {
+      title: 'Types de lien',
+      intro: (p: string) =>
+        `Les types de lien que le projet ${p} emploie : les siens, puis ceux de l’organisation qu’aucun type du projet de même clé ne remplace.`,
+      loading: 'Chargement des types de lien',
+      loadError: {
+        title: 'Les types de lien n’ont pas pu être lus.',
+        retry: 'Réessayer',
+      },
+      empty: 'Aucun type de lien pour ce projet.',
+      table: {
+        caption: (p: string) => `Types de lien du projet ${p}`,
+        key: 'Clé',
+        outward: 'Libellé sortant',
+        inward: 'Libellé entrant',
+        hierarchical: 'Hiérarchique',
+        scope: 'Portée',
+      },
+      yes: 'Oui',
+      no: 'Non',
+      scopes: { project: 'Projet', organization: 'Organisation' },
+      noEdit:
+        'Un type de lien du projet ne se modifie pas et ne se supprime pas ici ; ceux de l’organisation se gèrent dans l’Administration.',
+      create: {
+        button: 'Créer un type de lien',
+        title: 'Créer un type de lien',
+        key: 'Clé',
+        keyHint: 'Minuscules, chiffres et tirets bas, 40 caractères au plus (ex. verifie_par).',
+        keyInvalid:
+          'La clé commence par une lettre minuscule ; minuscules, chiffres et tirets bas.',
+        keyTaken: 'Un type de lien du projet porte déjà cette clé.',
+        keyNormalized: (key: string) => `La clé enregistrée sera ${key}.`,
+        outward: 'Libellé sortant',
+        outwardHint: 'Lu depuis le ticket d’origine (ex. « est vérifié par »).',
+        inward: 'Libellé entrant',
+        inwardHint: 'Lu depuis le ticket lié (ex. « vérifie »).',
+        hierarchical: 'Lien hiérarchique (parent et enfant, vue Arbre)',
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        saving: 'Création…',
+        failed: (message: string) => `La création a été refusée : ${message}`,
+        impact: {
+          title: 'Aperçu d’impact',
+          pending:
+            'Saisissez la clé et les deux libellés : l’impact s’affiche ici avant validation.',
+          create: (key: string, p: string, outward: string, inward: string) =>
+            `Le type de lien ${key} sera créé dans le projet ${p} : « ${outward} » dans un sens, « ${inward} » dans l’autre.`,
+          hierarchical:
+            'Il range les tickets en parents et enfants (vue Arbre, couverture par niveau).',
+          replaces: (key: string, label: string) =>
+            `Il remplace, dans ce projet, le type ${key} de l’organisation (« ${label} »).`,
+          permanent: 'Le type ne pourra plus être modifié ni supprimé depuis l’interface.',
+          clientNote:
+            'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
+        },
+      },
+      notifications: {
+        created: (key: string, p: string) => `Type de lien ${key} créé dans le projet ${p}.`,
+      },
+    },
+    reglesDeCouverture: {
+      title: 'Règles de couverture',
+      intro: (p: string) =>
+        `Les règles de couverture du projet ${p} : les siennes, puis celles de l’organisation qu’aucune règle du projet de même clé ne remplace. Le taux se lit dans le rapport de traçabilité.`,
+      loading: 'Chargement des règles de couverture',
+      loadError: {
+        title: 'Les règles de couverture n’ont pas pu être lues.',
+        retry: 'Réessayer',
+      },
+      empty: 'Aucune règle de couverture ne s’applique à ce projet.',
+      create: 'Créer une règle',
+      table: {
+        caption: (p: string) => `Règles de couverture du projet ${p}`,
+        key: 'Clé',
+        name: 'Nom',
+        fromTracker: 'Tracker visé',
+        linkType: 'Type de lien',
+        direction: 'Direction',
+        minCount: 'Liens min.',
+        threshold: 'Seuils',
+        scope: 'Portée',
+        actions: 'Actions',
+      },
+      directions: { in: 'Entrants', out: 'Sortants', any: 'Les deux' },
+      threshold: (target: number, warning: number | null) =>
+        warning === null ? `objectif ${target} %` : `objectif ${target} %, alerte ${warning} %`,
+      scopes: { project: 'Projet', organization: 'Organisation' },
+      inherited: 'reprise de l’organisation',
+      edit: 'Modifier',
+      editOf: (key: string) => `Modifier la règle ${key}`,
+      remove: 'Supprimer',
+      removeOf: (key: string) => `Supprimer la règle ${key}`,
+      dialog: {
+        createTitle: 'Créer une règle de couverture',
+        editTitle: (key: string) => `Modifier la règle ${key}`,
+        key: 'Clé',
+        keyHint:
+          'Minuscules, chiffres, tirets et tirets bas. La clé d’une règle de l’organisation la remplace dans ce projet.',
+        keyTaken: 'Une règle du projet porte déjà cette clé.',
+        name: 'Nom',
+        fromTracker: 'Tracker visé',
+        trackerNone: 'Choisissez un tracker…',
+        linkType: 'Type de lien',
+        linkNone: 'Choisissez un type de lien…',
+        direction: 'Direction',
+        minCount: 'Nombre de liens exigé (1 à 100)',
+        target: 'Objectif (%)',
+        warning: 'Seuil d’alerte (%)',
+        warningHint: 'Vide : pas d’alerte. Ne dépasse pas l’objectif.',
+        statuses: 'États concernés',
+        statusesHint: 'Clés d’état séparées par des virgules ; vide : tous les états.',
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        saving: 'Enregistrement…',
+        failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        impact: {
+          title: 'Aperçu d’impact',
+          pending:
+            'Renseignez clé, nom, tracker, type de lien et seuils valides : l’impact s’affiche ici avant validation.',
+          create: (key: string, from: string, link: string, min: number, target: number) =>
+            `La règle ${key} exigera ${min} lien${min > 1 ? 's' : ''} de type ${link} sur les tickets de ${from} (objectif ${target} %).`,
+          update: (key: string, from: string, link: string, min: number, target: number) =>
+            `La règle ${key} devient : ${from}, type ${link}, ${min} lien${min > 1 ? 's' : ''} au moins, objectif ${target} %.`,
+          replaces: (key: string, name: string) =>
+            `Elle remplace, dans ce projet, la règle ${key} de l’organisation (« ${name} »).`,
+          reports:
+            'Le rapport de traçabilité et la conformité du projet lisent la règle dès la validation.',
+          clientNote:
+            'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
+        },
+      },
+      removeDialog: {
+        title: (key: string) => `Supprimer la règle ${key}`,
+        impactTitle: 'Aperçu d’impact',
+        body: (key: string, p: string) => `La règle ${key} du projet ${p} est supprimée.`,
+        fallback: (key: string, name: string) =>
+          `La règle ${key} de l’organisation (« ${name} ») s’applique de nouveau au projet.`,
+        noFallback: 'Aucune règle de l’organisation ne prend sa place.',
+        cancel: 'Annuler',
+        confirm: 'Supprimer',
+        removing: 'Suppression…',
+        failed: (message: string) => `La suppression a été refusée : ${message}`,
+      },
+      notifications: {
+        created: (key: string, p: string) => `Règle ${key} créée dans le projet ${p}.`,
+        updated: (key: string) => `Règle ${key} modifiée.`,
+        removed: (key: string) => `Règle ${key} supprimée.`,
+      },
+    },
     trackersSection: {
       title: 'Trackers',
       intro: (p: string) =>

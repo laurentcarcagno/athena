@@ -107,14 +107,14 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'types-de-lien',
     group: 'trackers',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },
   {
     segment: 'regles-de-couverture',
     group: 'trackers',
-    delivered: false,
+    delivered: true,
     readRoles: ['admin'],
     writeRoles: ['admin'],
   },

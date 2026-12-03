@@ -13,6 +13,8 @@ import { ChampsPartagesView } from './ChampsPartagesView';
 import { TrackersSectionView } from './TrackersSectionView';
 import { ProjectGeneralView } from './ProjectGeneralView';
 import { ProjectGabaritView } from './ProjectGabaritView';
+import { LinkTypesSectionView } from './LinkTypesSectionView';
+import { CoverageRulesSectionView } from './CoverageRulesSectionView';
 import { BoardsView } from './BoardsView';
 import { AutomatisationsView } from './AutomatisationsView';
 import { BaselinesView } from './BaselinesView';
@@ -89,6 +91,10 @@ export function ProjectSettingsScreen() {
               <ProjectGeneralView project={p} canWrite={canWrite} />
             ) : section.segment === 'gabarit' ? (
               <ProjectGabaritView project={p} canWrite={canWrite} />
+            ) : section.segment === 'types-de-lien' ? (
+              <LinkTypesSectionView project={p} canWrite={canWrite} />
+            ) : section.segment === 'regles-de-couverture' ? (
+              <CoverageRulesSectionView project={p} canWrite={canWrite} />
             ) : section.segment === 'membres' ? (
               <MembresView project={p} canWrite={canWrite} />
             ) : section.segment === 'acces' ? (

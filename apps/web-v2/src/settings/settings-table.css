@@ -1,5 +1,6 @@
 /*
- * Tableau natif des sections des Paramètres du projet (phases du gabarit, L75) : légende, en-têtes de colonne en capitales, chiffres tabulaires, défilement horizontal.
+ * Tableau natif des sections des Paramètres du projet (phases du gabarit L75,
+ * types de lien et règles de couverture L76) : légende, en-têtes de colonne en capitales, chiffres tabulaires, défilement horizontal.
  * Rien d'autre que des jetons (lint-v2).
  */
 
@@ -54,4 +55,14 @@
   color: var(--ath-color-text-muted);
   font-size: var(--ath-text-caption-size);
   font-weight: var(--ath-text-body-weight);
+}
+
+.ath-settings-table__mono {
+  font-family: var(--ath-font-family-mono);
+}
+
+.ath-settings-table__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs);
 }
