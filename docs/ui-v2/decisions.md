@@ -1038,3 +1038,15 @@ Gabarit :
   - l'aperçu (`role="status"`) résume chaque changement en une phrase et rappelle que le plan officiel ne change pas ; après la création, la liste est relue et l'évaluation du scénario s'ouvre dans l'adresse (`?id=`).
 - Écarts et limites : un scénario ne se modifie ni ne se supprime (aucune opération ; il disparaît avec son portefeuille) ; la clé du ticket n'est pas vérifiée avant l'envoi (l'évaluation dit ce qu'elle trouve).
 - Alternatives écartées : un assistant en étapes par sorte de changement (plus long pour un scénario mixte) ; un sélecteur de tickets du portefeuille (aucune lecture de l'API ne les liste tous).
+
+## D-74 : Favoris et récents, écriture (lot L81, phase L)
+
+- Contexte : plan L81 (phase L). Le rail lisait les favoris et les récents (`GET /v1/me/pins`) et le Profil réglait l'ordre des favoris (L70), mais rien ne mettait en favori ni n'enregistrait une visite : les « Récents » ne bougeaient plus. API existante, non touchée : `PUT /v1/me/pins/favorite` (`PinEntry` + `favorite`) et `POST /v1/me/pins/visit` (`PinEntry`) ; `PinEntry` = `kind` (projet, tracker, vue, ticket), `project`, `ref` (1 à 120 caractères ; `TRACKER:identifiant` pour une vue), `label` (1 à 160).
+- Décision :
+  - **un magasin des favoris dans la coque** (`shell/pins.tsx`, contexte `PinsContext`) remplace la lecture seule du rail : le rail le lit, les écrans l'écrivent ; chaque écriture est suivie d'une relecture ;
+  - **l'étoile « Favori »** est un bouton à bascule (`aria-pressed`, fond et contour changés : la couleur ne porte pas seule l'état), texte visible « Favori » et nom accessible qui nomme la cible (« Favori : ticket SAT1-REQ-0042 », critère 2.5.3) ; placée dans l'en-tête de la vue d'ensemble du projet, du tableau d'un tracker et d'un ticket, et à côté du filtre enregistré ouvert (la « vue » de l'API). La liste du rail change aussitôt (mise à jour avant la réponse), revient en arrière si l'API refuse, et un toast dit le résultat ;
+  - **la visite** est enregistrée à l'ouverture de la vue d'ensemble d'un projet (une fois son nom connu) et d'un ticket (page ou tiroir), une seule fois par cible : un titre modifié n'en compte pas une autre. Elle est silencieuse ; son échec ne dérange personne ;
+  - le libellé envoyé est celui que montre le rail : nom du projet, du tracker ou du filtre, titre du ticket (ramené à une ligne, coupé à 160 caractères) ;
+  - rôles : ceux qui écrivent leur profil (admin, pm, pmo, manager, qa, team-member) ; un directeur lit ses favoris sans étoile ni visite (B-05) ; hors de la coque (écran rendu seul), ni étoile ni visite.
+- Écarts et limites : la visite d'un tracker ou d'une vue n'est pas enregistrée (le plan ne la demande pas, le rail les montre en favoris) ; l'étoile n'est pas posée dans les listes (tableaux, cartes du tableau de bord) pour ne pas multiplier les cibles.
+- Alternatives écartées : une étoile dans le rail lui-même (le rail ne connaît que les cibles déjà épinglées) ; un magasin global hors React (état partagé entre les tests, ordre des écritures moins sûr).
