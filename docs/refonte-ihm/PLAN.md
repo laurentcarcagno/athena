@@ -5,7 +5,7 @@ Fond : `PROMPT_REFONTE_IHM_ATHENA.md` (le quoi). Organisation : ce plan (le comm
 Référence visuelle : `design/` (export Claude Design, 10 planches). Icône : `logo-athena.svg` (seule marque valide).
 Relais entre agents : `docs/refonte-ihm/PROGRESS.md`. Livrables exigés par le prompt : `docs/ui-v2/`.
 
-> État : **plan validé le 2026-11-23** (réponses aux questions du § 8 : Q1 oui, Q2 dériver des motifs, Q3 à Q6 oui). Exécution en cours.
+> État : **plan validé le 2026-11-23** (réponses aux questions du § 8 : Q1 oui, Q2 dériver des motifs, Q3 à Q6 oui). Phases A à K terminées (L72, 2026-12-02). **Phase L (parité fonctionnelle, L73 à L84) ajoutée le 2026-12-03**, en cours.
 
 ---
 
@@ -743,7 +743,78 @@ Fin de phase : point d'étape.
   - nettoyage du Dockerfile, de nginx, de la CI et des e2e ;
   - documentation et `STATE.md` mis à jour.
 
-Point en suspens : la génération du thème de la page de connexion Keycloak dépend des anciens paquets de thèmes. Il faut la rebrancher sur `tokens-v2` (voir R5).
+Point en suspens : la génération du thème de la page de connexion Keycloak dépend des anciens paquets de thèmes. Il faut la rebrancher sur `tokens-v2` (voir R5). **Traité en L72.**
+
+### Phase L : parité fonctionnelle (ajoutée le 2026-12-03)
+
+Origine : le tri des remarques reportées (`reste-a-faire.md`, § 1.1). 30 des 33 « écarts » de l'inventaire sont des fonctions que la v1 offrait, que l'API sert, et que la v2 n'a jamais construites ; la v1 étant supprimée (L72), elles n'ont plus d'interface. Décision de l'utilisateur (2026-12-03) : les livrer avant de pousser la branche.
+
+Règles : celles du § 3 (définition de « fait »), sans exception. Back-end figé : toutes les opérations existent ; un manque de l'API va dans `besoins-api.md`. Règle de la phase J reconduite : toute modification de configuration affiche l'aperçu d'impact avant validation. Chaque lot passe ses opérations de « écart » à « oui » dans `docs/ui-v2/inventaire.md`, met à jour `urls.md`, ajoute une décision `D-nn` si un choix le demande, et retire la ligne de `reste-a-faire.md`. Numéros de tâche : `T-(0276+nn)`, comme les autres lots.
+
+#### L73 [ ] Projets : liste et création
+- **Opérations** : `Core_createProject` (lecture `Core_listProjects`, `Template_list`, `Template_versions`).
+- **Livrables** :
+  - écran `/projets` : liste des projets visibles (clé en mono, nom, criticité), filtre texte, lien vers la vue d'ensemble ;
+  - « Créer un projet » (administrateur) : clé, nom, gabarit de projet publié et sa version, criticité ; aperçu avant validation ; le projet créé s'ouvre ;
+  - entrée « Projets » au rail global et à la barre basse mobile ; la préférence d'accueil « Projets » mène à un écran livré.
+- **Motif** : M-Liste et M-Dialogue.
+
+#### L74 [ ] Créer un tracker
+- **Opérations** : `Core_createTracker` (lecture `TrackerType_list`, `TrackerTemplate_list`).
+- **Livrables** : dans Paramètres du projet, Trackers, « Créer un tracker » (`?creer=1`, cible de la redirection `/p/:p/trackers/new`) : départ d'un gabarit ou d'un type de tracker, clé et nom, champs, statuts et transitions repris du départ ; aperçu avant validation ; le tracker créé ouvre ses paramètres.
+- **Motif** : M-Liste et M-Dialogue.
+
+#### L75 [ ] Projet : informations générales, phases, cycle de vie
+- **Opérations** : `ProjectMeta_patch`, `ProjectTemplate_phaseDates`, `Lifecycle_transition` (lectures `ProjectMeta_get`, `ProjectTemplate_status`, `Lifecycle_forProject`, `Lifecycle_config`).
+- **Livrables** :
+  - section `general` des Paramètres du projet : dates de référence, sponsor, description, granularité de la capacité ;
+  - section `gabarit` : phases du gabarit et leurs dates prévues (début, fin, revue) ;
+  - Vue d'ensemble : changer l'état du cycle de vie du projet (transitions permises, motif, confirmation).
+- **Motif** : M-Fiche.
+
+#### L76 [ ] Types de lien et règles de couverture du projet
+- **Opérations** : `Core_createLinkType`, `Coverage_createProject`, `Coverage_updateProject`, `Coverage_removeProject` (lectures `Core_listLinkTypes` et règles du projet).
+- **Livrables** : sections `types-de-lien` (liste, créer) et `regles-de-couverture` (liste, créer, modifier, supprimer avec confirmation) des Paramètres du projet, aperçu avant validation.
+- **Motif** : M-Liste.
+
+#### L77 [ ] Circuit d'approbation d'un tracker
+- **Opérations** : `ItemApproval_flow`, `ItemApproval_setFlow`.
+- **Livrables** : onglet `approbation` des Paramètres du tracker : activer le circuit, étapes ordonnées (revue ou approbation, approbateurs nommés ou rôle, nombre minimal) réordonnables au clavier, aperçu avant validation.
+- **Motif** : M-Fiche.
+
+#### L78 [ ] Fiche ticket : sprint et citation de document
+- **Opérations** : `Agile_itemSprint`, `Integrations_docLink`.
+- **Livrables** : champ Sprint de la fiche (sprint courant du ticket, lien vers le sprint, déplacement par les opérations de sprint déjà livrées) ; « Ajouter une citation » dans l'onglet Liens (source documentaire et nœud cherchés).
+- **Motif** : M-Fiche.
+
+#### L79 [ ] Portefeuilles : gestion et rattachement des projets
+- **Opérations** : `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject`.
+- **Livrables** : créer, modifier et supprimer un portefeuille (confirmation) ; rattacher un projet (type, objet), forcer sa santé avec une note, le retirer.
+- **Motif** : M-Synthèse et M-Dialogue.
+
+#### L80 [ ] Scénarios de portefeuille
+- **Opérations** : `Prioritization_scenarioCreate`.
+- **Livrables** : créer un scénario (décalage d'un ticket, réallocation d'ETP, montant budgétaire), puis son évaluation déjà livrée.
+- **Motif** : M-Synthèse.
+
+#### L81 [ ] Favoris et récents
+- **Opérations** : `Pin_favorite`, `Pin_visit`.
+- **Livrables** : étoile « Favori » sur un projet, un tracker, une vue et un ticket ; visite enregistrée à l'ouverture d'un projet ou d'un ticket, pour que les « Récents » du rail vivent.
+- **Motif** : coque.
+
+#### L82 [ ] Gabarits de tableau de bord
+- **Opérations** : `DashboardTemplate_one`, `DashboardTemplate_update`, `DashboardTemplate_catalog`, `Dashboard_proposed`, `Dashboard_apply`.
+- **Livrables** : Administration : ouvrir et modifier un gabarit (onglets, cartes tirées du catalogue, rôles), aperçu avant validation ; Mon travail : gabarits proposés pour mon rôle, application (ajouter ou remplacer) avec aperçu.
+- **Motif** : M-Bento et M-Liste.
+
+#### L83 [ ] Extensions des plugins
+- **Opérations** : `Integrations_pluginAction`, `Integrations_pluginConnector`, `Integrations_pluginWidget`, `Integrations_listWidgets`.
+- **Livrables** : actions de plugins dans le menu de la fiche ; connecteurs dans Intégrations du projet (tester, synchroniser) ; cartes de plugins dans le catalogue de Mon travail et leur rendu.
+- **Motif** : M-Fiche et M-Bento.
+
+#### L84 [ ] Vérification de la parité fonctionnelle
+- **Livrables** : inventaire sans écart de fonction ; `parite-e2e-v1-v2.md` sans écart de parcours ; série complète (`pnpm check`, e2e stub, axe) ; captures des écrans ajoutés ; `reste-a-faire.md` et `STATE.md` à jour.
+- **Fin** : **arrêt et compte rendu à l'utilisateur**, puis push de la branche sur son accord.
 
 ## 6. Dépendances
 

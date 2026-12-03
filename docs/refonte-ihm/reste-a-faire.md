@@ -35,7 +35,7 @@ Conséquences visibles aujourd'hui :
 - la barre basse mobile n'a pas d'entrée Projets (`shell/mobile.tsx:34` ne la montre que si le rail l'a) ;
 - les favoris ne peuvent qu'être réordonnés (Profil), jamais ajoutés.
 
-Ces fonctions demandent une nouvelle série de lots (motifs M-Liste et M-Fiche), à planifier avant la fusion si la v2 doit remplacer la v1 sans perte.
+Planifiées le 2026-12-03 dans la phase L de `PLAN.md` (lots L73 à L84), à livrer avant de pousser la branche. Chaque lot retire ici les lignes qu'il livre.
 
 ### 1.2 Avant la fusion
 
