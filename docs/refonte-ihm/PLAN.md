@@ -812,7 +812,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : actions de plugins dans le menu de la fiche ; connecteurs dans Intégrations du projet (tester, synchroniser) ; cartes de plugins dans le catalogue de Mon travail et leur rendu.
 - **Motif** : M-Fiche et M-Bento.
 
-#### L84 [ ] Vérification de la parité fonctionnelle
+#### L84 [x] Vérification de la parité fonctionnelle
 - **Livrables** : inventaire sans écart de fonction ; `parite-e2e-v1-v2.md` sans écart de parcours ; série complète (`pnpm check`, e2e stub, axe) ; captures des écrans ajoutés ; `reste-a-faire.md` et `STATE.md` à jour.
 - **Fin** : **arrêt et compte rendu à l'utilisateur**, puis push de la branche sur son accord.
 

@@ -12,6 +12,19 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L84 : Vérification de la parité fonctionnelle (phase L, fin ; commits 1746ead `fix(web-v2)`, d541a51 `test(e2e)`, 1d2cd0c `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **inventaire** : 362/362, 359 « oui », 3 « écart », 0 « non » ; les 3 écarts (`SavedFilter_setDefault`, `Integrations_indexDocs`, `Notify_mentionable`) sont des opérations remplacées par d'autres, la fonction est livrée ; leur acceptation est demandée à l'utilisateur ;
+  - **`parite-e2e-v1-v2.md`** : plus aucun écart de parcours ; chaque ancien écart renvoie à la spec de son lot (L73 à L83) ; l'origine d'un lien suspect reste un écart accepté (`reste-a-faire.md` § 3) ;
+  - **axe sur les fenêtres ajoutées** : `atStep` (`support.ts`) à l'étape clé des 21 parcours stub de la phase L ; 4 contextes (encre et encre-contraste, clair et sombre, `E2E_V2_THEME`) : 4 × 20 tests verts, zéro violation ; un faux positif de React Aria écarté (région d'annonce, D-77) ;
+  - **captures** : 21 captures relues une à une (`captures/L84/`, encre clair, 1 280 × 720), les autres contextes contrôlés par axe sans capture ;
+  - **correctifs de la relecture** (1746ead) : barre de boutons de Général et d'Approbation, alignement des champs avec aide (règle de couverture, étape d'approbation), « Chercher » de la citation, en-têtes du tableau d'une carte de plugin, charge JSON en mono, étoile « Favori » pleine ;
+  - `reste-a-faire.md` : § 1.1 soldé, décision attendue sur les 3 écarts (§ 1.4), deux reprises de mise en page (§ 1.3), flake `arbre.spec.ts:32`, cause OpenBao de `history.test.ts` ; `STATE.md` à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 366 fichiers) sans constat ; **vitest web-v2 160 fichiers, 1 955/1 955** ; build web-v2 vert (CSP) ; **série `turbo run lint typecheck test` (hors e2e et sdk)** : 23 tâches sur 24 vertes (ui-v2 1 125, web-core 142, tokens-v2 113, cli 8, plugin-sdk 4, web-v2 1 955), `@athena/api#test` 993/1 006 avec 6 échecs d'environnement (OpenBao de l'infra de développement refuse le jeton de test : `openbao.test.ts` 4, `history.test.ts` 2 ; l'API n'a pas changé depuis L72) ; **e2e stub complet port 3100 : 238 passés, 90 ignorés (live), 2 échecs** — `gantt.spec.ts:180` et `arbre.spec.ts:32`, glisser-déposer sous charge, `arbre` vert 3 fois sur 3 seul.
+- Écarts au plan : aucun ; « axe » est joué sur les fenêtres ajoutées en plus des écrans principaux.
+- Décisions : D-77.
+- Points à vérifier : e2e live non joué (l'API et le BFF de développement ne tournent pas, seuls les conteneurs de l'infra sont démarrés) ; acceptation des 3 écarts par l'utilisateur ; push de la branche sur son accord.
+
 ## L83 : Extensions des plugins, cartes, actions et connecteurs (phase L ; commits b034046 `feat(web-v2)`, 4aa1936 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **cartes des plugins** (`plugins/PluginCards.tsx`) sous le tableau de bord de Mon travail et de la vue d'ensemble : `GET /v1/widgets`, puis `GET /v1/plugins/:id/widgets/:nom?project=` par carte ; rendu commun (`PluginModelView.tsx`) du modèle `table` (tableau natif légendé), d'un objet de valeurs simples (liste de définitions) ou d'un texte, phrase pour un modèle vide ou non pris en charge, panne avec « Réessayer » ; section absente sans carte, hors de la coque ou pour `finance` seul ;
