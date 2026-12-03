@@ -782,7 +782,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : onglet `approbation` des Paramètres du tracker : activer le circuit, étapes ordonnées (revue ou approbation, approbateurs nommés ou rôle, nombre minimal) réordonnables au clavier, aperçu avant validation.
 - **Motif** : M-Fiche.
 
-#### L78 [ ] Fiche ticket : sprint et citation de document
+#### L78 [x] Fiche ticket : sprint et citation de document
 - **Opérations** : `Agile_itemSprint`, `Integrations_docLink`.
 - **Livrables** : champ Sprint de la fiche (sprint courant du ticket, lien vers le sprint, déplacement par les opérations de sprint déjà livrées) ; « Ajouter une citation » dans l'onglet Liens (source documentaire et nœud cherchés).
 - **Motif** : M-Fiche.

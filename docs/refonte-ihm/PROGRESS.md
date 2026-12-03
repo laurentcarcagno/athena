@@ -12,6 +12,17 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L78 : Fiche ticket, sprint et citation de document (phase L ; commits 6c7de66 `feat(web-v2)`, aae474f `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **bloc Sprint** de la colonne des champs de la fiche (avant Temps) : sprint en cours ou planifié du ticket en lien vers `/p/:p/sprints/:id`, son état, ou « Aucun sprint (backlog) » ; « Ajouter à un sprint » pour qui écrit quand le ticket est hors sprint ; « Changer de sprint » (sprints ouverts, ou « Aucun sprint (retour au backlog) ») pour le responsable du projet et l'administrateur, seuls autorisés à retirer un ticket d'un sprint ; phrase d'aperçu avant « Valider », retrait puis ajout, toast, sprint relu ; échec de lecture : bloc masqué ;
+  - **« Ajouter une citation »** dans l'onglet Liens (section Citations de documents, désormais visible pour qui écrit même vide) : document du projet, recherche par UID ou texte dans ce document, résultats en boutons radio (nœud déjà cité inactif), phrase d'aperçu, `POST …/doc-links { source, uid }`, toast, citations relues ;
+  - tests : 4 tests du modèle de sprint, 3 du modèle de citation, 4 tests de la fiche (`TicketView.test.tsx`, bloc Sprint en lecture, ajout par un membre d'équipe, retour au backlog par l'administrateur, citation) ; le test d'ordre des titres compte la section Citations ; parcours e2e L78 dans `ticket.spec.ts` (changement de sprint, citation) et route par défaut `…/sprint → { sprint: null }` dans `stubApi` ;
+  - `docs/ui-v2` : inventaire (`Agile_itemSprint`, `Integrations_docLink` « oui », **20 écarts**), `urls.md`, D-71 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 345 fichiers) sans constat ; **vitest web-v2 complet 151 fichiers, 1 914/1 914** ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 230 passés, 85 ignorés (live), 1 échec** — `dashboard.spec.ts:111`, flake connu (délai sous charge), sans lien avec le lot.
+- Écarts au plan : aucun.
+- Décisions : D-71.
+- Points à vérifier : e2e live non joué (infra dev non démarrée).
+
 ## L77 : Circuit d'approbation d'un tracker (phase L ; commits d802359 `feat(web-v2)`, f96e56b `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **onglet Approbation des Paramètres du tracker** (livré, le dernier des sept onglets) : lecture pour tous les rôles du projet (état activé ou non, étapes dans l'ordre, type, personnes désignées et rôle qualité, décisions requises) ; écriture pour le responsable du projet et l'administrateur (`canManage`, comme l'API) ;
