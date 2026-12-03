@@ -777,7 +777,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : sections `types-de-lien` (liste, créer) et `regles-de-couverture` (liste, créer, modifier, supprimer avec confirmation) des Paramètres du projet, aperçu avant validation.
 - **Motif** : M-Liste.
 
-#### L77 [ ] Circuit d'approbation d'un tracker
+#### L77 [x] Circuit d'approbation d'un tracker
 - **Opérations** : `ItemApproval_flow`, `ItemApproval_setFlow`.
 - **Livrables** : onglet `approbation` des Paramètres du tracker : activer le circuit, étapes ordonnées (revue ou approbation, approbateurs nommés ou rôle, nombre minimal) réordonnables au clavier, aperçu avant validation.
 - **Motif** : M-Fiche.

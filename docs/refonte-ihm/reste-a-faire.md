@@ -12,7 +12,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 
 | Fonction | Opérations | Écran prévu |
 |---|---|---|
-| Définir le circuit d'approbation d'un tracker | `ItemApproval_flow`, `ItemApproval_setFlow` | Paramètres du tracker |
 | Créer, modifier, supprimer un portefeuille ; rattacher ou retirer un projet, forcer sa santé | `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject` | Portefeuilles |
 | Ajouter une citation de document | `Integrations_docLink` | Fiche ticket, onglet Liens |
 | Champ Sprint de la fiche | `Agile_itemSprint` | Fiche ticket |

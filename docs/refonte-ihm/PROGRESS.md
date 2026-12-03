@@ -12,6 +12,18 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L77 : Circuit d'approbation d'un tracker (phase L ; commits d802359 `feat(web-v2)`, f96e56b `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **onglet Approbation des Paramètres du tracker** (livré, le dernier des sept onglets) : lecture pour tous les rôles du projet (état activé ou non, étapes dans l'ordre, type, personnes désignées et rôle qualité, décisions requises) ; écriture pour le responsable du projet et l'administrateur (`canManage`, comme l'API) ;
+  - éditeur : case « Circuit activé », étapes en liste ordonnée de groupes « Étape n sur N » (nom, type revue / approbation, rôle assurance qualité, personnes ajoutées une à une et retirées par bouton nommé, décisions requises), « Monter » / « Descendre » avec focus qui suit l'étape et ordre annoncé (`status`), « Ajouter une étape », « Supprimer l'étape », « Rétablir » ; contrôles en miroir de `StepInput` / `FlowInput`, problèmes dits sur l'étape ; « Enregistrer » inactif si le circuit est invalide ou inchangé ; un tracker sans circuit ouvre sur une étape vide ;
+  - aperçu avant « Valider » (B-19) : création ou étapes avant → après, activation, étapes résumées, **invalidation des décisions en cours**, audit ; `PUT …/approval-flow`, toast ;
+  - tests : 6 tests du modèle (`approval-flow-model.test.ts`), 3 tests d'écran (`TrackerApprovalScreens.test.tsx`), spec e2e `approbation-l77.spec.ts` (1 parcours stub, 1 live) ; les tests qui attendaient l'onglet non livré (`tracker-fields-model.test.ts`, `TrackerSettingsScreens.test.tsx`, `parametres-tracker.spec.ts`) lisent désormais le circuit ;
+  - `docs/ui-v2` : inventaire (`ItemApproval_flow`, `ItemApproval_setFlow` « oui », **22 écarts**), `urls.md`, D-70 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 340 fichiers) sans constat ; **vitest web-v2 complet 149 fichiers, 1 903/1 903** ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 228 passés, 85 ignorés (live), 2 échecs** — `board.spec.ts:57` et `dashboard.spec.ts:111`, flakes connus (§ 1.2 de `reste-a-faire.md`) ; `dashboard.spec.ts:111` échoue 1 fois sur 3 puis 0 sur 3 en répétition isolée (délai sous charge), sans lien avec le lot.
+- Écarts au plan : aucun.
+- Décisions : D-70.
+- Points à vérifier : e2e live non joué (infra dev non démarrée).
+
 ## L76 : Types de lien et règles de couverture du projet (phase L ; commits d4a6357 `feat(web-v2)`, 1cf6cd3 `docs(ui-v2)`, ce commit `docs(refonte-ihm)` ; refactor préalable 5d0b53a)
 - Fait :
   - **section Types de lien** des Paramètres du projet (livrée) : tableau natif (clé en mono, libellés sortant et entrant, hiérarchique, portée Projet / Organisation) ; « Créer un type de lien » (admin et pm) : clé normalisée (minuscules, espaces et tirets en tirets bas, clé enregistrée annoncée), libre parmi les types du projet, libellés 1 à 100, lien hiérarchique ; aperçu (type créé, remplacement d'un type de l'organisation de même clé, pas de modification ni de suppression ensuite) ; `POST /v1/projects/:p/link-types`, toast, liste relue ;
