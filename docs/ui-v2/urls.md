@@ -58,7 +58,7 @@ Chaque écran du glossaire de l’inventaire a une adresse et une entrée du rai
 | Boîte de réception | `/notifications` | Boîte de réception |
 | Recherche | `/recherche` | Recherche |
 | Recherche du projet | `/p/:p/recherche` | Recherche : même page, préfiltrée par le projet courant |
-| Projets | `/projets` | Projets |
+| Projets | `/projets` | Projets : liste des projets visibles et filtre, « Créer un projet » réservé à l’administrateur (livrée L73) |
 | Portefeuilles | `/portefeuilles` | Portefeuilles |
 | Portefeuille | `/portefeuilles/:clé` | Portefeuilles : sections Santé (L53), Roadmap, Gates et Jalons (L54), Instantanés et Revues (L55), Risques, Actions, Alertes et Décisions (L56), Dépendances, Objectifs, Scoring, Scénarios et Valeur acquise (L57) et Demandes (L58) livrées, ainsi que le journal d’usage de la page Portefeuilles (L58) |
 | Charge | `/charge` | Charge : équipes et charge par personne livrées (L59), équipe choisie dans l’adresse (`?equipe=`) |
@@ -92,7 +92,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | Adresse | Statut | Écran | Module ou rôle |
 |---|---|---|---|
 | `/` | existante | Mon travail | compte connecté |
-| `/projets` | existante | Projets | compte connecté |
+| `/projets` | existante | Projets (livrée L73 : liste filtrable, création d’un projet depuis un gabarit, aperçu avant validation ; le projet créé s’ouvre sur `/p/:p`) | compte connecté |
 | `/recherche` | existante | Recherche | compte connecté |
 | `/notifications` | existante | Boîte de réception | compte connecté |
 | `/profil` | existante | Profil | compte connecté |

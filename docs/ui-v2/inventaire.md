@@ -82,7 +82,7 @@ Source : tags Core (tracker), TrackerType, TrackerTemplate, SharedField, Tree ; 
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Core_listTrackers` | `GET /v1/projects/{project}/trackers` | Rail du projet (trackers par groupe), page Trackers, sélecteur du fil d’Ariane, cible de création — rail du projet et sélecteurs (l’écran /projets reste en squelette) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_listTrackers` | `GET /v1/projects/{project}/trackers` | Rail du projet (trackers par groupe), page Trackers, sélecteur du fil d’Ariane, cible de création — rail du projet et sélecteurs | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Core_getTracker` | `GET /v1/projects/{project}/trackers/{tracker}` | Vues du tracker (liste dense, board, arbre) : définition des champs, statuts et transitions — vues du tracker et paramètres (L63/L64) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Core_createTracker` | `POST /v1/projects/{project}/trackers` | Paramètres du projet, Trackers : Créer un tracker (depuis un type ou un gabarit) — création d’un tracker non livrée, note de la section Trackers (L63) | admin, pm | responsable du projet | écart |
 | `Core_setLayout` | `PATCH /v1/projects/{project}/trackers/{tracker}/layout` | Paramètres du tracker, Disposition de la fiche (livrée L64) : personnaliser/enregistrer, revenir à l’automatique (`null`), aperçu du diff avant validation | admin, pm, pmo, manager, qa, team-member | administrateur du tracker | oui |
@@ -270,7 +270,7 @@ Source : tags Normative, Lifecycle, ProjectTemplate, Template.
 | `ProjectTemplate_advance` | `POST /v1/projects/{project}/template/phase/advance` | Rapports, Conformité (L49) : Passer la gate (décision nominative) ; la qualité décide quand le gabarit le prévoit pour la phase ; Paramètres du projet, Gabarit | admin, pm, qa | responsable du projet | oui |
 | `ProjectTemplate_preview` | `POST /v1/projects/{project}/template/upgrade-preview` | Administration, Gabarits de projet (`?projet=`) : aperçu d’une montée de version d’un projet (L67, rapport d’impact affiché avant « Appliquer ») ; aussi lu par Paramètres du projet, Gabarit | admin | — | oui |
 | `ProjectTemplate_upgrade` | `POST /v1/projects/{project}/template/upgrade` | Administration, Gabarits de projet (`?projet=`) : monter de version un projet (L67, après l’aperçu) ; aussi Paramètres du projet, Gabarit | admin | — | oui |
-| `Template_list` | `GET /v1/project-templates` | Administration, Gabarits de projet : liste (L67) | admin | — | oui |
+| `Template_list` | `GET /v1/project-templates` | Administration, Gabarits de projet : liste (L67) ; Projets, Créer un projet : choix du gabarit, de sa version et de la criticité (L73) | admin | — | oui |
 | `Template_create` | `POST /v1/project-templates` | Administration, Gabarits de projet : Créer un gabarit (L67) | admin | — | oui |
 | `Template_update` | `PUT /v1/project-templates/{key}` | Administration, Gabarits de projet : modifier le brouillon (L67) | admin | — | oui |
 | `Template_remove` | `DELETE /v1/project-templates/{key}` | Administration, Gabarits de projet : Supprimer (confirmation) (L67) | admin | — | oui |
@@ -524,8 +524,8 @@ Source : tag Core (liste et création de projets).
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K ; Boîte de réception, Abonnements : sélecteur de projet (L39) — rail, palette Ctrl K, sélecteurs (fil d’Ariane, abonnements L39) ; l’écran /projets reste en squelette | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Core_createProject` | `POST /v1/projects` | Projets : Créer un projet (depuis un gabarit de projet) — écran /projets en squelette, création de projet non livrée (L71) | admin | — | écart |
+| `Core_listProjects` | `GET /v1/projects` | Projets : liste des projets que je peux voir ; rail ; sélecteur du fil d’Ariane ; palette Ctrl K ; Boîte de réception, Abonnements : sélecteur de projet (L39) — écran /projets : liste filtrable, nom en lien vers la vue d’ensemble (L73) ; rail, palette Ctrl K, sélecteurs (fil d’Ariane, abonnements L39) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_createProject` | `POST /v1/projects` | Projets : Créer un projet (depuis un gabarit de projet) — écran /projets, « Créer un projet » : clé, nom, gabarit, version, criticité, aperçu avant validation, le projet créé s’ouvre (L73) | admin | — | oui |
 
 ## Bff
 
