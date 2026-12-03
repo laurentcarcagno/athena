@@ -102,8 +102,8 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/charge` | existante | Charge (livrée L59 : équipes, charge par personne, `?equipe=`) | ppm.portfolios |
 | `/capacite` | existante | Capacité (livrée L59 ; section Équipes : `?onglet=equipes`) | compte connecté |
 | `/finances` | existante | Finances (livrée L60 : onglets Catégories, Taux et Projet, `?onglet=` ; `?projet=` pour l’onglet Projet ; L61 : réels, import CSV, prévisions et coût du temps sur l’onglet Projet) | ppm.finance |
-| `/portefeuilles` | existante | Portefeuilles | ppm.portfolios |
-| `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53), avec les actions « Figer un instantané » et « Préparer la revue » (L55) | ppm.portfolios |
+| `/portefeuilles` | existante | Portefeuilles ; « Créer un portefeuille » (admin, pmo, L79) | ppm.portfolios |
+| `/portefeuilles/:clé` | existante | Portefeuille, section Santé (L53), avec les actions « Figer un instantané » et « Préparer la revue » (L55) et « Gérer les projets » (admin, pmo, pm, L79) ; l’en-tête porte « Modifier » et « Supprimer le portefeuille » (admin, pmo, L79) | ppm.portfolios |
 | `/portefeuilles/:clé/roadmap` | existante | Portefeuille, section Roadmap (L54) : frise, projets et jalons (`?vue=`), baseline comparée (`?baseline=`), projets clos inclus (`?clos=1`) | ppm.portfolios |
 | `/portefeuilles/:clé/instantanes` | nouvelle | Portefeuille, section Instantanés (L55) : liste, détail (`?id=`), comparaison (`?a=&b=`), prise d’un instantané manuel, rétention | ppm.portfolios |
 | `/portefeuilles/:clé/revues` | nouvelle | Portefeuille, section Revues (L55) : liste et préparation d’une revue, dossier à `/revues/:id` | ppm.portfolios |

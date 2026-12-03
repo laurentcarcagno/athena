@@ -396,12 +396,12 @@ Source : tags Portfolio, Dependency, Prioritization, PpmSettings.
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
 | `Portfolio_list` | `GET /v1/portfolios` | Portefeuilles : liste des portefeuilles que je peux voir — liste lue via `GET /v1/portfolios/summary` (L53) | admin, pm, pmo, director, finance | — | oui |
-| `Portfolio_create` | `POST /v1/portfolios` | Portefeuilles : Créer un portefeuille — portefeuille en lecture (L53), création non livrée | admin, pmo | — | écart |
+| `Portfolio_create` | `POST /v1/portfolios` | Portefeuilles : « Créer un portefeuille » — clé mise en forme, nom, description, responsable, aperçu, page du portefeuille ouverte (L79) | admin, pmo | — | oui |
 | `Portfolio_get` | `GET /v1/portfolios/{key}` | Portefeuille (L53) : en-tête de la page, avec projets rattachés, santé forcée et note | admin, pm, pmo, director, finance | — | oui |
-| `Portfolio_update` | `PATCH /v1/portfolios/{key}` | Portefeuille : modifier le portefeuille — portefeuille en lecture (L53), modification non livrée | admin, pmo | — | écart |
-| `Portfolio_remove` | `DELETE /v1/portfolios/{key}` | Portefeuille : Supprimer le portefeuille (confirmation) — portefeuille en lecture (L53), suppression non livrée | admin, pmo | — | écart |
-| `Portfolio_setProject` | `PUT /v1/portfolios/{key}/projects/{project}` | Portefeuille : Ajouter un projet, ou forcer sa santé avec une note — rattachement de projets non livré (L53) | admin, pm, pmo | — | écart |
-| `Portfolio_removeProject` | `DELETE /v1/portfolios/{key}/projects/{project}` | Portefeuille : Retirer un projet — retrait de projets non livré (L53) | admin, pm, pmo | — | écart |
+| `Portfolio_update` | `PATCH /v1/portfolios/{key}` | Portefeuille : « Modifier » dans l’en-tête — nom, description, responsable, seuls les changements envoyés (L79) | admin, pmo | — | oui |
+| `Portfolio_remove` | `DELETE /v1/portfolios/{key}` | Portefeuille : « Supprimer le portefeuille » dans l’en-tête — confirmation qui dit les projets détachés et ce qui disparaît avec lui (L79) | admin, pmo | — | oui |
+| `Portfolio_setProject` | `PUT /v1/portfolios/{key}/projects/{project}` | Portefeuille, Santé : « Gérer les projets » — ajouter un projet (type livraison ou pilotage, objet), forcer sa santé avec une note ou revenir à la santé calculée (L79) | admin, pm, pmo | — | oui |
+| `Portfolio_removeProject` | `DELETE /v1/portfolios/{key}/projects/{project}` | Portefeuille, Santé : « Gérer les projets », retirer un projet (confirmation) (L79) | admin, pm, pmo | — | oui |
 | `Portfolio_summaries` | `GET /v1/portfolios/summary` | Portefeuilles (L53) : liste des portefeuilles avec synthèse de chacun (santé, avancement) | admin, pm, pmo, director, finance | — | oui |
 | `Portfolio_health` | `GET /v1/portfolios/{key}/health` | Portefeuille, Santé (L53) : tableau de santé de chaque projet (forcée avec note, phase, prochaine revue, risque maximal) ; cartes Santé et Tuiles du portefeuille du tableau de bord (L37) | admin, pm, pmo, director, finance | — | oui |
 | `Portfolio_trend` | `GET /v1/portfolios/{key}/trend` | Portefeuille, Santé (L53) : instantané précédent, pour la flèche de tendance de chaque projet | admin, pm, pmo, director, finance | — | oui |
