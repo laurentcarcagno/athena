@@ -436,6 +436,36 @@ export const fr = {
       removeFailed: (message: string) => `La saisie n’a pas été supprimée. ${message}`,
       close: 'Fermer',
     },
+    sprintBlock: {
+      title: 'Sprint',
+      none: 'Aucun sprint (backlog)',
+      state: (state: string) =>
+        state === 'active' ? 'en cours' : state === 'planned' ? 'planifié' : 'ouvert',
+      openLabel: (name: string) => `Ouvrir le sprint ${name}`,
+      add: 'Ajouter à un sprint',
+      move: 'Changer de sprint',
+      managerOnly: 'Seul le responsable du projet change un ticket de sprint.',
+      addTitle: (key: string) => `Ajouter ${key} à un sprint`,
+      moveTitle: (key: string) => `Changer ${key} de sprint`,
+      target: 'Sprint',
+      choose: 'Choisir un sprint',
+      option: (name: string, state: string) => `${name} (${state})`,
+      toBacklog: 'Aucun sprint (retour au backlog)',
+      previewAdd: (key: string, name: string) => `${key} rejoint le sprint « ${name} ».`,
+      previewMove: (key: string, from: string, to: string) =>
+        `${key} quitte le sprint « ${from} » et rejoint « ${to} ».`,
+      previewBacklog: (key: string, from: string) =>
+        `${key} quitte le sprint « ${from} » et revient au backlog.`,
+      moved: (key: string, name: string) => `${key} est dans le sprint « ${name} ».`,
+      movedBacklog: (key: string) => `${key} est revenu au backlog.`,
+      failed: (message: string) =>
+        `Le changement de sprint n’a pas abouti. ${message} La fiche montre le sprint actuel du ticket.`,
+      sprintsFailed: 'Les sprints du projet n’ont pas pu être lus.',
+      noSprint: 'Aucun autre sprint ouvert dans ce projet.',
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      close: 'Fermer',
+    },
     development: {
       title: 'Développement',
       noBranch: 'Aucune branche',
@@ -449,6 +479,30 @@ export const fr = {
       remaining: 'Reste',
       none: '—',
       fieldOf: (label: string) => `champ « ${label} »`,
+    },
+    citationDialog: {
+      title: (key: string) => `Ajouter une citation à ${key}`,
+      description:
+        'Le ticket cite une exigence ou une section d’un document indexé. Si le document change, la citation devient suspecte.',
+      document: 'Document',
+      documentsFailed: 'Les documents du projet n’ont pas pu être lus.',
+      noDocuments: 'Aucun document n’est indexé dans ce projet.',
+      searchLabel: 'Chercher dans le document',
+      query: 'UID ou texte',
+      queryHint: 'Un UID entier ou son début, ou des mots du texte.',
+      search: 'Chercher',
+      searchFailed: 'La recherche n’a pas abouti.',
+      noHit: 'Aucun nœud ne correspond dans ce document.',
+      results: (count: number) =>
+        count === 1 ? 'Nœud à citer (1 résultat)' : `Nœud à citer (${count} résultats)`,
+      alreadyCited: '(déjà cité)',
+      preview: (key: string, uid: string, title: string, document: string) =>
+        `${key} citera ${uid}${title ? ` « ${title} »` : ''} du document « ${document} ».`,
+      added: (key: string, uid: string) => `${key} cite désormais ${uid}.`,
+      failed: (message: string) => `La citation n’a pas été ajoutée. ${message}`,
+      cancel: 'Annuler',
+      confirm: 'Ajouter',
+      close: 'Fermer',
     },
     linksTab: {
       loading: 'Chargement des liens',
@@ -487,6 +541,8 @@ export const fr = {
       removeFailed: (message: string) => `Le lien n’a pas été retiré. ${message}`,
       otherLocked: (key: string, name: string) =>
         `Le lien n’a pas été modifié : ${key} est en cours de modification par ${name}. Réessayez quand ${name} aura rendu la main.`,
+      addCitation: 'Ajouter une citation',
+      noCitation: 'Ce ticket ne cite aucun document.',
       citations: 'Citations de documents',
       citationsFailed: 'Les citations de documents n’ont pas pu être lues.',
       citationsLabel: 'Citations de documents du ticket',

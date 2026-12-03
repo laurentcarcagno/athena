@@ -1029,6 +1029,87 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(drawer.getByRole('button', { name: /^Valider/ })).toHaveCount(0);
   });
 
+  test('L78 : bloc Sprint (changer de sprint : retrait puis ajout) et « Ajouter une citation » (document, recherche, POST)', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const csp = await watchCsp(page);
+    const unexpected = await stubApi(page);
+    await stubTicket(page);
+    const writes: string[] = [];
+    let sprint: unknown = { id: 'sp1', name: 'Sprint 12', state: 'active' };
+    await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/sprint$/, (route) =>
+      json(route, { sprint }),
+    );
+    await page.route(/\/v1\/projects\/SAT1\/sprints$/, (route) =>
+      json(route, [
+        { id: 'sp1', name: 'Sprint 12', state: 'active' },
+        { id: 'sp2', name: 'Sprint 13', state: 'planned' },
+      ]),
+    );
+    await page.route(/\/v1\/projects\/SAT1\/sprints\/[^/]+\/items(\/[^/]+)?$/, (route) => {
+      const request = route.request();
+      writes.push(`${request.method()} ${new URL(request.url()).pathname}`);
+      if (request.method() === 'POST') sprint = { id: 'sp2', name: 'Sprint 13', state: 'planned' };
+      return route.fulfill({ status: 204 });
+    });
+    await page.route(/\/v1\/projects\/SAT1\/docs$/, (route) =>
+      json(route, [{ id: 'urd.sdoc', source: 'urd', path: 'urd.sdoc', title: 'Besoins' }]),
+    );
+    await page.route(/\/v1\/projects\/SAT1\/docs\/search\?/, (route) =>
+      json(route, [
+        { uid: 'REQ-532', docId: 'urd.sdoc', type: 'REQUIREMENT', title: 'Resets', match: 'uid' },
+      ]),
+    );
+    const citations: unknown[] = [];
+    await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/doc-links$/, (route) => {
+      if (route.request().method() === 'POST') {
+        citations.push(route.request().postDataJSON());
+        return route.fulfill({ status: 204 });
+      }
+      return json(route, []);
+    });
+    await page.goto(`${BASE}p/SAT1/a/${KEY}`);
+    await expectStart(page);
+    // bloc Sprint : le sprint du ticket, lien vers sa page ; l'administrateur le change de sprint
+    const block = page.getByRole('region', { name: 'Sprint' });
+    await expect(block.getByRole('link', { name: 'Ouvrir le sprint Sprint 12' })).toHaveAttribute(
+      'href',
+      '/p/SAT1/sprints/sp1',
+    );
+    await block.getByRole('button', { name: 'Changer de sprint' }).click();
+    const move = page.getByRole('dialog', { name: `Changer ${KEY} de sprint` });
+    await move.getByRole('button', { name: /Sprint/ }).click();
+    await page.getByRole('option', { name: 'Sprint 13 (planifié)' }).click();
+    await expect(move.getByRole('status')).toHaveText(
+      `${KEY} quitte le sprint « Sprint 12 » et rejoint « Sprint 13 ».`,
+    );
+    expect(writes).toEqual([]);
+    await move.getByRole('button', { name: 'Valider' }).click();
+    await expect(block.getByRole('link', { name: 'Ouvrir le sprint Sprint 13' })).toBeVisible();
+    expect(writes).toEqual([
+      `DELETE /v1/projects/SAT1/sprints/sp1/items/${KEY}`,
+      'POST /v1/projects/SAT1/sprints/sp2/items',
+    ]);
+    // onglet Liens : « Ajouter une citation »
+    const section = page.getByRole('region', { name: 'Citations de documents du ticket' });
+    await section.getByRole('button', { name: 'Ajouter une citation' }).click();
+    const dialog = page.getByRole('dialog', { name: `Ajouter une citation à ${KEY}` });
+    await expect(dialog.getByRole('button', { name: /Document/ })).toContainText('Besoins');
+    await dialog.getByRole('textbox', { name: 'UID ou texte' }).fill('REQ-532');
+    await dialog.getByRole('button', { name: 'Chercher' }).click();
+    await dialog.getByRole('radio', { name: /REQ-532/ }).check({ force: true });
+    await expect(dialog.getByRole('status')).toHaveText(
+      `${KEY} citera REQ-532 « Resets » du document « Besoins ».`,
+    );
+    await dialog.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await expect.poll(() => citations).toEqual([{ source: 'urd', uid: 'REQ-532' }]);
+    await expect(dialog).toBeHidden();
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
+    expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
+  });
+
   test('à 390 px : pas de défilement horizontal, la colonne des champs passe sous le contenu', async ({
     page,
   }) => {

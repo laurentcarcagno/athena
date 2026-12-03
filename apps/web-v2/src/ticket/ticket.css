@@ -511,6 +511,10 @@
   gap: var(--ath-gap-sm);
 }
 
+.ath-links__citations > .ath-btn {
+  align-self: flex-start;
+}
+
 .ath-tests__summary {
   margin: 0;
   color: var(--ath-color-text-muted);
@@ -624,6 +628,44 @@
   align-items: center;
   gap: var(--ath-gap-sm) var(--ath-gap-md);
   font-size: var(--ath-text-secondary-size);
+}
+
+/* Bloc Sprint (L78) : le sprint du ticket, son état, puis l'action selon les droits. */
+.ath-sprint-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-sprint-block__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  margin: 0;
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-sprint-block__state {
+  color: var(--ath-color-text-muted);
+}
+
+/* « Ajouter une citation » (L78) : recherche dans un document, résultats en boutons radio. */
+.ath-citation__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-citation__uid {
+  font-family: var(--ath-text-cell-id-family);
+  font-size: var(--ath-text-cell-id-size);
+}
+
+.ath-citation__cited {
+  color: var(--ath-color-text-muted);
 }
 
 .ath-figures__tiles {

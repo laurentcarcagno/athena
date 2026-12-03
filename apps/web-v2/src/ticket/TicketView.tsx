@@ -21,6 +21,9 @@ import { useShortcut, useShortcutAria, useShortcutLabel } from '../shell/keys/re
 import { startTracking, useStoredTimer } from '../shell/bar/timer-store';
 import { notify } from '../shell/toasts';
 import { ApprovalBlock, DevelopmentBlock, TimeBlock } from './AsideBlocks';
+import { SprintBlock } from './SprintBlock';
+import { sprintRightsOf } from './sprint-model';
+import { useTicketSprint } from './use-ticket-sprint';
 import { BackportDialog } from './BackportDialog';
 import { CodeDialog, type CodeAction } from './CodeDialog';
 import { FieldRow, InPlaceText } from './FieldRow';
@@ -132,6 +135,8 @@ export function TicketView({
   // — liens et citations (onglets, bandeau) ; l'onglet ouvert vient de l'adresse, sinon d'une mémoire locale
   const links = useTicketLinks(project, key);
   const citations = useTicketCitations(project, key);
+  // — sprint du ticket (L78) : bloc Sprint de la colonne des champs ; le déplacement entre sprints revient au responsable du projet
+  const sprint = useTicketSprint(project, key);
   // — code (GitLab) et temps passé : onglets Code et Temps, blocs Développement et Temps de la colonne des champs
   const code = useTicketCode(project, key);
   const time = useTicketTime(project, key);
@@ -759,6 +764,18 @@ export function TicketView({
               titleLevel={sectionLevel}
               onNewBranch={() => setCodeAction({ kind: 'branch' })}
               onBackport={() => setBackporting(true)}
+            />
+            <SprintBlock
+              project={project}
+              ticket={key}
+              load={sprint.load}
+              rights={sprintRightsOf(
+                sprint.load.status === 'ready' ? sprint.load.sprint : null,
+                writes && !heldByOther,
+                manager && !heldByOther,
+              )}
+              titleLevel={sectionLevel}
+              onMoved={sprint.reload}
             />
             <TimeBlock
               time={time}

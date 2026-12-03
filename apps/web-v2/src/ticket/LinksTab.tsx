@@ -17,6 +17,7 @@ import { ticketPath } from '../shell/bar/palette-model';
 import { projectOf } from '../shell/drawer/ticket-param';
 import { notify } from '../shell/toasts';
 import { sideOf, type DocCitation, type LinkEntry } from './links-model';
+import { CitationDialog } from './CitationDialog';
 import { CitationList, type Acknowledge } from './SuspectBanner';
 import type { TicketCitations, TicketLinks } from './use-ticket-links';
 
@@ -220,7 +221,13 @@ export function LinksTab({
           {failure}
         </p>
       ) : null}
-      <Citations citations={citations} acknowledge={acknowledge} canWrite={canWrite} />
+      <Citations
+        project={project}
+        ticket={ticket.key}
+        citations={citations}
+        acknowledge={acknowledge}
+        canWrite={canWrite}
+      />
       <Modal
         role="alertdialog"
         size="sm"
@@ -332,18 +339,27 @@ function LinkItem({
   );
 }
 
-/** Les citations de documents du ticket, à la suite des liens : seules les citations lues s'écrivent, une panne se dit sans bloquer l'onglet. */
+/**
+ * Les citations de documents du ticket, à la suite des liens : seules les citations lues s'écrivent, une panne se dit sans bloquer
+ * l'onglet. « Ajouter une citation » (L78) ouvre la fenêtre de choix d'un nœud documentaire ; sans droit d'écriture ni citation, la
+ * section n'apparaît pas.
+ */
 function Citations({
+  project,
+  ticket,
   citations,
   acknowledge,
   canWrite,
 }: {
+  project: string;
+  ticket: string;
   citations: TicketCitations;
   acknowledge: Acknowledge;
   canWrite: boolean;
 }) {
   const t = useT().ticket;
   const L = t.linksTab;
+  const [adding, setAdding] = useState(false);
   const { load } = citations;
   if (load.status === 'loading') return null;
   if (load.status === 'error')
@@ -353,11 +369,30 @@ function Citations({
       </p>
     );
   const list: DocCitation[] = load.citations;
-  if (list.length === 0) return null;
+  if (list.length === 0 && !canWrite) return null;
   return (
     <section className="ath-links__citations" aria-label={L.citationsLabel}>
       <h3 className="ath-ticket__block-title">{L.citations}</h3>
-      <CitationList citations={list} canWrite={canWrite} acknowledge={acknowledge} />
+      {list.length > 0 ? (
+        <CitationList citations={list} canWrite={canWrite} acknowledge={acknowledge} />
+      ) : (
+        <p className="ath-ticket__hint">{L.noCitation}</p>
+      )}
+      {canWrite ? (
+        <>
+          <Button variant="secondary" size="sm" onPress={() => setAdding(true)}>
+            {L.addCitation}
+          </Button>
+          <CitationDialog
+            isOpen={adding}
+            onOpenChange={setAdding}
+            project={project}
+            ticket={ticket}
+            cited={list}
+            onAdded={citations.reload}
+          />
+        </>
+      ) : null}
     </section>
   );
 }

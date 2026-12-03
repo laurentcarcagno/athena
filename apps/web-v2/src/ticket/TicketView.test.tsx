@@ -235,6 +235,17 @@ interface World {
   write?: (method: string, url: string) => Response | Promise<Response>;
   /** `GET …/export-control` (L62) : ayants droit du contrôle export et tickets marqués. */
   exportControl?: unknown;
+  /** `GET …/artifacts/:clé/sprint` (L78) : le sprint du ticket, lu à chaque appel ; sans lui, 404 (bloc absent). */
+  sprint?: () => unknown;
+  /** `GET …/sprints` (L78) : les sprints du projet. */
+  sprints?: unknown[];
+  /** Retrait ou ajout d'un ticket à un sprint (L78) ; par défaut 204. */
+  sprintWrite?: (method: string, url: string) => Response | Promise<Response>;
+  /** `GET …/docs` et `GET …/docs/search` (L78) : documents du projet et résultats de recherche. */
+  docs?: unknown[];
+  docHits?: unknown[];
+  /** `POST …/doc-links` (L78) ; par défaut 204. */
+  citation?: (body: { source: string; uid: string }) => Response | Promise<Response>;
 }
 
 function stubApi(world: World = {}) {
@@ -297,6 +308,18 @@ function stubApi(world: World = {}) {
       const neighbor = neighborKey ? world.artifacts?.[neighborKey] : undefined;
       if (neighbor !== undefined && method === 'GET')
         return typeof neighbor === 'number' ? json(neighbor, { error: 'x' }) : json(200, neighbor);
+      // le sprint du ticket et les documents à citer (L78)
+      if (/\/artifacts\/[^/]+\/sprint$/.test(url))
+        return world.sprint ? json(200, world.sprint()) : json(404, { error: 'inconnu' });
+      if (url === '/v1/projects/SAT1/sprints') return json(200, world.sprints ?? []);
+      if (/\/sprints\/[^/]+\/items(\/[^/]+)?$/.test(url))
+        return world.sprintWrite
+          ? world.sprintWrite(method, url)
+          : new Response(null, { status: 204 });
+      if (url === '/v1/projects/SAT1/docs') return json(200, world.docs ?? []);
+      if (url.startsWith('/v1/projects/SAT1/docs/search?')) return json(200, world.docHits ?? []);
+      if (url.endsWith('/doc-links') && method === 'POST')
+        return world.citation ? world.citation(body) : new Response(null, { status: 204 });
       if (
         world.write &&
         (method === 'DELETE' || /\/clear-suspect$|\/acknowledge$/.test(url)) &&
@@ -1142,6 +1165,8 @@ describe('tiroir : titres et accessibilité', () => {
       'H3:Description',
       'H3:Suivi',
       'H3:Temps',
+      // onglet Liens : la section des citations s'offre à qui écrit, même vide (« Ajouter une citation », L78)
+      'H3:Citations de documents',
     ]);
     expect(levels.some((l) => l.startsWith('H1'))).toBe(false);
     const result = await axe.run(container, { rules: { 'color-contrast': { enabled: false } } });
@@ -2796,5 +2821,159 @@ describe('rendu des onglets : mêmes pastilles, panne dite', () => {
     await userEvent.setup().click(await tab(/^Tests/));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain(t.linksTab.failed('Panne.'));
+  });
+});
+
+describe('sprint du ticket et citation de document (L78)', () => {
+  const S = t.sprintBlock;
+  const C = t.citationDialog;
+  const SPRINTS = [
+    { id: 'sp1', name: 'Sprint 12', state: 'active' },
+    { id: 'sp2', name: 'Sprint 13', state: 'planned' },
+    { id: 'sp0', name: 'Sprint 11', state: 'closed' },
+  ];
+
+  it('le bloc Sprint montre le sprint du ticket, lien vers sa page ; un membre d’équipe ne le change pas', async () => {
+    stubApi({ sprint: () => ({ sprint: { id: 'sp1', name: 'Sprint 12', state: 'active' } }) });
+    mount();
+    const block = await screen.findByRole('region', { name: S.title });
+    expect(
+      within(block)
+        .getByRole('link', { name: S.openLabel('Sprint 12') })
+        .getAttribute('href'),
+    ).toBe('/p/SAT1/sprints/sp1');
+    expect(within(block).getByText(S.state('active'))).toBeTruthy();
+    expect(within(block).getByText(S.managerOnly)).toBeTruthy();
+    expect(within(block).queryByRole('button')).toBeNull();
+  });
+
+  it('un membre d’équipe ajoute un ticket hors sprint à un sprint ouvert : aperçu, POST, toast', async () => {
+    let sprint: unknown = { sprint: null };
+    const calls = stubApi({
+      sprint: () => sprint,
+      sprints: SPRINTS,
+      sprintWrite: (method) => {
+        if (method === 'POST')
+          sprint = { sprint: { id: 'sp2', name: 'Sprint 13', state: 'planned' } };
+        return new Response(null, { status: 204 });
+      },
+    });
+    const user = userEvent.setup();
+    mount();
+    const block = await screen.findByRole('region', { name: S.title });
+    expect(within(block).getByText(S.none)).toBeTruthy();
+    await user.click(within(block).getByRole('button', { name: S.add }));
+    const dialog = await screen.findByRole('dialog', { name: S.addTitle('SAT1-REQ-0042') });
+    await user.click(within(dialog).getByRole('button', { name: new RegExp(S.target) }));
+    const options = within(await screen.findByRole('listbox')).getAllByRole('option');
+    // les sprints ouverts seulement ; pas de « retour au backlog » pour un ticket hors sprint
+    expect(options.map((o) => o.textContent)).toEqual([
+      S.option('Sprint 12', S.state('active')),
+      S.option('Sprint 13', S.state('planned')),
+    ]);
+    await user.click(options[1]!);
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      S.previewAdd('SAT1-REQ-0042', 'Sprint 13'),
+    );
+    await user.click(within(dialog).getByRole('button', { name: S.confirm }));
+    await waitFor(() =>
+      expect(vi.mocked(notify)).toHaveBeenCalledWith({
+        message: S.moved('SAT1-REQ-0042', 'Sprint 13'),
+      }),
+    );
+    expect(
+      calls.filter((c) => /\/sprints\/.+\/items/.test(c.url)).map((c) => [c.method, c.url, c.body]),
+    ).toEqual([['POST', '/v1/projects/SAT1/sprints/sp2/items', { artifact: 'SAT1-REQ-0042' }]]);
+    expect(await within(block).findByRole('link', { name: S.openLabel('Sprint 13') })).toBeTruthy();
+  });
+
+  it('l’administrateur rend le ticket au backlog : retrait du sprint courant', async () => {
+    const calls = stubApi({
+      roles: ['athena-admin'],
+      sprint: () => ({ sprint: { id: 'sp1', name: 'Sprint 12', state: 'active' } }),
+      sprints: SPRINTS,
+    });
+    const user = userEvent.setup();
+    mount();
+    const block = await screen.findByRole('region', { name: S.title });
+    await user.click(within(block).getByRole('button', { name: S.move }));
+    const dialog = await screen.findByRole('dialog', { name: S.moveTitle('SAT1-REQ-0042') });
+    await user.click(within(dialog).getByRole('button', { name: new RegExp(S.target) }));
+    await user.click(
+      within(await screen.findByRole('listbox')).getByRole('option', { name: S.toBacklog }),
+    );
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      S.previewBacklog('SAT1-REQ-0042', 'Sprint 12'),
+    );
+    await user.click(within(dialog).getByRole('button', { name: S.confirm }));
+    await waitFor(() =>
+      expect(vi.mocked(notify)).toHaveBeenCalledWith({
+        message: S.movedBacklog('SAT1-REQ-0042'),
+      }),
+    );
+    expect(
+      calls.filter((c) => /\/sprints\/.+\/items/.test(c.url)).map((c) => [c.method, c.url]),
+    ).toEqual([['DELETE', '/v1/projects/SAT1/sprints/sp1/items/SAT1-REQ-0042']]);
+  });
+
+  it('« Ajouter une citation » : document, recherche, nœud déjà cité inactif, aperçu, POST { source, uid }', async () => {
+    const calls = stubApi({
+      docLinks: [{ source: 'srs', uid: 'REQ-001', title: 'Démarrage', status: '', suspect: false }],
+      docs: [{ id: 'srs.sdoc', source: 'srs', path: 'srs.sdoc', title: 'Spécification' }],
+      docHits: [
+        {
+          uid: 'REQ-001',
+          docId: 'srs.sdoc',
+          type: 'REQUIREMENT',
+          title: 'Démarrage',
+          match: 'prefix',
+        },
+        {
+          uid: 'REQ-002',
+          docId: 'srs.sdoc',
+          type: 'REQUIREMENT',
+          title: 'Reprise',
+          match: 'prefix',
+        },
+      ],
+    });
+    const user = userEvent.setup();
+    mount();
+    const section = await screen.findByRole('region', { name: t.linksTab.citationsLabel });
+    await user.click(within(section).getByRole('button', { name: t.linksTab.addCitation }));
+    const dialog = await screen.findByRole('dialog', { name: C.title('SAT1-REQ-0042') });
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('button', { name: new RegExp(C.document) }).textContent,
+      ).toContain('Spécification'),
+    );
+    await user.type(within(dialog).getByRole('textbox', { name: C.query }), 'REQ');
+    await user.click(within(dialog).getByRole('button', { name: C.search }));
+    const group = await within(dialog).findByRole('radiogroup', { name: C.results(2) });
+    expect(
+      within(group)
+        .getByRole('radio', { name: /REQ-001/ })
+        .hasAttribute('disabled'),
+    ).toBe(true);
+    await user.click(within(group).getByRole('radio', { name: /REQ-002/ }));
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      C.preview('SAT1-REQ-0042', 'REQ-002', 'Reprise', 'Spécification'),
+    );
+    await user.click(within(dialog).getByRole('button', { name: C.confirm }));
+    await waitFor(() =>
+      expect(vi.mocked(notify)).toHaveBeenCalledWith({
+        message: C.added('SAT1-REQ-0042', 'REQ-002'),
+      }),
+    );
+    expect(calls.filter((c) => c.method === 'POST' && c.url.endsWith('/doc-links'))).toEqual([
+      {
+        method: 'POST',
+        url: '/v1/projects/SAT1/artifacts/SAT1-REQ-0042/doc-links',
+        body: { source: 'srs', uid: 'REQ-002' },
+      },
+    ]);
+    expect(calls.some((c) => c.url === '/v1/projects/SAT1/docs/search?q=REQ&doc=srs.sdoc')).toBe(
+      true,
+    );
   });
 });

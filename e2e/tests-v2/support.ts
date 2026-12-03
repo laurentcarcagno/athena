@@ -114,6 +114,10 @@ export async function stubApi(
       ? json(route, { lock: null })
       : route.fulfill({ status: 204 }),
   );
+  // Le sprint d'un ticket (L78, bloc Sprint de la fiche) : aucun par défaut (une spec qui l'essaie pose sa propre route).
+  await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/sprint$/, (route) =>
+    json(route, { sprint: null }),
+  );
   await page.route('**/v1/me/preferences', (route) => json(route, {}));
   await page.route('**/v1/appearance', (route) =>
     json(route, { defaultTheme: 'encre', allowedThemes: [] }),

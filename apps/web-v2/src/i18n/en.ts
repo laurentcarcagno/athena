@@ -423,6 +423,36 @@ export const en: Dictionary = {
       removeFailed: (message: string) => `The entry was not deleted. ${message}`,
       close: 'Close',
     },
+    sprintBlock: {
+      title: 'Sprint',
+      none: 'No sprint (backlog)',
+      state: (state: string) =>
+        state === 'active' ? 'in progress' : state === 'planned' ? 'planned' : 'open',
+      openLabel: (name: string) => `Open sprint ${name}`,
+      add: 'Add to a sprint',
+      move: 'Change sprint',
+      managerOnly: 'Only the project manager moves a ticket between sprints.',
+      addTitle: (key: string) => `Add ${key} to a sprint`,
+      moveTitle: (key: string) => `Change the sprint of ${key}`,
+      target: 'Sprint',
+      choose: 'Choose a sprint',
+      option: (name: string, state: string) => `${name} (${state})`,
+      toBacklog: 'No sprint (back to the backlog)',
+      previewAdd: (key: string, name: string) => `${key} joins sprint “${name}”.`,
+      previewMove: (key: string, from: string, to: string) =>
+        `${key} leaves sprint “${from}” and joins “${to}”.`,
+      previewBacklog: (key: string, from: string) =>
+        `${key} leaves sprint “${from}” and goes back to the backlog.`,
+      moved: (key: string, name: string) => `${key} is in sprint “${name}”.`,
+      movedBacklog: (key: string) => `${key} is back in the backlog.`,
+      failed: (message: string) =>
+        `The sprint change did not go through. ${message} The ticket shows its current sprint.`,
+      sprintsFailed: 'The project sprints could not be read.',
+      noSprint: 'No other open sprint in this project.',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      close: 'Close',
+    },
     development: {
       title: 'Development',
       noBranch: 'No branch',
@@ -436,6 +466,30 @@ export const en: Dictionary = {
       remaining: 'Remaining',
       none: '—',
       fieldOf: (label: string) => `field “${label}”`,
+    },
+    citationDialog: {
+      title: (key: string) => `Add a citation to ${key}`,
+      description:
+        'The ticket cites a requirement or a section of an indexed document. If the document changes, the citation becomes suspect.',
+      document: 'Document',
+      documentsFailed: 'The project documents could not be read.',
+      noDocuments: 'No document is indexed in this project.',
+      searchLabel: 'Search the document',
+      query: 'UID or text',
+      queryHint: 'A full UID or its beginning, or words of the text.',
+      search: 'Search',
+      searchFailed: 'The search did not go through.',
+      noHit: 'No node matches in this document.',
+      results: (count: number) =>
+        count === 1 ? 'Node to cite (1 result)' : `Node to cite (${count} results)`,
+      alreadyCited: '(already cited)',
+      preview: (key: string, uid: string, title: string, document: string) =>
+        `${key} will cite ${uid}${title ? ` “${title}”` : ''} from document “${document}”.`,
+      added: (key: string, uid: string) => `${key} now cites ${uid}.`,
+      failed: (message: string) => `The citation was not added. ${message}`,
+      cancel: 'Cancel',
+      confirm: 'Add',
+      close: 'Close',
     },
     linksTab: {
       loading: 'Loading links',
@@ -474,6 +528,8 @@ export const en: Dictionary = {
       removeFailed: (message: string) => `The link was not removed. ${message}`,
       otherLocked: (key: string, name: string) =>
         `The link was not changed: ${key} is being edited by ${name}. Try again once ${name} has released it.`,
+      addCitation: 'Add a citation',
+      noCitation: 'This ticket cites no document.',
       citations: 'Document citations',
       citationsFailed: 'The document citations could not be read.',
       citationsLabel: 'Document citations of the ticket',
