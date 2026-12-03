@@ -28,6 +28,7 @@ Gabarit :
 - Écran concerné : rail, panneaux, onglets de fiche, vues et cartes de tableau de bord.
 - Besoin : les points d'extension `menuItem`, `panel`, `artifactTab`, `view` et `dashboardWidget` n'existent pas dans l'API. Seuls `fieldTypes` et `widgets` (modèle JSON) existent. Les contrats (forme, droits, cycle de vie) restent à décrire.
 - Contournement dans la v2 : la coque réserve des emplacements stables et vides.
+- Livré en L83 (D-76) avec l'API existante : les cartes des plugins (`GET /v1/widgets`, modèle JSON) dans leur propre section de Mon travail et de la vue d'ensemble, l'« Action de plugin » de la fiche et « Appeler un connecteur » des Intégrations. Restent à décrire côté API : la liste des actions et des connecteurs d'un plugin lisible hors administration (leur nom se saisit aujourd'hui), un genre `plugin` dans le classeur du tableau de bord (pour placer une carte de plugin dans un onglet), et les points d'extension d'interface ci-dessus.
 - Lot qui le découvre : plan, constat C5.
 - Statut : à traiter
 
