@@ -51,7 +51,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'general',
     group: 'projet',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },
@@ -72,7 +72,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     segment: 'gabarit',
     group: 'projet',
-    delivered: false,
+    delivered: true,
     readRoles: ALL,
     writeRoles: ['admin', 'pm'],
   },

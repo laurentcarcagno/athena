@@ -37,7 +37,7 @@ import {
 
 const MEMBRES = `${BASE}p/ARI/parametres/membres`;
 const ACCES = `${BASE}p/ARI/parametres/acces`;
-const GENERAL = `${BASE}p/ARI/parametres/general`;
+const CODE = `${BASE}p/ARI/parametres/code`;
 const BOARDS = `${BASE}p/ARI/parametres/boards`;
 const AUTOMATISATIONS = `${BASE}p/ARI/parametres/automatisations`;
 const BASELINES = `${BASE}p/ARI/parametres/baselines`;
@@ -162,12 +162,12 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('une section du contrat non livrée (Général) affiche la note de non-livraison sans lire les membres ni les accès', async ({
+  test('une section du contrat non livrée (Code) affiche la note de non-livraison sans lire les membres ni les accès', async ({
     page,
   }) => {
     const unexpected = await stubApi(page);
     const sim = await stubSettings(page);
-    await page.goto(GENERAL);
+    await page.goto(CODE);
     await expectStart(page);
     await expect(
       page.getByText('Cette section arrive dans un prochain lot de la nouvelle interface.'),
@@ -176,7 +176,7 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
       page
         .getByRole('navigation', { name: 'Sections des paramètres du projet' })
         .getByRole('link', {
-          name: 'Général',
+          name: 'Code',
         }),
     ).toHaveAttribute('aria-current', 'page');
     expect(sim.gets.some((g) => g.includes('/members') || g.includes('access-lists'))).toBe(false);

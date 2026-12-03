@@ -2700,6 +2700,30 @@ export const en: Dictionary = {
     },
   },
   overview: {
+    lifecycle: {
+      state: (name: string) => `Lifecycle: ${name}`,
+      change: 'Change state',
+      title: (p: string) => `Change the state of project ${p}`,
+      target: 'New state',
+      reason: 'Reason',
+      reasonRequired: 'Reason (required)',
+      reasonHint: 'A reason is required to cancel or refuse.',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      saving: 'Saving…',
+      done: (p: string, name: string) => `Project ${p} moved to state “${name}”.`,
+      failed: (message: string) => `The change was refused: ${message}`,
+      impact: {
+        title: 'Impact preview',
+        pending: 'Choose the new state: the impact shows here before you confirm.',
+        move: (p: string, from: string, to: string) =>
+          `Project ${p} moves from “${from}” to “${to}”.`,
+        cancelled: 'This state cancels or refuses the project: the reason is kept.',
+        history: 'The change enters the lifecycle history, with its author and reason.',
+        last: (when: string) => `Last state change: ${when}.`,
+        justNow: 'just now',
+      },
+    },
     loading: 'Loading the project overview',
     loadError: {
       title: 'The project overview could not be loaded.',
@@ -4898,6 +4922,119 @@ export const en: Dictionary = {
       notifications: {
         saved: (key: string) => `Shared field ${key} was saved.`,
         removed: (key: string) => `Shared field ${key} was deleted.`,
+      },
+    },
+    general: {
+      title: 'General',
+      intro: (p: string) =>
+        `Reference information of project ${p}: planned dates, sponsor, description and capacity granularity.`,
+      loading: 'Loading the project information',
+      loadError: {
+        title: 'The project information could not be read.',
+        retry: 'Retry',
+      },
+      fields: {
+        plannedStart: 'Planned start',
+        plannedEnd: 'Planned end',
+        sponsor: 'Sponsor',
+        description: 'Description',
+        granularity: 'Capacity granularity',
+      },
+      granularityHint: 'Period step of the project capacity and load.',
+      granularity: {
+        none: 'The organization’s',
+        week: 'Week',
+        month: 'Month',
+      },
+      noSponsor: 'No sponsor',
+      sponsorUnreadable: (name: string) =>
+        `Sponsor: ${name}. The account list could not be read: the sponsor cannot be changed here.`,
+      order: 'The planned end is before the planned start.',
+      empty: '—',
+      dates: {
+        unavailable: 'This is not a working day. Choose a working day.',
+        beforeMin: 'This date is too early.',
+        afterMax: 'This date is too late.',
+      },
+      save: 'Save',
+      reset: 'Restore',
+      confirmTitle: 'Save the project information',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      saving: 'Saving…',
+      saved: 'Project information saved.',
+      failed: (message: string) => `The change was refused: ${message}`,
+      impact: {
+        title: 'Impact preview',
+        fields: {
+          plannedStart: 'Planned start',
+          plannedEnd: 'Planned end',
+          sponsorSubject: 'Sponsor',
+          description: 'Description',
+          capacityGranularity: 'Capacity granularity',
+        },
+        change: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
+        granularityNote:
+          'The project capacity and load are read again with the new step; allocations do not change.',
+        auditNote: 'The change is written to the project audit log.',
+        clientNote:
+          'Preview computed in the browser from the form (the API has no preview operation, B-19).',
+      },
+    },
+    gabarit: {
+      title: 'Template',
+      intro: (template: string, version: string | null) =>
+        `Template ${template}${version === null ? '' : `, version ${version}`}: its phases and their dates.`,
+      noVersion:
+        'The project follows the current definition of a never published template: phase dates cannot be changed.',
+      none: (p: string) => `Project ${p} is not attached to a template: it has no phases.`,
+      noPhase: 'The template declares no phase.',
+      loading: 'Loading the project template',
+      loadError: {
+        title: 'The project template could not be read.',
+        retry: 'Retry',
+      },
+      table: {
+        caption: (p: string) => `Phases of project ${p}`,
+        phase: 'Phase',
+        start: 'Planned start',
+        end: 'Planned end',
+        review: 'Planned review',
+        held: 'Review held',
+        decision: 'Decision',
+        actions: 'Actions',
+      },
+      current: 'current phase',
+      offTemplate: 'off template',
+      decisions: { go: 'Go', go_with_reserves: 'Go with reserves', no_go: 'No-go' },
+      empty: '—',
+      edit: 'Edit dates',
+      editOf: (name: string) => `Edit the dates of phase ${name}`,
+      dialogTitle: (name: string) => `Dates of phase ${name}`,
+      order: 'The planned end is before the planned start.',
+      dates: {
+        unavailable: 'This is not a working day. Choose a working day.',
+        beforeMin: 'This date is too early.',
+        afterMax: 'This date is too late.',
+      },
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      saving: 'Saving…',
+      saved: (name: string) => `Dates of phase ${name} saved.`,
+      failed: (message: string) => `The change was refused: ${message}`,
+      impact: {
+        title: 'Impact preview',
+        pending: 'Change a date: the impact shows here before you confirm.',
+        fields: {
+          plannedStart: 'Planned start',
+          plannedEnd: 'Planned end',
+          reviewPlannedOn: 'Planned review',
+        },
+        change: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
+        history:
+          'A change of planned end or planned review enters the phase history, with its author.',
+        clientNote:
+          'Preview computed in the browser from the form (the API has no preview operation, B-19).',
       },
     },
     trackersSection: {

@@ -2727,6 +2727,31 @@ export const fr = {
     },
   },
   overview: {
+    lifecycle: {
+      state: (name: string) => `Cycle de vie : ${name}`,
+      change: 'Changer l’état',
+      title: (p: string) => `Changer l’état du projet ${p}`,
+      target: 'Nouvel état',
+      reason: 'Motif',
+      reasonRequired: 'Motif (obligatoire)',
+      reasonHint: 'Un motif est obligatoire pour annuler ou refuser.',
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      saving: 'Enregistrement…',
+      done: (p: string, name: string) => `Le projet ${p} est passé à l’état « ${name} ».`,
+      failed: (message: string) => `Le changement a été refusé : ${message}`,
+      impact: {
+        title: 'Aperçu d’impact',
+        pending: 'Choisissez le nouvel état : l’impact s’affiche ici avant validation.',
+        move: (p: string, from: string, to: string) =>
+          `Le projet ${p} passe de « ${from} » à « ${to} ».`,
+        cancelled: 'Cet état annule ou refuse le projet : le motif est conservé.',
+        history:
+          'Le changement entre dans l’historique du cycle de vie, avec son auteur et son motif.',
+        last: (when: string) => `Dernier changement d’état : ${when}.`,
+        justNow: 'à l’instant',
+      },
+    },
     loading: 'Chargement de la vue d’ensemble du projet',
     loadError: {
       title: 'La vue d’ensemble du projet n’a pas pu être chargée.',
@@ -4943,6 +4968,119 @@ export const fr = {
       notifications: {
         saved: (key: string) => `Le champ partagé ${key} a été enregistré.`,
         removed: (key: string) => `Le champ partagé ${key} a été supprimé.`,
+      },
+    },
+    general: {
+      title: 'Général',
+      intro: (p: string) =>
+        `Les informations de référence du projet ${p} : dates prévues, sponsor, description et granularité de la capacité.`,
+      loading: 'Chargement des informations du projet',
+      loadError: {
+        title: 'Les informations du projet n’ont pas pu être lues.',
+        retry: 'Réessayer',
+      },
+      fields: {
+        plannedStart: 'Début prévu',
+        plannedEnd: 'Fin prévue',
+        sponsor: 'Sponsor',
+        description: 'Description',
+        granularity: 'Granularité de la capacité',
+      },
+      granularityHint: 'Pas des périodes de la capacité et de la charge du projet.',
+      granularity: {
+        none: 'Celle de l’organisation',
+        week: 'Semaine',
+        month: 'Mois',
+      },
+      noSponsor: 'Aucun sponsor',
+      sponsorUnreadable: (name: string) =>
+        `Sponsor : ${name}. La liste des comptes n’a pas pu être lue : le sponsor ne se change pas ici.`,
+      order: 'La fin prévue précède le début prévu.',
+      empty: '—',
+      dates: {
+        unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
+        beforeMin: 'Cette date est trop tôt.',
+        afterMax: 'Cette date est trop tard.',
+      },
+      save: 'Enregistrer',
+      reset: 'Rétablir',
+      confirmTitle: 'Enregistrer les informations du projet',
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      saving: 'Enregistrement…',
+      saved: 'Informations du projet enregistrées.',
+      failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+      impact: {
+        title: 'Aperçu d’impact',
+        fields: {
+          plannedStart: 'Début prévu',
+          plannedEnd: 'Fin prévue',
+          sponsorSubject: 'Sponsor',
+          description: 'Description',
+          capacityGranularity: 'Granularité de la capacité',
+        },
+        change: (field: string, from: string, to: string) => `${field} : ${from} → ${to}`,
+        granularityNote:
+          'La capacité et la charge du projet se relisent au nouveau pas ; les allocations ne changent pas.',
+        auditNote: 'Le changement est inscrit au journal d’audit du projet.',
+        clientNote:
+          'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
+      },
+    },
+    gabarit: {
+      title: 'Gabarit',
+      intro: (template: string, version: string | null) =>
+        `Gabarit ${template}${version === null ? '' : `, version ${version}`} : ses phases et leurs dates.`,
+      noVersion:
+        'Le projet suit la définition courante d’un gabarit jamais publié : les dates des phases ne se modifient pas.',
+      none: (p: string) => `Le projet ${p} n’est rattaché à aucun gabarit : il n’a pas de phases.`,
+      noPhase: 'Le gabarit ne déclare aucune phase.',
+      loading: 'Chargement du gabarit du projet',
+      loadError: {
+        title: 'Le gabarit du projet n’a pas pu être lu.',
+        retry: 'Réessayer',
+      },
+      table: {
+        caption: (p: string) => `Phases du projet ${p}`,
+        phase: 'Phase',
+        start: 'Début prévu',
+        end: 'Fin prévue',
+        review: 'Revue prévue',
+        held: 'Revue tenue',
+        decision: 'Décision',
+        actions: 'Actions',
+      },
+      current: 'phase courante',
+      offTemplate: 'hors gabarit',
+      decisions: { go: 'Go', go_with_reserves: 'Go avec réserves', no_go: 'No-go' },
+      empty: '—',
+      edit: 'Modifier les dates',
+      editOf: (name: string) => `Modifier les dates de la phase ${name}`,
+      dialogTitle: (name: string) => `Dates de la phase ${name}`,
+      order: 'La fin prévue précède le début prévu.',
+      dates: {
+        unavailable: 'Ce jour n’est pas ouvré. Choisissez un jour ouvré.',
+        beforeMin: 'Cette date est trop tôt.',
+        afterMax: 'Cette date est trop tard.',
+      },
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      saving: 'Enregistrement…',
+      saved: (name: string) => `Dates de la phase ${name} enregistrées.`,
+      failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+      impact: {
+        title: 'Aperçu d’impact',
+        pending: 'Modifiez une date : l’impact s’affiche ici avant validation.',
+        fields: {
+          plannedStart: 'Début prévu',
+          plannedEnd: 'Fin prévue',
+          reviewPlannedOn: 'Revue prévue',
+        },
+        change: (field: string, from: string, to: string) => `${field} : ${from} → ${to}`,
+        history:
+          'Le changement de fin prévue ou de revue prévue entre dans l’historique des phases, avec son auteur.',
+        clientNote:
+          'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
       },
     },
     trackersSection: {

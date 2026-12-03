@@ -1,0 +1,76 @@
+/*
+ * Paramètres du projet, sections Général et Gabarit (lot L75, phase L) : valeurs en lecture seule (liste de
+ * définitions) et tableau des phases du gabarit avec leurs dates. Rien d'autre que des jetons (lint-v2).
+ */
+
+.ath-settings__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--ath-gap-sm) var(--ath-gap-lg);
+  margin: 0;
+  font-size: var(--ath-text-body-size);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-settings__facts dt {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-settings__facts dd {
+  margin: 0;
+  color: var(--ath-color-text-strong);
+  white-space: pre-line;
+}
+
+.ath-project-phases {
+  overflow-x: auto;
+  font-size: var(--ath-text-body-size);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-project-phases table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-project-phases caption {
+  text-align: start;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  padding-block-end: var(--ath-gap-sm);
+}
+
+.ath-project-phases th,
+.ath-project-phases td {
+  text-align: start;
+  padding: var(--ath-gap-sm) var(--ath-gap-md) var(--ath-gap-sm) 0;
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  vertical-align: middle;
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-project-phases thead th {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-project-phases tbody th {
+  font-weight: var(--ath-text-body-strong-weight);
+  color: var(--ath-color-text-strong);
+}
+
+.ath-project-phases__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+.ath-project-phases__current {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-weight);
+}

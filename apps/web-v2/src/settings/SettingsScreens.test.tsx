@@ -456,7 +456,7 @@ describe('Paramètres du projet : coque de l’écran', () => {
 
   it('une section du contrat non livrée affiche la note de non-livraison', async () => {
     const calls = stubSettingsApi();
-    mount('/p/ARI/parametres/general', ['athena-admin']);
+    mount('/p/ARI/parametres/code', ['athena-admin']);
     expect(await screen.findByText(S.notDelivered)).toBeTruthy();
     // aucune lecture de membres/accès sur une section non livrée
     expect(calls.urls.some((u) => u.includes('/members') || u.includes('access-lists'))).toBe(

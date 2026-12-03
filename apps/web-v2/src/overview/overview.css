@@ -12,6 +12,19 @@
   margin-left: auto;
 }
 
+/* État du cycle de vie et « Changer l'état » (L75) : texte, la couleur ne porte rien. */
+.ath-overview__lifecycle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-overview__health + .ath-overview__lifecycle {
+  margin-left: 0;
+}
+
 .ath-overview__meta {
   display: flex;
   flex-direction: column;

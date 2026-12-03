@@ -45,6 +45,7 @@ import {
   useStatusNotes,
 } from './use-overview';
 import { StatusNoteDialog } from './StatusNoteDialog';
+import { LifecycleControl } from './LifecycleControl';
 import '../dashboard/dashboard.css';
 import './overview.css';
 
@@ -114,6 +115,7 @@ export function ProjectOverviewScreen() {
             label={`${O.health.label} : ${O.health.states[health.state]}`}
           />
         ) : null}
+        <LifecycleControl project={p} />
         <ButtonLink
           className="ath-overview__sheet"
           href={`/p/${encodeURIComponent(p)}/fiche`}

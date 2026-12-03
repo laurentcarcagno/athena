@@ -11,6 +11,8 @@ import { MembresView } from './MembresView';
 import { AccesView } from './AccesView';
 import { ChampsPartagesView } from './ChampsPartagesView';
 import { TrackersSectionView } from './TrackersSectionView';
+import { ProjectGeneralView } from './ProjectGeneralView';
+import { ProjectGabaritView } from './ProjectGabaritView';
 import { BoardsView } from './BoardsView';
 import { AutomatisationsView } from './AutomatisationsView';
 import { BaselinesView } from './BaselinesView';
@@ -83,7 +85,11 @@ export function ProjectSettingsScreen() {
               headingLevel={2}
             />
           ) : section.delivered ? (
-            section.segment === 'membres' ? (
+            section.segment === 'general' ? (
+              <ProjectGeneralView project={p} canWrite={canWrite} />
+            ) : section.segment === 'gabarit' ? (
+              <ProjectGabaritView project={p} canWrite={canWrite} />
+            ) : section.segment === 'membres' ? (
               <MembresView project={p} canWrite={canWrite} />
             ) : section.segment === 'acces' ? (
               <AccesView project={p} canWrite={canWrite} />

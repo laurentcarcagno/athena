@@ -24,9 +24,41 @@ interface Calls {
   writes: { method: string; url: string; body: unknown }[];
 }
 
+/** `GET /v1/projects/ARI/lifecycle` simulé (L75) : état actif, deux transitions permises dont une annulation. */
+const LIFECYCLE_RESPONSE = {
+  state: { key: 'active', name: 'Actif', category: 'active' },
+  next: [
+    {
+      to: 'suspended',
+      name: 'Suspendu',
+      category: 'suspended',
+      permitted: true,
+      reasonRequired: false,
+    },
+    {
+      to: 'cancelled',
+      name: 'Annulé',
+      category: 'cancelled',
+      permitted: true,
+      reasonRequired: true,
+    },
+    { to: 'closed', name: 'Clos', category: 'closed', permitted: false, reasonRequired: false },
+  ],
+  history: [
+    {
+      from: 'pipeline',
+      to: 'active',
+      reason: 'Lancement',
+      by: 'u1',
+      at: '2026-01-05T08:00:00.000Z',
+    },
+  ],
+};
+
 /** L'API simulée : session, préférences, coque, vue d'ensemble (L41) et moteur de tableaux de bord (L35). */
 function stubApi(options: { failKpis?: boolean; emptyTrackers?: boolean } = {}) {
   const calls: Calls = { urls: [], writes: [] };
+  let lifecycle = structuredClone(LIFECYCLE_RESPONSE);
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -78,6 +110,17 @@ function stubApi(options: { failKpis?: boolean; emptyTrackers?: boolean } = {}) 
           cost: null,
           comment: 'Retard sur le banc.',
         });
+      }
+      if (url === '/v1/projects/ARI/lifecycle') return json(200, lifecycle);
+      if (url === '/v1/projects/ARI/lifecycle/transition' && method === 'POST') {
+        calls.writes.push({ method, url, body });
+        const to = (body as { to: string }).to;
+        lifecycle = {
+          ...lifecycle,
+          state: { key: to, name: 'Annulé', category: 'cancelled' },
+          next: [],
+        };
+        return json(200, lifecycle);
       }
       const overview = overviewResponse(url);
       if (overview) {
@@ -265,6 +308,46 @@ describe('Vue d’ensemble du projet (L41, maquette Main)', () => {
     expect(await screen.findByText(T.trackers.empty)).toBeTruthy();
     // les KPI en panne : la rangée reste en chargement puis l’en-tête tombe sur la clé ; la santé n’est pas rendue
     await waitFor(() => expect(screen.queryByText(/Santé :/)).toBeNull());
+  });
+
+  it('cycle de vie (L75) : l’état est écrit ; vers « Annulé », le motif est obligatoire, aperçu puis POST', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount();
+    const L = T.lifecycle;
+    expect(await screen.findByText(L.state('Actif'))).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: L.change }));
+    const dialog = await screen.findByRole('dialog', { name: L.title('ARI') });
+    // les cibles proposées sont les seules transitions permises
+    await user.click(within(dialog).getByRole('button', { name: new RegExp(L.target) }));
+    const listbox = await screen.findByRole('listbox');
+    expect(
+      within(listbox)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Suspendu', 'Annulé']);
+    await user.click(within(listbox).getByRole('option', { name: 'Annulé' }));
+    expect(within(dialog).getByText(L.impact.move('ARI', 'Actif', 'Annulé'))).toBeTruthy();
+    expect(within(dialog).getByText(L.impact.cancelled)).toBeTruthy();
+    const confirm = within(dialog).getByRole('button', { name: L.confirm });
+    expect(
+      confirm.hasAttribute('disabled') || confirm.getAttribute('aria-disabled') === 'true',
+    ).toBe(true);
+    await user.type(
+      within(dialog).getByRole('textbox', { name: L.reasonRequired }),
+      'Budget retiré',
+    );
+    await user.click(within(dialog).getByRole('button', { name: L.confirm }));
+    await waitFor(() =>
+      expect(calls.writes).toContainEqual({
+        method: 'POST',
+        url: '/v1/projects/ARI/lifecycle/transition',
+        body: { to: 'cancelled', reason: 'Budget retiré' },
+      }),
+    );
+    expect(await screen.findByText(L.done('ARI', 'Annulé'))).toBeTruthy();
+    expect(await screen.findByText(L.state('Annulé'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: L.change })).toBeNull();
   });
 
   it('accessibilité : aucune violation axe sur l’écran rendu', async () => {
