@@ -1,0 +1,37 @@
+/* Gestion des portefeuilles et de leurs projets (L79) : formulaires des fenêtres, aperçu, refus, impact. */
+.ath-portfolio-admin__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+}
+
+.ath-portfolio-admin__form > .ath-portfolio-admin__add {
+  align-self: flex-start;
+}
+
+.ath-portfolio-admin__preview {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-portfolio-admin__preview > p {
+  margin: 0;
+}
+
+.ath-portfolio-admin__hint {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-portfolio-admin__error {
+  margin: 0;
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-secondary-size);
+}
+
+.ath-portfolio-admin__impact {
+  margin: 0;
+  padding-inline-start: var(--ath-gap-lg);
+}

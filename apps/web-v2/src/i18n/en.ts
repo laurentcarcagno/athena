@@ -6795,6 +6795,108 @@ export const en: Dictionary = {
       none: '—',
     },
   },
+  portfolioAdmin: {
+    create: 'Create a portfolio',
+    edit: 'Edit',
+    editLabel: (name: string) => `Edit portfolio ${name}`,
+    removeAction: 'Delete the portfolio',
+    manageProjects: 'Manage projects',
+    form: {
+      createTitle: 'Create a portfolio',
+      editTitle: (name: string) => `Edit portfolio ${name}`,
+      key: 'Key',
+      keyHint: '2 to 30 characters: lower case, digits and hyphens. It cannot change afterwards.',
+      keyNormalized: (key: string) => `Saved key: ${key}`,
+      name: 'Name',
+      description: 'Description',
+      owner: 'Owner',
+      noOwner: 'No owner',
+      usersFailed: 'The accounts could not be read.',
+      empty: '(empty)',
+      problems: {
+        key: 'Invalid key: 2 to 30 characters, lower case, digits and hyphens, not starting with a hyphen.',
+        keyTaken: (key: string) => `Portfolio ${key} already exists.`,
+        name: 'The name has 1 to 100 characters.',
+      },
+      previewCreate: (name: string, key: string) =>
+        `Portfolio “${name}” (${key}) is created, with no project; its page opens next.`,
+      previewOwner: (owner: string) => `Owner: ${owner}.`,
+      changed: (field: string, from: string, to: string) => `${field}: ${from} → ${to}`,
+      created: (name: string) => `Portfolio “${name}” created.`,
+      saved: (name: string) => `Portfolio “${name}” saved.`,
+      failed: (message: string) => `The portfolio was not saved. ${message}`,
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      close: 'Close',
+    },
+    remove: {
+      title: (name: string) => `Delete portfolio ${name}?`,
+      projects: (count: number) =>
+        count === 0
+          ? 'No project is attached.'
+          : count === 1
+            ? '1 project is detached; the project itself does not change.'
+            : `${count} projects are detached; the projects themselves do not change.`,
+      owned: 'The portfolio snapshots, reviews, decisions and scenarios are deleted with it.',
+      permanent: 'The deletion is permanent and recorded in the audit log.',
+      done: (name: string) => `Portfolio “${name}” deleted.`,
+      failed: (message: string) => `The portfolio was not deleted. ${message}`,
+      cancel: 'Cancel',
+      confirm: 'Delete the portfolio',
+      close: 'Close',
+    },
+    projects: {
+      title: (name: string) => `Projects of portfolio ${name}`,
+      caption: (name: string) => `Projects attached to portfolio ${name}`,
+      add: 'Add a project',
+      empty: 'No delivery project is attached.',
+      hidden: (count: number) =>
+        count === 1
+          ? '1 other attached project (steering or closed) does not appear in the health table.'
+          : `${count} other attached projects (steering or closed) do not appear in the health table.`,
+      columns: { project: 'PROJECT', health: 'HEALTH', note: 'NOTE', actions: 'Actions' },
+      forced: 'forced',
+      computed: 'computed',
+      none: '—',
+      override: 'Change health',
+      overrideLabel: (key: string) => `Change the health of ${key}`,
+      detach: 'Remove',
+      detachLabel: (key: string) => `Remove ${key} from the portfolio`,
+      attachTitle: 'Add a project to the portfolio',
+      project: 'Project',
+      choose: 'Choose a project',
+      projectsFailed: 'The organization projects could not be read.',
+      noProject: 'Every project is already attached.',
+      kind: 'Type',
+      kinds: { delivery: 'Delivery', pilot: 'Steering' },
+      purpose: 'Purpose',
+      purposeHint: 'Why the project is in this portfolio (optional, 200 characters at most).',
+      previewAttach: (key: string, kind: string) =>
+        `${key} joins the portfolio as a ${String(kind).toLowerCase()} project.`,
+      attached: (key: string) => `${key} added to the portfolio.`,
+      overrideTitle: (key: string) => `Health of ${key} in the portfolio`,
+      health: 'Health',
+      computedOption: (state: string) => `Computed (currently ${String(state).toLowerCase()})`,
+      forcedOption: (state: string) => `Forced: ${String(state).toLowerCase()}`,
+      note: 'Note',
+      noteRequired: 'A forced health is explained by a note.',
+      previewForced: (key: string, state: string) =>
+        `The health of ${key} is forced to “${state}” in this portfolio, with the note.`,
+      previewComputed: (key: string, state: string) =>
+        `${key} goes back to its computed health (“${state}”).`,
+      previewNote: (key: string) => `The note of ${key} changes; its health stays the same.`,
+      overridden: (key: string) => `Health of ${key} saved.`,
+      detachTitle: (key: string) => `Remove ${key} from the portfolio?`,
+      detachText: (key: string, name: string) =>
+        `${key} leaves portfolio ${name}. The project does not change; snapshots already taken keep it.`,
+      detachConfirm: 'Remove the project',
+      detached: (key: string, name: string) => `${key} removed from portfolio ${name}.`,
+      failed: (message: string) => `The change was not saved. ${message}`,
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      close: 'Close',
+    },
+  },
   portfolio: {
     navLabel: 'Portfolio sections',
     loadError: {

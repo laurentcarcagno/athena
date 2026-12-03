@@ -1,8 +1,13 @@
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ErrorState, KeyChip, Skeleton, StatePill, TabPanel, Tabs } from '@athena/ui-v2';
+import { Button, ErrorState, KeyChip, Skeleton, StatePill, TabPanel, Tabs } from '@athena/ui-v2';
 import { useT } from '../i18n';
 import { HEALTH_TONE, withParam } from './portfolio-model';
 import { usePortfolioSummaries } from './use-portfolio';
+import { useShell } from '../shell/shell-context';
+import { hasAny } from '../shell/roles';
+import { PortfolioFormDialog } from './PortfolioDialogs';
+import { MANAGE_ROLES } from './use-portfolio-admin';
 import { UsageJournalView } from './UsageJournalView';
 import './portfolio.css';
 
@@ -13,7 +18,8 @@ const enc = encodeURIComponent;
  * des portefeuilles que la personne peut voir (`GET /v1/portfolios/summary` — un portefeuille et ses totaux :
  * santé, avancement, retards), chaque ligne menant à la page du portefeuille ; et depuis L58 le **journal
  * d'usage** (`?onglet=journal-usage`, `UsageJournalView` : `GET /v1/portfolios/usage?days=…`, réservé à admin
- * et pmo).
+ * et pmo). En L79, « Créer un portefeuille » (admin, pmo) ouvre la fenêtre de création, puis la page du
+ * portefeuille créé.
  */
 export function PortfoliosScreen() {
   const t = useT();
@@ -28,11 +34,27 @@ export function PortfoliosScreen() {
       : 'portefeuilles';
   // La liste n'est lue que sur son onglet (l'onglet journal d'usage ne lit que `/v1/portfolios/usage`).
   const { state, reload } = usePortfolioSummaries(onglet === 'portefeuilles');
+  const canManage = hasAny(useShell().roles, MANAGE_ROLES);
+  const [creating, setCreating] = useState(false);
 
   return (
     <div className="ath-page ath-portfolios">
       <h1 className="ath-page__title">{t.shell.screens.portfolios}</h1>
       <p className="ath-page__lead">{P.lead}</p>
+      {canManage ? (
+        <div className="ath-page__actions">
+          <Button variant="primary" onPress={() => setCreating(true)}>
+            {t.portfolioAdmin.create}
+          </Button>
+          <PortfolioFormDialog
+            mode="create"
+            isOpen={creating}
+            onOpenChange={setCreating}
+            taken={state.status === 'ready' ? state.value.map((s) => s.portfolio.key) : []}
+            onDone={(key) => navigate(`/portefeuilles/${enc(key)}`)}
+          />
+        </div>
+      ) : null}
       <Tabs
         label={P.tabs.label}
         items={[

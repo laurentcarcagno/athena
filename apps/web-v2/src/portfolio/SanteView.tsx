@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Button,
   ErrorState,
   Icon,
   KeyChip,
@@ -37,6 +38,8 @@ import {
   WRITE_ROLES,
 } from './use-portfolio';
 import { SanteActions } from './SanteActions';
+import { PortfolioProjectsDialog } from './PortfolioProjectsDialog';
+import { PROJECT_ROLES } from './use-portfolio-admin';
 
 const enc = encodeURIComponent;
 
@@ -64,6 +67,8 @@ export function SanteView({ clé }: { clé: string }) {
   const trend = useTrend(clé);
   const canReadPanels = hasAny(shell.roles, PILOTAGE_ROLES);
   const canWrite = hasAny(shell.roles, WRITE_ROLES);
+  const canManageProjects = hasAny(shell.roles, PROJECT_ROLES);
+  const [managing, setManaging] = useState(false);
   const alerts = useAlerts(clé, canReadPanels);
   const risks = usePortfolioRisks(clé, canReadPanels);
 
@@ -77,6 +82,10 @@ export function SanteView({ clé }: { clé: string }) {
   };
 
   const data = health.state.status === 'ready' ? health.state.value : null;
+  // « Gérer les projets » (L79) reste ouvert pendant la relecture qui suit une écriture : il garde la dernière lecture.
+  const lastData = useRef(data);
+  if (data !== null) lastData.current = data;
+  const managed = lastData.current;
   const rows = data !== null ? rowsOf(data.rows, filter) : [];
   const previous = trend.state.status === 'ready' ? trend.state.value.previous : null;
   const risksValue = risks.state.status === 'ready' ? risks.state.value : null;
@@ -197,6 +206,25 @@ export function SanteView({ clé }: { clé: string }) {
             {S.filters.atRisk}
           </ToggleButton>
           {canWrite ? <SanteActions clé={clé} /> : null}
+          {canManageProjects && managed !== null ? (
+            <>
+              <Button size="sm" variant="secondary" onPress={() => setManaging(true)}>
+                {t.portfolioAdmin.manageProjects}
+              </Button>
+              <PortfolioProjectsDialog
+                isOpen={managing}
+                onOpenChange={setManaging}
+                portfolioKey={clé}
+                name={managed.portfolio.name || clé}
+                rows={managed.rows}
+                total={managed.portfolio.projects}
+                onChanged={() => {
+                  health.reload();
+                  trend.reload();
+                }}
+              />
+            </>
+          ) : null}
         </div>
       </div>
       <div className="ath-portfolio__grid">

@@ -1,8 +1,19 @@
-import { useMemo } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
-import { ButtonLink, ErrorState, KeyChip, SectionNav, type SectionNavGroup } from '@athena/ui-v2';
+import { useMemo, useState } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  Button,
+  ButtonLink,
+  ErrorState,
+  KeyChip,
+  SectionNav,
+  type SectionNavGroup,
+} from '@athena/ui-v2';
 import { useT } from '../i18n';
 import { NotFound } from '../shell/ScreenSkeleton';
+import { useShell } from '../shell/shell-context';
+import { hasAny } from '../shell/roles';
+import { PortfolioFormDialog, RemovePortfolioDialog } from './PortfolioDialogs';
+import { MANAGE_ROLES } from './use-portfolio-admin';
 import {
   PORTFOLIO_SECTIONS,
   reviewIdOf,
@@ -46,6 +57,7 @@ const enc = encodeURIComponent;
  * Scénarios (évaluation en lecture seule, `?id=`) et la Valeur acquise, et en L58 les Demandes (conversion en
  * projet, refus — admin, pmo) ; le journal d'usage est livré sur la page Portefeuilles
  * (`?onglet=journal-usage`, L58). Une adresse qui n'est pas une section du contrat est une page introuvable.
+ * En L79, l'en-tête porte « Modifier » et « Supprimer le portefeuille » pour admin et pmo.
  */
 export function PortfolioScreen() {
   const t = useT();
@@ -57,6 +69,11 @@ export function PortfolioScreen() {
   const summary = state.status === 'ready' ? state.value : null;
   // Tant que l'en-tête n'est pas lu (ou si le portefeuille est introuvable), le titre est celui de l'écran.
   const name = summary?.portfolio.name ?? t.shell.screens.portfolio;
+  const navigate = useNavigate();
+  const canManage = hasAny(useShell().roles, MANAGE_ROLES);
+  const [editing, setEditing] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const A = t.portfolioAdmin;
 
   const groups = useMemo<SectionNavGroup[]>(
     () => [
@@ -90,6 +107,36 @@ export function PortfolioScreen() {
           ? ` ${[summary.portfolio.description, summary.portfolio.owner].filter(Boolean).join(' · ')}`
           : null}
       </p>
+      {canManage && summary !== null ? (
+        <div className="ath-page__actions">
+          <Button variant="secondary" size="sm" onPress={() => setEditing(true)}>
+            {A.edit}
+          </Button>
+          <Button variant="secondary" size="sm" onPress={() => setRemoving(true)}>
+            {A.removeAction}
+          </Button>
+          <PortfolioFormDialog
+            mode="edit"
+            isOpen={editing}
+            onOpenChange={setEditing}
+            portfolioKey={cle}
+            current={{
+              name: summary.portfolio.name,
+              description: summary.portfolio.description,
+              owner: summary.portfolio.owner,
+            }}
+            onDone={reload}
+          />
+          <RemovePortfolioDialog
+            isOpen={removing}
+            onOpenChange={setRemoving}
+            portfolioKey={cle}
+            name={summary.portfolio.name}
+            projects={summary.portfolio.projects}
+            onRemoved={() => navigate('/portefeuilles')}
+          />
+        </div>
+      ) : null}
       {state.status === 'error' ? (
         <ErrorState
           title={t.portfolio.loadError.title}

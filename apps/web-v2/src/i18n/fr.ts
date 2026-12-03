@@ -6861,6 +6861,110 @@ export const fr = {
       none: '—',
     },
   },
+  portfolioAdmin: {
+    create: 'Créer un portefeuille',
+    edit: 'Modifier',
+    editLabel: (name: string) => `Modifier le portefeuille ${name}`,
+    removeAction: 'Supprimer le portefeuille',
+    manageProjects: 'Gérer les projets',
+    form: {
+      createTitle: 'Créer un portefeuille',
+      editTitle: (name: string) => `Modifier le portefeuille ${name}`,
+      key: 'Clé',
+      keyHint: '2 à 30 caractères : minuscules, chiffres et tirets. Elle ne change plus ensuite.',
+      keyNormalized: (key: string) => `Clé enregistrée : ${key}`,
+      name: 'Nom',
+      description: 'Description',
+      owner: 'Responsable',
+      noOwner: 'Aucun responsable',
+      usersFailed: 'Les comptes n’ont pas pu être lus.',
+      empty: '(vide)',
+      problems: {
+        key: 'Clé invalide : 2 à 30 caractères, minuscules, chiffres et tirets, sans tiret au début.',
+        keyTaken: (key: string) => `Le portefeuille ${key} existe déjà.`,
+        name: 'Le nom compte 1 à 100 caractères.',
+      },
+      previewCreate: (name: string, key: string) =>
+        `Le portefeuille « ${name} » (${key}) est créé, sans projet ; sa page s’ouvre ensuite.`,
+      previewOwner: (owner: string) => `Responsable : ${owner}.`,
+      changed: (field: string, from: string, to: string) => `${field} : ${from} → ${to}`,
+      created: (name: string) => `Portefeuille « ${name} » créé.`,
+      saved: (name: string) => `Portefeuille « ${name} » enregistré.`,
+      failed: (message: string) => `Le portefeuille n’a pas été enregistré. ${message}`,
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      close: 'Fermer',
+    },
+    remove: {
+      title: (name: string) => `Supprimer le portefeuille ${name} ?`,
+      projects: (count: number) =>
+        count === 0
+          ? 'Aucun projet n’est rattaché.'
+          : count === 1
+            ? '1 projet est détaché ; le projet lui-même ne change pas.'
+            : `${count} projets sont détachés ; les projets eux-mêmes ne changent pas.`,
+      owned:
+        'Les instantanés, revues, décisions et scénarios du portefeuille sont supprimés avec lui.',
+      permanent: 'La suppression est définitive et consignée au journal d’audit.',
+      done: (name: string) => `Portefeuille « ${name} » supprimé.`,
+      failed: (message: string) => `Le portefeuille n’a pas été supprimé. ${message}`,
+      cancel: 'Annuler',
+      confirm: 'Supprimer le portefeuille',
+      close: 'Fermer',
+    },
+    projects: {
+      title: (name: string) => `Projets du portefeuille ${name}`,
+      caption: (name: string) => `Projets rattachés au portefeuille ${name}`,
+      add: 'Ajouter un projet',
+      empty: 'Aucun projet de livraison n’est rattaché.',
+      hidden: (count: number) =>
+        count === 1
+          ? '1 autre projet rattaché (pilotage ou clos) n’apparaît pas dans le tableau de santé.'
+          : `${count} autres projets rattachés (pilotage ou clos) n’apparaissent pas dans le tableau de santé.`,
+      columns: { project: 'PROJET', health: 'SANTÉ', note: 'NOTE', actions: 'Actions' },
+      forced: 'forcée',
+      computed: 'calculée',
+      none: '—',
+      override: 'Modifier la santé',
+      overrideLabel: (key: string) => `Modifier la santé de ${key}`,
+      detach: 'Retirer',
+      detachLabel: (key: string) => `Retirer ${key} du portefeuille`,
+      attachTitle: 'Ajouter un projet au portefeuille',
+      project: 'Projet',
+      choose: 'Choisir un projet',
+      projectsFailed: 'Les projets de l’organisation n’ont pas pu être lus.',
+      noProject: 'Tous les projets sont déjà rattachés.',
+      kind: 'Type',
+      kinds: { delivery: 'Livraison', pilot: 'Pilotage' },
+      purpose: 'Objet',
+      purposeHint:
+        'Pourquoi le projet est dans ce portefeuille (facultatif, 200 caractères au plus).',
+      previewAttach: (key: string, kind: string) =>
+        `${key} rejoint le portefeuille comme projet de ${String(kind).toLowerCase()}.`,
+      attached: (key: string) => `${key} ajouté au portefeuille.`,
+      overrideTitle: (key: string) => `Santé de ${key} dans le portefeuille`,
+      health: 'Santé',
+      computedOption: (state: string) => `Calculée (actuellement ${String(state).toLowerCase()})`,
+      forcedOption: (state: string) => `Forcée : ${String(state).toLowerCase()}`,
+      note: 'Note',
+      noteRequired: 'Une santé forcée s’explique par une note.',
+      previewForced: (key: string, state: string) =>
+        `La santé de ${key} est forcée à « ${state} » dans ce portefeuille, avec la note.`,
+      previewComputed: (key: string, state: string) =>
+        `${key} reprend sa santé calculée (« ${state} »).`,
+      previewNote: (key: string) => `La note de ${key} change ; sa santé reste la même.`,
+      overridden: (key: string) => `Santé de ${key} enregistrée.`,
+      detachTitle: (key: string) => `Retirer ${key} du portefeuille ?`,
+      detachText: (key: string, name: string) =>
+        `${key} quitte le portefeuille ${name}. Le projet ne change pas ; les instantanés déjà figés le gardent.`,
+      detachConfirm: 'Retirer le projet',
+      detached: (key: string, name: string) => `${key} retiré du portefeuille ${name}.`,
+      failed: (message: string) => `La modification n’a pas été enregistrée. ${message}`,
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      close: 'Fermer',
+    },
+  },
   portfolio: {
     navLabel: 'Sections du portefeuille',
     loadError: {
