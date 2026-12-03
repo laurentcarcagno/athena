@@ -787,7 +787,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : champ Sprint de la fiche (sprint courant du ticket, lien vers le sprint, déplacement par les opérations de sprint déjà livrées) ; « Ajouter une citation » dans l'onglet Liens (source documentaire et nœud cherchés).
 - **Motif** : M-Fiche.
 
-#### L79 [ ] Portefeuilles : gestion et rattachement des projets
+#### L79 [x] Portefeuilles : gestion et rattachement des projets
 - **Opérations** : `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject`.
 - **Livrables** : créer, modifier et supprimer un portefeuille (confirmation) ; rattacher un projet (type, objet), forcer sa santé avec une note, le retirer.
 - **Motif** : M-Synthèse et M-Dialogue.

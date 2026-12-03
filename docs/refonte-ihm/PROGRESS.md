@@ -12,6 +12,18 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L79 : Portefeuilles, gestion et rattachement des projets (phase L ; commits c0fc628 `feat(web-v2)`, b83761d `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **« Créer un portefeuille »** sur `/portefeuilles` (admin, pmo) : clé mise en forme et contrôlée comme l'API, clé prise signalée, nom, description, responsable parmi les comptes ; aperçu, `POST`, toast, page du portefeuille ouverte ;
+  - **en-tête du portefeuille** (admin, pmo) : « Modifier » (`PATCH` des seuls changements, responsable retrouvé parmi les comptes, aperçu avant → après) et « Supprimer le portefeuille » (`alertdialog` : projets détachés, instantanés, revues, décisions et scénarios supprimés ; retour à la liste) ;
+  - **« Gérer les projets »** dans la section Santé (admin, pmo, pm) : tableau natif des projets rattachés (santé forcée ou calculée, note), « Ajouter un projet » (type livraison ou pilotage, objet), « Modifier la santé » (santé forcée avec note obligatoire, ou santé calculée), « Retirer » (confirmation, focus rendu à « Ajouter un projet ») ; nombre des autres projets rattachés (pilotage, clos) dit sans les lister ; la fenêtre garde la dernière lecture pendant la relecture ;
+  - tests : 5 tests du modèle (`portfolio-admin-model.test.ts`), 4 tests d'écran (`PortfolioAdminScreens.test.tsx`), spec e2e `portefeuilles-l79.spec.ts` (2 parcours stub, 1 live) ;
+  - `docs/ui-v2` : inventaire (5 opérations `Portfolio_*` « oui », **15 écarts**), `urls.md`, D-72 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 350 fichiers) sans constat ; **vitest web-v2 complet 153 fichiers, 1 923/1 923** ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 233 passés, 86 ignorés (live), 0 échec**.
+- Écarts au plan : aucun.
+- Décisions : D-72.
+- Points à vérifier : e2e live non joué (infra dev non démarrée).
+
 ## L78 : Fiche ticket, sprint et citation de document (phase L ; commits 6c7de66 `feat(web-v2)`, aae474f `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **bloc Sprint** de la colonne des champs de la fiche (avant Temps) : sprint en cours ou planifié du ticket en lien vers `/p/:p/sprints/:id`, son état, ou « Aucun sprint (backlog) » ; « Ajouter à un sprint » pour qui écrit quand le ticket est hors sprint ; « Changer de sprint » (sprints ouverts, ou « Aucun sprint (retour au backlog) ») pour le responsable du projet et l'administrateur, seuls autorisés à retirer un ticket d'un sprint ; phrase d'aperçu avant « Valider », retrait puis ajout, toast, sprint relu ; échec de lecture : bloc masqué ;

@@ -12,7 +12,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 
 | Fonction | Opérations | Écran prévu |
 |---|---|---|
-| Créer, modifier, supprimer un portefeuille ; rattacher ou retirer un projet, forcer sa santé | `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject` | Portefeuilles |
 | Mettre en favori ; enregistrer les visites (les « Récents » ne bougent plus) | `Pin_favorite`, `Pin_visit` | Rail |
 | Créer un scénario | `Prioritization_scenarioCreate` | Portefeuille, Scénarios |
 | Gabarits de tableau de bord : ouvrir, modifier, catalogue ; gabarits proposés et leur application | `DashboardTemplate_one`, `DashboardTemplate_update`, `DashboardTemplate_catalog`, `Dashboard_proposed`, `Dashboard_apply` | Administration ; Mon travail |
