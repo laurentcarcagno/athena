@@ -141,15 +141,22 @@ test.describe('Paramètres du tracker : API simulée (L63, phase J)', () => {
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);
   });
 
-  test('section Approbation non livrée : note de non-livraison ; section Trackers du projet : liste et lien « Configurer »', async ({
+  test('section Approbation (L77) : le circuit du tracker se lit ; section Trackers du projet : liste et lien « Configurer »', async ({
     page,
   }) => {
     const unexpected = await stubApi(page);
     const sim = await stubTrackerSettings(page);
+    await page.route(/\/v1\/projects\/ARI\/trackers\/SRS\/approval-flow$/, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ enabled: false, configured: false, steps: [] }),
+      }),
+    );
     await page.goto(`${BASE}p/ARI/parametres/trackers/SRS?onglet=approbation`);
     await expectStart(page);
     await expect(
-      page.getByText('Cette section arrive dans un prochain lot de la nouvelle interface.'),
+      page.getByText('Aucun circuit d’approbation n’est défini sur ce tracker.').first(),
     ).toBeVisible();
 
     await page.goto(TRACKERS_SECTION);

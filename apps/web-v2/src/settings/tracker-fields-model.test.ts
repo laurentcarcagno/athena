@@ -45,7 +45,7 @@ const severity: TrackerField = {
 };
 
 describe('sections de /p/:p/parametres/trackers/:tracker (contrat urls.md, onglet `?onglet=`)', () => {
-  it('les 7 sections du contrat, livrées sauf Approbation (L63 : Champs ; L64 : les cinq autres) ; Champs est l’onglet par défaut', () => {
+  it('les 7 sections du contrat, toutes livrées (L63 : Champs ; L64 : les cinq autres ; L77 : Approbation) ; Champs est l’onglet par défaut', () => {
     expect(TRACKER_SECTIONS.map((s) => s.id)).toEqual([
       'general',
       'champs',
@@ -62,6 +62,7 @@ describe('sections de /p/:p/parametres/trackers/:tracker (contrat urls.md, ongle
       'workflow',
       'disposition',
       'administrateurs',
+      'approbation',
     ]);
     expect(TRACKER_DEFAULT_SECTION).toBe('champs');
     expect(trackerSectionOf('')).toBe('champs');

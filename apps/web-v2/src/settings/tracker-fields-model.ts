@@ -41,7 +41,7 @@ export type TrackerSectionId =
 
 export interface TrackerSection {
   id: TrackerSectionId;
-  /** Livrée (L63 : Champs ; L64 : Général, Statuts, Workflow, Disposition, Administrateurs ; Approbation reste en note). */
+  /** Livrée (L63 : Champs ; L64 : Général, Statuts, Workflow, Disposition, Administrateurs ; L77 : Approbation). */
   delivered: boolean;
   /** Rôles qui ouvrent la section (`urls.md`) : tous les rôles du projet. */
   readRoles: readonly Role[];
@@ -54,7 +54,7 @@ export const TRACKER_SECTIONS: readonly TrackerSection[] = [
   { id: 'workflow', delivered: true, readRoles: PROJECT_ROLES },
   { id: 'disposition', delivered: true, readRoles: PROJECT_ROLES },
   { id: 'administrateurs', delivered: true, readRoles: PROJECT_ROLES },
-  { id: 'approbation', delivered: false, readRoles: PROJECT_ROLES },
+  { id: 'approbation', delivered: true, readRoles: PROJECT_ROLES },
 ];
 
 /** La section Champs est la section livrée : c'est l'onglet par défaut quand l'adresse ne dit rien. */

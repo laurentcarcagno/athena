@@ -4822,6 +4822,79 @@ export const fr = {
           reset: 'La disposition automatique s’applique de nouveau.',
         },
       },
+      approbation: {
+        title: 'Approbation',
+        intro: (tracker: string) =>
+          `Le circuit d’approbation des tickets du tracker ${tracker} : des étapes dans l’ordre, chacune décidée par des personnes nommées ou par le rôle assurance qualité.`,
+        loading: 'Chargement du circuit d’approbation',
+        loadError: {
+          title: 'Le circuit d’approbation n’a pas pu être lu.',
+          retry: 'Réessayer',
+        },
+        none: 'Aucun circuit d’approbation n’est défini sur ce tracker.',
+        enabledState: 'Circuit activé : chaque ticket du tracker passe par les étapes ci-dessous.',
+        disabledState: 'Circuit défini mais désactivé : les tickets ne le suivent pas.',
+        stepTitle: (n: number, name: string) => `Étape ${n} : ${name}`,
+        stepLegend: (n: number, total: number) => `Étape ${n} sur ${total}`,
+        kinds: { review: 'Revue', approval: 'Approbation' },
+        designees: (names: string[], qa: boolean) =>
+          [names.length > 0 ? names.join(', ') : '', qa ? 'rôle assurance qualité' : '']
+            .filter((x) => x !== '')
+            .join(' ; ') || 'personne',
+        minLine: (n: number) =>
+          `${n} décision${n > 1 ? 's' : ''} favorable${n > 1 ? 's' : ''} requise${n > 1 ? 's' : ''}`,
+        enabled: 'Circuit activé',
+        name: 'Nom de l’étape',
+        kind: 'Type d’étape',
+        qa: 'Le rôle assurance qualité décide à cette étape',
+        peopleOf: (n: number) => `Personnes désignées à l’étape ${n}`,
+        addPerson: 'Ajouter une personne',
+        choosePerson: 'Choisissez une personne…',
+        remove: 'Retirer',
+        removePerson: (name: string, n: number) => `Retirer ${name} de l’étape ${n}`,
+        usersUnreadable:
+          'La liste des comptes n’a pas pu être lue : les personnes ne se changent pas ici.',
+        min: 'Décisions requises',
+        minHint: 'De 1 à 20 ; sans le rôle qualité, pas plus que de personnes désignées.',
+        problems: {
+          name: 'Le nom de l’étape compte 1 à 120 caractères.',
+          designee: 'Désignez au moins une personne ou le rôle assurance qualité.',
+          min: 'Le nombre de décisions va de 1 à 20, sans dépasser le nombre de personnes désignées.',
+        },
+        up: 'Monter',
+        down: 'Descendre',
+        moveUp: (n: number) => `Monter l’étape ${n}`,
+        moveDown: (n: number) => `Descendre l’étape ${n}`,
+        removeStep: 'Supprimer l’étape',
+        removeStepOf: (n: number) => `Supprimer l’étape ${n}`,
+        unnamed: 'sans nom',
+        position: (order: string) => `Ordre des étapes : ${order}`,
+        addStep: 'Ajouter une étape',
+        save: 'Enregistrer',
+        reset: 'Rétablir',
+        confirmTitle: (tracker: string) => `Enregistrer le circuit d’approbation de ${tracker}`,
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        saving: 'Enregistrement…',
+        saved: (tracker: string) => `Circuit d’approbation de ${tracker} enregistré.`,
+        failed: (message: string) => `L’enregistrement a été refusé : ${message}`,
+        impact: {
+          title: 'Aperçu d’impact',
+          created: (tracker: string, n: number) =>
+            `Un circuit de ${n} étape${n > 1 ? 's' : ''} sera défini sur le tracker ${tracker}.`,
+          steps: (before: number, after: number) =>
+            `Le circuit passe de ${before} à ${after} étape${after > 1 ? 's' : ''}.`,
+          enabled: 'Le circuit sera activé : les tickets du tracker le suivront.',
+          disabled: 'Le circuit sera désactivé : les tickets ne le suivront plus.',
+          step: (name: string, kind: string, designees: string, min: number) =>
+            `${name} (${kind}) : ${designees}, ${min} décision${min > 1 ? 's' : ''} requise${min > 1 ? 's' : ''}`,
+          invalidates: (tracker: string) =>
+            `Les décisions en cours sur les tickets de ${tracker} sont invalidées : leurs circuits reprennent à la première étape.`,
+          audit: 'Le changement est inscrit au journal d’audit.',
+          clientNote:
+            'Aperçu calculé côté client depuis le formulaire (l’API n’a pas d’opération d’aperçu, B-19).',
+        },
+      },
       administrateurs: {
         title: 'Administrateurs',
         intro: (tracker: string) =>

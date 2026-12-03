@@ -1,0 +1,57 @@
+/*
+ * Paramètres du tracker, onglet Approbation (lot L77, phase L) : étapes ordonnées du circuit, personnes désignées
+ * et boutons de déplacement. Rien d'autre que des jetons (lint-v2).
+ */
+
+.ath-approval__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding-inline-start: var(--ath-gap-lg);
+}
+
+.ath-approval__step {
+  font-size: var(--ath-text-body-size);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-approval__step p {
+  margin: 0;
+}
+
+.ath-approval__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-card-radius);
+}
+
+.ath-approval__step-title {
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-body-strong-weight);
+}
+
+.ath-approval__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs) var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-approval__people li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ath-gap-xs);
+}
+
+.ath-approval__step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ath-gap-xs);
+}

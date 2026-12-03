@@ -7,6 +7,7 @@ import { useSession } from '../session/session';
 import { useShell } from '../shell/shell-context';
 import { NotFound } from '../shell/ScreenSkeleton';
 import { AdministrateursView } from './AdministrateursView';
+import { ApprobationView } from './ApprobationView';
 import { ChampsView } from './ChampsView';
 import { DispositionView } from './DispositionView';
 import { GeneralView } from './GeneralView';
@@ -222,6 +223,8 @@ function SectionBody({
           canManage={canManage}
         />
       );
+    case 'approbation':
+      return <ApprobationView project={project} tracker={tracker} canManage={canManage} />;
     default:
       return null;
   }

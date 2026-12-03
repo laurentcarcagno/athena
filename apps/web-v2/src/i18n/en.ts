@@ -4775,6 +4775,77 @@ export const en: Dictionary = {
           reset: 'The automatic layout applies again.',
         },
       },
+      approbation: {
+        title: 'Approval',
+        intro: (tracker: string) =>
+          `The approval flow of tracker ${tracker} tickets: ordered steps, each decided by named people or by the quality assurance role.`,
+        loading: 'Loading the approval flow',
+        loadError: {
+          title: 'The approval flow could not be read.',
+          retry: 'Retry',
+        },
+        none: 'No approval flow is defined on this tracker.',
+        enabledState: 'Flow enabled: every ticket of the tracker goes through the steps below.',
+        disabledState: 'Flow defined but disabled: tickets do not follow it.',
+        stepTitle: (n: number, name: string) => `Step ${n}: ${name}`,
+        stepLegend: (n: number, total: number) => `Step ${n} of ${total}`,
+        kinds: { review: 'Review', approval: 'Approval' },
+        designees: (names: string[], qa: boolean) =>
+          [names.length > 0 ? names.join(', ') : '', qa ? 'quality assurance role' : '']
+            .filter((x) => x !== '')
+            .join('; ') || 'nobody',
+        minLine: (n: number) => `${n} favourable decision${n > 1 ? 's' : ''} required`,
+        enabled: 'Flow enabled',
+        name: 'Step name',
+        kind: 'Step type',
+        qa: 'The quality assurance role decides at this step',
+        peopleOf: (n: number) => `People named at step ${n}`,
+        addPerson: 'Add a person',
+        choosePerson: 'Choose a person…',
+        remove: 'Remove',
+        removePerson: (name: string, n: number) => `Remove ${name} from step ${n}`,
+        usersUnreadable: 'The account list could not be read: people cannot be changed here.',
+        min: 'Required decisions',
+        minHint: 'From 1 to 20; without the quality role, no more than the people named.',
+        problems: {
+          name: 'The step name has 1 to 120 characters.',
+          designee: 'Name at least one person or the quality assurance role.',
+          min: 'The number of decisions goes from 1 to 20, without exceeding the people named.',
+        },
+        up: 'Move up',
+        down: 'Move down',
+        moveUp: (n: number) => `Move step ${n} up`,
+        moveDown: (n: number) => `Move step ${n} down`,
+        removeStep: 'Delete the step',
+        removeStepOf: (n: number) => `Delete step ${n}`,
+        unnamed: 'unnamed',
+        position: (order: string) => `Step order: ${order}`,
+        addStep: 'Add a step',
+        save: 'Save',
+        reset: 'Restore',
+        confirmTitle: (tracker: string) => `Save the approval flow of ${tracker}`,
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        saving: 'Saving…',
+        saved: (tracker: string) => `Approval flow of ${tracker} saved.`,
+        failed: (message: string) => `The change was refused: ${message}`,
+        impact: {
+          title: 'Impact preview',
+          created: (tracker: string, n: number) =>
+            `A flow of ${n} step${n > 1 ? 's' : ''} will be defined on tracker ${tracker}.`,
+          steps: (before: number, after: number) =>
+            `The flow goes from ${before} to ${after} step${after > 1 ? 's' : ''}.`,
+          enabled: 'The flow will be enabled: the tracker tickets will follow it.',
+          disabled: 'The flow will be disabled: the tickets will no longer follow it.',
+          step: (name: string, kind: string, designees: string, min: number) =>
+            `${name} (${kind}): ${designees}, ${min} decision${min > 1 ? 's' : ''} required`,
+          invalidates: (tracker: string) =>
+            `Decisions in progress on ${tracker} tickets are invalidated: their flows start again at the first step.`,
+          audit: 'The change is written to the audit log.',
+          clientNote:
+            'Preview computed in the browser from the form (the API has no preview operation, B-19).',
+        },
+      },
       administrateurs: {
         title: 'Administrators',
         intro: (tracker: string) =>

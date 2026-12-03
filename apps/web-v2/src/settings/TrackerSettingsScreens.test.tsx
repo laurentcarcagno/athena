@@ -105,6 +105,8 @@ function stubTrackerSettingsApi(sessionRoles: string[] = ['athena-admin']): Call
         return json(200, TRACKERS_RESPONSE);
       if (url === '/v1/projects/ARI/trackers/SRS') return json(200, def);
       if (url === '/v1/projects/ARI/trackers/SRS/admins') return json(200, admins);
+      if (url === '/v1/projects/ARI/trackers/SRS/approval-flow')
+        return json(200, { enabled: false, configured: false, steps: [] });
       // — écritures L64 : statuts, transitions, disposition, type, mode d'historique, administrateurs délégués —
       const adminWrite = /^\/v1\/projects\/ARI\/trackers\/SRS\/admins\/([^/]+)$/.exec(url);
       if (adminWrite) {
@@ -525,10 +527,11 @@ describe('Paramètres du tracker, section Champs (L63, phase J)', () => {
     ).toBe(false);
   });
 
-  it('une section non livrée (Approbation) affiche la note de non-livraison', async () => {
+  it('la section Approbation (livrée en L77) lit le circuit du tracker', async () => {
     stubTrackerSettingsApi();
     mount('/p/ARI/parametres/trackers/SRS?onglet=approbation', ['athena-admin']);
-    expect(await screen.findByText(T.notDelivered)).toBeTruthy();
+    expect(await screen.findByText(T.approbation.none)).toBeTruthy();
+    expect(screen.queryByText(T.notDelivered)).toBeNull();
     const nav = screen.getByRole('navigation', { name: T.navLabel });
     expect(
       within(nav).getByRole('link', { name: 'Approbation' }).getAttribute('aria-current'),
