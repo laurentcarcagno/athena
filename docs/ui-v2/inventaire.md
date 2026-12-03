@@ -45,6 +45,8 @@ Résolution au lot L71 (objectif du plan « 358 sur 358 », devenu 362 opératio
 
 Vérification au lot L84 (fin de la phase L, lots L73 à L83) : **362/362 — 359 « oui », 3 « écart », 0 « non »**. Les 3 écarts (`SavedFilter_setDefault`, `Integrations_indexDocs`, `Notify_mentionable`) sont des opérations remplacées par d'autres, la fonction est livrée ; leur acceptation revient à l'utilisateur (D-77).
 
+Lot L85 (décision de l’utilisateur du 2026-12-03) : **362/362 — 361 « oui », 1 « écart » accepté, 0 « non »**. `SavedFilter_setDefault` et `Notify_mentionable` sont livrés ; `Integrations_indexDocs`, contrat de la CI sans saisie possible dans l’interface, reste un écart accepté (D-78).
+
 
 ## Tickets
 
@@ -132,7 +134,7 @@ Source : tags Search, SavedFilter ; Core (recherche du projet).
 | `Core_search` | `GET /v1/projects/{project}/search` | Recherche du projet (même page, préfiltrée, L34) ; listes et vues de trackers (L29) ; cartes liste bornées au projet (L36) ; Backlog : lien « Voir dans la recherche » en ATQL figée (L42) ; Rapports, Traçabilité (L48) : tickets à lien suspect (`suspect()`) ; Rapports, Risques (L50) : registre (`type = risk ORDER BY criticality DESC`) ; Rapports, Livraison (L51) : balayage des tickets pour les rétroportages (`ORDER BY updated DESC`) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_list` | `GET /v1/projects/{project}/filters` | Barre de vues du projet : filtres enregistrés — barre de vues du tracker livrée | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `SavedFilter_create` | `POST /v1/projects/{project}/filters` | Barre de vues du projet : Enregistrer le filtre — barre de vues du tracker livrée | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : définir le filtre par défaut — filtre par défaut posé à l’enregistrement (`isDefault` du POST), pas de PATCH séparé (L71) | admin, pm, pmo, manager, qa, team-member | — | écart |
+| `SavedFilter_setDefault` | `PATCH /v1/projects/{project}/filters/{id}` | Barre de vues du projet : vue partagée ouverte dans la liste du tracker, « Définir par défaut » et « Retirer le défaut » (chef de projet, administrateur), aperçu qui nomme la vue remplacée (L85) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `SavedFilter_remove` | `DELETE /v1/projects/{project}/filters/{id}` | Barre de vues du projet : Supprimer un filtre enregistré — barre de vues du tracker livrée | admin, pm, pmo, manager, qa, team-member | — | oui |
 
 ## Agile
@@ -212,7 +214,7 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 | `Integrations_docLinks` | `GET /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : citations de documents | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Integrations_docLink` | `POST /v1/projects/{project}/artifacts/{key}/doc-links` | Fiche ticket, onglet Liens : Ajouter une citation de document — lecture et acquittement des citations (L33) (L48) ; « Ajouter une citation » : document, recherche du nœud, aperçu (L78) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Integrations_coverage` | `GET /v1/projects/{project}/docs/{source}/coverage` | Documents, page d’un document : couverture par source | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Integrations_indexDocs` | `POST /v1/projects/{project}/docs/{source}/index` | Documents : Indexer une source — indexation remplacée par la synchronisation `POST …/docs/:source/sync` (L33) | admin | — | écart |
+| `Integrations_indexDocs` | `POST /v1/projects/{project}/docs/{source}/index` | Documents : Indexer une source — contrat de la CI (fichiers bruts poussés par un pipeline), aucune saisie dans l’interface ; la synchronisation `POST …/docs/:source/sync` (L33) indexe par le même service ; écart accepté par l’utilisateur le 2026-12-03 (D-78) | admin | — | écart |
 | `Integrations_syncDocs` | `POST /v1/projects/{project}/docs/{source}/sync` | Documents : Synchroniser une source | admin | — | oui |
 | `Integrations_writebackDocs` | `POST /v1/projects/{project}/docs/{source}/writeback` | Documents : Réécrire dans la source (selon les droits) | admin | — | oui |
 
@@ -457,7 +459,7 @@ Source : tags Notify, Pin, Preference, Pat ; Privacy (export de mes données).
 | `Notify_subscriptions` | `GET /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : abonnements du projet (ticket, tracker, vue enregistrée, L39) ; Fiche ticket, en-tête : état du suivi | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Notify_subscribe` | `POST /v1/projects/{project}/subscriptions` | Boîte de réception, Abonnements : ajouter un abonnement (L39) ; Fiche ticket, en-tête : Suivre ; Vues du tracker et Barre de vues du projet : suivre un tracker ou une vue enregistrée | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Notify_unsubscribe` | `DELETE /v1/subscriptions/{id}` | Boîte de réception, Abonnements : retirer un abonnement (L39) ; Fiche ticket, en-tête : Ne plus suivre | admin, pm, pmo, manager, qa, team-member | — | oui |
-| `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, onglet Discussion : liste des personnes mentionnables (@) — mentions résolues par la recherche `GET …/search?q=&limit=50` (L27) | admin, pm, pmo, director, manager, qa, team-member | — | écart |
+| `Notify_mentionable` | `GET /v1/projects/{project}/artifacts/{key}/mentionable` | Fiche ticket, éditeurs Markdown (commentaire, texte riche) : personnes proposées après « @ », seules celles qui peuvent lire le ticket, cherchées pendant la saisie ; repli sur les membres du projet si la recherche échoue (L85) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Notify_prefs` | `GET /v1/me/notification-prefs` | Profil, Notifications : préférences par événement (L70) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Notify_setPref` | `PUT /v1/me/notification-prefs/{event}` | Profil, Notifications : modifier la préférence d’un événement (L70) | admin, pm, pmo, manager, qa, team-member | — | oui |
 | `Notify_digestSettings` | `GET /v1/me/notification-digest` | Profil, Notifications : résumé par courriel (L70) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
