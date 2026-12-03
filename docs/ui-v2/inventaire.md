@@ -43,6 +43,8 @@ Chaque opération de `docs/api/openapi.json` (362) a une ligne ici, avec l’éc
 
 Résolution au lot L71 (objectif du plan « 358 sur 358 », devenu 362 opérations après L07) : **362/362 — 329 « oui », 33 « écart » justifié, 0 « non »**.
 
+Vérification au lot L84 (fin de la phase L, lots L73 à L83) : **362/362 — 359 « oui », 3 « écart », 0 « non »**. Les 3 écarts (`SavedFilter_setDefault`, `Integrations_indexDocs`, `Notify_mentionable`) sont des opérations remplacées par d'autres, la fonction est livrée ; leur acceptation revient à l'utilisateur (D-77).
+
 
 ## Tickets
 
