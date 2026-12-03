@@ -12,6 +12,20 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L75 : Projet, informations générales, phases, cycle de vie (phase L ; commits 2a34d9e `feat(web-v2)`, d88578e `docs(ui-v2)`, ce commit `docs(refonte-ihm)` ; correctif de L74 bcdd284 `test(web-v2)`)
+- Fait :
+  - **section Général** des Paramètres du projet (livrée) : début et fin prévus, sponsor (comptes de `GET /v1/users`), description, granularité de la capacité ; admin et pm modifient, seuls les champs changés partent (`PATCH /v1/projects/:p/meta`, `null` vide un champ), aperçu avant → après (note sur la capacité relue au nouveau pas) avant « Valider », « Rétablir » ; lecture seule (liste de définitions) pour les autres rôles ;
+  - **section Gabarit** (livrée) : gabarit et version appliqués, tableau natif des phases (clé, nom, phase courante, hors gabarit, dates prévues, revue prévue, revue tenue, décision Go / Go avec réserves / No-go) ; « Modifier les dates » par phase de la version épinglée (`PUT …/template/phases/:phase`, seules les dates changées), aperçu qui signale l'entrée dans l'historique des phases ; sans version épinglée, la page le dit et n'offre pas la modification ;
+  - **vue d'ensemble** : « Cycle de vie : … » dans l'en-tête ; « Changer l'état » si une transition est permise (`permitted`), cibles permises seules, motif obligatoire vers une annulation (`reasonRequired`), aperçu, `POST …/lifecycle/transition`, toast, état relu ;
+  - modèle pur `project-general-model.ts`, hooks `use-project-general.ts`, vues `ProjectGeneralView.tsx`, `ProjectGabaritView.tsx`, `overview/LifecycleControl.tsx`, CSS `project-general.css` (jetons seuls), i18n fr/en `settings.general`, `settings.gabarit`, `overview.lifecycle` ;
+  - tests : 8 tests du modèle, 4 tests d'écran (`SettingsL75Screens.test.tsx`), 1 test du cycle de vie (`OverviewScreen.test.tsx`), spec e2e `parametres-l75.spec.ts` (3 parcours stub, 1 live) ; la note de non-livraison se teste sur la section Code (`SettingsScreens.test.tsx`, `parametres.spec.ts`) ;
+  - `docs/ui-v2` : inventaire (`ProjectMeta_patch`, `ProjectTemplate_phaseDates`, `Lifecycle_transition` « oui », **28 écarts**), `urls.md`, D-68 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 331 fichiers) sans constat ; **vitest web-v2 complet 145 fichiers, 1 884/1 884** ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 226 passés, 83 ignorés (live), 1 échec** — `board.spec.ts:57`, flake connu, repassé 9/9 seul (`--repeat-each=3`).
+- Écarts au plan : `Lifecycle_config` n'est pas lu (D-68 : `next` de `GET …/lifecycle` porte nom, catégorie et permission des cibles).
+- Décisions : D-68.
+- Incident corrigé : la livraison de L74 cassait `shell/urls.test.tsx` (« /p/:p/trackers/new mène à … ?creer=1 ») — la fenêtre ouverte à l'arrivée sort le niveau 1 de l'arbre d'accessibilité ; seuls `settings` et `i18n` avaient été joués avant le commit de L74. Corrigé à part (bcdd284) ; la suite complète est désormais jouée avant chaque commit de lot.
+- Points à vérifier : e2e live non joué (infra dev non démarrée) ; les captures visuelles de la vue d'ensemble changeront (ligne du cycle de vie), à refaire en L84.
+
 ## L74 : Créer un tracker (phase L ; commits c266914 `feat(web-v2)`, 1f97130 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **« Créer un tracker »** dans Paramètres du projet, section Trackers (admin et pm) : départ d'un gabarit de tracker (`GET /v1/tracker-templates` : type, description, champs, statuts, transitions et disposition repris), d'un type de tracker (`GET /v1/tracker-types` : champs de base, Titre ajouté s'il manque, workflow par défaut) ou vierge (Titre, À faire, En cours, Terminé ; Démarrer, Terminer, Rouvrir depuis tout statut, noms dans la langue de l'interface) ; clé normalisée et libre dans le projet, nom, description ; aperçu d'impact côté client avant « Valider » ; `POST /v1/projects/:p/trackers`, toast, ouverture des paramètres du tracker (`?onglet=general`), liste et rail relus ;

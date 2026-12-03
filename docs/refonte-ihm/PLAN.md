@@ -764,7 +764,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : dans Paramètres du projet, Trackers, « Créer un tracker » (`?creer=1`, cible de la redirection `/p/:p/trackers/new`) : départ d'un gabarit ou d'un type de tracker, clé et nom, champs, statuts et transitions repris du départ ; aperçu avant validation ; le tracker créé ouvre ses paramètres.
 - **Motif** : M-Liste et M-Dialogue.
 
-#### L75 [ ] Projet : informations générales, phases, cycle de vie
+#### L75 [x] Projet : informations générales, phases, cycle de vie
 - **Opérations** : `ProjectMeta_patch`, `ProjectTemplate_phaseDates`, `Lifecycle_transition` (lectures `ProjectMeta_get`, `ProjectTemplate_status`, `Lifecycle_forProject`, `Lifecycle_config`).
 - **Livrables** :
   - section `general` des Paramètres du projet : dates de référence, sponsor, description, granularité de la capacité ;

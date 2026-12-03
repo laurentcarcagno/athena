@@ -14,9 +14,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 |---|---|---|
 | Définir le circuit d'approbation d'un tracker | `ItemApproval_flow`, `ItemApproval_setFlow` | Paramètres du tracker |
 | Créer, modifier, supprimer un portefeuille ; rattacher ou retirer un projet, forcer sa santé | `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject` | Portefeuilles |
-| Modifier la méta du projet (dates de référence, sponsor, description) | `ProjectMeta_patch` | Paramètres du projet, Général |
-| Changer l'état du cycle de vie du projet | `Lifecycle_transition` | Vue d'ensemble du projet |
-| Dates prévues d'une phase | `ProjectTemplate_phaseDates` | Paramètres du projet, Gabarit |
 | Règles de couverture et types de lien propres au projet | `Coverage_createProject`, `Coverage_updateProject`, `Coverage_removeProject`, `Core_createLinkType` | Paramètres du projet |
 | Ajouter une citation de document | `Integrations_docLink` | Fiche ticket, onglet Liens |
 | Champ Sprint de la fiche | `Agile_itemSprint` | Fiche ticket |
