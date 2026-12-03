@@ -816,6 +816,16 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : inventaire sans écart de fonction ; `parite-e2e-v1-v2.md` sans écart de parcours ; série complète (`pnpm check`, e2e stub, axe) ; captures des écrans ajoutés ; `reste-a-faire.md` et `STATE.md` à jour.
 - **Fin** : **arrêt et compte rendu à l'utilisateur**, puis push de la branche sur son accord.
 
+#### L85 [x] Écarts restants de l'inventaire (ajouté le 2026-12-03 après L84)
+- **Origine** : compte rendu de L84. Décision de l'utilisateur (2026-12-03) : `Integrations_indexDocs` est un écart accepté (contrat de la CI, la synchronisation indexe déjà) ; les deux autres écarts sont comblés.
+- **Opérations** : `SavedFilter_setDefault`, `Notify_mentionable`.
+- **Livrables** :
+  - liste du tracker : « Définir par défaut » et « Retirer le défaut » sur la vue partagée ouverte (chef de projet, administrateur), aperçu qui nomme la vue remplacée ;
+  - éditeurs Markdown de la fiche (commentaire, texte riche) : personnes proposées après « @ » cherchées par `…/mentionable?q=` (seules celles qui peuvent lire le ticket), repli sur les membres du projet si la recherche échoue ;
+  - inventaire (361 « oui », 1 écart accepté), axe dans les 4 contextes et captures des deux étapes, série complète.
+- **Motif** : M-Liste et M-Fiche.
+- **Fin** : arrêt et compte rendu à l'utilisateur, puis push de la branche sur son accord.
+
 ## 6. Dépendances
 
 - La phase A précède tout.

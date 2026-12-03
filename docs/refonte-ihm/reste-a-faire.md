@@ -12,12 +12,12 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 
 Soldé. Les 30 fonctions sont livrées par les lots L73 à L83 (phase L de `PLAN.md`) et vérifiées en L84 : inventaire 362/362, 359 « oui », 3 « écart », 0 « non » ; `parite-e2e-v1-v2.md` sans écart de parcours.
 
-Les trois écarts restants sont couverts autrement : `SavedFilter_setDefault` (défaut posé à l'enregistrement), `Integrations_indexDocs` (remplacé par la synchronisation), `Notify_mentionable` (mentions résolues par la recherche). Leur acceptation est demandée à l'utilisateur (§ 1.4).
+Les trois écarts restants de L84 sont tranchés par l'utilisateur (2026-12-03) : `SavedFilter_setDefault` et `Notify_mentionable` sont livrés en L85 ; `Integrations_indexDocs`, contrat de la CI sans saisie possible dans l'interface, reste un écart accepté (D-78).
 
 ### 1.2 Avant la fusion
 
 1. Pousser la branche (sur accord de l'utilisateur) et faire tourner le premier pipeline GitLab. Confirmer que `e2e-v2` et `verify` tournent, que `smoke.spec.ts:76` passe sur l'image Playwright 1.55.1 (directive `style-src-elem`), et que `@athena/api#test` reste juste (`isolated.test.ts` lit des sources v2 hors de ses entrées turbo).
-2. Rejouer en CI la série complète, en série : `pnpm check`, e2e-v2 stub (330 tests), live sur le port 3100 avec PostgreSQL (`core-http.test.ts:185-195`). En local le 2026-12-03 (`--filter='!@athena/e2e' --filter='!@athena/sdk'`), tout est vert sauf deux points d'environnement : le délai de 5 s du test Galerie « change de thème… » sous charge (vert seul), et `apps/api/src/secrets/openbao.test.ts`, dont les 4 tests d'intégration reçoivent un 403 de l'OpenBao de l'infra de développement (jeton de test refusé). Même cause en L84 pour 2 tests de `apps/api/src/history/history.test.ts` qui chiffrent par OpenBao (« chiffre les champs confidentiels… », « item sous contrôle export… »). Ces tests sont ignorés quand OpenBao est arrêté, et le cache turbo masquait ce 403 : à éclaircir avant la fusion.
+2. Rejouer en CI la série complète, en série : `pnpm check`, e2e-v2 stub (334 tests), live sur le port 3100 avec PostgreSQL (`core-http.test.ts:185-195`). En local le 2026-12-03 (`--filter='!@athena/e2e' --filter='!@athena/sdk'`), tout est vert sauf deux points d'environnement : le délai de 5 s du test Galerie « change de thème… » sous charge (vert seul), et `apps/api/src/secrets/openbao.test.ts`, dont les 4 tests d'intégration reçoivent un 403 de l'OpenBao de l'infra de développement (jeton de test refusé). Même cause en L84 pour 2 tests de `apps/api/src/history/history.test.ts` qui chiffrent par OpenBao (« chiffre les champs confidentiels… », « item sous contrôle export… »). Ces tests sont ignorés quand OpenBao est arrêté, et le cache turbo masquait ce 403 : à éclaircir avant la fusion.
 3. Stabiliser ou confirmer les flakes connus : `dashboard.spec.ts:111` et `:139`, `finances.spec.ts:117`, `gantt.spec.ts:180` (glisser-déposer), `arbre.spec.ts:32` (poignée dnd-kit, vu en L84, vert 3 fois sur 3 seul), `board.spec.ts:57`, `conformite.spec.ts:31`, `urls.spec.ts:74`, `parametres.spec.ts:198`, test unitaire `ConformiteView` (tailoring). Le test Galerie « dates », classé flake depuis L61, échouait en fait à coup sûr depuis le 1er décembre : corrigé (`dca52da`).
 4. Échecs live liés au GitLab de développement (503 sur `/code-repos`) : `tracker.spec.ts:268` et `:319`, `parametres-tracker.spec.ts:486`, `parametres.spec.ts:544`. Le calque « Figer une baseline » n'a jamais été joué en live. Resserrer le filtre « 503 » de `clavier.spec.ts:253` s'il masque d'autres erreurs.
 5. Laisser hors commit les fichiers de la racine : `CLAUDE.md`, `AGENTS.md`, `Logo-Athena.png`, `PROMPT_REFONTE_IHM_ATHENA.md`, `prompt-ppm-athena-v2.md`, `docs/refonte-ihm/captures/L24/editeur-dark.png`.
@@ -33,8 +33,6 @@ Les trois écarts restants sont couverts autrement : `SavedFilter_setDefault` (d
 
 ### 1.4 Décisions attendues de l'utilisateur
 
-- Accepter les 3 écarts restants de l'inventaire, couverts par d'autres opérations (§ 1.1, D-77), ou demander leur livraison telle quelle (`PATCH` du filtre par défaut, indexation séparée, liste des personnes mentionnables).
-
 - Verrou d'édition (revue L24b) : risques d'abus (prise en masse par jeton personnel, renouvellement sans fin, verrou qui bloque la replanification d'un projet entier). Pistes : plafond par personne, prise réservée aux sessions de l'interface. L'import depuis Git identifie l'auteur par l'e-mail du commit : qui pousse dans le dépôt d'historique peut se faire passer pour le titulaire.
 - Tiroir du ticket : « Ouvrir en pleine page » perd l'onglet ouvert (`shell/drawer/TicketDrawer.tsx:80`, `pageOf(ticket)` sans `?onglet=`). Le reste de la v2 garde l'onglet dans l'adresse : le reporter semble la décision naturelle.
 - Disposition de la fiche (L23) : le `span` de la disposition n'est pas rendu (une seule colonne de champs de 340 px).
@@ -44,7 +42,7 @@ Les trois écarts restants sont couverts autrement : `SavedFilter_setDefault` (d
 
 ### 1.5 Essais à la charge de l'utilisateur
 
-- Relire les références visuelles : 96 captures dans `captures/L71/`, 96 dans `captures/L72/`, 21 dans `captures/L84/` (fenêtres de la phase L, encre clair).
+- Relire les références visuelles : 96 captures dans `captures/L71/`, 96 dans `captures/L72/`, 21 dans `captures/L84/` (fenêtres de la phase L, encre clair), 2 dans `captures/L85/` (vue par défaut, mentions).
 - Lecteur d'écran (NVDA, VoiceOver, VoiceOver iOS) : matrice des risques (`role="table"`, libellé par case), annonce des toasts, rail replié et superposition, liste non modale du `Select`, groupe de cases du choix multiple, éditeur Markdown ouvert sur place, annonce « Le champ … est maintenant affiché ». En L16 (point 17 de `L16-validation.md`), la vérification automatique a été retenue pour les composants, sans essai réel ; ces essais-ci portent sur les écrans.
 - Thèmes de contraste de Windows.
 - Safari ou WebKit : `useLeave` (appui sur la barre d'outils de l'éditeur, sur une case), couvert par un test de principe seulement.

@@ -12,6 +12,19 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L85 : Écarts restants de l'inventaire (phase L ; commits ddb632e `feat(ui-v2)`, 1a8d3de `feat(web-v2)`, b8454ec `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Origine : compte rendu de L84. L'analyse des 3 écarts a montré deux manques réels et une erreur de l'inventaire (les mentions proposaient tous les membres du projet, pas le résultat d'une recherche). Décision de l'utilisateur (2026-12-03) : accepter `Integrations_indexDocs`, combler les deux autres.
+- Fait :
+  - **vue par défaut** (`SavedFilter_setDefault`) : sur la liste du tracker, « Définir par défaut » ou « Retirer le défaut » sur la vue partagée ouverte (chef de projet, administrateur), fenêtre avec aperçu qui nomme la vue remplacée, `PATCH …/filters/:id { isDefault }`, liste des vues relue ; aucune action sur une vue privée (l'API exige une vue partagée) ;
+  - **mentions** (`Notify_mentionable`) : `MarkdownEditor` de `ui-v2` accepte `mentionSearch` (recherche par l'appelant, rien n'est annoncé tant qu'une recherche sans résultat connu est en cours) ; la fiche la fournit par `MentionSearchContext` au commentaire et au texte riche : `GET …/mentionable?q=` 150 ms après la dernière frappe, réponses gardées par texte, réponse d'un autre ticket ignorée, repli sur les membres si la recherche échoue ; les personnes trouvées nomment aussi les mentions rendues ;
+  - **inventaire** : 361 « oui », 1 écart accepté (`Integrations_indexDocs`, D-78) ; `parite-e2e-v1-v2.md` (ligne des notifications), `reste-a-faire.md` (§ 1.1 et § 1.4 à jour) ;
+  - e2e : `vue-par-defaut-l85.spec.ts` (stub et live, la vue par défaut d'avant est remise à la fin), `ticket.spec.ts` (mentions, stub et live ; la simulation de la fiche sert désormais `…/mentionable`) ; `stubTrackerView` reçoit le `PATCH` des vues ; `atStep` prend `CAPTURES_LOT=<lot>` ;
+  - axe aux deux étapes dans les 4 contextes (2 tests verts par contexte) ; 2 captures relues (`captures/L85/`, encre clair).
+- Contrôles : `tsc` ui-v2 et web-v2 propres ; lint ui-v2 et web-v2 (prettier, lint-v2) sans constat ; **vitest ui-v2 1 127/1 127**, **web-v2 1 959/1 959** (l'inventaire refusait d'abord « Liste du tracker », hors glossaire : la ligne commence par « Barre de vues du projet ») ; build web-v2 vert (CSP) ; **e2e stub complet port 3100 : 242 passés, 92 ignorés (live), 0 échec**. Une première série vitest de `src/ticket` a vu 3 échecs du verrou d'édition sous charge, verts seuls puis sur le fichier entier (130/130).
+- Écarts au plan : aucun.
+- Décisions : D-78.
+- Points à vérifier : e2e live non joué (API et BFF de développement arrêtés) ; push de la branche sur accord de l'utilisateur.
+
 ## L84 : Vérification de la parité fonctionnelle (phase L, fin ; commits 1746ead `fix(web-v2)`, d541a51 `test(e2e)`, 1d2cd0c `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **inventaire** : 362/362, 359 « oui », 3 « écart », 0 « non » ; les 3 écarts (`SavedFilter_setDefault`, `Integrations_indexDocs`, `Notify_mentionable`) sont des opérations remplacées par d'autres, la fonction est livrée ; leur acceptation est demandée à l'utilisateur ;
