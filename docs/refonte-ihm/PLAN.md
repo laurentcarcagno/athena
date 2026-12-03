@@ -772,7 +772,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
   - Vue d'ensemble : changer l'état du cycle de vie du projet (transitions permises, motif, confirmation).
 - **Motif** : M-Fiche.
 
-#### L76 [ ] Types de lien et règles de couverture du projet
+#### L76 [x] Types de lien et règles de couverture du projet
 - **Opérations** : `Core_createLinkType`, `Coverage_createProject`, `Coverage_updateProject`, `Coverage_removeProject` (lectures `Core_listLinkTypes` et règles du projet).
 - **Livrables** : sections `types-de-lien` (liste, créer) et `regles-de-couverture` (liste, créer, modifier, supprimer avec confirmation) des Paramètres du projet, aperçu avant validation.
 - **Motif** : M-Liste.

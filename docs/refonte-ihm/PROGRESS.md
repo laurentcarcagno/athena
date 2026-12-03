@@ -12,6 +12,18 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L76 : Types de lien et règles de couverture du projet (phase L ; commits d4a6357 `feat(web-v2)`, 1cf6cd3 `docs(ui-v2)`, ce commit `docs(refonte-ihm)` ; refactor préalable 5d0b53a)
+- Fait :
+  - **section Types de lien** des Paramètres du projet (livrée) : tableau natif (clé en mono, libellés sortant et entrant, hiérarchique, portée Projet / Organisation) ; « Créer un type de lien » (admin et pm) : clé normalisée (minuscules, espaces et tirets en tirets bas, clé enregistrée annoncée), libre parmi les types du projet, libellés 1 à 100, lien hiérarchique ; aperçu (type créé, remplacement d'un type de l'organisation de même clé, pas de modification ni de suppression ensuite) ; `POST /v1/projects/:p/link-types`, toast, liste relue ;
+  - **section Règles de couverture** (livrée, administrateur) : règles applicables lues par `GET …/coverage` (portée, seuils), « Modifier » et « Supprimer » sur les seules règles du projet, « reprise de l'organisation » sur les autres ; fenêtre de règle (tracker visé et type de lien en listes, direction, liens min., objectif, alerte, états) sur le modèle partagé `admin/l67-model.ts` ; aperçu de création (remplacement d'une règle de l'organisation de même clé, lue par `GET /v1/coverage-rules`) ; suppression en `alertdialog`, l'aperçu dit si la règle de l'organisation revient ;
+  - refactor 5d0b53a : le tableau natif des phases (L75) devient `settings-table.css` (`ath-settings-table`), partagé par les trois sections ;
+  - tests : 5 tests du modèle (`project-links-model.test.ts`), 5 tests d'écran (`SettingsL76Screens.test.tsx`), spec e2e `parametres-l76.spec.ts` (2 parcours stub, 1 live) ;
+  - `docs/ui-v2` : inventaire (`Core_createLinkType`, `Coverage_createProject`, `Coverage_updateProject`, `Coverage_removeProject` « oui », **24 écarts**), `urls.md`, D-69 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 336 fichiers) sans constat ; **vitest web-v2 complet 147 fichiers, 1 894/1 894** ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 227 passés, 84 ignorés (live), 2 échecs** — `gantt.spec.ts:180` et `board.spec.ts:57`, flakes connus ; `gantt` repasse seul, `board.spec.ts:57` échoue 1 fois sur 4 en répétition isolée (assertion « 2 » attendue, « 1 » reçue, dépendante du minutage), sans lien avec le lot.
+- Écarts au plan : aucun.
+- Décisions : D-69.
+- Points à vérifier : e2e live non joué (infra dev non démarrée) ; `board.spec.ts:57` reste instable (déjà au § 1.2 de `reste-a-faire.md`).
+
 ## L75 : Projet, informations générales, phases, cycle de vie (phase L ; commits 2a34d9e `feat(web-v2)`, d88578e `docs(ui-v2)`, ce commit `docs(refonte-ihm)` ; correctif de L74 bcdd284 `test(web-v2)`)
 - Fait :
   - **section Général** des Paramètres du projet (livrée) : début et fin prévus, sponsor (comptes de `GET /v1/users`), description, granularité de la capacité ; admin et pm modifient, seuls les champs changés partent (`PATCH /v1/projects/:p/meta`, `null` vide un champ), aperçu avant → après (note sur la capacité relue au nouveau pas) avant « Valider », « Rétablir » ; lecture seule (liste de définitions) pour les autres rôles ;
