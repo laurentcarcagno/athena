@@ -3,6 +3,7 @@ import {
   BASE,
   ORIGIN,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -66,6 +67,7 @@ test.describe('Scénarios L80 : API simulée', () => {
     );
     await expect(preview).toContainText('CRY1-REQ-0002 décalé de +10 j');
     await expect(preview).toContainText('le plan officiel ne change pas');
+    await atStep(page, 'scenario-creer');
     expect(writes).toEqual([]);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page).toHaveURL(new RegExp(`\\?id=${CREATED}$`));

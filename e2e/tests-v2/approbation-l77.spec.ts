@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import {
   BASE,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -103,6 +104,7 @@ test.describe('Circuit d’approbation L77 : API simulée', () => {
         'Les décisions en cours sur les tickets de SRS sont invalidées : leurs circuits reprennent à la première étape.',
       ),
     ).toBeVisible();
+    await atStep(page, 'tracker-circuit-approbation');
     expect(puts).toHaveLength(0);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => puts.length).toBe(1);

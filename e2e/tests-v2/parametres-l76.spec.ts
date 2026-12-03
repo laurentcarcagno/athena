@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, STUB, atStep, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
 
 /**
  * Types de lien et règles de couverture du projet (L76, phase L) : Paramètres du projet, sections Types de lien
@@ -113,6 +113,7 @@ test.describe('Types de lien et règles de couverture L76 : API simulée', () =>
         'Il remplace, dans ce projet, le type parent de l’organisation (« est parent de »).',
       ),
     ).toBeVisible();
+    await atStep(page, 'parametres-types-de-lien');
     expect(writes).toHaveLength(0);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => writes.length).toBe(1);
@@ -145,6 +146,7 @@ test.describe('Types de lien et règles de couverture L76 : API simulée', () =>
     const dialog = page.getByRole('dialog', { name: 'Modifier la règle exig-testees' });
     await dialog.getByRole('textbox', { name: 'Objectif (%)' }).fill('95');
     await expect(dialog.getByText(/La règle exig-testees devient/)).toBeVisible();
+    await atStep(page, 'parametres-regle-couverture');
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => writes.length).toBe(1);
     expect(writes[0]).toMatchObject({

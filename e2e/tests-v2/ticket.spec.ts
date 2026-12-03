@@ -6,6 +6,7 @@ import {
   BASE,
   ORIGIN,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -1084,6 +1085,7 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(move.getByRole('status')).toHaveText(
       `${KEY} quitte le sprint « Sprint 12 » et rejoint « Sprint 13 ».`,
     );
+    await atStep(page, 'fiche-changer-de-sprint');
     expect(writes).toEqual([]);
     await move.getByRole('button', { name: 'Valider' }).click();
     await expect(block.getByRole('link', { name: 'Ouvrir le sprint Sprint 13' })).toBeVisible();
@@ -1102,6 +1104,7 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(dialog.getByRole('status')).toHaveText(
       `${KEY} citera REQ-532 « Resets » du document « Besoins ».`,
     );
+    await atStep(page, 'fiche-ajouter-citation');
     await dialog.getByRole('button', { name: 'Ajouter', exact: true }).click();
     await expect.poll(() => citations).toEqual([{ source: 'urd', uid: 'REQ-532' }]);
     await expect(dialog).toBeHidden();

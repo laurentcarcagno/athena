@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, STUB, atStep, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
 
 /**
  * Informations du projet, dates des phases, cycle de vie (L75, phase L) : Paramètres du projet, sections Général
@@ -143,6 +143,7 @@ test.describe('Informations, phases et cycle de vie L75 : API simulée', () => {
       dialog.getByText('Description : Refonte du portail. → Portail client.'),
     ).toBeVisible();
     await expect(dialog.getByText('Granularité de la capacité : Semaine → Mois')).toBeVisible();
+    await atStep(page, 'parametres-general');
     expect(writes).toHaveLength(0);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => writes.length).toBe(1);
@@ -173,6 +174,7 @@ test.describe('Informations, phases et cycle de vie L75 : API simulée', () => {
     await dialog.getByRole('group', { name: 'Fin prévue' }).getByRole('spinbutton').first().click();
     await page.keyboard.type('06032026');
     await expect(dialog.getByText(/entre dans l’historique des phases/)).toBeVisible();
+    await atStep(page, 'parametres-gabarit-phase');
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => writes.length).toBe(1);
     expect(writes[0]).toEqual({
@@ -197,6 +199,7 @@ test.describe('Informations, phases et cycle de vie L75 : API simulée', () => {
       dialog.getByText('Le projet ARI passe de « Développement » à « Suspendu ».'),
     ).toBeVisible();
     await dialog.getByRole('textbox', { name: 'Motif' }).fill('Attente du financement');
+    await atStep(page, 'vue-ensemble-changer-etat');
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect.poll(() => writes.length).toBe(1);
     expect(writes[0]).toEqual({

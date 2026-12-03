@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, STUB, atStep, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
 
 /**
  * Projets (L73, phase L) : l'écran `/projets` — la liste des projets visibles, le filtre, et « Créer un projet »
@@ -74,6 +74,7 @@ test.describe('Projets L73 : API simulée', () => {
       'href',
       '/p/SAT1',
     );
+    await atStep(page, 'projets');
     await page.getByRole('searchbox', { name: 'Filtrer les projets' }).fill('ari');
     await expect(table.getByRole('link', { name: 'Logiciel de vol' })).toHaveCount(0);
     await expect(page.getByText('1 projet sur 2')).toBeVisible();
@@ -102,6 +103,7 @@ test.describe('Projets L73 : API simulée', () => {
     await expect(
       dialog.getByText('Le projet « Satellite 2 » (SAT2) sera créé, puis ouvert.'),
     ).toBeVisible();
+    await atStep(page, 'projets-creer');
     // la vue d'ensemble du projet ouvert n'est pas simulée ici : les erreurs se relèvent avant la validation
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);

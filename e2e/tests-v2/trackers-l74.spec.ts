@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { BASE, STUB, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
+import { BASE, STUB, atStep, expectStart, login, stubApi, watchCsp, watchErrors } from './support';
 
 /**
  * Créer un tracker (L74, phase L) : Paramètres du projet, section Trackers. L'ancienne adresse `/p/:p/trackers/new`
@@ -89,6 +89,7 @@ test.describe('Créer un tracker L74 : API simulée', () => {
     await expect(dialog.getByText('Le tracker « Anomalies » (BUG) sera créé.')).toBeVisible();
     await expect(dialog.getByText('Il sera rattaché au type de tracker bug.')).toBeVisible();
     await expect(dialog.getByText('1 transition de workflow.')).toBeVisible();
+    await atStep(page, 'trackers-creer');
     // les paramètres du tracker ouvert ensuite ne sont pas simulés ici : les erreurs se relèvent avant la validation
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);

@@ -2,6 +2,7 @@ import { expect, test, type Route } from '@playwright/test';
 import {
   BASE,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -62,6 +63,7 @@ test.describe('Favoris L81 : API simulée', () => {
     await star.click();
     await expect(star).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByText('« Ariane » ajouté aux favoris.')).toBeVisible();
+    await atStep(page, 'favori-projet');
     expect(writes.at(-1)).toBe(
       'PUT favorite {"kind":"project","project":"ARI","ref":"ARI","label":"Ariane","favorite":true}',
     );

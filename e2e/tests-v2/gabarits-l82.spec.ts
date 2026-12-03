@@ -2,6 +2,7 @@ import { expect, test, type Route } from '@playwright/test';
 import {
   BASE,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -75,6 +76,7 @@ test.describe('Gabarits L82 : API simulée', () => {
     await expect(preview).toContainText('Valider enregistre 2 changements');
     await expect(preview).toContainText('Nom : Mon gabarit → Pilotage');
     await expect(preview).toContainText('Principal : 1 carte ajoutée');
+    await atStep(page, 'gabarit-editeur');
     expect(sim.writes).toEqual([]);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(dialog).toBeHidden();
@@ -147,6 +149,7 @@ test.describe('Gabarits L82 : API simulée', () => {
     await expect(dialog.getByRole('status')).toContainText(
       'sont remplacés par les 2 onglets de « Suivi qualité »',
     );
+    await atStep(page, 'gabarits-proposes');
     expect(writes).toEqual([]);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(dialog).toBeHidden();

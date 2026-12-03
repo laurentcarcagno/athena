@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, type Page, type Route } from '@playwright/test';
 
 /** Origine de la v2 en test : celle du BFF (`WEB_ORIGIN`), le serveur de prévisualisation la sert sur le même port. */
@@ -84,6 +85,23 @@ export async function stubApi(
   options: { authenticated: boolean } = { authenticated: true },
 ): Promise<string[]> {
   const unexpected: string[] = [];
+  const theme = themeContext();
+  if (theme.set) {
+    // contexte de thème de la série (L84) : posé comme pour une vraie personne, avant le premier rendu
+    await page.context().addInitScript(
+      ([key, value]) => {
+        try {
+          window.localStorage.setItem(key, value);
+        } catch {
+          /* stockage bloqué : le thème par défaut s'applique */
+        }
+      },
+      [
+        'athena.v2.preferences',
+        JSON.stringify({ family: theme.family, mode: theme.mode, density: 'normal', locale: 'fr' }),
+      ],
+    );
+  }
   // Playwright essaie les routes de la dernière à la première : le filet est posé en premier.
   await page.route('**/v1/**', (route) => {
     unexpected.push(`${route.request().method()} ${new URL(route.request().url()).pathname}`);
@@ -118,7 +136,12 @@ export async function stubApi(
   await page.route(/\/v1\/projects\/[^/]+\/artifacts\/[^/]+\/sprint$/, (route) =>
     json(route, { sprint: null }),
   );
-  await page.route('**/v1/me/preferences', (route) => json(route, {}));
+  await page.route('**/v1/me/preferences', (route) =>
+    json(
+      route,
+      theme.set ? { family: theme.family, theme: theme.mode, density: 'normal', locale: 'fr' } : {},
+    ),
+  );
   await page.route('**/v1/appearance', (route) =>
     json(route, { defaultTheme: 'encre', allowedThemes: [] }),
   );
@@ -7974,4 +7997,92 @@ export async function stubL70Profile(
     return json(route, { token: 'athp_secretsecretsecret', view }, 201);
   });
   return calls;
+}
+
+/**
+ * Contexte de thème d'une série e2e (L84) : `E2E_V2_THEME=famille:mode` (`encre:dark`, `encre-contraste:light`…), lu par
+ * `stubApi` (stockage local et préférences du compte) ; sans variable, le thème par défaut (encre, clair).
+ */
+export function themeContext(): {
+  set: boolean;
+  family: 'encre' | 'encre-contraste';
+  mode: 'light' | 'dark';
+  label: string;
+} {
+  const [rawFamily, rawMode] = (process.env['E2E_V2_THEME'] ?? '').split(':');
+  const family = rawFamily === 'encre-contraste' ? 'encre-contraste' : 'encre';
+  const mode = rawMode === 'dark' ? 'dark' : 'light';
+  return {
+    set: Boolean(process.env['E2E_V2_THEME']),
+    family,
+    mode,
+    label: `${family === 'encre' ? 'encre' : 'contraste'}-${mode === 'dark' ? 'sombre' : 'clair'}`,
+  };
+}
+
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
+let axeSource: string | null = null;
+
+/**
+ * Les violations axe-core (WCAG 2.0 à 2.2, A et AA, contrastes compris) de la page dans son état courant. La région
+ * d'annonce de React Aria (`[data-live-announcer]`, masquée) est écartée : un bouton `isPending` y annonce son libellé
+ * par `<div role="img" aria-labelledby>`, référence qui devient vide quand le bouton disparaît avec sa fenêtre (L84).
+ */
+export async function axeViolations(page: Page): Promise<string[]> {
+  axeSource ??= readFileSync(join(process.cwd(), 'node_modules/axe-core/axe.min.js'), 'utf8');
+  await page.evaluate(axeSource);
+  return page.evaluate(async (tags) => {
+    const result = await (
+      window as unknown as {
+        axe: {
+          run: (
+            c: { include: Document[]; exclude: string[][] },
+            o: unknown,
+          ) => Promise<{
+            violations: Array<{
+              id: string;
+              nodes: Array<{ target: string[]; html: string; failureSummary?: string }>;
+            }>;
+          }>;
+        };
+      }
+    ).axe.run(
+      { include: [document], exclude: [['[data-live-announcer]']] },
+      { runOnly: { type: 'tag', values: tags } },
+    );
+    return result.violations.map(
+      (v) =>
+        `${v.id} : ${v.nodes
+          .slice(0, 3)
+          .map(
+            (n) =>
+              `${n.target.join(' ')} ${n.html.slice(0, 200)} (${(n.failureSummary ?? '').split('\n').slice(1, 2).join('').trim()})`,
+          )
+          .join(' ; ')}`,
+    );
+  }, AXE_TAGS);
+}
+
+/**
+ * Contrôle d'étape des écrans de la phase L (L84) : axe sans violation sur l'état courant (fenêtre ouverte, aperçu affiché)
+ * et, avec `CAPTURES_L84=1`, une capture dans `docs/refonte-ihm/captures/L84/<contexte>-<nom>.png` (contexte de
+ * `E2E_V2_THEME`). Le thème posé est vérifié sur la racine. Mode `stub` seulement.
+ */
+export async function atStep(page: Page, name: string): Promise<void> {
+  if (!STUB) return;
+  const theme = themeContext();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', theme.family);
+  await expect(page.locator('html')).toHaveAttribute('data-mode', theme.mode);
+  await page.evaluate(() => document.fonts.ready);
+  const found = await axeViolations(page);
+  expect(found, `axe ${theme.label} ${name} : ${found.join(' | ')}`).toEqual([]);
+  if (!process.env['CAPTURES_L84']) return;
+  const out = join(process.cwd(), '..', 'docs', 'refonte-ihm', 'captures', 'L84');
+  mkdirSync(out, { recursive: true });
+  await page.screenshot({
+    path: join(out, `${theme.label}-${name}.png`),
+    animations: 'disabled',
+    caret: 'hide',
+    mask: [page.locator('time')],
+  });
 }

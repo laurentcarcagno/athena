@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import {
   BASE,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -58,6 +59,7 @@ test.describe('Portefeuilles L79 : API simulée', () => {
     await expect(dialog.getByRole('status')).toContainText(
       'Le portefeuille « Segment sol » (sol) est créé, sans projet',
     );
+    await atStep(page, 'portefeuille-creer');
     expect(writes).toEqual([]);
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(page).toHaveURL(/\/portefeuilles\/sol$/);
@@ -86,6 +88,7 @@ test.describe('Portefeuilles L79 : API simulée', () => {
     await expect(attach.getByRole('status')).toHaveText(
       'ARI rejoint le portefeuille comme projet de livraison.',
     );
+    await atStep(page, 'portefeuille-ajouter-projet');
     await attach.getByRole('button', { name: 'Valider' }).click();
     await expect(attach).toBeHidden();
     await expect(dialog).toBeVisible();
@@ -94,6 +97,7 @@ test.describe('Portefeuilles L79 : API simulée', () => {
     await override.getByRole('button', { name: /Santé/ }).click();
     await page.getByRole('option', { name: 'Forcée : en difficulté' }).click();
     await override.getByRole('textbox', { name: 'Note' }).fill('Retard fournisseur');
+    await atStep(page, 'portefeuille-sante-forcee');
     await override.getByRole('button', { name: 'Valider' }).click();
     await expect(override).toBeHidden();
     await dialog.getByRole('button', { name: 'Fermer' }).last().click();

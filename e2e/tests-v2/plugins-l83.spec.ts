@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import {
   BASE,
   STUB,
+  atStep,
   expectStart,
   login,
   stubApi,
@@ -98,6 +99,7 @@ test.describe('Plugins L83 : API simulée', () => {
     const table = section.getByRole('table', { name: 'Défauts ouverts' });
     await expect(table.getByRole('cell', { name: 'ARI-BUG-0001' })).toBeVisible();
     await expect(section.getByText('Plugin com.ex.qualite')).toBeVisible();
+    await atStep(page, 'plugins-cartes');
     expect(gets).toEqual(['GET /v1/plugins/com.ex.qualite/widgets/defauts']);
     expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
@@ -128,6 +130,7 @@ test.describe('Plugins L83 : API simulée', () => {
     await expect(dialog.getByRole('status')).toHaveText(
       'L’action « relancer » du plugin com.ex.qualite reçoit la clé ARI-BUG-0001 et la version 3, jamais les valeurs du ticket.',
     );
+    await atStep(page, 'plugin-action');
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(dialog.getByText('relancé')).toBeVisible();
     expect(writes).toEqual([
@@ -169,6 +172,7 @@ test.describe('Plugins L83 : API simulée', () => {
     await expect(dialog.getByRole('button', { name: 'Valider' })).toBeDisabled();
     await payload.fill('{"items": [1, 2]}');
     await expect(dialog.getByRole('status')).toContainText('sont créés dans ARI');
+    await atStep(page, 'plugin-connecteur');
     await dialog.getByRole('button', { name: 'Valider' }).click();
     await expect(dialog.getByRole('link', { name: 'ARI-BUG-0101' })).toHaveAttribute(
       'href',

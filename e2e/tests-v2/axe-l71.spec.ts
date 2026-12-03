@@ -1,11 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { expect, test, type Page } from '@playwright/test';
 
 import {
   BASE,
   STUB,
+  axeViolations,
   expectStart,
   stubApi,
   stubBacklog,
@@ -109,41 +107,6 @@ const SCREENS: { name: string; path: string; stub?: (page: Page) => Promise<unkn
   { name: 'aide', path: `${BASE}help` },
 ];
 
-const axeSource = readFileSync(join(process.cwd(), 'node_modules/axe-core/axe.min.js'), 'utf8');
-
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22a', 'wcag22aa'];
-
-async function violations(page: Page): Promise<string[]> {
-  await page.evaluate(axeSource);
-  return page.evaluate(async (tags) => {
-    const result = await (
-      window as unknown as {
-        axe: {
-          run: (
-            c: Document,
-            o: unknown,
-          ) => Promise<{
-            violations: Array<{
-              id: string;
-              nodes: Array<{ target: string[]; failureSummary?: string }>;
-            }>;
-          }>;
-        };
-      }
-    ).axe.run(document, { runOnly: { type: 'tag', values: tags } });
-    return result.violations.map(
-      (v) =>
-        `${v.id} : ${v.nodes
-          .slice(0, 3)
-          .map(
-            (n) =>
-              `${n.target.join(' ')} (${(n.failureSummary ?? '').split('\n').slice(1, 2).join('').trim()})`,
-          )
-          .join(' ; ')}`,
-    );
-  }, TAGS);
-}
-
 test.skip(
   !STUB,
   'Mode live : les parcours de ces écrans sont joués contre la vraie pile dans leurs specs dédiées.',
@@ -186,7 +149,7 @@ for (const { family, mode } of CONTEXTS) {
         await expect(page.locator('html')).toHaveAttribute('data-theme', family);
         await expect(page.locator('html')).toHaveAttribute('data-mode', mode);
         await page.evaluate(() => document.fonts.ready);
-        const v = await violations(page);
+        const v = await axeViolations(page);
         if (v.length) found.push(`${screen.name} : ${v.join(' | ')}`);
       });
     }
