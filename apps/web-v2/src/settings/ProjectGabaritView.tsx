@@ -13,7 +13,7 @@ import {
   type PhaseDatesDraft,
   type PhaseView,
 } from './project-general-model';
-import './project-general.css';
+import './settings-table.css';
 
 /**
  * La section Gabarit de `/p/:p/parametres/gabarit` (lot L75, phase L) : le gabarit du projet et sa version, puis ses
@@ -56,7 +56,7 @@ export function ProjectGabaritView({ project, canWrite }: { project: string; can
           {view.phases.length === 0 ? (
             <p className="ath-settings__empty">{G.noPhase}</p>
           ) : (
-            <div className="ath-project-phases">
+            <div className="ath-settings-table">
               <table>
                 <caption>{G.table.caption(project)}</caption>
                 <thead>
@@ -74,16 +74,16 @@ export function ProjectGabaritView({ project, canWrite }: { project: string; can
                   {view.phases.map((phase) => (
                     <tr key={phase.key}>
                       <th scope="row">
-                        <span className="ath-project-phases__name">
+                        <span className="ath-settings-table__name">
                           <KeyChip variant="plain" size="sm">
                             {phase.key}
                           </KeyChip>
                           <span>{phase.name}</span>
                           {phase.key === view.phase ? (
-                            <span className="ath-project-phases__current">{G.current}</span>
+                            <span className="ath-settings-table__tag">{G.current}</span>
                           ) : null}
                           {phase.offTemplate ? (
-                            <span className="ath-project-phases__current">{G.offTemplate}</span>
+                            <span className="ath-settings-table__tag">{G.offTemplate}</span>
                           ) : null}
                         </span>
                       </th>

@@ -1,0 +1,57 @@
+/*
+ * Tableau natif des sections des Paramètres du projet (phases du gabarit, L75) : légende, en-têtes de colonne en capitales, chiffres tabulaires, défilement horizontal.
+ * Rien d'autre que des jetons (lint-v2).
+ */
+
+.ath-settings-table {
+  overflow-x: auto;
+  font-size: var(--ath-text-body-size);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-settings-table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-settings-table caption {
+  text-align: start;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  padding-block-end: var(--ath-gap-sm);
+}
+
+.ath-settings-table th,
+.ath-settings-table td {
+  text-align: start;
+  padding: var(--ath-gap-sm) var(--ath-gap-md) var(--ath-gap-sm) 0;
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  vertical-align: middle;
+  font-variant-numeric: var(--ath-font-numeric-tabular);
+}
+
+.ath-settings-table thead th {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-settings-table tbody th {
+  font-weight: var(--ath-text-body-strong-weight);
+  color: var(--ath-color-text-strong);
+}
+
+.ath-settings-table__name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-xs) var(--ath-gap-sm);
+}
+
+.ath-settings-table__tag {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  font-weight: var(--ath-text-body-weight);
+}
