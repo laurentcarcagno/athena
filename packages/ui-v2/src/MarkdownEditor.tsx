@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
@@ -38,6 +39,17 @@ export interface TicketSuggestion {
   title: string;
 }
 
+/**
+ * Personnes cherchées par l'appelant (le serveur, par exemple) plutôt que filtrées dans une liste connue d'avance : `onQuery` reçoit
+ * le texte qui suit `@` (vide juste après `@`), `results` porte les personnes trouvées pour la dernière recherche et `pending` reste
+ * vrai tant qu'elle n'a pas répondu.
+ */
+export interface MentionSearch {
+  results: readonly Mentionable[];
+  pending: boolean;
+  onQuery: (query: string) => void;
+}
+
 export interface MarkdownEditorMessages {
   /** Nom de la barre d'outils (« Mise en forme »). */
   toolbar: string;
@@ -69,8 +81,13 @@ export interface MarkdownEditorProps extends FieldTextProps {
   value?: string;
   defaultValue?: string;
   onChange?: (value: string) => void;
-  /** Personnes proposées après `@`. Sans elles, `@` n'ouvre rien. */
+  /** Personnes proposées après `@`, et nommées dans l'aperçu. Sans elles (ni `mentionSearch`), `@` n'ouvre rien. */
   mentionables?: readonly Mentionable[];
+  /**
+   * Recherche des personnes par l'appelant : les suggestions de `@` viennent alors de `mentionSearch.results`, et `mentionables` ne
+   * sert plus qu'à nommer les personnes dans l'aperçu.
+   */
+  mentionSearch?: MentionSearch;
   /** Tickets proposés quand on tape une clé (`SAT1-`). Sans eux, rien ne s'ouvre. */
   tickets?: readonly TicketSuggestion[];
   /** Adresse d'un ticket dans l'aperçu. */
@@ -187,6 +204,7 @@ export function MarkdownEditor({
   defaultValue,
   onChange,
   mentionables = [],
+  mentionSearch,
   tickets = [],
   ticketHref,
   mentionHref,
@@ -221,11 +239,21 @@ export function MarkdownEditor({
   }, []);
 
   const trigger = useMemo(() => detectTrigger(text, caret), [text, caret]);
+  const people = mentionSearch ? mentionSearch.results : mentionables;
+
+  // Recherche par l'appelant : chaque nouveau texte après `@` lui est transmis, tant que la zone a le focus.
+  const onQuery = useRef(mentionSearch?.onQuery);
+  onQuery.current = mentionSearch?.onQuery;
+  const mentionQuery =
+    trigger?.kind === 'mention' && focused && editable && !previewing ? trigger.query : null;
+  useEffect(() => {
+    if (mentionQuery !== null) onQuery.current?.(mentionQuery);
+  }, [mentionQuery]);
 
   const options = useMemo<Option[]>(() => {
     if (!trigger) return [];
     if (trigger.kind === 'mention') {
-      return filterMentionables(mentionables, trigger.query, maxSuggestions).map((person) => ({
+      return filterMentionables(people, trigger.query, maxSuggestions).map((person) => ({
         id: `mention-${person.handle}`,
         kind: 'mention',
         insertion: `@${person.handle}`,
@@ -240,17 +268,22 @@ export function MarkdownEditor({
       primary: ticket.title,
       secondary: ticket.key,
     }));
-  }, [trigger, mentionables, tickets, maxSuggestions]);
+  }, [trigger, people, tickets, maxSuggestions]);
 
   // `@` sans personne à proposer, ou une clé sans ticket qui y ressemble : rien ne s'ouvre. Une mention qui ne trouve personne
-  // le dit ; une clé qui ne trouve rien se tait (un mot à tiret, « non-volatile », n'est pas forcément une clé).
+  // le dit ; une clé qui ne trouve rien se tait (un mot à tiret, « non-volatile », n'est pas forcément une clé). Une recherche
+  // de l'appelant en cours, sans résultat encore, ne dit rien : « personne » n'est dit qu'une fois la réponse connue.
   const suggestable =
     trigger !== null &&
     editable &&
     focused &&
     !previewing &&
     dismissed !== trigger.from &&
-    (trigger.kind === 'mention' ? mentionables.length > 0 : options.length > 0);
+    (trigger.kind === 'mention'
+      ? mentionSearch
+        ? options.length > 0 || !mentionSearch.pending
+        : mentionables.length > 0
+      : options.length > 0);
   const open = suggestable;
   const current = Math.min(active, Math.max(options.length - 1, 0));
   const activeId = open && options.length > 0 ? `${listId}-${options[current]?.id}` : undefined;
@@ -374,7 +407,8 @@ export function MarkdownEditor({
     : options.length > 0
       ? messages.suggestions(options.length, trigger?.kind ?? 'mention')
       : messages.noMention(trigger?.query ?? '');
-  const hasSuggestions = mentionables.length > 0 || tickets.length > 0;
+  const hasSuggestions =
+    mentionSearch !== undefined || mentionables.length > 0 || tickets.length > 0;
 
   return (
     <AriaTextField

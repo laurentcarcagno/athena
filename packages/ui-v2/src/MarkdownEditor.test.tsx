@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   MarkdownEditor,
   type MarkdownEditorMessages,
+  type MentionSearch,
   type TicketSuggestion,
 } from './MarkdownEditor';
 import type { Mentionable } from './MarkdownView';
@@ -481,6 +482,75 @@ describe('MarkdownEditor : suggestions', () => {
     area().dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
     expect(area().value).toBe('@');
+  });
+});
+
+/** Recherche des personnes par l'appelant : `answer` répond à chaque texte tapé après `@`. */
+function RemoteHarness({ answer }: { answer: (query: string) => Promise<Mentionable[]> }) {
+  const [found, setFound] = useState<{ results: readonly Mentionable[]; pending: boolean }>({
+    results: [],
+    pending: false,
+  });
+  const search: MentionSearch = {
+    ...found,
+    onQuery: (query) => {
+      setFound((current) => ({ ...current, pending: true }));
+      void answer(query).then((results) => setFound({ results, pending: false }));
+    },
+  };
+  return <Harness mentionSearch={search} />;
+}
+
+describe('MarkdownEditor : personnes cherchées par l’appelant', () => {
+  it('les suggestions viennent de la recherche, qui reçoit le texte tapé après @ ; la liste connue ne sert qu’à l’aperçu', async () => {
+    const queries: string[] = [];
+    const user = userEvent.setup();
+    render(
+      <RemoteHarness
+        answer={async (query) => {
+          queries.push(query);
+          return [
+            { handle: 'alice.m', name: 'Alice Martin' },
+            { handle: 'bruno.l', name: 'Bruno Alix' },
+          ];
+        }}
+      />,
+    );
+    await user.click(area());
+    await user.keyboard('@');
+    const list = await screen.findByRole('listbox', { name: 'Personnes à mentionner' });
+    // Chloé est dans `mentionables`, pas dans la réponse : elle n'est pas proposée.
+    expect(within(list).queryByText('Chloé Rivière')).toBeNull();
+    await user.keyboard('al');
+    await waitFor(() => expect(queries).toEqual(['', 'a', 'al']));
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options.map((o) => o.textContent)).toEqual([
+      'AMAlice Martin@alice.m',
+      'BABruno Alix@bruno.l',
+    ]);
+    await user.keyboard('{Enter}');
+    expect(area().value).toBe('@alice.m ');
+  });
+
+  it('pendant la recherche, rien n’est dit ; « aucune personne » ne se dit qu’une fois la réponse connue', async () => {
+    let release: (people: Mentionable[]) => void = () => undefined;
+    const user = userEvent.setup();
+    render(
+      <RemoteHarness
+        answer={() =>
+          new Promise((resolve) => {
+            release = resolve;
+          })
+        }
+      />,
+    );
+    await user.click(area());
+    expect(area().getAttribute('aria-autocomplete')).toBe('list');
+    await user.keyboard('@zz');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe('');
+    await act(async () => release([]));
+    expect(screen.getByRole('status').textContent).toBe('Aucune personne ne correspond à « zz ».');
   });
 });
 

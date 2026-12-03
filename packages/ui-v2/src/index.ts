@@ -205,6 +205,7 @@ export { MarkdownEditor } from './MarkdownEditor';
 export type {
   MarkdownEditorMessages,
   MarkdownEditorProps,
+  MentionSearch,
   TicketSuggestion,
 } from './MarkdownEditor';
 export {
