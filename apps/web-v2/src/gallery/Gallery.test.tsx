@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { resolved, THEMES } from '@athena/tokens-v2';
 import { Providers } from '../App';
 import { readContext } from '../preferences/apply';
@@ -828,6 +828,13 @@ describe('galerie des jetons', () => {
   });
 
   it('dates : le calendrier ouvré barre les jours non ouvrés, la borne suit le début, la troisième date est dans l’autre langue', async () => {
+    // « Fin » est vide : son calendrier s'ouvre sur le mois du jour. L'horloge est fixée au mois des exemples de la galerie
+    // (novembre 2026), sinon le test dépend de la date d'exécution. Seul `Date` est simulé : les minuteries restent réelles.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-24T09:00:00'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const user = userEvent.setup();
     mount();
     const g = GALLERY_MESSAGES.fr.components;
