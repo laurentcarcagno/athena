@@ -751,7 +751,7 @@ Origine : le tri des remarques reportées (`reste-a-faire.md`, § 1.1). 30 des 3
 
 Règles : celles du § 3 (définition de « fait »), sans exception. Back-end figé : toutes les opérations existent ; un manque de l'API va dans `besoins-api.md`. Règle de la phase J reconduite : toute modification de configuration affiche l'aperçu d'impact avant validation. Chaque lot passe ses opérations de « écart » à « oui » dans `docs/ui-v2/inventaire.md`, met à jour `urls.md`, ajoute une décision `D-nn` si un choix le demande, et retire la ligne de `reste-a-faire.md`. Numéros de tâche : `T-(0276+nn)`, comme les autres lots.
 
-#### L73 [ ] Projets : liste et création
+#### L73 [x] Projets : liste et création
 - **Opérations** : `Core_createProject` (lecture `Core_listProjects`, `Template_list`, `Template_versions`).
 - **Livrables** :
   - écran `/projets` : liste des projets visibles (clé en mono, nom, criticité), filtre texte, lien vers la vue d'ensemble ;

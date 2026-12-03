@@ -12,6 +12,18 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L73 : Projets, liste et création (phase L ; commits e2075ac `feat(web-v2)`, b894920 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **écran `/projets` livré** (`projects/ProjectsScreen.tsx`, modèle pur `projects-model.ts`, hooks `use-projects.ts`, `projects.css` en jetons, i18n fr/en `projects`) : liste des projets visibles (`GET /v1/projects`, clé en `KeyChip`, nom en lien vers `/p/:p`), filtre sur la clé et le nom (casse et accents ignorés), compte annoncé ; message d'absence qui dit qui crée les projets ;
+  - **« Créer un projet »** (administrateur) : clé (normalisée, déjà prise signalée), nom, gabarit de projet lu à l'ouverture (`GET /v1/project-templates`), version publiée, criticité du gabarit ; aperçu d'impact côté client (trackers du gabarit, parent, phases et règles, criticité) avant « Valider » ; `POST /v1/projects`, toast, ouverture de `/p/:p` ; refus du serveur gardé dans la fenêtre ;
+  - `projects` ajouté à `DELIVERED_SCREENS` : entrée « Projets » au rail global et à la barre basse mobile, racine « Projets » du fil d'Ariane en lien, préférence d'accueil « Projets » vers un écran livré ;
+  - tests : 8 tests du modèle, 4 tests d'écran, tests de la coque adaptés (`routes.test.ts`, `Shell.test.tsx` 9 liens au rail, `mobile.test.tsx`, `Bar.test.tsx`), spec e2e `projets-l73.spec.ts` (2 parcours stub, 1 live), `shell.spec.ts` (10 liens au rail) ;
+  - `docs/ui-v2` : inventaire (`Core_createProject` « oui », 32 écarts), `urls.md`, D-66 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 322 fichiers) sans constat ; vitest des dossiers `shell`, `projects`, `i18n`, inventaire et contrat verts ; **e2e stub complet (`E2E_V2_PORT=3100`, le port 3000 est pris par un serveur Vite lancé hors de cette session) : 221 passés, 1 échec, 81 ignorés (live)**, l'échec (`shell.spec.ts:10`, 9 liens attendus au rail) corrigé puis rejoué seul, 7/7.
+- Écarts au plan : pas de colonne criticité dans la liste (`GET /v1/projects` ne la rend pas, D-66).
+- Décisions : D-66.
+- Points à vérifier : la liste des projets de la coque (sélecteur du fil d'Ariane) n'est relue qu'au rechargement après une création ; e2e live non joué (infra dev non démarrée).
+
 ## L72 : Retrait de l'ancienne interface, phase K — DERNIER LOT (commits 7956b71 base Vite `/`, a5858d8 bascule D-36 retirée, 60159a3 nginx/Dockerfile à la racine, 5109049 apps/web + suite e2e v1 supprimés, ec01747 CI un seul job e2e, 1d276bc thème Keycloak sur tokens-v2, 1d8a7fa tests-v2 à la racine, d6c90e2 + 9c9868a tests web-v2, cd15af6 + 8b6bb30 + 7ea5013 correctifs e2e, 59fe224 contexte docker sans docs/, ce commit `docs(refonte-ihm)` entrée de ce lot)
 - Fait :
   - **la v2 servie à la racine `/`** : base Vite par défaut `/` (`ATHENA_BASE` peut encore préfixer), `basename` du routeur `/`, `dist/index.html` en `/assets/…` (vérifié) ; nginx ne sert plus `/v2/` (retour sur `/index.html`, `/assets/` immuables ; `nginx.test.ts` fige « aucun `/v2` ») ; le Dockerfile ne construit plus `apps/web`, ne copie que `apps/web-v2/dist` à la racine de nginx, et le contexte de construction n'embarque plus `docs/` (le `?raw` du guide était celui de la v1) ;

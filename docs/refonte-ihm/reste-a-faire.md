@@ -12,7 +12,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 
 | Fonction | Opérations | Écran prévu |
 |---|---|---|
-| Créer un projet, depuis un gabarit | `Core_createProject` | `/projets` (squelette, sans entrée au rail) |
 | Créer un tracker | `Core_createTracker` | Paramètres du projet, Trackers |
 | Définir le circuit d'approbation d'un tracker | `ItemApproval_flow`, `ItemApproval_setFlow` | Paramètres du tracker |
 | Créer, modifier, supprimer un portefeuille ; rattacher ou retirer un projet, forcer sa santé | `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject` | Portefeuilles |
@@ -30,9 +29,7 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 Les trois autres écarts sont couverts autrement : `SavedFilter_setDefault` (défaut posé à l'enregistrement), `Integrations_indexDocs` (remplacé par la synchronisation), `Notify_mentionable` (mentions résolues par la recherche).
 
 Conséquences visibles aujourd'hui :
-- aucun projet ni tracker ne peut être créé sans appel direct à l'API ;
-- la préférence d'accueil « Projets » (Profil, `PreferencesView.tsx:130`) mène à `/projets`, un squelette qui annonce « un prochain lot » ;
-- la barre basse mobile n'a pas d'entrée Projets (`shell/mobile.tsx:34` ne la montre que si le rail l'a) ;
+- aucun tracker ne peut être créé sans appel direct à l'API (la création de projet est livrée en L73, avec l'écran `/projets`, son entrée au rail et à la barre basse mobile) ;
 - les favoris ne peuvent qu'être réordonnés (Profil), jamais ajoutés.
 
 Planifiées le 2026-12-03 dans la phase L de `PLAN.md` (lots L73 à L84), à livrer avant de pousser la branche. Chaque lot retire ici les lignes qu'il livre.
@@ -116,7 +113,7 @@ Tracés dans `decisions.md` ou acceptés par l'utilisateur ; à rouvrir seulemen
 | L10 (revues L08, L07, L06) : cibles de 44 px au doigt ; garde d'import de `ui-v2` ; `turbo.json` de `ui-v2` | `pointer: coarse` dans `choice.css`, `field.css`… ; `ui-v2/src/guard.test.ts` ; `ui-v2/turbo.json` |
 | L09 (revue L01) : `render-maquettes.mjs` | `document.fonts.load`, `decodeURIComponent` protégé, script `pnpm maquettes` |
 | L09 (revue L07) : délai de resync | inscrit en B-08 (voir 1.6) |
-| L21 : barre basse réduite à Chercher et Menu | Mon travail livré ; Projets toujours absent (voir 1.1) |
+| L21 : barre basse réduite à Chercher et Menu | Mon travail livré ; Projets livré en L73 |
 
 ### 4.2 Sans objet
 
