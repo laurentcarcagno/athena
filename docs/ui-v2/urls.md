@@ -250,7 +250,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Paramètres du tracker | Workflow | `/p/:p/parametres/trackers/:tracker?onglet=workflow` | — | admin, pm, pmo, manager, qa, team-member (livrée L64 : graphe SVG et édition des transitions au clavier, aperçu avant ajout) |
 | Paramètres du tracker | Disposition de la fiche | `/p/:p/parametres/trackers/:tracker?onglet=disposition` | — | admin, pm, pmo, manager, qa, team-member (livrée L64 : éditeur de disposition, aperçu du diff avant validation) |
 | Paramètres du tracker | Administrateurs | `/p/:p/parametres/trackers/:tracker?onglet=administrateurs` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L64 : administrateurs délégués, aperçu avant désignation/retrait) |
-| Paramètres du tracker | Approbation | `/p/:p/parametres/trackers/:tracker?onglet=approbation` | — | admin, pm, pmo, director, manager, qa, team-member (note de non-livraison) |
+| Paramètres du tracker | Approbation | `/p/:p/parametres/trackers/:tracker?onglet=approbation` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L77 : circuit en lecture pour tous ; admin et pm responsables le définissent — activation, étapes réordonnées au clavier, personnes nommées ou rôle qualité, décisions requises — aperçu d’impact avant validation) |
 
 ### Rapports
 

@@ -993,3 +993,16 @@ Gabarit :
   - tableaux natifs (feuille partagée `settings-table.css`) ; aperçus calculés côté client (B-19).
 - Écarts et limites : pas de modification ni de suppression d'un type de lien de projet (l'API ne les offre pas) ; les états visés par une règle se saisissent en clés séparées par des virgules, comme dans l'Administration.
 - Alternatives écartées : réutiliser les fenêtres de l'Administration (L67), qui dépendent de sa feuille de styles et de ses textes d'organisation ; une action « Adapter au projet » sur une règle de l'organisation (la création avec la même clé suffit, l'aperçu le dit).
+
+## D-70 : Circuit d'approbation d'un tracker (lot L77, phase L)
+
+- Contexte : plan L77 (phase L). L'onglet Approbation des Paramètres du tracker était au contrat d'URL en note de non-livraison ; les décisions sur un ticket (onglet Approbation de la fiche) sont livrées depuis la phase F, mais le circuit ne se définissait plus depuis le retrait de la v1. API existante, non touchée : `GET /v1/projects/:p/trackers/:t/approval-flow` (tous les rôles du projet), `PUT …` (admin et pm ; remplace le circuit et invalide les décisions en cours sur les tickets du tracker).
+- Décision :
+  - **lecture pour tous** (état activé ou non, étapes dans l'ordre, type, personnes et rôle qualité, décisions requises) ; **écriture pour le responsable du projet et l'administrateur** (`canManage`, comme l'API : un administrateur délégué du tracker ne définit pas le circuit) ;
+  - les étapes sont une **liste ordonnée** de groupes (`fieldset` « Étape n sur N ») ; l'ordre se change par « Monter » et « Descendre » (pas de glisser-déposer) ; après un déplacement, **le focus suit l'étape** (sur l'autre bouton quand celui pressé devient inactif en bout de liste) et une région `status` annonce le nouvel ordre ;
+  - les personnes se choisissent une à une dans une liste des comptes (« Ajouter une personne »), chacune se retire par un bouton nommé ; le rôle assurance qualité est une case à cocher ;
+  - validation en miroir de `StepInput` et `FlowInput` (nom 1 à 120, au moins une personne ou le rôle qualité, 1 à 20 décisions sans dépasser les personnes désignées hors rôle qualité, 1 à 20 étapes), problèmes dits sur l'étape ; « Enregistrer » reste inactif tant que le circuit est invalide ou inchangé ;
+  - un tracker sans circuit ouvre sur une étape vide, circuit coché ;
+  - **aperçu calculé côté client** (B-19) avant « Valider » : création ou nombre d'étapes avant → après, activation ou désactivation, chaque étape résumée, et **l'invalidation des décisions en cours** (effet de bord du `PUT`), audit.
+- Écarts et limites : pas de suppression du circuit (l'API n'en a pas : on le désactive) ; les décisions en cours sont invalidées même si seul l'ordre change (comportement de l'API, annoncé).
+- Alternatives écartées : le glisser-déposer pour l'ordre (le clavier d'abord ; deux boutons suffisent pour 20 étapes au plus) ; une case par compte pour les personnes (liste longue).
