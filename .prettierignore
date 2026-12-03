@@ -1,5 +1,5 @@
 node_modules
 dist
 pnpm-lock.yaml
-packages/ui/design
+docs/archive/charte-v1
 *.md
