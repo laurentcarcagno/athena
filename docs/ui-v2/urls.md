@@ -224,7 +224,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 
 | Écran | Section | Adresse | Module | Rôles |
 |---|---|---|---|---|
-| Paramètres du projet | Général | `/p/:p/parametres/general` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Général | `/p/:p/parametres/general` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L75 : dates de référence, sponsor, description et granularité de la capacité ; modification par admin et pm, aperçu d’impact avant validation ; lecture seule pour les autres rôles) |
 | Paramètres du projet | Membres | `/p/:p/parametres/membres` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L62) |
 | Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm (livrée L62) |
 | Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm (livrée L63 : liste des trackers et lien « Configurer » ; L74 : « Créer un tracker », `?creer=1` ouvre la fenêtre et se retire à sa fermeture) |
@@ -232,7 +232,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L63 : bibliothèque du projet, aperçu d’impact avant validation) |
 | Paramètres du projet | Types de lien | `/p/:p/parametres/types-de-lien` | — | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Règles de couverture | `/p/:p/parametres/regles-de-couverture` | — | admin |
-| Paramètres du projet | Gabarit | `/p/:p/parametres/gabarit` | — | admin, pm, pmo, director, manager, qa, team-member |
+| Paramètres du projet | Gabarit | `/p/:p/parametres/gabarit` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L75 : gabarit et version appliqués, tableau des phases avec dates prévues, revue tenue et décision ; « Modifier les dates » par admin et pm sur une version épinglée, aperçu d’impact avant validation) |
 | Paramètres du projet | Approbations | `/p/:p/parametres/approbations` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : objets et états, exigence d’approbation (admin, pm) et décision nominative (qa), aperçu d’impact avant validation) |
 | Paramètres du projet | Baselines | `/p/:p/parametres/baselines` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : liste, création (figer), comparaison de deux baselines et export CSV, aperçu d’impact avant validation ; 503 « Historique GitLab non configuré » dit tel quel en live sans dépôt GitLab) |
 | Paramètres du projet | Automatisations | `/p/:p/parametres/automatisations` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L65 : liste des règles, création depuis les 3 modèles ou « quand / si / alors », activation/désactivation et historique des exécutions, aperçu d’impact avant validation) |
