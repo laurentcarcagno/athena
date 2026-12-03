@@ -124,7 +124,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/p/:p/rapports/:r` | existante | Rapports, rapport `:r` | module du rapport |
 | `/p/:p/parametres/:s` | existante | Paramètres du projet, section `:s` (L62 : `membres` et `acces` livrées — listes d’ayants droit, contrôle export, aperçu d’impact avant validation ; L63 : `trackers` et `champs-partages` livrées — liste des trackers avec lien « Configurer », bibliothèque de champs partagés du projet, aperçu d’impact avant validation ; L65 : `boards`, `automatisations`, `baselines` et `approbations` livrées — création de board, 3 modèles d’automatisation + activation + exécutions, baselines (créer, comparer, exporter), approbations requises et décisions, aperçu d’impact avant validation ; les autres sections en note de non-livraison) | rôles de la section |
 | `/p/:p/parametres/:s/:tracker` | existante | Paramètres du tracker (`:s` vaut `trackers`, onglet `?onglet=` ; L63 : `champs` livré — champs avec aperçu d’impact avant validation, les autres onglets en note de non-livraison) | administrateur du tracker pour écrire |
-| `/p/:p/a/:clé` | existante | Fiche ticket (page complète) | droits du projet et du tracker |
+| `/p/:p/a/:clé` | existante | Fiche ticket (page complète) ; L78 : bloc Sprint (lien vers `/p/:p/sprints/:id`) et « Ajouter une citation » dans l’onglet Liens | droits du projet et du tracker |
 
 Toute autre adresse affiche l’écran « Page introuvable » avec un lien de retour (existant : `*` et `/p/:p/*`).
 
