@@ -366,6 +366,7 @@ function TrackerScreenReady({
   // — enregistrement / suppression d'une vue —
   const [saveOpen, setSaveOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [defaultOpen, setDefaultOpen] = useState(false);
   const [name, setName] = useState('');
   const [shared, setShared] = useState(false);
   const [isDefault, setIsDefault] = useState(false);
@@ -395,6 +396,30 @@ function TrackerScreenReady({
       go(searchWithFilter(search, created.id));
     } catch (error) {
       setFailure(t.filters.saveFailed(error instanceof Error ? error.message : String(error)));
+    } finally {
+      setPending(false);
+    }
+  };
+  // — vue par défaut du tracker (L85) : une vue partagée le devient, ou cesse de l'être ; l'ancienne vue par défaut perd ce rang.
+  const previousDefault = filters.find((f) => f.isDefault && f.id !== activeFilter?.id) ?? null;
+  const canSetDefault =
+    canManage && activeFilter !== null && (activeFilter.isDefault === true || activeFilter.shared);
+  const submitDefault = async () => {
+    if (!activeFilter) return;
+    const next = activeFilter.isDefault !== true;
+    setPending(true);
+    setFailure(null);
+    try {
+      await writes.setDefault(activeFilter.id, next);
+      setDefaultOpen(false);
+      reloadFilters();
+      notify({
+        message: next
+          ? t.filters.defaultSetToast(activeFilter.name)
+          : t.filters.defaultUnsetToast(activeFilter.name),
+      });
+    } catch (error) {
+      setFailure(t.filters.defaultFailed(error instanceof Error ? error.message : String(error)));
     } finally {
       setPending(false);
     }
@@ -677,6 +702,11 @@ function TrackerScreenReady({
                         subject={pinSubjects.view(activeFilter.name)}
                       />
                     ) : null}
+                    {canSetDefault ? (
+                      <Button variant="ghost" size="sm" onPress={() => setDefaultOpen(true)}>
+                        {activeFilter?.isDefault ? t.filters.unsetDefault : t.filters.makeDefault}
+                      </Button>
+                    ) : null}
                     {canSave ? (
                       <Button variant="secondary" size="sm" onPress={() => setSaveOpen(true)}>
                         {t.filters.save}
@@ -817,6 +847,53 @@ function TrackerScreenReady({
             <Checkbox isSelected={isDefault} onChange={setIsDefault}>
               {t.filters.dialog.default}
             </Checkbox>
+          ) : null}
+          {failure ? (
+            <p role="alert" className="ath-tracker__invalid">
+              {failure}
+            </p>
+          ) : null}
+        </div>
+      </Modal>
+
+      <Modal
+        isOpen={defaultOpen}
+        onOpenChange={(open) => {
+          setDefaultOpen(open);
+          if (!open) setFailure(null);
+        }}
+        size="sm"
+        title={
+          activeFilter
+            ? activeFilter.isDefault
+              ? t.filters.defaultDialog.unsetTitle(activeFilter.name)
+              : t.filters.defaultDialog.setTitle(activeFilter.name)
+            : ''
+        }
+        description={t.filters.defaultDialog.description}
+        closeLabel={t.filters.dialog.cancel}
+        footer={(close) => (
+          <>
+            <Button variant="secondary" onPress={close}>
+              {t.filters.dialog.cancel}
+            </Button>
+            <Button variant="primary" isPending={pending} onPress={() => void submitDefault()}>
+              {t.filters.defaultDialog.confirm}
+            </Button>
+          </>
+        )}
+      >
+        <div className="ath-tracker__form">
+          {activeFilter ? (
+            <p role="status" className="ath-tracker__preview">
+              {activeFilter.isDefault
+                ? t.filters.defaultDialog.unsetPreview(trackerKey)
+                : t.filters.defaultDialog.setPreview(
+                    activeFilter.name,
+                    trackerKey,
+                    previousDefault?.name ?? null,
+                  )}
+            </p>
           ) : null}
           {failure ? (
             <p role="alert" className="ath-tracker__invalid">

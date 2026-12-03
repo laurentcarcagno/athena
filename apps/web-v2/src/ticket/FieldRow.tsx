@@ -1,4 +1,5 @@
 import {
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -37,6 +38,7 @@ import {
   toggled,
 } from './model';
 import type { People } from './use-project-people';
+import { MentionSearchContext } from './use-mention-search';
 
 /**
  * Une ligne de la fiche : le libellé et la valeur d'un champ, modifiable sur place quand la personne peut l'écrire.
@@ -169,6 +171,8 @@ export function InPlaceText({
   trigger: (open: () => void, opener: MutableRefObject<HTMLButtonElement | null>) => ReactNode;
 }) {
   const t = useT().ticket.fields;
+  // Les personnes à mentionner cherchées pour le ticket ouvert (L85) ; hors d'une fiche, la liste `mentionables`.
+  const mentionSearch = useContext(MentionSearchContext);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
@@ -252,6 +256,7 @@ export function InPlaceText({
           hint={t.hintLong}
           messages={t.editor}
           mentionables={mentionables ?? []}
+          {...(mentionSearch ? { mentionSearch } : {})}
           tickets={tickets ?? []}
           ticketHref={(key) => pageOf(key) ?? '/'}
           {...(problem ? { errorMessage: problem } : {})}

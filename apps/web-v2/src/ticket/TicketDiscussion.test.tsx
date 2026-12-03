@@ -135,6 +135,8 @@ const SEARCH = {
 
 interface World {
   roles?: string[];
+  /** Les personnes qui peuvent lire le ticket (`GET …/mentionable?q=`, L85) ; sans elles, la route répond 404 (repli). */
+  mentionable?: { username: string; displayName: string }[];
   comments?: unknown[] | number;
   attachments?: unknown[] | number;
   /** Réponse d’un POST commentaire, d’un envoi de fichier, ou d’un DELETE pièce jointe. */
@@ -191,6 +193,20 @@ function stubApi(world: World = {}) {
       if (/\/worklog$/.test(url)) return json(200, { rows: [], totalMinutes: 0 });
       if (url.endsWith('/code-repos')) return json(200, []);
       if (url.endsWith('/members')) return json(200, MEMBERS);
+      if (/\/mentionable\?q=/.test(url) && world.mentionable) {
+        const q = (new URL(url, 'http://x').searchParams.get('q') ?? '').toLowerCase();
+        return json(
+          200,
+          world.mentionable.filter(
+            (p) =>
+              p.username.startsWith(q) ||
+              p.displayName
+                .toLowerCase()
+                .split(' ')
+                .some((w) => w.startsWith(q)),
+          ),
+        );
+      }
       if (/\/search\?/.test(url)) return json(200, SEARCH);
       if (url.endsWith('/comments') && method === 'GET')
         return typeof world.comments === 'number'
@@ -312,7 +328,45 @@ describe('onglet Discussion (L27)', () => {
     expect(vi.mocked(notify)).toHaveBeenCalledWith({ message: L.published });
   });
 
-  it('le composer propose les membres du projet après « @ » et les tickets du projet après une clé', async () => {
+  it('le composer propose les personnes qui peuvent lire le ticket (…/mentionable?q=, L85), pas tous les membres ; un non-membre choisi est nommé dans l’aperçu', async () => {
+    // Chloé est membre mais ne lit pas ce ticket (liste d’ayants droit) ; Rémi lit le ticket sans être membre du projet.
+    const calls = stubApi({
+      mentionable: [
+        { username: 'ada', displayName: 'Ada' },
+        { username: 'remi.d', displayName: 'Rémi Dupuis' },
+      ],
+    });
+    mount();
+    const user = userEvent.setup();
+    await user.click(await tab(/^Discussion/));
+    const composer = await screen.findByRole('textbox', { name: L.composerLabel });
+    await user.type(composer, '@');
+    const mentions = await screen.findByRole('listbox', { name: t.fields.editor.mentionList });
+    expect(await within(mentions).findByText('Rémi Dupuis')).toBeTruthy();
+    expect(within(mentions).getByText('Ada')).toBeTruthy();
+    expect(within(mentions).queryByText('Chloé R.')).toBeNull();
+    await user.type(composer, 're');
+    await waitFor(() =>
+      expect(within(screen.getByRole('listbox')).getAllByRole('option')).toHaveLength(1),
+    );
+    await user.keyboard('{Enter}');
+    expect((composer as HTMLTextAreaElement).value).toBe('@remi.d ');
+    // une requête par texte cherché, après un court délai (les frappes rapprochées n’en font qu’une) : « @ » seul, puis « re »
+    const queries = () =>
+      calls
+        .filter((c) => c.url.includes('/mentionable'))
+        .map((c) => new URL(c.url, 'http://x').searchParams.get('q'));
+    await waitFor(() => expect(queries().at(-1)).toBe('re'));
+    expect(queries()[0]).toBe('');
+    expect(new Set(queries()).size).toBe(queries().length);
+    expect(calls.find((c) => c.url.includes('/mentionable'))?.url).toBe(
+      '/v1/projects/SAT1/artifacts/SAT1-REQ-0042/mentionable?q=',
+    );
+    await user.click(screen.getByRole('button', { name: t.fields.editor.preview }));
+    expect(await screen.findByText('@Rémi Dupuis')).toBeTruthy();
+  });
+
+  it('recherche du ticket en panne : le composer revient aux membres du projet après « @ », et propose les tickets du projet après une clé', async () => {
     stubApi();
     mount();
     const user = userEvent.setup();

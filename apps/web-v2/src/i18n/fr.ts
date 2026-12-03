@@ -696,6 +696,24 @@ export const fr = {
       deletedToast: (name: string) => `Vue « ${name} » supprimée.`,
       saveFailed: (message: string) => `La vue n’a pas été enregistrée. ${message}`,
       deleteFailed: (message: string) => `La vue n’a pas été supprimée. ${message}`,
+      makeDefault: 'Définir par défaut',
+      unsetDefault: 'Retirer le défaut',
+      defaultDialog: {
+        setTitle: (name: string) => `Faire de « ${name} » la vue par défaut`,
+        unsetTitle: (name: string) => `Retirer « ${name} » comme vue par défaut`,
+        description:
+          'La vue par défaut s’applique à toute personne qui ouvre la liste du tracker sans filtre ni tri.',
+        setPreview: (name: string, tracker: string, previous: string | null) =>
+          previous
+            ? `« ${name} » s’ouvrira par défaut pour tout le projet sur le tracker ${tracker}, à la place de « ${previous} ».`
+            : `« ${name} » s’ouvrira par défaut pour tout le projet sur le tracker ${tracker}.`,
+        unsetPreview: (tracker: string) =>
+          `Le tracker ${tracker} n’aura plus de vue par défaut : sa liste s’ouvrira sans filtre.`,
+        confirm: 'Valider',
+      },
+      defaultSetToast: (name: string) => `« ${name} » est la vue par défaut du tracker.`,
+      defaultUnsetToast: (name: string) => `« ${name} » n’est plus la vue par défaut du tracker.`,
+      defaultFailed: (message: string) => `La vue par défaut n’a pas changé. ${message}`,
     },
     group: {
       label: 'Regrouper par',

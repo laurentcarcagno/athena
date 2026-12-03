@@ -434,6 +434,17 @@ async function stubTicket(page: Page): Promise<Sim> {
       { subject: 'u-2', username: 'chloe', displayName: 'Chloé R.', role: 'member' },
     ]),
   );
+  // les personnes que l'éditeur propose après « @ » (L85) : celles qui lisent le ticket ; ici, les deux membres
+  await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/mentionable\?/, (route) => {
+    const q = (new URL(route.request().url()).searchParams.get('q') ?? '').toLowerCase();
+    return json(
+      route,
+      [
+        { username: 'laurent', displayName: 'Laurent C.' },
+        { username: 'chloe', displayName: 'Chloé R.' },
+      ].filter((p) => p.username.startsWith(q)),
+    );
+  });
   await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/history$/, (route) =>
     json(route, sim.history),
   );
@@ -1030,6 +1041,52 @@ test.describe('fiche ticket : API simulée', () => {
     await expect(drawer.getByRole('button', { name: /^Valider/ })).toHaveCount(0);
   });
 
+  test('L85 : « @ » propose les personnes qui lisent le ticket (…/mentionable?q=), pas tous les membres ; la mention publiée est nommée', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    const csp = await watchCsp(page);
+    const unexpected = await stubApi(page);
+    const sim = await stubTicket(page);
+    // Chloé est membre du projet mais ne lit pas ce ticket ; Rémi le lit sans être membre
+    const queries: string[] = [];
+    await page.route(/\/v1\/projects\/SAT1\/artifacts\/[^/]+\/mentionable\?/, (route) => {
+      const q = (new URL(route.request().url()).searchParams.get('q') ?? '').toLowerCase();
+      queries.push(q);
+      return json(
+        route,
+        [
+          { username: 'laurent', displayName: 'Laurent C.' },
+          { username: 'remi', displayName: 'Rémi D.' },
+        ].filter((p) => p.username.startsWith(q)),
+      );
+    });
+    await page.goto(`${BASE}p/SAT1/a/${KEY}?onglet=discussion`);
+    await expectStart(page);
+    const composer = page.getByRole('textbox', { name: 'Votre commentaire' });
+    await composer.click();
+    await composer.pressSequentially('Pour @');
+    const list = page.getByRole('listbox', { name: 'Personnes à mentionner' });
+    await expect(list.getByRole('option')).toHaveCount(2);
+    await expect(list.getByText('Rémi D.')).toBeVisible();
+    await expect(list.getByText('Chloé R.')).toHaveCount(0);
+    await atStep(page, 'fiche-mentions');
+    await composer.pressSequentially('r');
+    await expect(list.getByRole('option')).toHaveCount(1);
+    await composer.press('Enter');
+    await expect(composer).toHaveValue('Pour @remi ');
+    await expect.poll(() => queries.at(-1)).toBe('r');
+    expect(queries[0]).toBe('');
+    await page.getByRole('button', { name: 'Publier' }).click();
+    await expect.poll(() => sim.discussionCalls).toContain('POST comments');
+    await expect(page.getByRole('list', { name: 'Commentaires du ticket' })).toContainText(
+      '@Rémi D.',
+    );
+    expect(unexpected, `appels d’API imprévus : ${unexpected.join(' | ')}`).toEqual([]);
+    expect(errors).toEqual([]);
+    expect(csp).toEqual([]);
+  });
+
   test('L78 : bloc Sprint (changer de sprint : retrait puis ajout) et « Ajouter une citation » (document, recherche, POST)', async ({
     page,
   }) => {
@@ -1506,6 +1563,26 @@ test.describe('fiche ticket : API réelle', () => {
     await page.getByRole('tab', { name: /^Tests/ }).click();
     await expect(page).toHaveURL(/onglet=tests/);
     await expect(page.getByText(/Aucun cas de test n’est lié à ce ticket/)).toBeVisible();
+  });
+
+  test('L85 : « @ » propose les personnes qui lisent le ticket, telles que …/mentionable les renvoie', async ({
+    page,
+  }) => {
+    await login(page, BASE);
+    const key = await createBug(page, 'Fiche : mentions L85');
+    const answer = await page.request.get(`/v1/projects/ARI/artifacts/${key}/mentionable?q=`);
+    expect(answer.status()).toBe(200);
+    const readers = (await answer.json()) as { username: string; displayName: string }[];
+    expect(Array.isArray(readers)).toBe(true);
+    await page.goto(`${BASE}p/ARI/a/${key}?onglet=discussion`);
+    await expectStart(page);
+    const composer = page.getByRole('textbox', { name: 'Votre commentaire' });
+    await composer.click();
+    await composer.pressSequentially('@');
+    if (readers.length > 0)
+      await expect(
+        page.getByRole('listbox', { name: 'Personnes à mentionner' }).getByRole('option'),
+      ).toHaveCount(readers.length);
   });
 
   test('onglet Discussion (L27) : commentaire publié par la fiche et relu par l’API, pièce jointe envoyée puis supprimée, mention et citation rendues', async ({

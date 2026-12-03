@@ -1,4 +1,5 @@
 import {
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -31,6 +32,7 @@ import {
   type Attachment,
 } from './discussion-model';
 import type { TicketDiscussion } from './use-ticket-discussion';
+import { MentionSearchContext } from './use-mention-search';
 
 const enc = encodeURIComponent;
 
@@ -68,6 +70,8 @@ export function DiscussionTab({
   const L = t.discussionTab;
   const locale = useLocale();
   const editorMessages = t.fields.editor;
+  // Les personnes à mentionner cherchées pour ce ticket (L85), sinon la liste `mentionables`.
+  const mentionSearch = useContext(MentionSearchContext);
   const base = `/v1/projects/${enc(project)}/artifacts/${enc(ticketKey)}`;
 
   // — composer
@@ -232,6 +236,7 @@ export function DiscussionTab({
               hint={L.composerHint}
               messages={editorMessages}
               mentionables={mentionables}
+              {...(mentionSearch ? { mentionSearch } : {})}
               tickets={tickets}
               ticketHref={ticketHref}
             />

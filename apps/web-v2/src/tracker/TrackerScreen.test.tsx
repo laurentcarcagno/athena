@@ -116,6 +116,8 @@ const FILTERS = [
   },
 ];
 
+type SavedFilterRow = (typeof FILTERS)[number];
+
 interface Calls {
   search: string[];
   posts: { url: string; body: unknown }[];
@@ -123,7 +125,14 @@ interface Calls {
 }
 
 /** Simule l'API de la vue du tracker ; `searchResult` peut être changé entre les appels. */
-function stubApi(options: { searchStatus?: number; searchBody?: unknown } = {}) {
+function stubApi(
+  options: {
+    searchStatus?: number;
+    searchBody?: unknown;
+    roles?: string[];
+    filters?: readonly SavedFilterRow[];
+  } = {},
+) {
   const calls: Calls = { search: [], posts: [], writes: [] };
   vi.stubGlobal(
     'fetch',
@@ -139,7 +148,7 @@ function stubApi(options: { searchStatus?: number; searchBody?: unknown } = {}) 
             username: 'ada',
             name: 'Ada',
             email: null,
-            roles: ['athena-team-member'],
+            roles: options.roles ?? ['athena-team-member'],
             groups: [],
           },
         });
@@ -248,7 +257,11 @@ function stubApi(options: { searchStatus?: number; searchBody?: unknown } = {}) 
           calls.posts.push({ url, body: JSON.parse(String(init?.body)) });
           return json(200, { ...FILTERS[0]!, id: 'f2', name: JSON.parse(String(init?.body)).name });
         }
-        return json(200, FILTERS);
+        if (method === 'PATCH') {
+          calls.writes.push({ method, url, body: JSON.parse(String(init?.body)) });
+          return new Response(null, { status: 204 });
+        }
+        return json(200, options.filters ?? FILTERS);
       }
       if (/^\/v1\/projects\/SAT1\/members$/.test(url))
         return json(200, [
@@ -970,5 +983,70 @@ describe('puces L30 de la revue L29', () => {
       source.emit('heartbeat', '{}');
     });
     await waitFor(() => expect(status.textContent).toBe(T.liveUpdated));
+  });
+});
+
+describe('vue par défaut du tracker (L85)', () => {
+  const PM = ['athena-pm', 'athena-team-member'];
+  const WITH_DEFAULT: SavedFilterRow[] = [
+    FILTERS[0]!,
+    { ...FILTERS[0]!, id: 'f3', name: 'Ouvertes', query: 'status = "open"', isDefault: true },
+    FILTERS[1]!,
+  ];
+
+  it('chef de projet : une vue partagée devient la vue par défaut, l’aperçu nomme celle qu’elle remplace ; PATCH { isDefault: true }', async () => {
+    const calls = stubApi({ roles: PM, filters: WITH_DEFAULT });
+    mount('/p/SAT1/t/SRS/tableau?filtre=f1');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: T.filters.makeDefault }));
+    const dialog = await screen.findByRole('dialog', {
+      name: T.filters.defaultDialog.setTitle('Mes exigences en revue'),
+    });
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      T.filters.defaultDialog.setPreview('Mes exigences en revue', 'SRS', 'Ouvertes'),
+    );
+    await user.click(within(dialog).getByRole('button', { name: T.filters.defaultDialog.confirm }));
+    await waitFor(() =>
+      expect(calls.writes).toEqual([
+        { method: 'PATCH', url: '/v1/projects/SAT1/filters/f1', body: { isDefault: true } },
+      ]),
+    );
+    expect(
+      await screen.findByText(T.filters.defaultSetToast('Mes exigences en revue')),
+    ).toBeTruthy();
+  });
+
+  it('la vue par défaut ouverte se retire : l’aperçu dit que la liste s’ouvrira sans filtre ; PATCH { isDefault: false }', async () => {
+    const calls = stubApi({ roles: PM, filters: WITH_DEFAULT });
+    mount('/p/SAT1/t/SRS/tableau?filtre=f3');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: T.filters.unsetDefault }));
+    const dialog = await screen.findByRole('dialog', {
+      name: T.filters.defaultDialog.unsetTitle('Ouvertes'),
+    });
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      T.filters.defaultDialog.unsetPreview('SRS'),
+    );
+    await user.click(within(dialog).getByRole('button', { name: T.filters.defaultDialog.confirm }));
+    await waitFor(() =>
+      expect(calls.writes).toEqual([
+        { method: 'PATCH', url: '/v1/projects/SAT1/filters/f3', body: { isDefault: false } },
+      ]),
+    );
+  });
+
+  it('rien à définir sur une vue privée (l’API veut une vue partagée), ni pour un membre d’équipe', async () => {
+    stubApi({ roles: PM, filters: WITH_DEFAULT });
+    const pm = mount('/p/SAT1/t/SRS/tableau?filtre=f2');
+    expect(await screen.findByRole('button', { name: T.filters.delete })).toBeTruthy();
+    // la session (rôles) est lue : le bouton n’apparaîtra pas plus tard
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('button', { name: T.filters.makeDefault })).toBeNull();
+    pm.unmount();
+    stubApi({ filters: WITH_DEFAULT });
+    mount('/p/SAT1/t/SRS/tableau?filtre=f1');
+    expect(await screen.findByRole('button', { name: T.filters.delete })).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole('button', { name: T.filters.makeDefault })).toBeNull();
   });
 });

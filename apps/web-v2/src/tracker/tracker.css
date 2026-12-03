@@ -168,6 +168,13 @@
   gap: var(--ath-gap-md);
 }
 
+/* Aperçu d'un changement de vue par défaut (L85), même présentation que les aperçus de L78 à L82. */
+.ath-tracker__preview {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-secondary-size);
+}
+
 /* — vue Arbre (L32) : hiérarchie parent/enfant, lignes aplaties indentées ————————— */
 
 .ath-tracker__tree {

@@ -52,6 +52,7 @@ import { figureOf } from './time-model';
 import { useTicketCode } from './use-ticket-code';
 import { useTicketDiscussion, useTicketSuggestions } from './use-ticket-discussion';
 import { useProjectPeople } from './use-project-people';
+import { MentionSearchContext, useMentionSearch } from './use-mention-search';
 import { useTicketEditor } from './use-ticket-editor';
 import { useTicketApproval } from './use-ticket-approval';
 import { useTicketCitations, useTicketLinks } from './use-ticket-links';
@@ -306,9 +307,17 @@ export function TicketView({
     shownFields.some((field) => field.type === 'user' && editable(field)) || writes,
   );
   // Les personnes mentionnables (`@identifiant` = `username`) et les tickets citables du projet, pour l'éditeur Markdown du texte
-  // riche et celui du fil de discussion.
-  const mentionables: Mentionable[] =
-    people.status === 'ready' ? people.people.map((p) => ({ handle: p.handle, name: p.name })) : [];
+  // riche et celui du fil de discussion. Les suggestions de `@` viennent de la recherche du ticket (L85 : seules les personnes
+  // qui peuvent le lire) ; les membres du projet, et les personnes déjà trouvées, nomment les mentions dans les textes rendus.
+  const mentionSearch = useMentionSearch(project, key, writes);
+  const mentionables: Mentionable[] = useMemo(() => {
+    const members =
+      people.status === 'ready'
+        ? people.people.map((p) => ({ handle: p.handle, name: p.name }))
+        : [];
+    const handles = new Set(members.map((p) => p.handle));
+    return [...members, ...mentionSearch.seen.filter((p) => !handles.has(p.handle))];
+  }, [people, mentionSearch.seen]);
   const suggestions = useTicketSuggestions(project, writes);
   const ticketSuggestions: TicketSuggestion[] =
     suggestions.status === 'ready' ? [...suggestions.tickets] : [];
@@ -527,331 +536,339 @@ export function TicketView({
   };
 
   return (
-    <article ref={article} className={`ath-ticket ath-ticket--${mode}`} aria-label={t.region(key)}>
-      <header className="ath-ticket__head">
-        {lock.loss ? (
-          <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
-            <p className="ath-ticket__lock-line">
-              <Icon name="lock" size="sm" />
-              <strong>{t.lock.lost(lock.loss.holderName)}</strong>
+    <MentionSearchContext.Provider value={mentionSearch.search}>
+      <article
+        ref={article}
+        className={`ath-ticket ath-ticket--${mode}`}
+        aria-label={t.region(key)}
+      >
+        <header className="ath-ticket__head">
+          {lock.loss ? (
+            <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
+              <p className="ath-ticket__lock-line">
+                <Icon name="lock" size="sm" />
+                <strong>{t.lock.lost(lock.loss.holderName)}</strong>
+              </p>
+              {lostFields.length > 0 ? <p>{t.lock.lostFields(lostFields.join(', '))}</p> : null}
+              <Button variant="secondary" size="sm" onPress={lock.dismissLoss}>
+                {t.lock.dismiss}
+              </Button>
+            </div>
+          ) : lock.state.kind === 'other' ? (
+            <div role="status" className="ath-ticket__notice ath-ticket__notice--locked">
+              <p className="ath-ticket__lock-line">
+                <Icon name="lock" size="sm" />
+                <strong>
+                  {t.lock.heldBy(lock.state.holderName, formatTime(lock.state.since, locale))}
+                </strong>
+              </p>
+              <p>{t.lock.readOnly}</p>
+              {manager ? (
+                <Button variant="secondary" size="sm" onPress={() => setConfirming(true)}>
+                  {t.lock.takeover}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+          {lockError ? (
+            <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+              {lockError}
             </p>
-            {lostFields.length > 0 ? <p>{t.lock.lostFields(lostFields.join(', '))}</p> : null}
-            <Button variant="secondary" size="sm" onPress={lock.dismissLoss}>
-              {t.lock.dismiss}
-            </Button>
+          ) : null}
+          <div className="ath-ticket__identity">
+            <button
+              type="button"
+              className="ath-ticket__key"
+              aria-label={t.copyKey(key)}
+              onClick={copy}
+            >
+              <KeyChip variant="boxed">{key}</KeyChip>
+            </button>
+            <span className="ath-ticket__meta">{metaText}</span>
+            <span className="ath-ticket__protection" data-level={protection}>
+              <span className="ath-visually-hidden">{t.protection.label} : </span>
+              {t.protection[protection]}
+            </span>
           </div>
-        ) : lock.state.kind === 'other' ? (
-          <div role="status" className="ath-ticket__notice ath-ticket__notice--locked">
-            <p className="ath-ticket__lock-line">
-              <Icon name="lock" size="sm" />
-              <strong>
-                {t.lock.heldBy(lock.state.holderName, formatTime(lock.state.since, locale))}
-              </strong>
+          {titleWritable ? (
+            <InPlaceText
+              field={titleField}
+              value={shown.values[titleField.key]}
+              multiline={false}
+              onCommit={(value) => commit(titleField.key, value)}
+              onDismissError={() => editor.clearError(titleField.key)}
+              onEditing={(active) => editing(titleField.key, active)}
+              onLostDraft={(draft) => lostDraft(titleField.key, titleField.label, draft)}
+              trigger={titleDisplay}
+            />
+          ) : (
+            titleDisplay(() => undefined, { current: null })
+          )}
+          {editor.errors[titleField.key] ? (
+            <p role="alert" className="ath-ticket__field-error">
+              {t.fields.refused(titleField.label, editor.errors[titleField.key] ?? '')}
             </p>
-            <p>{t.lock.readOnly}</p>
-            {manager ? (
-              <Button variant="secondary" size="sm" onPress={() => setConfirming(true)}>
-                {t.lock.takeover}
+          ) : null}
+          <div className="ath-ticket__actions">
+            <StatusPill tone={toneOf(status?.color)} label={status?.name ?? shown.status} />
+            <FavoriteToggle entry={pinEntry} subject={pinSubjects.item(key)} />
+            {runsPlugins ? (
+              <Button variant="ghost" size="sm" onPress={() => setPluginOpen(true)}>
+                {pluginTexts.action}
               </Button>
             ) : null}
-          </div>
-        ) : null}
-        {lockError ? (
-          <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
-            {lockError}
-          </p>
-        ) : null}
-        <div className="ath-ticket__identity">
-          <button
-            type="button"
-            className="ath-ticket__key"
-            aria-label={t.copyKey(key)}
-            onClick={copy}
-          >
-            <KeyChip variant="boxed">{key}</KeyChip>
-          </button>
-          <span className="ath-ticket__meta">{metaText}</span>
-          <span className="ath-ticket__protection" data-level={protection}>
-            <span className="ath-visually-hidden">{t.protection.label} : </span>
-            {t.protection[protection]}
-          </span>
-        </div>
-        {titleWritable ? (
-          <InPlaceText
-            field={titleField}
-            value={shown.values[titleField.key]}
-            multiline={false}
-            onCommit={(value) => commit(titleField.key, value)}
-            onDismissError={() => editor.clearError(titleField.key)}
-            onEditing={(active) => editing(titleField.key, active)}
-            onLostDraft={(draft) => lostDraft(titleField.key, titleField.label, draft)}
-            trigger={titleDisplay}
-          />
-        ) : (
-          titleDisplay(() => undefined, { current: null })
-        )}
-        {editor.errors[titleField.key] ? (
-          <p role="alert" className="ath-ticket__field-error">
-            {t.fields.refused(titleField.label, editor.errors[titleField.key] ?? '')}
-          </p>
-        ) : null}
-        <div className="ath-ticket__actions">
-          <StatusPill tone={toneOf(status?.color)} label={status?.name ?? shown.status} />
-          <FavoriteToggle entry={pinEntry} subject={pinSubjects.item(key)} />
-          {runsPlugins ? (
-            <Button variant="ghost" size="sm" onPress={() => setPluginOpen(true)}>
-              {pluginTexts.action}
-            </Button>
-          ) : null}
-          {runsPlugins ? (
-            <PluginActionDialog
-              isOpen={pluginOpen}
-              onOpenChange={setPluginOpen}
-              ticketKey={key}
-              version={shown.version}
-            />
-          ) : null}
-          {canMark ? (
-            <MarkingMenu
-              project={project}
-              ticketKey={key}
-              current={protection}
-              canMark={canMark}
-              onMarked={(value, version) => setMarking({ value, version })}
-            />
-          ) : null}
-          {transitions.length > 0 ? (
-            <div
-              ref={transitionsBox}
-              role="group"
-              aria-label={t.transitions.label}
-              className="ath-ticket__group"
-            >
-              {transitions.map((transition, index) => (
+            {runsPlugins ? (
+              <PluginActionDialog
+                isOpen={pluginOpen}
+                onOpenChange={setPluginOpen}
+                ticketKey={key}
+                version={shown.version}
+              />
+            ) : null}
+            {canMark ? (
+              <MarkingMenu
+                project={project}
+                ticketKey={key}
+                current={protection}
+                canMark={canMark}
+                onMarked={(value, version) => setMarking({ value, version })}
+              />
+            ) : null}
+            {transitions.length > 0 ? (
+              <div
+                ref={transitionsBox}
+                role="group"
+                aria-label={t.transitions.label}
+                className="ath-ticket__group"
+              >
+                {transitions.map((transition, index) => (
+                  <Button
+                    key={transition.name}
+                    variant="secondary"
+                    size="sm"
+                    isPending={busy === transition.name}
+                    isDisabled={heldByOther || (busy !== null && busy !== transition.name)}
+                    onPress={() => void runTransition(transition)}
+                  >
+                    {transition.name}
+                    {index === 0 && transitionKey ? <Kbd>{transitionKey}</Kbd> : null}
+                  </Button>
+                ))}
+              </div>
+            ) : null}
+            {writes ? (
+              <>
+                <span className="ath-ticket__divider" aria-hidden="true" />
                 <Button
-                  key={transition.name}
                   variant="secondary"
                   size="sm"
-                  isPending={busy === transition.name}
-                  isDisabled={heldByOther || (busy !== null && busy !== transition.name)}
-                  onPress={() => void runTransition(transition)}
+                  isDisabled={heldByOther}
+                  onPress={openLink}
+                  {...(linkAria ? { keyShortcuts: linkAria } : {})}
                 >
-                  {transition.name}
-                  {index === 0 && transitionKey ? <Kbd>{transitionKey}</Kbd> : null}
+                  {t.actions.link}
+                  {linkKey ? <Kbd>{linkKey}</Kbd> : null}
                 </Button>
-              ))}
-            </div>
+                <Button variant="secondary" size="sm" isDisabled={timing} onPress={startTimer}>
+                  {timing ? t.actions.timerRunning : t.actions.timerStart}
+                </Button>
+              </>
+            ) : null}
+          </div>
+          {writes ? (
+            <LinkDialog
+              isOpen={linking}
+              onOpenChange={setLinking}
+              project={project}
+              ticket={key}
+              onLinked={links.reload}
+            />
           ) : null}
           {writes ? (
             <>
-              <span className="ath-ticket__divider" aria-hidden="true" />
-              <Button
-                variant="secondary"
-                size="sm"
-                isDisabled={heldByOther}
-                onPress={openLink}
-                {...(linkAria ? { keyShortcuts: linkAria } : {})}
-              >
-                {t.actions.link}
-                {linkKey ? <Kbd>{linkKey}</Kbd> : null}
-              </Button>
-              <Button variant="secondary" size="sm" isDisabled={timing} onPress={startTimer}>
-                {timing ? t.actions.timerRunning : t.actions.timerStart}
-              </Button>
+              <CodeDialog
+                action={codeAction}
+                onClose={() => setCodeAction(null)}
+                project={project}
+                ticket={key}
+                repos={code.repos.status === 'ready' ? code.repos.repos : []}
+                defaultType={branchTypeFor(tracker?.typeKey)}
+                onDone={code.reload}
+              />
+              <BackportDialog
+                isOpen={backporting}
+                onOpenChange={setBackporting}
+                project={project}
+                ticket={key}
+                onDone={code.reload}
+              />
             </>
           ) : null}
-        </div>
-        {writes ? (
-          <LinkDialog
-            isOpen={linking}
-            onOpenChange={setLinking}
-            project={project}
-            ticket={key}
-            onLinked={links.reload}
-          />
-        ) : null}
-        {writes ? (
-          <>
-            <CodeDialog
-              action={codeAction}
-              onClose={() => setCodeAction(null)}
-              project={project}
-              ticket={key}
-              repos={code.repos.status === 'ready' ? code.repos.repos : []}
-              defaultType={branchTypeFor(tracker?.typeKey)}
-              onDone={code.reload}
-            />
-            <BackportDialog
-              isOpen={backporting}
-              onOpenChange={setBackporting}
-              project={project}
-              ticket={key}
-              onDone={code.reload}
-            />
-          </>
-        ) : null}
-        {editor.refusal ? (
-          <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
-            {t.save.refused(editor.refusal)}
-          </p>
-        ) : null}
-        {transitionError ? (
-          <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
-            {transitionError}
-          </p>
-        ) : null}
-        <p role="status" className="ath-ticket__save">
-          {announce && saveText === '' ? announce : saveText}
-        </p>
-        <p role="status" className="ath-visually-hidden ath-ticket__visibility">
-          {visibilityNotice}
-        </p>
-        <p role="status" className="ath-visually-hidden ath-ticket__remote">
-          {remoteNotice}
-        </p>
-        {editor.conflict ? (
-          <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
-            <strong>{t.conflict.title}</strong>
-            <p>
-              {editor.failure !== null
-                ? t.conflict.unreadable
-                : editor.conflict.latest
-                  ? t.conflict.message(editor.conflict.latest.version)
-                  : t.conflict.messageUnknown}
+          {editor.refusal ? (
+            <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+              {t.save.refused(editor.refusal)}
             </p>
-            <div className="ath-ticket__group">
-              <Button variant="primary" size="sm" onPress={() => void editor.keepMine()}>
-                {t.conflict.mine}
-              </Button>
-              <Button variant="secondary" size="sm" onPress={keepTheirs}>
-                {t.conflict.theirs}
+          ) : null}
+          {transitionError ? (
+            <p role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+              {transitionError}
+            </p>
+          ) : null}
+          <p role="status" className="ath-ticket__save">
+            {announce && saveText === '' ? announce : saveText}
+          </p>
+          <p role="status" className="ath-visually-hidden ath-ticket__visibility">
+            {visibilityNotice}
+          </p>
+          <p role="status" className="ath-visually-hidden ath-ticket__remote">
+            {remoteNotice}
+          </p>
+          {editor.conflict ? (
+            <div role="alert" className="ath-ticket__notice ath-ticket__notice--conflict">
+              <strong>{t.conflict.title}</strong>
+              <p>
+                {editor.failure !== null
+                  ? t.conflict.unreadable
+                  : editor.conflict.latest
+                    ? t.conflict.message(editor.conflict.latest.version)
+                    : t.conflict.messageUnknown}
+              </p>
+              <div className="ath-ticket__group">
+                <Button variant="primary" size="sm" onPress={() => void editor.keepMine()}>
+                  {t.conflict.mine}
+                </Button>
+                <Button variant="secondary" size="sm" onPress={keepTheirs}>
+                  {t.conflict.theirs}
+                </Button>
+              </div>
+            </div>
+          ) : editor.failure !== null ? (
+            <div role="alert" className="ath-ticket__notice ath-ticket__notice--error">
+              <p>{editor.failure ? t.save.failed(editor.failure) : t.save.failedUnknown}</p>
+              <Button variant="secondary" size="sm" onPress={editor.retry}>
+                {t.save.retry}
               </Button>
             </div>
-          </div>
-        ) : editor.failure !== null ? (
-          <div role="alert" className="ath-ticket__notice ath-ticket__notice--error">
-            <p>{editor.failure ? t.save.failed(editor.failure) : t.save.failedUnknown}</p>
-            <Button variant="secondary" size="sm" onPress={editor.retry}>
-              {t.save.retry}
-            </Button>
-          </div>
-        ) : null}
-      </header>
-      <Modal
-        role="alertdialog"
-        size="sm"
-        title={t.lock.takeoverTitle(key)}
-        closeLabel={t.lock.close}
-        isOpen={confirming && lock.state.kind === 'other'}
-        onOpenChange={setConfirming}
-        footer={(close) => (
-          <>
-            <Button variant="secondary" onPress={close}>
-              {t.lock.takeoverCancel}
-            </Button>
-            <Button variant="primary" isPending={taking} onPress={() => void takeOver(close)}>
-              {t.lock.takeover}
-            </Button>
-          </>
-        )}
-      >
-        <p>{lock.state.kind === 'other' ? t.lock.takeoverText(lock.state.holderName) : ''}</p>
-      </Modal>
-      <div className="ath-ticket__body">
-        {layout.content.length > 0 || suspected ? (
-          <div className="ath-ticket__main">
-            {layout.content.map((field) => row(field, 'block'))}
-            {citations.load.status === 'ready' ? (
-              <SuspectBanner
-                citations={citations.load.citations}
-                canWrite={writes && !heldByOther}
-                acknowledge={acknowledge}
-                onShowLinks={() => showTab('liens')}
+          ) : null}
+        </header>
+        <Modal
+          role="alertdialog"
+          size="sm"
+          title={t.lock.takeoverTitle(key)}
+          closeLabel={t.lock.close}
+          isOpen={confirming && lock.state.kind === 'other'}
+          onOpenChange={setConfirming}
+          footer={(close) => (
+            <>
+              <Button variant="secondary" onPress={close}>
+                {t.lock.takeoverCancel}
+              </Button>
+              <Button variant="primary" isPending={taking} onPress={() => void takeOver(close)}>
+                {t.lock.takeover}
+              </Button>
+            </>
+          )}
+        >
+          <p>{lock.state.kind === 'other' ? t.lock.takeoverText(lock.state.holderName) : ''}</p>
+        </Modal>
+        <div className="ath-ticket__body">
+          {layout.content.length > 0 || suspected ? (
+            <div className="ath-ticket__main">
+              {layout.content.map((field) => row(field, 'block'))}
+              {citations.load.status === 'ready' ? (
+                <SuspectBanner
+                  citations={citations.load.citations}
+                  canWrite={writes && !heldByOther}
+                  acknowledge={acknowledge}
+                  onShowLinks={() => showTab('liens')}
+                />
+              ) : null}
+            </div>
+          ) : null}
+          {
+            // En page, la colonne est un point de repère complémentaire ; dans le tiroir (un dialogue), un `aside` imbriqué
+            // violerait `landmark-complementary-is-top-level` : c'est alors une simple `div`.
+            <AsideTag
+              className="ath-ticket__aside"
+              {...(mode === 'page' ? { 'aria-label': t.infoLabel } : {})}
+            >
+              {layout.sections.map((section, index) => (
+                <section key={`${section.title}:${index}`} className="ath-ticket__section">
+                  {layout.sections.length > 1 || section.title !== t.fields.section ? (
+                    <SectionTitle className="ath-ticket__section-title">
+                      {section.title}
+                    </SectionTitle>
+                  ) : null}
+                  <dl className="ath-ticket__fields">{section.fields.map((f) => row(f, 'row'))}</dl>
+                </section>
+              ))}
+              <DevelopmentBlock
+                code={code}
+                canWrite={writes}
+                titleLevel={sectionLevel}
+                onNewBranch={() => setCodeAction({ kind: 'branch' })}
+                onBackport={() => setBackporting(true)}
               />
-            ) : null}
-          </div>
-        ) : null}
-        {
-          // En page, la colonne est un point de repère complémentaire ; dans le tiroir (un dialogue), un `aside` imbriqué
-          // violerait `landmark-complementary-is-top-level` : c'est alors une simple `div`.
-          <AsideTag
-            className="ath-ticket__aside"
-            {...(mode === 'page' ? { 'aria-label': t.infoLabel } : {})}
-          >
-            {layout.sections.map((section, index) => (
-              <section key={`${section.title}:${index}`} className="ath-ticket__section">
-                {layout.sections.length > 1 || section.title !== t.fields.section ? (
-                  <SectionTitle className="ath-ticket__section-title">{section.title}</SectionTitle>
-                ) : null}
-                <dl className="ath-ticket__fields">{section.fields.map((f) => row(f, 'row'))}</dl>
-              </section>
-            ))}
-            <DevelopmentBlock
-              code={code}
-              canWrite={writes}
-              titleLevel={sectionLevel}
-              onNewBranch={() => setCodeAction({ kind: 'branch' })}
-              onBackport={() => setBackporting(true)}
-            />
-            <SprintBlock
+              <SprintBlock
+                project={project}
+                ticket={key}
+                load={sprint.load}
+                rights={sprintRightsOf(
+                  sprint.load.status === 'ready' ? sprint.load.sprint : null,
+                  writes && !heldByOther,
+                  manager && !heldByOther,
+                )}
+                titleLevel={sectionLevel}
+                onMoved={sprint.reload}
+              />
+              <TimeBlock
+                time={time}
+                estimate={figureOf(tracker?.fields ?? [], shown.values, 'estimate', roles)}
+                remaining={figureOf(tracker?.fields ?? [], shown.values, 'remaining', roles)}
+                locale={locale}
+                titleLevel={sectionLevel}
+              />
+              <ApprovalBlock approval={approval} locale={locale} titleLevel={sectionLevel} />
+            </AsideTag>
+          }
+          <div className="ath-ticket__tabs">
+            <TicketTabs
               project={project}
-              ticket={key}
-              load={sprint.load}
-              rights={sprintRightsOf(
-                sprint.load.status === 'ready' ? sprint.load.sprint : null,
-                writes && !heldByOther,
-                manager && !heldByOther,
-              )}
-              titleLevel={sectionLevel}
-              onMoved={sprint.reload}
-            />
-            <TimeBlock
+              ticket={{
+                key,
+                title: title || t.title.empty,
+                status: { label: status?.name ?? shown.status, tone: toneOf(status?.color) },
+                version: shown.version,
+              }}
+              mode={mode}
+              tab={activeTab}
+              onTab={showTab}
+              links={links}
+              citations={citations}
+              acknowledge={acknowledge}
+              canWrite={writes && !heldByOther}
+              onLocked={lock.noteRefused}
+              onFocusTab={focusTab}
+              code={code}
+              canAct={writes}
+              isAdmin={roles.includes('athena-admin')}
+              onNewBranch={() => setCodeAction({ kind: 'branch' })}
+              onNewMr={(branch) => setCodeAction({ kind: 'mr', branch })}
+              onBackport={() => setBackporting(true)}
               time={time}
-              estimate={figureOf(tracker?.fields ?? [], shown.values, 'estimate', roles)}
-              remaining={figureOf(tracker?.fields ?? [], shown.values, 'remaining', roles)}
-              locale={locale}
-              titleLevel={sectionLevel}
+              user={{ id: user?.id ?? '', username, roles }}
+              onStartTimer={startTimer}
+              timeFocus={{ token: timeToken, handled: timeHandled }}
+              discussion={discussion}
+              mentionables={mentionables}
+              ticketSuggestions={ticketSuggestions}
+              tracker={tracker}
+              history={history}
+              approval={approval}
             />
-            <ApprovalBlock approval={approval} locale={locale} titleLevel={sectionLevel} />
-          </AsideTag>
-        }
-        <div className="ath-ticket__tabs">
-          <TicketTabs
-            project={project}
-            ticket={{
-              key,
-              title: title || t.title.empty,
-              status: { label: status?.name ?? shown.status, tone: toneOf(status?.color) },
-              version: shown.version,
-            }}
-            mode={mode}
-            tab={activeTab}
-            onTab={showTab}
-            links={links}
-            citations={citations}
-            acknowledge={acknowledge}
-            canWrite={writes && !heldByOther}
-            onLocked={lock.noteRefused}
-            onFocusTab={focusTab}
-            code={code}
-            canAct={writes}
-            isAdmin={roles.includes('athena-admin')}
-            onNewBranch={() => setCodeAction({ kind: 'branch' })}
-            onNewMr={(branch) => setCodeAction({ kind: 'mr', branch })}
-            onBackport={() => setBackporting(true)}
-            time={time}
-            user={{ id: user?.id ?? '', username, roles }}
-            onStartTimer={startTimer}
-            timeFocus={{ token: timeToken, handled: timeHandled }}
-            discussion={discussion}
-            mentionables={mentionables}
-            ticketSuggestions={ticketSuggestions}
-            tracker={tracker}
-            history={history}
-            approval={approval}
-          />
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+    </MentionSearchContext.Provider>
   );
 }

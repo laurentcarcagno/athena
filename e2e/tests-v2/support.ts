@@ -715,6 +715,16 @@ export async function stubTrackerView(
       sim.writes.push({ method: 'DELETE', url: request.url(), body: null });
       return route.fulfill({ status: 204 });
     }
+    if (request.method() === 'PATCH') {
+      // vue par défaut du tracker (L85) : une seule par tracker, l'ancienne perd ce rang
+      const body = request.postDataJSON() as { isDefault: boolean };
+      sim.writes.push({ method: 'PATCH', url: request.url(), body });
+      const id = decodeURIComponent(new URL(request.url()).pathname.split('/').pop() ?? '');
+      for (const filter of sim.filters)
+        filter['isDefault'] =
+          filter['id'] === id ? body.isDefault : body.isDefault ? false : filter['isDefault'];
+      return route.fulfill({ status: 204 });
+    }
     return json(route, sim.filters);
   });
   await page.route(new RegExp(`^${ORIGIN}${base}/search\\?`), (route) => {
@@ -8065,8 +8075,9 @@ export async function axeViolations(page: Page): Promise<string[]> {
 
 /**
  * Contrôle d'étape des écrans de la phase L (L84) : axe sans violation sur l'état courant (fenêtre ouverte, aperçu affiché)
- * et, avec `CAPTURES_L84=1`, une capture dans `docs/refonte-ihm/captures/L84/<contexte>-<nom>.png` (contexte de
- * `E2E_V2_THEME`). Le thème posé est vérifié sur la racine. Mode `stub` seulement.
+ * et, avec `CAPTURES_LOT=<lot>` (`CAPTURES_L84=1` vaut `L84`), une capture dans
+ * `docs/refonte-ihm/captures/<lot>/<contexte>-<nom>.png` (contexte de `E2E_V2_THEME`). Le thème posé est vérifié sur la racine.
+ * Mode `stub` seulement.
  */
 export async function atStep(page: Page, name: string): Promise<void> {
   if (!STUB) return;
@@ -8076,8 +8087,9 @@ export async function atStep(page: Page, name: string): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
   const found = await axeViolations(page);
   expect(found, `axe ${theme.label} ${name} : ${found.join(' | ')}`).toEqual([]);
-  if (!process.env['CAPTURES_L84']) return;
-  const out = join(process.cwd(), '..', 'docs', 'refonte-ihm', 'captures', 'L84');
+  const lot = process.env['CAPTURES_LOT'] ?? (process.env['CAPTURES_L84'] ? 'L84' : '');
+  if (!/^L\d+$/.test(lot)) return;
+  const out = join(process.cwd(), '..', 'docs', 'refonte-ihm', 'captures', lot);
   mkdirSync(out, { recursive: true });
   await page.screenshot({
     path: join(out, `${theme.label}-${name}.png`),

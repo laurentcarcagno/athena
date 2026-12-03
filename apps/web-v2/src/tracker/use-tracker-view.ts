@@ -157,7 +157,11 @@ export function useTrackerSearch(
   return { state, reload };
 }
 
-/** Enregistre la vue courante comme filtre (`POST /v1/projects/:p/filters`) et supprime un filtre enregistré. */
+/**
+ * Enregistre la vue courante comme filtre (`POST /v1/projects/:p/filters`), supprime un filtre enregistré, et fait d'une vue
+ * partagée la vue par défaut du tracker ou la lui retire (`PATCH /v1/projects/:p/filters/:id`, chefs de projet et
+ * administrateurs, L85).
+ */
 export function useFilterWrites(
   project: string,
   tracker: string,
@@ -170,6 +174,7 @@ export function useFilterWrites(
     view: string;
   }) => Promise<SavedFilter>;
   remove: (id: string) => Promise<void>;
+  setDefault: (id: string, isDefault: boolean) => Promise<void>;
 } {
   const base = `/v1/projects/${enc(project)}/filters`;
   const save = useCallback(
@@ -193,5 +198,9 @@ export function useFilterWrites(
     [base, tracker],
   );
   const remove = useCallback((id: string) => api<void>('DELETE', `${base}/${enc(id)}`), [base]);
-  return { save, remove };
+  const setDefault = useCallback(
+    (id: string, isDefault: boolean) => api<void>('PATCH', `${base}/${enc(id)}`, { isDefault }),
+    [base],
+  );
+  return { save, remove, setDefault };
 }

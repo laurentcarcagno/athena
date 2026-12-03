@@ -682,6 +682,25 @@ export const en: Dictionary = {
       deletedToast: (name: string) => `View “${name}” deleted.`,
       saveFailed: (message: string) => `The view was not saved. ${message}`,
       deleteFailed: (message: string) => `The view was not deleted. ${message}`,
+      makeDefault: 'Make default',
+      unsetDefault: 'Remove as default',
+      defaultDialog: {
+        setTitle: (name: string) => `Make “${name}” the default view`,
+        unsetTitle: (name: string) => `Remove “${name}” as the default view`,
+        description:
+          'The default view applies to anyone who opens the tracker list without a filter or sort.',
+        setPreview: (name: string, tracker: string, previous: string | null) =>
+          previous
+            ? `“${name}” will open by default for the whole project on the ${tracker} tracker, instead of “${previous}”.`
+            : `“${name}” will open by default for the whole project on the ${tracker} tracker.`,
+        unsetPreview: (tracker: string) =>
+          `The ${tracker} tracker will have no default view: its list will open without a filter.`,
+        confirm: 'Confirm',
+      },
+      defaultSetToast: (name: string) => `“${name}” is the default view of the tracker.`,
+      defaultUnsetToast: (name: string) =>
+        `“${name}” is no longer the default view of the tracker.`,
+      defaultFailed: (message: string) => `The default view did not change. ${message}`,
     },
     group: {
       label: 'Group by',
