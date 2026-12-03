@@ -285,7 +285,9 @@ describe('urls.md : chaque redirection aboutit', () => {
     const route = ROUTES.find((r) =>
       new RegExp(`^${r.path.replace(/:[\p{L}]+/gu, '[^/]+')}$`, 'u').test(target.path),
     )!;
-    await waitFor(() => expect(heading()).toBe(headingFor(SCREEN_NAMES[route.screen])));
+    // `?creer=1` (L74) ouvre une fenêtre à l'arrivée : la page dessous sort de l'arbre d'accessibilité, la fenêtre fait foi
+    if (target.query.get('creer') === '1') expect(await screen.findByRole('dialog')).toBeTruthy();
+    else await waitFor(() => expect(heading()).toBe(headingFor(SCREEN_NAMES[route.screen])));
   });
 
   it.each(rows.map((r) => [r.from, r.to]))(
