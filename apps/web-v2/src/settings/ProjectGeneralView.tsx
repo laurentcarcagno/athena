@@ -157,7 +157,7 @@ export function ProjectGeneralView({ project, canWrite }: { project: string; can
             ]}
             onChange={(id) => set({ capacityGranularity: id as MetaDraft['capacityGranularity'] })}
           />
-          <div className="ath-settings__actions">
+          <div className="ath-settings__buttons">
             <Button
               variant="primary"
               isDisabled={patch === null}

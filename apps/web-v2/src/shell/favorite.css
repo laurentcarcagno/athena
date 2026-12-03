@@ -1,0 +1,4 @@
+/* Étoile « Favori » (L81) : pleine quand le favori est posé, pour que l'état ne repose pas sur le fond seul (L84). */
+.ath-toggle[data-selected] .ath-favorite__star {
+  fill: currentColor;
+}

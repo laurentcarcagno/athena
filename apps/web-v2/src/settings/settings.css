@@ -389,6 +389,11 @@
   gap: var(--ath-gap-sm) var(--ath-gap-md);
 }
 
+/* champs dont l'un porte une aide : alignés sur leur libellé, pas sur le bas de l'aide (L84) */
+.ath-settings__row2--top {
+  align-items: flex-start;
+}
+
 .ath-settings__choices,
 .ath-settings__actions {
   display: flex;
@@ -399,6 +404,14 @@
   border: var(--ath-size-border) solid var(--ath-card-border);
   border-radius: var(--ath-radius-md);
   background: var(--ath-color-bg-muted);
+}
+
+/* barre de boutons d'un formulaire de section (Général, circuit d'approbation) : une ligne, pas un groupe encadré (L84) */
+.ath-settings__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
 }
 
 .ath-settings__choices legend,

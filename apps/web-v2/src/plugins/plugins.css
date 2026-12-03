@@ -82,6 +82,18 @@
   text-align: start;
 }
 
+.ath-plugin__table th {
+  background: var(--ath-table-header-bg);
+  color: var(--ath-table-header-fg);
+  font-family: var(--ath-table-header-text-family);
+  font-size: var(--ath-table-header-text-size);
+  font-weight: var(--ath-table-header-text-weight);
+  letter-spacing: var(--ath-table-header-text-letter-spacing);
+  line-height: var(--ath-table-header-text-line-height);
+  text-transform: var(--ath-font-transform-label);
+  white-space: nowrap;
+}
+
 .ath-plugin__fields {
   display: grid;
   gap: var(--ath-gap-xs);

@@ -4,6 +4,7 @@ import { useT } from '../i18n';
 import { notify } from './toasts';
 import { usePinsApi } from './pins';
 import type { PinEntry } from './pins-model';
+import './favorite.css';
 
 /**
  * L'étoile « Favori » d'un projet, d'un tracker, d'un filtre enregistré ou d'un ticket (L81) : un bouton à bascule (`aria-pressed`)
@@ -48,7 +49,7 @@ export function FavoriteToggle({
         });
       }}
     >
-      <Icon name="star" size="sm" aria-hidden="true" />
+      <Icon name="star" size="sm" className="ath-favorite__star" aria-hidden="true" />
       {F.text}
     </ToggleButton>
   );

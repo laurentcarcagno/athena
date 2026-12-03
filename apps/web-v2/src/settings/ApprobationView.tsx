@@ -225,7 +225,7 @@ function FlowEditor({
                     ))}
                   </ul>
                 ) : null}
-                <div className="ath-settings__row2">
+                <div className="ath-settings__row2 ath-settings__row2--top">
                   {users.state.status === 'error' ? (
                     <p className="ath-settings__muted">{A.usersUnreadable}</p>
                   ) : (
@@ -300,7 +300,7 @@ function FlowEditor({
       <p className="ath-settings__muted" role="status">
         {A.position(draft.steps.map((s) => s.name.trim() || A.unnamed).join(' → '))}
       </p>
-      <div className="ath-settings__actions">
+      <div className="ath-settings__buttons">
         <Button
           variant="secondary"
           isDisabled={draft.steps.length >= STEPS_MAX}

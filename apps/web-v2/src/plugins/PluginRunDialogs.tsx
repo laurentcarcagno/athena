@@ -263,6 +263,7 @@ export function PluginConnectorDialog({
         <TextArea
           label={P.payload}
           value={payload}
+          mono
           hint={P.payloadHint}
           onChange={setPayload}
           {...(payloadInvalid ? { errorMessage: P.payloadInvalid } : {})}

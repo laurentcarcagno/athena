@@ -299,7 +299,7 @@ function RuleDialog({
             onChange={(minCount) => set({ minCount })}
           />
         </div>
-        <div className="ath-settings__row2">
+        <div className="ath-settings__row2 ath-settings__row2--top">
           <TextField
             label={D.target}
             mono

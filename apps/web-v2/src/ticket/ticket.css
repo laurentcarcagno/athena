@@ -655,8 +655,16 @@
 .ath-citation__search {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--ath-gap-sm);
+}
+
+/* « Chercher » aligné sur le champ, pas sur son aide : décalé de la hauteur du libellé et de l'écart du champ (L84) */
+.ath-citation__search > .ath-btn {
+  margin-block-start: calc(
+    var(--ath-field-label-text-line-height) * var(--ath-field-label-text-size) +
+      var(--ath-field-gap)
+  );
 }
 
 .ath-citation__uid {
