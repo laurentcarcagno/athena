@@ -147,7 +147,12 @@ export function scheduleView(tasks: StubTask[], baseline: string | null) {
   return {
     tasks: tasks.map((t) =>
       baseline === 'CDR'
-        ? { ...t, baselineStart: t.plannedStart, baselineEnd: t.plannedEnd, variance: t.key === 'ARI-MS-0004' || t.key === 'ARI-TASK-0108' ? 3 : 0 }
+        ? {
+            ...t,
+            baselineStart: t.plannedStart,
+            baselineEnd: t.plannedEnd,
+            variance: t.key === 'ARI-MS-0004' || t.key === 'ARI-TASK-0108' ? 3 : 0,
+          }
         : t,
     ),
     links: [{ id: 'l1', from: 'ARI-TASK-0108', to: 'ARI-MS-0004', lag: 0 }],

@@ -494,11 +494,7 @@ function PropagateDialog({
     setPending(true);
     setFailure(null);
     try {
-      const raw = await api<unknown>(
-        'POST',
-        '/v1/dependencies/propagate',
-        body,
-      );
+      const raw = await api<unknown>('POST', '/v1/dependencies/propagate', body);
       const parsed = parsePropagation(raw);
       if (parsed === null) throw new Error('forme illisible');
       setResult(parsed);
