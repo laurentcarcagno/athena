@@ -956,3 +956,16 @@ Gabarit :
   - `projects` entre dans `DELIVERED_SCREENS` : l'entrée « Projets » du rail global et de la barre basse mobile apparaît, la racine « Projets » du fil d'Ariane devient un lien, la préférence d'accueil « Projets » mène à un écran livré.
 - Écarts et limites : la liste des trackers de l'aperçu ne compte pas ceux d'un gabarit parent (la liste des gabarits ne les résout pas ; l'aperçu le dit) ; la clé prise par un projet que la personne ne voit pas n'est connue qu'au refus du serveur.
 - Alternatives écartées : le composant `Table` de `ui-v2` (grille au clavier, sélection) pour une liste de deux colonnes sans action de masse ; lire `GET /v1/projects/:p/meta` pour chaque ligne.
+
+## D-67 : Créer un tracker — départ d'un gabarit, d'un type ou vierge (lot L74, phase L)
+
+- Contexte : plan L74 (phase L). La section Trackers des Paramètres du projet (L63) annonçait la création « dans un prochain lot » ; la redirection `/p/:p/trackers/new` → `/p/:p/parametres/trackers?creer=1` du contrat d'URL n'ouvrait rien. API existante, non touchée : `POST /v1/projects/:p/trackers` (`TrackerBody`, admin et pm responsables du projet), `GET /v1/tracker-templates` (admin, pm), `GET /v1/tracker-types`.
+- Décision :
+  - **trois départs dans un seul sélecteur** : « Tracker vierge » (champ Titre, statuts À faire, En cours, Terminé, transitions Démarrer, Terminer et Rouvrir depuis tout statut), « Gabarit : … » (type, description, champs, statuts, transitions et disposition repris tels quels) et « Type : … » (rattachement au type, ses champs de base, Titre ajouté s'il manque, workflow par défaut) ; les noms par défaut viennent du dictionnaire de la langue de l'interface ;
+  - le formulaire ne demande que clé, nom et description (la description du départ est proposée si le champ est vide) ; champs, statuts et workflow se modifient ensuite dans les paramètres du tracker (L63, L64), qui s'ouvrent après la création (`?onglet=general`) ;
+  - **lecture défensive des gabarits** : un champ, statut ou transition illisible est écarté, une transition vers un statut écarté aussi, un gabarit sans statut n'est pas proposé (l'API exige au moins un statut) ;
+  - validation en miroir de `TrackerBody` : clé `^[A-Z][A-Z0-9]{1,9}$` (normalisée), clé libre dans le projet, nom 1 à 200, description 2 000 au plus ;
+  - **aperçu d'impact calculé côté client** (B-19) : tracker créé, type, champs, statuts avec leur catégorie, nombre de transitions, disposition reprise ;
+  - `?creer=1` ouvre la fenêtre à l'arrivée et se retire de l'adresse à sa fermeture ; après la création, la liste et le rail du projet sont relus (`reloadProject`).
+- Écarts et limites : un gabarit ou un type illisible (refus 403 d'un des deux) laisse les autres départs proposés, avec une note ; pas d'édition des champs ni des statuts dans la fenêtre (ils ont leurs sections).
+- Alternatives écartées : un assistant en plusieurs étapes (champs, statuts, workflow) qui doublerait les sections livrées en L63 et L64 ; reprendre un tracker existant d'un autre projet (l'API le permet seulement pour créer un gabarit, L67).

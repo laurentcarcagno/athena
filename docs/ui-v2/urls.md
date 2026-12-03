@@ -227,7 +227,7 @@ Chaque section nommée par une ligne de `inventaire.md` est déclarée ici avec 
 | Paramètres du projet | Général | `/p/:p/parametres/general` | — | admin, pm, pmo, director, manager, qa, team-member |
 | Paramètres du projet | Membres | `/p/:p/parametres/membres` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L62) |
 | Paramètres du projet | Accès | `/p/:p/parametres/acces` | — | admin, pm (livrée L62) |
-| Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm (livrée L63 : liste des trackers et lien « Configurer » ; la création d’un tracker reste en note de non-livraison) |
+| Paramètres du projet | Trackers | `/p/:p/parametres/trackers` | — | admin, pm (livrée L63 : liste des trackers et lien « Configurer » ; L74 : « Créer un tracker », `?creer=1` ouvre la fenêtre et se retire à sa fermeture) |
 | Paramètres du projet | Boards | `/p/:p/parametres/boards` | — | admin, pm (livrée L65 : liste des boards et lien « Ouvrir », création avec aperçu d’impact avant validation ; pas de modification ni de suppression, l’API ne le prévoit pas) |
 | Paramètres du projet | Champs partagés | `/p/:p/parametres/champs-partages` | — | admin, pm, pmo, director, manager, qa, team-member (livrée L63 : bibliothèque du projet, aperçu d’impact avant validation) |
 | Paramètres du projet | Types de lien | `/p/:p/parametres/types-de-lien` | — | admin, pm, pmo, director, manager, qa, team-member |
