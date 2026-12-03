@@ -108,7 +108,7 @@ Composants de la coque, sans adresse propre : Coque (cadre de l’application), 
 | `/portefeuilles/:clé/instantanes` | nouvelle | Portefeuille, section Instantanés (L55) : liste, détail (`?id=`), comparaison (`?a=&b=`), prise d’un instantané manuel, rétention | ppm.portfolios |
 | `/portefeuilles/:clé/revues` | nouvelle | Portefeuille, section Revues (L55) : liste et préparation d’une revue, dossier à `/revues/:id` | ppm.portfolios |
 | `/portefeuilles/:clé/revues/:id` | existante | Portefeuille, dossier de revue imprimable (L55) : impression par le navigateur (A4, marquage en tête), lu par `GET …/reviews/:id` | ppm.portfolios |
-| `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` — risques, actions, alertes et décisions livrées en L56 (D-51), dépendances, objectifs, scoring, scénarios et valeur acquise livrées en L57 (D-52), demandes livrées en L58 (D-53) | ppm.portfolios, ou ppm.demand selon la section |
+| `/portefeuilles/:clé/:s` | nouvelle | Portefeuille, section `:s` — risques, actions, alertes et décisions livrées en L56 (D-51), dépendances, objectifs, scoring, scénarios et valeur acquise livrées en L57 (D-52), demandes livrées en L58 (D-53) ; « Créer un scénario » dans la section Scénarios (admin, pmo, L80, D-73) | ppm.portfolios, ou ppm.demand selon la section |
 | `/p/:p` | existante | Vue d’ensemble du projet | overview |
 | `/p/:p/fiche` | existante | Fiche projet imprimable (action de l’en-tête de la vue d’ensemble) | overview |
 | `/p/:p/backlog` | existante | Backlog | trackers |
