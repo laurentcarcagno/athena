@@ -759,7 +759,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
   - entrée « Projets » au rail global et à la barre basse mobile ; la préférence d'accueil « Projets » mène à un écran livré.
 - **Motif** : M-Liste et M-Dialogue.
 
-#### L74 [ ] Créer un tracker
+#### L74 [x] Créer un tracker
 - **Opérations** : `Core_createTracker` (lecture `TrackerType_list`, `TrackerTemplate_list`).
 - **Livrables** : dans Paramètres du projet, Trackers, « Créer un tracker » (`?creer=1`, cible de la redirection `/p/:p/trackers/new`) : départ d'un gabarit ou d'un type de tracker, clé et nom, champs, statuts et transitions repris du départ ; aperçu avant validation ; le tracker créé ouvre ses paramètres.
 - **Motif** : M-Liste et M-Dialogue.

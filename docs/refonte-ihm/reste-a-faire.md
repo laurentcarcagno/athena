@@ -12,7 +12,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 
 | Fonction | Opérations | Écran prévu |
 |---|---|---|
-| Créer un tracker | `Core_createTracker` | Paramètres du projet, Trackers |
 | Définir le circuit d'approbation d'un tracker | `ItemApproval_flow`, `ItemApproval_setFlow` | Paramètres du tracker |
 | Créer, modifier, supprimer un portefeuille ; rattacher ou retirer un projet, forcer sa santé | `Portfolio_create`, `Portfolio_update`, `Portfolio_remove`, `Portfolio_setProject`, `Portfolio_removeProject` | Portefeuilles |
 | Modifier la méta du projet (dates de référence, sponsor, description) | `ProjectMeta_patch` | Paramètres du projet, Général |
@@ -29,7 +28,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 Les trois autres écarts sont couverts autrement : `SavedFilter_setDefault` (défaut posé à l'enregistrement), `Integrations_indexDocs` (remplacé par la synchronisation), `Notify_mentionable` (mentions résolues par la recherche).
 
 Conséquences visibles aujourd'hui :
-- aucun tracker ne peut être créé sans appel direct à l'API (la création de projet est livrée en L73, avec l'écran `/projets`, son entrée au rail et à la barre basse mobile) ;
 - les favoris ne peuvent qu'être réordonnés (Profil), jamais ajoutés.
 
 Planifiées le 2026-12-03 dans la phase L de `PLAN.md` (lots L73 à L84), à livrer avant de pousser la branche. Chaque lot retire ici les lignes qu'il livre.

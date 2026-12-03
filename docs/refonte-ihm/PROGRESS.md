@@ -12,7 +12,20 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
-## L73 : Projets, liste et création (phase L ; commits e2075ac `feat(web-v2)`, b894920 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+## L74 : Créer un tracker (phase L ; commits c266914 `feat(web-v2)`, 1f97130 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **« Créer un tracker »** dans Paramètres du projet, section Trackers (admin et pm) : départ d'un gabarit de tracker (`GET /v1/tracker-templates` : type, description, champs, statuts, transitions et disposition repris), d'un type de tracker (`GET /v1/tracker-types` : champs de base, Titre ajouté s'il manque, workflow par défaut) ou vierge (Titre, À faire, En cours, Terminé ; Démarrer, Terminer, Rouvrir depuis tout statut, noms dans la langue de l'interface) ; clé normalisée et libre dans le projet, nom, description ; aperçu d'impact côté client avant « Valider » ; `POST /v1/projects/:p/trackers`, toast, ouverture des paramètres du tracker (`?onglet=general`), liste et rail relus ;
+  - `?creer=1` (cible de l'ancienne adresse `/p/:p/trackers/new`) ouvre la fenêtre à l'arrivée et se retire de l'adresse à sa fermeture ; la note « arrive dans un prochain lot » est retirée ;
+  - modèle pur `tracker-create-model.ts` (lecture défensive : champ, statut ou transition illisible écarté, transition vers un statut écarté écartée, gabarit sans statut non proposé), hooks `use-tracker-create.ts`, vue `CreateTrackerDialog.tsx`, i18n fr/en `settings.trackersSection.create|impact|notifications` ;
+  - tests : 9 tests du modèle, 2 tests d'écran (départ vierge avec corps complet, `?creer=1` et départ d'un gabarit), spec e2e `trackers-l74.spec.ts` (2 parcours stub, 1 live) ; `urls.spec.ts` accepte une fenêtre ouverte à l'arrivée (la page dessous sort de l'arbre d'accessibilité) ;
+  - `docs/ui-v2` : inventaire (`Core_createTracker` « oui », 31 écarts), `urls.md`, D-67 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 326 fichiers) sans constat ; vitest `settings` et `i18n` 153/153 ; e2e stub `trackers-l74`, `parametres`, `parametres-tracker`, `urls` : verts après adaptation de `urls.spec.ts`.
+- Écarts au plan : aucun.
+- Décisions : D-67.
+- Incident de ce lot, corrigé : le premier commit de L73 avait été préparé hunk par hunk (`git apply --cached --unidiff-zero`) et le bloc `projects` des dictionnaires, une insertion pure, s'était placé au milieu du bloc `portfolios` (fichier invalide à ce commit, juste au suivant). Les cinq commits non poussés ont été rejoués dans un worktree séparé, commit L73 corrigé, arbre final identique vérifié (`git diff` vide) ; les hachages de L73 ci-dessus sont ceux de l'historique corrigé.
+- Points à vérifier : e2e live non joué (infra dev non démarrée).
+
+## L73 : Projets, liste et création (phase L ; commits d618df5 `feat(web-v2)`, 09485cc `docs(ui-v2)`, a292527 `docs(refonte-ihm)`)
 - Fait :
   - **écran `/projets` livré** (`projects/ProjectsScreen.tsx`, modèle pur `projects-model.ts`, hooks `use-projects.ts`, `projects.css` en jetons, i18n fr/en `projects`) : liste des projets visibles (`GET /v1/projects`, clé en `KeyChip`, nom en lien vers `/p/:p`), filtre sur la clé et le nom (casse et accents ignorés), compte annoncé ; message d'absence qui dit qui crée les projets ;
   - **« Créer un projet »** (administrateur) : clé (normalisée, déjà prise signalée), nom, gabarit de projet lu à l'ouverture (`GET /v1/project-templates`), version publiée, criticité du gabarit ; aperçu d'impact côté client (trackers du gabarit, parent, phases et règles, criticité) avant « Valider » ; `POST /v1/projects`, toast, ouverture de `/p/:p` ; refus du serveur gardé dans la fenêtre ;
