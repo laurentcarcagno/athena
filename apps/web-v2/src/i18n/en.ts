@@ -4902,15 +4902,66 @@ export const en: Dictionary = {
     },
     trackersSection: {
       title: 'Trackers',
-      intro: (p: string) =>
-        `The trackers of project ${p}: “Configure” opens the tracker settings (fields delivered in L63).`,
+      intro: (p: string) => `The trackers of project ${p}: “Configure” opens the tracker settings.`,
       loading: 'Loading trackers…',
       loadError: {
         title: 'The trackers could not be read.',
         retry: 'Retry',
       },
       empty: 'No tracker yet.',
-      createNotDelivered: 'Creating a tracker arrives in a later batch of the new interface.',
+      create: {
+        button: 'Create a tracker',
+        title: 'Create a tracker',
+        origin: 'Start from',
+        originHint: 'A template brings fields, statuses and transitions; a type, its base fields.',
+        originsLoading: 'Loading templates and types',
+        originsPartial:
+          'Some templates or types could not be read: the remaining starting points are offered.',
+        blank: 'Blank tracker (Title field, three statuses)',
+        templateOption: (name: string) => `Template: ${name}`,
+        typeOption: (name: string) => `Type: ${name}`,
+        key: 'Key',
+        keyHint: '2 to 10 characters: an uppercase letter, then uppercase letters or digits (REQ).',
+        keyInvalid: 'The key starts with a letter and has 2 to 10 uppercase letters or digits.',
+        keyTaken: (key: string) => `Key ${key} already belongs to a tracker of the project.`,
+        name: 'Name',
+        description: 'Description',
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        saving: 'Creating…',
+        failed: (message: string) => `The creation was refused: ${message}`,
+        defaults: {
+          title: 'Title',
+          open: 'To do',
+          inProgress: 'In progress',
+          done: 'Done',
+          start: 'Start',
+          finish: 'Finish',
+          reopen: 'Reopen',
+        },
+      },
+      impact: {
+        title: 'Impact preview',
+        pending:
+          'Choose a starting point, a key and a name: the impact shows here before you confirm.',
+        create: (name: string, key: string) => `Tracker “${name}” (${key}) will be created.`,
+        type: (typeKey: string) => `It will be attached to tracker type ${typeKey}.`,
+        fields: (count: number, list: string) => `${count} field${count > 1 ? 's' : ''}: ${list}.`,
+        statuses: (count: number) => `${count} status${count > 1 ? 'es' : ''}:`,
+        status: (name: string, category: string) => `${name} (${category})`,
+        categories: { todo: 'to do', in_progress: 'in progress', done: 'done' },
+        transitions: (count: number) =>
+          count === 0
+            ? 'No transition: the workflow is defined afterwards.'
+            : `${count} workflow transition${count > 1 ? 's' : ''}.`,
+        layout: 'The template’s ticket layout is kept.',
+        after: 'The tracker settings open next: fields, statuses and workflow are edited there.',
+        clientNote:
+          'Preview computed in the browser from the chosen starting point (the API has no preview operation, B-19).',
+      },
+      notifications: {
+        created: (name: string, key: string) => `Tracker “${name}” (${key}) was created.`,
+      },
       table: {
         tableLabel: (p: string) => `Trackers of project ${p}`,
         key: 'Key',

@@ -31,6 +31,32 @@ const S = fr.settings;
 const T = S.tracker;
 const C = T.champs;
 
+/** `GET /v1/tracker-templates` simulé (L74) : un gabarit avec type, deux champs, deux statuts, une transition. */
+const TRACKER_TEMPLATES_RESPONSE = [
+  {
+    key: 'anomalies',
+    name: 'Anomalies',
+    description: 'Défauts constatés',
+    builtin: true,
+    modified: false,
+    tracker: {
+      key: 'BUG',
+      name: 'Anomalies',
+      typeKey: 'bug',
+      description: 'Défauts constatés',
+      fields: [
+        { key: 'title', label: 'Titre', type: 'text', required: true, semanticRole: 'title' },
+        { key: 'severity', label: 'Sévérité', type: 'select', config: { options: ['majeure'] } },
+      ],
+      statuses: [
+        { key: 'new', name: 'Nouveau', category: 'todo' },
+        { key: 'closed', name: 'Clos', category: 'done' },
+      ],
+      transitions: [{ name: 'Clore', from: 'new', to: 'closed' }],
+    },
+  },
+];
+
 interface Calls {
   urls: string[];
   writes: { method: string; url: string; body: unknown }[];
@@ -75,7 +101,8 @@ function stubTrackerSettingsApi(sessionRoles: string[] = ['athena-admin']): Call
       if (url === '/v1/field-types') return json(200, FIELD_TYPES_RESPONSE);
       if (url === '/v1/tracker-types') return json(200, TRACKER_TYPES_RESPONSE);
       if (url === '/v1/users') return json(200, USERS_RESPONSE);
-      if (url === '/v1/projects/ARI/trackers') return json(200, TRACKERS_RESPONSE);
+      if (url === '/v1/projects/ARI/trackers' && method === 'GET')
+        return json(200, TRACKERS_RESPONSE);
       if (url === '/v1/projects/ARI/trackers/SRS') return json(200, def);
       if (url === '/v1/projects/ARI/trackers/SRS/admins') return json(200, admins);
       // — écritures L64 : statuts, transitions, disposition, type, mode d'historique, administrateurs délégués —
@@ -259,6 +286,12 @@ function stubTrackerSettingsApi(sessionRoles: string[] = ['athena-admin']): Call
           def = { ...def, fields: def.fields.filter((f) => f.key !== key) };
           return noContent();
         }
+      }
+      // — L74 : gabarits de tracker et création —
+      if (url === '/v1/tracker-templates') return json(200, TRACKER_TEMPLATES_RESPONSE);
+      if (url === '/v1/projects/ARI/trackers' && method === 'POST') {
+        calls.writes.push({ method, url, body });
+        return json(201, { id: 't9', key: (body as { key: string }).key });
       }
       return json(404, { error: 'inconnu' });
     }),
@@ -513,7 +546,90 @@ describe('Paramètres du projet, sections Trackers et Champs partagés (L63)', (
     expect(within(table).getByText('SRS')).toBeTruthy();
     const link = within(table).getByRole('link', { name: S.trackersSection.configure });
     expect(link.getAttribute('href')).toBe('/p/ARI/parametres/trackers/SRS?onglet=champs');
-    expect(screen.getByText(S.trackersSection.createNotDelivered)).toBeTruthy();
+    expect(screen.getByRole('button', { name: S.trackersSection.create.button })).toBeTruthy();
+  });
+
+  it('Créer un tracker (L74) : départ vierge, aperçu avant validation, POST consigné, ouverture de ses paramètres', async () => {
+    const calls = stubTrackerSettingsApi();
+    const user = userEvent.setup();
+    mount('/p/ARI/parametres/trackers', ['athena-admin']);
+    const D = S.trackersSection.create;
+    await user.click(await screen.findByRole('button', { name: D.button }));
+    const dialog = await screen.findByRole('dialog', { name: D.title });
+    expect(within(dialog).getByText(S.trackersSection.impact.pending)).toBeTruthy();
+    // clé déjà prise par un tracker du projet
+    await user.type(within(dialog).getByRole('textbox', { name: D.key }), 'srs');
+    expect(within(dialog).getByText(D.keyTaken('SRS'))).toBeTruthy();
+    await user.clear(within(dialog).getByRole('textbox', { name: D.key }));
+    await user.type(within(dialog).getByRole('textbox', { name: D.key }), 'risk');
+    await user.type(within(dialog).getByRole('textbox', { name: D.name }), 'Risques');
+    expect(
+      within(dialog).getByText(S.trackersSection.impact.create('Risques', 'RISK')),
+    ).toBeTruthy();
+    expect(within(dialog).getByText(S.trackersSection.impact.statuses(3))).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: D.confirm }));
+    await waitFor(() => expect(calls.writes.some((w) => w.method === 'POST')).toBe(true));
+    expect(calls.writes.find((w) => w.method === 'POST')).toEqual({
+      method: 'POST',
+      url: '/v1/projects/ARI/trackers',
+      body: {
+        key: 'RISK',
+        name: 'Risques',
+        fields: [
+          { key: 'title', label: 'Titre', type: 'text', required: true, semanticRole: 'title' },
+        ],
+        statuses: [
+          { key: 'open', name: 'À faire', category: 'todo' },
+          { key: 'in_progress', name: 'En cours', category: 'in_progress' },
+          { key: 'done', name: 'Terminé', category: 'done' },
+        ],
+        transitions: [
+          { name: 'Démarrer', from: 'open', to: 'in_progress' },
+          { name: 'Terminer', from: 'in_progress', to: 'done' },
+          { name: 'Rouvrir', from: null, to: 'open' },
+        ],
+      },
+    });
+    expect(
+      await screen.findByText(S.trackersSection.notifications.created('Risques', 'RISK')),
+    ).toBeTruthy();
+    // les paramètres du tracker créé s'ouvrent (section Général)
+    expect(await screen.findByRole('navigation', { name: T.navLabel })).toBeTruthy();
+  });
+
+  it('Créer un tracker (L74) : ?creer=1 ouvre la fenêtre ; un gabarit apporte type, champs, statuts et transitions', async () => {
+    const calls = stubTrackerSettingsApi();
+    const user = userEvent.setup();
+    mount('/p/ARI/parametres/trackers?creer=1', ['athena-admin']);
+    const D = S.trackersSection.create;
+    const dialog = await screen.findByRole('dialog', { name: D.title });
+    await user.click(await within(dialog).findByRole('button', { name: new RegExp(D.origin) }));
+    await user.click(
+      within(await screen.findByRole('listbox')).getByRole('option', {
+        name: D.templateOption('Anomalies'),
+      }),
+    );
+    // la description du gabarit est proposée
+    expect(
+      (within(dialog).getByRole('textbox', { name: D.description }) as HTMLTextAreaElement).value,
+    ).toBe('Défauts constatés');
+    await user.type(within(dialog).getByRole('textbox', { name: D.key }), 'BUG');
+    await user.type(within(dialog).getByRole('textbox', { name: D.name }), 'Anomalies');
+    expect(within(dialog).getByText(S.trackersSection.impact.type('bug'))).toBeTruthy();
+    expect(
+      within(dialog).getByText(S.trackersSection.impact.fields(2, 'Titre, Sévérité')),
+    ).toBeTruthy();
+    expect(within(dialog).getByText(S.trackersSection.impact.transitions(1))).toBeTruthy();
+    await user.click(within(dialog).getByRole('button', { name: D.confirm }));
+    await waitFor(() => expect(calls.writes.some((w) => w.method === 'POST')).toBe(true));
+    const body = calls.writes.find((w) => w.method === 'POST')?.body as Record<string, unknown>;
+    expect(body['typeKey']).toBe('bug');
+    expect(body['description']).toBe('Défauts constatés');
+    expect(body['statuses']).toEqual([
+      { key: 'new', name: 'Nouveau', category: 'todo' },
+      { key: 'closed', name: 'Clos', category: 'done' },
+    ]);
+    expect(body['transitions']).toEqual([{ name: 'Clore', from: 'new', to: 'closed' }]);
   });
 
   it('section Champs partagés : liste (projet + organisation), ajout avec aperçu d’impact, PUT consigné', async () => {

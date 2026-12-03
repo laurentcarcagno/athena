@@ -4948,15 +4948,68 @@ export const fr = {
     trackersSection: {
       title: 'Trackers',
       intro: (p: string) =>
-        `Les trackers du projet ${p} : « Configurer » ouvre les paramètres du tracker (champs livrés en L63).`,
+        `Les trackers du projet ${p} : « Configurer » ouvre les paramètres du tracker.`,
       loading: 'Chargement des trackers…',
       loadError: {
         title: 'Les trackers n’ont pas pu être lus.',
         retry: 'Réessayer',
       },
       empty: 'Aucun tracker pour le moment.',
-      createNotDelivered:
-        'La création d’un tracker arrive dans un prochain lot de la nouvelle interface.',
+      create: {
+        button: 'Créer un tracker',
+        title: 'Créer un tracker',
+        origin: 'Départ',
+        originHint:
+          'Un gabarit reprend champs, statuts et transitions ; un type, ses champs de base.',
+        originsLoading: 'Chargement des gabarits et des types',
+        originsPartial:
+          'Une partie des gabarits ou des types n’a pas pu être lue : les départs restants sont proposés.',
+        blank: 'Tracker vierge (champ Titre, trois statuts)',
+        templateOption: (name: string) => `Gabarit : ${name}`,
+        typeOption: (name: string) => `Type : ${name}`,
+        key: 'Clé',
+        keyHint: '2 à 10 caractères : une lettre majuscule, puis majuscules ou chiffres (REQ).',
+        keyInvalid: 'La clé commence par une lettre et compte 2 à 10 majuscules ou chiffres.',
+        keyTaken: (key: string) => `La clé ${key} est déjà celle d’un tracker du projet.`,
+        name: 'Nom',
+        description: 'Description',
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        saving: 'Création…',
+        failed: (message: string) => `La création a été refusée : ${message}`,
+        defaults: {
+          title: 'Titre',
+          open: 'À faire',
+          inProgress: 'En cours',
+          done: 'Terminé',
+          start: 'Démarrer',
+          finish: 'Terminer',
+          reopen: 'Rouvrir',
+        },
+      },
+      impact: {
+        title: 'Aperçu d’impact',
+        pending:
+          'Choisissez un départ, une clé et un nom : l’impact s’affiche ici avant validation.',
+        create: (name: string, key: string) => `Le tracker « ${name} » (${key}) sera créé.`,
+        type: (typeKey: string) => `Il sera rattaché au type de tracker ${typeKey}.`,
+        fields: (count: number, list: string) => `${count} champ${count > 1 ? 's' : ''} : ${list}.`,
+        statuses: (count: number) => `${count} statut${count > 1 ? 's' : ''} :`,
+        status: (name: string, category: string) => `${name} (${category})`,
+        categories: { todo: 'à faire', in_progress: 'en cours', done: 'terminé' },
+        transitions: (count: number) =>
+          count === 0
+            ? 'Aucune transition : le workflow se définit ensuite.'
+            : `${count} transition${count > 1 ? 's' : ''} de workflow.`,
+        layout: 'La disposition de la fiche du gabarit est reprise.',
+        after:
+          'Les paramètres du tracker s’ouvrent ensuite : champs, statuts et workflow s’y modifient.',
+        clientNote:
+          'Aperçu calculé côté client depuis le départ choisi (l’API n’a pas d’opération d’aperçu, B-19).',
+      },
+      notifications: {
+        created: (name: string, key: string) => `Le tracker « ${name} » (${key}) a été créé.`,
+      },
       table: {
         tableLabel: (p: string) => `Trackers du projet ${p}`,
         key: 'Clé',

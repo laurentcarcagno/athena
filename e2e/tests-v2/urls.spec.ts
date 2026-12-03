@@ -160,7 +160,13 @@ test.describe('urls.md', () => {
       const [path = '', query = ''] = to.split('?');
       const expected = new URLSearchParams(query);
       expected.set('x', '1');
-      await expect(page.locator('main#content').getByRole('heading', { level: 1 })).toBeVisible();
+      // une destination peut ouvrir une fenêtre à l'arrivée (`?creer=1`, L74) : la page dessous sort alors de l'arbre d'accessibilité
+      await expect(
+        page
+          .locator('main#content')
+          .getByRole('heading', { level: 1 })
+          .or(page.getByRole('dialog')),
+      ).toBeVisible();
       const url = new URL(page.url());
       const got = url.pathname.replace(/\/$/, '');
       if (got !== `${BASE}${path.replace(/^\//, '')}`.replace(/\/$/, ''))

@@ -106,7 +106,7 @@ export function ProjectSettingsScreen() {
             ) : section.segment === 'import' ? (
               <ImportView project={p} canWrite={canWrite} />
             ) : (
-              <TrackersSectionView project={p} />
+              <TrackersSectionView project={p} canWrite={canWrite} />
             )
           ) : (
             <NotDelivered project={p} segment={section.segment} />
