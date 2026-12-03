@@ -12,7 +12,6 @@ Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « �
 
 | Fonction | Opérations | Écran prévu |
 |---|---|---|
-| Gabarits de tableau de bord : ouvrir, modifier, catalogue ; gabarits proposés et leur application | `DashboardTemplate_one`, `DashboardTemplate_update`, `DashboardTemplate_catalog`, `Dashboard_proposed`, `Dashboard_apply` | Administration ; Mon travail |
 | Actions, connecteurs et cartes des plugins | `Integrations_pluginAction`, `Integrations_pluginConnector`, `Integrations_pluginWidget`, `Integrations_listWidgets` | Fiche, listes, Mon travail (voir aussi B-02) |
 
 Les trois autres écarts sont couverts autrement : `SavedFilter_setDefault` (défaut posé à l'enregistrement), `Integrations_indexDocs` (remplacé par la synchronisation), `Notify_mentionable` (mentions résolues par la recherche).

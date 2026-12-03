@@ -802,7 +802,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : étoile « Favori » sur un projet, un tracker, une vue et un ticket ; visite enregistrée à l'ouverture d'un projet ou d'un ticket, pour que les « Récents » du rail vivent.
 - **Motif** : coque.
 
-#### L82 [ ] Gabarits de tableau de bord
+#### L82 [x] Gabarits de tableau de bord
 - **Opérations** : `DashboardTemplate_one`, `DashboardTemplate_update`, `DashboardTemplate_catalog`, `Dashboard_proposed`, `Dashboard_apply`.
 - **Livrables** : Administration : ouvrir et modifier un gabarit (onglets, cartes tirées du catalogue, rôles), aperçu avant validation ; Mon travail : gabarits proposés pour mon rôle, application (ajouter ou remplacer) avec aperçu.
 - **Motif** : M-Bento et M-Liste.

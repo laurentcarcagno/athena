@@ -12,6 +12,18 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L82 : Gabarits de tableau de bord, édition et gabarits proposés (phase L ; commits abda93b `feat(web-v2)`, 96633e5 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **éditeur de gabarit** (`admin/TemplateEditorDialog.tsx`, « Modifier » d'un gabarit d'organisation) : relecture `GET …/:clé`, nom, description, rôles, onglets en groupes nommés (ajouter, renommer, retirer), cartes (retirer, ajouter depuis le catalogue `GET …/catalog?type=&roles=` relu quand les rôles changent), carte non permise signalée, aperçu des changements, `PUT …/:clé` ;
+  - **« Gabarits proposés »** dans la barre de tout tableau de bord (`dashboard/ProposedTemplatesDialog.tsx`) : `GET /v1/me/dashboard/templates`, choix du gabarit et du mode (ajouter, désactivé quand les onglets ne tiennent pas ; remplacer), aperçu par mode, `POST …/:clé/apply`, classeur relu, onglet ajouté ouvert, cartes répétées sans place dites dans le toast ;
+  - tests : 4 tests du modèle de l'éditeur, 3 du modèle des gabarits proposés, 1 test d'écran de l'éditeur (`AdminScreen.test.tsx`), 1 de Mon travail (`DashboardBoard.test.tsx`), spec e2e `gabarits-l82.spec.ts` (2 parcours stub, 1 live en lecture) ;
+  - correctif de la ligne `Pin_favorite` de l'inventaire (c11a34f) : le test de l'inventaire exige un écran du glossaire en tête de ligne ; l'entrée de L81 n'avait pas vu cet échec, la documentation ayant été écrite après la série vitest ;
+  - `docs/ui-v2` : inventaire (5 opérations « oui », **7 écarts**), D-75 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 360 fichiers) sans constat ; **vitest web-v2 complet 158 fichiers, 1 945/1 947** — `inventory.test.ts` (ligne `Pin_favorite`, corrigée par c11a34f, 7/7 ensuite) et le test Galerie « change de thème… » (délai sous charge, § 1.2) ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 236 passés, 89 ignorés (live), 1 échec** — `gantt.spec.ts:180`, flake connu (glisser-déposer), 2 fois sur 3 vert en répétition isolée.
+- Écarts au plan : aucun.
+- Décisions : D-75.
+- Points à vérifier : e2e live non joué (infra dev non démarrée).
+
 ## L81 : Favoris et récents, écriture (phase L ; commits b744e77 `feat(web-v2)`, 9e64e0c `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **magasin des favoris de la coque** (`shell/pins.tsx`, `PinsContext`) : lu par le rail, écrit par les écrans, relu après chaque écriture ; `usePins` de `shell/data.ts` retiré ;
