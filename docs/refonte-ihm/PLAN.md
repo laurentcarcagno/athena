@@ -807,7 +807,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : Administration : ouvrir et modifier un gabarit (onglets, cartes tirées du catalogue, rôles), aperçu avant validation ; Mon travail : gabarits proposés pour mon rôle, application (ajouter ou remplacer) avec aperçu.
 - **Motif** : M-Bento et M-Liste.
 
-#### L83 [ ] Extensions des plugins
+#### L83 [x] Extensions des plugins
 - **Opérations** : `Integrations_pluginAction`, `Integrations_pluginConnector`, `Integrations_pluginWidget`, `Integrations_listWidgets`.
 - **Livrables** : actions de plugins dans le menu de la fiche ; connecteurs dans Intégrations du projet (tester, synchroniser) ; cartes de plugins dans le catalogue de Mon travail et leur rendu.
 - **Motif** : M-Fiche et M-Bento.

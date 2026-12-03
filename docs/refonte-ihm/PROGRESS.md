@@ -12,6 +12,22 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L83 : Extensions des plugins, cartes, actions et connecteurs (phase L ; commits b034046 `feat(web-v2)`, 4aa1936 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **cartes des plugins** (`plugins/PluginCards.tsx`) sous le tableau de bord de Mon travail et de la vue d'ensemble : `GET /v1/widgets`, puis `GET /v1/plugins/:id/widgets/:nom?project=` par carte ; rendu commun (`PluginModelView.tsx`) du modèle `table` (tableau natif légendé), d'un objet de valeurs simples (liste de définitions) ou d'un texte, phrase pour un modèle vide ou non pris en charge, panne avec « Réessayer » ; section absente sans carte, hors de la coque ou pour `finance` seul ;
+  - **« Action de plugin »** dans la barre d'actions de la fiche (`PluginActionDialog`) : identifiant et nom saisis, plugins connus rappelés, aperçu (clé et version transmises), `POST /v1/plugins/:id/actions/:nom`, résultat rendu, « Relancer » ;
+  - **« Appeler un connecteur »** dans les Intégrations du projet (`PluginConnectorDialog`) : charge JSON contrôlée, aperçu, `POST /v1/projects/:p/plugins/:id/connectors/:nom`, tickets créés listés avec leur lien ;
+  - rôles : lecture pour les rôles de projet, action et connecteur pour ceux qui écrivent (sans le directeur) ; `pm` compris (D-06) ;
+  - tests : 3 tests du modèle, 5 tests d'écran (`PluginScreens.test.tsx`), spec e2e `plugins-l83.spec.ts` (3 parcours stub, 1 live sans écriture) ; route par défaut de `/v1/widgets` (liste vide) dans `support.ts` ;
+  - `docs/ui-v2` : inventaire (4 opérations « oui », **3 écarts**, tous couverts autrement), B-02 (ce qui est livré, ce qui reste côté API), D-76 ; `reste-a-faire.md` § 1.1 : les 30 fonctions sont livrées, ligne périmée sur les favoris retirée (L81 les ajoute).
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 365 fichiers) sans constat ; **vitest web-v2 complet 160 fichiers, 1 955/1 955** ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 238 passés, 90 ignorés (live), 2 échecs** — `gantt.spec.ts:180` (glisser-déposer) et `dashboard.spec.ts` « Organiser… largeur, retrait, PUT », flakes connus (§ 1.2) ; après le correctif des rôles et un nouveau build, `dashboard`, `plugins-l83`, `ticket`, `overview`, `admin-l69` et `work` rejoués : 33/33.
+- Écarts au plan :
+  - « actions de plugins dans le menu de la fiche » : la fiche n'a pas de menu d'actions, le bouton est dans sa barre d'actions ;
+  - « cartes de plugins dans le catalogue de Mon travail » : le classeur n'a pas de genre `plugin` (B-02), les cartes ont leur propre section ;
+  - « tester, synchroniser » : l'API n'a que l'appel du connecteur.
+- Décisions : D-76.
+- Points à vérifier : e2e live non joué (infra dev non démarrée) ; aucun plugin de démonstration ne déclare de carte, d'action ni de connecteur dans l'infra de développement, le rendu réel reste à voir sur un plugin installé.
+
 ## L82 : Gabarits de tableau de bord, édition et gabarits proposés (phase L ; commits abda93b `feat(web-v2)`, 96633e5 `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **éditeur de gabarit** (`admin/TemplateEditorDialog.tsx`, « Modifier » d'un gabarit d'organisation) : relecture `GET …/:clé`, nom, description, rôles, onglets en groupes nommés (ajouter, renommer, retirer), cartes (retirer, ajouter depuis le catalogue `GET …/catalog?type=&roles=` relu quand les rôles changent), carte non permise signalée, aperçu des changements, `PUT …/:clé` ;

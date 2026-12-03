@@ -10,14 +10,9 @@ Ce fichier remplace la section « Remarques reportées ». Les écarts de l'inve
 
 Constat du tri, absent des remarques. L'inventaire compte 33 opérations en « écart ». Pour 30 d'entre elles, l'API existe, la v1 offrait la fonction (parcours e2e de la v1 relevés en `parite-e2e-v1-v2.md`, ligne 47), la v2 ne l'a pas construite, et la v1 a été supprimée en L72. Ces fonctions n'ont plus aucune interface.
 
-| Fonction | Opérations | Écran prévu |
-|---|---|---|
-| Actions, connecteurs et cartes des plugins | `Integrations_pluginAction`, `Integrations_pluginConnector`, `Integrations_pluginWidget`, `Integrations_listWidgets` | Fiche, listes, Mon travail (voir aussi B-02) |
+Les 30 fonctions sont livrées par les lots L73 à L83 (le dernier, L83 : actions, connecteurs et cartes des plugins). Le tableau qui les listait est vide.
 
 Les trois autres écarts sont couverts autrement : `SavedFilter_setDefault` (défaut posé à l'enregistrement), `Integrations_indexDocs` (remplacé par la synchronisation), `Notify_mentionable` (mentions résolues par la recherche).
-
-Conséquences visibles aujourd'hui :
-- les favoris ne peuvent qu'être réordonnés (Profil), jamais ajoutés.
 
 Planifiées le 2026-12-03 dans la phase L de `PLAN.md` (lots L73 à L84), à livrer avant de pousser la branche. Chaque lot retire ici les lignes qu'il livre.
 
