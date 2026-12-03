@@ -2277,6 +2277,38 @@ export const fr = {
     },
   },
   dashboard: {
+    proposed: {
+      action: 'Gabarits proposés',
+      title: 'Gabarits proposés',
+      description:
+        'Les gabarits que l’organisation propose pour ce tableau de bord et vos rôles. Rien ne change avant « Valider ».',
+      loading: 'Chargement des gabarits proposés',
+      loadError: 'Les gabarits proposés n’ont pas pu être lus.',
+      retry: 'Réessayer',
+      none: 'Aucun gabarit n’est proposé pour ce tableau de bord et vos rôles.',
+      template: 'Gabarit',
+      option: (name: string, tabs: number, cards: number) =>
+        `${name} · ${tabs} onglet${tabs > 1 ? 's' : ''}, ${cards} carte${cards > 1 ? 's' : ''}`,
+      mode: 'Application',
+      modes: {
+        add: 'Ajouter ses onglets après les miens',
+        replace: 'Remplacer tout mon tableau de bord',
+      },
+      addFull:
+        'Ses onglets ne tiennent pas après les vôtres (8 onglets nommés au plus) : il ne peut que remplacer.',
+      previewAdd: (name: string, tabs: number, cards: number) =>
+        `Les ${tabs} onglet${tabs > 1 ? 's' : ''} de « ${name} » (${cards} carte${cards > 1 ? 's' : ''}) s’ajoutent après les vôtres ; vos onglets ne changent pas.`,
+      previewReplace: (name: string, tabs: number, mine: number) =>
+        `Vos ${mine} onglet${mine > 1 ? 's' : ''} et leurs cartes sont remplacés par les ${tabs} onglet${tabs > 1 ? 's' : ''} de « ${name} ».`,
+      applied: (name: string) => `Gabarit « ${name} » appliqué.`,
+      truncated: (n: number) =>
+        n === 1
+          ? '1 carte répétée n’a pas trouvé de place.'
+          : `${n} cartes répétées n’ont pas trouvé de place.`,
+      failed: (message: string) => `Le gabarit n’a pas été appliqué. ${message}`,
+      cancel: 'Annuler',
+      confirm: 'Valider',
+    },
     loading: 'Chargement du tableau de bord',
     liveUpdated: 'Tableau de bord mis à jour.',
     loadError: {
@@ -3054,9 +3086,68 @@ export const fr = {
         gabarits: 'Gabarits',
         defauts: 'Par défaut',
       },
+      editor: {
+        title: (name: string) => `Modifier le gabarit ${name}`,
+        loadingTitle: 'Modifier le gabarit',
+        description:
+          'Les tableaux de bord déjà composés à partir de ce gabarit ne changent pas : seules les prochaines applications le suivent.',
+        loading: 'Chargement du gabarit',
+        loadError: 'Le gabarit n’a pas pu être lu.',
+        retry: 'Réessayer',
+        name: 'Nom',
+        descriptionLabel: 'Description',
+        roles: 'Rôles ciblés',
+        tabLegend: (n: number, name: string) => `Onglet ${n} : ${name}`,
+        untitled: 'sans nom',
+        tabName: 'Nom de l’onglet',
+        newTab: (n: number) => `Onglet ${n}`,
+        cardsLabel: (tab: string) => `Cartes de l’onglet ${tab}`,
+        noCards: 'Aucune carte dans cet onglet.',
+        size: (size: string) => `taille ${size}`,
+        addCardLabel: (tab: string) => `Carte à ajouter à l’onglet ${tab}`,
+        chooseCard: 'Choisir une carte',
+        catalogLoading: 'Lecture du catalogue',
+        addCard: 'Ajouter la carte',
+        removeCard: 'Retirer',
+        removeCardLabel: (card: string, tab: string) =>
+          `Retirer la carte ${card} de l’onglet ${tab}`,
+        addTab: 'Ajouter un onglet',
+        removeTab: 'Retirer l’onglet',
+        removeTabLabel: (tab: string) => `Retirer l’onglet ${tab}`,
+        problems: {
+          name: 'Donnez un nom au gabarit (100 caractères au plus).',
+          roles: 'Choisissez au moins un rôle.',
+          tabName: 'Donnez un nom à l’onglet (60 caractères au plus).',
+          tabDuplicate: 'Un autre onglet porte déjà ce nom.',
+          cardForbidden: 'non permise à un des rôles choisis',
+        },
+        preview: (n: number) =>
+          n === 1 ? 'Valider enregistre 1 changement :' : `Valider enregistre ${n} changements :`,
+        unchanged: 'Aucun changement pour l’instant.',
+        changes: {
+          name: (before: string, after: string) => `Nom : ${before} → ${after}`,
+          description: 'Description modifiée',
+          rolesAdded: (roles: string) => `Rôles ajoutés : ${roles}`,
+          rolesRemoved: (roles: string) =>
+            `Rôles retirés : ${roles} (leur gabarit par défaut, s’il s’agit de celui-ci, est retiré)`,
+          tabAdded: (name: string, cards: number) =>
+            `Onglet ajouté : ${name} (${cards} carte${cards > 1 ? 's' : ''})`,
+          tabRemoved: (name: string) => `Onglet retiré : ${name}`,
+          tabRenamed: (before: string, after: string) => `Onglet renommé : ${before} → ${after}`,
+          cardsAdded: (tab: string, n: number) =>
+            `${tab} : ${n} carte${n > 1 ? 's' : ''} ajoutée${n > 1 ? 's' : ''}`,
+          cardsRemoved: (tab: string, n: number) =>
+            `${tab} : ${n} carte${n > 1 ? 's' : ''} retirée${n > 1 ? 's' : ''}`,
+        },
+        saved: (name: string) => `Gabarit ${name} enregistré.`,
+        failed: (message: string) => `Le gabarit n’a pas été enregistré. ${message}`,
+        cancel: 'Annuler',
+        confirm: 'Valider',
+      },
       actions: {
         create: 'Nouveau gabarit',
         menu: (name: string) => `Actions du gabarit ${name}`,
+        edit: (name: string) => `Modifier ${name}`,
         preview: (name: string) => `Aperçu de ${name}`,
         duplicate: (name: string) => `Dupliquer ${name}`,
         hide: (name: string) => `Masquer ${name}`,

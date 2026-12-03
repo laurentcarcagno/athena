@@ -67,6 +67,7 @@ import {
   useTemplates,
   useTemplateWrites,
 } from './use-templates';
+import { TemplateEditorDialog } from './TemplateEditorDialog';
 
 /**
  * La section Gabarits de tableau de bord (`/admin/gabarits-de-tableau-de-bord`, livrée en L40, motifs M-Liste et
@@ -76,8 +77,8 @@ import {
  * sur un projet ou un portefeuille réels (`POST …/:key/preview`) ; et le volet « Par défaut » (`?onglet=defauts`) :
  * le gabarit par défaut par type × rôle (`PUT/DELETE …/defaults/:type/:role`).
  *
- * Hors lot (édition des onglets et cartes d'un gabarit d'organisation, `PUT …/:key`, et catalogue `…/catalog`) :
- * note dans PROGRESS.md, lots d'administration L67 et suivants.
+ * En L82, « Modifier » (gabarit d'organisation) ouvre l'éditeur : le gabarit relu (`GET …/:key`), ses onglets et ses cartes tirées
+ * du catalogue des rôles choisis (`GET …/catalog`), l'aperçu des changements puis `PUT …/:key` (`TemplateEditorDialog`).
  */
 export function TemplatesSection() {
   const t = useT();
@@ -164,6 +165,7 @@ function TemplatesTab({ search, go }: { search: string; go: (next: string) => vo
   const [createOpen, setCreateOpen] = useState(false);
   const [duplicateFor, setDuplicateFor] = useState<Template | null>(null);
   const [removeFor, setRemoveFor] = useState<Template | null>(null);
+  const [editKey, setEditKey] = useState<string | null>(null);
 
   const roleLabel = (role: string): string => T.roles[role] ?? role;
   const targetTextOf = (tpl: Template): string => {
@@ -282,6 +284,7 @@ function TemplatesTab({ search, go }: { search: string; go: (next: string) => vo
                     (error: unknown) => notify({ message: T.hidden.failed(messageOf(error)) }),
                   );
                 else if (action === 'remove') setRemoveFor(x);
+                else if (action === 'edit') setEditKey(x.key);
               }}
             />
           </span>
@@ -419,6 +422,11 @@ function TemplatesTab({ search, go }: { search: string; go: (next: string) => vo
           notify({ message: T.duplicate.done(made.name) });
         }}
       />
+      <TemplateEditorDialog
+        templateKey={editKey}
+        onClose={() => setEditKey(null)}
+        onSave={writes.update}
+      />
       <RemoveDialog
         source={removeFor}
         onClose={() => setRemoveFor(null)}
@@ -435,6 +443,7 @@ function TemplatesTab({ search, go }: { search: string; go: (next: string) => vo
 /** Le menu d'une ligne de la liste : aperçu, dupliquer, masquer/réafficher (livré) ou supprimer (organisation). */
 function menuOf(tpl: Template, T: ReturnType<typeof useT>['admin']['templates']): MenuEntry[] {
   const out: MenuEntry[] = [
+    ...(tpl.builtin ? [] : [{ id: 'edit', label: T.actions.edit(tpl.name) }]),
     { id: 'preview', label: T.actions.preview(tpl.name) },
     { id: 'duplicate', label: T.actions.duplicate(tpl.name) },
   ];

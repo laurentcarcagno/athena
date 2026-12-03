@@ -11,6 +11,7 @@ import {
   type TemplatePreview,
   type TemplateType,
 } from './admin-model';
+import { readTemplateCatalog, type CatalogKind } from './template-editor-model';
 
 /**
  * Les lectures et écritures de l'administration des gabarits de tableaux de bord (L40) : la liste des gabarits
@@ -124,6 +125,18 @@ export function useTemplateWrites(reload: () => void) {
     [reload],
   );
 
+  /** Enregistre un gabarit d'organisation modifié (L82, `PUT …/:key`) ; les livrés se dupliquent d'abord. */
+  const update = useCallback(
+    async (key: string, input: TemplateInput): Promise<Template> => {
+      const raw = await api<unknown>('PUT', `${BASE}/${encodeURIComponent(key)}`, input);
+      reload();
+      const t = readTemplateOne(raw);
+      if (!t) throw new Error('Réponse illisible');
+      return t;
+    },
+    [reload],
+  );
+
   const clearDefault = useCallback(
     async (type: TemplateType, role: string): Promise<void> => {
       await api<void>(
@@ -135,7 +148,74 @@ export function useTemplateWrites(reload: () => void) {
     [reload],
   );
 
-  return { create, duplicate, remove, setHidden, setDefault, clearDefault };
+  return { create, duplicate, remove, setHidden, setDefault, clearDefault, update };
+}
+
+/** Un gabarit lu à part (L82, `GET …/:key`) pour l'éditeur ; `key` nul : aucune lecture. */
+export function useTemplateOne(key: string | null): {
+  state: Load<Template> | null;
+  reload: () => void;
+} {
+  const [run, setRun] = useState(0);
+  const [state, setState] = useState<Load<Template> | null>(null);
+  useEffect(() => {
+    if (key === null) {
+      setState(null);
+      return undefined;
+    }
+    let live = true;
+    setState(LOADING);
+    api<unknown>('GET', `${BASE}/${encodeURIComponent(key)}`)
+      .then((raw) => {
+        const t = readTemplateOne(raw);
+        if (live)
+          setState(
+            t ? { status: 'ready', value: t } : { status: 'error', message: 'Réponse illisible' },
+          );
+      })
+      .catch((error: unknown) => {
+        if (live) setState({ status: 'error', message: messageOf(error) });
+      });
+    return () => {
+      live = false;
+    };
+  }, [key, run]);
+  return { state, reload: useCallback(() => setRun((n) => n + 1), []) };
+}
+
+/**
+ * Les cartes posables dans un gabarit de ce type pour ces rôles (L82, `GET …/catalog?type=&roles=`) : les genres permis à
+ * chacun des rôles. Relu quand les rôles changent ; `null` tant que la lecture n'a pas répondu (ou sans rôle, ou en panne).
+ */
+export function useTemplateCatalog(
+  type: TemplateType | null,
+  roles: readonly string[],
+): CatalogKind[] | null {
+  const [kinds, setKinds] = useState<CatalogKind[] | null>(null);
+  const list = roles.join(',');
+  useEffect(() => {
+    if (type === null || list === '') {
+      setKinds(null);
+      return undefined;
+    }
+    let live = true;
+    setKinds(null);
+    api<unknown>(
+      'GET',
+      `${BASE}/catalog?type=${encodeURIComponent(type)}&roles=${encodeURIComponent(list)}`,
+    ).then(
+      (raw) => {
+        if (live) setKinds(readTemplateCatalog(raw));
+      },
+      () => {
+        if (live) setKinds(null);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [type, list]);
+  return kinds;
 }
 
 /** L'aperçu d'un gabarit (`POST …/:key/preview`), relancé quand la cible change ; `null` tant qu'aucun gabarit n'est choisi. */

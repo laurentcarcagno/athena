@@ -1,0 +1,58 @@
+/* Éditeur de gabarit (L82) : onglets en groupes, cartes en lignes, ajout depuis le catalogue. */
+.ath-template-editor__tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-template-editor__tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin: 0;
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-card-radius);
+}
+
+.ath-template-editor__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-template-editor__card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-template-editor__card > .ath-btn {
+  margin-inline-start: auto;
+}
+
+.ath-template-editor__size,
+.ath-template-editor__empty {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-template-editor__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-template-editor__add-tab {
+  align-self: flex-start;
+}

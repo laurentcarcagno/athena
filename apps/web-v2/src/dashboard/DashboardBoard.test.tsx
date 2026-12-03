@@ -21,6 +21,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const D = fr.dashboard;
+const P = D.proposed;
 
 /** Disposition de l’onglet principal : deux cartes posées sur la grille de 12 colonnes. */
 const LAYOUT = {
@@ -106,6 +107,33 @@ function stubDashboard(): Calls {
       if (url.startsWith('/v1/ppm-settings')) return json(200, { workdayMinutes: 468 });
       if (url.startsWith('/v1/search?')) return json(200, { total: 0, hits: [] });
       if (url === '/v1/searches') return json(200, SAVED);
+      // L82 : gabarits proposés et application (le classeur simulé garde ses onglets)
+      if (url.startsWith('/v1/me/dashboard/templates')) {
+        if (method === 'POST') {
+          calls.writes.push({ method, url, body });
+          return json(200, {
+            mode: (body as { mode: string }).mode,
+            tabs: [
+              { id: 'qualite', title: 'Qualité' },
+              { id: 'revues', title: 'Revues' },
+            ],
+            truncated: 0,
+          });
+        }
+        return json(200, {
+          templates: [
+            {
+              key: 'qa-suivi',
+              name: 'Suivi qualité',
+              description: 'Revues et non-conformités',
+              tabs: [
+                { name: 'Qualité', widgets: [{ kind: 'mentions' }, { kind: 'activity' }] },
+                { name: 'Revues', widgets: [{ kind: 'approvals' }] },
+              ],
+            },
+          ],
+        });
+      }
       if (url.startsWith('/v1/me/dashboard/tabs')) {
         if (method === 'POST') {
           calls.writes.push({ method, url, body });
@@ -503,5 +531,39 @@ describe('moteur de tableaux de bord (L35) : organisation', () => {
     expect(
       (await axe.run(container, { rules: { 'color-contrast': { enabled: false } } })).violations,
     ).toEqual([]);
+  });
+});
+
+describe('gabarits proposés (L82)', () => {
+  it('Mon travail : choisir un gabarit, voir l’aperçu des deux modes, l’ajouter ; l’onglet ajouté s’ouvre', async () => {
+    const calls = stubDashboard();
+    const user = userEvent.setup();
+    mount('/');
+    await user.click(await screen.findByRole('button', { name: P.action }));
+    const dialog = await screen.findByRole('dialog', { name: P.title });
+    expect(calls.urls).toContain('GET /v1/me/dashboard/templates');
+    await user.click(
+      await within(dialog).findByRole('radio', { name: P.option('Suivi qualité', 2, 3) }),
+    );
+    expect(within(dialog).getByText('Revues et non-conformités')).toBeTruthy();
+    expect(within(dialog).getByRole('status').textContent).toBe(
+      P.previewAdd('Suivi qualité', 2, 3),
+    );
+    await user.click(within(dialog).getByRole('radio', { name: P.modes.replace }));
+    expect(within(dialog).getByRole('status').textContent).toContain('Suivi qualité');
+    await user.click(within(dialog).getByRole('radio', { name: P.modes.add }));
+    expect(calls.writes).toEqual([]);
+    await user.click(within(dialog).getByRole('button', { name: P.confirm }));
+    await waitFor(() =>
+      expect(calls.writes).toEqual([
+        {
+          method: 'POST',
+          url: '/v1/me/dashboard/templates/qa-suivi/apply',
+          body: { mode: 'add' },
+        },
+      ]),
+    );
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/?tab=qualite'));
+    expect(await screen.findByText(P.applied('Suivi qualité'))).toBeTruthy();
   });
 });

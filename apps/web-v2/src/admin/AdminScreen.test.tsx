@@ -18,6 +18,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const T = fr.admin.templates;
+const E = T.editor;
 
 const BASE_TEMPLATES: Template[] = [
   {
@@ -253,7 +254,26 @@ function stubApi(options: { failList?: boolean } = {}) {
         defaults = defaults.filter((d) => !(d.type === m![1] && d.role === m![2]));
         return new Response(null, { status: 204 });
       }
+      // L82 : le catalogue des cartes posables pour les rôles choisis (le rôle QA ne voit pas la vélocité)
+      if (url.startsWith('/v1/dashboard-templates/catalog?')) {
+        const roles = new URLSearchParams(url.split('?')[1]).get('roles') ?? '';
+        return json(200, {
+          kinds: [
+            { kind: 'mentions', size: 'S' },
+            ...(roles.includes('athena-qa') ? [] : [{ kind: 'velocity', size: 'M' }]),
+            { kind: 'activity', size: 'M' },
+          ],
+        });
+      }
       m = /^\/v1\/dashboard-templates\/([^/]+)$/.exec(url);
+      if (m && method === 'PUT') {
+        calls.writes.push({ method, url, body });
+        templates = templates.map((t) => (t.key === m![1] ? { ...t, ...(body as object) } : t));
+        return json(
+          200,
+          templates.find((t) => t.key === m![1]),
+        );
+      }
       if (m && method === 'DELETE') {
         calls.writes.push({ method, url, body: null });
         templates = templates.filter((t) => t.key !== m![1]);
@@ -534,6 +554,91 @@ describe('écran Administration, section Gabarits de tableau de bord (L40)', () 
         ),
       ).toBe(true),
     );
+  });
+
+  it('L82 : « Modifier » un gabarit d’organisation — relu, renommé, carte du catalogue ajoutée, onglet ajouté, aperçu, PUT', async () => {
+    const calls = stubApi();
+    const user = userEvent.setup();
+    mount(SECTION);
+    const table = await screen.findByRole('grid', { name: T.table.label });
+    // un gabarit livré ne se modifie pas : pas d’entrée « Modifier »
+    await user.click(
+      within(rowOf(table, 'Essentiel')).getByRole('button', { name: T.actions.menu('Essentiel') }),
+    );
+    expect(
+      await screen.findByRole('menuitem', { name: T.actions.preview('Essentiel') }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: T.actions.edit('Essentiel') })).toBeNull();
+    await user.keyboard('{Escape}');
+
+    await user.click(
+      within(rowOf(table, 'Mon gabarit')).getByRole('button', {
+        name: T.actions.menu('Mon gabarit'),
+      }),
+    );
+    await user.click(await screen.findByRole('menuitem', { name: T.actions.edit('Mon gabarit') }));
+    const dialog = await screen.findByRole('dialog', { name: E.title('Mon gabarit') });
+    expect(calls.urls).toContain('GET /v1/dashboard-templates/mon-gabarit');
+    expect(within(dialog).getByText(E.unchanged)).toBeTruthy();
+    const name = within(dialog).getByRole('textbox', { name: E.name });
+    await user.clear(name);
+    await user.type(name, 'Pilotage');
+
+    // une carte du catalogue dans l’onglet « Principal »
+    const tab = within(dialog).getByRole('group', { name: E.tabLegend(1, 'Principal') });
+    await waitFor(() =>
+      expect(
+        within(tab)
+          .getByRole('button', { name: new RegExp(E.addCardLabel('Principal')) })
+          .hasAttribute('disabled'),
+      ).toBe(false),
+    );
+    await user.click(
+      within(tab).getByRole('button', { name: new RegExp(E.addCardLabel('Principal')) }),
+    );
+    await user.click(
+      within(await screen.findByRole('listbox')).getByRole('option', {
+        name: fr.dashboard.kinds['velocity']!,
+      }),
+    );
+    await user.click(within(tab).getByRole('button', { name: E.addCard }));
+    expect(within(tab).getByRole('list', { name: E.cardsLabel('Principal') })).toBeTruthy();
+
+    // le rôle QA rend la vélocité non permise : signalée, « Valider » inactif
+    await user.click(within(dialog).getByRole('checkbox', { name: T.roles['athena-qa']! }));
+    expect(await within(tab).findByText(E.problems.cardForbidden)).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: E.confirm }).hasAttribute('disabled')).toBe(
+      true,
+    );
+    await user.click(within(dialog).getByRole('checkbox', { name: T.roles['athena-qa']! }));
+    await waitFor(() => expect(within(tab).queryByText(E.problems.cardForbidden)).toBeNull());
+
+    await user.click(within(dialog).getByRole('button', { name: E.addTab }));
+    const preview = within(dialog).getByRole('status');
+    expect(preview.textContent).toContain(E.preview(3));
+    expect(preview.textContent).toContain(E.changes.name('Mon gabarit', 'Pilotage'));
+    expect(preview.textContent).toContain(E.changes.cardsAdded('Principal', 1));
+    expect(preview.textContent).toContain(E.changes.tabAdded(E.newTab(2), 0));
+    await user.click(within(dialog).getByRole('button', { name: E.confirm }));
+    await waitFor(() =>
+      expect(calls.writes.find((w) => w.method === 'PUT')).toEqual({
+        method: 'PUT',
+        url: '/v1/dashboard-templates/mon-gabarit',
+        body: {
+          type: 'home',
+          name: 'Pilotage',
+          description: '',
+          roles: ['athena-pm'],
+          natures: [],
+          projectRoles: [],
+          tabs: [
+            { name: 'Principal', widgets: [{ kind: 'velocity', size: 'M' }] },
+            { name: E.newTab(2), widgets: [] },
+          ],
+        },
+      }),
+    );
+    expect(await screen.findByText(E.saved('Pilotage'))).toBeTruthy();
   });
 
   it('« Nouveau gabarit » : fenêtre de création, POST consigné (un onglet vide, natures vidées hors project)', async () => {

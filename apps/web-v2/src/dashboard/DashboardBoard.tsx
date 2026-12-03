@@ -66,6 +66,8 @@ import {
   useDashboardTabs,
   useDashboardWrites,
 } from './use-dashboard';
+import { ProposedTemplatesDialog } from './ProposedTemplatesDialog';
+import { tabAfterApply } from './proposed-model';
 import './dashboard.css';
 
 /** Genres posés depuis leur propre commande (recherche enregistrée, graphique) plutôt que depuis la liste des genres. */
@@ -113,6 +115,7 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
+  const [proposedOpen, setProposedOpen] = useState(false);
 
   const namedCount = tabs.filter((x) => x.id !== '').length;
   const currentTab = tabs.find((x) => x.id === tab) ?? { id: tab, title: null };
@@ -468,17 +471,34 @@ export function DashboardBoard({ scope }: { scope: DashboardScope }) {
             </Button>
           </>
         ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="ath-dashboard__organize"
-            onPress={startEdit}
-          >
-            {D.organize}
-          </Button>
+          <>
+            <Button variant="ghost" size="sm" onPress={() => setProposedOpen(true)}>
+              {D.proposed.action}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              className="ath-dashboard__organize"
+              onPress={startEdit}
+            >
+              {D.organize}
+            </Button>
+          </>
         )}
       </div>
       {editing ? <p className="ath-dashboard__hint">{D.organizeHint}</p> : null}
+      <ProposedTemplatesDialog
+        isOpen={proposedOpen}
+        onOpenChange={setProposedOpen}
+        scope={scope}
+        namedTabs={namedCount}
+        onApplied={(result) => {
+          reloadTabs();
+          reload();
+          const next = tabAfterApply(result);
+          navigate({ pathname, search: searchWithTab(search, next === '' ? null : next) });
+        }}
+      />
 
       <ViewBar
         label={D.tabs.label}
