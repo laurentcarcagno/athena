@@ -797,7 +797,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : créer un scénario (décalage d'un ticket, réallocation d'ETP, montant budgétaire), puis son évaluation déjà livrée.
 - **Motif** : M-Synthèse.
 
-#### L81 [ ] Favoris et récents
+#### L81 [x] Favoris et récents
 - **Opérations** : `Pin_favorite`, `Pin_visit`.
 - **Livrables** : étoile « Favori » sur un projet, un tracker, une vue et un ticket ; visite enregistrée à l'ouverture d'un projet ou d'un ticket, pour que les « Récents » du rail vivent.
 - **Motif** : coque.

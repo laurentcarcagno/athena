@@ -12,6 +12,19 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L81 : Favoris et récents, écriture (phase L ; commits b744e77 `feat(web-v2)`, 9e64e0c `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **magasin des favoris de la coque** (`shell/pins.tsx`, `PinsContext`) : lu par le rail, écrit par les écrans, relu après chaque écriture ; `usePins` de `shell/data.ts` retiré ;
+  - **étoile « Favori »** (`shell/FavoriteToggle.tsx`, bouton à bascule, nom accessible « Favori : ticket SAT1-REQ-0042 ») dans l'en-tête de la vue d'ensemble du projet, du tableau d'un tracker, d'un ticket (page et tiroir) et à côté du filtre enregistré ouvert (vue `TRACKER:identifiant`) : `PUT /v1/me/pins/favorite`, rail changé aussitôt, remis si l'API refuse, toast ;
+  - **visite** (`POST /v1/me/pins/visit`) à l'ouverture de la vue d'ensemble d'un projet et d'un ticket, une fois par cible, silencieuse ;
+  - rôles d'écriture : admin, pm, pmo, manager, qa, team-member ; un directeur lit sans étoile ni visite ;
+  - tests : 3 tests du modèle (`pins-model.test.ts`), 4 tests du magasin et de l'étoile (`FavoriteToggle.test.tsx`), spec e2e `favoris-l81.spec.ts` (1 parcours stub avec magasin simulé, 1 live) ; `stubApi` e2e accepte visites et favoris par défaut ;
+  - `docs/ui-v2` : inventaire (`Pin_favorite`, `Pin_visit` « oui », **12 écarts**), D-74 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 355 fichiers) sans constat ; **vitest web-v2 complet 156 fichiers, 1 937/1 938** — l'échec, le test Galerie « change de thème… » (délai de 5 s sous charge, § 1.2 de `reste-a-faire.md`), repasse seul (61/61) ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 234 passés, 88 ignorés (live), 1 échec** — `dashboard.spec.ts:111`, flake connu, 3 fois sur 3 vert en répétition isolée.
+- Écarts au plan : aucun.
+- Décisions : D-74.
+- Points à vérifier : e2e live non joué (infra dev non démarrée).
+
 ## L80 : Portefeuille, création d'un scénario (phase L ; commits 47d4576 `feat(web-v2)`, 4d1736c `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **« Créer un scénario »** en tête de la section Scénarios (admin, pmo) : nom, 1 à 30 changements dans des groupes nommés (« Changement n sur N »), chacun avec ses seuls champs : décaler un ticket (clé mise en capitales, jours entiers non nuls, ±365), réallouer des ETP (équipe et projet choisis dans des listes, période, ETP de 0 exclu à 20), écart budgétaire (projet, montant non nul) ;
