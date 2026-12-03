@@ -6952,6 +6952,64 @@ export const fr = {
       none: '—',
     },
   },
+  plugins: {
+    model: {
+      empty: 'Le plugin n’a rien renvoyé.',
+      noRows: 'Le tableau du plugin est vide.',
+      unsupported:
+        'Le plugin a renvoyé un modèle que l’interface ne sait pas rendre (tableau ou valeurs simples attendus).',
+    },
+    cards: {
+      title: 'Cartes des plugins',
+      lead: 'Calculées par les plugins activés de l’organisation, à chaque ouverture de la page.',
+      source: (plugin: string) => `Plugin ${plugin}`,
+      loading: (title: string) => `Calcul de la carte ${title}`,
+      failed: (message: string) => `Carte indisponible. ${message}`,
+      retry: 'Réessayer',
+    },
+    run: {
+      plugin: 'Identifiant du plugin',
+      known: (list: string) => `Plugins qui déclarent une carte : ${list}.`,
+      unknown: 'L’identifiant figure dans la documentation du plugin.',
+      nameHint: 'Le nom déclaré par le plugin, tel que le donne sa documentation.',
+      invalid: 'Sans espace ni barre oblique, 100 caractères au plus.',
+      action: 'Action de plugin',
+      actionTitle: (key: string) => `Action de plugin sur ${key}`,
+      actionDescription:
+        'L’API ne liste pas les actions des plugins : saisissez l’identifiant du plugin et le nom de l’action.',
+      actionName: 'Nom de l’action',
+      actionPreview: (name: string, plugin: string, key: string, version: number | null) =>
+        `L’action « ${name} » du plugin ${plugin} reçoit la clé ${key}${version === null ? '' : ` et la version ${version}`}, jamais les valeurs du ticket.`,
+      actionDone: (name: string, key: string) => `Action « ${name} » exécutée sur ${key}.`,
+      result: 'Résultat renvoyé par le plugin :',
+      again: 'Relancer',
+      connectors: 'Connecteurs de plugins',
+      connectorsBody:
+        'Un connecteur transforme une charge externe (JSON) en tickets de ce projet, créés sous votre identité avec les contrôles habituels.',
+      connectorAction: 'Appeler un connecteur',
+      connectorTitle: 'Appeler un connecteur',
+      connectorDescription: (project: string) =>
+        `Les tickets que le plugin renvoie (50 au plus) sont créés dans ${project}. L’API ne liste pas les connecteurs : saisissez leur nom.`,
+      connectorName: 'Nom du connecteur',
+      payload: 'Charge externe (JSON)',
+      payloadHint: 'Le contenu à transformer, au format JSON.',
+      payloadInvalid: 'Ce n’est pas un JSON valide.',
+      connectorPreview: (name: string, plugin: string, project: string) =>
+        `Le connecteur « ${name} » du plugin ${plugin} transforme cette charge ; les tickets qu’il renvoie sont créés dans ${project}.`,
+      created: (n: number) =>
+        n === 0
+          ? 'Le connecteur n’a créé aucun ticket.'
+          : n === 1
+            ? '1 ticket créé :'
+            : `${n} tickets créés :`,
+      connectorDone: (n: number) =>
+        n === 1 ? 'Connecteur appelé : 1 ticket créé.' : `Connecteur appelé : ${n} tickets créés.`,
+      failed: (message: string) => `L’appel n’a pas abouti. ${message}`,
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      close: 'Fermer',
+    },
+  },
   pins: {
     text: 'Favori',
     label: (subject: string) => `Favori : ${subject}`,

@@ -6880,6 +6880,64 @@ export const en: Dictionary = {
       none: '—',
     },
   },
+  plugins: {
+    model: {
+      empty: 'The plugin returned nothing.',
+      noRows: 'The plugin table is empty.',
+      unsupported:
+        'The plugin returned a model the interface cannot render (a table or simple values are expected).',
+    },
+    cards: {
+      title: 'Plugin cards',
+      lead: 'Computed by the organization’s enabled plugins each time the page opens.',
+      source: (plugin: string) => `Plugin ${plugin}`,
+      loading: (title: string) => `Computing card ${title}`,
+      failed: (message: string) => `Card unavailable. ${message}`,
+      retry: 'Retry',
+    },
+    run: {
+      plugin: 'Plugin identifier',
+      known: (list: string) => `Plugins declaring a card: ${list}.`,
+      unknown: 'The identifier is in the plugin documentation.',
+      nameHint: 'The name declared by the plugin, as given in its documentation.',
+      invalid: 'No space or slash, 100 characters at most.',
+      action: 'Plugin action',
+      actionTitle: (key: string) => `Plugin action on ${key}`,
+      actionDescription:
+        'The API does not list plugin actions: enter the plugin identifier and the action name.',
+      actionName: 'Action name',
+      actionPreview: (name: string, plugin: string, key: string, version: number | null) =>
+        `Action “${name}” of plugin ${plugin} receives key ${key}${version === null ? '' : ` and version ${version}`}, never the ticket values.`,
+      actionDone: (name: string, key: string) => `Action “${name}” run on ${key}.`,
+      result: 'Result returned by the plugin:',
+      again: 'Run again',
+      connectors: 'Plugin connectors',
+      connectorsBody:
+        'A connector turns an external payload (JSON) into tickets of this project, created under your identity with the usual checks.',
+      connectorAction: 'Call a connector',
+      connectorTitle: 'Call a connector',
+      connectorDescription: (project: string) =>
+        `The tickets the plugin returns (50 at most) are created in ${project}. The API does not list connectors: enter their name.`,
+      connectorName: 'Connector name',
+      payload: 'External payload (JSON)',
+      payloadHint: 'The content to transform, as JSON.',
+      payloadInvalid: 'This is not valid JSON.',
+      connectorPreview: (name: string, plugin: string, project: string) =>
+        `Connector “${name}” of plugin ${plugin} transforms this payload; the tickets it returns are created in ${project}.`,
+      created: (n: number) =>
+        n === 0
+          ? 'The connector created no ticket.'
+          : n === 1
+            ? '1 ticket created:'
+            : `${n} tickets created:`,
+      connectorDone: (n: number) =>
+        n === 1 ? 'Connector called: 1 ticket created.' : `Connector called: ${n} tickets created.`,
+      failed: (message: string) => `The call did not succeed. ${message}`,
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      close: 'Close',
+    },
+  },
   pins: {
     text: 'Favorite',
     label: (subject: string) => `Favorite: ${subject}`,

@@ -37,6 +37,10 @@ import {
 } from './l69-model';
 import { shortSha } from './l65-model';
 import { ImpactPreview } from './StatutsView';
+import { useShell } from '../shell/shell-context';
+import { hasAny } from '../shell/roles';
+import { PLUGIN_RUN_ROLES } from '../plugins/plugin-model';
+import { PluginConnectorDialog } from '../plugins/PluginRunDialogs';
 
 /**
  * La section Intégrations de `/p/:p/parametres/integrations` (lot L66, phase J) :
@@ -48,14 +52,20 @@ import { ImpactPreview } from './StatutsView';
  * - **reconstruction depuis Git** : `POST …/rebuild` → `{ trackers, artifacts }` (projet vide exigé) ;
  * - **migration des clés** : `POST …/history/migrate-keys` → `{ moved, removed, commit }` ;
  * - **sources entrantes** (L69) : `POST …/inbound-sources` crée une source avec son mappage déclaratif ; l'adresse
- *   d'appel (`/hooks/in/source/{org}/{project}/{name}`) et le secret sont affichés **une seule fois**.
+ *   d'appel (`/hooks/in/source/{org}/{project}/{name}`) et le secret sont affichés **une seule fois** ;
+ * - **connecteurs de plugins** (L83) : « Appeler un connecteur » (`POST …/plugins/:id/connectors/:nom`), ouvert aux rôles
+ *   qui créent des tickets, et non au seul `admin` (`plugins/PluginRunDialogs.tsx`).
  *
- * Toutes les écritures sont réservées au rôle `admin` (comme l'API). Règle de la phase J : chaque fenêtre affiche
+ * Les autres écritures sont réservées au rôle `admin` (comme l'API). Règle de la phase J : chaque fenêtre affiche
  * l'aperçu d'impact calculé côté client **avant** le bouton « Valider » (B-19, B-22, B-25).
  */
 export function IntegrationsView({ project, canWrite }: { project: string; canWrite: boolean }) {
   const t = useT();
   const I = t.settings.integrations;
+  const R = t.plugins.run;
+  // Connecteurs de plugins (L83) : ouverts aux rôles qui créent des tickets (l'API crée sous l'identité de l'appelant).
+  const canRun = hasAny(useShell().roles, PLUGIN_RUN_ROLES);
+  const [connectorOpen, setConnectorOpen] = useState(false);
   const repos = useCodeRepos(project);
   const writes = useIntegrationWrites(project, repos.reload);
   const inboundWrites = useInboundWrites(project);
@@ -192,6 +202,25 @@ export function IntegrationsView({ project, canWrite }: { project: string; canWr
           </div>
         ) : null}
       </section>
+
+      <section className="ath-settings__section" aria-label={R.connectors}>
+        <h3 className="ath-settings__subsection">{R.connectors}</h3>
+        <p className="ath-settings__muted">{R.connectorsBody}</p>
+        {canRun ? (
+          <div className="ath-settings__action">
+            <Button variant="primary" onPress={() => setConnectorOpen(true)}>
+              {R.connectorAction}
+            </Button>
+          </div>
+        ) : null}
+      </section>
+      {canRun ? (
+        <PluginConnectorDialog
+          isOpen={connectorOpen}
+          onOpenChange={setConnectorOpen}
+          project={project}
+        />
+      ) : null}
 
       {canWrite ? (
         <AddRepoDialog open={addRepoOpen} onOpenChange={setAddRepoOpen} writes={writes} />

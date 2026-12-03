@@ -48,6 +48,7 @@ import { StatusNoteDialog } from './StatusNoteDialog';
 import { LifecycleControl } from './LifecycleControl';
 import '../dashboard/dashboard.css';
 import { FavoriteToggle } from '../shell/FavoriteToggle';
+import { PluginCards } from '../plugins/PluginCards';
 import { useVisit } from '../shell/pins';
 import { pinEntryOf } from '../shell/pins-model';
 import './overview.css';
@@ -383,6 +384,7 @@ export function ProjectOverviewScreen() {
       </DashboardGrid>
 
       <DashboardBoard scope={{ project: p }} />
+      <PluginCards project={p} />
     </div>
   );
 }

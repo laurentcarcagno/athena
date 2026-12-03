@@ -67,6 +67,7 @@ import {
   useDashboardWrites,
 } from './use-dashboard';
 import { ProposedTemplatesDialog } from './ProposedTemplatesDialog';
+import { PluginCards } from '../plugins/PluginCards';
 import { tabAfterApply } from './proposed-model';
 import './dashboard.css';
 
@@ -904,6 +905,7 @@ export function WorkScreen() {
     <div className="ath-page ath-dashboard-page">
       <h1 className="ath-page__title">{t.shell.screens.work}</h1>
       <DashboardBoard scope={{}} />
+      <PluginCards />
       <WorkSections />
     </div>
   );

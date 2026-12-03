@@ -1,0 +1,127 @@
+/* Extensions des plugins (L83) : cartes rendues depuis un modèle de données, fenêtres d'action et de connecteur. */
+.ath-plugin__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  margin-block-start: var(--ath-gap-lg);
+}
+
+.ath-plugin__cards-title,
+.ath-plugin__card-title {
+  margin: 0;
+  font-size: var(--ath-text-section-title-size);
+  line-height: var(--ath-text-section-title-line-height);
+}
+
+.ath-plugin__card-title {
+  font-size: var(--ath-card-title-size);
+  line-height: var(--ath-card-title-line-height);
+}
+
+.ath-plugin__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ath-plugin__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ath-gap-sm);
+  padding: var(--ath-card-padding);
+  border: var(--ath-size-border) solid var(--ath-card-border);
+  border-radius: var(--ath-card-radius);
+  background: var(--ath-card-bg);
+  color: var(--ath-card-fg);
+}
+
+.ath-plugin__note,
+.ath-plugin__source {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-plugin__note p {
+  margin: 0 0 var(--ath-gap-xs);
+}
+
+.ath-plugin__source,
+.ath-plugin__key {
+  font-family: var(--ath-text-mono-family);
+}
+
+.ath-plugin__text {
+  margin: 0;
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-plugin__table-frame {
+  overflow-x: auto;
+}
+
+.ath-plugin__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ath-text-caption-size);
+}
+
+.ath-plugin__table caption {
+  text-align: start;
+  color: var(--ath-color-text-muted);
+  padding-block-end: var(--ath-gap-xs);
+}
+
+.ath-plugin__table th,
+.ath-plugin__table td {
+  padding: var(--ath-gap-xs) var(--ath-gap-sm);
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  text-align: start;
+}
+
+.ath-plugin__fields {
+  display: grid;
+  gap: var(--ath-gap-xs);
+  margin: 0;
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-plugin__fields div {
+  display: flex;
+  gap: var(--ath-gap-sm);
+}
+
+.ath-plugin__fields dt {
+  color: var(--ath-color-text-muted);
+}
+
+.ath-plugin__fields dd {
+  margin: 0;
+}
+
+.ath-plugin__preview,
+.ath-plugin__result {
+  margin: 0;
+  padding: var(--ath-gap-md);
+  border: var(--ath-size-border) solid var(--ath-color-border-default);
+  border-radius: var(--ath-card-radius);
+  font-size: var(--ath-text-body-size);
+}
+
+.ath-plugin__result p {
+  margin: 0 0 var(--ath-gap-xs);
+}
+
+.ath-plugin__created {
+  margin: 0;
+  padding-inline-start: var(--ath-gap-lg);
+}
+
+.ath-plugin__error {
+  margin: 0;
+  color: var(--ath-color-state-blocking-fg);
+  font-size: var(--ath-text-caption-size);
+}

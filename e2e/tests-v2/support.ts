@@ -128,6 +128,8 @@ export async function stubApi(
   // les visites et l’étoile « Favori » (L81) : acceptées sans corps, la liste des favoris reste vide
   await page.route('**/v1/me/pins/visit', (route) => route.fulfill({ status: 204 }));
   await page.route('**/v1/me/pins/favorite', (route) => route.fulfill({ status: 204 }));
+  // les cartes des plugins (L83) : aucun plugin ne déclare de carte par défaut
+  await page.route('**/v1/widgets', (route) => json(route, []));
   // la carte « À approuver » d'une disposition simulée (L37) : aucune approbation en attente par défaut
   await page.route('**/v1/me/approvals', (route) => json(route, { items: [] }));
   // la feuille de temps de Mon travail (L38) : journée de 468 min (7 h 48) par défaut

@@ -59,6 +59,9 @@ import { useTicketHistory } from './use-ticket-history';
 import { metaOf, NO_META, useTrackerTypeName } from './use-ticket-meta';
 import { useTicketTime } from './use-ticket-time';
 import { FavoriteToggle } from '../shell/FavoriteToggle';
+import { PluginActionDialog } from '../plugins/PluginRunDialogs';
+import { PLUGIN_RUN_ROLES } from '../plugins/plugin-model';
+import { hasAny, rolesOf } from '../shell/roles';
 import { useVisit } from '../shell/pins';
 import { pinEntryOf } from '../shell/pins-model';
 import './ticket.css';
@@ -104,12 +107,16 @@ export function TicketView({
 }: TicketViewProps) {
   const t = useT().ticket;
   const pinSubjects = useT().pins.subjects;
+  const pluginTexts = useT().plugins.run;
+  const [pluginOpen, setPluginOpen] = useState(false);
   const locale = useLocale();
   const { state } = useSession();
   const user = state.status === 'ready' ? state.session.user : undefined;
   const roles = user?.roles ?? [];
   const username = user?.username ?? '';
   const writes = canWriteTicket(roles);
+  // « Action de plugin » (L83) : rôles que l'API laisse lancer une action (le directeur, en lecture seule, ne le peut pas)
+  const runsPlugins = hasAny(rolesOf(roles), PLUGIN_RUN_ROLES);
 
   // Des modifications en attente que le verrou d'une autre personne empêche d'envoyer : les textes sont rendus (toast), les autres champs nommés.
   const [lostFields, setLostFields] = useState<string[]>([]);
@@ -591,6 +598,19 @@ export function TicketView({
         <div className="ath-ticket__actions">
           <StatusPill tone={toneOf(status?.color)} label={status?.name ?? shown.status} />
           <FavoriteToggle entry={pinEntry} subject={pinSubjects.item(key)} />
+          {runsPlugins ? (
+            <Button variant="ghost" size="sm" onPress={() => setPluginOpen(true)}>
+              {pluginTexts.action}
+            </Button>
+          ) : null}
+          {runsPlugins ? (
+            <PluginActionDialog
+              isOpen={pluginOpen}
+              onOpenChange={setPluginOpen}
+              ticketKey={key}
+              version={shown.version}
+            />
+          ) : null}
           {canMark ? (
             <MarkingMenu
               project={project}
