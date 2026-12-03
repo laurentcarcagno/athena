@@ -7724,6 +7724,60 @@ export const fr = {
       published: 'Nouvelle version du modèle publiée.',
     },
     scenarios: {
+      create: {
+        action: 'Créer un scénario',
+        title: 'Créer un scénario',
+        description:
+          'Un scénario « et si » se compose de changements évalués à part : rien n’est écrit dans le plan officiel.',
+        name: 'Nom du scénario',
+        changeLegend: (n: number, total: number) => `Changement ${n} sur ${total}`,
+        kind: 'Type de changement',
+        kinds: {
+          shift_ticket: 'Décaler un ticket',
+          allocate: 'Réallouer des ETP',
+          budget_delta: 'Écart budgétaire',
+        },
+        ticket: 'Ticket',
+        shiftDays: 'Décalage (jours)',
+        shiftHint: 'Nombre de jours, négatif pour avancer (365 au plus).',
+        team: 'Équipe',
+        chooseTeam: 'Choisir une équipe',
+        project: 'Projet',
+        chooseProject: 'Choisir un projet',
+        from: 'Du',
+        to: 'Au',
+        fte: 'ETP',
+        fteHint: 'Équivalents temps plein, de 0,1 à 20.',
+        amount: 'Montant (€)',
+        amountHint: 'Positif pour un surcoût, négatif pour une économie.',
+        problems: {
+          ticket: 'Saisissez la clé d’un ticket (60 caractères au plus).',
+          shift: 'Un nombre entier de jours, non nul, entre −365 et 365.',
+          order: 'La fin de la période suit son début.',
+          fte: 'Un nombre d’ETP supérieur à 0 et au plus 20.',
+          amount: 'Un montant non nul, en euros.',
+        },
+        add: 'Ajouter un changement',
+        remove: 'Retirer',
+        removeLabel: (n: number) => `Retirer le changement ${n}`,
+        describe: {
+          shift: (ticket: string, days: number) =>
+            `${ticket} décalé de ${days > 0 ? '+' : ''}${days} j ; la propagation est calculée à l’évaluation.`,
+          allocate: (team: string, fte: string, project: string, from: string, to: string) =>
+            `${team} : ${fte} ETP sur ${project} du ${from} au ${to}.`,
+          budget: (project: string, amount: string) => `${project} : budget modifié de ${amount}.`,
+        },
+        preview: (name: string, count: number) =>
+          count === 1
+            ? `Le scénario « ${name} » est créé avec 1 changement :`
+            : `Le scénario « ${name} » est créé avec ${count} changements :`,
+        noWrite: 'Son évaluation s’ouvre ensuite ; le plan officiel ne change pas.',
+        created: (name: string) => `Scénario « ${name} » créé.`,
+        failed: (message: string) => `Le scénario n’a pas été créé. ${message}`,
+        cancel: 'Annuler',
+        confirm: 'Valider',
+        close: 'Fermer',
+      },
       loading: 'Chargement des scénarios…',
       loadError: {
         title: 'Les scénarios n’ont pas pu être lus.',

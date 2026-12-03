@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  Button,
   ErrorState,
   IconButton,
   KeyChip,
@@ -27,6 +28,8 @@ import {
   useScenarios,
   useDemandModule,
 } from './use-portfolio';
+import { MANAGE_ROLES } from './use-portfolio-admin';
+import { ScenarioCreateDialog } from './ScenarioCreateDialog';
 
 const enc = encodeURIComponent;
 
@@ -35,7 +38,8 @@ const enc = encodeURIComponent;
  * scénarios « et si » **en lecture seule** — la liste (`GET …/scenarios`) et l'évaluation d'un scénario ouvert
  * dans l'adresse (`?id=…` → `GET …/scenarios/:id/evaluate`) : ses changements, la propagation des glissements
  * (impacts), la charge des équipes avant/après, et le budget avant/après. Rien n'est écrit dans le plan officiel
- * (la création `POST …/scenarios` reste hors lot). Lecture réservée aux rôles de pilotage.
+ * (la création `POST …/scenarios` reste hors lot). Lecture réservée aux rôles de pilotage. En L80, « Créer un
+ * scénario » (admin, pmo) ouvre la fenêtre de création, puis l'évaluation du scénario créé.
  */
 export function ScenariosView({ clé, name }: { clé: string; name?: string }) {
   const t = useT();
@@ -45,6 +49,8 @@ export function ScenariosView({ clé, name }: { clé: string; name?: string }) {
   const navigate = useNavigate();
   const locale = useLocale();
   const canRead = hasAny(shell.roles, PILOTAGE_ROLES);
+  const canCreate = hasAny(shell.roles, MANAGE_ROLES);
+  const [creating, setCreating] = useState(false);
   const demandOn = useDemandModule();
   const list = useScenarios(clé, canRead, demandOn);
   const id = scenarioIdOf(location.search);
@@ -127,7 +133,25 @@ export function ScenariosView({ clé, name }: { clé: string; name?: string }) {
       ) : (
         <>
           {data !== null ? (
-            <p className="ath-portfolio__subtitle">{SC.subtitle(data.length)}</p>
+            <div className="ath-portfolio__head">
+              <p className="ath-portfolio__subtitle">{SC.subtitle(data.length)}</p>
+              {canCreate ? (
+                <>
+                  <Button size="sm" variant="primary" onPress={() => setCreating(true)}>
+                    {SC.create.action}
+                  </Button>
+                  <ScenarioCreateDialog
+                    isOpen={creating}
+                    onOpenChange={setCreating}
+                    portfolioKey={clé}
+                    onCreated={(created) => {
+                      list.reload();
+                      navigate(`${location.pathname}${withParam(location.search, 'id', created)}`);
+                    }}
+                  />
+                </>
+              ) : null}
+            </div>
           ) : null}
           {list.state.status === 'loading' ? (
             <Skeleton label={SC.loading} lines={5} />

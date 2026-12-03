@@ -19,6 +19,8 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
 const A = fr.portfolioAdmin;
+const SC = fr.portfolio.scenarios.create;
+const NEW_SCENARIO = '77777777-7777-4777-8777-777777777777';
 
 interface Write {
   method: string;
@@ -26,7 +28,10 @@ interface Write {
   body?: unknown;
 }
 
-/** Les lectures des écrans de portefeuille (`portfolioResponses`), les comptes, les projets, et les écritures du lot L79 (consignées). */
+/**
+ * Les lectures des écrans de portefeuille (`portfolioResponses`), les comptes, les projets, les équipes, et les écritures
+ * des lots L79 (portefeuille et projets) et L80 (scénario), consignées.
+ */
 function stubApi(roles: string[]): Write[] {
   const writes: Write[] = [];
   const read = portfolioResponses([], { roles });
@@ -49,6 +54,18 @@ function stubApi(roles: string[]): Write[] {
           { key: 'SAT1', name: 'Logiciel de vol' },
           { key: 'ARI', name: 'Ariane' },
         ]);
+      if (url === '/v1/teams')
+        return json(200, [{ key: 'bord', name: 'Logiciel de bord', description: '', members: 4 }]);
+      if (method === 'POST' && url === '/v1/portfolios/obs/scenarios') {
+        writes.push({ method, url, body });
+        return json(201, {
+          id: NEW_SCENARIO,
+          name: 'x',
+          author: 'Paula',
+          createdAt: '',
+          changes: [],
+        });
+      }
       if (method !== 'GET' && /^\/v1\/portfolios(\/[^/]+(\/projects\/[^/]+)?)?$/.test(url)) {
         writes.push({ method, url, ...(body !== undefined ? { body } : {}) });
         if (method === 'DELETE' && /^\/v1\/portfolios\/[^/]+$/.test(url))
@@ -83,7 +100,7 @@ function shell(roles: string[]): ShellState {
 
 function Where() {
   const location = useLocation();
-  return <output data-testid="where">{location.pathname}</output>;
+  return <output data-testid="where">{`${location.pathname}${location.search}`}</output>;
 }
 
 function mount(entry: string, roles: string[]) {
@@ -94,6 +111,7 @@ function mount(entry: string, roles: string[]) {
           <Routes>
             <Route path="/portefeuilles" element={<PortfoliosScreen />} />
             <Route path="/portefeuilles/:cle" element={<PortfolioScreen />} />
+            <Route path="/portefeuilles/:cle/:s" element={<PortfolioScreen />} />
           </Routes>
           <Where />
           <ToastRegion
@@ -263,5 +281,92 @@ describe('projets du portefeuille (L79)', () => {
       }),
     );
     expect(await screen.findByText(A.projects.detached('SAT1', 'Observation'))).toBeTruthy();
+  });
+});
+
+describe('scénarios du portefeuille : créer (L80)', () => {
+  it('un chef de projet ne voit pas « Créer un scénario »', async () => {
+    stubApi(['athena-pm']);
+    mount('/portefeuilles/obs/scenarios', ['athena-pm']);
+    expect(await screen.findByText('2 scénarios')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: SC.action })).toBeNull();
+  });
+
+  it('le PMO compose deux changements, voit l’aperçu, crée le scénario puis ouvre son évaluation', async () => {
+    const writes = stubApi(['athena-pmo']);
+    const user = userEvent.setup();
+    mount('/portefeuilles/obs/scenarios', ['athena-pmo']);
+    await user.click(await screen.findByRole('button', { name: SC.action }));
+    const dialog = await screen.findByRole('dialog', { name: SC.title });
+    const confirm = within(dialog).getByRole('button', { name: SC.confirm });
+    expect(confirm.hasAttribute('disabled')).toBe(true);
+    await user.type(within(dialog).getByRole('textbox', { name: SC.name }), 'Retard fournisseur');
+
+    // changement 1 : décaler un ticket ; un décalage décimal est refusé
+    const first = within(dialog).getByRole('group', { name: SC.changeLegend(1, 1) });
+    await user.type(within(first).getByRole('textbox', { name: SC.ticket }), 'cry1-req-0002');
+    const shift = within(first).getByRole('textbox', { name: SC.shiftDays });
+    await user.type(shift, '1,5');
+    expect(within(first).getByText(SC.problems.shift)).toBeTruthy();
+    await user.clear(shift);
+    await user.type(shift, '10');
+
+    // changement 2 : écart budgétaire sur un projet
+    await user.click(within(dialog).getByRole('button', { name: SC.add }));
+    const second = within(dialog).getByRole('group', { name: SC.changeLegend(2, 2) });
+    await user.click(within(second).getByRole('button', { name: new RegExp(SC.kind) }));
+    await user.click(
+      within(await screen.findByRole('listbox')).getByRole('option', {
+        name: SC.kinds.budget_delta,
+      }),
+    );
+    await user.click(within(second).getByRole('button', { name: new RegExp(SC.project) }));
+    await user.click(
+      within(await screen.findByRole('listbox')).getByRole('option', { name: 'ARI · Ariane' }),
+    );
+    await user.type(within(second).getByRole('textbox', { name: SC.amount }), '-50000');
+
+    const preview = within(dialog).getByRole('status');
+    expect(preview.textContent).toContain(SC.preview('Retard fournisseur', 2));
+    expect(preview.textContent).toContain(SC.describe.shift('CRY1-REQ-0002', 10));
+    expect(preview.textContent).toContain(SC.noWrite);
+    expect(writes).toEqual([]);
+    await user.click(confirm);
+    await waitFor(() =>
+      expect(writes).toEqual([
+        {
+          method: 'POST',
+          url: '/v1/portfolios/obs/scenarios',
+          body: {
+            name: 'Retard fournisseur',
+            changes: [
+              { kind: 'shift_ticket', ticket: 'CRY1-REQ-0002', shiftDays: 10 },
+              { kind: 'budget_delta', project: 'ARI', amount: -50000 },
+            ],
+          },
+        },
+      ]),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('where').textContent).toBe(
+        `/portefeuilles/obs/scenarios?id=${NEW_SCENARIO}`,
+      ),
+    );
+    expect(await screen.findByText(SC.created('Retard fournisseur'))).toBeTruthy();
+  });
+
+  it('retirer un changement rend le focus à « Ajouter un changement »', async () => {
+    stubApi(['athena-admin']);
+    const user = userEvent.setup();
+    mount('/portefeuilles/obs/scenarios', ['athena-admin']);
+    await user.click(await screen.findByRole('button', { name: SC.action }));
+    const dialog = await screen.findByRole('dialog', { name: SC.title });
+    const add = within(dialog).getByRole('button', { name: SC.add });
+    await user.click(add);
+    expect(within(dialog).getAllByRole('group')).toHaveLength(2);
+    await user.click(within(dialog).getByRole('button', { name: SC.removeLabel(2) }));
+    expect(within(dialog).getAllByRole('group')).toHaveLength(1);
+    expect(within(dialog).queryByRole('button', { name: SC.removeLabel(1) })).toBeNull();
+    await waitFor(() => expect(document.activeElement).toBe(add));
   });
 });

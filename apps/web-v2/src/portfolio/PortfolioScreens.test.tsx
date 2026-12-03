@@ -1308,7 +1308,7 @@ describe('écran Portefeuille (L57) : la section Scénarios `/portefeuilles/:cl�
     });
     await waitFor(() => expect(within(grid).getAllByRole('row')).toHaveLength(3));
     expect(within(grid).getByText('Fournisseur crypto en retard')).toBeTruthy();
-    // aucun bouton de création : scénarios en lecture seule (L57)
+    // aucun bouton de création : un chef de projet ne crée pas de scénario (admin, pmo, L80)
     expect(screen.queryByRole('button', { name: /Créer un scénario/ })).toBeNull();
     // évaluation dans l’adresse
     await user.click(within(grid).getAllByRole('button', { name: T.scenarios.list.evaluate })[0]!);

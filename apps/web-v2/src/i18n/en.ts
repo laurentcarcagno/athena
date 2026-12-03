@@ -7650,6 +7650,60 @@ export const en: Dictionary = {
       published: 'New model version published.',
     },
     scenarios: {
+      create: {
+        action: 'Create a scenario',
+        title: 'Create a scenario',
+        description:
+          'A “what if” scenario is made of changes evaluated apart: nothing is written to the official plan.',
+        name: 'Scenario name',
+        changeLegend: (n: number, total: number) => `Change ${n} of ${total}`,
+        kind: 'Change type',
+        kinds: {
+          shift_ticket: 'Shift a ticket',
+          allocate: 'Reallocate FTEs',
+          budget_delta: 'Budget variance',
+        },
+        ticket: 'Ticket',
+        shiftDays: 'Shift (days)',
+        shiftHint: 'Number of days, negative to bring forward (365 at most).',
+        team: 'Team',
+        chooseTeam: 'Choose a team',
+        project: 'Project',
+        chooseProject: 'Choose a project',
+        from: 'From',
+        to: 'To',
+        fte: 'FTE',
+        fteHint: 'Full-time equivalents, from 0.1 to 20.',
+        amount: 'Amount (€)',
+        amountHint: 'Positive for an extra cost, negative for a saving.',
+        problems: {
+          ticket: 'Enter a ticket key (60 characters at most).',
+          shift: 'A whole, non-zero number of days between −365 and 365.',
+          order: 'The end of the period follows its start.',
+          fte: 'A number of FTEs above 0 and at most 20.',
+          amount: 'A non-zero amount, in euros.',
+        },
+        add: 'Add a change',
+        remove: 'Remove',
+        removeLabel: (n: number) => `Remove change ${n}`,
+        describe: {
+          shift: (ticket: string, days: number) =>
+            `${ticket} shifted by ${days > 0 ? '+' : ''}${days} d; the propagation is computed at evaluation.`,
+          allocate: (team: string, fte: string, project: string, from: string, to: string) =>
+            `${team}: ${fte} FTE on ${project} from ${from} to ${to}.`,
+          budget: (project: string, amount: string) => `${project}: budget changed by ${amount}.`,
+        },
+        preview: (name: string, count: number) =>
+          count === 1
+            ? `Scenario “${name}” is created with 1 change:`
+            : `Scenario “${name}” is created with ${count} changes:`,
+        noWrite: 'Its evaluation opens next; the official plan does not change.',
+        created: (name: string) => `Scenario “${name}” created.`,
+        failed: (message: string) => `The scenario was not created. ${message}`,
+        cancel: 'Cancel',
+        confirm: 'Confirm',
+        close: 'Close',
+      },
       loading: 'Loading scenarios…',
       loadError: {
         title: 'The scenarios could not be read.',
