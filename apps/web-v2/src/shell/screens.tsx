@@ -26,6 +26,7 @@ import { ProjectSettingsScreen } from '../settings/SettingsScreen';
 import { TrackerSettingsScreen } from '../settings/TrackerSettingsScreen';
 import { WorkScreen } from '../dashboard/DashboardBoard';
 import { ProfileScreen } from '../profile/ProfileScreen';
+import { ProjectsScreen } from '../projects/ProjectsScreen';
 import { NotFound, ScreenSkeleton } from './ScreenSkeleton';
 import { isOrgModule, moduleResolver, REPORTS } from './rail-model';
 import { hasAny, type Role } from './roles';
@@ -263,6 +264,8 @@ export function screenRoutes(): ReactElement[] {
         <InboxScreen />
       ) : route.screen === 'profile' ? (
         <ProfileScreen />
+      ) : route.screen === 'projects' ? (
+        <ProjectsScreen />
       ) : route.screen === 'admin' ? (
         <AdminScreen />
       ) : route.screen === 'backlog' ? (

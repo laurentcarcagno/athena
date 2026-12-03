@@ -301,7 +301,7 @@ describe('barre haute', () => {
 
 describe('fil d’Ariane dans la coque', () => {
   it('rien de livré : la page du projet s’écrit en texte, sans lien ni sélecteur, et ne lit pas la liste des projets', async () => {
-    const undo = undeliver('overview');
+    const undo = undeliver('overview', 'projects');
     try {
       open('/p/ARI');
       const { calls } = stubApi();
@@ -316,15 +316,18 @@ describe('fil d’Ariane dans la coque', () => {
     }
   });
 
-  it('la vue d’ensemble livrée : la clé du projet est un lien et offre les autres projets', async () => {
-    const undo = deliver('overview');
+  it('la vue d’ensemble livrée : la clé du projet est un lien et offre les autres projets ; la racine « Projets » mène à la liste (L73)', async () => {
+    const undo = deliver('overview', 'projects');
     try {
       open('/p/ARI');
       stubApi();
       const user = userEvent.setup();
       render(<App />);
       const crumbs = await screen.findByRole('navigation', { name: bar.crumbs });
-      await waitFor(() => expect(within(crumbs).getAllByRole('link')).toHaveLength(1));
+      await waitFor(() => expect(within(crumbs).getAllByRole('link')).toHaveLength(2));
+      expect(
+        within(crumbs).getByRole('link', { name: fr.shell.screens.projects }).getAttribute('href'),
+      ).toBe('/projets');
       await user.click(within(crumbs).getByRole('button', { name: bar.projectSiblings }));
       const other = await screen.findByRole('menuitemradio', { name: 'SAT1 · Logiciel de vol' });
       expect(other.getAttribute('href')).toContain('/p/SAT1');

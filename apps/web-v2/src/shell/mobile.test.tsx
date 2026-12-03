@@ -45,7 +45,7 @@ const labelsOf = (nav: HTMLElement) =>
 
 describe('barre basse', () => {
   it('règle 7 : sans écran livré, elle n’a ni Mon travail ni Projets, seulement Chercher et Menu', async () => {
-    const undo = undeliver('work', 'search');
+    const undo = undeliver('work', 'search', 'projects');
     try {
       stubApi();
       render(<App />);

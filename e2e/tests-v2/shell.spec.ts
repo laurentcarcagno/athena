@@ -28,8 +28,8 @@ test.describe('coque', () => {
     // écrans livrés hors projet (la route visitée n'est pas dans un projet, le rail n'a que les entrées globales) :
     // la marque et les entrées « Mon travail » (L35), « Boîte de réception » (L39), « Recherche » (L34),
     // « Portefeuilles » (L53, module ppm.portfolios actif par défaut en stub), « Charge » (L59, même module),
-    // « Capacité » (L59, aucun module), « Finances » (L60, module ppm.finance actif par défaut en stub)
-    // et « Administration » (L40, compte admin.dev simulé) ; l'emplacement des plugins est là, vide
+    // « Capacité » (L59, aucun module), « Finances » (L60, module ppm.finance actif par défaut en stub),
+    // « Projets » (L73) et « Administration » (L40, compte admin.dev simulé) ; l'emplacement des plugins est là, vide
     await expect(
       page
         .getByRole('navigation', { name: 'Navigation principale' })
@@ -66,8 +66,13 @@ test.describe('coque', () => {
         .getByRole('link', { name: 'Administration' }),
     ).toHaveCount(1);
     await expect(
+      page
+        .getByRole('navigation', { name: 'Navigation principale' })
+        .getByRole('link', { name: 'Projets' }),
+    ).toHaveCount(1);
+    await expect(
       page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link'),
-    ).toHaveCount(9);
+    ).toHaveCount(10);
     await expect(page.locator('[data-slot="menuItem"]')).toHaveCount(1);
     expect(csp, `violations de CSP : ${csp.join(' | ')}`).toEqual([]);
     expect(errors, `erreurs : ${errors.join(' | ')}`).toEqual([]);

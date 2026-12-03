@@ -47,12 +47,13 @@ describe('coque', () => {
     expect(container.querySelector('[data-slot="menuItem"]')).not.toBeNull();
   });
 
-  it('Mon travail (L35), Boîte de réception (L39), Recherche (L34), Portefeuilles (L53), Charge et Capacité (L59), Finances (L60) sont livrés globalement : le rail a leurs entrées, et le nom et le rôle de la personne', async () => {
+  it('Mon travail (L35), Boîte de réception (L39), Recherche (L34), Portefeuilles (L53), Charge et Capacité (L59), Finances (L60), Projets (L73) sont livrés globalement : le rail a leurs entrées, et le nom et le rôle de la personne', async () => {
     stubApi();
     render(<App />);
     const nav = await screen.findByRole('navigation', { name: fr.shell.rail.label });
-    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35), Boîte de réception (L39), Recherche (L34), Portefeuilles (L53, module ppm.portfolios actif, rôle pm), Charge (L59, même module, rôle pm), Capacité (L59, aucun module) et Finances (L60, module ppm.finance actif, rôle pm) ; le lien de l’instance (logo et nom) est là aussi.
-    expect(within(nav).getAllByRole('link')).toHaveLength(8);
+    // Hors d’un projet, seuls les écrans globaux livrés ont une entrée : Mon travail (L35), Boîte de réception (L39), Recherche (L34), Portefeuilles (L53, module ppm.portfolios actif, rôle pm), Charge (L59, même module, rôle pm), Capacité (L59, aucun module), Finances (L60, module ppm.finance actif, rôle pm) et Projets (L73) ; le lien de l’instance (logo et nom) est là aussi.
+    expect(within(nav).getAllByRole('link')).toHaveLength(9);
+    expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.projects })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.search })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.work })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: fr.shell.rail.entries.inbox })).toBeTruthy();

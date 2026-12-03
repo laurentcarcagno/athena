@@ -80,7 +80,7 @@ describe('routes du contrat', () => {
     for (const r of ROUTES) expect(String(r.module), r.path).not.toBe('ppm.capacity');
   });
 
-  it('fiche ticket, index des trackers, vues du tracker, board, documents, recherche, Mon travail, Vue d’ensemble, Fiche projet imprimable, Boîte de réception, Administration, Backlog, Page du sprint, Planning (vue Versions), Rapports (rapport Avancement), Portefeuilles/Portefeuille (section Santé), Charge/Capacité, Finances, Paramètres du projet (sections Membres, Accès, Trackers et Champs partagés) et Paramètres du tracker (section Champs), et Profil, sont livrés (L23, L29, L31, L33, L34, L35, L39, L40, L42, L43, L47, L52, L53, L59, L60, L62, L63, L70) : les autres routes ont un squelette', () => {
+  it('fiche ticket, index des trackers, vues du tracker, board, documents, recherche, Mon travail, Vue d’ensemble, Fiche projet imprimable, Boîte de réception, Administration, Backlog, Page du sprint, Planning (vue Versions), Rapports (rapport Avancement), Portefeuilles/Portefeuille (section Santé), Charge/Capacité, Finances, Paramètres du projet (sections Membres, Accès, Trackers et Champs partagés) et Paramètres du tracker (section Champs), Profil et Projets, sont livrés (L23, L29, L31, L33, L34, L35, L39, L40, L42, L43, L47, L52, L53, L59, L60, L62, L63, L70, L73) : les autres routes ont un squelette', () => {
     expect([...DELIVERED_SCREENS]).toEqual([
       'ticket',
       'trackers',
@@ -106,6 +106,7 @@ describe('routes du contrat', () => {
       'projectSettings',
       'trackerSettings',
       'profile',
+      'projects',
     ]);
     for (const id of SCREEN_IDS)
       expect(isDeliveredScreen(id), id).toBe(
@@ -134,6 +135,7 @@ describe('routes du contrat', () => {
           'projectSettings',
           'trackerSettings',
           'profile',
+          'projects',
         ].includes(id),
       );
   });

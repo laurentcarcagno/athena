@@ -6173,6 +6173,81 @@ export const en: Dictionary = {
       },
     },
   },
+  projects: {
+    lead: 'The projects you can see. A project name opens its overview.',
+    loading: 'Loading projects',
+    loadError: {
+      title: 'The project list could not be read.',
+      retry: 'Retry',
+    },
+    empty: 'No visible project yet.',
+    emptyAdmin: 'Create the first one with “Create a project”.',
+    emptyOther: 'An administrator creates projects; ask to become a member of one.',
+    filter: {
+      label: 'Filter projects',
+      placeholder: 'Key or name',
+    },
+    count: (shown: number, total: number) =>
+      shown === total
+        ? `${total} project${total > 1 ? 's' : ''}`
+        : `${shown} of ${total} project${total > 1 ? 's' : ''}`,
+    noMatch: 'No project matches the filter.',
+    table: {
+      caption: 'Visible projects',
+      key: 'Key',
+      name: 'Name',
+    },
+    create: {
+      button: 'Create a project',
+      title: 'Create a project',
+      key: 'Key',
+      keyHint: '2 to 10 characters: an uppercase letter, then uppercase letters or digits (SAT2).',
+      keyInvalid: 'The key starts with a letter and has 2 to 10 uppercase letters or digits.',
+      keyTaken: (key: string) => `Key ${key} already belongs to a project.`,
+      name: 'Name',
+      template: 'Project template',
+      templateHint: 'The template creates the trackers, phases and coverage rules.',
+      noTemplate: 'No template (empty project)',
+      templateOption: (name: string, key: string, version: string | null) =>
+        `${name} (${key}) · ${version === null ? 'never published' : `version ${version}`}`,
+      templatesLoading: 'Loading templates',
+      templatesError: 'The project templates could not be read.',
+      templatesRetry: 'Retry',
+      version: 'Template version',
+      latest: (version: string | null) =>
+        version === null ? 'Current definition' : `Latest published (${version})`,
+      versionOption: (version: string) => `Version ${version}`,
+      criticality: 'Criticality',
+      criticalityNone: 'Not set',
+      cancel: 'Cancel',
+      confirm: 'Confirm',
+      saving: 'Creating…',
+      failed: (message: string) => `The creation was refused: ${message}`,
+    },
+    impact: {
+      title: 'Impact preview',
+      pending: 'Fill in the key and name: the impact shows here before you confirm.',
+      project: (name: string, key: string) =>
+        `Project “${name}” (${key}) will be created, then opened.`,
+      noTemplate:
+        'Without a template: no tracker or phase. Create them afterwards in the project settings.',
+      template: (name: string, key: string, version: string | null) =>
+        `Template “${name}” (${key}), ${version === null ? 'current definition (never published)' : `version ${version}`}.`,
+      trackers: (count: number, list: string) =>
+        count === 0
+          ? 'The template declares no tracker.'
+          : `${count} tracker${count > 1 ? 's' : ''} created: ${list}.`,
+      parent: (parent: string) => `Plus the trackers of parent template ${parent}.`,
+      phases:
+        'The template’s phases and coverage rules apply; the first phase becomes the current phase.',
+      criticality: (label: string, name: string) => `${label}: ${name}.`,
+      clientNote:
+        'Preview computed in the browser from the template list (the API has no preview operation, B-19).',
+    },
+    notifications: {
+      created: (name: string, key: string) => `Project “${name}” (${key}) was created.`,
+    },
+  },
   portfolios: {
     lead: 'The organization’s project portfolios, with their consolidated health and progress.',
     loading: 'Loading portfolios…',

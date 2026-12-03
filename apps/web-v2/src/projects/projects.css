@@ -1,0 +1,85 @@
+/*
+ * L'écran Projets (`/projets`, lot L73, phase L) : en-tête avec « Créer un projet », filtre et compte, tableau
+ * des projets (clé en mono dans une pastille, nom en lien). La fenêtre de création reprend les classes de
+ * `settings.css` (grille à deux colonnes, aperçu d'impact). Rien d'autre que des jetons (lint-v2).
+ */
+
+.ath-projects {
+  min-inline-size: 0;
+}
+
+.ath-projects__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+}
+
+.ath-projects__head .ath-btn {
+  margin-inline-start: auto;
+}
+
+.ath-projects__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ath-gap-sm) var(--ath-gap-md);
+  max-inline-size: var(--ath-size-col-xl);
+}
+
+.ath-projects__filter > .ath-field {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.ath-projects__count,
+.ath-projects__empty {
+  margin: 0;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  line-height: var(--ath-text-caption-line-height);
+}
+
+.ath-projects__table {
+  color: var(--ath-color-text-default);
+  font-size: var(--ath-text-body-size);
+  line-height: var(--ath-text-body-line-height);
+}
+
+.ath-projects__table table {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.ath-projects__table caption {
+  text-align: start;
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-caption-size);
+  padding-block-end: var(--ath-gap-sm);
+}
+
+.ath-projects__table th,
+.ath-projects__table td {
+  text-align: start;
+  padding: var(--ath-gap-sm) var(--ath-gap-md) var(--ath-gap-sm) 0;
+  border-block-end: var(--ath-size-border) solid var(--ath-color-border-default);
+  vertical-align: middle;
+}
+
+.ath-projects__table th {
+  color: var(--ath-color-text-muted);
+  font-size: var(--ath-text-label-size);
+  font-weight: var(--ath-text-label-weight);
+  letter-spacing: var(--ath-text-label-letter-spacing);
+  text-transform: var(--ath-font-transform-label);
+}
+
+.ath-projects__table th:first-child {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+.ath-projects__link {
+  color: var(--ath-color-text-strong);
+  font-weight: var(--ath-text-body-strong-weight);
+}

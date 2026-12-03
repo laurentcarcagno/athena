@@ -6234,6 +6234,81 @@ export const fr = {
       },
     },
   },
+  projects: {
+    lead: 'Les projets que vous pouvez voir. Le nom d’un projet ouvre sa vue d’ensemble.',
+    loading: 'Chargement des projets',
+    loadError: {
+      title: 'La liste des projets n’a pas pu être lue.',
+      retry: 'Réessayer',
+    },
+    empty: 'Aucun projet visible pour le moment.',
+    emptyAdmin: 'Créez le premier avec « Créer un projet ».',
+    emptyOther: 'Un administrateur crée les projets ; demandez à en devenir membre.',
+    filter: {
+      label: 'Filtrer les projets',
+      placeholder: 'Clé ou nom',
+    },
+    count: (shown: number, total: number) =>
+      shown === total
+        ? `${total} projet${total > 1 ? 's' : ''}`
+        : `${shown} projet${shown > 1 ? 's' : ''} sur ${total}`,
+    noMatch: 'Aucun projet ne correspond au filtre.',
+    table: {
+      caption: 'Projets visibles',
+      key: 'Clé',
+      name: 'Nom',
+    },
+    create: {
+      button: 'Créer un projet',
+      title: 'Créer un projet',
+      key: 'Clé',
+      keyHint: '2 à 10 caractères : une lettre majuscule, puis majuscules ou chiffres (SAT2).',
+      keyInvalid: 'La clé commence par une lettre et compte 2 à 10 majuscules ou chiffres.',
+      keyTaken: (key: string) => `La clé ${key} est déjà celle d’un projet.`,
+      name: 'Nom',
+      template: 'Gabarit de projet',
+      templateHint: 'Le gabarit crée les trackers, les phases et les règles de couverture.',
+      noTemplate: 'Aucun gabarit (projet vide)',
+      templateOption: (name: string, key: string, version: string | null) =>
+        `${name} (${key}) · ${version === null ? 'jamais publié' : `version ${version}`}`,
+      templatesLoading: 'Chargement des gabarits',
+      templatesError: 'Les gabarits de projet n’ont pas pu être lus.',
+      templatesRetry: 'Réessayer',
+      version: 'Version du gabarit',
+      latest: (version: string | null) =>
+        version === null ? 'Définition courante' : `Dernière publiée (${version})`,
+      versionOption: (version: string) => `Version ${version}`,
+      criticality: 'Criticité',
+      criticalityNone: 'Non renseignée',
+      cancel: 'Annuler',
+      confirm: 'Valider',
+      saving: 'Création…',
+      failed: (message: string) => `La création a été refusée : ${message}`,
+    },
+    impact: {
+      title: 'Aperçu d’impact',
+      pending: 'Renseignez la clé et le nom : l’impact s’affiche ici avant validation.',
+      project: (name: string, key: string) =>
+        `Le projet « ${name} » (${key}) sera créé, puis ouvert.`,
+      noTemplate:
+        'Sans gabarit : aucun tracker ni phase. Ils se créent ensuite dans les paramètres du projet.',
+      template: (name: string, key: string, version: string | null) =>
+        `Gabarit « ${name} » (${key}), ${version === null ? 'définition courante (jamais publié)' : `version ${version}`}.`,
+      trackers: (count: number, list: string) =>
+        count === 0
+          ? 'Le gabarit ne déclare aucun tracker.'
+          : `${count} tracker${count > 1 ? 's' : ''} créé${count > 1 ? 's' : ''} : ${list}.`,
+      parent: (parent: string) => `S’y ajoutent les trackers du gabarit parent ${parent}.`,
+      phases:
+        'Les phases et les règles de couverture du gabarit s’appliquent ; la première phase devient la phase courante.',
+      criticality: (label: string, name: string) => `${label} : ${name}.`,
+      clientNote:
+        'Aperçu calculé côté client depuis la liste des gabarits (l’API n’a pas d’opération d’aperçu, B-19).',
+    },
+    notifications: {
+      created: (name: string, key: string) => `Le projet « ${name} » (${key}) a été créé.`,
+    },
+  },
   portfolios: {
     lead: 'Les portefeuilles de projets de l’organisation, avec leur santé consolidée et leur avancement.',
     loading: 'Chargement des portefeuilles…',
