@@ -150,10 +150,12 @@ describe('sources réelles', () => {
       'encre-contraste/light',
       'encre-contraste/dark',
     ]) {
-      const [theme, mode] = context.split('/');
-      const hover = table[theme][mode].normal['--ath-citation-action-bg-hover'];
-      const strong = table[theme][mode].normal['--ath-color-text-strong'];
-      const base = table[theme][mode].normal['--ath-citation-action-bg'];
+      const [theme = '', mode = ''] = context.split('/');
+      const css = table[theme]?.[mode]?.['normal'] ?? {};
+      const hover = css['--ath-citation-action-bg-hover'];
+      const strong = css['--ath-color-text-strong'];
+      const base = css['--ath-citation-action-bg'];
+      expect(hover, context).toBeDefined();
       expect(hover, context).not.toBe(strong);
       expect(hover, context).not.toBe(base);
     }
