@@ -186,21 +186,21 @@ Source : tags Coverage, Matrix, LinkType, Doc ; Core (types de lien du projet) ;
 
 | operationId | Méthode et chemin | Écran ou action | Rôles | Droit projet | Implémenté |
 |---|---|---|---|---|---|
-| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité (L48) : score de couverture et règles avec leur taux ; Vue d’ensemble du projet : carte Couverture de traçabilité | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste (L67) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Coverage_evaluate` | `GET /v1/projects/{project}/coverage` | Rapports, Traçabilité (L48) : score de couverture et règles avec leur taux ; Vue d’ensemble du projet : carte Couverture de traçabilité ; Paramètres du projet, Règles de couverture : règles applicables et leur portée (L76) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Coverage_orgRules` | `GET /v1/coverage-rules` | Administration, Règles de couverture : liste (L67) ; Paramètres du projet, Règles de couverture : règle de l’organisation remplacée ou rendue (L76) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Coverage_createOrg` | `POST /v1/coverage-rules` | Administration, Règles de couverture : Créer (L67) | admin | — | oui |
 | `Coverage_updateOrg` | `PUT /v1/coverage-rules/{key}` | Administration, Règles de couverture : modifier (L67) | admin | — | oui |
 | `Coverage_removeOrg` | `DELETE /v1/coverage-rules/{key}` | Administration, Règles de couverture : Supprimer (confirmation) (L67) | admin | — | oui |
-| `Coverage_createProject` | `POST /v1/projects/{project}/coverage-rules` | Paramètres du projet, Règles de couverture : Créer — règles de couverture : organisation livrée (L67), côté projet non | admin | — | écart |
-| `Coverage_updateProject` | `PUT /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : modifier — règles de couverture : organisation livrée (L67), côté projet non | admin | — | écart |
-| `Coverage_removeProject` | `DELETE /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : Supprimer (confirmation) — règles de couverture : organisation livrée (L67), côté projet non | admin | — | écart |
+| `Coverage_createProject` | `POST /v1/projects/{project}/coverage-rules` | Paramètres du projet, Règles de couverture : Créer — une clé de règle de l’organisation la remplace dans le projet, aperçu avant validation (L76) | admin | — | oui |
+| `Coverage_updateProject` | `PUT /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : modifier une règle du projet, aperçu avant validation (L76) | admin | — | oui |
+| `Coverage_removeProject` | `DELETE /v1/projects/{project}/coverage-rules/{key}` | Paramètres du projet, Règles de couverture : Supprimer (confirmation) — l’aperçu dit si la règle de l’organisation de même clé revient (L76) | admin | — | oui |
 | `Matrix_get` | `GET /v1/projects/{project}/matrix` | Rapports, Traçabilité (L48) : matrice entre deux trackers, cellule vide = créer un lien | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `LinkType_list` | `GET /v1/link-types` | Administration, Types de lien : liste (L67) | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `LinkType_create` | `POST /v1/link-types` | Administration, Types de lien : Créer (L67) | admin | — | oui |
 | `LinkType_update` | `PUT /v1/link-types/{key}` | Administration, Types de lien : modifier (L67) | admin | — | oui |
 | `LinkType_remove` | `DELETE /v1/link-types/{key}` | Administration, Types de lien : Supprimer (confirmation) (L67) | admin | — | oui |
-| `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien ; sélecteur de l’onglet Liens de la fiche ticket ; Rapports, Traçabilité (L48) : sélecteur de type de la matrice | admin, pm, pmo, director, manager, qa, team-member | — | oui |
-| `Core_createLinkType` | `POST /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien : Créer — types de lien d’organisation livrés (L67), création côté projet non | admin, pm | responsable du projet | écart |
+| `Core_listLinkTypes` | `GET /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien (liste et portée, L76 ; sélecteur de la règle de couverture) ; sélecteur de l’onglet Liens de la fiche ticket ; Rapports, Traçabilité (L48) : sélecteur de type de la matrice | admin, pm, pmo, director, manager, qa, team-member | — | oui |
+| `Core_createLinkType` | `POST /v1/projects/{project}/link-types` | Paramètres du projet, Types de lien : Créer — clé normalisée, un type de l’organisation de même clé est remplacé dans le projet, aperçu avant validation (L76) | admin, pm | responsable du projet | oui |
 | `Doc_list` | `GET /v1/projects/{project}/docs` | Documents : liste des documents du projet | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Doc_tree` | `GET /v1/projects/{project}/docs/{doc}/tree` | Documents, page d’un document : arbre des nœuds | admin, pm, pmo, director, manager, qa, team-member | — | oui |
 | `Doc_node` | `GET /v1/projects/{project}/docs/nodes/{uid}` | Documents, page d’un document : lecture d’un nœud | admin, pm, pmo, director, manager, qa, team-member | — | oui |

@@ -980,3 +980,16 @@ Gabarit :
   - les trois aperçus sont **calculés côté client** (B-19) ; chaque écriture relit sa source.
 - Écarts et limites : `Lifecycle_config` (`GET /v1/lifecycle`) n'est pas lu ici, `next` de `GET …/lifecycle` porte déjà nom, catégorie et permission des cibles ; l'ordre des dates d'une phase par rapport aux phases voisines n'est pas contrôlé (l'API ne l'exige pas) ; la fiche projet imprimable (L52) reste en lecture.
 - Alternatives écartées : une édition en ligne des dates dans le tableau des phases (trois sélecteurs de date par ligne, aperçu difficile à rattacher) ; un sélecteur d'état directement dans l'en-tête (un changement d'état mérite une confirmation et un motif) ; lire la configuration du cycle de vie pour colorer l'état.
+
+## D-69 : Types de lien et règles de couverture du projet (lot L76, phase L)
+
+- Contexte : plan L76 (phase L). Les sections Types de lien et Règles de couverture des Paramètres du projet étaient au contrat d'URL sans être livrées ; l'organisation a les siennes dans l'Administration depuis L67. API existante, non touchée : `GET/POST /v1/projects/:p/link-types` (création admin et pm responsables, ni modification ni suppression), `GET /v1/projects/:p/coverage`, `GET /v1/coverage-rules`, `POST/PUT/DELETE /v1/projects/:p/coverage-rules[/:key]` (admin).
+- Décision :
+  - **une colonne « Portée » (Projet, Organisation)** dans les deux tableaux : l'API rend les éléments du projet, puis ceux de l'organisation qu'aucun élément du projet de même clé ne remplace ; seule une règle du projet porte « Modifier » et « Supprimer », une règle reprise de l'organisation le dit ;
+  - **la clé d'un élément de l'organisation est permise** à la création (l'API le prévoit, unicité par projet) : l'aperçu annonce le remplacement, dans ce projet, du type ou de la règle de l'organisation ; à la suppression d'une règle du projet, l'aperçu dit si la règle de l'organisation de même clé revient (lecture de `GET /v1/coverage-rules`) ;
+  - **les règles du projet se lisent par `GET …/coverage`** : l'API n'a pas de liste des règles d'un projet, le résultat de couverture porte chaque règle applicable et sa portée (les taux restent dans le rapport de traçabilité) ;
+  - le formulaire de règle reprend le modèle pur de l'organisation (`admin/l67-model.ts` : brouillon, corps validé comme `CoverageRuleInput`, aperçu) ; le tracker visé et le type de lien se choisissent dans des listes (trackers du projet, types du projet et de l'organisation) au lieu d'une clé saisie ;
+  - la clé d'un type de lien saisie est normalisée (minuscules, espaces et tirets en tirets bas), la clé enregistrée est annoncée ; l'aperçu prévient qu'un type de lien de projet ne se modifie ni ne se supprime depuis l'interface ;
+  - tableaux natifs (feuille partagée `settings-table.css`) ; aperçus calculés côté client (B-19).
+- Écarts et limites : pas de modification ni de suppression d'un type de lien de projet (l'API ne les offre pas) ; les états visés par une règle se saisissent en clés séparées par des virgules, comme dans l'Administration.
+- Alternatives écartées : réutiliser les fenêtres de l'Administration (L67), qui dépendent de sa feuille de styles et de ses textes d'organisation ; une action « Adapter au projet » sur une règle de l'organisation (la création avec la même clé suffit, l'aperçu le dit).
