@@ -15,7 +15,8 @@ const SRC = join(PACKAGE, 'src');
 const SELF = 'guard.test.ts';
 
 const FORBIDDEN_PACKAGES = [/^@athena\/ui(\/|$)/, /^@athena\/web(\/|$)/, /^@nuance\//];
-/** Dossiers qu'aucun fichier du paquet n'atteint par un chemin relatif (`apps/web` n'existe plus depuis L72).
+/** Dossiers qu'aucun fichier du paquet n'atteint par un chemin relatif. `apps/web` est supprimé depuis L72, les trois
+ *  dossiers ci-dessous depuis la fin de la refonte : la liste reste, pour qu'ils ne reviennent pas sous ces noms.
  *  `packages/ui` n'est pas `packages/ui-v2`. */
 const FORBIDDEN_DIRS = ['packages/ui', 'packages/theming', 'packages/themes'].map((d) =>
   join(ROOT, ...d.split('/')),
@@ -67,11 +68,8 @@ function problemsOf(file: string, text: string): string[] {
 describe('indépendance de l’application v2', () => {
   const files = [...ROOTS.flatMap((dir) => [...sources(dir)]), ...LOOSE.filter(existsSync)];
 
-  it('a des fichiers à contrôler, et les dossiers interdits existent', () => {
+  it('a des fichiers à contrôler', () => {
     expect(files.length).toBeGreaterThan(30);
-    expect(existsSync(join(ROOT, 'packages', 'ui'))).toBe(true);
-    expect(existsSync(join(ROOT, 'packages', 'theming'))).toBe(true);
-    expect(existsSync(join(ROOT, 'packages', 'themes'))).toBe(true);
   });
 
   it('aucun fichier n’importe l’ancienne interface, ses composants ni son moteur de thèmes', () => {

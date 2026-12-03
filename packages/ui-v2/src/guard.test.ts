@@ -20,7 +20,9 @@ const FORBIDDEN_PACKAGES = [
   /^@athena\/(sdk|api)(\/|$)/,
   /^@nuance\//,
 ];
-/** Dossiers qu'aucun fichier du paquet n'atteint par un chemin relatif. `packages/ui` n'est pas `packages/ui-v2`. */
+/** Dossiers qu'aucun fichier du paquet n'atteint par un chemin relatif. `packages/ui`, `theming` et `themes` sont
+ *  supprimés depuis la fin de la refonte : ils restent listés pour ne pas revenir sous ces noms.
+ *  `packages/ui` n'est pas `packages/ui-v2`. */
 const FORBIDDEN_DIRS = [
   'apps',
   'packages/ui',
@@ -72,7 +74,6 @@ describe('indépendance de @athena/ui-v2', () => {
   it('a des fichiers à contrôler, et les dossiers interdits existent', () => {
     expect(files.length).toBeGreaterThan(15);
     expect(existsSync(join(ROOT, 'apps', 'web-v2', 'src'))).toBe(true);
-    expect(existsSync(join(ROOT, 'packages', 'ui'))).toBe(true);
   });
 
   it('aucun fichier n’importe l’ancienne interface, la logique de l’application ni un autre paquet de composants', () => {

@@ -7,10 +7,6 @@ coverage/
 *.log
 .DS_Store
 
-# Généré par `pnpm --filter @athena/ui tokens` (@nuance/theming)
-packages/ui/src/themes.generated.css
-packages/ui/src/themes.catalog.generated.ts
-packages/ui/src/themes/
 apps/api/perf-report.txt
 e2e/test-results/
 e2e/playwright-report/

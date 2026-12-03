@@ -39,13 +39,13 @@ Le job de migration s'exécute avant chaque installation ou mise à jour (hook H
 Realm avec : client confidentiel `athena-web` (PKCE S256, URI de redirection `https://<hôte>/auth/callback`, URL de déconnexion back-channel `https://<hôte>/auth/backchannel-logout`), mappeurs d'audience `athena-api` et de groupes (`groups`, chemins complets), rôles `athena-team-member`, `athena-pm` (chef de projet) et `athena-admin`. Un chef de projet reçoit `athena-team-member` et `athena-pm`, puis est désigné chef de chaque projet par un administrateur (fenêtre **Organisation**). Chaque organisation est un groupe `/org-<clé>`. Activer la MFA (TOTP/WebAuthn) pour les administrateurs. Un exemple complet est dans `deploy/dev/keycloak/athena-realm.json` (**ne pas l'utiliser tel quel en production** : mots de passe de démonstration).
 
 ### Thème de la page de connexion
-Le thème Keycloak `athena` (`deploy/dev/keycloak/themes/athena`) applique les jetons du thème par défaut de l'organisation (Administration > Apparence), clair ou sombre selon le système. Keycloak sert une feuille statique : la générer au déploiement avec le thème retenu, puis la livrer avec le thème Keycloak :
+Le thème Keycloak `athena` (`deploy/dev/keycloak/themes/athena`) applique les jetons d'un thème de l'interface (`@athena/tokens-v2`), clair ou sombre selon le système, en densité normale. Keycloak sert une feuille statique : la générer au déploiement avec le thème retenu, puis la livrer avec le thème Keycloak :
 
 ```
-pnpm --filter @athena/ui login-theme -- --theme nord   # athena si l'option est omise
+pnpm --filter @athena/tokens-v2 login-theme -- --theme encre-contraste   # encre si l'option est omise
 ```
 
-Thèmes disponibles : `athena`, `contrast`, `catppuccin`, `nord`, `gruvbox`, `solarized`, `dracula`, `tokyo-night`, `rose-pine` (voir `packages/themes`). Changer le thème par défaut dans l'interface ne régénère pas cette feuille.
+Thèmes disponibles : `encre`, `encre-contraste` (voir `packages/tokens-v2/tokens`). Changer le thème par défaut de l'organisation (Administration > Apparence) ne régénère pas cette feuille.
 
 ## OpenBao
 - KV v2 : `secret/athena/<organisation>/…` (secrets de webhooks, intégrations), `secret/athena/platform/session` (secret de session, généré au premier démarrage).

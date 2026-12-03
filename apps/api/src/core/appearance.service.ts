@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { Db } from './db';
 import { validation } from './errors';
 
-/** Nom de thème : celui d'un dossier de @nuance/themes (l'application ignore un nom inconnu et revient au thème par défaut). */
+/** Nom de thème : une famille de @athena/tokens-v2 (`encre`, `encre-contraste`) ; l'interface ignore un nom inconnu et revient à `encre`. */
 const ThemeName = z.string().regex(/^[a-z][a-z0-9-]{1,30}$/);
 export const AppearanceInput = z.object({
   defaultTheme: ThemeName,
