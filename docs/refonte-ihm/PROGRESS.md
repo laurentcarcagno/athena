@@ -12,6 +12,17 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L80 : Portefeuille, création d'un scénario (phase L ; commits 47d4576 `feat(web-v2)`, 4d1736c `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Fait :
+  - **« Créer un scénario »** en tête de la section Scénarios (admin, pmo) : nom, 1 à 30 changements dans des groupes nommés (« Changement n sur N »), chacun avec ses seuls champs : décaler un ticket (clé mise en capitales, jours entiers non nuls, ±365), réallouer des ETP (équipe et projet choisis dans des listes, période, ETP de 0 exclu à 20), écart budgétaire (projet, montant non nul) ;
+  - nombres saisis avec virgule ou espaces ; problèmes signalés sur le champ rempli ; « Ajouter un changement », « Retirer » (focus rendu à « Ajouter un changement ») ; aperçu `role="status"` qui résume chaque changement et rappelle que le plan officiel ne change pas ; après le `POST`, liste relue et évaluation du scénario ouverte (`?id=`) ;
+  - tests : 5 tests du modèle (`scenario-create-model.test.ts`), 3 tests d'écran (`PortfolioAdminScreens.test.tsx`), spec e2e `scenarios-l80.spec.ts` (1 parcours stub, 1 live qui crée un scénario dans un portefeuille d'amorçage puis le supprime) ;
+  - `docs/ui-v2` : inventaire (`Prioritization_scenarioCreate` « oui », **14 écarts**), `urls.md`, D-73 ; `reste-a-faire.md` § 1.1 à jour.
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2 352 fichiers) sans constat ; **vitest web-v2 complet 154 fichiers, 1 930/1 931** — l'échec, `ConformiteView.test.tsx` (import de clauses), est le flake connu (§ 1.2 de `reste-a-faire.md`) et repasse 3 fois sur 3 seul ; build web-v2 vert (dist conforme à la CSP) ; **e2e stub complet port 3100 : 233 passés, 87 ignorés (live), 1 échec** — `board.spec.ts:57`, flake connu (déplacement au clavier dnd-kit, « 2 » attendu, « 1 » reçu), 2 fois sur 3 en répétition isolée, sans lien avec le lot.
+- Écarts au plan : aucun.
+- Décisions : D-73.
+- Points à vérifier : e2e live non joué (infra dev non démarrée) ; `board.spec.ts:57` plus instable qu'avant (2 échecs sur 3 en isolé).
+
 ## L79 : Portefeuilles, gestion et rattachement des projets (phase L ; commits c0fc628 `feat(web-v2)`, b83761d `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Fait :
   - **« Créer un portefeuille »** sur `/portefeuilles` (admin, pmo) : clé mise en forme et contrôlée comme l'API, clé prise signalée, nom, description, responsable parmi les comptes ; aperçu, `POST`, toast, page du portefeuille ouverte ;

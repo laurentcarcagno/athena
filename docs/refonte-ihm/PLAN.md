@@ -792,7 +792,7 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Livrables** : créer, modifier et supprimer un portefeuille (confirmation) ; rattacher un projet (type, objet), forcer sa santé avec une note, le retirer.
 - **Motif** : M-Synthèse et M-Dialogue.
 
-#### L80 [ ] Scénarios de portefeuille
+#### L80 [x] Scénarios de portefeuille
 - **Opérations** : `Prioritization_scenarioCreate`.
 - **Livrables** : créer un scénario (décalage d'un ticket, réallocation d'ETP, montant budgétaire), puis son évaluation déjà livrée.
 - **Motif** : M-Synthèse.
