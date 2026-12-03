@@ -125,6 +125,9 @@ export async function stubApi(
   // Ce que lit la coque (L17) : interrupteurs de l'organisation, favoris, modules et trackers d'un projet.
   await page.route('**/v1/features', (route) => json(route, {}));
   await page.route('**/v1/me/pins', (route) => json(route, { favorites: [], recents: [] }));
+  // les visites et l’étoile « Favori » (L81) : acceptées sans corps, la liste des favoris reste vide
+  await page.route('**/v1/me/pins/visit', (route) => route.fulfill({ status: 204 }));
+  await page.route('**/v1/me/pins/favorite', (route) => route.fulfill({ status: 204 }));
   // la carte « À approuver » d'une disposition simulée (L37) : aucune approbation en attente par défaut
   await page.route('**/v1/me/approvals', (route) => json(route, { items: [] }));
   // la feuille de temps de Mon travail (L38) : journée de 468 min (7 h 48) par défaut

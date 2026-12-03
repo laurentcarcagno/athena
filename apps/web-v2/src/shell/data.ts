@@ -4,7 +4,7 @@ import type { Pin, ProjectData, TrackerRow } from './rail-model';
 import type { ProjectModule } from './routes';
 
 /**
- * Ce que la coque lit pour composer le rail : les favoris et récents de la personne (`Pin_list`), puis, dans un projet, ses modules
+ * Ce que la coque lit pour composer le rail : les favoris et récents de la personne (`Pin_list`, lus par `usePinStore` de `pins.tsx`), puis, dans un projet, ses modules
  * (`ProjectOverview_modules`) et ses trackers (`Core_listTrackers`). Chaque lecture a trois issues, que le rail montre :
  * chargement, prêt, panne (avec « Réessayer »). Un refus du rôle (403) n'est pas une panne : la personne n'a simplement pas ces données.
  */
@@ -70,32 +70,6 @@ export function readTrackers(raw: unknown): TrackerRow[] | null {
       });
   }
   return rows;
-}
-
-const NO_PINS = { favorites: [] as Pin[], recents: [] as Pin[] };
-
-/**
- * Favoris et récents. `enabled: false` (rôle sans accès, `finance` seul, B-04) : aucun appel, aucun favori. Un refus (403, B-05 : un
- * directeur lit mais n'écrit pas) ou une réponse illisible vaut « aucun favori » : le rail n'est pas bloqué par ces listes.
- */
-export function usePins(enabled: boolean): { favorites: Pin[]; recents: Pin[] } {
-  const [pins, setPins] = useState(NO_PINS);
-  useEffect(() => {
-    if (!enabled) return undefined;
-    let live = true;
-    api<unknown>('GET', '/v1/me/pins').then(
-      (raw) => {
-        if (live) setPins(readPins(raw));
-      },
-      () => {
-        if (live) setPins(NO_PINS);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [enabled]);
-  return pins;
 }
 
 /**

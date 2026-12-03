@@ -47,6 +47,9 @@ import {
 import { StatusNoteDialog } from './StatusNoteDialog';
 import { LifecycleControl } from './LifecycleControl';
 import '../dashboard/dashboard.css';
+import { FavoriteToggle } from '../shell/FavoriteToggle';
+import { useVisit } from '../shell/pins';
+import { pinEntryOf } from '../shell/pins-model';
 import './overview.css';
 
 /**
@@ -79,6 +82,12 @@ export function ProjectOverviewScreen() {
       ? kpis.state.value.project.name
       : p;
   const health = kpis.state.status === 'ready' ? kpis.state.value.health : null;
+  // Favori et visite du projet (L81), une fois son nom connu.
+  const pinEntry = useMemo(
+    () => (kpis.state.status === 'ready' ? pinEntryOf('project', p, p, projectName) : null),
+    [kpis.state.status, p, projectName],
+  );
+  useVisit(pinEntry);
   const members = kpis.state.status === 'ready' ? kpis.state.value.project.members : null;
 
   const kpiCards = useMemo(() => {
@@ -108,6 +117,7 @@ export function ProjectOverviewScreen() {
       <div className="ath-dashboard__title-row ath-overview__head">
         <KeyChip>{p}</KeyChip>
         <h1 className="ath-page__title">{projectName}</h1>
+        <FavoriteToggle entry={pinEntry} subject={t.pins.subjects.project(p)} />
         {health ? (
           <StatePill
             className="ath-overview__health"

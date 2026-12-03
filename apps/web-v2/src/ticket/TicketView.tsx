@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import {
   Button,
   Icon,
@@ -58,6 +58,9 @@ import { useTicketCitations, useTicketLinks } from './use-ticket-links';
 import { useTicketHistory } from './use-ticket-history';
 import { metaOf, NO_META, useTrackerTypeName } from './use-ticket-meta';
 import { useTicketTime } from './use-ticket-time';
+import { FavoriteToggle } from '../shell/FavoriteToggle';
+import { useVisit } from '../shell/pins';
+import { pinEntryOf } from '../shell/pins-model';
 import './ticket.css';
 
 /**
@@ -100,6 +103,7 @@ export function TicketView({
   onTab: givenOnTab,
 }: TicketViewProps) {
   const t = useT().ticket;
+  const pinSubjects = useT().pins.subjects;
   const locale = useLocale();
   const { state } = useSession();
   const user = state.status === 'ready' ? state.session.user : undefined;
@@ -171,6 +175,9 @@ export function TicketView({
   };
   const title = titleOf(shown.values);
   const titleWritable = canWriteField(titleField, roles) && !heldByOther;
+  // Favori et visite du ticket (L81) : le rail nomme un ticket par son titre, sa clé en police à chasse fixe devant.
+  const pinEntry = useMemo(() => pinEntryOf('item', project, key, title), [project, key, title]);
+  useVisit(pinEntry);
 
   // — copie de la clé
   const copy = () => {
@@ -583,6 +590,7 @@ export function TicketView({
         ) : null}
         <div className="ath-ticket__actions">
           <StatusPill tone={toneOf(status?.color)} label={status?.name ?? shown.status} />
+          <FavoriteToggle entry={pinEntry} subject={pinSubjects.item(key)} />
           {canMark ? (
             <MarkingMenu
               project={project}

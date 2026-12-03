@@ -70,6 +70,8 @@ import { BoardPage } from '../board/BoardPage';
 import { MassBar } from './MassBar';
 import { TreePage } from './TreePage';
 import type { MassKind } from './mass-model';
+import { FavoriteToggle } from '../shell/FavoriteToggle';
+import { pinEntryOf } from '../shell/pins-model';
 import './tracker.css';
 
 const enc = encodeURIComponent;
@@ -152,6 +154,7 @@ function TrackerScreenReady({
   types: readonly TrackerTypeEntry[];
 }) {
   const t = useT().tracker;
+  const pinSubjects = useT().pins.subjects;
   const locale = useLocale();
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -169,6 +172,18 @@ function TrackerScreenReady({
   const activeFilter = useMemo(
     () => filters.find((f) => f.id === filterId) ?? null,
     [filters, filterId],
+  );
+  // Favoris (L81) : le tracker, et le filtre enregistré ouvert (une « vue » pour l'API, `ref` = `TRACKER:identifiant`).
+  const trackerPin = useMemo(
+    () => pinEntryOf('tracker', project, trackerKey, def.name),
+    [project, trackerKey, def.name],
+  );
+  const filterPin = useMemo(
+    () =>
+      activeFilter
+        ? pinEntryOf('view', project, `${trackerKey}:${activeFilter.id}`, activeFilter.name)
+        : null,
+    [project, trackerKey, activeFilter],
   );
 
   // Filtre enregistré appliqué sans `atql` (arrivée par un favori `?filtre=`) : sa requête enregistrée s'applique.
@@ -519,6 +534,7 @@ function TrackerScreenReady({
         <div className="ath-tracker__title-row">
           <h1 className="ath-page__title">{def.name}</h1>
           <KeyChip variant="boxed">{`${project}-${trackerKey}`}</KeyChip>
+          <FavoriteToggle entry={trackerPin} subject={pinSubjects.tracker(def.name)} />
           <div className="ath-tracker__workflow" role="group" aria-label={t.workflow.label}>
             {def.statuses.map((s, i) => {
               const n = counts?.statuses.find((c) => c.key === s.key)?.count ?? 0;
@@ -655,6 +671,12 @@ function TrackerScreenReady({
                       value={activeFilter?.id ?? ''}
                       onChange={applyFilter}
                     />
+                    {activeFilter ? (
+                      <FavoriteToggle
+                        entry={filterPin}
+                        subject={pinSubjects.view(activeFilter.name)}
+                      />
+                    ) : null}
                     {canSave ? (
                       <Button variant="secondary" size="sm" onPress={() => setSaveOpen(true)}>
                         {t.filters.save}

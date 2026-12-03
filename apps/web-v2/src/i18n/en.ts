@@ -6795,6 +6795,19 @@ export const en: Dictionary = {
       none: '—',
     },
   },
+  pins: {
+    text: 'Favorite',
+    label: (subject: string) => `Favorite: ${subject}`,
+    subjects: {
+      project: (key: string) => `project ${key}`,
+      tracker: (name: string) => `tracker ${name}`,
+      view: (name: string) => `filter ${name}`,
+      item: (key: string) => `ticket ${key}`,
+    },
+    added: (label: string) => `“${label}” added to favorites.`,
+    removed: (label: string) => `“${label}” removed from favorites.`,
+    failed: (label: string) => `Favorites did not change for “${label}”. Try again.`,
+  },
   portfolioAdmin: {
     create: 'Create a portfolio',
     edit: 'Edit',

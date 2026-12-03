@@ -6861,6 +6861,19 @@ export const fr = {
       none: '—',
     },
   },
+  pins: {
+    text: 'Favori',
+    label: (subject: string) => `Favori : ${subject}`,
+    subjects: {
+      project: (key: string) => `projet ${key}`,
+      tracker: (name: string) => `tracker ${name}`,
+      view: (name: string) => `filtre ${name}`,
+      item: (key: string) => `ticket ${key}`,
+    },
+    added: (label: string) => `« ${label} » ajouté aux favoris.`,
+    removed: (label: string) => `« ${label} » retiré des favoris.`,
+    failed: (label: string) => `Les favoris n’ont pas changé pour « ${label} ». Réessayez.`,
+  },
   portfolioAdmin: {
     create: 'Créer un portefeuille',
     edit: 'Modifier',
