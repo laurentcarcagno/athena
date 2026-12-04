@@ -437,7 +437,8 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
     const table = page.getByRole('grid', { name: 'Administrateurs du tracker SRS' });
     await expect(table).toBeVisible();
     await expect(table.getByText('Autre Personne')).toBeVisible();
-    await expect(table.getByText('u9')).toBeVisible();
+    // l'identifiant de compte de la personne déléguée n'est plus affiché (L86)
+    await expect(table.getByText('u9', { exact: true })).toHaveCount(0);
 
     // ajout d'un administrateur délégué : aperçu avant Valider, PUT consigné
     await page.getByRole('button', { name: 'Ajouter un administrateur' }).click();
@@ -453,7 +454,7 @@ test.describe('Paramètres du tracker : sections Statuts, Workflow, Disposition,
     await expect(table.getByText('Chef Projet')).toBeVisible();
 
     // retrait : fenêtre de confirmation avec aperçu, DELETE consigné
-    const row = table.getByRole('row').filter({ hasText: 'u9' });
+    const row = table.getByRole('row').filter({ hasText: 'Autre Personne' });
     await row.getByRole('button', { name: 'Actions de Autre Personne' }).click();
     await page.getByRole('menuitem', { name: 'Retirer' }).click();
     const alert = page.getByRole('alertdialog', {

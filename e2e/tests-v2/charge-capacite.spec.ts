@@ -167,8 +167,11 @@ test.describe('Charge et Capacité : API simulée (L59)', () => {
     // disponibilités et absences de soi (u1), lues avec ?subject=
     await expect.poll(() => sim.gets).toContain('GET /v1/capacity/availability?subject=u1');
     await expect.poll(() => sim.gets).toContain('GET /v1/capacity/absences?subject=u1');
-    await expect(page.getByRole('table', { name: 'Disponibilités déclarées de u1' })).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Absences déclarées de u1' })).toBeVisible();
+    // les légendes nomment la personne (vue de capacité), jamais son identifiant de compte (L86)
+    await expect(
+      page.getByRole('table', { name: 'Disponibilités déclarées de Pierre' }),
+    ).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Absences déclarées de Pierre' })).toBeVisible();
     await expect(page.getByText('Congés')).toBeVisible();
     // allocations du projet ARI, en ETP
     await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/allocations');

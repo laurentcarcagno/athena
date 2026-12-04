@@ -93,7 +93,10 @@ test.describe('Finances : API simulée (L60)', () => {
 
     const table = page.getByRole('table', { name: 'Taux en vigueur, par personne ou par profil' });
     await expect(table).toBeVisible();
-    await expect(table.getByRole('cell', { name: 'User Dev (u2)', exact: true })).toBeVisible();
+    // nom et identifiant de connexion, jamais l'identifiant de compte (L86)
+    await expect(
+      table.getByRole('cell', { name: 'User Dev (user.dev)', exact: true }),
+    ).toBeVisible();
     await expect(table.getByRole('cell', { name: 'Développeur', exact: true })).toBeVisible();
     await expect(table.getByText(/75\D€\/h/)).toBeVisible();
     await expect(table.getByRole('cell', { name: 'Personne', exact: true })).toBeVisible();

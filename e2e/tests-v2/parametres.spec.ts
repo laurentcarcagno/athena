@@ -74,7 +74,8 @@ test.describe('Paramètres du projet : API simulée (L62, phase J)', () => {
     await expect.poll(() => sim.gets).toContain('GET /v1/projects/ARI/members');
     const table = page.getByRole('grid', { name: 'Membres du projet' });
     await expect(table).toBeVisible();
-    await expect(table.getByText('Admin Dev')).toBeVisible();
+    // « Ajouté par » nomme la personne (Admin Dev a ajouté User Dev), jamais son identifiant de compte (L86)
+    await expect(table.getByText('Admin Dev', { exact: true })).toHaveCount(2);
     await expect(table.getByText('User Dev')).toBeVisible();
     await expect(table.getByRole('gridcell', { name: 'Responsable', exact: true })).toBeVisible();
     await expect(table.getByRole('gridcell', { name: 'Membre', exact: true })).toBeVisible();

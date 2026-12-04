@@ -62,7 +62,11 @@ test.describe('Rapports — Charge : API simulée (L52)', () => {
     const allocations = page.getByRole('table', { name: 'Allocations du projet · ARI' });
     await expect(allocations).toBeVisible();
     await expect(page.getByText('2 allocations · 2,5 ETP au total')).toBeVisible();
-    await expect(allocations.getByRole('cell', { name: 'ada.dev', exact: true })).toBeVisible();
+    // la personne est nommée par les membres du projet, jamais par son identifiant de compte (L86)
+    await expect(
+      allocations.getByRole('cell', { name: 'Ada Lovelace', exact: true }),
+    ).toBeVisible();
+    await expect(allocations.getByRole('cell', { name: 'ada.dev', exact: true })).toHaveCount(0);
     await expect(
       allocations.getByRole('cell', { name: 'Équipe plateforme · Développeur' }),
     ).toBeVisible();
