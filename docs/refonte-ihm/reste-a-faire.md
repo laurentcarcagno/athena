@@ -17,7 +17,7 @@ Les trois écarts restants de L84 sont tranchés par l'utilisateur (2026-12-03) 
 ### 1.2 Avant la fusion
 
 1. Pousser la branche (sur accord de l'utilisateur) et faire tourner le premier pipeline GitLab. Confirmer que `e2e-v2` et `verify` tournent, que `smoke.spec.ts:76` passe sur l'image Playwright 1.55.1 (directive `style-src-elem`), et que `@athena/api#test` reste juste (`isolated.test.ts` lit des sources v2 hors de ses entrées turbo).
-2. Rejouer en CI la série complète, en série : `pnpm check`, e2e-v2 stub (334 tests), live sur le port 3100 avec PostgreSQL (`core-http.test.ts:185-195`). En local le 2026-12-03 (`--filter='!@athena/e2e' --filter='!@athena/sdk'`), tout est vert sauf deux points d'environnement : le délai de 5 s du test Galerie « change de thème… » sous charge (vert seul), et `apps/api/src/secrets/openbao.test.ts`, dont les 4 tests d'intégration reçoivent un 403 de l'OpenBao de l'infra de développement (jeton de test refusé). Même cause en L84 pour 2 tests de `apps/api/src/history/history.test.ts` qui chiffrent par OpenBao (« chiffre les champs confidentiels… », « item sous contrôle export… »). Ces tests sont ignorés quand OpenBao est arrêté, et le cache turbo masquait ce 403 : à éclaircir avant la fusion.
+2. Rejouer en CI la série complète, en série : `pnpm check`, e2e-v2 stub (336 tests), live sur le port 3100 avec PostgreSQL (`core-http.test.ts:185-195`). En local le 2026-12-03 (`--filter='!@athena/e2e' --filter='!@athena/sdk'`), tout est vert sauf deux points d'environnement : le délai de 5 s du test Galerie « change de thème… » sous charge (vert seul), et `apps/api/src/secrets/openbao.test.ts`, dont les 4 tests d'intégration reçoivent un 403 de l'OpenBao de l'infra de développement (jeton de test refusé). Même cause en L84 pour 2 tests de `apps/api/src/history/history.test.ts` qui chiffrent par OpenBao (« chiffre les champs confidentiels… », « item sous contrôle export… »). Ces tests sont ignorés quand OpenBao est arrêté, et le cache turbo masquait ce 403 : à éclaircir avant la fusion.
 3. Stabiliser ou confirmer les flakes connus : `dashboard.spec.ts:111` et `:139`, `finances.spec.ts:117`, `gantt.spec.ts:180` (glisser-déposer), `arbre.spec.ts:32` (poignée dnd-kit, vu en L84, vert 3 fois sur 3 seul), `board.spec.ts:57`, `conformite.spec.ts:31`, `urls.spec.ts:74`, `parametres.spec.ts:198`, test unitaire `ConformiteView` (tailoring). Le test Galerie « dates », classé flake depuis L61, échouait en fait à coup sûr depuis le 1er décembre : corrigé (`dca52da`).
 4. Échecs live liés au GitLab de développement (503 sur `/code-repos`) : `tracker.spec.ts:268` et `:319`, `parametres-tracker.spec.ts:486`, `parametres.spec.ts:544`. Le calque « Figer une baseline » n'a jamais été joué en live. Resserrer le filtre « 503 » de `clavier.spec.ts:253` s'il masque d'autres erreurs.
 5. Laisser hors commit les fichiers de la racine : `CLAUDE.md`, `AGENTS.md`, `Logo-Athena.png`, `PROMPT_REFONTE_IHM_ATHENA.md`, `prompt-ppm-athena-v2.md`, `docs/refonte-ihm/captures/L24/editeur-dark.png`.
@@ -29,6 +29,7 @@ Les trois écarts restants de L84 sont tranchés par l'utilisateur (2026-12-03) 
 - Feuille de temps de Mon travail : la soumission enchaîne des écritures sans transaction (`work/use-work.ts:151`). Un échec en cours laisse la semaine à moitié écrite, avec un toast pour seul signal. Ce n'est ni écrit dans `decisions.md` ni inscrit dans `besoins-api.md`. La feuille ne propose aussi que 12 tickets (`SHEET_TICKET_LIMIT`).
 - Aperçus des fenêtres de la phase L : trois présentations (panneau « Aperçu d'impact » de L73 à L77, phrase simple de L78 à L82, encadré de L83, D-77). À ramener au panneau commun.
 - Tableau des scénarios d'un portefeuille : en-têtes « Changements » et « Évaluation » tronqués à 1 280 px (vu en L84, derrière la fenêtre « Créer un scénario »).
+- Paramètres › Membres : la cellule « Personne » (nom et identifiant de connexion sur deux lignes, `settings/MembresView.tsx`) déborde de la hauteur de ligne du tableau dense ; les lignes se chevauchent (vu en L86 sur NOVA, 11 membres).
 - Pastilles d'état tronquées (`packages/ui-v2/src/styles/status.css:32-33`) : hors des cellules de tableau (bulle de L16, point 28), le texte complet n'est pas disponible. À vérifier écran par écran.
 
 ### 1.4 Décisions attendues de l'utilisateur
@@ -42,7 +43,7 @@ Les trois écarts restants de L84 sont tranchés par l'utilisateur (2026-12-03) 
 
 ### 1.5 Essais à la charge de l'utilisateur
 
-- Relire les références visuelles : 96 captures dans `captures/L71/`, 96 dans `captures/L72/`, 21 dans `captures/L84/` (fenêtres de la phase L, encre clair), 2 dans `captures/L85/` (vue par défaut, mentions).
+- Relire les références visuelles : 96 captures dans `captures/L71/`, 96 dans `captures/L72/`, 21 dans `captures/L84/` (fenêtres de la phase L, encre clair), 2 dans `captures/L85/` (vue par défaut, mentions), 1 dans `captures/L86/` (noms des personnes dans la liste du tracker).
 - Lecteur d'écran (NVDA, VoiceOver, VoiceOver iOS) : matrice des risques (`role="table"`, libellé par case), annonce des toasts, rail replié et superposition, liste non modale du `Select`, groupe de cases du choix multiple, éditeur Markdown ouvert sur place, annonce « Le champ … est maintenant affiché ». En L16 (point 17 de `L16-validation.md`), la vérification automatique a été retenue pour les composants, sans essai réel ; ces essais-ci portent sur les écrans.
 - Thèmes de contraste de Windows.
 - Safari ou WebKit : `useLeave` (appui sur la barre d'outils de l'éditeur, sur une case), couvert par un test de principe seulement.
@@ -51,12 +52,15 @@ Les trois écarts restants de L84 sont tranchés par l'utilisateur (2026-12-03) 
 
 - `UNSTABLE_Toast*` de React Aria et l'enveloppe en `display: contents` : API instable, à revérifier à chaque montée de version.
 - Délai de `resync` après reconnexion sur un flux calme (25 à 28 s), lié à B-08.
+- `e2e/tests-v2/gantt.spec.ts:180` (édition du Gantt, étape « cycle refusé ») échoue une fois sur quatre à huit : la ligne est remplacée par le rechargement après écriture entre `boxOf` et le défilement (mesuré en L86, aussi sur HEAD).
 
 ## 2. Besoins d'API ouverts
 
-`besoins-api.md` compte 21 besoins « à traiter » : B-02, B-04 à B-06, B-08 à B-14, B-16 à B-25. B-01, B-07 et B-15 sont faits ; B-03 est une hypothèse de déploiement.
+`besoins-api.md` compte 22 besoins « à traiter » : B-02, B-04 à B-06, B-08 à B-14, B-16 à B-26. B-01, B-07 et B-15 sont faits ; B-03 est une hypothèse de déploiement.
 
 Les aperçus d'impact de la phase J (B-19, B-21 à B-25) sont calculés côté client, faute d'opération d'aperçu dans l'API : l'aperçu peut s'écarter de ce que le serveur fera.
+
+Les noms des personnes (B-26, L86) viennent des membres du projet et, pour admin, pmo et pm, de l'annuaire de l'organisation : pour les autres rôles, une personne hors du projet s'affiche « Personne hors du projet ».
 
 ## 3. Écarts acceptés, sans action
 

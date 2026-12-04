@@ -826,6 +826,16 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Motif** : M-Liste et M-Fiche.
 - **Fin** : arrêt et compte rendu à l'utilisateur, puis push de la branche sur son accord.
 
+#### L86 [x] Noms des personnes à la place des identifiants de compte (ajouté le 2026-12-04 après L85)
+- **Origine** : demande de l'utilisateur (2026-12-04) : « Affiche les noms à la place des identifiants techniques partout où ce n'est pas le cas ». Un parcours des 282 adresses de la base de développement (texte et attributs `aria-label`, `title`, `alt`) a trouvé des identifiants de compte sur 5 écrans.
+- **Opérations** : aucune nouvelle ; lectures existantes `Member_list` (`GET /v1/projects/:p/members`) et `Member_users` (`GET /v1/users`).
+- **Livrables** :
+  - résolveur partagé `shell/people-names.ts` (`usePeopleNames`) : membres du projet, annuaire de l'organisation pour les rôles qui le lisent, utilisateur connecté ; libellé de repli sans identifiant (« Personne hors du projet », « Compte inconnu ») ;
+  - liste du tracker : colonnes des champs « personne » et regroupement par ces champs ; backlog : avatar du responsable ; Paramètres › Membres : « Ajouté par » ; Paramètres du tracker › Administrateurs : identifiant retiré ; rapport Charge : personne d'une allocation ; Capacité : légende des disponibilités et absences ; Finances › Taux et Équipes : libellés « nom (identifiant de connexion) » ;
+  - besoin d'API B-26 pour les personnes hors du projet que les rôles sans annuaire ne peuvent pas nommer ; série complète.
+- **Motif** : M-Liste.
+- **Fin** : arrêt et compte rendu à l'utilisateur, puis push de la branche sur son accord.
+
 ## 6. Dépendances
 
 - La phase A précède tout.

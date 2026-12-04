@@ -1,8 +1,8 @@
 # Correspondance de l'ancienne suite e2e (`e2e/tests`) avec `tests-v2` (lot L71)
 
-Établie en L71 (vérification de parité, phase K). L'ancienne suite compte **29 specs, 78 tests** (`e2e/tests/*.spec.ts`, la « suite actuelle de 78 tests » du prompt § 10, liste de parité fonctionnelle). La suite v2 compte **50 specs, 300 tests** en L71, **60 specs, 330 tests** en L84, **61 specs, 334 tests** en L85 (`e2e/tests-v2/*.spec.ts`), joués en mode `stub` (API simulée dans le navigateur, zéro service, `E2E_V2_MODE=stub`, port 3100 libre) ou `live` (vraie pile `deploy/dev`, `E2E_V2_PORT=3100`), toujours en série (`workers: 1`).
+Établie en L71 (vérification de parité, phase K). L'ancienne suite compte **29 specs, 78 tests** (`e2e/tests/*.spec.ts`, la « suite actuelle de 78 tests » du prompt § 10, liste de parité fonctionnelle). La suite v2 compte **50 specs, 300 tests** en L71, **60 specs, 330 tests** en L84, **61 specs, 334 tests** en L85, **62 specs, 336 tests** en L86 (`e2e/tests-v2/*.spec.ts`), joués en mode `stub` (API simulée dans le navigateur, zéro service, `E2E_V2_MODE=stub`, port 3100 libre) ou `live` (vraie pile `deploy/dev`, `E2E_V2_PORT=3100`), toujours en série (`workers: 1`).
 
-Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou live) ou un test unitaire `apps/web-v2` (`*.test.tsx`, 1 865 tests en L71, 1 955 en L84, 1 959 en L85) exerce le même comportement. « Écart » : le parcours v1 n'a pas d'équivalent v2 parce que la fonction n'est pas livrée — chaque écart renvoie à une ligne « écart » de `docs/ui-v2/inventaire.md`.
+Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou live) ou un test unitaire `apps/web-v2` (`*.test.tsx`, 1 865 tests en L71, 1 955 en L84, 1 959 en L85, 1 966 en L86) exerce le même comportement. « Écart » : le parcours v1 n'a pas d'équivalent v2 parce que la fonction n'est pas livrée — chaque écart renvoie à une ligne « écart » de `docs/ui-v2/inventaire.md`.
 
 ## Ancienne suite → tests-v2
 
@@ -46,5 +46,5 @@ Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou l
 
 - **78 tests v1** : tous ont un équivalent v2 (tests-v2 ou unitaires web-v2). Les parcours des fonctions qui manquaient en L71 sont couverts depuis la phase L (L73 à L83) : création de projet (`projets-l73`) et de tracker (`trackers-l74`), informations, dates de phase et état du projet (`parametres-l75`), types de lien et règles de couverture du projet (`parametres-l76`), circuit d'approbation (`approbation-l77`), champ Sprint et ajout de citation (`ticket.spec.ts`, L78), gestion des portefeuilles (`portefeuilles-l79`), création de scénario (`scenarios-l80`), favoris et visites (`favoris-l81`), gabarits de tableau de bord (`gabarits-l82`), plugins (`plugins-l83`). Aucun écart de parcours ne reste ; l'origine d'un lien suspect est un écart accepté (`reste-a-faire.md` § 3).
 - **Contrôle d'étape (L84)** : chaque parcours stub de la phase L passe axe-core à son étape clé (fenêtre ouverte, aperçu affiché) par `atStep` (`support.ts`), dans les 4 contextes (`E2E_V2_THEME`), et en tire les captures de `docs/refonte-ihm/captures/L84/` (`CAPTURES_L84=1`).
-- **334 tests v2** en L85 : 242 joués en stub, 92 ignorés en stub (les parcours `live`, rejoués sur la vraie pile), en série, port 3100.
+- **336 tests v2** en L86 : 243 joués en stub, 93 ignorés en stub (les parcours `live`, rejoués sur la vraie pile), en série, port 3100.
 - Les deux suites ne tournent jamais en même temps (R6, quota SSE) : la v1 sur 3000, la v2 sur `E2E_V2_PORT` (3100 ici).

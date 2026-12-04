@@ -12,6 +12,19 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L86 : Noms des personnes à la place des identifiants de compte (phase L ; commits `feat(web-v2)`, `test(e2e)`, `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Origine : demande de l'utilisateur (2026-12-04) : « Affiche les noms à la place des identifiants techniques partout où ce n'est pas le cas ». Parcours des 282 adresses de la base de développement (administrateur, NOVA, LUMEN, BRLG, portefeuilles, administration ; texte puis `aria-label`, `title`, `alt`) : identifiants de compte sur la liste du tracker (et les vues arbre et timeline qui la reprennent), Paramètres › Membres, rapport Charge, Capacité, Finances › Taux, backlog (avatar) ; la lecture du code ajoute les Administrateurs du tracker et le sélecteur de personne des Équipes.
+- Fait :
+  - **résolveur** `shell/people-names.ts` : `usePeopleNames(projet?, actif?)` lit une fois par écran les membres du projet et, pour admin, pmo et pm, l'annuaire de l'organisation ; `nameOf` ne rend jamais l'identifiant (`''` avant lecture, puis le nom, « Personne hors du projet » ou « Compte inconnu ») ; `known` pour ne pas tirer d'initiales d'un libellé de repli ; `PeopleNamesContext` pour les cartes ; `personLabel` « nom (identifiant de connexion) » ;
+  - **écrans** : liste du tracker (colonnes et regroupement des champs « personne »), backlog (avatar, libellé en clair si inconnu), Membres (« Ajouté par »), Administrateurs du tracker (identifiant retiré, fenêtre de retrait nommée), rapport Charge, Capacité (légendes), Finances › Taux et Équipes (libellés) ;
+  - **besoin d'API** B-26 (personnes hors du projet pour les rôles sans annuaire), décision D-79 ;
+  - e2e : `noms-personnes-l86.spec.ts` (stub et live) ; 5 specs mises à jour (Charge, Capacité, Taux, Membres, Administrateurs) ; `stubApi` répond `[]` aux membres et à l'annuaire, `stubCharge` nomme `ada.dev` ;
+  - axe dans les 4 contextes (vert) ; 1 capture relue (`captures/L86/`, encre clair).
+- Contrôles : `tsc` web-v2 propre ; lint web-v2 (prettier, lint-v2) sans constat ; **vitest web-v2 1 966/1 966** ; build web-v2 vert (CSP) ; nouveau parcours sur l'application de développement (15 adresses, texte et attributs) : aucun identifiant ; **e2e stub complet port 3100 : 242 passés, 93 ignorés (live), 1 échec** : `gantt.spec.ts:180` (« cycle refusé », nœud remplacé entre la lecture et le défilement), intermittent et indépendant du lot : 2 échecs sur 8 avec la simulation de HEAD, 1 sur 8 avec celle de L86, la page ne lit aucune des deux routes ajoutées. Une première série (lecteur D: instable pendant la séance) avait aussi vu échouer `versions.spec.ts:30`, vert ensuite (3/3 seul, puis dans la série).
+- Écarts au plan : aucun.
+- Décisions : D-79.
+- Points à vérifier : e2e live non joué ; cellule « Personne » de Membres qui déborde (reste-à-faire § 1.3) ; push de la branche sur accord de l'utilisateur.
+
 ## L85 : Écarts restants de l'inventaire (phase L ; commits ddb632e `feat(ui-v2)`, 1a8d3de `feat(web-v2)`, b8454ec `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Origine : compte rendu de L84. L'analyse des 3 écarts a montré deux manques réels et une erreur de l'inventaire (les mentions proposaient tous les membres du projet, pas le résultat d'une recherche). Décision de l'utilisateur (2026-12-03) : accepter `Integrations_indexDocs`, combler les deux autres.
 - Fait :
