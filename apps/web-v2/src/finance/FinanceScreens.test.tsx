@@ -236,7 +236,9 @@ describe('écran Finances (/finances, L60)', () => {
     await screen.findByRole('heading', { level: 1, name: 'Finances' });
 
     const table = await screen.findByRole('table', { name: F.taux.table.caption });
-    expect(within(table).getByText('User Dev (u2)')).toBeTruthy();
+    // la personne est nommée par son nom et son identifiant de connexion, jamais par son identifiant de compte
+    expect(within(table).getByText('User Dev (user.dev)')).toBeTruthy();
+    expect(within(table).queryByText(/u2/)).toBeNull();
     expect(within(table).getByText('Développeur')).toBeTruthy();
     expect(within(table).getByText(/75\D€\/h/)).toBeTruthy();
     await waitFor(() =>

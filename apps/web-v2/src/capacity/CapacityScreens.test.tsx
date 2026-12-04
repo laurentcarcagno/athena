@@ -277,8 +277,11 @@ describe('écran Capacité (/capacite, L59)', () => {
     await waitFor(() =>
       expect(calls.some((c) => c === 'GET /v1/capacity/absences?subject=u1')).toBe(true),
     );
-    expect(await screen.findByRole('table', { name: K.availability.caption('u1') })).toBeTruthy();
-    expect(screen.getByRole('table', { name: K.absences.caption('u1') })).toBeTruthy();
+    // la légende nomme la personne, jamais son identifiant de compte
+    expect(
+      await screen.findByRole('table', { name: K.availability.caption('Pierre') }),
+    ).toBeTruthy();
+    expect(screen.getByRole('table', { name: K.absences.caption('Pierre') })).toBeTruthy();
     expect(screen.getByText(K.absences.kinds.leave)).toBeTruthy();
     // allocations du projet ARI choisies dans l’adresse
     await waitFor(() => expect(calls.some((c) => c === 'GET /v1/projects')).toBe(true));

@@ -31,6 +31,7 @@ import {
   type TeamView,
 } from './capacity-model';
 import './capacity.css';
+import { personLabel } from '../shell/people-names';
 
 const enc = encodeURIComponent;
 
@@ -667,7 +668,7 @@ function AddMemberDialog({
   const [failure, setFailure] = useState<string | null>(null);
   const options: SelectOption[] = users
     .filter((u) => !inTeam.includes(u.subject))
-    .map((u) => ({ id: u.subject, label: `${u.name} (${u.subject})` }));
+    .map((u) => ({ id: u.subject, label: personLabel(u) }));
   const submit = async () => {
     const body = memberBodyOf(form.role);
     if (form.subject === '' || body === null) {

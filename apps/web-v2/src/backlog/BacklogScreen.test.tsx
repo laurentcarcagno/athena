@@ -52,7 +52,10 @@ function stubApi(options: { failBacklog?: boolean; roles?: string[] } = {}) {
       if (url === '/v1/projects/ARI/modules')
         return json(200, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
       if (url === '/v1/projects/ARI/trackers') return json(200, []);
-      if (url === '/v1/projects/ARI/members') return json(200, []);
+      if (url === '/v1/projects/ARI/members')
+        return json(200, [
+          { subject: 'alice', username: 'alice', displayName: 'Alice Martin', role: 'member' },
+        ]);
       if (url === '/v1/projects/ARI/backlog' && options.failBacklog)
         return json(500, { error: 'panne', message: 'panne serveur' });
       const backlog = backlogResponse(url, method, body, calls.writes);
@@ -156,6 +159,11 @@ describe('Backlog (L42, motifs M-Colonnes et M-Liste)', () => {
       'ARI-TASK-0002',
     ]);
     expect(within(backlogCol).getByText('5 pts')).toBeTruthy();
+    // le responsable d'une carte est nommé : avatar d'Alice (membre) ; bob, que l'annuaire lisible ne connaît pas, n'a pas
+    // d'initiales tirées d'un libellé de repli
+    expect(await within(backlogCol).findByRole('img', { name: 'Alice Martin' })).toBeTruthy();
+    expect(within(backlogCol).getByText(fr.people.unknownAccount)).toBeTruthy();
+    expect(within(backlogCol).queryByRole('img', { name: 'bob' })).toBeNull();
     // volet des sprints : trois sprints avec leur état
     const panel = screen.getByRole('complementary', { name: B.sprints.title });
     expect(

@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   closestCenter,
@@ -33,6 +41,7 @@ import { useSession } from '../session/session';
 import { searchWith } from '../shell/drawer/ticket-param';
 import { useTicketSequence } from '../shell/drawer/sequence';
 import { notify } from '../shell/toasts';
+import { PeopleNamesContext, usePeopleNames } from '../shell/people-names';
 import { formatDay } from '../ticket/format';
 import { toneOf } from '../ticket/model';
 import {
@@ -81,6 +90,8 @@ export function BacklogScreen() {
   const B = t.backlog;
   const backlog = useBacklog(p);
   const sprints = useSprints(p);
+  // les cartes nomment leur responsable : jamais d'avatar tiré d'un identifiant de compte
+  const people = usePeopleNames(p);
 
   if (backlog.state.status === 'loading' || sprints.state.status === 'loading')
     return (
@@ -107,14 +118,16 @@ export function BacklogScreen() {
       </div>
     );
   return (
-    <BacklogReady
-      key={p}
-      project={p}
-      items={backlog.state.value}
-      sprints={sprints.state.value}
-      reloadBacklog={backlog.reload}
-      reloadSprints={sprints.reload}
-    />
+    <PeopleNamesContext.Provider value={people}>
+      <BacklogReady
+        key={p}
+        project={p}
+        items={backlog.state.value}
+        sprints={sprints.state.value}
+        reloadBacklog={backlog.reload}
+        reloadSprints={sprints.reload}
+      />
+    </PeopleNamesContext.Provider>
   );
 }
 
@@ -598,6 +611,8 @@ function BacklogCard({
   onAddToSprint: (key: string, sprintId: string, sprintName: string) => void;
 }) {
   const t = useT();
+  const people = useContext(PeopleNamesContext);
+  const assigneeName = item.assignee ? (people?.nameOf(item.assignee) ?? '') : '';
   const B = t.backlog;
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: `card:backlog:${item.key}`,
@@ -680,9 +695,13 @@ function BacklogCard({
         ) : null}
         {item.tracker ? <span className="ath-backlog__chip">{item.tracker}</span> : null}
       </div>
-      {item.assignee ? (
+      {assigneeName ? (
         <div className="ath-backlog-card__foot">
-          <Avatar name={item.assignee} size="sm" />
+          {people?.known(item.assignee) ? (
+            <Avatar name={assigneeName} size="sm" />
+          ) : (
+            <span className="ath-backlog__chip">{assigneeName}</span>
+          )}
         </div>
       ) : null}
     </article>

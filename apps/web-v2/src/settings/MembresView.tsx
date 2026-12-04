@@ -13,6 +13,7 @@ import {
 } from '@athena/ui-v2';
 import { useT } from '../i18n';
 import { notify } from '../shell/toasts';
+import { usePeopleNames } from '../shell/people-names';
 import { readableOf, useMembers, useMemberWrites, useUsers } from './use-settings';
 import {
   labelOf,
@@ -38,6 +39,8 @@ export function MembresView({ project, canWrite }: { project: string; canWrite: 
   const members = useMembers(project, true);
   const users = useUsers(canWrite);
   const writes = useMemberWrites(project, members.reload);
+  // « Ajouté par » : le nom de la personne, jamais son identifiant de compte
+  const people = usePeopleNames(project);
 
   const [addOpen, setAddOpen] = useState(false);
   const [roleFor, setRoleFor] = useState<MemberView | null>(null);
@@ -73,8 +76,7 @@ export function MembresView({ project, canWrite }: { project: string; canWrite: 
       {
         id: 'addedBy',
         header: M.table.addedBy,
-        accessor: (row) => row.addedBy,
-        cell: (row) => <span className="ath-settings__mono">{row.addedBy}</span>,
+        accessor: (row) => people.nameOf(row.addedBy),
         width: 'md',
       },
       ...(canWrite
@@ -114,7 +116,7 @@ export function MembresView({ project, canWrite }: { project: string; canWrite: 
           ]
         : []),
     ],
-    [M, canWrite],
+    [M, canWrite, people.nameOf],
   );
 
   const messages: TableMessages = M.table.messages;

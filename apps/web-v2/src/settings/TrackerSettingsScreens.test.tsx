@@ -1030,7 +1030,8 @@ describe('Paramètres du tracker, section Administrateurs (L64)', () => {
     mount('/p/ARI/parametres/trackers/SRS?onglet=administrateurs', ['athena-admin']);
     const table = await screen.findByRole('grid', { name: AD.table.tableLabel('SRS') });
     expect(within(table).getByText('Autre Personne')).toBeTruthy();
-    expect(within(table).getByText('u9')).toBeTruthy();
+    // la personne déléguée est nommée, son identifiant de compte n'est pas affiché
+    expect(within(table).queryByText('u9')).toBeNull();
 
     // ajout : choisir un compte de l'organisation, aperçu avant Valider
     await user.click(await screen.findByRole('button', { name: AD.add }));
@@ -1067,7 +1068,7 @@ describe('Paramètres du tracker, section Administrateurs (L64)', () => {
     const grid = screen.getByRole('grid', { name: AD.table.tableLabel('SRS') });
     const row = within(grid)
       .getAllByRole('row')
-      .find((r) => r.textContent?.includes('u9'))!;
+      .find((r) => r.textContent?.includes('Autre Personne'))!;
     await user.click(within(row).getByRole('button', { name: AD.actions.menu('Autre Personne') }));
     await user.click(await screen.findByRole('menuitem', { name: AD.actions.revoke }));
     const alert = await screen.findByRole('alertdialog', {

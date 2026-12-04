@@ -247,8 +247,10 @@ describe('Paramètres du projet, section Membres (L62)', () => {
     expect(within(nav).getByRole('link', { name: 'Accès' })).toBeTruthy();
     expect(within(nav).getByRole('link', { name: 'Trackers' })).toBeTruthy(); // admin ouvre aussi Trackers
     const table = await screen.findByRole('grid', { name: S.membres.table.label });
-    expect(within(table).getByText('Admin Dev')).toBeTruthy();
+    // « Ajouté par » nomme la personne (Admin Dev a ajouté User Dev), jamais son identifiant de compte
+    await waitFor(() => expect(within(table).getAllByText('Admin Dev')).toHaveLength(2));
     expect(within(table).getByText('User Dev')).toBeTruthy();
+    expect(within(table).queryByText('u1')).toBeNull();
     expect(within(table).getByText('Responsable')).toBeTruthy();
     expect(within(table).getByText('Membre')).toBeTruthy();
   });
@@ -337,7 +339,9 @@ describe('Paramètres du projet, section Membres (L62)', () => {
     stubSettingsApi();
     mount('/p/ARI/parametres/membres', ['athena-team-member']);
     const table = await screen.findByRole('grid', { name: S.membres.table.label });
-    expect(within(table).getByText('Admin Dev')).toBeTruthy();
+    // sans l'annuaire de l'organisation, les membres du projet suffisent à nommer « Ajouté par »
+    await waitFor(() => expect(within(table).getAllByText('Admin Dev')).toHaveLength(2));
+    expect(within(table).queryByText('u1')).toBeNull();
     expect(screen.queryByRole('button', { name: S.membres.add })).toBeNull();
     expect(screen.queryByRole('button', { name: /Actions de/ })).toBeNull();
   });

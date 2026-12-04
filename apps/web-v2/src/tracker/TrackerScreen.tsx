@@ -44,6 +44,7 @@ import {
   columnSpecs,
   filterIdOf,
   groupKeyOf,
+  NO_GROUP,
   groupOf,
   modelOf,
   queryOf,
@@ -72,6 +73,7 @@ import { TreePage } from './TreePage';
 import type { MassKind } from './mass-model';
 import { FavoriteToggle } from '../shell/FavoriteToggle';
 import { pinEntryOf } from '../shell/pins-model';
+import { usePeopleNames } from '../shell/people-names';
 import './tracker.css';
 
 const enc = encodeURIComponent;
@@ -165,6 +167,11 @@ function TrackerScreenReady({
   const canManage = roles.includes('athena-admin') || roles.includes('athena-pm');
 
   const views = useMemo(() => viewsFor(def.typeKey, types), [def.typeKey, types]);
+  // Les champs « personne » se lisent par le nom, jamais par l'identifiant de compte.
+  const people = usePeopleNames(
+    project,
+    (def.fields ?? []).some((f) => f.type === 'user'),
+  );
   const { filters, reload: reloadFilters } = useFilters(project, trackerKey);
   const writes = useFilterWrites(project, trackerKey);
 
@@ -495,18 +502,25 @@ function TrackerScreenReady({
       else {
         const field = def.fields.find((f) => `f:${f.key}` === spec.id);
         if (!field) continue;
+        const text =
+          field.type === 'user'
+            ? (h: TrackerHit) => {
+                const value = h.values[field.key];
+                return typeof value === 'string' ? people.nameOf(value) : fieldTextOf(h, field.key);
+              }
+            : (h: TrackerHit) => fieldTextOf(h, field.key);
         list.push({
           id: spec.id,
           header: field.label,
-          accessor: (h) => fieldTextOf(h, field.key),
+          accessor: text,
           width: field.type === 'number' || field.type === 'date' ? 'sm' : 'md',
           kind: field.type === 'number' ? 'number' : 'text',
-          fullText: (h) => fieldTextOf(h, field.key),
+          fullText: text,
         });
       }
     }
     return list;
-  }, [visibleSpecs, def, t, titleField, locale]);
+  }, [visibleSpecs, def, t, titleField, locale, people.nameOf]);
 
   const sortFieldOf = (columnId: string): string | null =>
     specs.find((s) => s.id === columnId)?.sortField ?? null;
@@ -751,7 +765,13 @@ function TrackerScreenReady({
                             groupBy: {
                               id: group,
                               key: (h: TrackerHit) => groupKeyOf(h, group),
-                              label: (k: string) => (group === 'status' ? statusNameOf(def, k) : k),
+                              label: (k: string) =>
+                                group === 'status'
+                                  ? statusNameOf(def, k)
+                                  : k !== NO_GROUP &&
+                                      def.fields.some((f) => f.key === group && f.type === 'user')
+                                    ? people.nameOf(k)
+                                    : k,
                             },
                           }
                         : {})}

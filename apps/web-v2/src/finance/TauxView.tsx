@@ -18,6 +18,7 @@ import { useUsers } from '../capacity/use-capacity';
 import { readableOf, useRates } from './use-finance';
 import { rateBodyOf, type RateView } from './finance-model';
 import './finance.css';
+import { personLabel } from '../shell/people-names';
 
 /**
  * L'onglet « Taux » de l'écran Finances (`/finances?onglet=taux`, lot L60) : les taux en vigueur
@@ -33,11 +34,12 @@ export function TauxView() {
   const users = useUsers();
   const list = rates.state.status === 'ready' ? rates.state.value : null;
   const userList = users.state.status === 'ready' ? users.state.value : [];
+  const people = t.people;
 
   const labelOf = (rate: RateView): string => {
     if (rate.subject !== null) {
       const user = userList.find((u) => u.subject === rate.subject);
-      return user ? `${user.name} (${rate.subject})` : rate.subject;
+      return user ? personLabel(user) : people.unknownAccount;
     }
     return rate.roleLabel ?? '';
   };
@@ -156,7 +158,7 @@ function AddRateDialog({
   }, [open, today]);
   const userOptions: SelectOption[] = users.map((u) => ({
     id: u.subject,
-    label: `${u.name} (${u.subject})`,
+    label: personLabel(u),
   }));
   const submit = async () => {
     const body = rateBodyOf({

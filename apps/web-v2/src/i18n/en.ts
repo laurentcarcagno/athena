@@ -8460,6 +8460,10 @@ export const en: Dictionary = {
         'Pseudonymization of an account is handled by the administrator, GDPR section of the Administration.',
     },
   },
+  people: {
+    outsideProject: 'Person outside the project',
+    unknownAccount: 'Unknown account',
+  },
   shell: {
     skip: 'Skip to content',
     openMenu: 'Open the menu',

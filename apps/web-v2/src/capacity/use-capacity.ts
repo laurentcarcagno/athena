@@ -183,11 +183,13 @@ export function useAllocations(project: string | null): {
 
 /** `GET /v1/users` : les comptes de l'organisation, pour le sélecteur d'ajout de membre (admin, pm, pmo). Une 403/404 donne une liste vide. */
 export function useUsers(mode = true): {
-  state: WidgetLoad<Array<{ subject: string; name: string }>>;
+  state: WidgetLoad<Array<{ subject: string; name: string; username?: string }>>;
   reload: () => void;
 } {
   const [run, setRun] = useState(0);
-  const [state, setState] = useState<WidgetLoad<Array<{ subject: string; name: string }>>>({
+  const [state, setState] = useState<
+    WidgetLoad<Array<{ subject: string; name: string; username?: string }>>
+  >({
     status: 'loading',
   });
   useEffect(() => {
@@ -212,9 +214,12 @@ export function useUsers(mode = true): {
                     r['displayName']) ||
                   (typeof r['username'] === 'string' && r['username'] !== '' && r['username']) ||
                   null,
+                ...(typeof r['username'] === 'string' && r['username'] !== ''
+                  ? { username: r['username'] }
+                  : {}),
               }))
               .filter(
-                (r): r is { subject: string; name: string } =>
+                (r): r is { subject: string; name: string; username?: string } =>
                   r.subject !== null && r.name !== null,
               )
           : [];

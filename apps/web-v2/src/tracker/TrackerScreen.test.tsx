@@ -544,6 +544,36 @@ describe('vue du tracker (L29)', () => {
     });
   });
 
+  it('la colonne « Responsable » et son regroupement nomment la personne, jamais son identifiant de compte', async () => {
+    const withAssignee = (hit: (typeof HITS)[number], assignee: string) => ({
+      ...hit,
+      values: { ...hit.values, assignee },
+    });
+    stubApi({
+      searchBody: {
+        total: 2,
+        totalCapped: false,
+        hits: [
+          withAssignee(HITS[0]!, 'u2'),
+          withAssignee(HITS[1]!, 'd668eeb1-805d-453a-ad95-e0bb408aa7df'),
+        ],
+      },
+    });
+    const view = mount('/p/SAT1/t/SRS/tableau');
+    const grid = await screen.findByRole('grid', { name: 'Exigences logicielles' });
+    // u2 est membre du projet ; l'autre compte n'est pas lisible pour un membre d'équipe
+    expect(await within(grid).findByText('Bob')).toBeTruthy();
+    expect(within(grid).getByText('Personne hors du projet')).toBeTruthy();
+    expect(within(grid).queryByText(/d668eeb1/)).toBeNull();
+    expect(within(grid).queryByText('u2')).toBeNull();
+    view.unmount();
+
+    mount('/p/SAT1/t/SRS/tableau?groupe=assignee');
+    const grouped = await screen.findByRole('treegrid', { name: 'Exigences logicielles' });
+    expect(await within(grouped).findByRole('row', { name: /Bob, 1 lignes/ })).toBeTruthy();
+    expect(within(grouped).queryByRole('row', { name: /d668eeb1/ })).toBeNull();
+  });
+
   it('le regroupement ?groupe=status replie les lignes sous leur état', async () => {
     stubApi();
     mount('/p/SAT1/t/SRS/tableau?groupe=status');

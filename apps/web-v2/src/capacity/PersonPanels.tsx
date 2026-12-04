@@ -28,6 +28,7 @@ import {
   type Availability,
   type PersonCapacity,
 } from './capacity-model';
+import { usePeopleNames } from '../shell/people-names';
 import './capacity.css';
 
 /**
@@ -46,6 +47,9 @@ export function PersonPanels({ people }: { people: readonly PersonCapacity[] }) 
   const personne = personneOf(search) ?? me;
 
   const options: SelectOption[] = people.map((p) => ({ id: p.subject, label: p.name }));
+  // la personne choisie se nomme (vue de capacité, sinon annuaire lisible) : jamais son identifiant de compte
+  const names = usePeopleNames();
+  const personName = people.find((p) => p.subject === personne)?.name ?? names.nameOf(personne);
   const avail = useAvailabilities(personne);
   const absences = useAbsences(personne);
 
@@ -80,6 +84,7 @@ export function PersonPanels({ people }: { people: readonly PersonCapacity[] }) 
           open={avDialog}
           onOpenChange={setAvDialog}
           subject={personne}
+          personName={personName}
           onChanged={reloadBoth}
         />
         <AbsencePanel
@@ -88,6 +93,7 @@ export function PersonPanels({ people }: { people: readonly PersonCapacity[] }) 
           open={abDialog}
           onOpenChange={setAbDialog}
           subject={personne}
+          personName={personName}
           onChanged={reloadBoth}
         />
       </section>
@@ -103,6 +109,7 @@ function AvailabilityPanel({
   open,
   onOpenChange,
   subject,
+  personName,
   onChanged,
 }: {
   state: ReturnType<typeof useAvailabilities>['state'];
@@ -110,6 +117,7 @@ function AvailabilityPanel({
   open: boolean;
   onOpenChange: (v: boolean) => void;
   subject: string;
+  personName: string;
   onChanged: () => void;
 }) {
   const t = useT();
@@ -137,7 +145,7 @@ function AvailabilityPanel({
       ) : (
         <div className="ath-capacity__table">
           <table>
-            <caption>{A.caption(subject)}</caption>
+            <caption>{A.caption(personName)}</caption>
             <thead>
               <tr>
                 <th scope="col">{A.columns.from}</th>
@@ -329,6 +337,7 @@ function AbsencePanel({
   open,
   onOpenChange,
   subject,
+  personName,
   onChanged,
 }: {
   state: ReturnType<typeof useAbsences>['state'];
@@ -336,6 +345,7 @@ function AbsencePanel({
   open: boolean;
   onOpenChange: (v: boolean) => void;
   subject: string;
+  personName: string;
   onChanged: () => void;
 }) {
   const t = useT();
@@ -363,7 +373,7 @@ function AbsencePanel({
       ) : (
         <div className="ath-capacity__table">
           <table>
-            <caption>{A.caption(subject)}</caption>
+            <caption>{A.caption(personName)}</caption>
             <thead>
               <tr>
                 <th scope="col">{A.columns.from}</th>

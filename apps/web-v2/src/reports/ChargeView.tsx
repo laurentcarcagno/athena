@@ -7,6 +7,7 @@ import { formatHM } from '../work/work-model';
 import { useShell } from '../shell/shell-context';
 import { hasAny, type Role } from '../shell/roles';
 import { moduleResolver } from '../shell/rail-model';
+import { usePeopleNames, type PeopleNames } from '../shell/people-names';
 import {
   consumedTotalOf,
   fteOf,
@@ -101,6 +102,8 @@ function AllocationsSection({
   const C = t.reports.charge;
   const A = C.allocations;
   const data = state.status === 'ready' ? state.value : null;
+  // la personne d'une allocation se lit par son nom (membres du projet, annuaire de l'organisation)
+  const people = usePeopleNames(project, data !== null && data.some((a) => a.subject));
   return (
     <section className="ath-reports__section" aria-labelledby="ath-reports-charge-allocations">
       <SectionHead
@@ -136,7 +139,7 @@ function AllocationsSection({
             </thead>
             <tbody>
               {data.map((a) => (
-                <AllocationRow key={a.id} allocation={a} locale={locale} />
+                <AllocationRow key={a.id} allocation={a} locale={locale} people={people} />
               ))}
             </tbody>
           </table>
@@ -150,20 +153,22 @@ function AllocationsSection({
 function AllocationRow({
   allocation,
   locale,
+  people,
 }: {
   allocation: Allocation;
   locale: ReturnType<typeof useLocale>;
+  people: PeopleNames;
 }) {
   const t = useT();
   const A = t.reports.charge.allocations;
   const who = allocation.subject
-    ? allocation.subject
+    ? people.nameOf(allocation.subject)
     : A.teamRole(allocation.team ?? '', allocation.roleLabel ?? '');
   const day = (iso: string | null) =>
     iso ? <time dateTime={iso}>{formatDay(iso, locale)}</time> : A.openEnded;
   return (
     <tr>
-      <td className={allocation.subject ? 'ath-reports__mono' : undefined}>{who}</td>
+      <td>{who}</td>
       <td>{day(allocation.from)}</td>
       <td>{day(allocation.to)}</td>
       <td className="ath-reports__mono">{A.fteValue(fteOf(allocation.fte, locale))}</td>

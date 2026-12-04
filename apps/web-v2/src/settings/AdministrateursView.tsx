@@ -10,6 +10,7 @@ import {
 } from '@athena/ui-v2';
 import { useLocale, useT } from '../i18n';
 import { notify } from '../shell/toasts';
+import { usePeopleNames } from '../shell/people-names';
 import { readableOf, useUsers } from './use-settings';
 import type { UserView } from './settings-model';
 import { ImpactPreview } from './StatutsView';
@@ -43,6 +44,8 @@ export function AdministrateursView({
   const A = t.settings.tracker.administrateurs;
   const writes = useTrackerAdminWrites(project, tracker, adminsReload);
   const users = useUsers(canManage);
+  // une délégation sans nom rendu par l'API se nomme par l'annuaire lisible, jamais par l'identifiant de compte
+  const people = usePeopleNames(project);
 
   const [addOpen, setAddOpen] = useState(false);
   const [revokeFor, setRevokeFor] = useState<TrackerAdminView | null>(null);
@@ -60,7 +63,7 @@ export function AdministrateursView({
     return Number.isNaN(d.getTime()) ? iso : day.format(d);
   };
 
-  const nameOf = (a: TrackerAdminView) => a.name ?? a.subject;
+  const nameOf = (a: TrackerAdminView) => a.name ?? people.nameOf(a.subject);
 
   const columns = useMemo<TableColumn<TrackerAdminView>[]>(
     () => [
@@ -71,7 +74,6 @@ export function AdministrateursView({
         cell: (row) => (
           <span className="ath-settings__person">
             <span>{nameOf(row)}</span>
-            <span className="ath-settings__mono">{row.subject}</span>
           </span>
         ),
       },
@@ -115,7 +117,7 @@ export function AdministrateursView({
           ]
         : []),
     ],
-    [A, canManage, day],
+    [A, canManage, day, people.nameOf],
   );
 
   const messages: TableMessages = A.table.messages;
@@ -158,6 +160,7 @@ export function AdministrateursView({
           />
           <RevokeAdminDialog
             admin={revokeFor}
+            name={revokeFor !== null ? nameOf(revokeFor) : ''}
             onClose={() => setRevokeFor(null)}
             tracker={tracker}
             writes={writes}
@@ -279,11 +282,13 @@ function AddAdminDialog({
 /** `DELETE …/admins/{subject}` : retire un administrateur délégué, confirmation avec aperçu d'impact. */
 function RevokeAdminDialog({
   admin,
+  name,
   onClose,
   tracker,
   writes,
 }: {
   admin: TrackerAdminView | null;
+  name: string;
   onClose: () => void;
   tracker: string;
   writes: ReturnType<typeof useTrackerAdminWrites>;
@@ -295,7 +300,6 @@ function RevokeAdminDialog({
   const [failure, setFailure] = useState<string | null>(null);
 
   const open = admin !== null;
-  const name = admin !== null ? (admin.name ?? admin.subject) : '';
 
   const submit = async () => {
     if (admin === null) return;
