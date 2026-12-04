@@ -12,6 +12,18 @@ Gabarit d'entrée :
 - Tests de l'ancienne suite e2e remplacés :
 ```
 
+## L87 : Lecture des noms des comptes pour tous les rôles (phase L ; commits 66621f5 `feat(api)`, 431c9b4 `chore(api)`, 85b7e55 `feat(web-v2)`, 75281b5 `test(e2e)`, cedcccf `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
+- Origine : compte rendu de L86. Décision de l'utilisateur (2026-12-04) : « modifie l'API » pour lever B-26 (exception à la règle 14, comme L22).
+- Fait :
+  - **API** : `GET /v1/users/names?subjects=` (`Member_names`, `core/member.controller.ts`, `member.service.ts`), tous les rôles, `[{ subject, name }]` (nom affiché, à défaut identifiant de connexion ; ni e-mail ni rôle), 100 identifiants au plus (422), inconnus absents ; tests du service (repli, inconnus, autre organisation, plafond) et HTTP (cinq rôles dont finance et directeur, 401, cloisonnement, 422) ; `docs/api/REFERENCE.md` ; contrat OpenAPI et SDK TypeScript et Python régénérés (363 opérations) ;
+  - **interface** : `usePeopleNames()` sans argument demande les identifiants rencontrés par `nameOf`, une fois par écran, par lots de 100, ceux d'un même rendu ensemble ; il ne lit plus les membres ni l'annuaire ; « Personne hors du projet » retiré des dictionnaires ; un « nom » égal à l'identifiant est écarté ;
+  - **inventaire** 363/363 (362 « oui », 1 écart accepté), B-26 fait, D-80 ;
+  - e2e : `noms-personnes-l86.spec.ts` sert les noms par la lecture des noms et vérifie une seule lecture pour deux comptes ; `stubApi` répond `[]` à la lecture des noms (les routes par défaut des membres et de l'annuaire ajoutées en L86 sont retirées) ; `stubCharge` nomme `ada.dev` par elle.
+- Contrôles : `tsc` API et web-v2 propres ; lint web-v2 sans constat ; vitest API (contrat OpenAPI, membres, HTTP du noyau sur PostgreSQL) 32/32 ; **vitest web-v2 1 965/1 965** ; build web-v2 et API verts ; e2e des écrans touchés 27/27 ; axe vert ; **e2e stub complet port 3100 : 242 passés, 93 ignorés (live), 1 échec** : `board.spec.ts:57` (dépôt au clavier après rechargement), intermittent et indépendant du lot : 4 échecs sur 6 avec la simulation d'avant L86, 6 réussites sur 6 avec celle de L87.
+- Écarts au plan : aucun.
+- Décisions : D-80.
+- Points à vérifier : **l'API de développement doit être redémarrée** (`tools/dev-start.mjs` lance `apps/api/dist/main.js`, reconstruit ici) : tant qu'elle ne l'est pas, l'interface servie par Vite demande une route que l'API en marche ne connaît pas et affiche « Compte inconnu » ; e2e live non joué ; push de la branche sur accord de l'utilisateur.
+
 ## L86 : Noms des personnes à la place des identifiants de compte (phase L ; commits `feat(web-v2)`, `test(e2e)`, `docs(ui-v2)`, ce commit `docs(refonte-ihm)`)
 - Origine : demande de l'utilisateur (2026-12-04) : « Affiche les noms à la place des identifiants techniques partout où ce n'est pas le cas ». Parcours des 282 adresses de la base de développement (administrateur, NOVA, LUMEN, BRLG, portefeuilles, administration ; texte puis `aria-label`, `title`, `alt`) : identifiants de compte sur la liste du tracker (et les vues arbre et timeline qui la reprennent), Paramètres › Membres, rapport Charge, Capacité, Finances › Taux, backlog (avatar) ; la lecture du code ajoute les Administrateurs du tracker et le sélecteur de personne des Équipes.
 - Fait :

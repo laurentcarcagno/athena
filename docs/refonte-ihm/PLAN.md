@@ -836,6 +836,16 @@ Règles : celles du § 3 (définition de « fait »), sans exception. Back-end f
 - **Motif** : M-Liste.
 - **Fin** : arrêt et compte rendu à l'utilisateur, puis push de la branche sur son accord.
 
+#### L87 [x] Lecture des noms des comptes pour tous les rôles (ajouté le 2026-12-04 après L86)
+- **Origine** : compte rendu de L86. Décision de l'utilisateur (2026-12-04) : modifier l'API pour lever B-26 (exception à la règle 14, comme L22).
+- **Opérations** : nouvelle `Member_names` (`GET /v1/users/names?subjects=`), lisible par tous les rôles, 100 identifiants au plus, nom affiché seulement.
+- **Livrables** :
+  - API : service et route, tests du service et HTTP (rôles, cloisonnement des organisations, plafond) ; contrat OpenAPI et SDK régénérés (363 opérations) ;
+  - interface : `usePeopleNames` lit les noms des identifiants rencontrés par lots, sans plus lire les membres ni l'annuaire ; « Personne hors du projet » disparaît ;
+  - inventaire (363/363), B-26 fait, D-80 ; série complète.
+- **Motif** : M-Liste.
+- **Fin** : arrêt et compte rendu à l'utilisateur, puis push de la branche sur son accord.
+
 ## 6. Dépendances
 
 - La phase A précède tout.

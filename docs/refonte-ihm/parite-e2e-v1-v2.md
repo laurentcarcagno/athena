@@ -2,7 +2,7 @@
 
 Établie en L71 (vérification de parité, phase K). L'ancienne suite compte **29 specs, 78 tests** (`e2e/tests/*.spec.ts`, la « suite actuelle de 78 tests » du prompt § 10, liste de parité fonctionnelle). La suite v2 compte **50 specs, 300 tests** en L71, **60 specs, 330 tests** en L84, **61 specs, 334 tests** en L85, **62 specs, 336 tests** en L86 (`e2e/tests-v2/*.spec.ts`), joués en mode `stub` (API simulée dans le navigateur, zéro service, `E2E_V2_MODE=stub`, port 3100 libre) ou `live` (vraie pile `deploy/dev`, `E2E_V2_PORT=3100`), toujours en série (`workers: 1`).
 
-Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou live) ou un test unitaire `apps/web-v2` (`*.test.tsx`, 1 865 tests en L71, 1 955 en L84, 1 959 en L85, 1 966 en L86) exerce le même comportement. « Écart » : le parcours v1 n'a pas d'équivalent v2 parce que la fonction n'est pas livrée — chaque écart renvoie à une ligne « écart » de `docs/ui-v2/inventaire.md`.
+Règle de lecture : un parcours de la v1 est couvert quand un test v2 (stub ou live) ou un test unitaire `apps/web-v2` (`*.test.tsx`, 1 865 tests en L71, 1 955 en L84, 1 959 en L85, 1 966 en L86, 1 965 en L87) exerce le même comportement. « Écart » : le parcours v1 n'a pas d'équivalent v2 parce que la fonction n'est pas livrée — chaque écart renvoie à une ligne « écart » de `docs/ui-v2/inventaire.md`.
 
 ## Ancienne suite → tests-v2
 

@@ -53,14 +53,13 @@ Les trois écarts restants de L84 sont tranchés par l'utilisateur (2026-12-03) 
 - `UNSTABLE_Toast*` de React Aria et l'enveloppe en `display: contents` : API instable, à revérifier à chaque montée de version.
 - Délai de `resync` après reconnexion sur un flux calme (25 à 28 s), lié à B-08.
 - `e2e/tests-v2/gantt.spec.ts:180` (édition du Gantt, étape « cycle refusé ») échoue une fois sur quatre à huit : la ligne est remplacée par le rechargement après écriture entre `boxOf` et le défilement (mesuré en L86, aussi sur HEAD).
+- `e2e/tests-v2/board.spec.ts:57` (page d'un board, dépôt au clavier par dnd-kit juste après le rechargement qui suit le premier déplacement) échoue par intermittence : 4 fois sur 6 avec la simulation d'avant L86 (mesuré en L87).
 
 ## 2. Besoins d'API ouverts
 
-`besoins-api.md` compte 22 besoins « à traiter » : B-02, B-04 à B-06, B-08 à B-14, B-16 à B-26. B-01, B-07 et B-15 sont faits ; B-03 est une hypothèse de déploiement.
+`besoins-api.md` compte 21 besoins « à traiter » : B-02, B-04 à B-06, B-08 à B-14, B-16 à B-25. B-01, B-07, B-15 et B-26 (L87) sont faits ; B-03 est une hypothèse de déploiement.
 
 Les aperçus d'impact de la phase J (B-19, B-21 à B-25) sont calculés côté client, faute d'opération d'aperçu dans l'API : l'aperçu peut s'écarter de ce que le serveur fera.
-
-Les noms des personnes (B-26, L86) viennent des membres du projet et, pour admin, pmo et pm, de l'annuaire de l'organisation : pour les autres rôles, une personne hors du projet s'affiche « Personne hors du projet ».
 
 ## 3. Écarts acceptés, sans action
 
