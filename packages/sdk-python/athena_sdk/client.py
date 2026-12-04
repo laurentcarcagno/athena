@@ -959,6 +959,10 @@ class _Member(_Group):
         """GET /v1/projects/{project}/members (rôles : athena-team-member, athena-admin, athena-pm)"""
         path = "/v1/projects/{project}/members".replace("{project}", urllib.parse.quote(str(project), safe=""))
         return self._client.request("GET", path, query=query)
+    def names(self, query: Optional[Dict[str, Any]] = None) -> Any:
+        """GET /v1/users/names (rôles : athena-team-member, athena-admin, athena-pm, athena-pmo, athena-finance)"""
+        path = "/v1/users/names"
+        return self._client.request("GET", path, query=query)
     def remove(self, project, subject, query: Optional[Dict[str, Any]] = None) -> Any:
         """DELETE /v1/projects/{project}/members/{subject} (rôles : athena-admin, athena-pm)"""
         path = "/v1/projects/{project}/members/{subject}".replace("{project}", urllib.parse.quote(str(project), safe="")).replace("{subject}", urllib.parse.quote(str(subject), safe=""))

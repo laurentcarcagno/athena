@@ -531,6 +531,8 @@ export class AthenaClient {
   readonly member = {
     /** GET /v1/projects/{project}/members · rôles : athena-team-member, athena-admin, athena-pm */
     list: (path: { project: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('GET', this.path('/v1/projects/{project}/members', path), { query }),
+    /** GET /v1/users/names · rôles : athena-team-member, athena-admin, athena-pm, athena-pmo, athena-finance */
+    names: (query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('GET', this.path('/v1/users/names', {}), { query }),
     /** DELETE /v1/projects/{project}/members/{subject} · rôles : athena-admin, athena-pm */
     remove: (path: { project: string; subject: string }, query?: Record<string, string | number | boolean | undefined>): Promise<unknown> => this.request('DELETE', this.path('/v1/projects/{project}/members/{subject}', path), { query }),
     /** PUT /v1/projects/{project}/members/{subject} · rôles : athena-admin, athena-pm */

@@ -24241,6 +24241,44 @@
     }
    }
   },
+  "/v1/users/names": {
+   "get": {
+    "operationId": "Member_names",
+    "tags": [
+     "Member"
+    ],
+    "parameters": [],
+    "security": [
+     {
+      "bearer": []
+     },
+     {
+      "session": []
+     }
+    ],
+    "x-athena-roles": [
+     "athena-team-member",
+     "athena-admin",
+     "athena-pm",
+     "athena-pmo",
+     "athena-finance"
+    ],
+    "responses": {
+     "200": {
+      "description": "Succès"
+     },
+     "401": {
+      "description": "Non authentifié"
+     },
+     "403": {
+      "description": "Rôle insuffisant"
+     },
+     "422": {
+      "description": "Validation"
+     }
+    }
+   }
+  },
   "/v1/webhooks": {
    "post": {
     "operationId": "Integrations_createWebhook",
