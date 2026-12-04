@@ -40,7 +40,7 @@ export function MembresView({ project, canWrite }: { project: string; canWrite: 
   const users = useUsers(canWrite);
   const writes = useMemberWrites(project, members.reload);
   // « Ajouté par » : le nom de la personne, jamais son identifiant de compte
-  const people = usePeopleNames(project);
+  const people = usePeopleNames();
 
   const [addOpen, setAddOpen] = useState(false);
   const [roleFor, setRoleFor] = useState<MemberView | null>(null);

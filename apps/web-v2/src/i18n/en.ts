@@ -8461,7 +8461,6 @@ export const en: Dictionary = {
     },
   },
   people: {
-    outsideProject: 'Person outside the project',
     unknownAccount: 'Unknown account',
   },
   shell: {

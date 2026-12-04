@@ -102,8 +102,8 @@ function AllocationsSection({
   const C = t.reports.charge;
   const A = C.allocations;
   const data = state.status === 'ready' ? state.value : null;
-  // la personne d'une allocation se lit par son nom (membres du projet, annuaire de l'organisation)
-  const people = usePeopleNames(project, data !== null && data.some((a) => a.subject));
+  // la personne d'une allocation se lit par son nom (`GET /v1/users/names`)
+  const people = usePeopleNames();
   return (
     <section className="ath-reports__section" aria-labelledby="ath-reports-charge-allocations">
       <SectionHead

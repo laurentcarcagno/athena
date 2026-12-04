@@ -1006,11 +1006,9 @@ export function chargeResponse(
   } = {},
 ): Response | null {
   const path = url.split('?')[0] ?? url;
-  // les membres du projet nomment la personne d'une allocation (jamais son identifiant de compte)
-  if (method === 'GET' && /\/v1\/projects\/[^/]+\/members$/.test(path))
-    return json(200, [
-      { subject: 'ada.dev', username: 'ada.dev', displayName: 'Ada Lovelace', role: 'member' },
-    ]);
+  // la lecture des noms (B-26) nomme la personne d'une allocation (jamais son identifiant de compte)
+  if (method === 'GET' && path === '/v1/users/names')
+    return json(200, [{ subject: 'ada.dev', name: 'Ada Lovelace' }]);
   if (method === 'GET' && /\/v1\/projects\/[^/]+\/allocations$/.test(path))
     return opts.fail === 'allocations' ? json(500) : json(200, ALLOCATIONS_RESPONSE);
   if (method === 'GET' && /\/v1\/projects\/[^/]+\/planned-vs-consumed$/.test(path))

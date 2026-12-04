@@ -13,14 +13,17 @@ const json = (status: number, body: unknown) =>
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** Une session `roles`, les membres de NOVA et l'annuaire de l'organisation ; les lectures demandées sont consignées. */
-function stub(roles: string[], users: number = 200) {
+/** Une session, et les noms de l'organisation (`GET /v1/users/names`) ; les lectures demandées sont consignées. */
+function stub(options: { fail?: boolean } = {}) {
   const asked: string[] = [];
+  const directory: Record<string, { username: string; displayName: string }> = {
+    'u-1': { username: 'alice', displayName: 'Alice Martin' },
+    'u-2': { username: 'bob', displayName: '' },
+  };
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      asked.push(url);
       if (url === '/auth/session')
         return json(200, {
           authenticated: true,
@@ -30,22 +33,24 @@ function stub(roles: string[], users: number = 200) {
             username: 'ada',
             name: 'Ada Lovelace',
             email: null,
-            roles,
+            roles: ['athena-team-member'],
             groups: [],
           },
         });
-      if (url === '/v1/projects/NOVA/members')
-        return json(200, [
-          { subject: 'u-1', username: 'alice', displayName: 'Alice Martin', role: 'member' },
-          { subject: 'u-2', username: 'bob', displayName: '', role: 'member' },
-        ]);
-      if (url === '/v1/users')
-        return users === 200
-          ? json(200, [
-              { subject: 'u-1', username: 'alice', displayName: 'Alice M.' },
-              { subject: 'u-9', username: 'zoe', displayName: 'Zoé Durand' },
-            ])
-          : json(users, { error: 'forbidden', message: 'Refusé' });
+      asked.push(url);
+      if (url.startsWith('/v1/users/names?')) {
+        if (options.fail) return json(500, { error: 'panne', message: 'Panne' });
+        const subjects = (new URL(url, 'http://x').searchParams.get('subjects') ?? '').split(',');
+        return json(
+          200,
+          subjects
+            .filter((s) => directory[s])
+            .map((s) => ({
+              subject: s,
+              name: directory[s]!.displayName || directory[s]!.username,
+            })),
+        );
+      }
       return json(404, {});
     }),
   );
@@ -64,6 +69,8 @@ describe('annuaire des personnes', () => {
       { subject: 'c', name: 'Chloé' },
       { subject: '', displayName: 'Personne' },
       { subject: 'd' },
+      // membre sans compte connu : l'API rend l'identifiant comme nom, il est écarté
+      { subject: '4f556003-dbdf', displayName: '4f556003-dbdf', username: '4f556003-dbdf' },
       null,
     ]);
     expect([...names]).toEqual([
@@ -82,55 +89,50 @@ describe('annuaire des personnes', () => {
 });
 
 describe('noms des personnes d’un écran', () => {
-  it('chef de projet : membres du projet puis annuaire de l’organisation ; un compte inconnu ne montre jamais son identifiant', async () => {
-    const asked = stub(['athena-pm', 'athena-team-member']);
-    const { result } = renderHook(() => usePeopleNames('NOVA'), { wrapper });
-    // tant que rien n'est lu : aucun identifiant à l'écran
-    expect(result.current.nameOf('u-1')).toBe('');
-    await waitFor(() => expect(result.current.ready).toBe(true));
-    expect(asked).toContain('/v1/projects/NOVA/members');
-    expect(asked).toContain('/v1/users');
-    // le nom du projet l'emporte sur celui de l'annuaire ; un nom vide prend l'identifiant de connexion
-    expect(result.current.nameOf('u-1')).toBe('Alice Martin');
-    expect(result.current.nameOf('u-2')).toBe('bob');
-    expect(result.current.nameOf('u-9')).toBe('Zoé Durand');
-    expect(result.current.nameOf('me-1')).toBe('Ada Lovelace');
-    expect(result.current.nameOf('d668eeb1-805d-453a-ad95-e0bb408aa7df')).toBe('Compte inconnu');
-    expect(result.current.nameOf(null)).toBe('');
-    expect(result.current.known('u-9')).toBe(true);
-    expect(result.current.known('me-1')).toBe(true);
-    expect(result.current.known('d668eeb1-805d-453a-ad95-e0bb408aa7df')).toBe(false);
-    expect(result.current.known(null)).toBe(false);
+  it('les identifiants rencontrés partent ensemble vers la lecture des noms ; aucun identifiant ne s’affiche, même inconnu', async () => {
+    const asked = stub();
+    const { result } = renderHook(
+      () => {
+        const people = usePeopleNames();
+        return {
+          people,
+          shown: ['u-1', 'u-2', 'd668eeb1-805d-453a-ad95-e0bb408aa7df', 'me-1'].map(people.nameOf),
+        };
+      },
+      { wrapper },
+    );
+    await waitFor(() =>
+      expect(result.current.shown).toEqual([
+        'Alice Martin',
+        'bob',
+        'Compte inconnu',
+        'Ada Lovelace',
+      ]),
+    );
+    // une seule lecture, l'utilisateur connecté n'y est pas
+    expect(asked).toEqual([
+      `/v1/users/names?subjects=${encodeURIComponent('u-1,u-2,d668eeb1-805d-453a-ad95-e0bb408aa7df')}`,
+    ]);
+    expect(result.current.people.known('u-1')).toBe(true);
+    expect(result.current.people.known('me-1')).toBe(true);
+    expect(result.current.people.known('d668eeb1-805d-453a-ad95-e0bb408aa7df')).toBe(false);
+    expect(result.current.people.nameOf(null)).toBe('');
   });
 
-  it('membre d’équipe : les membres seulement, une personne hors du projet est dite telle', async () => {
-    const asked = stub(['athena-team-member']);
-    const { result } = renderHook(() => usePeopleNames('NOVA'), { wrapper });
-    await waitFor(() => expect(result.current.ready).toBe(true));
-    expect(asked).not.toContain('/v1/users');
-    expect(result.current.nameOf('u-1')).toBe('Alice Martin');
-    expect(result.current.nameOf('u-9')).toBe('Personne hors du projet');
+  it('plus de 100 identifiants : plusieurs lectures de 100 au plus', async () => {
+    const asked = stub();
+    const many = Array.from({ length: 150 }, (_, i) => `x-${i}`);
+    const { result } = renderHook(() => many.map(usePeopleNames().nameOf), { wrapper });
+    await waitFor(() => expect(result.current.every((n) => n === 'Compte inconnu')).toBe(true));
+    expect(asked).toHaveLength(2);
+    expect(asked.map((u) => decodeURIComponent(u).split('=')[1]!.split(',').length)).toEqual([
+      100, 50,
+    ]);
   });
 
-  it('un annuaire refusé laisse les membres du projet ; sans projet ni annuaire lisible, rien n’est lu', async () => {
-    stub(['athena-pm'], 403);
-    const { result } = renderHook(() => usePeopleNames('NOVA'), { wrapper });
-    await waitFor(() => expect(result.current.ready).toBe(true));
-    expect(result.current.nameOf('u-1')).toBe('Alice Martin');
-
-    const asked = stub(['athena-team-member']);
-    const idle = renderHook(() => usePeopleNames(), { wrapper });
-    await waitFor(() => expect(idle.result.current.ready).toBe(true));
-    expect(asked.filter((url) => url !== '/auth/session')).toEqual([]);
-    expect(idle.result.current.nameOf('me-1')).toBe('Ada Lovelace');
-  });
-
-  it('désactivé : aucune lecture', async () => {
-    const asked = stub(['athena-admin']);
-    const { result } = renderHook(() => usePeopleNames('NOVA', false), { wrapper });
-    await waitFor(() => expect(asked).toContain('/auth/session'));
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(asked.filter((url) => url !== '/auth/session')).toEqual([]);
-    expect(result.current.ready).toBe(false);
+  it('une lecture en panne laisse « Compte inconnu », jamais l’identifiant', async () => {
+    stub({ fail: true });
+    const { result } = renderHook(() => usePeopleNames().nameOf('u-1'), { wrapper });
+    await waitFor(() => expect(result.current).toBe('Compte inconnu'));
   });
 });

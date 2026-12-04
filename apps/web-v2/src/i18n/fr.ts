@@ -8541,9 +8541,8 @@ export const fr = {
         'La pseudonymisation d’un compte est instruite par l’administrateur, section RGPD de l’administration.',
     },
   },
-  /** Une personne nommée d'après son identifiant de compte (`shell/people-names.ts`) quand l'annuaire lisible ne la connaît pas. */
+  /** Une personne désignée par un identifiant de compte que l'organisation ne connaît pas (`shell/people-names.ts`). */
   people: {
-    outsideProject: 'Personne hors du projet',
     unknownAccount: 'Compte inconnu',
   },
   shell: {

@@ -263,6 +263,15 @@ function stubApi(
         }
         return json(200, options.filters ?? FILTERS);
       }
+      // noms des comptes (B-26) : u1 et u2 sont des comptes de l'organisation
+      if (url.startsWith('/v1/users/names?'))
+        return json(
+          200,
+          [
+            { subject: 'u1', name: 'Ada' },
+            { subject: 'u2', name: 'Bob' },
+          ].filter((p) => decodeURIComponent(url).split('=')[1]!.split(',').includes(p.subject)),
+        );
       if (/^\/v1\/projects\/SAT1\/members$/.test(url))
         return json(200, [
           { subject: 'u1', displayName: 'Ada', username: 'ada' },
@@ -561,9 +570,9 @@ describe('vue du tracker (L29)', () => {
     });
     const view = mount('/p/SAT1/t/SRS/tableau');
     const grid = await screen.findByRole('grid', { name: 'Exigences logicielles' });
-    // u2 est membre du projet ; l'autre compte n'est pas lisible pour un membre d'équipe
+    // u2 est un compte de l'organisation ; l'autre identifiant ne l'est pas
     expect(await within(grid).findByText('Bob')).toBeTruthy();
-    expect(within(grid).getByText('Personne hors du projet')).toBeTruthy();
+    expect(within(grid).getByText('Compte inconnu')).toBeTruthy();
     expect(within(grid).queryByText(/d668eeb1/)).toBeNull();
     expect(within(grid).queryByText('u2')).toBeNull();
     view.unmount();

@@ -128,7 +128,7 @@ describe('rapport Charge (L52) : allocations, planifié/consommé, finances', ()
     expect(allocations).toBeTruthy();
     expect(screen.getByText(T.allocations.summary(2, '2,5'))).toBeTruthy();
     const allocTable = screen.getByRole('table', { name: T.allocations.tableCaption('ARI') });
-    // la personne est nommée (membres du projet), jamais par son identifiant de compte
+    // la personne est nommée (lecture des noms), jamais par son identifiant de compte
     expect(await within(allocTable).findByText('Ada Lovelace')).toBeTruthy();
     expect(within(allocTable).queryByText('ada.dev')).toBeNull();
     expect(

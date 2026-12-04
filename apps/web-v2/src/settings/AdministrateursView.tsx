@@ -45,7 +45,7 @@ export function AdministrateursView({
   const writes = useTrackerAdminWrites(project, tracker, adminsReload);
   const users = useUsers(canManage);
   // une délégation sans nom rendu par l'API se nomme par l'annuaire lisible, jamais par l'identifiant de compte
-  const people = usePeopleNames(project);
+  const people = usePeopleNames();
 
   const [addOpen, setAddOpen] = useState(false);
   const [revokeFor, setRevokeFor] = useState<TrackerAdminView | null>(null);

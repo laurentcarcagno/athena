@@ -168,10 +168,7 @@ function TrackerScreenReady({
 
   const views = useMemo(() => viewsFor(def.typeKey, types), [def.typeKey, types]);
   // Les champs « personne » se lisent par le nom, jamais par l'identifiant de compte.
-  const people = usePeopleNames(
-    project,
-    (def.fields ?? []).some((f) => f.type === 'user'),
-  );
+  const people = usePeopleNames();
   const { filters, reload: reloadFilters } = useFilters(project, trackerKey);
   const writes = useFilterWrites(project, trackerKey);
 

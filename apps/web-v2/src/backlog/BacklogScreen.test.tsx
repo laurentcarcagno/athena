@@ -52,10 +52,15 @@ function stubApi(options: { failBacklog?: boolean; roles?: string[] } = {}) {
       if (url === '/v1/projects/ARI/modules')
         return json(200, { modules: ['overview', 'trackers', 'planning', 'activity', 'members'] });
       if (url === '/v1/projects/ARI/trackers') return json(200, []);
-      if (url === '/v1/projects/ARI/members')
-        return json(200, [
-          { subject: 'alice', username: 'alice', displayName: 'Alice Martin', role: 'member' },
-        ]);
+      if (url === '/v1/projects/ARI/members') return json(200, []);
+      // noms des responsables (B-26) : alice est un compte de l'organisation, bob ne l'est pas
+      if (url.startsWith('/v1/users/names?'))
+        return json(
+          200,
+          decodeURIComponent(url).includes('alice')
+            ? [{ subject: 'alice', name: 'Alice Martin' }]
+            : [],
+        );
       if (url === '/v1/projects/ARI/backlog' && options.failBacklog)
         return json(500, { error: 'panne', message: 'panne serveur' });
       const backlog = backlogResponse(url, method, body, calls.writes);

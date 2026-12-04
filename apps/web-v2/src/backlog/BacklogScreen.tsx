@@ -91,7 +91,7 @@ export function BacklogScreen() {
   const backlog = useBacklog(p);
   const sprints = useSprints(p);
   // les cartes nomment leur responsable : jamais d'avatar tiré d'un identifiant de compte
-  const people = usePeopleNames(p);
+  const people = usePeopleNames();
 
   if (backlog.state.status === 'loading' || sprints.state.status === 'loading')
     return (
