@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Put, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Put, Query, Req } from '@nestjs/common';
 import { z } from 'zod';
 import { Roles, type AuthedRequest } from '../auth/auth.guard';
 import { BodySchema } from '../openapi/body-schema';
@@ -19,6 +19,17 @@ export class MemberController {
   @Get('users')
   async users(@Req() request: AuthedRequest) {
     return this.members.users((await this.orgs.resolve(request.principal!)).organizationId);
+  }
+
+  /**
+   * Noms affichés des comptes désignés par leur identifiant (`?subjects=a,b`, 100 au plus), pour tous les rôles (B-26) : nommer les
+   * personnes que les autres réponses désignent par leur identifiant. Ni e-mail ni rôle ; un identifiant inconnu est absent.
+   */
+  @Roles('athena-team-member', 'athena-admin', 'athena-pm', 'athena-pmo', 'athena-finance')
+  @Get('users/names')
+  async names(@Req() request: AuthedRequest, @Query('subjects') subjects = '') {
+    const list = String(subjects).split(',').map((s) => s.trim()).filter((s) => s !== '' && s.length <= 255);
+    return this.members.names((await this.orgs.resolve(request.principal!)).organizationId, list);
   }
 
   @Roles('athena-team-member', 'athena-admin', 'athena-pm')

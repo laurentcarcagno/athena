@@ -53,6 +53,19 @@ suite('acteurs de projet et rôles (intégration)', () => {
     expect((await members.users(org)).map((u) => u.username)).toEqual(['admin.dev', 'pm.dev', 'user.dev']);
   });
 
+  it('nomme les comptes de l’organisation par leur identifiant (B-26) : nom, à défaut identifiant de connexion ; inconnu absent ; 100 au plus', async () => {
+    await new Db(testDb.pool).tx(org, (c) => c.query('insert into user_account (organization_id, subject, username, display_name, email) values ($1,$2,$3,$4,$5)', [org, 'sub-blank', 'blank.dev', '', null]));
+    expect(await members.names(org, ['sub-user', 'sub-blank', 'sub-inconnu', 'sub-user'])).toEqual([
+      { subject: 'sub-blank', name: 'blank.dev' },
+      { subject: 'sub-user', name: 'User Dev' },
+    ]);
+    expect(await members.names(org, [])).toEqual([]);
+    // une autre organisation ne nomme pas ces comptes
+    expect(await members.names(crypto.randomUUID(), ['sub-user'])).toEqual([]);
+    const many = Array.from({ length: 101 }, (_, i) => `sub-${i}`);
+    expect(await code(members.names(org, many))).toMatch(/^validation:/);
+  });
+
   it('l’administrateur nomme un chef de projet ; seul ce chef (ou un administrateur) gère ensuite le projet', async () => {
     expect(await code(members.requireManager(org, 'ARI', pm))).toMatch(/^forbidden:Vous n’êtes pas chef du projet ARI/);
     await members.set(org, 'ARI', 'sub-pm', 'manager', admin);

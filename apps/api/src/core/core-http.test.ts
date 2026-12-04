@@ -322,6 +322,25 @@ suite('API REST du noyau', () => {
     expect((await call('PUT', '/v1/projects/ARI/trackers/BUG/admins/inconnu', admin)).statusCode).toBe(404);
   });
 
+  it('noms des comptes (B-26) : lus par tous les rôles, sans e-mail, bornés à l’organisation et à 100 identifiants', async () => {
+    const admin = new Pool({ connectionString: withDb(DB) });
+    await admin.query(
+      `insert into user_account (organization_id, subject, username, display_name, email)
+       select id, 'u-alice', 'alice', 'Alice Martin', 'alice@example.test' from organization where key = 'demo'`);
+    await admin.end();
+    for (const roles of [['athena-team-member'], ['athena-director'], ['athena-qa'], ['athena-finance'], ['athena-pmo']]) {
+      const response = await call('GET', '/v1/users/names?subjects=u-alice,u-inconnu', await token(roles));
+      expect(response.statusCode, roles.join()).toBe(200);
+      expect(response.json()).toEqual([{ subject: 'u-alice', name: 'Alice Martin' }]);
+    }
+    expect((await call('GET', '/v1/users/names', await token(['athena-team-member']))).json()).toEqual([]);
+    expect((await call('GET', '/v1/users/names?subjects=u-alice', undefined)).statusCode).toBe(401);
+    // l'autre organisation ne nomme pas ce compte
+    expect((await call('GET', '/v1/users/names?subjects=u-alice', await token(['athena-admin'], ['/org-autre']))).json()).toEqual([]);
+    const many = Array.from({ length: 101 }, (_, i) => `u-${i}`).join(',');
+    expect((await call('GET', `/v1/users/names?subjects=${many}`, await token(['athena-team-member']))).statusCode).toBe(422);
+  });
+
   it("isole les organisations : l'autre organisation ne voit rien", async () => {
     const other = await token(['athena-team-member'], ['/org-autre']);
     expect((await call('GET', '/v1/projects/ARI/artifacts/ARI-BUG-0001', other)).statusCode).toBe(404);

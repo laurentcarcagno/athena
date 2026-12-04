@@ -5,6 +5,10 @@ import { audit } from './tracker.service';
 export type MemberRole = 'manager' | 'member';
 export interface MemberView { subject: string; username: string; displayName: string; email: string | null; role: MemberRole; addedBy: string }
 export interface UserView { subject: string; username: string; displayName: string; email: string | null }
+/** Nom affiché d'un compte (B-26) : le nom, à défaut l'identifiant de connexion. Ni e-mail ni rôle. */
+export interface UserName { subject: string; name: string }
+/** Plafond d'identifiants par lecture des noms (`GET /v1/users/names`). */
+export const NAMES_LIMIT = 100;
 
 /** Acteurs d'un projet. Un administrateur gère tous les projets ; un chef de projet gère ceux dont il est `manager`. */
 export class MemberService {
@@ -14,6 +18,21 @@ export class MemberService {
     return this.db.tx(organizationId, async (c) => (await c.query(
       'select subject, username, display_name, email from user_account order by lower(display_name), username',
     )).rows.map((r) => ({ subject: r.subject, username: r.username, displayName: r.display_name, email: r.email })));
+  }
+
+  /**
+   * Noms affichés des comptes de l'organisation désignés par leur identifiant (B-26) : les réponses de l'API portent l'identifiant
+   * de compte des personnes (champs « personne », responsables, auteurs d'ajout, allocations, taux) ; tout rôle les nomme ainsi,
+   * y compris une personne hors du projet. Un identifiant inconnu de l'organisation est simplement absent de la réponse.
+   */
+  async names(organizationId: string, subjects: readonly string[]): Promise<UserName[]> {
+    const wanted = [...new Set(subjects)];
+    if (wanted.length === 0) return [];
+    if (wanted.length > NAMES_LIMIT) throw validation([`subjects : ${NAMES_LIMIT} identifiants au plus`]);
+    return this.db.tx(organizationId, async (c) => (await c.query(
+      `select subject, coalesce(nullif(display_name, ''), username) as name from user_account
+        where subject = any($1::text[]) order by subject`, [wanted],
+    )).rows.map((r) => ({ subject: r.subject as string, name: r.name as string })));
   }
 
   async members(organizationId: string, projectKey: string): Promise<MemberView[]> {
