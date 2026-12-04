@@ -217,4 +217,5 @@ Gabarit :
 - Besoin : la recherche (`GET /v1/projects/:p/search`), le backlog, les membres (`addedBy`), les allocations et les taux rendent l'identifiant de compte (`subject`) des personnes, sans leur nom. L'interface les nomme par `GET /v1/projects/:p/members` (tous les rôles du projet) et `GET /v1/users` (admin, pmo, pm seulement). Une personne qui n'est pas membre du projet (responsable d'un ticket ajouté puis retiré du projet, compte d'amorçage) reste sans nom pour `team-member`, `qa`, `manager` et `director`. Deux réponses possibles : un dictionnaire `userNames` (identifiant vers nom affiché) dans les réponses qui portent des identifiants de compte, comme le fait déjà `GET …/artifacts/:clé` ; ou une lecture des noms (`GET /v1/users/names?subjects=…`, nom affiché seulement) ouverte à tous les rôles du projet.
 - Contournement dans la v2 : le résolveur `usePeopleNames` (D-79) affiche « Personne hors du projet » à la place de l'identifiant ; un avatar ne tire pas d'initiales de ce libellé.
 - Lot qui le découvre : L86.
-- Statut : à traiter
+- Réponse : L87 (décision de l'utilisateur du 2026-12-04) : `GET /v1/users/names?subjects=` (`Member_names`), lisible par tous les rôles, nom affiché seulement, 100 identifiants au plus ; l'interface ne lit plus les membres ni l'annuaire pour nommer (D-80).
+- Statut : fait

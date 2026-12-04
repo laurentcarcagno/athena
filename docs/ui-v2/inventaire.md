@@ -1,6 +1,6 @@
 # Inventaire des opérations d’API et de leur place dans l’interface v2
 
-Chaque opération de `docs/api/openapi.json` (362) a une ligne ici, avec l’écran ou l’action qui l’expose et les rôles autorisés. Le test `apps/web-v2/src/inventory.test.ts` compare ce fichier à l’OpenAPI : identifiant, méthode, chemin et rôles doivent correspondre, et aucune opération ne reste sans place.
+Chaque opération de `docs/api/openapi.json` (363) a une ligne ici, avec l’écran ou l’action qui l’expose et les rôles autorisés. Le test `apps/web-v2/src/inventory.test.ts` compare ce fichier à l’OpenAPI : identifiant, méthode, chemin et rôles doivent correspondre, et aucune opération ne reste sans place.
 
 ## Lecture
 
@@ -24,7 +24,7 @@ Chaque opération de `docs/api/openapi.json` (362) a une ligne ici, avec l’éc
 | Baselines | 4 | placé (L02) |
 | Code et livraison | 15 | placé (L02) |
 | Normatif | 26 | placé (L03) |
-| Accès | 10 | placé (L03) |
+| Accès | 11 | placé (L03, lecture des noms : L87) |
 | Approbations | 3 | placé (L03) |
 | Tableaux de bord | 31 | placé (L03) |
 | Équipes | 19 | placé (L03) |
@@ -39,13 +39,15 @@ Chaque opération de `docs/api/openapi.json` (362) a une ligne ici, avec l’éc
 | Metrics | 1 | placé (L03) |
 | GraphQL | 2 | placé (L03) |
 | OpenApi | 1 | placé (L03) |
-| **Total** | **362** | toutes les opérations sont placées |
+| **Total** | **363** | toutes les opérations sont placées |
 
 Résolution au lot L71 (objectif du plan « 358 sur 358 », devenu 362 opérations après L07) : **362/362 — 329 « oui », 33 « écart » justifié, 0 « non »**.
 
 Vérification au lot L84 (fin de la phase L, lots L73 à L83) : **362/362 — 359 « oui », 3 « écart », 0 « non »**. Les 3 écarts (`SavedFilter_setDefault`, `Integrations_indexDocs`, `Notify_mentionable`) sont des opérations remplacées par d'autres, la fonction est livrée ; leur acceptation revient à l'utilisateur (D-77).
 
 Lot L85 (décision de l’utilisateur du 2026-12-03) : **362/362 — 361 « oui », 1 « écart » accepté, 0 « non »**. `SavedFilter_setDefault` et `Notify_mentionable` sont livrés ; `Integrations_indexDocs`, contrat de la CI sans saisie possible dans l’interface, reste un écart accepté (D-78).
+
+Lot L87 (accord de l’utilisateur du 2026-12-04 pour modifier l’API, B-26) : **363/363 — 362 « oui », 1 « écart » accepté, 0 « non »**. `Member_names` (`GET /v1/users/names`) nomme, pour tous les rôles, les personnes que les réponses désignent par leur identifiant de compte (D-80).
 
 
 ## Tickets
@@ -294,6 +296,7 @@ Source : tags Access, Member. Livrées en L62 : Paramètres du projet, sections 
 | `Member_set` | `PUT /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres (L62) : Ajouter un membre ou changer son rôle (responsable ou membre), aperçu d’impact avant validation | admin, pm | responsable du projet | oui |
 | `Member_remove` | `DELETE /v1/projects/{project}/members/{subject}` | Paramètres du projet, Membres (L62) : Retirer un membre (confirmation avec aperçu d’impact) | admin, pm | responsable du projet | oui |
 | `Member_users` | `GET /v1/users` | Paramètres du projet, Membres (L62) : choix d’une personne de l’organisation à ajouter ; Capacité, Équipes (L59) : sélecteur d’ajout de membre | admin, pm, pmo | — | oui |
+| `Member_names` | `GET /v1/users/names` | Coque, noms des personnes (L87, B-26) : nom affiché des comptes que les réponses désignent par leur identifiant (liste du tracker, backlog, Paramètres du projet, Membres et Administrateurs, Charge, Capacité), par lots de 100 | tous | — | oui |
 | `Access_list` | `GET /v1/projects/{project}/access-lists` | Paramètres du projet, Accès (L62) : listes d’ayants droit du projet et de ses trackers | admin, pm | — | oui |
 | `Access_set` | `PUT /v1/projects/{project}/access-lists` | Paramètres du projet, Accès (L62) : définir une liste d’ayants droit (projet ou tracker), aperçu d’impact (ajoutés/retirés) avant validation | admin, pm | — | oui |
 | `Access_remove` | `DELETE /v1/projects/{project}/access-lists` | Paramètres du projet, Accès (L62) : Retirer une liste d’ayants droit (le tracker revient aux droits du projet), confirmation avec aperçu | admin, pm | — | oui |

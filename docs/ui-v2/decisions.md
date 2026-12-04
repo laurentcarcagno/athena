@@ -1104,5 +1104,15 @@ Gabarit :
   - les éléments profonds (cartes du backlog) reçoivent le résolveur par `PeopleNamesContext`, pour une seule lecture par écran ;
   - les listes de choix (Taux, Équipes) écrivent « nom (identifiant de connexion) » (`personLabel`) au lieu de « nom (identifiant de compte) », comme Membres et Administrateurs ;
   - ce que l'API nomme déjà n'est pas touché : fiche ticket (`userNames`), board (`assigneeName`), charge de travail du tableau de bord, historique, approbations.
-- Écarts et limites : une personne hors du projet reste sans nom pour team-member, qa, manager et director (B-26).
+- Écarts et limites : une personne hors du projet reste sans nom pour team-member, qa, manager et director (B-26). Levé en L87 (D-80) : les noms viennent désormais de `GET /v1/users/names`.
 - Alternatives écartées : ajouter les noms aux réponses de l'API (back-end figé, besoin B-26) ; afficher l'identifiant en repli (ce que la demande proscrit) ; lire l'annuaire dans chaque cellule ou carte (une lecture par élément).
+
+## D-80 : Lecture des noms des comptes pour tous les rôles (lot L87, phase L, B-26)
+
+- Contexte : en L86 (D-79), l'interface nommait les personnes par les membres du projet et, pour admin, pmo et pm, par l'annuaire de l'organisation (`GET /v1/users`, qui rend aussi les e-mails). Une personne hors du projet restait sans nom pour les autres rôles (B-26), et le rôle finance ne nommait pas les taux. Décision de l'utilisateur (2026-12-04) : modifier l'API (exception à la règle 14, comme L22).
+- Décision :
+  - **API** : `GET /v1/users/names?subjects=a,b` (`Member_names`), ouverte à tous les rôles (membre d'équipe et ceux qui en ont les droits, administrateur, chef de projet, PMO, finance), rend `[{ subject, name }]` pour les comptes de l'organisation : le nom affiché, à défaut l'identifiant de connexion ; ni e-mail ni rôle. 100 identifiants au plus (422 au-delà), doublons fusionnés, identifiant inconnu absent de la réponse, organisation bornée par la sécurité des lignes (`db.tx`). Pas de dictionnaire de noms ajouté à chaque réponse (recherche, backlog, membres, allocations, taux) : une seule opération sert tous les écrans sans changer la forme des réponses existantes ;
+  - **interface** : `usePeopleNames()` n'a plus d'argument. Chaque identifiant que `nameOf` rencontre est demandé une fois par écran ; ceux d'un même rendu partent ensemble (lecture planifiée hors du rendu), par lots de 100. `''` pendant la lecture, puis le nom, ou « Compte inconnu » (compte absent de l'organisation, ou lecture en panne) ; l'utilisateur connecté se nomme sans lecture. Un « nom » égal à l'identifiant (membre sans compte connu, que `…/members` rend ainsi) est écarté.
+- Écarts et limites : la lecture des noms suit celle des données (un aller-retour de plus avant l'affichage des noms). Un compte effacé (RGPD) porte le nom que l'effacement lui laisse.
+- Alternatives écartées : dictionnaire `userNames` dans chaque réponse qui porte des identifiants (six services à changer, formes de réponse modifiées) ; ouvrir `GET /v1/users` à tous les rôles (e-mails de toute l'organisation exposés) ; garder les membres et l'annuaire en premier recours (trois lectures au lieu d'une, logique de rôles dans l'interface).
+
