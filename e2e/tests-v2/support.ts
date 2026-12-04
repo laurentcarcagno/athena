@@ -284,10 +284,9 @@ export async function stubApi(
       mttrHours: null,
     }),
   );
-  // Les noms des personnes (L86, `shell/people-names.ts`) : membres du projet et annuaire de l'organisation, vides par défaut
-  // (une spec qui affiche des personnes pose ses propres routes après `stubApi`, la dernière route posée gagne).
-  await page.route(/\/v1\/projects\/[^/]+\/members$/, (route) => json(route, []));
-  await page.route(/\/v1\/users(\?.*)?$/, (route) => json(route, []));
+  // Les noms des personnes (L86-L87, `shell/people-names.ts`, `GET /v1/users/names`) : aucun compte connu par défaut (une spec qui
+  // affiche des personnes pose sa propre route après `stubApi`, la dernière route posée gagne).
+  await page.route(/\/v1\/users\/names(\?.*)?$/, (route) => json(route, []));
   // Ce que lit le rapport Charge des Rapports (L52) sur `/p/:p/rapports/charge` : allocations vides, planifié/consommé
   // vide, finances 404 (module `ppm.finance` inactif) — vides par défaut (les specs qui l’exercent posent `stubCharge`
   // après `stubApi`, la dernière route posée gagne).
@@ -4189,11 +4188,9 @@ export async function stubCharge(page: Page, project = 'ARI'): Promise<{ gets: s
     const url = new URL(route.request().url());
     calls.gets.push(`GET ${url.pathname}${url.search}`);
   };
-  // la personne de l'allocation nominative, nommée par les membres du projet (L86)
-  await page.route(/\/v1\/projects\/[^/]+\/members$/, (route) =>
-    json(route, [
-      { subject: 'ada.dev', username: 'ada.dev', displayName: 'Ada Lovelace', role: 'member' },
-    ]),
+  // la personne de l'allocation nominative, nommée par la lecture des noms (L87)
+  await page.route(/\/v1\/users\/names(\?.*)?$/, (route) =>
+    json(route, [{ subject: 'ada.dev', name: 'Ada Lovelace' }]),
   );
   await page.route(/\/v1\/projects\/[^/]+\/allocations$/, (route) => {
     read(route);

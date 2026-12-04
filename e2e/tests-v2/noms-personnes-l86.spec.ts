@@ -12,10 +12,10 @@ import {
 } from './support';
 
 /**
- * Noms des personnes à la place des identifiants de compte (L86, D-79) : la liste du tracker nomme le responsable d'un ticket
- * par les membres du projet et l'annuaire de l'organisation, colonnes comme regroupement, et n'écrit jamais un identifiant de
- * compte (texte ni nom accessible). En mode `stub`, la recherche rend des identifiants et les deux lectures les nomment ; en
- * mode `live`, la liste du tracker BUG d'ARI est lue sur la pile réelle.
+ * Noms des personnes à la place des identifiants de compte (L86-L87, D-79, D-80) : la liste du tracker nomme le responsable
+ * d'un ticket par la lecture des noms (`GET /v1/users/names`, une lecture par lot d'identifiants), colonnes comme regroupement,
+ * et n'écrit jamais un identifiant de compte (texte ni nom accessible). En mode `stub`, la recherche rend des identifiants et la
+ * lecture des noms les nomme ; en mode `live`, la liste du tracker BUG d'ARI et ses membres sont lus sur la pile réelle.
  */
 
 const MEMBER = 'd668eeb1-805d-453a-ad95-e0bb408aa7df';
@@ -35,10 +35,10 @@ const shown = (page: Page) =>
     ].join('\n'),
   );
 
-test.describe('Noms des personnes L86 : API simulée', () => {
+test.describe('Noms des personnes L86-L87 : API simulée', () => {
   test.skip(!STUB, 'Mode live : plus bas.');
 
-  test('la colonne « Responsable » et son regroupement nomment la personne (membre du projet, annuaire), sans identifiant de compte', async ({
+  test('la colonne « Responsable » et son regroupement nomment la personne (membre du projet ou non), sans identifiant de compte', async ({
     page,
   }) => {
     const csp = await watchCsp(page);
@@ -48,28 +48,30 @@ test.describe('Noms des personnes L86 : API simulée', () => {
     const [first, second] = sim.hits as Array<{ values: Record<string, unknown> }>;
     first!.values = { ...first!.values, assignee: MEMBER };
     second!.values = { ...second!.values, assignee: OUTSIDER };
-    await page.route(/\/v1\/projects\/ARI\/members$/, (route) =>
-      route.fulfill({
-        json: [{ subject: MEMBER, username: 'remi.d', displayName: 'Rémi Dupuis', role: 'member' }],
-      }),
-    );
-    // l'administrateur lit l'annuaire de l'organisation : la personne hors du projet y est nommée
-    await page.route(/\/v1\/users$/, (route) =>
-      route.fulfill({
-        json: [
-          { subject: OUTSIDER, username: 'zoe.d', displayName: 'Zoé Durand', email: null },
-          { subject: MEMBER, username: 'remi.d', displayName: 'R. Dupuis', email: null },
-        ],
-      }),
-    );
+    // la lecture des noms (L87, B-26) nomme les deux comptes, membre du projet ou non ; elle est consignée
+    const asked: string[] = [];
+    await page.route(/\/v1\/users\/names(\?.*)?$/, (route) => {
+      const subjects = new URL(route.request().url()).searchParams.get('subjects') ?? '';
+      asked.push(subjects);
+      const known: Record<string, string> = { [MEMBER]: 'Rémi Dupuis', [OUTSIDER]: 'Zoé Durand' };
+      return route.fulfill({
+        json: subjects
+          .split(',')
+          .filter((s) => known[s])
+          .map((s) => ({ subject: s, name: known[s] })),
+      });
+    });
 
     await page.goto(`${BASE}p/ARI/t/SRS/tableau`);
     await expectStart(page);
     const grid = page.getByRole('grid', { name: 'Exigences logicielles' });
-    // le nom du projet l'emporte sur celui de l'annuaire
     await expect(grid.getByText('Rémi Dupuis', { exact: true })).toBeVisible();
     await expect(grid.getByText('Zoé Durand', { exact: true })).toBeVisible();
     expect(await shown(page)).not.toMatch(UUID);
+    // une seule lecture pour les deux comptes
+    expect(asked.map((s) => s.split(',').sort().join(','))).toEqual([
+      [MEMBER, OUTSIDER].sort().join(','),
+    ]);
     await atStep(page, 'tracker-noms-des-personnes');
 
     // regroupement par responsable : les titres de groupe sont des noms
@@ -85,7 +87,7 @@ test.describe('Noms des personnes L86 : API simulée', () => {
   });
 });
 
-test.describe('Noms des personnes L86 : pile réelle', () => {
+test.describe('Noms des personnes L86-L87 : pile réelle', () => {
   test.skip(STUB, 'Mode stub : ni Keycloak ni API.');
 
   test('la liste du tracker BUG d’ARI et ses membres n’affichent aucun identifiant de compte', async ({
